@@ -15,14 +15,13 @@ import {
   stillTag,
 } from './cloud'
 import { newProfileId } from './profileModel'
-import { takeSessionId } from './resumeHandoff'
 
 // The session a signed-in user has open, mirrored onto their account so the home
 // page can offer it back, as the resume card or one of the earlier sessions
 // under it. The same packed query the address bar carries, written by the same
 // producer — `profileQuery()` in useUrlState. Every write from one page load
-// updates one entry in the account's list; resumeHandoff.ts says which entry a
-// load continues.
+// updates one entry in the account's list, and each load starts a new entry,
+// a resumed one included, so the session it resumed stays in the list.
 //
 // A null query is a session with nothing in it to resume, and the hook leaves
 // the account alone. The app passes null while the engine is absent, when the
@@ -44,7 +43,7 @@ export function useCurrentSession(
   query: string | null,
   grabThumb?: (max: number) => Promise<string | null>,
 ) {
-  const [sessionId] = useState(() => takeSessionId() ?? newProfileId())
+  const [sessionId] = useState(newProfileId)
   const gate = useRef<WriteGate>({ query: null, at: 0 })
   const opened = useRef<Opened>({ query: null, moved: false })
   // The query as of the last render, for the handler below, which fires long

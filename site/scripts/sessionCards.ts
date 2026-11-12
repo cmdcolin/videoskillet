@@ -13,7 +13,6 @@ import {
   stillShows,
   stillTag,
 } from '../../src/ui/cloud'
-import { handOffSession } from '../../src/ui/resumeHandoff'
 
 import type { HomeDoc, Still } from '../../src/ui/cloud'
 import type { RecentSession } from '../../src/ui/profileModel'
@@ -185,16 +184,14 @@ export function sessionShot(
   )
 }
 
-// A link that continues the session it opens.
+// A link that opens a session's board as a new session, so the one it came
+// from keeps its entry.
 export function resumeLink(
   session: RecentSession,
   className: string,
 ): HTMLElement {
   const go = el('a', className)
   go.href = linkFor(session.query)
-  go.addEventListener('click', () => {
-    handOffSession(session.id)
-  })
   return go
 }
 
