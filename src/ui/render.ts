@@ -161,11 +161,21 @@ export async function renderTake(
   // After the two frames above, not before: those strays are the live loop's
   // last, and stepping them through a freshly-cleared signal path would put two
   // frames of someone else's take at the front of this one.
-  engine.startTake({ fps, seed })
-  const recorder = await startRecording({
-    width: canvas.width,
-    height: canvas.height,
-    fps: { num: fps, den: 1 },
+  const restore = () => {
+    engine.endTake()
+    if (wasRunning) engine.resumeLoop()
+  }
+  const begin = async () => {
+    engine.startTake({ fps, seed })
+    return startRecording({
+      width: canvas.width,
+      height: canvas.height,
+      fps: { num: fps, den: 1 },
+    })
+  }
+  const recorder = await begin().catch((e: unknown) => {
+    restore()
+    throw e
   })
   try {
     for (let i = 0; i < frames; i++) {
@@ -216,7 +226,6 @@ export async function renderTake(
     recorder.abort()
     throw e
   } finally {
-    engine.endTake()
-    if (wasRunning) engine.resumeLoop()
+    restore()
   }
 }

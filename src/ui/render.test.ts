@@ -9,8 +9,13 @@ const recorder = vi.hoisted(() => ({
   abort: vi.fn(),
 }))
 
+const refused = vi.hoisted(() => ({ message: '' }))
+
 vi.mock('./record', () => ({
-  startRecording: () => Promise.resolve(recorder),
+  startRecording: () =>
+    refused.message === ''
+      ? Promise.resolve(recorder)
+      : Promise.reject(new Error(refused.message)),
 }))
 
 function fakeEngine() {
@@ -29,6 +34,8 @@ const canvas = { width: 8, height: 8 } as HTMLCanvasElement
 
 afterEach(() => {
   vi.clearAllMocks()
+  refused.message = ''
+  vi.unstubAllGlobals()
 })
 
 describe('renderTake', () => {
@@ -55,6 +62,18 @@ describe('renderTake', () => {
     expect(recorder.frame).toHaveBeenCalledTimes(5)
     expect(recorder.abort).toHaveBeenCalled()
     expect(recorder.finish).not.toHaveBeenCalled()
+  })
+
+  it('hands the loop back when the recorder cannot start', async () => {
+    const engine = fakeEngine()
+    vi.stubGlobal('requestAnimationFrame', (f: () => void) => setTimeout(f, 0))
+    engine.pauseLoop.mockReturnValue(true)
+    refused.message = 'no supported H.264 level'
+    await expect(
+      renderTake(engine, canvas, { frames: 30, fps: 60, seed: 1 }),
+    ).rejects.toThrow('no supported H.264 level')
+    expect(engine.endTake).toHaveBeenCalled()
+    expect(engine.resumeLoop).toHaveBeenCalled()
   })
 
   it('starts no take on an engine destroyed before it began', async () => {
