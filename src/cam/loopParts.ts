@@ -1,4 +1,3 @@
-import type { Controls } from '../core/controls'
 import type { LoopPlace } from '../ui/controls'
 
 export type LoopPart = LoopPlace | 'key'
@@ -29,7 +28,3 @@ export const LOOP_PARTS: {
       'the camera keyed on a colour, filled from the mixer’s frame store; tap the picture to pick the colour',
   },
 ]
-
-// The loop that is running, and the camera loop when both are or neither is.
-export const runningPart = (c: Controls): LoopPart =>
-  c.fbMix === 0 && c.cfbMix !== 0 ? 'mixer' : 'camera'

@@ -32,7 +32,6 @@ import {
   stackLabel,
 } from './looks'
 import { LookStrip } from './LookStrip'
-import { runningPart } from './loopParts'
 import { LOOP_KEYS } from './Loops'
 import { Mixer } from './Mixer'
 import { Modes } from './Modes'
@@ -60,7 +59,7 @@ import { ZoomStops } from './ZoomStops'
 import type { Transition } from '../ui/transitions'
 import type { Failure } from './failure'
 import type { CamLink } from './link'
-import type { Panel, PanelSwitch } from './PanelSwitches'
+import type { Panel } from './PanelSwitches'
 import type { Scene } from './scene'
 import type { Part } from './Tune'
 import type { Step } from './undo'
@@ -195,23 +194,11 @@ export function CamPage(props: { link: CamLink | null }) {
     }
   }
 
-  const open: PanelSwitch | null =
-    panel === 'tune' && part !== 'look' ? 'loops' : panel
-
-  // One panel is open at a time: opening one closes the one before it. Tune
-  // opens the sheet on the look's knobs, and feedback opens it on the loop
-  // that is running.
-  const toggle = (which: PanelSwitch) => {
-    if (which === open) setPanel(null)
-    else {
-      setPanel(which === 'loops' ? 'tune' : which)
-      if (which !== 'mix')
-        setPart(
-          which === 'loops'
-            ? runningPart(boardOf(sc.now(), sliceOf(eng.layoutNow())).controls)
-            : 'look',
-        )
-    }
+  // One panel is open at a time: opening one closes the one before it. The
+  // tune sheet opens on the look's own knobs.
+  const toggle = (which: Panel) => {
+    setPanel(panel === which ? null : which)
+    setPart('look')
   }
 
   // A tap puts a look up outright, the way a photo app's filter does, and a
@@ -437,7 +424,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onToggle: () => caption(!captions),
             }}
           />
-          <PanelSwitches open={open} onToggle={toggle} />
+          <PanelSwitches open={panel} onToggle={toggle} />
           <ClipInput attach={picks.attachB} onFile={picks.clipOnB} />
           <ClipInput attach={picks.attachA} onFile={picks.clipOnA} />
           {cameraUp && !showHelp ? (
