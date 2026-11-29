@@ -109,6 +109,7 @@ class FakeEngine {
   private readonly idle = new Listeners()
   readonly sourceBOn = false
   readonly soundOutOn = false
+  readonly stopFault = null
   readonly subscribeControls = this.live.subscribe
   readonly getControls = () => this.snapshot
   readonly subscribeSettledControls = this.settled.subscribe

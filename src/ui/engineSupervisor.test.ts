@@ -24,6 +24,7 @@ interface Fake {
   onHang: () => void
   onFrozen: (f: unknown) => void
   gpuConfirmed: boolean
+  stopFault: { kind: 'lost' | 'hung'; message: string } | null
   audioState: { close: ReturnType<typeof vi.fn> }
   destroy: ReturnType<typeof vi.fn>
 }
@@ -33,6 +34,7 @@ const fake = (gpuConfirmed = true): Fake => ({
   onHang: () => {},
   onFrozen: () => {},
   gpuConfirmed,
+  stopFault: null,
   audioState: { close: vi.fn() },
   destroy: vi.fn(),
 })
@@ -68,6 +70,17 @@ afterEach(() => {
 })
 
 describe('superviseEngine', () => {
+  it('replaces an engine whose device was lost before it was adopted', async () => {
+    const { s, live } = harness([
+      { ...fake(), stopFault: { kind: 'lost', message: 'reset' } },
+    ])
+    await flush()
+    expect(live[0]!.destroy).toHaveBeenCalledWith({ keepAudio: true })
+    await flush()
+    expect(s.adopt).toHaveBeenLastCalledWith(live[1], live[0])
+    expect(s.create).toHaveBeenCalledTimes(2)
+  })
+
   it('replaces a lost engine and clears a stale freeze', async () => {
     const { s, live } = harness([])
     await flush()

@@ -245,6 +245,9 @@ export class Engine implements EngineApi {
   // (the GPU process is wedged, and it outlives this page).
   onDeviceLost: (message: string) => void = () => {}
   onHang: () => void = () => {}
+  // The fault that stopped this engine's loop, kept for an owner that takes
+  // the engine on after the callbacks above have fired.
+  stopFault: { kind: 'lost' | 'hung'; message: string } | null = null
   // A third, milder failure: the app and the GPU are both fine, the browser has
   // simply stopped painting this tab, so rendered frames go nowhere. Recoverable
   // on its own — hence a banner rather than the fatal screen.
@@ -1239,7 +1242,13 @@ export class Engine implements EngineApi {
         this.statsListeners.emit()
       },
       lockDiv: () => this.lockDivLive,
-      onHang: () => this.onHang(),
+      onHang: () => {
+        this.stopFault = {
+          kind: 'hung',
+          message: 'submitted work stopped completing',
+        }
+        this.onHang()
+      },
       recover: () => this.recoverSurface(),
       onFrozen: f => this.onFrozen(f),
       frameNo: () => this.frame,
@@ -1263,6 +1272,7 @@ export class Engine implements EngineApi {
       if (!this.destroyed && info.reason !== 'destroyed') {
         this.loop.stop()
         console.error(`WebGPU device lost (${info.reason}): ${info.message}`)
+        this.stopFault = { kind: 'lost', message: info.message }
         this.onDeviceLost(info.message)
       }
     })

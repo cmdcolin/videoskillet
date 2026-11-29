@@ -89,12 +89,16 @@ export function superviseEngine(
     // successor that replaced it.
     created.onDeviceLost = m => rebuild(created, 'lost', m)
     created.onHang = () =>
-      rebuild(created, 'hung', 'submitted work stopped completing')
+      rebuild(created, 'hung', created.stopFault?.message ?? '')
     created.onFrozen = s.onFrozen
     s.adopt(created, dead)
     // A stall latched against the old loop never clears itself: the new loop
     // only reports edges.
     s.onFrozen(null)
+    // A device lost while the engine was still being built stopped its loop
+    // before anything here was listening.
+    if (created.stopFault !== null)
+      rebuild(created, created.stopFault.kind, created.stopFault.message)
   }
 
   const rebuild = (dead: Engine, fault: GpuFault, message: string): void => {
