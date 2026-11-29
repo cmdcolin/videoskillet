@@ -21,6 +21,8 @@ import { useModSlotsApi } from './ModSlotsContext'
 import { groupOf, groupOpens, stageOf } from './placement'
 import { Section } from './Section'
 import { useHold } from './useHold'
+import { useMediaQuery } from './useMediaQuery'
+import { useTouchTrack } from './useTouchTrack'
 
 import type { ModTarget } from '../core/controls'
 import type { UiSlot } from './modSlots'
@@ -40,6 +42,10 @@ export function ModSection(props: {
   const { slots, master, setMaster, stab, stabHz, bpm } = useModSlotsApi()
   const api = useControlsApi()
   const hold = useHold(master, setMaster)
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const { input: masterInput, handlers: masterHandlers } = useTouchTrack({
+    onFraction: f => setMaster(Math.round(f * 100) / 100),
+  })
 
   const patched = slots.filter(
     (s): s is UiSlot & { target: ModTarget } => s.target !== '',
@@ -117,16 +123,19 @@ export function ModSection(props: {
         >
           amount
         </label>
-        <input
-          id="motion-amount"
-          className={styles.range}
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={master}
-          onChange={e => setMaster(Number(e.target.value))}
-        />
+        <span className={styles.rangeWrap} {...(coarse ? masterHandlers : {})}>
+          <input
+            ref={masterInput}
+            id="motion-amount"
+            className={styles.range}
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={master}
+            onChange={e => setMaster(Number(e.target.value))}
+          />
+        </span>
         <span className={styles.pct}>{`${pct}%`}</span>
         {api.midiReady ? (
           <button

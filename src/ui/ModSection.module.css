@@ -13,6 +13,11 @@
 
 /* accent-color fills the track up to the thumb, so at the resting value of 1
    the full mod green would be the loudest bar in the panel */
+.rangeWrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
 .range {
   flex: 1;
   min-width: 0;
@@ -22,6 +27,15 @@
 .range:hover,
 .range:focus-visible {
   accent-color: var(--mod);
+}
+/* the same sideways-only touch as a control row's track (Slider.module.css) */
+@media (pointer: coarse) {
+  .range {
+    pointer-events: none;
+  }
+  .rangeWrap {
+    touch-action: pan-y;
+  }
 }
 
 .pct {

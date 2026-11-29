@@ -17,7 +17,8 @@ import styles from './Slider.module.css'
 import { SliderHelpDialog } from './SliderHelpDialog'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 import { fromTravel, toTravel, TRAVEL_STEP } from './travel'
-import { useClickWord } from './useMediaQuery'
+import { useClickWord, useMediaQuery } from './useMediaQuery'
+import { useTouchTrack } from './useTouchTrack'
 import {
   atCents,
   atOffset,
@@ -813,6 +814,17 @@ export function Slider(props: {
     setHoming(null)
     if (onBegin !== undefined) onBegin()
   }
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const { input: trackInput, handlers: trackHandlers } = useTouchTrack({
+    disabled: locked,
+    onBegin: begin,
+    onFraction: f => {
+      const v = curved
+        ? atTravel(f)
+        : snapToStep(props, props.min + f * (props.max - props.min))
+      if (v !== props.value) props.onChange(v)
+    },
+  })
   // While it travels, the ↺ turns once over exactly the flight — linear, so it
   // moves on the frame of the click — and the reading's amber walks back to the
   // resting colour on the glide's own easing, arriving with the value. Keyed on
@@ -883,8 +895,18 @@ export function Slider(props: {
       }}
     />
   ) : (
-    <span className={cx(styles.rangeWrap, styles.trackCell)}>
+    <span
+      className={cx(styles.rangeWrap, styles.trackCell)}
+      {...(coarse ? trackHandlers : {})}
+      // The plugin idiom, for free: the track is the biggest target on the
+      // row and a double-click on it means "put this back" everywhere else a
+      // fader lives. It carries no tooltip of its own — one on the track
+      // would follow the pointer across every drag — so the reading's own
+      // tooltip is where it is written down.
+      onDoubleClick={() => reset()}
+    >
       <input
+        ref={trackInput}
         id={inputId}
         type="range"
         className={styles.range}
@@ -900,12 +922,6 @@ export function Slider(props: {
         // rendered as a range announces its option name rather than its index.
         aria-valuetext={reading(props.value)}
         disabled={locked}
-        // The plugin idiom, for free: the track is the biggest target on the
-        // row and a double-click on it means "put this back" everywhere else a
-        // fader lives. It carries no tooltip of its own — one on the track
-        // would follow the pointer across every drag — so the reading's own
-        // tooltip is where it is written down.
-        onDoubleClick={() => reset()}
         onPointerDown={() => begin()}
         // Only the keys that move the thumb: a Tab through the row is not a
         // hand on it, and banking there would leave a step that undoes nothing.
