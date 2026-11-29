@@ -57,7 +57,7 @@ const block = r =>
     ...(r.engineFps === undefined
       ? []
       : [
-          `  engine at ${r.engineFps} fps when attached, ${r.throttled === true ? 'dropping frames for a slow GPU' : 'not throttled'}, ${plural(r.renderErrors ?? 0, 'render error')}`,
+          `  engine at ${r.engineFps} fps${r.engineFrame === undefined ? '' : ` and frame ${r.engineFrame}`} when attached, ${r.loop === undefined ? '' : `${r.loop === 'destroyed' ? 'engine destroyed' : `loop ${r.loop}`} and called ${plural(r.refreshes ?? 0, 'time')} since, `}${r.throttled === true ? 'dropping frames for a slow GPU' : 'not throttled'}, ${plural(r.renderErrors ?? 0, 'render error')}`,
         ]),
     ...(r.renderError === undefined ? [] : [`  render: ${r.renderError}`]),
     ...(r.fallback === undefined

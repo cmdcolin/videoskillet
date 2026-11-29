@@ -38,6 +38,7 @@ interface FrameSource {
   frameNo: () => number
   getStats: () => FrameStats
   renderHealth: () => RenderHealth
+  readonly isDestroyed: boolean
 }
 
 // How long a live take waits for a frame off the engine before it reads the
@@ -392,7 +393,9 @@ export function useCapture(
         // say how its loop was doing, and its render errors when attached.
         let watched: FrameSource | null = null
         let errorsAt = 0
+        let refreshesAt = 0
         let engineFps = 0
+        let engineFrame = 0
         let readError = ''
         // Where a clocked take's frame count starts: the click, or the moment a
         // live take fell back to the canvas, and the frames it had by then.
@@ -410,20 +413,31 @@ export function useCapture(
         const loopNote = (engine: FrameSource) => {
           const health = engine.renderHealth()
           const renderErrors = health.errors - errorsAt
+          const loop: TakeNote['loop'] = engine.isDestroyed
+            ? 'destroyed'
+            : health.running
+              ? 'running'
+              : 'stopped'
           return {
             engineFps,
+            engineFrame,
+            loop,
+            refreshes: health.refreshes - refreshesAt,
             throttled: health.throttled,
             renderErrors,
             ...(renderErrors === 0 ? {} : { renderError: health.error }),
           }
         }
+        // How the engine's loop was doing when the take let go of it for the
+        // canvas, which later reports repeat.
+        let parted: ReturnType<typeof loopNote> | null = null
         feedRef.current = () => ({
           readback,
           attached,
           rendered: renderedNow(),
           placed: rec.placed(),
           ...(readError === '' ? {} : { readError }),
-          ...(watched === null ? {} : loopNote(watched)),
+          ...(parted ?? (watched === null ? {} : loopNote(watched))),
         })
         const release = () => {
           rendered = renderedNow()
@@ -433,6 +447,7 @@ export function useCapture(
         detachRef.current = release
         const fallBack = () => {
           if (readback === 'engine') {
+            parted = watched === null ? null : loopNote(watched)
             release()
             readback = 'canvas'
             clockFrom = performance.now()
@@ -452,8 +467,13 @@ export function useCapture(
                 source = next
                 watched = next
                 attachedAt = next.frameNo()
-                errorsAt = next.renderHealth().errors
-                if (attached === 0) engineFps = Math.round(next.getStats().fps)
+                const health = next.renderHealth()
+                errorsAt = health.errors
+                refreshesAt = health.refreshes
+                if (attached === 0) {
+                  engineFps = Math.round(next.getStats().fps)
+                  engineFrame = attachedAt
+                }
                 attached += 1
               } else {
                 if (readError === '') readError = `attach: ${failure}`

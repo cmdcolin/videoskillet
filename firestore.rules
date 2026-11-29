@@ -173,7 +173,8 @@ service cloud.firestore {
                 'stage', 'hidden', 'streamed', 'message', 'model', 'memory',
                 'readback', 'clock', 'attached', 'rendered', 'placed',
                 'readError', 'gpu', 'engineFps', 'throttled', 'renderErrors',
-                'renderError', 'fallback', 'sat'])
+                'renderError', 'fallback', 'engineFrame', 'loop', 'refreshes',
+                'sat'])
              && d.kind in ['lost', 'failed', 'rescued', 'retried']
              && d.version is string && d.version.size() <= 32
              && d.browser is string && d.browser.size() <= 200
@@ -192,6 +193,7 @@ service cloud.firestore {
              && optString(d, 'gpu', 100)
              && optString(d, 'renderError', 100)
              && optString(d, 'fallback', 16)
+             && optString(d, 'loop', 16)
              && optNumber(d, 'width')
              && optNumber(d, 'height')
              && optNumber(d, 'fps')
@@ -209,6 +211,8 @@ service cloud.firestore {
              && optNumber(d, 'placed')
              && optNumber(d, 'engineFps')
              && optNumber(d, 'renderErrors')
+             && optNumber(d, 'engineFrame')
+             && optNumber(d, 'refreshes')
              && (!('hidden' in d) || d.hidden is bool)
              && (!('streamed' in d) || d.streamed is bool)
              && (!('throttled' in d) || d.throttled is bool)

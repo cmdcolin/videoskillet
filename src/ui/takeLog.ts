@@ -27,6 +27,7 @@ const STRINGS: Record<string, number> = {
   gpu: 100,
   renderError: 100,
   fallback: 16,
+  loop: 16,
 }
 // The flags, which are reported the same way the numbers are.
 const BOOLEANS = new Set(['hidden', 'streamed', 'throttled'])
@@ -48,6 +49,8 @@ const NUMBERS = new Set([
   'rendered',
   'placed',
   'engineFps',
+  'engineFrame',
+  'refreshes',
   'renderErrors',
 ])
 
@@ -110,6 +113,12 @@ export interface TakeNote {
   // renders that threw since, with the last one's message. These say why an
   // engine rendered nothing: a slow GPU, or a render that fails.
   engineFps?: number
+  // The first engine's frame counter when the take attached. The last
+  // engine's state, and the refreshes its loop was called for while the take
+  // was attached.
+  engineFrame?: number
+  loop?: 'running' | 'stopped' | 'destroyed'
+  refreshes?: number
   throttled?: boolean
   renderErrors?: number
   renderError?: string

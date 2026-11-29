@@ -557,6 +557,9 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
       readError: 'map: device lost',
       gpu: 'vendor=nvidia arch=ampere',
       engineFps: 12,
+      engineFrame: 4,
+      loop: 'destroyed',
+      refreshes: 0,
       throttled: true,
       renderErrors: 3,
       renderError: 'getCurrentTexture refused',
@@ -605,6 +608,9 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
       await add({ placed: '3' })
       await add({ fallback: 'x'.repeat(17) })
       await add({ engineFps: '12' })
+      await add({ engineFrame: '4' })
+      await add({ loop: 'x'.repeat(17) })
+      await add({ refreshes: '0' })
       await add({ throttled: 'yes' })
       await add({ renderErrors: '3' })
       await add({ renderError: 'x'.repeat(101) })

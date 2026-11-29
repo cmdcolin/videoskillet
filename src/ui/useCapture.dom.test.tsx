@@ -82,7 +82,10 @@ function fakeEngine(feeds: boolean, attachFails = false, throws = false) {
     }),
     frameNo: () => frame,
     getStats: () => ({ fps: 59.7, lock: 1 }),
+    isDestroyed: false,
     renderHealth: () => ({
+      running: true,
+      refreshes: frame + errors,
       throttled: false,
       errors,
       error: errors === 0 ? '' : 'getCurrentTexture refused',
@@ -193,9 +196,12 @@ describe('useCapture, a live take', () => {
     expect(rescued()?.rendered).toBeGreaterThan(50)
     expect(rescued()).toMatchObject({
       engineFps: 60,
+      engineFrame: 0,
+      loop: 'running',
       throttled: false,
       renderErrors: 0,
     })
+    expect(rescued()?.refreshes).toBeGreaterThan(50)
     expect(rescued()?.renderError).toBeUndefined()
     expect(engine.setFrameSink).toHaveBeenLastCalledWith(
       null,
@@ -217,6 +223,20 @@ describe('useCapture, a live take', () => {
       renderError: 'getCurrentTexture refused',
     })
     expect(rescued()?.renderErrors).toBeGreaterThan(50)
+  })
+
+  it('says when the engine it attached to was already destroyed', async () => {
+    const engine = { ...fakeEngine(false), isDestroyed: true }
+    const { result } = take(() => engine)
+    await start(result)
+    await refreshes(90)
+    expect(rescued()).toMatchObject({
+      attached: 1,
+      rendered: 0,
+      engineFrame: 0,
+      loop: 'destroyed',
+      refreshes: 0,
+    })
   })
 
   it('reads the canvas when no engine is there to attach', async () => {

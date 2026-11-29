@@ -112,6 +112,26 @@ describe('digest', () => {
     expect(text).toContain('  vendor=nvidia arch=ampere')
   })
 
+  it('says what state the engine a take attached to was in', () => {
+    const { text } = digest(
+      [
+        report({
+          kind: 'rescued',
+          engineFps: 0,
+          engineFrame: 4,
+          loop: 'destroyed',
+          refreshes: 0,
+          throttled: false,
+          renderErrors: 0,
+        }),
+      ],
+      1,
+    )
+    expect(text).toContain(
+      '  engine at 0 fps and frame 4 when attached, engine destroyed and called 0 times since, not throttled, 0 render errors',
+    )
+  })
+
   it('names the setting a retried take fell back to', () => {
     const { text } = digest(
       [

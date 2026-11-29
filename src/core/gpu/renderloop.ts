@@ -127,6 +127,9 @@ interface RenderLoopHost {
 }
 
 export interface RenderHealth {
+  running: boolean
+  // Refreshes the loop was called for, by rAF or by the fallback timer.
+  refreshes: number
   throttled: boolean
   errors: number
   error: string
@@ -168,6 +171,9 @@ export class RenderLoop {
   private everConfirmed = false
   private rafTicks = 0
   private lastRafTicks = 0
+  // Refreshes either driver has called the loop for. `start()` leaves it, so
+  // a reader can difference it across a restart.
+  private called = 0
   // A second baseline, for the recorded line only. `lastRafTicks` is the stall
   // logic's and is deliberately *not* refreshed on every beat — a hidden tab
   // returns early and leaves it standing — so reading the trace off it printed
@@ -222,11 +228,12 @@ export class RenderLoop {
     return this.live
   }
 
-  // Whether the loop is dropping frames for a GPU that is behind, and the
-  // renders that threw, for a take's report. A take whose engine rendered
-  // nothing reads one of these to say which.
+  // How the loop is doing, for a take's report. A take whose engine rendered
+  // nothing reads this to say why.
   get health(): RenderHealth {
     return {
+      running: this.live,
+      refreshes: this.called,
       throttled: this.throttled,
       errors: this.renderErrors,
       error: this.lastRenderError,
@@ -348,6 +355,7 @@ export class RenderLoop {
   private startRender(): void {
     this.startChain('render', time => {
       this.rafTicks += 1 // proof rAF is being delivered (watchdog reads it)
+      this.called += 1
       if (!this.everRaf) {
         this.everRaf = true
         // This tab can be ticked, so whatever run of frameless sessions came
@@ -572,6 +580,7 @@ export class RenderLoop {
   private pump = (): void => {
     this.fallbackId = 0
     if (this.live && this.stalled && this.bridging() && isVisible()) {
+      this.called += 1
       this.runFrame(performance.now())
       // Wait for the frame just submitted to complete before scheduling the
       // next. rAF was the only thing pacing submission against the compositor;
