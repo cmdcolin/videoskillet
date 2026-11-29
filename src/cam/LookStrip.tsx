@@ -74,11 +74,11 @@ export function LookStrip(props: {
                 look?.rolled === true && styles.chipOn,
               )}
               title="scramble the picture"
+              aria-label="random"
               aria-pressed={look?.rolled === true}
               onClick={() => props.onRoll()}
             >
               <ShuffleIcon />
-              random
             </button>
           </span>
           <button

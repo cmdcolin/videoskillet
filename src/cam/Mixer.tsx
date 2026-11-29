@@ -1,4 +1,5 @@
 import styles from './cam.module.css'
+import { CloseIcon } from './icons'
 import { MIX_MODES } from './looks'
 import { Pick } from './Pick'
 import { aOptions, bOptions } from './sources'
@@ -24,6 +25,7 @@ export function Mixer(props: {
   onPutA: (key: Facing | ASource) => void
   onPutB: (key: BSource) => void
   onMix: (mix: Mix) => void
+  onClose: () => void
 }) {
   const { mix } = props
   return (
@@ -53,8 +55,8 @@ export function Mixer(props: {
           onChange={props.onPutB}
         />
       </div>
-      {props.hasB ? (
-        <div className={styles.mixRow}>
+      <div className={styles.mixRow}>
+        {props.hasB ? (
           <Pick
             name="Mix"
             value={props.owner === null ? mix.mode : ''}
@@ -64,33 +66,39 @@ export function Mixer(props: {
             options={MIX_MODES.map(m => ({ key: m, label: m }))}
             onChange={m => props.onMix({ mode: m, fader: mix.fader })}
           />
-          {props.owner !== null ? (
-            <p className={styles.mixNote}>
-              The {props.owner} is working the mixer. Pick a mode to take it
-              back.
-            </p>
-          ) : (
-            <label className={styles.fader}>
-              <span>A</span>
-              <input
-                className={styles.slider}
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(mix.fader * 100)}
-                aria-label="fader"
-                onChange={e =>
-                  props.onMix({
-                    mode: mix.mode,
-                    fader: Number(e.target.value) / 100,
-                  })
-                }
-              />
-              <span>B</span>
-            </label>
-          )}
-        </div>
-      ) : null}
+        ) : null}
+        {!props.hasB ? null : props.owner !== null ? (
+          <p className={styles.mixNote}>
+            The {props.owner} is working the mixer. Pick a mode to take it back.
+          </p>
+        ) : (
+          <label className={styles.fader}>
+            <span>A</span>
+            <input
+              className={styles.slider}
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round(mix.fader * 100)}
+              aria-label="fader"
+              onChange={e =>
+                props.onMix({
+                  mode: mix.mode,
+                  fader: Number(e.target.value) / 100,
+                })
+              }
+            />
+            <span>B</span>
+          </label>
+        )}
+        <button
+          className={styles.sheetClose}
+          aria-label="back to the looks"
+          onClick={() => props.onClose()}
+        >
+          <CloseIcon />
+        </button>
+      </div>
     </div>
   )
 }

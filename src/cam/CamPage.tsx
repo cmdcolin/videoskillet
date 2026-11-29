@@ -343,6 +343,11 @@ export function CamPage(props: { link: CamLink | null }) {
   const busy = second.left > 0 || second.opening || shutter.recording
   const showHelp = on && help
   const mixOpen = panel === 'mix' && eng.engine !== null
+  const sheetShutter = {
+    mode: shutter.mode,
+    recording: shutter.recording,
+    onShutter: shutter.press,
+  }
   const controls = () => boardOf(scene, sliceOf(eng.layout)).controls
   const flip =
     cameraUp && (cam.canFlip || second.live)
@@ -362,7 +367,10 @@ export function CamPage(props: { link: CamLink | null }) {
         help={help}
         canUndo={sc.canUndo}
         onUndo={() => undo()}
-        onHelp={() => setHelp(!help)}
+        onHelp={() => {
+          setHelp(!help)
+          if (!hintSeen) setHintSeen(true)
+        }}
         onShare={share}
         fullHref={instrumentHref(
           scene,
@@ -470,6 +478,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onPutA={picks.putOnA}
               onPutB={picks.putOnB}
               onMix={mix => sc.mixWith(mix)}
+              onClose={() => setPanel(null)}
             />
           ) : (
             <LookStrip
@@ -518,6 +527,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onSwitch: switchKeyer,
             }}
             tweaked={Object.keys(scene.tweaks).some(k => LOOP_KEYS.has(k))}
+            shutter={sheetShutter}
             onKnob={(key, v) => sc.turnKnob(key, v)}
             onReset={() => sc.resetKnobs(k => !LOOP_KEYS.has(k))}
             onClose={() => setPanel(null)}
@@ -530,6 +540,7 @@ export function CamPage(props: { link: CamLink | null }) {
             layers={scene.layers}
             controls={controls()}
             tweaked={tweaked}
+            shutter={sheetShutter}
             onStrength={s => look !== null && sc.land({ ...look, strength: s })}
             onLayer={(name, w) => sc.layer(name, w)}
             onDrop={name => sc.drop(name)}

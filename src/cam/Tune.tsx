@@ -8,10 +8,18 @@ import { fromTravel, toTravel } from '../ui/travel'
 import styles from './cam.module.css'
 import { CloseIcon } from './icons'
 import { lookKnobs, lookLabel } from './looks'
+import { ShutterButton } from './Shutter'
 
 import type { Controls } from '../core/controls'
 import type { SliderDef } from '../ui/controls'
 import type { Layers, Look } from './looks'
+import type { Mode } from './Modes'
+
+export interface SheetShutter {
+  mode: Mode
+  recording: boolean
+  onShutter: () => void
+}
 
 const TRAVEL = 1000
 
@@ -114,6 +122,7 @@ export function Tune(props: {
   layers: Layers
   controls: Controls
   tweaked: boolean
+  shutter: SheetShutter
   onStrength: (strength: number) => void
   onLayer: (name: string, weight: number) => void
   onDrop: (name: string) => void
@@ -133,6 +142,7 @@ export function Tune(props: {
         >
           reset
         </button>
+        <ShutterButton mini {...props.shutter} />
         <button
           className={styles.sheetClose}
           aria-label="close"

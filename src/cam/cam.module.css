@@ -150,7 +150,6 @@
    timer switches. */
 .switches {
   position: absolute;
-  top: 10px;
   z-index: 1;
   display: flex;
   flex-direction: column;
@@ -159,8 +158,14 @@
 .left {
   left: 8px;
 }
+.left {
+  top: 10px;
+}
+/* The panel switches sit low on the picture, next to the panels they open and
+   in reach of the thumb that holds the phone. */
 .right {
   right: 8px;
+  bottom: 10px;
 }
 .switch {
   display: flex;
@@ -187,10 +192,12 @@
   background: #000000a0;
 }
 .switchLabel {
+  padding: 1px 6px;
+  border-radius: var(--pill-radius);
+  background: #00000090;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: var(--caps-track);
-  text-shadow: 0 1px 3px #000;
 }
 .on {
   background: #fff;
@@ -490,6 +497,10 @@
   font-size: var(--fs-sm);
   font-weight: 700;
 }
+.mixRow > .sheetClose {
+  flex: none;
+  margin-left: auto;
+}
 .mixNote {
   flex: 2;
   margin: 0;
@@ -533,6 +544,7 @@
   white-space: nowrap;
 }
 .sheetButton {
+  position: relative;
   padding: 5px 12px;
   border: 1px solid #ffffff40;
   border-radius: var(--pill-radius);
@@ -541,6 +553,11 @@
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
+}
+.sheetButton::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
 }
 .sheetButton:disabled {
   opacity: 0.35;
@@ -579,25 +596,46 @@
   min-height: 36px;
   font-size: var(--fs-sm);
 }
-.loop + .loop {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #ffffff18;
+/* The feedback sheet's head names its three parts, and the sheet shows one of
+   them at a time. */
+.places {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  min-width: 0;
 }
-.loopName {
-  margin: 0 0 4px;
+.place {
+  position: relative;
+  padding: 5px 11px;
+  border: 1px solid #ffffff30;
+  border-radius: var(--pill-radius);
+  background: none;
+  color: var(--fg2);
+  font: inherit;
   font-size: var(--fs-sm);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.loopName small {
-  display: block;
-  margin-top: 2px;
+.place::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+.placeOn {
+  border-color: #fff;
+  background: #fff;
+  color: #000;
+}
+.about {
+  margin: 0 0 4px;
   color: var(--fg3);
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.moreKnobs {
+  align-self: center;
+  margin-top: 8px;
 }
 .strength {
   margin-bottom: 4px;
@@ -712,7 +750,7 @@
   display: flex;
   gap: 2px;
   margin: -6px 0 -12px;
-  padding: 0 12px;
+  padding: 0 8px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -727,14 +765,14 @@
 }
 .tab {
   flex: none;
-  padding: 10px 8px 12px;
+  padding: 10px 5px 12px;
   border: 0;
   background: none;
   color: var(--fg3);
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -748,9 +786,10 @@
 
 /* The looks sit in one row that scrolls sideways. A chip snaps to the right
    of random, which stays pinned over the row's start at a fixed width so the
-   snap lands just past it. */
+   snap lands just past it. Random is its icon alone, so the row keeps its
+   width for the looks. */
 .strip {
-  --roll: 8.5rem;
+  --roll: 4.75rem;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -895,6 +934,24 @@
   border-radius: 8px;
   transform: scale(0.5);
 }
+/* The shutter again in a sheet's head, so a take starts and stops while a
+   hand is on the knobs. */
+.shutterMini {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  border-width: 2px;
+}
+.shutterMini::before {
+  content: '';
+  position: absolute;
+  inset: -8px -3px;
+}
+.shutterMini.shutterRec::after {
+  border-radius: 4px;
+}
 
 .flip {
   justify-self: end;
@@ -938,11 +995,15 @@
   cursor: default;
 }
 
-/* On the narrowest phones the mark stands for the name, so the top bar's
-   buttons fit. */
-@media (max-width: 350px) {
-  .brandName,
+/* A phone's top bar has room for the name or the version, and on the
+   narrower phones the mark stands for both, so the bar's buttons fit. */
+@media (max-width: 430px) {
   .brandVersion {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .brandName {
     display: none;
   }
 }

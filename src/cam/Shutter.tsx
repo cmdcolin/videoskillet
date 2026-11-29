@@ -6,6 +6,34 @@ import { Thumb } from './Thumb'
 import type { Shot } from './deliver'
 import type { Mode } from './Modes'
 
+// The shutter itself: a still in photo mode, and a take started or stopped in
+// video mode. `mini` is the small one a sheet carries in its head.
+export function ShutterButton(props: {
+  mode: Mode
+  recording: boolean
+  mini?: boolean
+  onShutter: () => void
+}) {
+  return (
+    <button
+      className={cx(
+        styles.shutter,
+        props.mini === true && styles.shutterMini,
+        props.mode === 'video' && styles.shutterVideo,
+        props.recording && styles.shutterRec,
+      )}
+      aria-label={
+        props.mode === 'photo'
+          ? 'take a photo'
+          : props.recording
+            ? 'stop recording'
+            : 'start recording'
+      }
+      onClick={() => props.onShutter()}
+    />
+  )
+}
+
 // The last shot at the left, the shutter in the middle and, where a camera can
 // be switched, the flip at the right.
 export function Shutter(props: {
@@ -23,20 +51,10 @@ export function Shutter(props: {
       ) : (
         <Thumb shot={props.shot} />
       )}
-      <button
-        className={cx(
-          styles.shutter,
-          props.mode === 'video' && styles.shutterVideo,
-          props.recording && styles.shutterRec,
-        )}
-        aria-label={
-          props.mode === 'photo'
-            ? 'take a photo'
-            : props.recording
-              ? 'stop recording'
-              : 'start recording'
-        }
-        onClick={() => props.onShutter()}
+      <ShutterButton
+        mode={props.mode}
+        recording={props.recording}
+        onShutter={props.onShutter}
       />
       {flip === null ? (
         <span className={styles.thumbSlot} />
