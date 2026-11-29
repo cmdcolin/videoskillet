@@ -44,7 +44,7 @@ export interface Shelf {
 // until a second picture goes on it.
 export const SHELVES: readonly Shelf[] = [
   {
-    name: 'loops',
+    name: 'feedback',
     groups: ['Feedback loops'],
     looks: [
       'theLightIsALapBehind',
@@ -288,7 +288,7 @@ export const lookMod = (look: Look | null, layers: Layers = {}): ModRouting[] =>
 export const firesOnTap = (mod: readonly ModSlot[]): boolean =>
   mod.some(s => isOneShot(s.source))
 
-// What the dice rolls on the loops tab: every subtle feedback loop the camera
+// What the dice rolls on the feedback tab: every subtle feedback loop the camera
 // can run on its own.
 export const ROLL_POOL: readonly string[] = PRESETS.filter(
   p =>
@@ -306,7 +306,7 @@ const showsPicture = (p: PresetDef): boolean =>
 // the picture, so the dice reaches the looks the tab does not list. Only the
 // mix tab rolls looks that need B.
 export function rollPool(shelf: Shelf): readonly string[] {
-  if (shelf.name === 'loops') return ROLL_POOL
+  if (shelf.name === 'feedback') return ROLL_POOL
   const mix = shelf === MIX_SHELF
   return PRESETS.filter(
     p =>

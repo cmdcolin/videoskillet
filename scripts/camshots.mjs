@@ -174,6 +174,10 @@ try {
   await page.waitForSelector('xpath/.//button[text()="Start camera"]', {
     timeout: 60000,
   })
+  // The dev server's own toolbar sits over the bottom of the page.
+  await page.addStyleTag({
+    content: 'astro-dev-toolbar { display: none !important; }',
+  })
   await clickText('Start camera')
   await page.waitForSelector('nav[aria-label="Looks"]', { timeout: 30000 })
   await settle(3000)
@@ -188,7 +192,7 @@ try {
   await shoot('tune')
   await click('button[aria-label="close"]')
   // A loop look, with the sheet open on the camera loop's knobs.
-  await click('xpath/.//button[@role="tab" and text()="loops"]')
+  await click('xpath/.//button[@role="tab" and text()="feedback"]')
   await click('[data-look="zoomBloom"]')
   await click('button[title^="every knob on the camera loop"]')
   await settle(3000)

@@ -742,9 +742,8 @@
 /* Centred while the tabs fit, and scrolled sideways once B adds the mix tab. */
 .tabs {
   display: flex;
-  gap: 2px;
   margin: -6px 0 -12px;
-  padding: 0 8px;
+  padding: 0 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -759,14 +758,14 @@
 }
 .tab {
   flex: none;
-  padding: 10px 5px 12px;
+  padding: 10px 4px 12px;
   border: 0;
   background: none;
   color: var(--fg3);
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   cursor: pointer;
 }

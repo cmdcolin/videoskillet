@@ -32,7 +32,7 @@ import {
 import type { Layers, Mix } from './looks'
 
 const ON_TABS = [...SHELVES, MIX_SHELF].flatMap(s => s.looks)
-const LOOPS = SHELVES.find(s => s.name === 'loops')?.looks ?? []
+const LOOPS = SHELVES.find(s => s.name === 'feedback')?.looks ?? []
 
 describe('the camera strip', () => {
   it('names only presets that exist', () => {
@@ -221,7 +221,7 @@ describe('lookBoard on a feedback loop', () => {
 })
 
 describe('subtleLoop', () => {
-  it('passes every loop on the loops tab', () => {
+  it('passes every loop on the feedback tab', () => {
     for (const name of LOOPS) {
       const def = PRESET_BY_NAME.get(name)
       expect(
