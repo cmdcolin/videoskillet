@@ -1,5 +1,5 @@
 // The stills the home page's phone tour shows: the camera page at a phone's
-// size, driven through a look, the tune sheet, the loops sheet, the fault pads
+// size, driven through a look, the tune sheet, its loop knobs, the fault pads
 // and the mixer.
 //
 // No phone is involved. The page's camera is `public/sample.jpg` panning on a
@@ -39,7 +39,7 @@ const CROP_H = (WIDTH * 4) / 3
 const STILLS = {
   looks: { shot: 'look', under: 'nav[aria-label="Looks"]' },
   tune: { shot: 'tune', under: 'section[aria-label="Tune the look"]' },
-  loops: { shot: 'loops', under: 'section[aria-label="Feedback loops"]' },
+  loops: { shot: 'loops', under: 'section[aria-label="Tune the look"]' },
   mix: { shot: 'mix', under: '[aria-label="Mixer"]' },
   faults: { shot: 'fault', under: '[aria-label="Faults"]' },
 }
@@ -187,7 +187,7 @@ try {
   await settle(1000)
   await shoot('tune')
   await click('button[aria-label="close"]')
-  // A loop look, with the loops sheet open on the knobs it set.
+  // A loop look, with the sheet open on the camera loop's knobs.
   await click('xpath/.//button[@role="tab" and text()="loops"]')
   await click('[data-look="zoomBloom"]')
   await click('button[title^="every knob on the camera loop"]')

@@ -509,7 +509,7 @@
   text-align: center;
 }
 
-/* The tune and feedback sheets cover everything under the picture, so the
+/* The tune sheet covers everything under the picture, so the
    whole picture stays in view and in place. */
 .sheet {
   position: absolute;
@@ -534,14 +534,6 @@
   align-items: center;
   gap: 10px;
   padding: 12px 12px 8px 20px;
-}
-.sheetTitle {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .sheetButton {
   position: relative;
@@ -596,8 +588,8 @@
   min-height: 36px;
   font-size: var(--fs-sm);
 }
-/* The feedback sheet's head names its three parts, and the sheet shows one of
-   them at a time. */
+/* The sheet's head names its parts, and the sheet shows one of them at a
+   time. */
 .places {
   flex: 1;
   display: flex;
@@ -633,8 +625,10 @@
   font-size: var(--fs-sm);
   line-height: 1.35;
 }
-.moreKnobs {
-  align-self: center;
+.sheetFoot {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
   margin-top: 8px;
 }
 .strength {

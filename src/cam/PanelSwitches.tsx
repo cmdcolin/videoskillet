@@ -3,18 +3,20 @@ import styles from './cam.module.css'
 import { LoopIcon, MixIcon, SlidersIcon } from './icons'
 import { Switch } from './Switch'
 
-export type Panel = 'tune' | 'loops' | 'mix'
+export type Panel = 'tune' | 'mix'
+export type PanelSwitch = Panel | 'loops'
 
-// The switches that open a panel, down the picture's right edge.
+// The switches that open a panel, low on the picture's right edge. Tune and
+// feedback open the same sheet, on the look's knobs and on a loop's.
 export function PanelSwitches(props: {
-  panel: Panel | null
-  onToggle: (panel: Panel) => void
+  open: PanelSwitch | null
+  onToggle: (which: PanelSwitch) => void
 }) {
-  const { panel, onToggle } = props
+  const { open, onToggle } = props
   return (
     <div className={cx(styles.switches, styles.right)}>
       <Switch
-        on={panel === 'tune'}
+        on={open === 'tune'}
         label="tune"
         title="the look's own knobs"
         onClick={() => onToggle('tune')}
@@ -22,7 +24,7 @@ export function PanelSwitches(props: {
         <SlidersIcon />
       </Switch>
       <Switch
-        on={panel === 'loops'}
+        on={open === 'loops'}
         label="feedback"
         title="every knob on the camera loop and the mixer loop, and the colour key"
         onClick={() => onToggle('loops')}
@@ -30,7 +32,7 @@ export function PanelSwitches(props: {
         <LoopIcon />
       </Switch>
       <Switch
-        on={panel === 'mix'}
+        on={open === 'mix'}
         label="sources"
         title="what is on A and B, and how the two mix"
         onClick={() => onToggle('mix')}

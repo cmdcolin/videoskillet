@@ -32,7 +32,8 @@ import {
   stackLabel,
 } from './looks'
 import { LookStrip } from './LookStrip'
-import { LOOP_KEYS, Loops } from './Loops'
+import { runningPart } from './loopParts'
+import { LOOP_KEYS } from './Loops'
 import { Mixer } from './Mixer'
 import { Modes } from './Modes'
 import { PanelSwitches } from './PanelSwitches'
@@ -59,8 +60,9 @@ import { ZoomStops } from './ZoomStops'
 import type { Transition } from '../ui/transitions'
 import type { Failure } from './failure'
 import type { CamLink } from './link'
-import type { Panel } from './PanelSwitches'
+import type { Panel, PanelSwitch } from './PanelSwitches'
 import type { Scene } from './scene'
+import type { Part } from './Tune'
 import type { Step } from './undo'
 import type { PointerEvent } from 'react'
 
@@ -145,6 +147,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const [shelfName, setShelfName] = useState(() => shelfOf(scene.look).name)
   const [faults, setFaults] = useState(false)
   const [panel, setPanel] = useState<Panel | null>(null)
+  const [part, setPart] = useState<Part>('look')
   const [help, setHelp] = useState(false)
   const [hintSeen, setHintSeen] = usePersistedFlag(HINT_STORE)
   const [comparing, setComparing] = useState(false)
@@ -192,8 +195,24 @@ export function CamPage(props: { link: CamLink | null }) {
     }
   }
 
-  // One panel is open at a time: opening one closes the one before it.
-  const toggle = (p: Panel) => setPanel(panel === p ? null : p)
+  const open: PanelSwitch | null =
+    panel === 'tune' && part !== 'look' ? 'loops' : panel
+
+  // One panel is open at a time: opening one closes the one before it. Tune
+  // opens the sheet on the look's knobs, and feedback opens it on the loop
+  // that is running.
+  const toggle = (which: PanelSwitch) => {
+    if (which === open) setPanel(null)
+    else {
+      setPanel(which === 'loops' ? 'tune' : which)
+      if (which !== 'mix')
+        setPart(
+          which === 'loops'
+            ? runningPart(boardOf(sc.now(), sliceOf(eng.layoutNow())).controls)
+            : 'look',
+        )
+    }
+  }
 
   // A tap puts a look up outright, the way a photo app's filter does, and a
   // second tap on the look already up opens its knobs.
@@ -418,7 +437,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onToggle: () => caption(!captions),
             }}
           />
-          <PanelSwitches panel={panel} onToggle={toggle} />
+          <PanelSwitches open={open} onToggle={toggle} />
           <ClipInput attach={picks.attachB} onFile={picks.clipOnB} />
           <ClipInput attach={picks.attachA} onFile={picks.clipOnA} />
           {cameraUp && !showHelp ? (
@@ -518,34 +537,28 @@ export function CamPage(props: { link: CamLink | null }) {
           onMode={shutter.setMode}
         />
 
-        {panel === 'loops' ? (
-          <Loops
+        {panel === 'tune' ? (
+          <Tune
+            title={label}
+            part={part}
+            onPart={setPart}
+            look={look}
+            layers={scene.layers}
             controls={controls()}
+            tweaked={tweaked}
+            loopsTweaked={Object.keys(scene.tweaks).some(k => LOOP_KEYS.has(k))}
             keyer={{
               on: scene.keyer !== null,
               disabled: keying || busy || (!cameraUp && scene.keyer === null),
               onSwitch: switchKeyer,
             }}
-            tweaked={Object.keys(scene.tweaks).some(k => LOOP_KEYS.has(k))}
-            shutter={sheetShutter}
-            onKnob={(key, v) => sc.turnKnob(key, v)}
-            onReset={() => sc.resetKnobs(k => !LOOP_KEYS.has(k))}
-            onClose={() => setPanel(null)}
-          />
-        ) : null}
-        {panel === 'tune' ? (
-          <Tune
-            title={label}
-            look={look}
-            layers={scene.layers}
-            controls={controls()}
-            tweaked={tweaked}
             shutter={sheetShutter}
             onStrength={s => look !== null && sc.land({ ...look, strength: s })}
             onLayer={(name, w) => sc.layer(name, w)}
             onDrop={name => sc.drop(name)}
             onKnob={(key, v) => sc.turnKnob(key, v)}
             onReset={() => sc.paint({ tweaks: {} })}
+            onResetLoops={() => sc.resetKnobs(k => !LOOP_KEYS.has(k))}
             onClose={() => setPanel(null)}
           />
         ) : null}
