@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { demuxMp4 } from './mp4demux'
 import { candidatesFor, codecFor, settingsFor, startRecording } from './record'
 
+import type { Step } from './record'
+
 describe('H.264 level selection', () => {
   it('spells profile and level into the codec string', () => {
     expect(codecFor('6400', 0x32)).toBe('avc1.640032')
@@ -303,6 +305,9 @@ describe('a live take', () => {
     expect(rec.fallback()).toEqual({
       step: 'baseline',
       error: 'OperationError: Encoding error.',
+      frames: 1,
+      held: 0,
+      chunks: 0,
     })
     expect(configured.map(c => c.slice(0, 9))).toEqual([
       'avc1.6400',
@@ -373,6 +378,39 @@ describe('a live take', () => {
   it('starts the file at the new encoder when its parameter sets differ', async () => {
     sets = [0xb2, 0xb3]
     expect(await failMidTake()).toEqual({ sets: 0xb3, samples: [2] })
+  })
+
+  it('counts the take as it stood at the first failure', async () => {
+    failing = 1
+    failAfter = 2
+    const rec = await start()
+    for (let i = 0; i < 4; i++) {
+      rec.frame(frame())
+      rec.hold()
+      await settle()
+    }
+    expect(rec.fallback()).toMatchObject({ frames: 6, held: 3, chunks: 2 })
+    rec.abort()
+  })
+
+  const startFrom = (from: Step, width = 720) =>
+    startRecording({ width, height: 528, fps: { num: 60, den: 1 }, from })
+
+  it('opens the first encoder at a remembered setting', async () => {
+    const rec = await startFrom('memory')
+    rec.frame(frame())
+    await settle()
+    expect(rec.start).toBe('memory')
+    expect(rec.fallback()).toBeNull()
+    expect(encoded.at(-1)).toMatchObject({ memory: true })
+    rec.abort()
+  })
+
+  it('opens at Baseline for a remembered crop the picture does not need', async () => {
+    const rec = await startFrom('aligned', 720)
+    expect(rec.start).toBe('baseline')
+    expect(configured[0]?.slice(0, 9)).toBe('avc1.4200')
+    rec.abort()
   })
 
   it('fails as before once every setting has failed', async () => {

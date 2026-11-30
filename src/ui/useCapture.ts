@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { heldAdapter } from '../core/gpu/context'
 import { fileName, save } from './download'
-import { isSupported, startRecording } from './record'
+import { isStep, isSupported, startRecording } from './record'
+import { readRecord, writeJSON } from './storage'
 import {
   clearTake,
   noteTake,
@@ -18,7 +19,7 @@ import type { FrameStats } from '../core/controls'
 import type { FrameSink } from '../core/gpu/frameread'
 import type { RenderHealth } from '../core/gpu/renderloop'
 import type { InputTap } from '../core/signal/audiostate'
-import type { Recorder } from './record'
+import type { Recorder, Step } from './record'
 import type { TakeNote } from './takeLog'
 import type { RefObject } from 'react'
 
@@ -48,6 +49,22 @@ interface FrameSource {
 // stopped. Reading the canvas costs the page frames, which is better than a
 // file with nothing in it.
 const ENGINE_GRACE_MS = 1000
+
+// Kept with the browser, so a browser update tries the first setting again.
+const STEP_KEY = 'videoskillet_encoder_step'
+
+const rememberedStep = (): Step => {
+  const { step, browser } = readRecord<{ step?: unknown; browser?: unknown }>(
+    STEP_KEY,
+    {},
+  )
+  return browser === navigator.userAgent && isStep(step) ? step : ''
+}
+
+const rememberStep = (step: Step) => {
+  if (step !== rememberedStep())
+    writeJSON(STEP_KEY, { step, browser: navigator.userAgent })
+}
 
 // The sizes a profile's still is tried at, largest first. 5:4, which is what the
 // home page's cards are. A card shows its still about 320px wide, and a picture
@@ -189,7 +206,14 @@ export function useCapture(
           ? ''
           : `${canvasRef.current.width}x${canvasRef.current.height}`,
       ...(r.errorName() === '' ? {} : { error: r.errorName() }),
-      ...(fallback === null ? {} : { fallback: fallback.step }),
+      ...(fallback === null
+        ? {}
+        : {
+            fallback: fallback.step,
+            failedFrames: fallback.frames,
+            failedHeld: fallback.held,
+            failedChunks: fallback.chunks,
+          }),
       ...feedRef.current(),
     }
   }
@@ -291,6 +315,7 @@ export function useCapture(
       failure = messageOf(e)
     }
     if (failure === '') {
+      rememberStep(rec.step())
       const fallback = rec.fallback()
       if (fallback !== null && noteRef.current !== null)
         reportTakeRetried(
@@ -338,6 +363,7 @@ export function useCapture(
       audio: opts.audio?.() ?? null,
       channels: opts.channels ?? 1,
       live: fromEngine,
+      from: rememberedStep(),
     }).then(
       rec => {
         if (attempt.off) {
@@ -374,6 +400,7 @@ export function useCapture(
           rendered: 0,
           placed: 0,
           ...(heldAdapter() === '' ? {} : { gpu: heldAdapter() }),
+          ...(rec.start === '' ? {} : { start: rec.start }),
           stage: 'recording',
           hidden: false,
         }

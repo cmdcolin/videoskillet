@@ -12,15 +12,23 @@ const log = vi.hoisted(() => ({
   reportLostTake: vi.fn(),
   reportTakeFailed: vi.fn(),
   reportTakeRescued: vi.fn<(note: TakeNote) => void>(),
+  reportTakeRetried: vi.fn<(note: TakeNote, message: string) => void>(),
   takeLive: vi.fn(() => Promise.resolve(false)),
 }))
 vi.mock('./takeLog', () => log)
 vi.mock('./takeSink', () => ({ sweepTakes: () => Promise.resolve(0) }))
 
-const recorder = vi.hoisted(() => ({ current: null as Recorder | null }))
+const recorder = vi.hoisted(() => ({
+  current: null as Recorder | null,
+  from: [] as unknown[],
+}))
 vi.mock('./record', () => ({
   isSupported: () => true,
-  startRecording: () => Promise.resolve(recorder.current),
+  isStep: (s: unknown) => s === '' || s === 'memory',
+  startRecording: (spec: { from?: unknown }) => {
+    recorder.from.push(spec.from)
+    return Promise.resolve(recorder.current)
+  },
 }))
 
 import { useCapture } from './useCapture'
@@ -62,6 +70,8 @@ function fakeRecorder() {
     configs: () => 0,
     error: () => '',
     errorName: () => '',
+    start: '',
+    step: () => '',
     fallback: () => null,
   }
   return rec
@@ -276,5 +286,75 @@ describe('useCapture, a live take', () => {
       readError: 'attach: usage refused',
     })
     expect((recorder.current?.encoded() ?? 0) - before).toBeGreaterThan(5)
+  })
+})
+
+describe('useCapture, a take whose encoder fell back', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
+    localStorage.clear()
+    recorder.from.length = 0
+    for (const f of Object.values(log)) f.mockClear()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const fellBack = (): Recorder => ({
+    ...fakeRecorder(),
+    step: () => 'memory',
+    fallback: () => ({
+      step: 'memory',
+      error: 'OperationError: Encoding error.',
+      frames: 40,
+      held: 12,
+      chunks: 25,
+    }),
+  })
+
+  const recordOnce = async () => {
+    const { result, unmount } = renderHook(() =>
+      useCapture({ current: canvas() }, 'test', () => {}, undefined, {
+        clock: true,
+      }),
+    )
+    await start(result)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(100)
+    })
+    await act(async () => {
+      result.current.toggleRecord()
+      await vi.advanceTimersByTimeAsync(0)
+    })
+    unmount()
+  }
+
+  it('reports where the first encoder failed', async () => {
+    recorder.current = fellBack()
+    await recordOnce()
+    expect(log.reportTakeRetried.mock.calls[0]?.[0]).toMatchObject({
+      fallback: 'memory',
+      failedFrames: 40,
+      failedHeld: 12,
+      failedChunks: 25,
+    })
+  })
+
+  it('starts the next take at the setting the last one saved at', async () => {
+    recorder.current = fellBack()
+    await recordOnce()
+    recorder.current = fakeRecorder()
+    await recordOnce()
+    expect(recorder.from).toEqual(['', 'memory'])
+  })
+
+  it('tries the first setting again after the browser updates', async () => {
+    recorder.current = fellBack()
+    await recordOnce()
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('next browser')
+    await recordOnce()
+    expect(recorder.from).toEqual(['', ''])
   })
 })

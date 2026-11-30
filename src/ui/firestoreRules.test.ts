@@ -580,6 +580,20 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
           .add(report({ kind: 'retried', fallback: 'constant' })),
       )
       await assertSucceeds(
+        asAnon()
+          .collection('takeReports')
+          .add(
+            report({
+              kind: 'retried',
+              start: 'memory',
+              fallback: 'baseline',
+              failedFrames: 120,
+              failedHeld: 40,
+              failedChunks: 78,
+            }),
+          ),
+      )
+      await assertSucceeds(
         asAnon().collection('takeReports').add({
           kind: 'failed',
           version: '2.6.0',
@@ -607,6 +621,10 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
       await add({ gpu: 'x'.repeat(101) })
       await add({ placed: '3' })
       await add({ fallback: 'x'.repeat(17) })
+      await add({ start: 'x'.repeat(17) })
+      await add({ failedFrames: '120' })
+      await add({ failedHeld: '40' })
+      await add({ failedChunks: '78' })
       await add({ engineFps: '12' })
       await add({ engineFrame: '4' })
       await add({ loop: 'x'.repeat(17) })

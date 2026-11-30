@@ -60,9 +60,16 @@ const block = r =>
           `  engine at ${r.engineFps} fps${r.engineFrame === undefined ? '' : ` and frame ${r.engineFrame}`} when attached, ${r.loop === undefined ? '' : `${r.loop === 'destroyed' ? 'engine destroyed' : `loop ${r.loop}`} and called ${plural(r.refreshes ?? 0, 'time')} since, `}${r.throttled === true ? 'dropping frames for a slow GPU' : 'not throttled'}, ${plural(r.renderErrors ?? 0, 'render error')}`,
         ]),
     ...(r.renderError === undefined ? [] : [`  render: ${r.renderError}`]),
+    ...(r.start === undefined
+      ? []
+      : [
+          `  encoder started at the ${r.start} setting an earlier take saved at`,
+        ]),
     ...(r.fallback === undefined
       ? []
-      : [`  encoder fell back to the ${r.fallback} setting`]),
+      : [
+          `  encoder fell back to the ${r.fallback} setting${r.failedFrames === undefined ? '' : ` after ${r.failedFrames} frames, ${r.failedHeld ?? '?'} held, ${r.failedChunks ?? '?'} chunks back`}`,
+        ]),
     ...(r.message === undefined
       ? []
       : [`  ${r.error === undefined ? '' : `${r.error}: `}${r.message}`]),

@@ -149,6 +149,28 @@ describe('digest', () => {
     expect(text).toContain('  Encoding error.')
   })
 
+  it('says where the encoder failed and which setting a take started at', () => {
+    const { text } = digest(
+      [
+        report({
+          kind: 'retried',
+          start: 'memory',
+          fallback: 'baseline',
+          failedFrames: 120,
+          failedHeld: 40,
+          failedChunks: 78,
+        }),
+      ],
+      1,
+    )
+    expect(text).toContain(
+      '  encoder started at the memory setting an earlier take saved at',
+    )
+    expect(text).toContain(
+      '  encoder fell back to the baseline setting after 120 frames, 40 held, 78 chunks back',
+    )
+  })
+
   it('shows a failure message and a sparse report', () => {
     const { text } = digest(
       [

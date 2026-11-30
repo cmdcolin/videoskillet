@@ -27,6 +27,7 @@ const STRINGS: Record<string, number> = {
   gpu: 100,
   renderError: 100,
   fallback: 16,
+  start: 16,
   loop: 16,
 }
 // The flags, which are reported the same way the numbers are.
@@ -52,6 +53,9 @@ const NUMBERS = new Set([
   'engineFrame',
   'refreshes',
   'renderErrors',
+  'failedFrames',
+  'failedHeld',
+  'failedChunks',
 ])
 
 // Only the fields the rule admits, at the types and lengths it admits. A note
@@ -124,8 +128,13 @@ export interface TakeNote {
   renderError?: string
   // The GPU adapter the engine runs on, as the console trace names it.
   gpu?: string
-  // The setting a take fell back to after its encoder failed.
+  // The setting a take started at, when an earlier take on this device fell
+  // back to it.
+  start?: string
   fallback?: string
+  failedFrames?: number
+  failedHeld?: number
+  failedChunks?: number
   // The DOMException name of the encoder's error, which Chrome reports when
   // its message says nothing.
   error?: string

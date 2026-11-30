@@ -159,6 +159,7 @@ interface RecorderSpec {
   // Whether frames arrive through `place`, which needs the audio clock read
   // ahead of the first one.
   live?: boolean
+  from?: Step
 }
 
 export interface Recorder {
@@ -224,9 +225,17 @@ export interface Recorder {
   // platform encode is always "Encoding error.", so the name is most of what
   // a report learns.
   errorName: () => string
-  // The setting the take fell back to after its encoder failed, and the first
-  // failure's error, or null.
-  fallback: () => { step: Step; error: string } | null
+  start: Step
+  step: () => Step
+  // Null for a take whose encoder never failed. The counts are as of the
+  // first failure.
+  fallback: () => {
+    step: Step
+    error: string
+    frames: number
+    held: number
+    chunks: number
+  } | null
 }
 
 export function isSupported(): boolean {
@@ -257,7 +266,10 @@ const even = (n: number): number => Math.max(2, n - (n % 2))
 // WebGPU canvas is a GPU texture that Chrome converts for MediaCodec on the
 // GPU, and a frame in memory is converted on the CPU instead. Three reopens
 // at most, because the picture holds still while each new encoder starts.
-type Step = '' | 'memory' | 'baseline' | 'aligned'
+const STEPS = ['', 'memory', 'baseline', 'aligned'] as const
+export type Step = (typeof STEPS)[number]
+
+export const isStep = (s: unknown): s is Step => STEPS.some(t => t === s)
 
 interface Setting {
   step: Step
@@ -417,8 +429,11 @@ export async function startRecording(spec: RecorderSpec): Promise<Recorder> {
   }
 
   const settings = settingsFor(even(spec.width), even(spec.height))
-  let attempt = 0
+  const from = settings.findIndex(s => s.step === (spec.from ?? ''))
+  const lastSetting = settings.length - 1
+  let attempt = from === -1 ? lastSetting : from
   let firstError = ''
+  let failedAt = { frames: 0, held: 0, chunks: 0 }
   let needsKey = false
   let reopened = false
 
@@ -431,7 +446,10 @@ export async function startRecording(spec: RecorderSpec): Promise<Recorder> {
         const name = e instanceof Error ? e.name : ''
         const message = e instanceof Error ? e.message : String(e)
         if (!closed && attempt < settings.length - 1) {
-          if (firstError === '') firstError = describe(name, message)
+          if (firstError === '') {
+            firstError = describe(name, message)
+            failedAt = { frames: count, held, chunks }
+          }
           void fallBack(name, message)
         } else {
           failure = message
@@ -469,7 +487,7 @@ export async function startRecording(spec: RecorderSpec): Promise<Recorder> {
     }
   }
 
-  const first = settings[0]
+  const first = settings[attempt]
   const codec = first === undefined ? '' : await supportedCodec(first)
   if (first === undefined || codec === '') {
     throw new Error(
@@ -554,8 +572,12 @@ export async function startRecording(spec: RecorderSpec): Promise<Recorder> {
   return {
     codec,
     hardware,
+    start: first.step,
+    step: () => setting.step,
     fallback: () =>
-      setting.step === '' ? null : { step: setting.step, error: firstError },
+      firstError === ''
+        ? null
+        : { step: setting.step, error: firstError, ...failedAt },
     clock: sound === null ? 'wall' : 'audio',
     frames: () => count,
     placed: () => placed,
