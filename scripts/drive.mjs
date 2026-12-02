@@ -311,20 +311,10 @@ export function installHelpers() {
       const oc = new OffscreenCanvas(cv.width, cv.height)
       const g = oc.getContext('2d')
       g.drawImage(cv, 0, 0)
+      const d = g.getImageData(0, 0, cv.width, cv.height).data
       let peak = 0
-      for (const [x, y] of [
-        [0.2, 0.3],
-        [0.5, 0.5],
-        [0.8, 0.7],
-        [0.5, 0.85],
-      ]) {
-        const d = g.getImageData(
-          Math.round(x * cv.width),
-          Math.round(y * cv.height),
-          1,
-          1,
-        ).data
-        peak = Math.max(peak, d[0], d[1], d[2])
+      for (let i = 0; i < d.length; i += 4 * 97) {
+        peak = Math.max(peak, d[i], d[i + 1], d[i + 2])
       }
       const err = [...document.querySelectorAll('div[class*="error_"]')]
         .map(el => el.textContent.trim())
