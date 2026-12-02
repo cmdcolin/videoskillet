@@ -85,10 +85,10 @@ test.each(published)('%s: %s', (_page, query) => {
   }
 
   // A demo is a look, not one knob. The floor sits well under the narrowest
-  // published demo (the feedback-only patch moves fifteen) because a demo is
-  // allowed to be a single group of the panel; it is here to catch an empty or
-  // gutted link, not to police how large a demo has to be.
-  expect(Object.keys(look).length).toBeGreaterThan(10)
+  // published demo (Puppeteer moves ten) because a demo is allowed to be a
+  // single group of the panel; it is here to catch an empty or gutted link, not
+  // to police how large a demo has to be.
+  expect(Object.keys(look).length).toBeGreaterThan(6)
 
   for (const [key, v] of Object.entries(look)) {
     const def = SLIDER_BY_KEY.get(key as ControlKey)
