@@ -46,19 +46,34 @@ const KEYER_SWITCHES: Partial<Controls> = {
   pipKey: 0,
 }
 
-// The keyer knobs the loops sheet shows, its main ones first.
+// What the keyer cuts by: the backing colour, or the person a segmenter finds
+// in the camera.
+export type KeyBy = 'colour' | 'person'
+
+// The keyer knobs the loops sheet shows for each, the main ones first. The
+// person key arrives as alpha, which the hue, spill and additive knobs leave
+// alone.
 export const KEYER_KNOBS = {
-  main: ['bKeyAcceptDeg', 'bKeyFill', 'bKeyFillMixA', 'bKeyFillHueDeg'],
-  more: [
-    'bKeyClip',
-    'bKeySoft',
-    'bKeySpill',
-    'bKeyDelayUs',
-    'bKeyAdditive',
-    'bKeyLevel',
-    'bKeyBackY',
-  ],
-} as const satisfies Record<string, readonly ControlKey[]>
+  colour: {
+    main: ['bKeyAcceptDeg', 'bKeyFill', 'bKeyFillMixA', 'bKeyFillHueDeg'],
+    more: [
+      'bKeyClip',
+      'bKeySoft',
+      'bKeySpill',
+      'bKeyDelayUs',
+      'bKeyAdditive',
+      'bKeyLevel',
+      'bKeyBackY',
+    ],
+  },
+  person: {
+    main: ['bKeyFill', 'bKeyFillMixA', 'bKeyFillHueDeg'],
+    more: ['bKeyClip', 'bKeySoft', 'bKeyDelayUs'],
+  },
+} as const satisfies Record<
+  KeyBy,
+  { main: readonly ControlKey[]; more: readonly ControlKey[] }
+>
 
 // The backing as a tap measured it on the camera: its chroma magnitude, which
 // lies along the key hue the same tap aimed, and its luma.
@@ -67,12 +82,11 @@ export interface Backing {
   luma: number
 }
 
-// The colour key on B. Switched on without a tap there is no backing measured,
-// and the additive keyer keeps the board's own calibration.
-export interface Keyer {
-  hue: number
-  backing: Backing | null
-}
+// The key on B. A colour key switched on without a tap has no backing
+// measured, and the additive keyer keeps the board's own calibration.
+export type Keyer =
+  | { by: 'colour'; hue: number; backing: Backing | null }
+  | { by: 'person' }
 
 export function backingOf(r: number, g: number, b: number): Backing {
   const { u, v } = chromaOf(r, g, b)
@@ -94,17 +108,17 @@ export const calibrated = (b: Backing, gain: number) => ({
 })
 
 // The keyer sees B's colour after B's hue trim, so the camera's hue is moved
-// round by it to land on the backing.
+// round by it to land on the backing. The person key patches B's alpha into
+// the key input instead.
 export function keyOn(c: Controls, tweaks: Partial<Controls>, keyer: Keyer) {
   const backing =
-    keyer.backing === null
-      ? {}
-      : calibrated(keyer.backing, { ...c, ...tweaks }.bVidGain)
+    keyer.by === 'colour' && keyer.backing !== null
+      ? calibrated(keyer.backing, { ...c, ...tweaks }.bVidGain)
+      : {}
   const keyed = { ...c, ...KEYER, ...backing, ...tweaks, ...KEYER_SWITCHES }
-  return {
-    ...keyed,
-    bKeyHueDeg: Math.round(wrapDeg(keyer.hue + keyed.bHueDeg)),
-  }
+  return keyer.by === 'colour'
+    ? { ...keyed, bKeyHueDeg: Math.round(wrapDeg(keyer.hue + keyed.bHueDeg)) }
+    : { ...keyed, bKeySource: 1 }
 }
 
 // Where a point on the picture lands on the camera's own frame, both in 0..1.

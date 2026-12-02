@@ -39,10 +39,14 @@ describe('the chroma keyer in a step', () => {
   const blue = { level: 0.25, luma: 0.2 }
   const keyed: Scene = {
     ...scene,
-    keyer: { hue: 120, backing: green },
+    keyer: { by: 'colour', hue: 120, backing: green },
     hue: 120,
   }
-  const retapped = { ...keyed, keyer: { hue: 200, backing: blue }, hue: 200 }
+  const retapped: Scene = {
+    ...keyed,
+    keyer: { by: 'colour', hue: 200, backing: blue },
+    hue: 200,
+  }
 
   it('sees a tap that re-aims the keyer', () => {
     expect(changesStep(keyed, retapped)).toBe(true)
@@ -56,7 +60,7 @@ describe('the chroma keyer in a step', () => {
   it('puts back where a tap aimed the keyer and the backing it measured', () => {
     expect(restored(retapped, stepOf(keyed))).toMatchObject({
       hue: 120,
-      keyer: { hue: 120, backing: green },
+      keyer: { by: 'colour', hue: 120, backing: green },
     })
   })
 
@@ -69,6 +73,12 @@ describe('the chroma keyer in a step', () => {
     expect(after.bKeyLevel).toBe(before.bKeyLevel)
     expect(after.bKeyBackY).toBe(before.bKeyBackY)
     expect(boardOf(retapped, 1).controls.bKeyLevel).not.toBe(before.bKeyLevel)
+  })
+
+  it('ignores the keyer switched between colour and person', () => {
+    const person: Scene = { ...keyed, keyer: { by: 'person' } }
+    expect(changesStep(keyed, person)).toBe(false)
+    expect(restored(person, stepOf(keyed)).keyer).toEqual({ by: 'person' })
   })
 
   it('leaves the keyer off when it was switched off since', () => {

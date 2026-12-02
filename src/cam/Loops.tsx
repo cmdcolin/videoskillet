@@ -10,6 +10,7 @@ import { LOOP_PARTS } from './loopParts'
 
 import type { ControlKey, Controls } from '../core/controls'
 import type { LoopPlace, SliderDef } from '../ui/controls'
+import type { KeyBy } from './keyed'
 import type { LoopPart } from './loopParts'
 
 // The knobs that do most of each loop's work, in the order a hand reaches for
@@ -39,20 +40,23 @@ const sliders = (place: LoopPlace, more: boolean) => {
   return more ? [...main, ...all.filter(s => !main.includes(s))] : main
 }
 
-const keyerSliders = (more: boolean): SliderDef[] =>
-  [...KEYER_KNOBS.main, ...(more ? KEYER_KNOBS.more : [])].flatMap(
+const keyerSliders = (by: KeyBy, more: boolean): SliderDef[] =>
+  [...KEYER_KNOBS[by].main, ...(more ? KEYER_KNOBS[by].more : [])].flatMap(
     k => SLIDER_BY_KEY.get(k) ?? [],
   )
 
 export interface KeyerSwitch {
-  on: boolean
+  by: KeyBy | null
   disabled: boolean
-  onSwitch: (on: boolean) => void
+  onSwitch: (by: KeyBy | null) => void
 }
 
+const KEY_CHOICES: (KeyBy | null)[] = [null, 'colour', 'person']
+
 // One part of the set's feedback, whatever look is up: the camera loop, the
-// mixer loop, or the chroma keyer, which switches the camera onto B and fills
-// what it cuts from the frame store. Each shows its main knobs, and the rest
+// mixer loop, or the keyer, which switches the camera onto B, cuts it by a
+// colour or by the person in it, and fills what it cuts from the frame
+// store. Each shows its main knobs, and the rest
 // of them after `more knobs`. A knob moved here lands on top of the look, the
 // same as one of the look's own.
 export function LoopKnobs(props: {
@@ -69,9 +73,9 @@ export function LoopKnobs(props: {
   const shown = LOOP_PARTS.find(p => p.part === part) ?? LOOP_PARTS[0]!
   const defs =
     part === 'key'
-      ? props.keyer.on
-        ? keyerSliders(more)
-        : []
+      ? props.keyer.by === null
+        ? []
+        : keyerSliders(props.keyer.by, more)
       : sliders(part, more)
   return (
     <>
@@ -85,18 +89,18 @@ export function LoopKnobs(props: {
         <div className={styles.knob}>
           <span className={styles.knobName}>key</span>
           <span className={styles.choices}>
-            {[false, true].map(on => (
+            {KEY_CHOICES.map(by => (
               <button
-                key={String(on)}
+                key={by ?? 'off'}
                 className={cx(
                   styles.choice,
-                  props.keyer.on === on && styles.choiceOn,
+                  props.keyer.by === by && styles.choiceOn,
                 )}
-                aria-pressed={props.keyer.on === on}
+                aria-pressed={props.keyer.by === by}
                 disabled={props.keyer.disabled}
-                onClick={() => props.keyer.onSwitch(on)}
+                onClick={() => props.keyer.onSwitch(by)}
               >
-                {on ? 'on' : 'off'}
+                {by ?? 'off'}
               </button>
             ))}
           </span>
@@ -111,7 +115,7 @@ export function LoopKnobs(props: {
         />
       ))}
       <div className={styles.sheetFoot}>
-        {part === 'key' && !props.keyer.on ? null : (
+        {part === 'key' && props.keyer.by === null ? null : (
           <button
             className={styles.sheetButton}
             aria-pressed={more}
@@ -136,5 +140,5 @@ export function LoopKnobs(props: {
 // knobs alone.
 export const LOOP_KEYS: ReadonlySet<string> = new Set([
   ...LOOP_PLACES.flatMap(place => sliders(place, true).map(s => s.key)),
-  ...keyerSliders(true).map(s => s.key),
+  ...keyerSliders('colour', true).map(s => s.key),
 ])

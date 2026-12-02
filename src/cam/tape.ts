@@ -192,17 +192,19 @@ export interface Relay {
   stop: () => void
 }
 
-// A live picture for source B, laid down each frame the way a tape is
-// recorded, in whatever layout the set has now. A phone turned in the hand
-// changes the camera's frame size and the set's layout, and the canvas is laid
-// again to follow them. Handed a function, the relay asks it for the camera
-// every frame, so it follows the camera on A through a flip. That relay runs
-// on the display's frames, since a camera it has left stops calling back.
-export async function relayCamera(
+// Lays the camera on `canvas` every frame, the way a tape is recorded, in
+// whatever layout the set has now, and hands each laid frame to `onLaid`. A
+// phone turned in the hand changes the camera's frame size and the set's
+// layout, and the canvas is laid again to follow them. Handed a function, it
+// asks for the camera every frame, so it follows the camera on A through a
+// flip, and runs on the display's frames, since a camera it has left stops
+// calling back.
+export function followCamera(
   source: Camera | (() => Camera | null),
   layout: () => Layout,
-): Promise<Relay> {
-  const canvas = document.createElement('canvas')
+  canvas: HTMLCanvasElement,
+  onLaid: () => void,
+) {
   const g = context(canvas)
   const camera = typeof source === 'function' ? source : () => source
   const clock =
@@ -222,7 +224,10 @@ export async function relayCamera(
         laid = cam.video
         draw = lay(canvas, g, cam, layout())
       }
-      draw?.(cam.crop)
+      if (draw !== null) {
+        draw(cam.crop)
+        onLaid()
+      }
     }
     pending =
       clock !== null
@@ -230,14 +235,27 @@ export async function relayCamera(
         : requestAnimationFrame(tick)
   }
   tick()
+  return () => {
+    if (clock !== null) clock.cancelVideoFrameCallback(pending)
+    else cancelAnimationFrame(pending)
+  }
+}
+
+// A live picture for source B: the camera as `followCamera` lays it, streamed
+// into a video the engine plays.
+export async function relayCamera(
+  source: Camera | (() => Camera | null),
+  layout: () => Layout,
+): Promise<Relay> {
+  const canvas = document.createElement('canvas')
+  const halt = followCamera(source, layout, canvas, () => {})
   const stream = canvas.captureStream(FPS)
   const video = document.createElement('video')
   video.muted = true
   video.playsInline = true
   video.srcObject = stream
   const stop = () => {
-    if (clock !== null) clock.cancelVideoFrameCallback(pending)
-    else cancelAnimationFrame(pending)
+    halt()
     for (const t of stream.getTracks()) t.stop()
     video.srcObject = null
   }

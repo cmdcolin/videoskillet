@@ -10,6 +10,7 @@ export type During =
   | 'tape'
   | 'second camera'
   | 'camera on B'
+  | 'person key'
   | 'shutter'
 
 // Something that went wrong, kept as it was thrown and worded where it is

@@ -94,8 +94,16 @@ describe('the camera scene', () => {
 
   it('holds A while the chroma keyer is on', () => {
     const { hook, holdA } = mount()
-    act(() => hook.result.current.paint({ keyer: { hue: 120, backing: null } }))
-    act(() => hook.result.current.paint({ keyer: { hue: 200, backing: null } }))
+    act(() =>
+      hook.result.current.paint({
+        keyer: { by: 'colour', hue: 120, backing: null },
+      }),
+    )
+    act(() =>
+      hook.result.current.paint({
+        keyer: { by: 'colour', hue: 200, backing: null },
+      }),
+    )
     act(() => hook.result.current.mixWith(null))
     expect(holdA.mock.calls).toEqual([[true], [false]])
   })
