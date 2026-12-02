@@ -3,9 +3,11 @@ import styles from './cam.module.css'
 
 import type { ReactNode } from 'react'
 
-// A round switch on the picture with its name under it.
+// A round switch on the picture with its name under it. A loading switch
+// turns a ring round its icon until what it switched on arrives.
 export function Switch(props: {
   on: boolean
+  loading?: boolean
   label: string
   title: string
   disabled?: boolean
@@ -20,7 +22,13 @@ export function Switch(props: {
       disabled={props.disabled}
       onClick={() => props.onClick()}
     >
-      <span className={cx(styles.switchDot, props.on && styles.on)}>
+      <span
+        className={cx(
+          styles.switchDot,
+          props.on && styles.on,
+          props.loading === true && styles.loading,
+        )}
+      >
         {props.children}
       </span>
       <span className={styles.switchLabel}>{props.label}</span>

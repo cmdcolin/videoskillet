@@ -23,8 +23,8 @@ export const LOOP_PARTS: {
   {
     part: 'key',
     tab: 'key',
-    name: 'colour key',
+    name: 'key',
     about:
-      'the camera keyed on a colour, filled from the mixer’s frame store; tap the picture to pick the colour',
+      'the camera keyed on a colour or on the person in it, filled from the mixer’s frame store; for a colour key, tap the picture to pick the colour',
   },
 ]

@@ -1,9 +1,9 @@
 import type { Keyer } from './keyed'
 import type { Scene } from './scene'
 
-// Undo takes back the look, the knobs and where a tap aimed. The mixer, and
-// whether the chroma keyer is on, are left where they are, because each one
-// also changes what is on B.
+// Undo takes back the look, the knobs and where a tap aimed. The mixer, whether
+// the keyer is on and what it keys by are left where they are, because each
+// one also changes what is on B.
 export type Step = Pick<
   Scene,
   'base' | 'look' | 'layers' | 'tweaks' | 'hue' | 'keyer'
@@ -23,7 +23,10 @@ export const stepOf = (s: Scene): Step => ({
 })
 
 const reaimed = (before: Keyer | null, after: Keyer | null) =>
-  before !== null && after !== null && before !== after
+  before !== null &&
+  after !== null &&
+  before.by === after.by &&
+  before !== after
 
 export const changesStep = (before: Scene, after: Scene) =>
   before.base !== after.base ||
@@ -33,10 +36,14 @@ export const changesStep = (before: Scene, after: Scene) =>
   before.hue !== after.hue ||
   reaimed(before.keyer, after.keyer)
 
-// The step put back over `now`, keeping the keyer on or off as it is now.
+// The step put back over `now`, keeping the keyer on or off, and what it
+// keys by, as it is now.
 export const restored = (now: Scene, step: Step): Partial<Scene> => ({
   ...step,
-  keyer: now.keyer !== null && step.keyer !== null ? step.keyer : now.keyer,
+  keyer:
+    now.keyer !== null && step.keyer?.by === now.keyer.by
+      ? step.keyer
+      : now.keyer,
 })
 
 export const banked = (

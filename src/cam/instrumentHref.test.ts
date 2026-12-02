@@ -52,7 +52,7 @@ describe('the full-app link', () => {
       ...CLEAN,
       look: null,
       mix: null,
-      keyer: { hue: 241, backing: { level: 0.42, luma: 0.55 } },
+      keyer: { by: 'colour', hue: 241, backing: { level: 0.42, luma: 0.55 } },
     }
     const { controls } = opened(instrumentHref(scene, 'webcam', 'bars'))
     const want = boardOf(scene, 1).controls
@@ -66,7 +66,7 @@ describe('the full-app link', () => {
       ...CLEAN,
       look: null,
       mix: { mode: 'dissolve', fader: 0.25 },
-      keyer: { hue: 120, backing: null },
+      keyer: { by: 'colour', hue: 120, backing: null },
     }
     const { q, params, controls } = opened(instrumentHref(scene, null, null))
     expect(params.damaged).toBe(false)

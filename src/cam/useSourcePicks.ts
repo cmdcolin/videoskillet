@@ -41,7 +41,8 @@ export function useSourcePicks(opts: {
   // The camera leaving A takes its copy off B with it.
   const stopCamera = () => {
     cam.stop()
-    if (second.holds() === 'same') takeOff()
+    const held = second.holds()
+    if (held === 'same' || held === 'matte') takeOff()
   }
 
   // Starting the camera or turning it round by hand is a pick on A, so a clip
@@ -87,16 +88,16 @@ export function useSourcePicks(opts: {
     onError(null)
     void second.record().then(got => landed(got, 'record'))
   }
-  // The camera on B as well as A, for the chroma keyer, which leaves the panels
-  // where they are.
-  const keySame = async () => {
+  // The camera on B as well as A, for the keyer, with the person in it keyed
+  // by `matte`. It leaves the panels where they are.
+  const keySame = async (matte: boolean) => {
     onError(null)
-    const got = await second.loadSame()
+    const got = await second.loadSame(matte)
     if (got === 'shown') setPicked('same')
     return got
   }
   const putSame = () =>
-    void keySame().then(got => {
+    void keySame(false).then(got => {
       if (got === 'shown') opts.onMixing()
       else if (got === 'failed') takeOff()
     })
