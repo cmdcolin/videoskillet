@@ -156,5 +156,12 @@
     "gallery": true,
     "says": "A clip of a carousel patched into the control inputs of the delay line and the level control on input A's cable, so it steers the picture without ever reaching the screen. Wherever the carousel is bright, the picture of a woman in a red phone box comes out later and dimmer, so it smears sideways along the carousel's shapes, and every 0.28 µs of delay turns its hue a full circle against the burst. Clips from Debora Fantini by Say Goodnight Films and Gloria Sol in Paris by night by Fred's Angels (both CC BY 3.0).",
     "query": "#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&vurlb=https://myloveydove.com/videoskillet/sources/paris-carousel.webm&set=synthCvSrc:2,synthDelayUs:8,synthVca:0.4,bGain:0,chromaGain:1.5,crtSat:1.3,killThresh:0,accLagLines:30,afpcLagLines:40,matrixClip:1"
+  },
+  {
+    "name": "Twirlwind",
+    "showcase": false,
+    "gallery": true,
+    "says": "A rhythmic gymnast cut out of her training footage with a matting model and keyed off her own alpha over black. The keyer fills from the mixer's frame store, which records every third frame, and a hue trim on the store's output turns each generation of copies 30° further round the colour wheel, so her ribbon leaves loops of rainbow that fade back to black. Clip from Varvara Filiou (GRE) ribbon, 2016 Thiais trainings, by thelegendofNeshka (CC BY 3.0).",
+    "query": "#iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0.05,bKeyFillHueDeg:30"
   }
 ]
