@@ -119,7 +119,12 @@ const mountPage = () => {
   const { result } = renderHook(() => {
     const srcA = useSourceA({ showVideo, showPattern: vi.fn() }, vi.fn())
     const second = useSecond(
-      { camera: () => null, showSecond: vi.fn(), layoutNow: () => 'whole' },
+      {
+        camera: () => null,
+        showSecond: vi.fn(),
+        paintSecond: vi.fn(),
+        layoutNow: () => 'whole',
+      },
       cam,
       vi.fn(),
       null,

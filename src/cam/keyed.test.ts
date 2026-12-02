@@ -15,6 +15,7 @@ import {
 import { CLEAN, boardOf } from './scene'
 import { cropRect } from './zoom'
 
+import type { Keyer } from './keyed'
 import type { Scene } from './scene'
 
 describe('chromaHue', () => {
@@ -62,7 +63,7 @@ describe('aimKey', () => {
   })
 })
 
-const aimed = (hue: number) => ({ hue, backing: null })
+const aimed = (hue: number): Keyer => ({ by: 'colour', hue, backing: null })
 
 describe('backingOf', () => {
   it('measures a backing as its chroma magnitude and its luma', () => {
@@ -127,6 +128,7 @@ describe('keyOn', () => {
       DEFAULT_CONTROLS,
       {},
       {
+        by: 'colour',
         hue: 241,
         backing: { level: 0.4, luma: 0.5 },
       },
@@ -137,7 +139,11 @@ describe('keyOn', () => {
   })
 
   it("calibrates against B's video gain as turned", () => {
-    const keyer = { hue: 241, backing: { level: 0.4, luma: 0.5 } }
+    const keyer: Keyer = {
+      by: 'colour',
+      hue: 241,
+      backing: { level: 0.4, luma: 0.5 },
+    }
     const c = keyOn(
       { ...DEFAULT_CONTROLS, bVidGain: 1.2 },
       { bVidGain: 1.5 },
@@ -157,7 +163,7 @@ describe('keyOn', () => {
     const c = keyOn(
       DEFAULT_CONTROLS,
       { bKeyAdditive: 1, bKeyLevel: 0.2 },
-      { hue: 241, backing: { level: 0.4, luma: 0.5 } },
+      { by: 'colour', hue: 241, backing: { level: 0.4, luma: 0.5 } },
     )
     expect(c.bKeyAdditive).toBe(1)
     expect(c.bKeyLevel).toBe(0.2)
@@ -172,6 +178,15 @@ describe('keyOn', () => {
     )
     expect(c).toMatchObject({ bGain: 1, bKey: 1, pipMix: 0, bKeyHueDeg: 200 })
   })
+  it('keys a person on the alpha of B, filled from the frame store', () => {
+    const c = keyOn(DEFAULT_CONTROLS, { bKeyHueDeg: 10 }, { by: 'person' })
+    expect(c).toMatchObject({ bKey: 1, bKeySource: 1, bKeyFill: 2 })
+    expect(c.bKeyHueDeg).toBe(10)
+  })
+
+  it('keeps the colour key on the chroma slice', () => {
+    expect(keyOn(DEFAULT_CONTROLS, {}, aimed(241)).bKeySource).toBe(0)
+  })
 })
 
 describe('a scene with the keyer on', () => {
@@ -179,7 +194,7 @@ describe('a scene with the keyer on', () => {
     ...CLEAN,
     look: null,
     mix: { mode: 'wipe', fader: 0.3 },
-    keyer: { hue: 241, backing: backingOf(0.1, 0.8, 0.2) },
+    keyer: { by: 'colour', hue: 241, backing: backingOf(0.1, 0.8, 0.2) },
   }
 
   it('sets the mixer over whatever mode it was in', () => {

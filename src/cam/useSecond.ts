@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { usePersistedString } from '../ui/storage'
 import { dualAfter } from './dual'
+import { matteCamera } from './matte'
 import {
   TAPE_SECONDS,
   dropLoop,
@@ -14,18 +15,20 @@ import { replay, useOnReturn } from './useReplay'
 
 import type { OtherAnswer } from './dual'
 import type { During, Failure } from './failure'
+import type { Matte } from './matte'
 import type { Pattern } from './patterns'
 import type { Camera, Layout, Loop, Relay } from './tape'
 import type { Shown } from './useCamEngine'
 import type { Opened } from './useCamera'
 
 // What is on source B: a tape of one camera, the other camera live, the camera
-// on A live, a clip from the phone's library, or a pattern the set makes
-// itself.
+// on A live, the camera on A keyed by the person in it, a clip from the
+// phone's library, or a pattern the set makes itself.
 type Second =
   | { kind: 'tape'; url: string; video: HTMLVideoElement }
   | { kind: 'live'; cam: Opened; relay: Relay }
   | { kind: 'same'; relay: Relay }
+  | { kind: 'matte'; matte: Matte }
   | { kind: 'clip'; url: string; video: HTMLVideoElement; relay: Relay }
   | { kind: 'pattern'; pattern: Pattern }
 
@@ -41,6 +44,10 @@ const unload = (b: Second) => {
     return
   }
   if (b.kind === 'pattern') return
+  if (b.kind === 'matte') {
+    b.matte.stop()
+    return
+  }
   if (b.kind === 'same') {
     b.relay.stop()
     return
@@ -54,7 +61,7 @@ export type Landing = 'shown' | 'failed' | 'superseded'
 type Loaded = 'live' | 'tape' | 'failed' | 'superseded'
 
 const videosOf = (b: Second | null): HTMLVideoElement[] => {
-  if (b === null || b.kind === 'pattern') return []
+  if (b === null || b.kind === 'pattern' || b.kind === 'matte') return []
   if (b.kind === 'live') return [b.cam.video, b.relay.video]
   if (b.kind === 'clip') return [b.video, b.relay.video]
   if (b.kind === 'same') return [b.relay.video]
@@ -72,6 +79,7 @@ export function useSecond(
   eng: {
     camera: () => Camera | null
     showSecond: (second: Shown['second']) => void
+    paintSecond: (canvas: OffscreenCanvas) => void
     layoutNow: () => Layout
   },
   cam: {
@@ -114,9 +122,11 @@ export function useSecond(
         ? null
         : next.kind === 'pattern'
           ? next.pattern
-          : next.kind === 'tape'
-            ? next.video
-            : next.relay.video,
+          : next.kind === 'matte'
+            ? next.matte.canvas
+            : next.kind === 'tape'
+              ? next.video
+              : next.relay.video,
     )
   }
 
@@ -247,9 +257,10 @@ export function useSecond(
     return blocked ? 'failed' : tape(turn.current)
   }
 
-  // A second press while the relay is still being laid is turned away and
+  // The camera on A, as it is or with the person in it keyed by `matte`. A
+  // second press while the relay is still being laid is turned away and
   // leaves B to the first.
-  const loadSame = async (): Promise<Landing> => {
+  const loadSame = async (matte: boolean): Promise<Landing> => {
     if (eng.camera() === null || left > 0 || opening) return 'failed'
     if (laying.current) return 'superseded'
     eject()
@@ -257,12 +268,24 @@ export function useSecond(
     laying.current = true
     let landing: Landing
     try {
-      landing = land(mine, {
-        kind: 'same',
-        relay: await relayCamera(eng.camera, eng.layoutNow),
-      })
+      landing = land(
+        mine,
+        matte
+          ? {
+              kind: 'matte',
+              matte: await matteCamera(
+                eng.camera,
+                eng.layoutNow,
+                eng.paintSecond,
+              ),
+            }
+          : {
+              kind: 'same',
+              relay: await relayCamera(eng.camera, eng.layoutNow),
+            },
+      )
     } catch (e) {
-      landing = failed(mine, 'camera on B', e)
+      landing = failed(mine, matte ? 'person key' : 'camera on B', e)
     }
     laying.current = false
     return landing

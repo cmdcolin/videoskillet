@@ -101,6 +101,29 @@ export function SideIcon() {
   )
 }
 
+// A figure with a fainter copy of it trailing behind.
+export function GhostsIcon() {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden
+    >
+      <g opacity="0.45">
+        <circle cx="8" cy="8" r="3" />
+        <path d="M2.5 20a5.5 5.5 0 0 1 11 0" />
+      </g>
+      <circle cx="15" cy="8" r="3" />
+      <path d="M9.5 20a5.5 5.5 0 0 1 11 0" />
+    </svg>
+  )
+}
+
 // Two overlapping circles: two pictures sharing one screen.
 export function MixIcon() {
   return (

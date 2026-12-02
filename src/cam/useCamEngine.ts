@@ -35,7 +35,7 @@ export interface Shown {
   still: ImageBitmap | null
   pattern: Pattern | null
   mirror: boolean
-  second: HTMLVideoElement | Pattern | null
+  second: HTMLVideoElement | OffscreenCanvas | Pattern | null
   // The zoom past what the camera's own lens reached, applied to A.
   zoom: number
   // Whether a tall picture stands the set on its side rather than taking an
@@ -115,6 +115,7 @@ const putStill = (engine: Engine, still: ImageBitmap) =>
 function putB(engine: Engine, second: Shown['second']) {
   if (second === null || second instanceof HTMLVideoElement)
     engine.setVideoSourceB(second)
+  else if (second instanceof OffscreenCanvas) engine.setImageSourceB(second)
   else if (second === 'bars') engine.setImageSourceB(smpteBars())
   else if (second === 'sweep') engine.setImageSourceB(sweep())
   else engine.setNoiseSourceB(NOISE[second])
@@ -220,6 +221,12 @@ export function useCamEngine(
   const showSecond = (second: Shown['second']) => {
     shown.current = { ...shown.current, second }
     if (engineRef.current !== null) putB(engineRef.current, second)
+  }
+
+  // A picture on B drawn by hand, uploaded again for each frame drawn.
+  const paintSecond = (canvas: OffscreenCanvas) => {
+    if (shown.current.second === canvas)
+      engineRef.current?.setImageSourceB(canvas)
   }
 
   // Holds the frame the video on A is showing now, or plays the video again. A
@@ -372,6 +379,7 @@ export function useCamEngine(
     showVideo,
     showPattern,
     showSecond,
+    paintSecond,
     holdA,
     grabAgain,
     zoomA,

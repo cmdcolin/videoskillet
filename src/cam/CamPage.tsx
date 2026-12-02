@@ -58,6 +58,7 @@ import { ZoomStops } from './ZoomStops'
 
 import type { Transition } from '../ui/transitions'
 import type { Failure } from './failure'
+import type { KeyBy } from './keyed'
 import type { CamLink } from './link'
 import type { Panel } from './PanelSwitches'
 import type { Scene } from './scene'
@@ -233,31 +234,39 @@ export function CamPage(props: { link: CamLink | null }) {
     onTakeOff: () => sc.mixWith(null),
   })
 
-  // The chroma keyer puts the camera on B as well as A and keys it, starting
-  // on a green backing until a tap picks the colour. Switching it off takes the
-  // camera off B.
+  // The keyer puts the camera on B as well as A and keys it. A colour key
+  // starts on a green backing until a tap picks the colour, and a person key
+  // puts the camera on B with the person a segmenter finds in it as alpha.
+  // Switching it off takes the camera off B.
   // A ref for the guard, since two taps can land before a render, and state for
-  // the switch that shows it.
+  // the switches that show which key is on its way.
   const keyingRef = useRef(false)
-  const [keying, setKeying] = useState(false)
-  const switchKeyer = (on: boolean) => {
-    const settled = keyingRef.current || on === (sc.now().keyer !== null)
-    if (!settled && !on) picks.putOnB('none')
+  const [keyingTo, setKeyingTo] = useState<KeyBy | null>(null)
+  const switchKeyer = (by: KeyBy | null) => {
+    const settled = keyingRef.current || by === (sc.now().keyer?.by ?? null)
+    if (!settled && by === null) picks.putOnB('none')
     else if (!settled) {
       keyingRef.current = true
-      setKeying(true)
+      setKeyingTo(by)
       void picks
-        .keySame()
+        .keySame(by === 'person')
         .then(got => {
           if (got === 'shown') {
             sc.paint({
-              keyer: { hue: DEFAULT_CONTROLS.bKeyHueDeg, backing: null },
+              keyer:
+                by === 'person'
+                  ? { by }
+                  : {
+                      by: 'colour',
+                      hue: DEFAULT_CONTROLS.bKeyHueDeg,
+                      backing: null,
+                    },
             })
           } else if (got === 'failed') picks.putOnB('none')
         })
         .finally(() => {
           keyingRef.current = false
-          setKeying(false)
+          setKeyingTo(null)
         })
     }
   }
@@ -297,7 +306,9 @@ export function CamPage(props: { link: CamLink | null }) {
     camera: eng.camera,
     keyed: () => {
       const s = sc.now()
-      return s.keyer !== null || keysOnHue(lookBoard(s.look, s.layers).controls)
+      return s.keyer === null
+        ? keysOnHue(lookBoard(s.look, s.layers).controls)
+        : s.keyer.by === 'colour'
     },
     slice: () => {
       const s = sc.now()
@@ -308,7 +319,10 @@ export function CamPage(props: { link: CamLink | null }) {
     onAim: (hue, backing) =>
       sc.paint({
         hue,
-        keyer: sc.now().keyer === null ? null : { hue, backing },
+        keyer:
+          sc.now().keyer?.by === 'colour'
+            ? { by: 'colour', hue, backing }
+            : sc.now().keyer,
       }),
     onMiss: announce,
   })
@@ -348,6 +362,18 @@ export function CamPage(props: { link: CamLink | null }) {
   const ownedMixer = mixerOwned(scene)
   const busy = second.left > 0 || second.opening || shutter.recording
   const showHelp = on && help
+  const keying = keyingTo !== null
+  // The person key's switch on the picture. Its first use downloads the
+  // segmenter, so it shows that it is loading rather than going dim.
+  const ghosts = {
+    on: scene.keyer?.by === 'person',
+    loading: keyingTo === 'person',
+    disabled:
+      (keying && keyingTo !== 'person') ||
+      busy ||
+      (!cameraUp && scene.keyer === null),
+    onToggle: () => switchKeyer(scene.keyer?.by === 'person' ? null : 'person'),
+  }
   const mixOpen = panel === 'mix' && eng.engine !== null
   const sheetShutter = {
     mode: shutter.mode,
@@ -424,7 +450,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onToggle: () => caption(!captions),
             }}
           />
-          <PanelSwitches open={panel} onToggle={toggle} />
+          <PanelSwitches open={panel} ghosts={ghosts} onToggle={toggle} />
           <ClipInput attach={picks.attachB} onFile={picks.clipOnB} />
           <ClipInput attach={picks.attachA} onFile={picks.clipOnA} />
           {cameraUp && !showHelp ? (
@@ -478,7 +504,11 @@ export function CamPage(props: { link: CamLink | null }) {
                 (scene.mix !== null || scene.keyer !== null) && second.loaded
               }
               owner={
-                scene.keyer !== null ? 'colour key' : ownedMixer ? 'look' : null
+                scene.keyer !== null
+                  ? `${scene.keyer.by} key`
+                  : ownedMixer
+                    ? 'look'
+                    : null
               }
               mix={scene.mix ?? FIRST_MIX}
               onPutA={picks.putOnA}
@@ -535,7 +565,7 @@ export function CamPage(props: { link: CamLink | null }) {
             tweaked={tweaked}
             loopsTweaked={Object.keys(scene.tweaks).some(k => LOOP_KEYS.has(k))}
             keyer={{
-              on: scene.keyer !== null,
+              by: scene.keyer?.by ?? null,
               disabled: keying || busy || (!cameraUp && scene.keyer === null),
               onSwitch: switchKeyer,
             }}

@@ -43,6 +43,7 @@ const mount = (answer: OtherAnswer<Opened> = { kind: 'refused' }) => {
       {
         camera: () => camera,
         showSecond: vi.fn(),
+        paintSecond: vi.fn(),
         layoutNow: () => 'whole',
       },
       { openOther, adopt: () => null },
@@ -116,7 +117,7 @@ describe('picks on B that overlap', () => {
     const { second } = mount()
 
     const clip = second().loadClip(file())
-    expect(await act(() => second().loadSame())).toBe('shown')
+    expect(await act(() => second().loadSame(false))).toBe('shown')
     video.resolve(loop())
     expect(await act(() => clip)).toBe('superseded')
 
@@ -162,8 +163,8 @@ describe('picks on B that overlap', () => {
     vi.mocked(relayCamera).mockReturnValueOnce(laid.promise)
     const { second } = mount()
 
-    const press = second().loadSame()
-    expect(await act(() => second().loadSame())).toBe('superseded')
+    const press = second().loadSame(false)
+    expect(await act(() => second().loadSame(false))).toBe('superseded')
     laid.resolve(first)
     expect(await act(() => press)).toBe('shown')
     expect(second().kind).toBe('same')
