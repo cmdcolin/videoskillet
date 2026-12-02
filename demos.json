@@ -163,5 +163,12 @@
     "gallery": true,
     "says": "A rhythmic gymnast cut out of her training footage with a matting model and keyed off her own alpha over black. The keyer fills from the mixer's frame store, which records every third frame, and a hue trim on the store's output turns each generation of copies 30° further round the colour wheel, so her ribbon leaves loops of rainbow that fade back to black. Clip from Varvara Filiou (GRE) ribbon, 2016 Thiais trainings, by thelegendofNeshka (CC BY 3.0).",
     "query": "#iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0.05,bKeyFillHueDeg:30"
+  },
+  {
+    "name": "Spindrift",
+    "showcase": false,
+    "gallery": true,
+    "says": "A figure skater's spin cut out with a matting model and keyed off her own alpha over black, looped on a stretch whose last frame leads back into its first. The keyer fills from the mixer's frame store, which records every third frame, and a hue trim on the store's output turns each generation of copies 30° further round the colour wheel, so her legs and skates fan out in rainbow as she turns. Clip from Nina Pinzarrone's short program spins at the 2025 World Championships by FloweringDagwood (CC BY 4.0).",
+    "query": "#iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/sources/figure-skater-spin-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0.05,bKeyFillHueDeg:30"
   }
 ]
