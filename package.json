@@ -80,7 +80,8 @@
     "test:rules": "firebase emulators:exec --only firestore --project ntscjs-rules-test \"vitest run firestoreRules && vitest run --root functions\"",
     "docs": "node scripts/diagrams.mjs",
     "docs:check": "node scripts/diagrams.mjs --check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "thirdparty": "node scripts/thirdparty.mjs && prettier --write THIRD_PARTY.md"
   },
   "lint-staged": {
     "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": [

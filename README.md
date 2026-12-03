@@ -102,4 +102,5 @@ credit
 
 ## License
 
-MIT
+The code is [MIT](LICENSE). Footage and photos keep their own licences, listed
+in [THIRD_PARTY.md](THIRD_PARTY.md).

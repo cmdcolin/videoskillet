@@ -1,0 +1,205 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+
+const commons = name => `https://commons.wikimedia.org/wiki/File:${name}`
+
+const REHOSTED = {
+  'artifacts-fashion-film.webm': [
+    commons('ARTIFACTS_-_Fashion_Film.webm'),
+    'transcoded',
+  ],
+  'creatures-for-chroma-key-death.webm': [
+    {
+      title: 'Creatures For Chroma Key',
+      author: 'Eva Vikström',
+      license: 'CC BY 3.0',
+      url: 'https://archive.org/details/EvaVikstromCreaturesForChromaKey',
+    },
+    'trimmed and transcoded',
+  ],
+  'fashion-film-phone-box.webm': [
+    commons('Debora_Fantini_(Fashion_Film).webm'),
+    'trimmed and transcoded',
+  ],
+  'figure-skater-spin-alpha.webm': [
+    commons('Nina_Pinzarrone_2025_Worlds_Short_Program_spins.webm'),
+    'trimmed, background removed, enlarged, looped',
+  ],
+  'forest-red-top.webm': [
+    commons('Mila_Azul_-_Forest_and_Lido.webm'),
+    'trimmed and transcoded',
+  ],
+  'jellyfish-genoa.webm': [
+    commons('Jellyfish_at_the_Aquarium_of_Genoa.ogv'),
+    'trimmed and transcoded',
+  ],
+  'paris-carousel.webm': [
+    commons('Gloria_Sol_in_Paris_by_night.webm'),
+    'trimmed and transcoded',
+  ],
+  'paris-night-portrait.webm': [
+    commons('Gloria_Sol_in_Paris_by_night.webm'),
+    'trimmed and transcoded',
+  ],
+  'ribbon-gymnast-alpha.webm': [
+    commons('Varvara_FILIOU_(GRE)_ribbon_-_2016_Thiais_trainings.webm'),
+    'trimmed, background removed, looped',
+  ],
+  'swift-alpha.webm': [
+    {
+      title: 'Swift Spacecraft Animations: 2025',
+      author: "NASA's Scientific Visualization Studio",
+      license: 'Public domain',
+      url: 'https://svs.gsfc.nasa.gov/14786',
+    },
+    'trimmed and transcoded',
+  ],
+  'black.png': null,
+}
+
+const EXCLUDED = [
+  [
+    'public/blog/radio-electronics-*',
+    'Pages and a figure from Radio-Electronics, February 1984 and February 1987, scanned by World Radio History. Quoted for commentary. No licence is granted.',
+  ],
+]
+
+const fileName = url => {
+  const path = decodeURIComponent(decodeURIComponent(url).split('?')[0])
+  const wiki = path.split('/wiki/File:')[1]
+  const parts = path.split('/commons/')[1]?.split('/') ?? []
+  const upload = parts[['thumb', 'transcoded'].includes(parts[0]) ? 3 : 2]
+  return (wiki ?? upload)?.replaceAll('_', ' ')
+}
+
+const balanced = url =>
+  url.endsWith(')') && url.split(')').length > url.split('(').length
+    ? url.slice(0, -1)
+    : url
+
+const demos = JSON.parse(readFileSync('demos.json', 'utf8'))
+const flatten = list => list.flatMap(d => [d, ...flatten(d.riffs ?? [])])
+const posts = execFileSync('git', ['ls-files', 'site/posts/*.md', 'README.md'])
+  .toString()
+  .split('\n')
+  .filter(f => f !== '' && !f.endsWith('CLAUDE.md'))
+const documents = [
+  ...flatten(demos).map(d => [`demo “${d.name}”`, d.query]),
+  ...posts.map(f => [f, readFileSync(f, 'utf8')]),
+]
+
+const works = new Map()
+const use = (key, where, change) => {
+  const work = works.get(key) ?? { uses: new Set(), changes: new Set() }
+  works.set(key, work)
+  work.uses.add(where)
+  if (change) work.changes.add(change)
+}
+
+for (const [where, raw] of documents) {
+  const text = raw.replace(/%2F/gi, '/').replace(/%3A/gi, ':')
+  for (const [url] of text.matchAll(
+    /https:\/\/(?:upload|thumb|commons)\.wikimedia\.org\/[^\s"'&<>\]`]+/g,
+  )) {
+    const name = fileName(balanced(url.replace(/[.,;]$/, '')))
+    if (name) use(name, where)
+  }
+  for (const [, hosted] of text.matchAll(
+    /videoskillet\/sources\/([\w.-]+\.\w+)/g,
+  )) {
+    if (!(hosted in REHOSTED))
+      throw new Error(`${hosted} has no entry in REHOSTED`)
+    const entry = REHOSTED[hosted]
+    if (entry) {
+      const [source, change] = entry
+      use(
+        typeof source === 'string' ? fileName(source) : source,
+        where,
+        `${hosted}: ${change}`,
+      )
+    }
+  }
+}
+
+const plain = html =>
+  (html ?? '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+
+const lookUp = async names => {
+  const query = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    prop: 'imageinfo',
+    iiprop: 'extmetadata|url',
+    titles: names.map(n => `File:${n}`).join('|'),
+  })
+  const response = await fetch(
+    `https://commons.wikimedia.org/w/api.php?${query}`,
+    {
+      headers: { 'User-Agent': 'thirdparty-notices/1.0' },
+    },
+  )
+  if (!response.ok) throw new Error(`Commons answered ${response.status}`)
+  const { pages, normalized = [] } = (await response.json()).query
+  return names.map(name => {
+    const asked = `File:${name}`
+    const title = normalized.find(n => n.from === asked)?.to ?? asked
+    const info = Object.values(pages).find(p => p.title === title)
+      ?.imageinfo?.[0]
+    const license = plain(info?.extmetadata.LicenseShortName?.value)
+    if (!license) throw new Error(`No licence on Commons for ${name}`)
+    return [
+      name,
+      {
+        title: name,
+        author: plain(info.extmetadata.Artist?.value) || 'Unknown',
+        license,
+        url: info.descriptionurl,
+      },
+    ]
+  })
+}
+
+const names = [...works.keys()].filter(k => typeof k === 'string').sort()
+const batches = Array.from({ length: Math.ceil(names.length / 20) }, (_, i) =>
+  names.slice(i * 20, i * 20 + 20),
+)
+const found = new Map((await Promise.all(batches.map(lookUp))).flat())
+
+const cell = text => text.replaceAll('|', '\\|')
+const rows = [...works]
+  .map(([key, work]) => ({
+    ...(typeof key === 'string' ? found.get(key) : key),
+    ...work,
+  }))
+  .sort((a, b) => a.title.localeCompare(b.title, 'en'))
+  .map(
+    w =>
+      `| ${[`[${w.title}](<${w.url}>)`, w.author, w.license, [...w.changes].sort().join('; '), [...w.uses].sort().join(', ')].map(cell).join(' | ')} |`,
+  )
+
+writeFileSync(
+  'THIRD_PARTY.md',
+  `<!-- Generated by scripts/thirdparty.mjs. Run \`pnpm thirdparty\` to rebuild. -->
+
+# Third-party material
+
+The [MIT License](LICENSE) covers the code. The photos, footage and scans listed
+here keep their own licences. Stills and clips that we rendered from them are
+adaptations, and those made from a share-alike (BY-SA) work are under the same
+licence as that work.
+
+## Footage and photos
+
+| Work | Author | Licence | Changes to our hosted copy | Used in |
+| --- | --- | --- | --- | --- |
+${rows.join('\n')}
+
+## Excluded from the MIT License
+
+${EXCLUDED.map(([path, note]) => `- \`${path}\`: ${note}`).join('\n')}
+`,
+)
+console.log(`THIRD_PARTY.md: ${rows.length} works`)
