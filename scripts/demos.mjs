@@ -43,6 +43,9 @@
 //   posts  optional ids of blog posts (`site/posts/<id>.md`) about the mechanism
 //          the demo shows. They show as plain links under the card, so a
 //          reader can learn how keying, the scramble channel and the like work.
+//   riffs  optional small mods on this demo's patch, each a name, a `says` and a
+//          query. They show as plain links under the card, with no recording or
+//          still of their own.
 //
 // Order is the order everything shows in: the carousel plays its members in it,
 // the gallery lists all of them in it, and the README prints it.
@@ -73,7 +76,7 @@ export const slug = name =>
 
 // Annotated because `JSON.parse` hands back `any`, and `landing-demos.test.ts`
 // imports this module: without a shape here, the tests over it are unchecked.
-/** @type {{ name: string, query: string, says: string, showcase: boolean, gallery: boolean, posts?: string[] }[]} */
+/** @type {{ name: string, query: string, says: string, showcase: boolean, gallery: boolean, posts?: string[], riffs?: { name: string, query: string, says: string }[] }[]} */
 const listed = JSON.parse(readFileSync('demos.json', 'utf8'))
 
 const checkQuery = (name, query) => {
@@ -126,6 +129,15 @@ export const demos = listed.map(demo => {
     ...postLink(demo.name, id),
     label: ids.length === 1 ? 'blog' : `blog${i + 1}`,
   }))
+  const riffs = (demo.riffs ?? []).map(riff => {
+    checkQuery(`${demo.name}: ${riff.name}`, riff.query)
+    return {
+      ...riff,
+      url: `${APP}${riff.query}`,
+      href: `/app/${riff.query}`,
+      cam: camHref(riff.name, riff.query),
+    }
+  })
   return {
     ...demo,
     file,
@@ -136,6 +148,7 @@ export const demos = listed.map(demo => {
     still: `demos/${file}.webp`,
     poster: `/demos/${file}.webp`,
     posts,
+    riffs,
   }
 })
 

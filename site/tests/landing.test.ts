@@ -170,6 +170,14 @@ test.each(gallery.filter(demo => demo.posts.length > 0))(
   },
 )
 
+const riffs = gallery.flatMap(demo => demo.riffs)
+
+test.each(riffs)('$name is a link under its demo’s card', riff => {
+  expect(page).toContain(
+    `href="${riff.href.replaceAll('&', '&amp;')}" data-cam="${riff.cam.replaceAll('&', '&amp;')}">${riff.name}</a>`,
+  )
+})
+
 // A phone's script swaps each gallery link for this one, so it has to be on the
 // card and open the same board on the camera page.
 test.each(gallery)('$name has a camera link on its card', demo => {

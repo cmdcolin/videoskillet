@@ -7,7 +7,7 @@
 // `alt=""` because the name is on the card beside it.
 //
 // A demo's posts are plain links under its card, so a reader can learn how the
-// mechanism on screen works.
+// mechanism on screen works. Its riffs are links to variations on its patch.
 import { gallery } from '../../scripts/demos.mjs'
 ---
 
@@ -39,8 +39,19 @@ import { gallery } from '../../scripts/demos.mjs'
           <span class="open">open →</span>
         </span>
       </a>
+      {demo.riffs.length > 0 && (
+        <p class="links">
+          riffs:{' '}
+          {demo.riffs.map((riff, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={riff.href} data-cam={riff.cam} set:text={riff.name} />
+            </>
+          ))}
+        </p>
+      )}
       {demo.posts.length > 0 && (
-        <p class="posts">
+        <p class="links">
           read:{' '}
           {demo.posts.map((post, i) => (
             <>

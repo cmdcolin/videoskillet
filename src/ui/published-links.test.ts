@@ -35,8 +35,13 @@ const links = (text: string): string[] =>
 
 const readme = demos.flatMap(demo => links(`${demo.url} `))
 
+const riffs = demos.flatMap(demo =>
+  demo.riffs.flatMap(riff => links(`${riff.url} `)),
+)
+
 const published = [
   ...readme.map(q => ['demos.json', q] as const),
+  ...riffs.map(q => ['demos.json riffs', q] as const),
   ...links(readFileSync('docs/GETTING-STARTED.md', 'utf8')).map(
     q => ['docs/GETTING-STARTED.md', q] as const,
   ),
