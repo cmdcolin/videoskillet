@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 const commons = name => `https://commons.wikimedia.org/wiki/File:${name}`
 
@@ -189,7 +189,7 @@ writeFileSync(
 
 # Third-party material
 
-The [MIT License](LICENSE) covers the code. The photos, footage and scans listed
+The [MIT License](https://github.com/cmdcolin/videoskillet/blob/main/LICENSE) covers the code. The photos, footage and scans listed
 here keep their own licences. Stills and clips that we rendered from them are
 adaptations, and those made from a share-alike (BY-SA) work are under the same
 licence as that work.

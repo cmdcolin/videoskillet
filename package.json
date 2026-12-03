@@ -81,7 +81,8 @@
     "docs": "node scripts/diagrams.mjs",
     "docs:check": "node scripts/diagrams.mjs --check",
     "prepare": "husky",
-    "thirdparty": "node scripts/thirdparty.mjs && prettier --write THIRD_PARTY.md"
+    "thirdparty": "node scripts/thirdparty.mjs && prettier --write THIRD_PARTY.md",
+    "demos:sync": "node scripts/readmegallery.mjs && pnpm thirdparty"
   },
   "lint-staged": {
     "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": [

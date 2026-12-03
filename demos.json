@@ -172,7 +172,7 @@
     "query": "#preset=driftingBox&set=humMod:0.3,chromaGain:1.5,crtSat:1.4,ghostGain:0.1,ghostDelayUs:1.2&iurl=https://upload.wikimedia.org/wikipedia/commons/c/ce/Toni_Frissell%2C_Dovima_in_Montego_Bay_3g04324u.jpg"
   },
   {
-    "name": "Ventriloquist",
+    "name": "Phaseyhaze",
     "showcase": false,
     "gallery": true,
     "says": "A clip of a woman in a red top patched into the sync pull and the delay line on input A's cable, so it steers the picture without ever reaching the screen. Wherever the red-top clip is bright it pulls A's signal down past black, the set's AC-coupled separator takes that as extra sync, and the portrait of a woman in Paris at night tears and runs through the colour wheel along the other clip's shapes. Clips from Gloria Sol in Paris by night by Fred's Angels and Mila Azul by Luther Photography (both CC BY 3.0).",

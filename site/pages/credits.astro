@@ -1,0 +1,30 @@
+---
+import { Content } from '../../THIRD_PARTY.md'
+import Page from '../layouts/Page.astro'
+import { ORIGIN } from '../lib/site'
+import css from '../styles/landing.css?raw'
+---
+
+<Page
+  title="Credits — videoskillet"
+  description="The photos and footage videoskillet shows, who made them and their licences."
+  css={css}
+  canonical={`${ORIGIN}credits/`}
+  account={false}
+>
+  <main class="wrap credits">
+    <Content />
+  </main>
+</Page>
+
+<style is:global>
+  .credits {
+    overflow-x: auto;
+  }
+  .credits td,
+  .credits th {
+    padding: 0.4rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+</style>
