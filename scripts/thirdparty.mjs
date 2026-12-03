@@ -121,6 +121,8 @@ for (const [where, raw] of documents) {
   }
 }
 
+use('Station-Master Tama.JPG', 'public/sample.jpg')
+
 const plain = html =>
   (html ?? '')
     .replace(/<[^>]+>/g, '')
