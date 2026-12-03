@@ -28,20 +28,20 @@
   }
 }
 
-.allBtn {
+.headerBtn {
   composes: outline from './ui.module.css';
-  gap: 5px;
 }
-button.allBtnOn {
-  border-color: #4a5f54;
-  color: var(--fg);
-}
-.allCount {
-  color: var(--fg4);
-  font-variant-numeric: tabular-nums;
-}
-.allBtnOn .allCount {
+.moreBtn {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
   color: var(--fg3);
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+}
+.moreBtn:hover {
+  color: var(--fg);
 }
 
 .grpLabel {

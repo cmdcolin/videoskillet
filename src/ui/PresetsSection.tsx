@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { clamp01 } from '../core/math'
 import { cx } from './cx'
@@ -84,7 +85,7 @@ const ALL_STORE = 'video_feedback_presets_expanded'
 // accumulate, and `useRecentPresets` keeps eight — so this row is what a
 // stranger sees and almost nobody sees twice. It is picked as a first
 // impression rather than as a map of the catalog: the grouped catalog behind
-// the header's `all` is what spans the families.
+// `show more` is what spans the families.
 //
 // Chosen off contact sheets of the whole shortlist question rendered on both
 // the source the app boots on and a photograph (scripts/contact.mjs, the
@@ -343,6 +344,8 @@ function PresetCatalog(props: {
   lastPreset: string | null
   weights: PresetWeights
   showAll: boolean
+  onShowMore: () => void
+  onShowLess: () => void
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
   onMixStart: () => void
   onMix: (name: string, w: number) => void
@@ -463,16 +466,28 @@ function PresetCatalog(props: {
           onPointerLeave={() => setPinned(null)}
         >
           {shortlist.map(renderButton)}
+          <button
+            className={styles.moreBtn}
+            title={`all ${PRESETS.length} presets, grouped by the kind of fault each models`}
+            onClick={props.onShowMore}
+          >
+            show more…
+          </button>
         </div>
       )}
-      {props.showAll
-        ? PRESET_GROUPS.map(grp => (
+      {props.showAll ? (
+        <>
+          {PRESET_GROUPS.map(grp => (
             <div key={grp.name} className={styles.presetGroup}>
               <div className={styles.grpLabel}>{grp.name}</div>
               {grp.defs.map(renderButton)}
             </div>
-          ))
-        : null}
+          ))}
+          <button className={styles.moreBtn} onClick={props.onShowLess}>
+            show less
+          </button>
+        </>
+      ) : null}
       {/* Clamped, and carrying the whole line as its tooltip: half the blurbs
           run past three lines in a panel this narrow, and letting the caption
           grow to five meant sweeping the chips pumped everything below it up
@@ -533,6 +548,7 @@ export function PresetsSection(props: {
   const [showDemos, setShowDemos] = useState(false)
   const [showAll, setShowAll] = usePersistedFlag(ALL_STORE)
   const { active } = props
+  const bodyRef = useRef<HTMLDivElement>(null)
 
   return (
     <>
@@ -549,30 +565,20 @@ export function PresetsSection(props: {
               ? undefined
               : `from "${presetLabelFor(props.lastPreset)}"`
         }
-        help={({ openSection }) => (
+        help={({ open }) => (
           <>
             {props.saved}
+            {showAll && open ? (
+              <button
+                className={styles.headerBtn}
+                title="fold the catalog back to your shortlist"
+                onClick={() => setShowAll(false)}
+              >
+                show less
+              </button>
+            ) : null}
             <button
-              className={cx(styles.allBtn, showAll && styles.allBtnOn)}
-              aria-pressed={showAll}
-              title={
-                showAll
-                  ? 'fold the catalog back to your shortlist'
-                  : 'every preset, grouped by the kind of fault it models'
-              }
-              // Unfolding the catalog with the section itself folded put 74 chips
-              // somewhere you can't see, so the button read as broken. Asking for
-              // the catalog is asking to see it.
-              onClick={() => {
-                if (!showAll) openSection()
-                setShowAll(!showAll)
-              }}
-            >
-              all
-              <span className={styles.allCount}>{PRESETS.length}</span>
-            </button>
-            <button
-              className={styles.allBtn}
+              className={styles.headerBtn}
               title="whole boards from the gallery, sources included"
               onClick={() => setShowDemos(true)}
             >
@@ -589,21 +595,28 @@ export function PresetsSection(props: {
         )}
       >
         {/* Keyed on the switch, so the hover is rebuilt along with the row it
-            names: `all` destroys every chip in the shortlist and mounts the
+            names: `show more` destroys every chip in the shortlist and mounts the
             grouped catalog in its place, the chip under the pointer among them,
             and a destroyed chip fires no pointerleave. Chrome then held the
             stale name for the rest of the session; Firefox re-hit-tested its
             way out. */}
-        <PresetCatalog
-          key={showAll ? 'catalog' : 'shortlist'}
-          active={active}
-          lastPreset={props.lastPreset}
-          weights={props.weights}
-          showAll={showAll}
-          onApplyPreset={props.onApplyPreset}
-          onMixStart={props.onMixStart}
-          onMix={props.onMix}
-        />
+        <div ref={bodyRef}>
+          <PresetCatalog
+            key={showAll ? 'catalog' : 'shortlist'}
+            active={active}
+            lastPreset={props.lastPreset}
+            weights={props.weights}
+            showAll={showAll}
+            onShowMore={() => setShowAll(true)}
+            onShowLess={() => {
+              flushSync(() => setShowAll(false))
+              bodyRef.current?.scrollIntoView({ block: 'nearest' })
+            }}
+            onApplyPreset={props.onApplyPreset}
+            onMixStart={props.onMixStart}
+            onMix={props.onMix}
+          />
+        </div>
       </Section>
       {/* Outside the Section rather than among its children: the ? that opens
           this rides the header, which is on screen whether or not the section is

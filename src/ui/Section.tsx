@@ -65,7 +65,7 @@ export function Accordion(props: {
   )
 }
 
-type SectionHelpApi = { open: boolean; openSection: () => void }
+type SectionHelpApi = { open: boolean }
 
 export function Section(props: {
   title: string
@@ -98,9 +98,7 @@ export function Section(props: {
   mark?: ReactNode
   // Optional accessory (e.g. a ? explainer) beside the title, outside the
   // toggle button so its clicks are its own. Given as a function it also gets
-  // the section's open state and a way to open it: an accessory that reveals
-  // something in the body — Presets' "all" — otherwise reads as a dead button
-  // while the section is folded, since its whole effect is out of sight.
+  // the section's open state, for an accessory that only acts on the body.
   help?: ReactNode | ((api: SectionHelpApi) => ReactNode)
   // A token that changes at the moment this section has finished its job, so it
   // can fold itself and hand the height back. Presets is the case, and the
@@ -183,12 +181,7 @@ export function Section(props: {
         )}
         <span className={styles.helpSlot}>
           {typeof props.help === 'function'
-            ? props.help({
-                open: shown,
-                openSection: () => {
-                  if (!shown) toggle()
-                },
-              })
+            ? props.help({ open: shown })
             : props.help}
         </span>
       </h3>
