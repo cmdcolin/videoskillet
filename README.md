@@ -97,10 +97,12 @@ Each tile opens that look in the app.
 
 Note: this project is extensively vibecoded. The initial signal-path design was
 one-shotted by [Fable](https://claude.com/), which nailed the "signal level"
-idea behind the glitches. If you use this in your own project(s), I'd appreciate
-credit
+idea behind the glitches.
 
 ## License
 
 The code is [MIT](LICENSE). Footage and photos keep their own licences, listed
 in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+If you use videoskillet in your own project, I'd appreciate a credit, though the
+MIT License does not ask for one beyond keeping its copyright notice.
