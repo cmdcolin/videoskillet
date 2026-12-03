@@ -70,6 +70,8 @@ export const CLIPS = 'https://myloveydove.com/videoskillet/demos/'
 
 export const slug = name =>
   name
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/g, '-')
     .replaceAll(/^-|-$/g, '')
