@@ -84,18 +84,18 @@ fn cabinet(s: vec2f, spill: vec3f, glassDist: f32) -> vec3f {
     length(s - vec2f(KNOB_X, 0.1)) - 0.2,
   );
   // A dark ring around a brighter face, so the knobs read as objects, not dots.
-  albedo = albedo * (1.0 + smoothstep(0.03, -0.03, knob) - 0.7 * smoothstep(0.06, 0.0, abs(knob)));
+  albedo = albedo * (1.0 + (1.0 - smoothstep(-0.03, 0.03, knob)) - 0.7 * (1.0 - smoothstep(0.0, 0.06, abs(knob))));
   let vent =
-    smoothstep(0.06, 0.0, abs(s.x - KNOB_X) - 0.22) *
-    smoothstep(0.05, 0.0, abs(fract(s.y * 6.0) - 0.5) - 0.18) *
+    (1.0 - smoothstep(0.0, 0.06, abs(s.x - KNOB_X) - 0.22)) *
+    (1.0 - smoothstep(0.0, 0.05, abs(fract(s.y * 6.0) - 0.5) - 0.18)) *
     step(0.75, s.y) * step(s.y, 1.45);
   albedo = albedo * (1.0 - 0.55 * vent);
   // Two edges catch the light and are what make the shape read in the dark: the
   // moulded outer corner of the cabinet, and the lip where the bezel curls in to
   // meet the glass — which is also what makes a lit tube look recessed.
-  let outline = smoothstep(0.07, 0.0, -d) * 0.5;
-  let lip = smoothstep(0.06, 0.0, glassDist);
-  let rim = smoothstep(0.34, 0.0, glassDist);
+  let outline = (1.0 - smoothstep(0.0, 0.07, -d)) * 0.5;
+  let lip = 1.0 - smoothstep(0.0, 0.06, glassDist);
+  let rim = 1.0 - smoothstep(0.0, 0.34, glassDist);
   return albedo * (0.4 + outline + 3.0 * lit + 2.2 * rim * lit + 1.2 * lip);
 }
 
@@ -231,6 +231,6 @@ fn fs(in: VOut) -> @location(0) vec4f {
   // corners are not a staircase. Only once the set is on show: at 1x and closer
   // the picture meets the letterbox edge-on, as it always has, and this would
   // otherwise soften the outer couple of pixels of every frame.
-  let feather = select(1.0, smoothstep(0.0, -0.008, glassDist), back > 0.0);
+  let feather = select(1.0, 1.0 - smoothstep(-0.008, 0.0, glassDist), back > 0.0);
   return vec4f(toDrive(col * feather), 1.0);
 }
