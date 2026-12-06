@@ -137,7 +137,7 @@ service cloud.firestore {
              && (!('voices' in data)
                  || (data.voices is list && data.voices.size() <= 200))
              && (!('recent' in data)
-                 || (data.recent is list && data.recent.size() <= 8))
+                 || (data.recent is list && data.recent.size() <= 1000))
              && (!('current' in data)
                  || data.current == null
                  || (data.current is map

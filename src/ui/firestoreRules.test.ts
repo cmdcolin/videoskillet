@@ -436,7 +436,7 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
       await assertFails(
         asOwner()
           .doc(doc)
-          .set({ recent: Array.from({ length: 9 }, () => ({})) }),
+          .set({ recent: Array.from({ length: 1001 }, () => ({})) }),
       )
     })
 
