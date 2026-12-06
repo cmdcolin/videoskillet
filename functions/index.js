@@ -7,7 +7,13 @@ import { onSchedule } from 'firebase-functions/v2/scheduler'
 import nodemailer from 'nodemailer'
 
 import { digest, gather } from './digest.js'
-import { APPS, signInMail, signupAlert, trafficOrFailure } from './signup.js'
+import {
+  APPS,
+  returningOrFailure,
+  signInMail,
+  signupAlert,
+  trafficOrFailure,
+} from './signup.js'
 
 // Reports of recordings that failed, crashed the page or fell back (src/ui/takeLog.ts),
 // emailed once an hour. A visitor writes a report without signing in, so the
@@ -95,16 +101,19 @@ export const signInAlert = onDocumentCreated(
   async event => {
     const { app } = event.data.data()
     const uid = event.params.id.slice(app.length + 1)
-    const [user, stats] = await Promise.all([
+    const collection = Object.keys(APPS).find(c => APPS[c] === app)
+    const now = new Date()
+    const [user, stats, returns] = await Promise.all([
       getAuth()
         .getUser(uid)
         .catch(() => ({ uid })),
-      trafficOrFailure(app, COUNTER_TOKENS[app].value(), new Date()),
+      trafficOrFailure(app, COUNTER_TOKENS[app].value(), now),
+      returningOrFailure(getFirestore(), collection, now),
     ])
     await mailer().sendMail({
       from: GMAIL,
       to: GMAIL,
-      ...signInMail(app, user, stats),
+      ...signInMail(app, user, stats, returns),
     })
   },
 )

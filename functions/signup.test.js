@@ -5,8 +5,17 @@ import {
   signInMail,
   signupAlert,
   signupMail,
+  summarizeReturns,
   traffic,
 } from './signup.js'
+
+const returns = {
+  accounts: 43,
+  returned: 25,
+  weekLater: 10,
+  active: 29,
+  activeReturned: 16,
+}
 
 describe('countAccounts', () => {
   it('counts each apps collection', async () => {
@@ -36,15 +45,23 @@ describe('signupMail', () => {
         month: 90,
         top: [{ path: '/', count: 15 }],
       },
+      returns,
     )
     expect(subject).toBe('bender: Ada saved for the first time (42 accounts)')
     expect(text).toContain('videoskillet accounts: 7')
     expect(text).toContain('last 7 days    20')
     expect(text).toContain('15  /')
+    expect(text).toContain('came back on another day           25 (58%)')
   })
 
   it('names a user with no profile by uid', () => {
-    const { subject } = signupMail('bender', { uid: 'u1' }, {}, { failed: 'x' })
+    const { subject } = signupMail(
+      'bender',
+      { uid: 'u1' },
+      {},
+      { failed: 'x' },
+      returns,
+    )
     expect(subject).toBe('bender: u1 saved for the first time (? accounts)')
   })
 
@@ -54,12 +71,19 @@ describe('signupMail', () => {
       { uid: 'u1' },
       { bender: 1 },
       { failed: 'GoatCounter /stats/total answered 429' },
+      returns,
     )
     expect(text).toContain('unavailable: GoatCounter /stats/total answered 429')
   })
 
   it('links the apps GoatCounter dashboard', () => {
-    const { text } = signupMail('bender', { uid: 'u1' }, {}, { failed: 'x' })
+    const { text } = signupMail(
+      'bender',
+      { uid: 'u1' },
+      {},
+      { failed: 'x' },
+      returns,
+    )
     expect(text).toContain('https://bender.goatcounter.com')
   })
 })
@@ -195,6 +219,7 @@ describe('signInMail', () => {
       'bender',
       { uid: 'u1', displayName: 'Ada', email: 'a@x.org' },
       stats,
+      returns,
     )
     expect(mail.subject).toBe('bender: Ada signed in for the first time')
     expect(mail.text).toContain('a@x.org')
@@ -203,8 +228,51 @@ describe('signInMail', () => {
   })
 
   it('falls back to the uid and reports a traffic failure', () => {
-    const mail = signInMail('bender', { uid: 'u1' }, { failed: 'down' })
+    const mail = signInMail(
+      'bender',
+      { uid: 'u1' },
+      { failed: 'down' },
+      { failed: 'quota' },
+    )
     expect(mail.subject).toContain('u1')
     expect(mail.text).toContain('unavailable: down')
+    expect(mail.text).toContain('Returning accounts unavailable: quota')
+  })
+})
+
+describe('summarizeReturns', () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const now = Date.UTC(2026, 11, 6)
+  const visit = daysAgo => ({ id: 'x', query: '', at: now - daysAgo * DAY })
+
+  it('counts an account seen on two days as returning', () => {
+    expect(
+      summarizeReturns(
+        [
+          [visit(1), visit(2)],
+          [visit(40), visit(40)],
+          [visit(3), visit(12)],
+        ],
+        now,
+      ),
+    ).toEqual({
+      accounts: 3,
+      returned: 2,
+      weekLater: 1,
+      active: 2,
+      activeReturned: 2,
+    })
+  })
+
+  it('skips accounts with no sessions and entries with no time', () => {
+    expect(
+      summarizeReturns([undefined, [], [{ id: 'y' }], [visit(0)]], now),
+    ).toEqual({
+      accounts: 1,
+      returned: 0,
+      weekLater: 0,
+      active: 1,
+      activeReturned: 0,
+    })
   })
 })

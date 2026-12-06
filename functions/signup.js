@@ -82,6 +82,63 @@ export async function traffic(site, token, at) {
   }
 }
 
+const utcDay = at => Math.floor(at / DAY)
+
+export function summarizeReturns(recents, now) {
+  const accounts = recents
+    .map(recent =>
+      (Array.isArray(recent) ? recent : [])
+        .map(entry => entry?.at)
+        .filter(Number.isFinite),
+    )
+    .filter(ats => ats.length > 0)
+    .map(ats => ({
+      days: new Set(ats.map(utcDay)).size,
+      first: Math.min(...ats),
+      last: Math.max(...ats),
+    }))
+  const returned = accounts.filter(a => a.days >= 2)
+  const recently = list => list.filter(a => now - a.last < 30 * DAY).length
+  return {
+    accounts: accounts.length,
+    returned: returned.length,
+    weekLater: returned.filter(a => a.last - a.first >= 7 * DAY).length,
+    active: recently(accounts),
+    activeReturned: recently(returned),
+  }
+}
+
+export async function returning(db, collection, now) {
+  const snap = await db.collection(collection).select('recent').get()
+  return summarizeReturns(
+    snap.docs.map(d => d.get('recent')),
+    now.getTime(),
+  )
+}
+
+export async function returningOrFailure(db, collection, now) {
+  try {
+    return await returning(db, collection, now)
+  } catch (error) {
+    logger.error('Returning accounts failed', error)
+    return { failed: error.message }
+  }
+}
+
+const share = (n, of) => (of === 0 ? '' : ` (${Math.round((100 * n) / of)}%)`)
+
+const returnsText = r =>
+  r.failed === undefined
+    ? [
+        "Returning accounts, from each account's saved sessions",
+        `  accounts with a session            ${r.accounts}`,
+        `  came back on another day           ${r.returned}${share(r.returned, r.accounts)}`,
+        `  last visit a week or more later    ${r.weekLater}`,
+        `  active in the last 30 days         ${r.active}`,
+        `  returners active in last 30 days   ${r.activeReturned}`,
+      ].join('\n')
+    : `Returning accounts unavailable: ${r.failed}`
+
 const dashboard = app => `https://${app}.goatcounter.com`
 
 export async function trafficOrFailure(app, token, at) {
@@ -109,19 +166,20 @@ const trafficText = (app, stats) =>
     `GoatCounter: ${dashboard(app)}`,
   ].join('\n\n')
 
-export const signInMail = (app, user, stats) => {
+export const signInMail = (app, user, stats, returns) => {
   const who = user.displayName ?? user.email ?? user.uid
   return {
     subject: `${app}: ${who} signed in for the first time`,
     text: [
       `${user.displayName ?? 'no name'} <${user.email ?? 'no email'}> ${user.uid}`,
       trafficText(app, stats),
+      returnsText(returns),
       'The account alert follows if they save.',
     ].join('\n\n'),
   }
 }
 
-export const signupMail = (app, user, totals, stats) => {
+export const signupMail = (app, user, totals, stats, returns) => {
   const who = user.displayName ?? user.email ?? user.uid
   return {
     subject: `${app}: ${who} saved for the first time (${totals[app] ?? '?'} accounts)`,
@@ -131,6 +189,7 @@ export const signupMail = (app, user, totals, stats) => {
         ...Object.entries(totals).map(([name, n]) => `${name} accounts: ${n}`),
       ].join('\n'),
       trafficText(app, stats),
+      returnsText(returns),
       'An account counts from its first save, so someone who signs in and saves nothing is not counted.',
     ].join('\n\n'),
   }
@@ -162,14 +221,18 @@ export async function signupAlert({
 }) {
   const first = await claim(db, collection, uid)
   if (first) {
-    const [user, totals, stats] = await Promise.all([
+    const now = new Date()
+    const [user, totals, stats, returns] = await Promise.all([
       auth.getUser(uid).catch(() => ({ uid })),
       countAccounts(db).catch(() => ({})),
-      trafficOrFailure(app, token, new Date()),
+      trafficOrFailure(app, token, now),
+      returningOrFailure(db, collection, now),
     ])
-    await mail(signupMail(app, user, totals, stats)).catch(async error => {
-      await db.doc(`signupAlerts/${collection}_${uid}`).delete()
-      throw error
-    })
+    await mail(signupMail(app, user, totals, stats, returns)).catch(
+      async error => {
+        await db.doc(`signupAlerts/${collection}_${uid}`).delete()
+        throw error
+      },
+    )
   }
 }
