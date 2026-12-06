@@ -4,6 +4,7 @@ import {
   countAccounts,
   signInMail,
   signupAlert,
+  returning,
   signupMail,
   summarizeReturns,
   traffic,
@@ -274,5 +275,35 @@ describe('summarizeReturns', () => {
       active: 1,
       activeReturned: 0,
     })
+  })
+})
+
+describe('returning', () => {
+  it('reads only the session lists of the given collection', async () => {
+    const asked = []
+    const now = new Date('2026-12-06T00:00:00Z')
+    const db = {
+      collection: name => ({
+        select: field => {
+          asked.push([name, field])
+          return {
+            get: () =>
+              Promise.resolve({
+                docs: [
+                  {
+                    get: () => [
+                      { at: now.getTime() - 1000 },
+                      { at: now.getTime() - 3 * 86_400_000 },
+                    ],
+                  },
+                ],
+              }),
+          }
+        },
+      }),
+    }
+    const summary = await returning(db, 'benderUsers', now)
+    expect(asked).toEqual([['benderUsers', 'recent']])
+    expect(summary).toMatchObject({ accounts: 1, returned: 1 })
   })
 })
