@@ -363,8 +363,11 @@ export function useCamEngine(
     }
   }, [canvasRef])
 
+  const engineNow = () => engineRef.current
+
   return {
     engine,
+    engineNow,
     fatal,
     rebuilding,
     frozen,

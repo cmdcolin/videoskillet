@@ -31,7 +31,7 @@ const FPS = { num: 60, den: 1 }
 
 // What a live take needs of the engine: its rendered frames, how many it has
 // rendered, and how its render loop is doing.
-interface FrameSource {
+export interface FrameSource {
   setFrameSink: (
     sink: FrameSink | null,
     size: { width: number; height: number },

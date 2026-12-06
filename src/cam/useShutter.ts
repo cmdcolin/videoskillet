@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useCapture } from '../ui/useCapture'
 
 import type { InputTap } from '../core/signal/audiostate'
+import type { FrameSource } from '../ui/useCapture'
 import type { Shot } from './deliver'
 import type { Failure } from './failure'
 import type { Mode } from './Modes'
@@ -14,6 +15,7 @@ export function useShutter(
   name: string,
   onError: (failure: Failure | null) => void,
   audio: () => InputTap | null,
+  engine: () => FrameSource | null,
 ) {
   const [mode, setMode] = useState<Mode>('photo')
   const [shot, setShot] = useState<Shot | null>(null)
@@ -31,8 +33,10 @@ export function useShutter(
         video: blob.type.startsWith('video/'),
       }),
     // 30fps, which is what a phone's own camera records, and half the
-    // encoding a phone's encoder has to keep up with.
-    { clock: true, fps: { num: 30, den: 1 }, audio },
+    // encoding a phone's encoder has to keep up with. Frames come off the
+    // engine into memory, because Chrome on Mali phones cannot read a frame
+    // built on the WebGPU canvas back for the encoder.
+    { clock: true, fps: { num: 30, den: 1 }, audio, engine },
   )
 
   useEffect(() => {

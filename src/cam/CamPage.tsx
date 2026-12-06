@@ -163,6 +163,7 @@ export function CamPage(props: { link: CamLink | null }) {
     label,
     setFailure,
     () => eng.engine?.audioState.tap() ?? null,
+    eng.engineNow,
   )
 
   useWakeLock(eng.engine !== null)
