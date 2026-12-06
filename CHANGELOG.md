@@ -2,6 +2,11 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.25.14](https://github.com/cmdcolin/videoskillet/compare/v2.25.13...v2.25.14) - 2026-12-06
+
+### Features
+- *(ui)* [`5ffa809`](https://github.com/cmdcolin/videoskillet/commit/5ffa809dde61fff73de7482e63d42b24e5c29551) report errors a visitor sees, with the browser's own words
+
 ## [2.25.13](https://github.com/cmdcolin/videoskillet/compare/v2.25.12...v2.25.13) - 2026-12-06
 
 ### Features
