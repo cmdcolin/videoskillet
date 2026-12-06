@@ -178,6 +178,7 @@ export interface Recorder {
   // sound's clock when the take has sound and the wall clock when not, and the
   // frame before it stays up across any period nothing landed in. A frame
   // whose period is taken, or that finds the encoder `busy`, is dropped. The
+  // frame is already in memory, so the memory step never copies it. The
   // recorder closes the frame.
   place: (frame: VideoFrame, renderedAt: number) => void
   // Whether the sink has run out of room: the storage the browser grants a
@@ -613,13 +614,11 @@ export async function startRecording(spec: RecorderSpec): Promise<Recorder> {
       }
       let stamped: VideoFrame
       try {
-        stamped = prepared(
-          new VideoFrame(frame, {
-            timestamp: Math.round(slot * period),
-            duration: Math.round(period),
-            visibleRect: { x: 0, y: 0, width, height },
-          }),
-        )
+        stamped = new VideoFrame(frame, {
+          timestamp: Math.round(slot * period),
+          duration: Math.round(period),
+          visibleRect: { x: 0, y: 0, width, height },
+        })
       } finally {
         frame.close()
       }

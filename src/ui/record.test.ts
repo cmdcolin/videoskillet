@@ -406,6 +406,20 @@ describe('a live take', () => {
     rec.abort()
   })
 
+  it('encodes a placed frame as it is at the memory step', async () => {
+    const rec = await startRecording({
+      width: 720,
+      height: 528,
+      fps: { num: 60, den: 1 },
+      live: true,
+      from: 'memory',
+    })
+    rec.place(frame(), 1000)
+    await settle()
+    expect(encoded.at(-1)).toMatchObject({ memory: false })
+    rec.abort()
+  })
+
   it('opens at Baseline for a remembered crop the picture does not need', async () => {
     const rec = await startFrom('aligned', 720)
     expect(rec.start).toBe('baseline')
