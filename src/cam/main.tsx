@@ -2,6 +2,7 @@ import { startAnalytics } from 'skillet-shared/analytics'
 
 import { paramsOf } from '../core/gpu/env'
 import { registerServiceWorker } from '../registerSW'
+import { watchErrors } from '../ui/errorLog'
 import '../theme.css'
 import { CamPage } from './CamPage'
 import { readLink } from './link'
@@ -13,6 +14,7 @@ import { readLink } from './link'
 document.body.style.margin = '0'
 registerServiceWorker()
 startAnalytics('videoskillet')
+watchErrors()
 
 export default function Cam() {
   return <CamPage link={readLink(paramsOf(location))} />

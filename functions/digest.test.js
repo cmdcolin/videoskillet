@@ -189,6 +189,44 @@ describe('digest', () => {
   })
 })
 
+const error = (over = {}) => ({
+  kind: 'build',
+  fatal: true,
+  message: 'The signal path failed to build: smoothstep low not less than high',
+  stack: 'Error: build\n    at create (pipeline.ts:700)',
+  page: '/cam/',
+  seconds: 4,
+  trace: '120|boot|\n340|gpuError|invalid pipeline',
+  gpu: 'vendor=arm arch=valhall',
+  version: '2.25.13',
+  browser: 'Chrome/131',
+  model: 'SM-A546U',
+  memory: 8,
+  sat: new Date('2026-12-06T17:05:50Z'),
+  ...over,
+})
+
+describe('digest of errors', () => {
+  it('counts errors beside recordings in the subject', () => {
+    expect(digest([report()], 1, [error()], 2).subject).toBe(
+      'videoskillet: 1 recording failed, crashed or fell back, 2 errors',
+    )
+    expect(digest([], 0, [error()], 1).subject).toBe('videoskillet: 1 error')
+  })
+
+  it('gives an error its message, stack and trace', () => {
+    const { text } = digest([], 0, [error()], 3)
+    expect(text).toContain('error build (fatal)  /cam/  SM-A546U')
+    expect(text).toContain('  The signal path failed to build')
+    expect(text).toContain('  stack:\n    Error: build\n        at create')
+    expect(text).toContain(
+      '  trace:\n    120|boot|\n    340|gpuError|invalid pipeline',
+    )
+    expect(text).toContain('vendor=arm arch=valhall')
+    expect(text).toContain('…and 2 more in the errorReports collection.')
+  })
+})
+
 // Against the emulator, under `pnpm test:rules`.
 const EMULATOR = process.env.FIRESTORE_EMULATOR_HOST
 
@@ -210,5 +248,15 @@ describe.skipIf(EMULATOR === undefined)('gather', () => {
     expect(total).toBe(2)
     expect(reports.map(r => r.model)).toEqual(['first', 'second'])
     expect(reports[0].sat).toBeInstanceOf(Date)
+  })
+
+  it('reads another collection when asked', async () => {
+    const end = new Date('2026-09-30T13:00:00Z')
+    await db
+      .collection('errorReports')
+      .add({ kind: 'script', sat: at('2026-09-30T12:30:00Z') })
+    const { reports, total } = await gather(db, end, 'errorReports')
+    expect(total).toBe(1)
+    expect(reports[0].kind).toBe('script')
   })
 })

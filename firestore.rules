@@ -1,15 +1,16 @@
 rules_version = '2';
 
-// Three things live in this project: one document per signed-in user holding
+// Four things live in this project: one document per signed-in user holding
 // that user's saved profiles and their stills; bender's saved voices, from a
-// second app that shares the project; and reports of recordings that failed.
+// second app that shares the project; reports of recordings that failed; and
+// reports of errors a visitor saw.
 // `deploy.yml` sends this file when a push to main changes it;
 // `pnpm firebase-deploy` sends it by hand.
 //
 // Default deny: this file grants access to the paths matched below and no
-// others. Those are `users/{uid}` and its `stills`, `benderUsers/{uid}` and
-// `takeReports`. Every other collection in the project, including any added
-// later without a rule of its own, is denied.
+// others. Those are `users/{uid}` and its `stills`, `benderUsers/{uid}`,
+// `signIns`, `takeReports` and `errorReports`. Every other collection in the
+// project, including any added later without a rule of its own, is denied.
 //
 // Private, unlike the presence collection in phyloguessr: a saved profile is a
 // look somebody dialed in, and nobody but its author has any business reading
@@ -223,6 +224,30 @@ service cloud.firestore {
              && d.sat == request.time;
     }
 
+    // An error a visitor saw, as src/ui/errorLog.ts sends it. Written without
+    // signing in for the same reason as a take report, and held to the same
+    // kind of shape check.
+    function isValidErrorReport() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(
+               ['kind', 'fatal', 'message', 'stack', 'page', 'seconds', 'trace',
+                'gpu', 'version', 'browser', 'model', 'memory', 'sat'])
+             && d.kind in ['build', 'unavailable', 'lost', 'hung', 'budget',
+                           'gpu', 'script']
+             && d.fatal is bool
+             && d.message is string && d.message.size() <= 500
+             && d.version is string && d.version.size() <= 32
+             && d.browser is string && d.browser.size() <= 200
+             && optString(d, 'stack', 1000)
+             && optString(d, 'page', 64)
+             && optString(d, 'trace', 1500)
+             && optString(d, 'gpu', 100)
+             && optString(d, 'model', 64)
+             && optNumber(d, 'seconds')
+             && optNumber(d, 'memory')
+             && d.sat == request.time;
+    }
+
     match /signIns/{id} {
       allow create: if request.auth != null
         && (id == 'videoskillet_' + request.auth.uid
@@ -234,6 +259,10 @@ service cloud.firestore {
 
     match /takeReports/{reportId} {
       allow create: if isValidTakeReport();
+    }
+
+    match /errorReports/{reportId} {
+      allow create: if isValidErrorReport();
     }
   }
 }

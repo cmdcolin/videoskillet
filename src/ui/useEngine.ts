@@ -40,6 +40,7 @@ import {
   tapCue,
 } from './cue'
 import { superviseEngine } from './engineSupervisor'
+import { reportError } from './errorLog'
 import {
   clearStash,
   readStash,
@@ -2422,6 +2423,7 @@ export function useEngine(args: { rand: Rand }) {
           trace.add('gpuError', m.slice(0, 120))
           trace.flush(true)
           setError(`gpu: ${m}`)
+          reportError('gpu', m, false)
         }
         // Where each slot's second read head is offered from. Set here rather
         // than beside the region, so a rebuilt engine gets one too: the elements

@@ -649,4 +649,65 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
       await assertFails(asAnon().doc('takeReports/one').delete())
     })
   })
+
+  describe('errorReports', () => {
+    const report = (over: object = {}) => ({
+      kind: 'build',
+      fatal: true,
+      message:
+        'The signal path failed to build: smoothstep called with low not less than high',
+      stack: 'Error: x\n    at build (pipeline.ts:700)',
+      page: '/cam/',
+      seconds: 4,
+      trace: '120|boot|\n340|gpuError|invalid pipeline',
+      gpu: 'vendor=arm arch=valhall',
+      version: '2.25.13',
+      browser: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/131',
+      model: 'SM-A546U',
+      memory: 8,
+      sat: serverTimestamp(),
+      ...over,
+    })
+
+    it('takes a report from a visitor who never signed in', async () => {
+      await assertSucceeds(asAnon().collection('errorReports').add(report()))
+      await assertSucceeds(
+        asAnon().collection('errorReports').add({
+          kind: 'script',
+          fatal: false,
+          message: 'TypeError: x is undefined',
+          version: '2.25.13',
+          browser: 'x',
+          sat: serverTimestamp(),
+        }),
+      )
+    })
+
+    it('refuses a report with extra, oversized or mistyped fields', async () => {
+      const add = (over: object) =>
+        assertFails(asAnon().collection('errorReports').add(report(over)))
+      await add({ extra: 1 })
+      await add({ kind: 'other' })
+      await add({ fatal: 'yes' })
+      await add({ message: 'x'.repeat(501) })
+      await add({ stack: 'x'.repeat(1001) })
+      await add({ trace: 'x'.repeat(1501) })
+      await add({ browser: 'x'.repeat(201) })
+      await add({ gpu: 'x'.repeat(101) })
+      await add({ seconds: '4' })
+      await add({ sat: 1_700_000_000_000 })
+    })
+
+    it('lets nobody read, change or list a report', async () => {
+      await env.withSecurityRulesDisabled(async ctx => {
+        await ctx
+          .firestore()
+          .doc('errorReports/one')
+          .set(report({ sat: 1 }))
+      })
+      await assertFails(asAnon().doc('errorReports/one').get())
+      await assertFails(asOwner().collection('errorReports').get())
+      await assertFails(asAnon().doc('errorReports/one').delete())
+    })
+  })
 })

@@ -15,7 +15,8 @@ import {
   trafficOrFailure,
 } from './signup.js'
 
-// Reports of recordings that failed, crashed the page or fell back (src/ui/takeLog.ts),
+// Reports of recordings that failed, crashed the page or fell back
+// (src/ui/takeLog.ts), and of errors a visitor saw (src/ui/errorLog.ts),
 // emailed once an hour. A visitor writes a report without signing in, so the
 // hourly batch is what bounds the mail a flood of them could send.
 
@@ -55,15 +56,14 @@ export const takeDigest = onSchedule(
     maxBackoffSeconds: 600,
   },
   async event => {
-    const { reports, total } = await gather(
-      getFirestore(),
-      new Date(event.scheduleTime),
-    )
-    if (total === 0) return
+    const end = new Date(event.scheduleTime)
+    const takes = await gather(getFirestore(), end)
+    const errors = await gather(getFirestore(), end, 'errorReports')
+    if (takes.total + errors.total === 0) return
     await mailer().sendMail({
       from: GMAIL,
       to: GMAIL,
-      ...digest(reports, total),
+      ...digest(takes.reports, takes.total, errors.reports, errors.total),
     })
   },
 )

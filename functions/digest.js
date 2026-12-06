@@ -3,11 +3,11 @@ import { Timestamp } from 'firebase-admin/firestore'
 const HOUR = 60 * 60 * 1000
 const SHOWN = 50
 
-// The reports from the hour before `end`, oldest first, the first SHOWN of
-// them, and how many there were in all.
-export async function gather(db, end) {
+// The reports in `collection` from the hour before `end`, oldest first, the
+// first SHOWN of them, and how many there were in all.
+export async function gather(db, end, collection = 'takeReports') {
   const hour = db
-    .collection('takeReports')
+    .collection(collection)
     .where('sat', '>=', Timestamp.fromMillis(end.getTime() - HOUR))
     .where('sat', '<', Timestamp.fromDate(end))
   const total = (await hour.count().get()).data().count
@@ -78,13 +78,52 @@ const block = r =>
     `  ${r.browser} (v${r.version})`,
   ].join('\n')
 
-export function digest(reports, total) {
-  const more = total - reports.length
+// An error a visitor saw (src/ui/errorLog.ts), in the browser's own words,
+// with the end of the session's trace under it.
+const indent = text => text.split('\n').map(l => `    ${l}`)
+
+const errorBlock = r =>
+  [
+    [
+      r.sat.toISOString(),
+      `error ${r.kind}${r.fatal === true ? ' (fatal)' : ''}`,
+      r.page,
+      r.model ?? 'model unknown',
+    ]
+      .filter(Boolean)
+      .join('  '),
+    `  ${r.message}`,
+    ...(r.stack === undefined ? [] : ['  stack:', ...indent(r.stack)]),
+    ...(r.trace === undefined || r.trace === ''
+      ? []
+      : ['  trace:', ...indent(r.trace)]),
+    ...(r.seconds === undefined
+      ? []
+      : [`  ${r.seconds}s after the page loaded`]),
+    ...(r.memory === undefined ? [] : [`  ${r.memory} GB memory`]),
+    ...(r.gpu === undefined ? [] : [`  ${r.gpu}`]),
+    `  ${r.browser} (v${r.version})`,
+  ].join('\n')
+
+const rest = (shown, total, collection) =>
+  total > shown
+    ? [`…and ${total - shown} more in the ${collection} collection.`]
+    : []
+
+export function digest(reports, total, errors = [], errorTotal = 0) {
+  const counts = [
+    ...(total > 0
+      ? [`${plural(total, 'recording')} failed, crashed or fell back`]
+      : []),
+    ...(errorTotal > 0 ? [plural(errorTotal, 'error')] : []),
+  ]
   return {
-    subject: `videoskillet: ${plural(total, 'recording')} failed, crashed or fell back`,
+    subject: `videoskillet: ${counts.join(', ')}`,
     text: [
+      ...errors.map(errorBlock),
+      ...rest(errors.length, errorTotal, 'errorReports'),
       ...reports.map(block),
-      ...(more > 0 ? [`…and ${more} more in the takeReports collection.`] : []),
+      ...rest(reports.length, total, 'takeReports'),
     ].join('\n\n'),
   }
 }

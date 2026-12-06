@@ -39,9 +39,16 @@ describe('takeDigest', () => {
     await takeDigest.run(RUN)
     expect(sendMail).toHaveBeenCalledTimes(2)
     const ends = vi.mocked(gather).mock.calls.map(([, end]) => end.getTime())
-    expect(ends).toEqual([
-      Date.parse(RUN.scheduleTime),
-      Date.parse(RUN.scheduleTime),
+    expect(ends).toEqual(Array(4).fill(Date.parse(RUN.scheduleTime)))
+  })
+
+  it('reads the take and the error reports, and mails nothing for an empty hour', async () => {
+    vi.mocked(gather).mockResolvedValue({ reports: [], total: 0 })
+    await takeDigest.run(RUN)
+    expect(vi.mocked(gather).mock.calls.map(([, , c]) => c)).toEqual([
+      undefined,
+      'errorReports',
     ])
+    expect(sendMail).not.toHaveBeenCalled()
   })
 })

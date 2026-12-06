@@ -2,6 +2,7 @@ import { startAnalytics } from 'skillet-shared/analytics'
 
 import { App } from './app'
 import { registerServiceWorker } from './registerSW'
+import { watchErrors } from './ui/errorLog'
 import './theme.css'
 
 // Deliberately not wrapped in <StrictMode>, and this is the one place that can
@@ -23,5 +24,6 @@ import './theme.css'
 // See docs/adr/0002.
 registerServiceWorker()
 startAnalytics('videoskillet')
+watchErrors()
 
 export default App

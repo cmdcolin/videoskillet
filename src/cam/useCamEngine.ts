@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import { smpteBars, sweep } from '../sources/pattern'
 import { backingStoreSize } from '../ui/canvasSize'
 import { superviseEngine } from '../ui/engineSupervisor'
+import { reportError } from '../ui/errorLog'
 import { captioned, chyronText } from './chyron'
 import { sliceOf } from './scene'
 import { sounded } from './sound'
@@ -347,7 +348,10 @@ export function useCamEngine(
         engineRef.current = created
         setEngine(created)
         window.vf = created
-        created.onGpuError = m => console.warn(`gpu: ${m}`)
+        created.onGpuError = m => {
+          console.warn(`gpu: ${m}`)
+          reportError('gpu', m, false)
+        }
       },
       onRebuilding: setRebuilding,
       onFrozen: setFrozen,

@@ -184,7 +184,7 @@ interface HighEntropy {
 
 // The phone's model and memory, which Chrome gives a page that asks and other
 // browsers do not.
-async function device(): Promise<Record<string, string | number>> {
+export async function device(): Promise<Record<string, string | number>> {
   const nav: Navigator & {
     userAgentData?: HighEntropy
     deviceMemory?: number

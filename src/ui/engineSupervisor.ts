@@ -1,6 +1,7 @@
 import { Engine, EngineBuildError } from '../core/gpu/pipeline'
 import { trace } from '../core/gpu/trace'
 import { SLIDER_BY_KEY } from './controls'
+import { reportError } from './errorLog'
 import { reason } from './format'
 import { RebuildPolicy } from './rebuildPolicy'
 
@@ -72,6 +73,11 @@ export function superviseEngine(
   // with its audio graph kept for the replacement. Nothing owns that graph until
   // a replacement goes live, so ending the session closes it here, or a live
   // microphone outlasts the page that opened it.
+  const fatal = (f: Fatal) => {
+    reportError(f.kind, `${f.title}: ${f.body}`, true)
+    s.onFatal(f)
+  }
+
   const closePendingAudio = () => {
     if (busy) live?.audioState.close()
   }
@@ -108,6 +114,7 @@ export function superviseEngine(
     )
     trace.flush(true)
     if (disposed || gaveUp || busy || live !== dead) return
+    reportError(fault, message === '' ? 'no reason given' : message, false)
     const policy = fault === 'hung' ? hangs : losses
     // A device that completed work before it hung was worth replacing, and the
     // gap between two such hangs is time spent in another tab. Only a device
@@ -117,7 +124,7 @@ export function superviseEngine(
       // Nothing will adopt the graph after the fatal screen.
       gaveUp = true
       dead.audioState.close()
-      s.onFatal(
+      fatal(
         fault === 'hung'
           ? {
               title: 'The GPU stopped responding',
@@ -183,7 +190,7 @@ export function superviseEngine(
         gaveUp = true
         s.onRebuilding(null)
         dead.audioState.close()
-        s.onFatal({
+        fatal({
           title:
             fault === 'hung'
               ? 'The GPU stopped responding'
@@ -202,7 +209,7 @@ export function superviseEngine(
         else goLive(created, null)
       },
       (e: unknown) =>
-        s.onFatal(
+        fatal(
           e instanceof EngineBuildError
             ? {
                 title: 'The signal path failed to build',
