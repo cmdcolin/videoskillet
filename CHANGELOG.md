@@ -2,6 +2,54 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.25.13](https://github.com/cmdcolin/videoskillet/compare/v2.25.12...v2.25.13) - 2026-12-06
+
+### Features
+- *(ui)* [`0ded935`](https://github.com/cmdcolin/videoskillet/commit/0ded9358fe0e917038d993bc9108246fc1c244ba) bring the phone camera's panels in reach and trim its chrome
+- *(ui)* [`b7979b1`](https://github.com/cmdcolin/videoskillet/commit/b7979b177e4cce05cf8f55f7e5faea4d7a8620e6) open the phone camera's look and feedback knobs in one sheet
+- *(ui)* [`bb06fc6`](https://github.com/cmdcolin/videoskillet/commit/bb06fc6a7c6f9ba4f965f12b75c432708657fd33) name the phone camera's first tab feedback
+- *(ui)* [`82c5077`](https://github.com/cmdcolin/videoskillet/commit/82c5077adb8614e35e12d90256f60af3cd2c0792) drop the phone camera's feedback switch
+- *(ui)* [`3f31048`](https://github.com/cmdcolin/videoskillet/commit/3f310485ce2a96483b0e9b77e89f82db079a87d8) add the Hotwire and Puppeteer gallery demos
+- *(ui)* [`7754669`](https://github.com/cmdcolin/videoskillet/commit/77546695d1d7ef4da63be656c6c502d07f291614) add the Twirlwind gallery demo
+- *(ui)* [`0306e4f`](https://github.com/cmdcolin/videoskillet/commit/0306e4f51f8ee8f00dac46428f48b856f88ac12c) add the Spindrift gallery demo
+- *(ui)* [`2836b69`](https://github.com/cmdcolin/videoskillet/commit/2836b69ed54c0daa3e5ff8a448801831ea6cac99) add the Jitterbug and Ventriloquist gallery demos
+- *(ui)* [`62e3832`](https://github.com/cmdcolin/videoskillet/commit/62e3832652018bcc75c60009a5a6590eee302c8f) tidy the gallery and keep Hotwire from rolling
+- *(ui)* [`a0c6e54`](https://github.com/cmdcolin/videoskillet/commit/a0c6e54ae1b29d8bf98935c2fafc7d022a71bfa2) add Twirlwind as a riff under Chromakeyskater
+- *(ui)* [`a3bcc4f`](https://github.com/cmdcolin/videoskillet/commit/a3bcc4f5b84c34e1e12efd9290d3e0190a8384c3) rename the Hotwire demo to 1-800-s-video
+- *(ui)* [`53b2cd9`](https://github.com/cmdcolin/videoskillet/commit/53b2cd9c0a2d318ea795ba6fe117a3d500dcbd47) give Zebrabell a servo sweep and supply hits
+- *(ui)* [`ff5c81f`](https://github.com/cmdcolin/videoskillet/commit/ff5c81f0de1628979b2eba99379998ca7af8927c) take Foghorn off the gallery
+- *(ui)* [`4a01457`](https://github.com/cmdcolin/videoskillet/commit/4a01457d2dee9ecfc22df3b9df072cd335d52fa0) add a credits page and keep the README gallery in sync
+- *(ui)* [`1242fd8`](https://github.com/cmdcolin/videoskillet/commit/1242fd8236947fa090c71571382958fd6ee0f946) move show more and show less beside the preset list
+- *(ui)* [`9b8cbec`](https://github.com/cmdcolin/videoskillet/commit/9b8cbecdc0fdf4bc4c00a364a19411e10041636b) bring back the Sandwich séance demo and fix the Phaseyhaze rename
+- *(ui)* [`a7ebc49`](https://github.com/cmdcolin/videoskillet/commit/a7ebc4925d983829741d4cb458e3d81b7b43a5e8) count returning accounts in the sign-in and signup alerts
+- [`94e76df`](https://github.com/cmdcolin/videoskillet/commit/94e76df44703637f803026dc47de94ca04cd9382) let a bender account keep up to 1000 sessions
+
+### Fixes
+- *(ui)* [`12e3483`](https://github.com/cmdcolin/videoskillet/commit/12e3483ccfed8b833f38d63e245dc15926c5db49) let a vertical swipe on a phone scroll the panel past sliders and miniatures
+- *(ui)* [`e3df273`](https://github.com/cmdcolin/videoskillet/commit/e3df2732c7e4e99952126062922621c4c41493f7) report the state of an engine that gave a take no frames
+- *(gpu)* [`5576995`](https://github.com/cmdcolin/videoskillet/commit/557699534f2f49f5607d3603d5b019a65b2bb14b) rebuild an engine whose device was lost before it was adopted
+- *(ui)* [`497ecfd`](https://github.com/cmdcolin/videoskillet/commit/497ecfdee97628187ff44ea7d361130e024f2574) hand the loop back when an offline render cannot start
+- *(ui)* [`0e7b423`](https://github.com/cmdcolin/videoskillet/commit/0e7b4238d8e79ddc2d0782f14209466ef4512fc8) start a take at the encoder setting this device last saved at
+- [`9e2a387`](https://github.com/cmdcolin/videoskillet/commit/9e2a387e7a38d8b4aaa454233140cf1d020ceb2a) sample the whole canvas in the recorders' dead-frame check
+- *(gpu)* [`df7189a`](https://github.com/cmdcolin/videoskillet/commit/df7189ad1c3abc69f6a81de83a1db2ceba026c08) order every smoothstep's edges low to high in present
+- *(ui)* [`a0f11bb`](https://github.com/cmdcolin/videoskillet/commit/a0f11bb60f79cf3a9c0571739b194d252274011b) record camera-page takes from the engine's frame readback
+- *(ui)* [`2d74e50`](https://github.com/cmdcolin/videoskillet/commit/2d74e501728420409a12fdf3a3789b2b91eaa1f5) encode a live take's frames without the memory step's copy
+
+### Documentation
+- [`18a5f42`](https://github.com/cmdcolin/videoskillet/commit/18a5f42a9a9316415caaeb67ffa160d809a8b3f6) compare Raster Weaver with videoskillet
+- [`b3ea974`](https://github.com/cmdcolin/videoskillet/commit/b3ea9745c6ca040aeba63230127b839569d26c16) compare neighbours as bullets, with licences and sources
+- [`037c2ca`](https://github.com/cmdcolin/videoskillet/commit/037c2ca94aef7229cbedd1e668d46dc400d397c1) wrap the comparison page to the formatter's width
+- [`3e01689`](https://github.com/cmdcolin/videoskillet/commit/3e01689b6b022520251d8d541660aeeb7bd765c9) generate third-party notices for footage and photos
+- [`8eec4d2`](https://github.com/cmdcolin/videoskillet/commit/8eec4d2f76753ef3e38bd5cfd05179c3ad489203) credit the Tama photo used as sample.jpg
+- [`611bf3d`](https://github.com/cmdcolin/videoskillet/commit/611bf3d97e768204dfadd2aef79a3ce2fe2c195c) credit the Tama photo in demo-v2.mp4
+- [`41bfbf4`](https://github.com/cmdcolin/videoskillet/commit/41bfbf4eac817e2a27f6ce77f4ca602cc00c53a5) move the credit request under License
+
+### Tests
+- [`bce655c`](https://github.com/cmdcolin/videoskillet/commit/bce655cf5615c9b97d9d4c136c1ac02107e6ac98) cover the Firestore read behind the returning-accounts report
+
+### Other Changes
+- [`f98fb6e`](https://github.com/cmdcolin/videoskillet/commit/f98fb6edb6ff8361e4fe563bbbd097636cbc0993) Delete CLAUDE.md files whose content the tree already shows
+
 ## [2.25.12](https://github.com/cmdcolin/videoskillet/compare/v2.25.11...v2.25.12) - 2026-11-24
 
 ### Features

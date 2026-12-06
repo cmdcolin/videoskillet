@@ -1,7 +1,7 @@
 {
   "name": "videoskillet",
   "private": true,
-  "version": "2.25.12",
+  "version": "2.25.13",
   "description": "Real-time NTSC / VHS / composite-video glitch simulator in WebGPU compute shaders.",
   "license": "MIT",
   "homepage": "https://videoskillet.com/",
