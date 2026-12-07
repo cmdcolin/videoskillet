@@ -210,6 +210,93 @@ interface EngineOptions {
   ranges?: ControlRanges
 }
 
+const COMPUTE_SHADERS = [
+  ['compose', composeSrc],
+  ['compose_b', composeBSrc],
+  ['encode_chroma_b', encodeChromaBSrc],
+  ['encode_composite', encodeCompositeSrc],
+  ['encode_composite_b', encodeCompositeBSrc],
+  ['feed', feedSrc],
+  ['mix_b', mixBSrc],
+  ['fb_composite', fbCompositeSrc],
+  ['store_prev', storePrevSrc],
+  ['chroma_extract', chromaExtractSrc],
+  ['under_down', underDownSrc],
+  ['channel', channelSrc],
+  ['timebase', timebaseSrc],
+  ['enhancer', enhancerSrc],
+  ['sync_measure', syncMeasureSrc],
+  ['buzz_tap', buzzTapSrc],
+  ['sync', syncSrc],
+  ['line_analyze', lineAnalyzeSrc],
+  ['vir', virSrc],
+  ['decode', decodeSrc],
+  ['caption', captionSrc],
+  ['chyron', chyronSrc],
+  ['osd', osdSrc],
+  ['crt_face', crtFaceSrc],
+  ['grain_bake', grainBakeSrc],
+] as const
+
+type ComputeLabel = (typeof COMPUTE_SHADERS)[number][0]
+
+const shaderModule = (d: GPUDevice, label: string, src: string) => {
+  const m = d.createShaderModule({ label, code: PRELUDE + src })
+  void m.getCompilationInfo().then(info => {
+    for (const msg of info.messages) {
+      if (msg.type === 'error')
+        console.error(`${wgslLine(label, msg)} ${msg.message}`)
+    }
+  })
+  return m
+}
+
+const compileCompute = async (d: GPUDevice, label: string, src: string) => {
+  const desc: GPUComputePipelineDescriptor = {
+    label,
+    layout: 'auto',
+    compute: { module: shaderModule(d, label, src), entryPoint: 'main' },
+  }
+  try {
+    return await d.createComputePipelineAsync(desc)
+  } catch {
+    // wgpu, under Firefox's WebGPU, rejects the async call on a lost device.
+    // The synchronous call raises nothing there, and the device-lost handler
+    // rebuilds the engine.
+    const { built, error } = await underErrorScopes(d, () =>
+      d.createComputePipeline(desc),
+    )
+    if (error !== null) {
+      const info = await desc.compute.module.getCompilationInfo()
+      const first = info.messages.find(m => m.type === 'error')
+      throw new EngineBuildError(
+        first === undefined
+          ? `${label}: ${error.message}`
+          : `${wgslLine(label, first)} ${first.message}`,
+      )
+    }
+    return built
+  }
+}
+
+// Async, because Chrome compiles these a third faster that way
+// (docs/OPTIMIZATIONS.md).
+const compileComputePipelines = async (d: GPUDevice) =>
+  new Map(
+    await Promise.all(
+      COMPUTE_SHADERS.map(
+        async ([label, src]) =>
+          [label, await compileCompute(d, label, src)] as const,
+      ),
+    ),
+  )
+
+type ComputePipelines = Awaited<ReturnType<typeof compileComputePipelines>>
+
+const unbuilt = (label: string) => {
+  throw new EngineBuildError(`no ${label} pipeline was compiled`)
+}
+
 // A shader or pipeline this browser's WebGPU rejects. The device works, so the
 // error screen reports an app bug.
 export class EngineBuildError extends Error {}
@@ -537,6 +624,7 @@ export class Engine implements EngineApi {
     opts: EngineOptions = {},
   ): Promise<Engine> {
     const gpu = await initGpu(canvas, gpuPowerFromSearch(pageSearch()))
+    const pipelines = await compileComputePipelines(gpu.device)
     const { built: engine, error } = await underErrorScopes(
       gpu.device,
       () =>
@@ -545,6 +633,7 @@ export class Engine implements EngineApi {
           canvas,
           opts.audio ?? new AudioState(),
           opts.ranges ?? new Map(),
+          pipelines,
         ),
     )
     if (error !== null) {
@@ -552,8 +641,8 @@ export class Engine implements EngineApi {
       engine.destroy({ keepDevice: true, keepAudio: opts.audio !== undefined })
       throw new EngineBuildError(error.message)
     }
-    // Chrome on Windows took 17 s to compile the pipelines, and a loop
-    // running through that wait scores the compile as a hang.
+    // A loop started before the error scopes settle runs while Chrome's GPU
+    // process is still compiling, and scores that wait as a hang.
     if (engine.stopFault === null) engine.resumeLoop()
     return engine
   }
@@ -563,6 +652,7 @@ export class Engine implements EngineApi {
     canvas: RenderTarget,
     audio: AudioState,
     private readonly ranges: ControlRanges,
+    pipelines: ComputePipelines,
   ) {
     this.gpu = gpu
     this.canvas = canvas
@@ -704,49 +794,33 @@ export class Engine implements EngineApi {
       minFilter: 'linear',
     })
 
-    const module = (label: string, src: string) => {
-      const m = d.createShaderModule({ label, code: PRELUDE + src })
-      void m.getCompilationInfo().then(info => {
-        for (const msg of info.messages) {
-          if (msg.type === 'error')
-            console.error(`${wgslLine(label, msg)} ${msg.message}`)
-        }
-      })
-      return m
-    }
-    const compute = (label: string, src: string) =>
-      d.createComputePipeline({
-        label,
-        layout: 'auto',
-        compute: { module: module(label, src), entryPoint: 'main' },
-      })
-    this.composePl = compute('compose', composeSrc)
-    const composeBPl = compute('compose_b', composeBSrc)
-    const encodeChromaBPl = compute('encode_chroma_b', encodeChromaBSrc)
-    const encodeCompositePl = compute('encode_composite', encodeCompositeSrc)
-    const encodeCompositeBPl = compute(
-      'encode_composite_b',
-      encodeCompositeBSrc,
-    )
-    const feedPl = compute('feed', feedSrc)
-    const mixBPl = compute('mix_b', mixBSrc)
-    const fbCompositePl = compute('fb_composite', fbCompositeSrc)
-    const storePrevPl = compute('store_prev', storePrevSrc)
-    const chromaExtractPl = compute('chroma_extract', chromaExtractSrc)
-    const underDownPl = compute('under_down', underDownSrc)
-    const channelPl = compute('channel', channelSrc)
-    const timebasePl = compute('timebase', timebaseSrc)
-    const enhancerPl = compute('enhancer', enhancerSrc)
-    const syncMeasurePl = compute('sync_measure', syncMeasureSrc)
-    const buzzTapPl = compute('buzz_tap', buzzTapSrc)
-    const syncPl = compute('sync', syncSrc)
-    const lineAnalyzePl = compute('line_analyze', lineAnalyzeSrc)
-    const virPl = compute('vir', virSrc)
-    const decodePl = compute('decode', decodeSrc)
-    const captionPl = compute('caption', captionSrc)
-    const chyronPl = compute('chyron', chyronSrc)
-    const osdPl = compute('osd', osdSrc)
-    const crtFacePl = compute('crt_face', crtFaceSrc)
+    const module = (label: string, src: string) => shaderModule(d, label, src)
+    const compute = (label: ComputeLabel) =>
+      pipelines.get(label) ?? unbuilt(label)
+    this.composePl = compute('compose')
+    const composeBPl = compute('compose_b')
+    const encodeChromaBPl = compute('encode_chroma_b')
+    const encodeCompositePl = compute('encode_composite')
+    const encodeCompositeBPl = compute('encode_composite_b')
+    const feedPl = compute('feed')
+    const mixBPl = compute('mix_b')
+    const fbCompositePl = compute('fb_composite')
+    const storePrevPl = compute('store_prev')
+    const chromaExtractPl = compute('chroma_extract')
+    const underDownPl = compute('under_down')
+    const channelPl = compute('channel')
+    const timebasePl = compute('timebase')
+    const enhancerPl = compute('enhancer')
+    const syncMeasurePl = compute('sync_measure')
+    const buzzTapPl = compute('buzz_tap')
+    const syncPl = compute('sync')
+    const lineAnalyzePl = compute('line_analyze')
+    const virPl = compute('vir')
+    const decodePl = compute('decode')
+    const captionPl = compute('caption')
+    const chyronPl = compute('chyron')
+    const osdPl = compute('osd')
+    const crtFacePl = compute('crt_face')
 
     // Zero-copy video: where the device can import the decoder's own frame,
     // the pump skips createImageBitmap entirely and blit_ext samples the frame
@@ -828,7 +902,7 @@ export class Engine implements EngineApi {
       usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING,
     })
     {
-      const grainBakePl = compute('grain_bake', grainBakeSrc)
+      const grainBakePl = compute('grain_bake')
       const enc = d.createCommandEncoder()
       const cp = enc.beginComputePass()
       cp.setPipeline(grainBakePl)

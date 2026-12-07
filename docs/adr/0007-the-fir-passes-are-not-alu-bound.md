@@ -2,6 +2,13 @@
 
 **Status:** accepted, 2026-08-17.
 
+**Amended 2026-12-06:** the `createComputePipelineAsync` measurement below timed
+the main thread, which cannot see compilation in the browser's GPU process.
+Timed from the session trace, Chrome's startup drops from 8.6 s to 5.8 s with
+the async calls, and the engine now uses them
+([`OPTIMIZATIONS.md`](../OPTIMIZATIONS.md) has the table). An ablation has to
+time work in every process the change touches.
+
 ## Context
 
 Six passes in the signal path are FIR filters 33 to 55 taps wide, and reading

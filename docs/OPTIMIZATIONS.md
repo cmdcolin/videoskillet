@@ -66,22 +66,27 @@ construction into an r32float texture and `crt_face` reads a texel. The verdict
 stands where it was drawn, inside the FIR loops; `crt_face` is a per-pixel ALU
 pass, and there the arithmetic was the cost.
 
-The same rule settled a startup optimization before it was written. The `Engine`
-constructor makes 22 blocking `createComputePipeline` calls, which looks like a
-`createComputePipelineAsync` job. Timed in place first:
+The engine compiles the signal path's 25 compute pipelines with
+`createComputePipelineAsync`, all at once in `Engine.create`, before the
+constructor builds the pass graph. The two video blits and the present pipeline
+are still created synchronously. An August measurement had ruled this out. It
+timed the synchronous calls at 9 ms on the main thread, which cannot see
+compilation in the browser's GPU process, and the async arm ran against a live
+render loop, so it mostly measured promises settling a frame late. The gap from
+`gpuSession` to `start` in the session trace covers the whole build, compile
+included:
 
-```
-PLBUILD n=22 sync=9.0ms syncWarm=2.0ms asyncParallel=396.0ms
-```
+| browser (Linux dev box) | startup, sync compile | startup, async compile |
+| ----------------------- | --------------------- | ---------------------- |
+| Chrome, first load      | 8.6 s                 | 5.8 s                  |
+| Chrome, reload          | 7.9 s                 | 5.3 s                  |
+| Firefox Nightly         | 0.22 s                | 0.24 s                 |
 
-**9 ms is the entire upper bound**, and the refactor would have split
-construction in two, because the constructor consumes the pipelines to build the
-pass graph. The async arm ran after boot against a live render loop, and 396/22
-≈ 18 ms a pipeline is close to one frame, so most of it is each promise settling
-a turn of the event loop later. `syncWarm` ran under the same conditions and
-took 2 ms, so the async path waits for something the synchronous one does not.
-Re-run it when a browser build changes how it schedules; the scaffold is four
-lines of `performance.now()`.
+A visitor on Chrome for Windows waited 17 s for the synchronous compile, and the
+hang watchdog scored that wait as a GPU hang until the render loop moved to
+start after the compile. Run a startup measurement from the session trace in
+both browsers, because a main-thread timer cannot see what the GPU process is
+doing.
 
 ## What per-pass timestamps found
 
