@@ -330,7 +330,7 @@ const canvas = new OffscreenCanvas(ACTIVE_WIDTH, ACTIVE_HEIGHT)
 const audioState = new AudioState()
 if (analysis !== null) audioState.setAnalysisSource(analysis)
 const engine = await Engine.create(canvas as never, { audio: audioState })
-// The loop was started by the constructor and has nothing to run on here, but
+// Engine.create started the loop, which has nothing to run on here, but
 // stopping it is what makes the clock the render's — the same first move
 // `ui/render.ts` makes, for the same reason.
 engine.pauseLoop()

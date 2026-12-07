@@ -552,6 +552,9 @@ export class Engine implements EngineApi {
       engine.destroy({ keepDevice: true, keepAudio: opts.audio !== undefined })
       throw new EngineBuildError(error.message)
     }
+    // Chrome on Windows took 17 s to compile the pipelines, and a loop
+    // running through that wait scores the compile as a hang.
+    if (engine.stopFault === null) engine.resumeLoop()
     return engine
   }
 
@@ -1254,7 +1257,7 @@ export class Engine implements EngineApi {
       frameNo: () => this.frame,
     })
 
-    // Faults the error scopes don't catch (they only wrap startup frames) land
+    // Faults the error scopes don't catch (they only wrap construction) land
     // here — chiefly an over-large source texture on a fresh pick — so report
     // them to the UI rather than let the loop wedge silently.
     //
@@ -1276,7 +1279,6 @@ export class Engine implements EngineApi {
         this.onDeviceLost(info.message)
       }
     })
-    this.loop.start()
   }
 
   setControl(key: ControlKey, value: number): void {

@@ -213,10 +213,10 @@ export function releaseGpu(device: GPUDevice): void {
 // its successor's errors.
 //
 // Both pops are issued before either is awaited. The first one resolves only
-// once the device has finished compiling every pipeline `make` created, and the
-// engine's render loop is already running by then, so a validation scope left
-// on the stack across that wait would catch errors from the frames it renders
-// meanwhile and fail the build with them.
+// once the device has finished compiling every pipeline `make` created, which
+// took 17 s on one Chrome for Windows, and a validation scope left on the stack
+// across that wait would catch errors from any API call made meanwhile and
+// fail the build with them.
 export async function underErrorScopes<T>(
   device: Pick<GPUDevice, 'pushErrorScope' | 'popErrorScope'>,
   make: () => T,
