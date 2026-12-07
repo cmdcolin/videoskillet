@@ -32,7 +32,7 @@ import {
   stackLabel,
 } from './looks'
 import { LookStrip } from './LookStrip'
-import { LOOP_KEYS } from './Loops'
+import { LOOP_KEYS, lookResetKeeps } from './Loops'
 import { Mixer } from './Mixer'
 import { Modes } from './Modes'
 import { PanelSwitches } from './PanelSwitches'
@@ -348,7 +348,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const tweaked = Object.keys(scene.tweaks).length > 0
   const ownedMixer = mixerOwned(scene)
   const busy = second.left > 0 || second.opening || shutter.recording
-  const showHelp = on && help
+  const showHelp = help
   const mixOpen = panel === 'mix' && eng.engine !== null
   const sheetShutter = {
     mode: shutter.mode,
@@ -356,6 +356,7 @@ export function CamPage(props: { link: CamLink | null }) {
     onShutter: shutter.press,
   }
   const controls = () => boardOf(scene, sliceOf(eng.layout)).controls
+  const keptByLookReset = lookResetKeeps(look, scene.layers)
   const flip =
     cameraUp && (cam.canFlip || second.live)
       ? {
@@ -533,11 +534,15 @@ export function CamPage(props: { link: CamLink | null }) {
             look={look}
             layers={scene.layers}
             controls={controls()}
-            tweaked={tweaked}
+            tweaked={Object.keys(scene.tweaks).some(k => !keptByLookReset(k))}
             loopsTweaked={Object.keys(scene.tweaks).some(k => LOOP_KEYS.has(k))}
             keyer={{
               on: scene.keyer !== null,
               disabled: keying || busy || (!cameraUp && scene.keyer === null),
+              note:
+                !cameraUp && scene.keyer === null
+                  ? 'start the camera to key it'
+                  : null,
               onSwitch: switchKeyer,
             }}
             shutter={sheetShutter}
@@ -545,7 +550,7 @@ export function CamPage(props: { link: CamLink | null }) {
             onLayer={(name, w) => sc.layer(name, w)}
             onDrop={name => sc.drop(name)}
             onKnob={(key, v) => sc.turnKnob(key, v)}
-            onReset={() => sc.paint({ tweaks: {} })}
+            onReset={() => sc.resetKnobs(keptByLookReset)}
             onResetLoops={() => sc.resetKnobs(k => !LOOP_KEYS.has(k))}
             onClose={() => setPanel(null)}
           />
