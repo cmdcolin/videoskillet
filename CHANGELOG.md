@@ -2,6 +2,11 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.25.16](https://github.com/cmdcolin/videoskillet/compare/v2.25.15...v2.25.16) - 2026-12-07
+
+### Performance
+- *(gpu)* [`8465984`](https://github.com/cmdcolin/videoskillet/commit/846598437681e5efac75c434c8f8bea49cba3a89) compile the compute pipelines asynchronously
+
 ## [2.25.15](https://github.com/cmdcolin/videoskillet/compare/v2.25.14...v2.25.15) - 2026-12-07
 
 ### Fixes
