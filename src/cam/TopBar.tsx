@@ -6,7 +6,6 @@ import { ShareIcon, UndoIcon } from './icons'
 export function TopBar(props: {
   help: boolean
   canUndo: boolean
-  fullHref: string
   onUndo: () => void
   onHelp: () => void
   onShare: () => void
@@ -42,13 +41,6 @@ export function TopBar(props: {
         >
           ?
         </button>
-        <a
-          className={styles.full}
-          href={props.fullHref}
-          title="open the whole instrument on this look"
-        >
-          full app ↗
-        </a>
       </span>
     </header>
   )

@@ -6,12 +6,10 @@ import { cx } from '../ui/cx'
 import styles from './cam.module.css'
 import { KEYER_KNOBS } from './keyed'
 import { Knob } from './Knob'
-import { lookKnobs } from './looks'
 import { LOOP_PARTS } from './loopParts'
 
 import type { ControlKey, Controls } from '../core/controls'
 import type { LoopPlace, SliderDef } from '../ui/controls'
-import type { Layers, Look } from './looks'
 import type { LoopPart } from './loopParts'
 
 // The knobs that do most of each loop's work, in the order a hand reaches for
@@ -144,10 +142,3 @@ export const LOOP_KEYS: ReadonlySet<string> = new Set([
   ...LOOP_PLACES.flatMap(place => sliders(place, true).map(s => s.key)),
   ...keyerSliders(true).map(s => s.key),
 ])
-
-// The look part's reset clears every knob it shows and every knob no loop part
-// shows, and leaves the loops' own knobs to their reset.
-export const lookResetKeeps = (look: Look | null, layers: Layers) => {
-  const shown = new Set<string>(lookKnobs(look, layers).map(def => def.key))
-  return (key: string) => LOOP_KEYS.has(key) && !shown.has(key)
-}

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { lookResetKeeps } from './Loops'
+import { lookResetKeeps } from './lookReset'
 
 const look = (name: string) => ({ name, strength: 1, rolled: false })
 

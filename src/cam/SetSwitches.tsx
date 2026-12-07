@@ -2,17 +2,25 @@ import { useState } from 'react'
 
 import { cx } from '../ui/cx'
 import styles from './cam.module.css'
-import { CaptionIcon, MicIcon, MoreIcon, SideIcon, TiltIcon } from './icons'
-import { Switch } from './Switch'
+import {
+  CaptionIcon,
+  MicIcon,
+  MoreIcon,
+  OpenIcon,
+  SideIcon,
+  TiltIcon,
+} from './icons'
+import { Switch, SwitchLink } from './Switch'
 
 // The switches on the set itself, folded under more down the picture's left
-// edge. A switch that is on stays out, so the picture never changes for a
-// reason the page is hiding.
+// edge with the way to the full app. A switch that is on stays out, so the
+// picture never changes for a reason the page is hiding.
 export function SetSwitches(props: {
   tilt: { supported: boolean; on: boolean; onToggle: () => void }
   side: { shown: boolean; on: boolean; onToggle: () => void }
   sound: { on: boolean; onToggle: () => void }
   captions: { shown: boolean; on: boolean; onToggle: () => void }
+  fullHref: string
 }) {
   const { tilt, side, sound, captions } = props
   const [open, setOpen] = useState(false)
@@ -21,7 +29,7 @@ export function SetSwitches(props: {
       <Switch
         on={open}
         label="more"
-        title="tilt, on side, sound and captions"
+        title="tilt, on side, sound, captions and the full app"
         onClick={() => setOpen(!open)}
       >
         <MoreIcon />
@@ -65,6 +73,15 @@ export function SetSwitches(props: {
         >
           <CaptionIcon />
         </Switch>
+      ) : null}
+      {open ? (
+        <SwitchLink
+          href={props.fullHref}
+          label="full app"
+          title="open the whole instrument on this look"
+        >
+          <OpenIcon />
+        </SwitchLink>
       ) : null}
     </div>
   )

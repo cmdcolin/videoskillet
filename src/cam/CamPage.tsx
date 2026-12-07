@@ -20,6 +20,7 @@ import { instrumentHref } from './instrumentHref'
 import { keysOnHue } from './keyed'
 import { KeyRing } from './KeyRing'
 import { writeLink } from './link'
+import { lookResetKeeps } from './lookReset'
 import {
   MIX_SHELF,
   SHELVES,
@@ -32,7 +33,7 @@ import {
   stackLabel,
 } from './looks'
 import { LookStrip } from './LookStrip'
-import { LOOP_KEYS, lookResetKeeps } from './Loops'
+import { LOOP_KEYS } from './Loops'
 import { Mixer } from './Mixer'
 import { Modes } from './Modes'
 import { PanelSwitches } from './PanelSwitches'
@@ -380,15 +381,6 @@ export function CamPage(props: { link: CamLink | null }) {
           if (!hintSeen) setHintSeen(true)
         }}
         onShare={share}
-        fullHref={instrumentHref(
-          scene,
-          cameraUp
-            ? 'webcam'
-            : srcA.on === 'camera' || srcA.on === 'clip'
-              ? null
-              : srcA.on,
-          second.pattern,
-        )}
       />
 
       <main className={styles.stage}>
@@ -425,6 +417,15 @@ export function CamPage(props: { link: CamLink | null }) {
               on: captions,
               onToggle: () => caption(!captions),
             }}
+            fullHref={instrumentHref(
+              scene,
+              cameraUp
+                ? 'webcam'
+                : srcA.on === 'camera' || srcA.on === 'clip'
+                  ? null
+                  : srcA.on,
+              second.pattern,
+            )}
           />
           <PanelSwitches open={panel} onToggle={toggle} />
           <ClipInput attach={picks.attachB} onFile={picks.clipOnB} />

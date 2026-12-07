@@ -27,3 +27,18 @@ export function Switch(props: {
     </button>
   )
 }
+
+// A switch's look for a link off the page.
+export function SwitchLink(props: {
+  href: string
+  label: string
+  title: string
+  children: ReactNode
+}) {
+  return (
+    <a className={styles.switch} href={props.href} title={props.title}>
+      <span className={styles.switchDot}>{props.children}</span>
+      <span className={styles.switchLabel}>{props.label}</span>
+    </a>
+  )
+}
