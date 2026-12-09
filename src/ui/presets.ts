@@ -1034,7 +1034,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'collapsedAxes',
-    displayName: 'collapsed axes',
+    displayName: 'bent colour wheel',
     group: 'Decoder',
     blurb:
       'A cheap decoder with its whole colour reference out. The two demodulators sit 90° apart only because that network says so, and here they have drifted toward reading the same phase twice, which squashes the colour plane onto a single line. This shears the wheel rather than rotating it, so hues that were opposite stop being opposite. Some come through at full strength and their neighbours land on colours nothing in the scene had. The crystal is pulled a few kilohertz off with it, so hue also ramps along every line, and the reconstruction lattice samples the result four samples coarse, which lays the squashed palette down in blocks. The guns are left to hit their own rails, so what survives arrives fluorescent. The drift moves: down to both axes reading as one, up through quadrature and out the far side where the plane stretches and folds, so green comes back gold while nothing in the picture has moved.',
@@ -1201,7 +1201,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'subcarrierSiren',
-    displayName: 'subcarrier siren',
+    displayName: 'colour bands take over',
     group: 'Feedback loops',
     blurb:
       'Resonance in the loop set on the colour subcarrier and driven past unity. The filter stops responding to the picture and starts generating its own, in bands of pure hue.',
@@ -1636,7 +1636,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'carvedByTheLivePicture',
-    displayName: 'carved by the live picture',
+    displayName: 'carved trails',
     group: 'Feedback loops',
     blurb:
       "The keyer's key input moved off the loop return and onto program, so the boundary is drawn by what is in front of the camera now rather than by what the loop was doing a generation ago. The trails still grow and still come back through the spectrum, but they are cut off cleanly at the live subject's edge instead of smearing across it. The accumulation cannot follow a subject that moves, so a hand crossing the frame carves its own shape out of everything the loop has built. Compare it against the self-keyed version: same product, same delay, and the only difference is which cable the key is on.",
@@ -1742,7 +1742,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'clockAndCrystal',
-    displayName: 'the clock and the crystal',
+    displayName: 'rainbow smear',
     group: 'Feedback loops',
     blurb:
       'The read clock fans hue along every line, and a second crystal is what makes the hue there is to fan. One lap invents colour out of brightness on an oscillator the house reference has no hold over. The next lap reads that colour back at a rate half a percent off the one it was written at, so what arrived on a single phase comes out spread along the line, further round the wheel the further a sample sits from the line start. Then the modulator works on the spread. Two boxes writing hue by different arithmetic, each of them handed what the other did a lap ago.',
@@ -1956,7 +1956,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'whereTheProductsLand',
-    displayName: 'where the products land',
+    displayName: 'fluorescent loop',
     group: 'Feedback loops',
     blurb:
       'A ring loop read by a decoder whose colour reference has drifted. The multiplier fills the bus with products at phases neither frame was carrying, and the two demodulators that have to make colour out of them are no longer 90 degrees apart, so the plane those products land on is sheared rather than turned. Hues that were opposite stop being opposite. Some of what the loop makes arrives at full strength, its neighbour a few degrees round arrives as a colour nothing in the room has, and the pair that would have cancelled reinforce instead. The guns are left to hit their own rails, so whatever survives the shear arrives fluorescent. The axis drifts through quadrature and out the far side where the plane folds through itself, which is the same loop being read two incompatible ways while nothing about the loop changes.',
@@ -2647,7 +2647,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'signalAndGroundSwapped',
-    displayName: 'signal and ground swapped',
+    displayName: 'upside-down signal',
     group: 'Cross-wired',
     blurb:
       "The centre pin and the shell swapped at a connector, so the whole line arrives upside down: sync pointing up, picture below blanking. The set's separator charges to the deepest thing it can find, which is now the peak whites, and slices there, so the flywheel follows the bright content and the raster tears round it. Nothing in the vertical interval reads as a broad pulse any more, so the frame rolls. With no pulses keying its clamp, the coupling floats until the picture's mean sits at mid-grey, and what comes out around that is a ghostly negative.",
@@ -3082,7 +3082,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'twoMultipliers',
-    displayName: 'two multipliers',
+    displayName: 'interference weave',
     group: 'Circuit bent',
     blurb:
       "A ring modulator in the synth feeding a ring modulator in the loop. The first beats two oscillators against each other and lays the product over the picture. The second beats that against the machine's own last frame, so every product is an input to the next multiply. With two balanced bridges in series, nothing on screen is at a frequency either oscillator is set to, and the pattern reorganises itself every few seconds without a single control moving.",
@@ -3523,7 +3523,7 @@ export const PRESETS: PresetDef[] = [
   // spacing, arcs that cluster, a loop ringing against its own rails.
   {
     name: 'everyColourButOne',
-    displayName: 'every colour but one',
+    displayName: 'loop eats the colour',
     group: 'Past the redline',
     blurb:
       "The loop's chroma keyer inverted, which is a large change. A wedge a hundred and forty degrees wide inverted leaves everything outside it regenerating, which is very nearly a loop with no key on it. What survives is one narrow band of hue and the rest of the frame goes over to product, including blanking and the sync tip, which no longer have a key holding them out. The receiver loses the top of the picture to one timing and the bottom to another and a hard seam sits between them. The surviving hue drifts, so which band of the picture is still a picture moves.",
@@ -3983,7 +3983,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'aimedAtTheVcr',
-    displayName: 'aimed at the VCR',
+    displayName: 'copy-guard stripes',
     group: 'Tape wear',
     blurb:
       'Copy protection meeting a set that trusts the vertical interval. Colorstripe rotates the burst on walking bands of lines, so those bands come back in the wrong hue, and the AGC pulses in the vertical interval make the set crush its gain. This set is also a VIR receiver, trusting line 19 to trim its own hue and saturation, and line 19 is inside the damaged interval, so the whole frame drifts after the bands.',
