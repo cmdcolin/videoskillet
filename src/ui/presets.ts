@@ -2137,7 +2137,7 @@ export const PRESETS: PresetDef[] = [
   // lap, which pins the picture to the primaries and flattens its luma with it.
   {
     name: 'beamBendsItsOwnScan',
-    displayName: 'the beam bends its own scan',
+    displayName: 'beam bends its own scan',
     group: 'Feedback loops',
     blurb:
       'Beam-current sag inside the optical loop. Bright picture loads the supply, which drags the scan sideways and lets the raster swell around the load. The camera photographs the bent frame, and the brightness of that frame decides where the next lap bends. Zoom, rotation and shift are the only geometry a camera loop is usually given, and all three are affine: a generation lands scaled and turned, so what it settles into is a tunnel or a spiral. A supply under load is not affine. The displacement field here is the picture one generation back, so the raster bows around whatever was bright a lap ago and never settles into a tunnel.',
@@ -2217,7 +2217,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'encoderWiredBackwards',
-    displayName: 'the encoder wired backwards',
+    displayName: 'encoder wired backwards',
     group: 'Feedback loops',
     blurb:
       'Active video inverted at the encoder, sync tip left alone, inside a rotating loop. Every lap is the negative of the lap under it, so what comes back is a stack of generations alternating polarity, and the transport turns each one a couple of degrees further than the last. It draws a pinwheel of hard light and dark wedges with the live picture at the hub. The raster is untouched throughout: the inversion is on the picture and not on the waveform the receiver locks to, which is what separates this from a polarity flip on the cable.',
@@ -2237,7 +2237,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'wheelBehindTheSubject',
-    displayName: 'the wheel behind the subject',
+    displayName: 'wheel behind the subject',
     group: 'Feedback loops',
     blurb:
       "The set's tint knob inside the loop, with the round trip held just under unity. Every lap decodes the picture with the colour reference turned another thirty degrees, so a ring of the accumulation says how many generations old it is by what colour it is. Under unity the structure decays about as fast as it builds, which is what leaves the live picture in front of the wheel instead of underneath it. Take the gain past unity and the subject goes.",

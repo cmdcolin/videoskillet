@@ -165,23 +165,23 @@ div.viewSwitch {
 }
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
   align-items: start;
-  gap: 8px 6px;
-  margin: var(--space-2xs) 0;
+  gap: 6px 5px;
+  margin: var(--space-2xs) 0 var(--space-xs);
 }
 .tile {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-width: 0;
   padding: 0;
   border: 0;
   background: none;
   color: var(--fg2);
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   line-height: 1.2;
   text-align: center;
 }
@@ -222,7 +222,7 @@ div.viewSwitch {
   border-color: var(--fg4);
 }
 .tileEdited .pic::after {
-  border: 2px solid #7f7f50;
+  border: 2px solid color-mix(in srgb, var(--edit) 60%, transparent);
 }
 .tile .editedDot {
   top: 4px;
@@ -262,23 +262,9 @@ div.viewSwitch {
 }
 .name {
   display: -webkit-box;
-  line-height: 1.35;
+  line-height: 1.25;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-}
-.moreTile {
-  aspect-ratio: 4 / 3;
-  padding: 0 4px;
-  border: 1px dashed var(--border);
-  border-radius: 5px;
-  background: transparent;
-  color: var(--fg3);
-  font: inherit;
-  font-size: var(--fs-sm);
-}
-.moreTile:hover {
-  border-color: var(--border-hover);
-  color: var(--fg);
 }

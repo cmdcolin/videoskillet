@@ -611,7 +611,7 @@ the fb controls at any setting.
 
 Two traps in measuring that family:
 
-- **A bend renders black if you let it.** `the beam bends its own scan` and
+- **A bend renders black if you let it.** `beam bends its own scan` and
   `a bow in the glass` first measured `mean` 13 and 18 against 45-81 for the
   arms beside them, and neither is a dark look. A bend pushes content off the
   edge of the raster and none of it comes back, so the loop loses light every

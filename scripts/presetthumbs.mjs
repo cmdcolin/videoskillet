@@ -5,7 +5,11 @@
 // at the usual moment gets the frame furthest from clean. A preset that this
 // cannot show has a recipe in `RECIPES`.
 //
+// A preset whose fault is too fine to see at tile size has a `zoom` in its
+// recipe, and its still is cut closer around the face.
+//
 // Usage: node scripts/presetthumbs.mjs [--only=name,name] [--at=2.5]
+//   [--zoom=1.5] [--out=dir]
 //   needs `pnpm render:build` first, and deno, ffmpeg and ImageMagick.
 //   About 9 s a preset.
 
@@ -26,6 +30,23 @@ const FLAT = 0.05
 // Early ones first, for a preset whose event fires as the take starts.
 const OTHER_MOMENTS = ['0.1', '0.25', '0.6', '1.2', '1.8', '2.9']
 const FIT = ['-resize', '160x120^', '-gravity', 'center', '-extent', '160x120']
+// The face's centre in the 754×480 raster. A zoomed still is cut around it,
+// so that a fault a line or two wide survives the shrink to a tile.
+const FACE = { x: 377, y: 165 }
+const framed = zoom => {
+  const w = Math.round(640 / zoom)
+  const h = Math.round(480 / zoom)
+  const x = Math.min(754 - w, Math.max(0, FACE.x - w / 2))
+  const y = Math.min(480 - h, Math.max(0, FACE.y - h / 2))
+  return zoom === 1
+    ? FIT
+    : [
+        '-crop',
+        `${w}x${h}+${Math.round(x)}+${Math.round(y)}`,
+        '+repage',
+        ...FIT,
+      ]
+}
 const CLEAN = join(OUT, 'clean.webp')
 const NEAR = 0.06
 const WASHED = 0.8
@@ -133,7 +154,40 @@ const RECIPES = {
   // The bands are hard to see over a picture this bright.
   leakingFader: { at: '0.5', a: darkened(60) },
   slowSwim: { at: '1' },
+  // Apart from the split frame that vertical hold gone already shows.
+  onlyTheChromaPin: { at: '3' },
+  ringMix: { at: '3' },
+  // Too fine to see across the whole frame.
+  aimedAHairOff: { zoom: 2 },
+  bentDetailer: { zoom: 2 },
+  blackRestore: { zoom: 2 },
+  broadcast: { zoom: 2 },
+  colourAStepRight: { zoom: 2 },
+  daisyChained: { zoom: 2 },
+  falseSync: { zoom: 2 },
+  lineNineteen: { zoom: 2 },
+  lostOnTheBeat: { zoom: 2 },
+  magnetised: { zoom: 2 },
+  misconverged: { zoom: 2 },
+  mistunedRf: { zoom: 2 },
+  neonTube: { zoom: 2 },
+  nightMonitor: { zoom: 2 },
+  nightTube: { zoom: 2 },
+  noseAgainstTheGlass: { zoom: 2 },
+  protectedTape: { zoom: 2 },
+  roundTube: { zoom: 2 },
+  shadowLadder: { zoom: 2 },
+  strobedTube: { zoom: 2 },
+  stuckTape: { zoom: 2 },
+  turnedAHair: { zoom: 2 },
+  vhs: { zoom: 2 },
+  oneLineBack: { zoom: 1.5 },
+  pictureSearch: { zoom: 1.5 },
+  servoHunt: { zoom: 1.5 },
+  wipeFight: { zoom: 1.5 },
+  wornTape: { zoom: 1.5 },
   // The moment that shows it best.
+  chromaRails: { at: '0.6' },
   extrudedRibbons: { at: '1.625' },
   keyLoop: { at: '0.05' },
   keyOffADub: { at: '1.625' },
@@ -213,7 +267,7 @@ for (const { name, synthOnB } of presets) {
         )
     execFileSync('magick', [
       best.path,
-      ...FIT,
+      ...framed(Number(flag('zoom', null) ?? recipe.zoom ?? 1)),
       ...['-quality', '78', join(staged, `${name}.webp`)],
     ])
     console.log(`thumb ${name}`)
@@ -223,7 +277,9 @@ for (const { name, synthOnB } of presets) {
   }
 }
 // Copied in at the end, since a write to `public/` reloads a dev server's page.
-execFileSync('sh', ['-c', `cp ${staged}/*.webp ${OUT}/`])
+const dest = flag('out', OUT)
+mkdirSync(dest, { recursive: true })
+execFileSync('sh', ['-c', `cp ${staged}/*.webp ${dest}/`])
 rmSync(dir, { recursive: true })
 console.log(`${presets.length - failed.length} stills, ${failed.length} failed`)
 if (failed.length > 0) console.log(`failed: ${failed.join(', ')}`)

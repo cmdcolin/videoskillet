@@ -524,11 +524,14 @@ function PresetCatalog(props: {
         <div
           onPointerEnter={() => setPinned(live)}
           onPointerLeave={() => setPinned(null)}
-          className={props.tiles ? styles.tiles : undefined}
         >
-          {shortlist.map(renderButton)}
+          {props.tiles ? (
+            <div className={styles.tiles}>{shortlist.map(renderButton)}</div>
+          ) : (
+            shortlist.map(renderButton)
+          )}
           <button
-            className={props.tiles ? styles.moreTile : styles.moreBtn}
+            className={styles.moreBtn}
             title={`all ${PRESETS.length} presets, grouped by the kind of fault each models`}
             onClick={props.onShowMore}
           >
