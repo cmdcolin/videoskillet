@@ -31,6 +31,7 @@ const servedWithout = (): void => {
 
 afterEach(() => {
   Reflect.deleteProperty(globalThis, 'document')
+  vi.unstubAllGlobals()
   vi.resetModules()
 })
 
@@ -78,10 +79,23 @@ describe('the source lists behind it', () => {
 
   it('drop it when nothing behind the page can run one', async () => {
     servedWithout()
+    vi.stubGlobal('navigator', {
+      mediaDevices: { getDisplayMedia: () => Promise.reject(new Error()) },
+    })
     vi.resetModules()
     const { A_OPTIONS, B_OPTIONS, SHIPPED_MODES } = await import('./modes')
     expect(A_OPTIONS.map(o => o.value)).not.toContain('youtube')
     expect(B_OPTIONS.map(o => o.value)).not.toContain('youtube')
     expect(A_OPTIONS.map(o => o.value)).toEqual([...SHIPPED_MODES])
+  })
+
+  it('leave out screen sharing where the browser has none', async () => {
+    servedWithout()
+    vi.stubGlobal('navigator', { mediaDevices: {} })
+    vi.resetModules()
+    const { A_OPTIONS, B_OPTIONS } = await import('./modes')
+    expect(A_OPTIONS.map(o => o.value)).not.toContain('screen')
+    expect(B_OPTIONS.map(o => o.value)).not.toContain('screen')
+    expect(A_OPTIONS.map(o => o.value)).toContain('webcam')
   })
 })

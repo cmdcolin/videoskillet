@@ -184,12 +184,37 @@ export function sourceOptions<T extends SourceMode | SourceBMode>(
 export const SHIPPED_MODES = SOURCE_MODES.filter(m => m !== 'youtube')
 export const SHIPPED_B_MODES = SOURCE_B_MODES.filter(m => m !== 'youtube')
 
+// Mobile browsers have no screen capture. Chrome on Android leaves
+// `getDisplayMedia` off `navigator.mediaDevices` altogether, and an insecure
+// page has no `mediaDevices` at all.
+export const canShareScreen = (
+  devices: { getDisplayMedia?: unknown } | undefined,
+) => typeof devices?.getDisplayMedia === 'function'
+
+// `offeredModes` keeps the modes this browser can open, out of the ones the
+// server offers.
+export const offeredModes = <T extends SourceMode | SourceBMode>(
+  modes: readonly T[],
+  screen: boolean,
+): T[] => modes.filter(m => screen || m !== 'screen')
+
+export const SCREEN_SHARE = canShareScreen(
+  typeof navigator === 'undefined' ? undefined : navigator.mediaDevices,
+)
+
 // The two pickers' option lists, built once. Here rather than beside the
 // component that draws them because they are a fact about the mode lists above
-// — including the subtraction, which the server decides: `videoskillet serve`
-// and the dev server both mount the bridge and both say so in the document,
-// so the option appears under either and nowhere else (`bridge.ts`).
-const A_MODES = hasBridge('ytdlp') ? SOURCE_MODES : SHIPPED_MODES
-const B_MODES = hasBridge('ytdlp') ? SOURCE_B_MODES : SHIPPED_B_MODES
+// — including the subtractions. The server decides the first: `videoskillet
+// serve` and the dev server both mount the bridge and both say so in the
+// document, so the video-URL option appears under either and nowhere else
+// (`bridge.ts`). The browser decides the second, through `canShareScreen`.
+const A_MODES = offeredModes(
+  hasBridge('ytdlp') ? SOURCE_MODES : SHIPPED_MODES,
+  SCREEN_SHARE,
+)
+const B_MODES = offeredModes(
+  hasBridge('ytdlp') ? SOURCE_B_MODES : SHIPPED_B_MODES,
+  SCREEN_SHARE,
+)
 export const A_OPTIONS = sourceOptions(A_MODES)
 export const B_OPTIONS = sourceOptions(B_MODES)

@@ -310,6 +310,12 @@ const onDeck =
 
 // Owns the singleton Engine (a GPUDevice + rAF loop), its lifecycle, and every
 // video/image source path (patterns, files, webcam/USB capture, source B).
+// The function is async, so a browser without `getDisplayMedia` rejects into
+// the share's error path. It still calls `getDisplayMedia` synchronously,
+// inside the click that the browser's picker needs.
+const shareScreen = async () =>
+  navigator.mediaDevices.getDisplayMedia({ video: true })
+
 export function useEngine(args: { rand: Rand }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const engineRef = useRef<EngineApi | null>(null)
@@ -1937,7 +1943,7 @@ export function useEngine(args: { rand: Rand }) {
   // worth knowing about: the tab re-shooting its own output is a real optical
   // feedback loop, drawn by the compositor instead of by fbMix.
   const startScreen = (key: StashSlot) => {
-    navigator.mediaDevices.getDisplayMedia({ video: true }).then(
+    shareScreen().then(
       stream => {
         setError('')
         // What the picker was pointed at, for the caption. Firefox names the

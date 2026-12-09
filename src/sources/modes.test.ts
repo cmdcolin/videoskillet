@@ -10,6 +10,8 @@ import {
   SOURCE_KIND_LABEL,
   SOURCE_KIND_ORDER,
   SOURCE_MODES,
+  canShareScreen,
+  offeredModes,
   sourceOptions,
 } from './modes'
 import {
@@ -171,4 +173,20 @@ describe('feed topics', () => {
       expect(new Set(topics.map(t => t.value)).size).toBe(topics.length)
     },
   )
+})
+
+describe('screen sharing', () => {
+  const getDisplayMedia = () => Promise.reject(new Error('unused'))
+
+  it('is offered only where the browser has getDisplayMedia', () => {
+    expect(canShareScreen(undefined)).toBe(false)
+    expect(canShareScreen({})).toBe(false)
+    expect(canShareScreen({ getDisplayMedia })).toBe(true)
+  })
+
+  it('drops the screen option and keeps the rest', () => {
+    expect(offeredModes(SOURCE_MODES, false)).not.toContain('screen')
+    expect(offeredModes(SOURCE_MODES, false)).toContain('webcam')
+    expect(offeredModes(SOURCE_B_MODES, true)).toEqual([...SOURCE_B_MODES])
+  })
 })

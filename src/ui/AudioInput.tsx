@@ -1,3 +1,4 @@
+import { SCREEN_SHARE } from '../sources/modes'
 import { useControlReading } from './ControlsContext'
 import { FileName } from './FileName'
 import { MenuRow } from './MenuRow'
@@ -12,7 +13,11 @@ import { AUDIO_DESC, AUDIO_MODES } from './useAudio'
 import type { AudioState } from '../core/signal/audiostate'
 import type { AudioMode } from './useAudio'
 
-const OPTIONS = AUDIO_MODES.map(m => ({ value: m, label: AUDIO_DESC[m] }))
+// System audio comes through a screen share, so a phone without one is not
+// offered it.
+const OPTIONS = AUDIO_MODES.filter(m => m !== 'system' || SCREEN_SHARE).map(
+  m => ({ value: m, label: AUDIO_DESC[m] }),
+)
 
 // Audio in, as a third source alongside A and B: it feeds no picture, it drives
 // the oscillators. It heads the Sound branch on the chain map, above the knobs
