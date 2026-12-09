@@ -1,8 +1,11 @@
 import { startAnalytics } from 'skillet-shared/analytics'
 
 import { App } from './app'
+import { paramsOf } from './core/gpu/env'
+import { publicUrl } from './publicUrl'
 import { registerServiceWorker } from './registerSW'
 import { watchErrors } from './ui/errorLog'
+import { showPhoneNotes } from './ui/phoneNotice'
 import './theme.css'
 
 // Deliberately not wrapped in <StrictMode>, and this is the one place that can
@@ -25,5 +28,6 @@ import './theme.css'
 registerServiceWorker()
 startAnalytics('videoskillet')
 watchErrors()
+showPhoneNotes(() => `${publicUrl('cam/')}#${paramsOf(location).slice(1)}`)
 
 export default App

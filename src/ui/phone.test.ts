@@ -1,0 +1,128 @@
+import { afterEach, describe, expect, test, vi } from 'vitest'
+
+import {
+  PHONE,
+  cameraLink,
+  desktopSiteSwitch,
+  isPhone,
+  showsDesktopSite,
+} from './phone'
+
+import { readFileSync } from 'node:fs'
+
+interface Device {
+  screen: [number, number]
+  layoutWidth: number
+  coarse?: boolean
+  portrait?: boolean
+  userAgent?: string
+  touchPoints?: number
+}
+
+function holding(device: Device) {
+  const { coarse = true, portrait = true } = device
+  vi.stubGlobal('screen', {
+    width: device.screen[0],
+    height: device.screen[1],
+  })
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches:
+      query === '(pointer: coarse)'
+        ? coarse
+        : query === '(orientation: portrait)'
+          ? portrait
+          : false,
+  }))
+  vi.stubGlobal('document', {
+    documentElement: { clientWidth: device.layoutWidth },
+  })
+  vi.stubGlobal('navigator', {
+    userAgent: device.userAgent ?? 'Mozilla/5.0 (Linux; Android 14) Mobile',
+    maxTouchPoints: device.touchPoints ?? 5,
+  })
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('showsDesktopSite', () => {
+  test('catches a phone laid out at the desktop width', () => {
+    holding({ screen: [412, 915], layoutWidth: 980 })
+    expect(showsDesktopSite()).toBe(true)
+  })
+
+  test('catches Samsung Internet at 1024 on a narrow phone', () => {
+    holding({ screen: [360, 780], layoutWidth: 1024 })
+    expect(showsDesktopSite()).toBe(true)
+  })
+
+  test('leaves a phone at its own width alone', () => {
+    holding({ screen: [412, 915], layoutWidth: 412 })
+    expect(showsDesktopSite()).toBe(false)
+  })
+
+  test('leaves a phone zoomed out to 50% alone', () => {
+    holding({ screen: [412, 915], layoutWidth: 824 })
+    expect(showsDesktopSite()).toBe(false)
+  })
+
+  test('leaves a phone held sideways alone', () => {
+    holding({ screen: [412, 915], layoutWidth: 980, portrait: false })
+    expect(showsDesktopSite()).toBe(false)
+  })
+
+  test('leaves an iPad showing the desktop site alone', () => {
+    holding({ screen: [820, 1180], layoutWidth: 980 })
+    expect(showsDesktopSite()).toBe(false)
+  })
+
+  test('leaves a desktop with a mouse alone', () => {
+    holding({ screen: [400, 900], layoutWidth: 980, coarse: false })
+    expect(showsDesktopSite()).toBe(false)
+  })
+})
+
+test('a phone showing the desktop site still counts as a phone', () => {
+  holding({ screen: [412, 915], layoutWidth: 980 })
+  expect(isPhone()).toBe(true)
+})
+
+test('the landing page writes PHONE the same way, in its CSS and its script', () => {
+  const flat = (path: string) =>
+    readFileSync(path, 'utf8').replaceAll(/\s+/g, ' ')
+  expect(flat('site/styles/landing.css')).toContain(PHONE)
+  expect(flat('site/scripts/landing.js')).toContain(`'${PHONE}'`)
+})
+
+describe('desktopSiteSwitch', () => {
+  test('sends an iPhone posing as a Mac to the page menu', () => {
+    holding({
+      screen: [390, 844],
+      layoutWidth: 980,
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari',
+    })
+    expect(desktopSiteSwitch()).toContain('Request Mobile Website')
+  })
+
+  test('sends a Mac with no touch screen to the Desktop site switch', () => {
+    holding({
+      screen: [390, 844],
+      layoutWidth: 980,
+      userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari',
+      touchPoints: 0,
+    })
+    expect(desktopSiteSwitch()).toContain('Desktop site')
+  })
+
+  test('sends Chrome on Android to the Desktop site switch', () => {
+    holding({ screen: [412, 915], layoutWidth: 980 })
+    expect(desktopSiteSwitch()).toContain('Desktop site')
+  })
+})
+
+test('cameraLink carries the board and names it', () => {
+  expect(cameraLink('set=abc&mod=x', 'Night bus')).toBe(
+    '/cam/#set=abc&mod=x&name=Night%20bus',
+  )
+})

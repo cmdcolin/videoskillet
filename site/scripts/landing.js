@@ -12,7 +12,7 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)')
 
 // ---- a phone opens the gallery on its camera ----
 //
-// The query is landing.css's own test for a phone.
+// The query is PHONE in src/ui/phone.ts, which this inline script cannot import.
 const PHONE =
   '(pointer: coarse) and (orientation: portrait) and (max-width: 900px), (pointer: coarse) and (orientation: landscape) and (max-height: 560px)'
 if (matchMedia(PHONE).matches) {

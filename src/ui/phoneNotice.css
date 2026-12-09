@@ -1,0 +1,40 @@
+.phoneNote {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding: max(var(--space-md), env(safe-area-inset-top)) var(--space-lg)
+    var(--space-md);
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  font: 1rem/1.4 var(--font);
+}
+
+.phoneNote[hidden] {
+  display: none;
+}
+
+.phoneNoteSays {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.phoneNoteGo {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.phoneNoteClose {
+  margin-left: auto;
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}

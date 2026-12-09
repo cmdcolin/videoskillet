@@ -100,7 +100,8 @@
 /* A touch screen too small for the instrument's sidebar is a phone, and a
    phone opens the camera. The query uses the two sizes app.module.css restacks
    the instrument at, and adds touch so a narrow desktop window keeps the app.
-   A phone drops the bar's button, which sits right over the hero's two. */
+   A phone drops the bar's button, which sits right over the hero's two. The
+   query is PHONE in src/ui/phone.ts. */
 .heroCta .onPhone {
   display: none;
 }

@@ -26,6 +26,7 @@ import {
   wasSignedIn,
   watchAuth,
 } from '../../src/ui/cloud'
+import { cameraLink, isPhone } from '../../src/ui/phone'
 import {
   PROFILE_NAME_MAX,
   cleanProfileName,
@@ -84,7 +85,9 @@ function lookCard(
 ): HTMLElement {
   const item = el('li')
   const link = el('a', 'demo')
-  link.href = linkFor(profile.query)
+  link.href = isPhone()
+    ? cameraLink(profile.query, profile.name)
+    : linkFor(profile.query)
   // A look saved before timestamps existed carries no date to show.
   const says = [
     profile.savedAt === undefined
@@ -270,10 +273,11 @@ function resumeSection(
   )
   const row = el('p', 'resumeCta')
   const go = resumeLink(current, 'btn primary')
-  go.textContent = 'Resume →'
+  const phone = isPhone()
+  go.textContent = phone ? 'Resume in the full app →' : 'Resume →'
   const fresh = el('a', 'btn')
-  fresh.href = '/app/'
-  fresh.textContent = 'Start fresh'
+  fresh.href = phone ? '/cam/' : '/app/'
+  fresh.textContent = phone ? 'Start in the camera' : 'Start fresh'
   row.append(go, fresh)
   body.append(row)
 
