@@ -9,6 +9,8 @@ export interface Gpu {
 
 class WebGpuUnavailableError extends Error {}
 
+export class SoftwareAdapterError extends Error {}
+
 // Either kind of canvas. The app presents to an HTMLCanvasElement; the headless
 // renders in scripts/render present to an OffscreenCanvas.
 export type RenderTarget = HTMLCanvasElement | OffscreenCanvas
@@ -344,9 +346,23 @@ export function adapterLabel(
   return label === '' ? 'adapter unnamed' : label
 }
 
+// A CPU implementation of WebGPU: Chrome's SwiftShader when hardware
+// acceleration is off or the GPU is blocklisted, or Mesa's lavapipe. It takes
+// seconds over a frame, which the live app's hang watchdog scores as a hung
+// GPU. The offline renders step frames by hand and run on lavapipe in CI.
+export const isSoftwareAdapter = (
+  info: Pick<GPUAdapterInfo, 'architecture' | 'isFallbackAdapter'>,
+) => info.isFallbackAdapter || info.architecture === 'swiftshader'
+
+const softwareMessage = (architecture: string) =>
+  architecture === 'swiftshader'
+    ? 'This browser is running WebGPU on the CPU (SwiftShader), which is too slow for real-time video. In Chrome, check that "Use graphics acceleration when available" is on under Settings › System, then relaunch. If it is already on, chrome://gpu shows the reason Chrome is using the CPU.'
+    : "This browser is running WebGPU on a software renderer, which is too slow for real-time video. Check that the browser's hardware acceleration is on."
+
 export async function initGpu(
   canvas: RenderTarget,
   power: GpuPower = 'high-performance',
+  refuseSoftware = false,
 ): Promise<Gpu> {
   // the types say navigator.gpu always exists; browsers without WebGPU disagree
   // oxlint-disable-next-line typescript/no-unnecessary-condition
@@ -385,6 +401,9 @@ export async function initGpu(
     throw new WebGpuUnavailableError(
       'WebGPU is present but no GPU adapter is available — usually a blocklisted GPU/driver or hardware acceleration disabled. In Firefox try gfx.webgpu.ignore-blocklist; in Chrome enable hardware acceleration.',
     )
+  }
+  if (refuseSoftware && 'info' in adapter && isSoftwareAdapter(adapter.info)) {
+    throw new SoftwareAdapterError(softwareMessage(adapter.info.architecture))
   }
   const device = await adapter.requestDevice()
   // Counted here because this is the only place a device is ever made, so the

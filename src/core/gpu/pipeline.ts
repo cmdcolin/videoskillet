@@ -205,6 +205,9 @@ interface EngineOptions {
   // never re-adopt them, and createMediaElementSource would throw on the first
   // routeMedia. See the device-loss rebuild in useEngine.
   audio?: AudioState
+  // Turn away a CPU adapter (`isSoftwareAdapter`). The live app sets it; an
+  // offline render has no frame deadline to miss.
+  refuseSoftware?: boolean
   // Each control's slider range, which writes are clamped to. The ranges live
   // in ui/controls.ts, which core does not import. Without them a write is
   // checked for finiteness only.
@@ -627,7 +630,11 @@ export class Engine implements EngineApi {
     canvas: RenderTarget,
     opts: EngineOptions = {},
   ): Promise<Engine> {
-    const gpu = await initGpu(canvas, gpuPowerFromSearch(pageSearch()))
+    const gpu = await initGpu(
+      canvas,
+      gpuPowerFromSearch(pageSearch()),
+      opts.refuseSoftware,
+    )
     const pipelines = await compileComputePipelines(gpu.device)
     const {
       built: engine,

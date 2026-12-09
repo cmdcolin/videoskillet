@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { SoftwareAdapterError } from '../core/gpu/context'
 import { EngineBuildError } from '../core/gpu/pipeline'
 import {
   CREATE_RETRY_MS,
@@ -177,6 +178,17 @@ describe('superviseEngine', () => {
     await flush()
     expect(s.onFatal).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'build' }),
+    )
+  })
+
+  it('says which setting to change when WebGPU runs on the CPU', async () => {
+    const { s } = harness([new SoftwareAdapterError('turn acceleration on')])
+    await flush()
+    expect(s.onFatal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'software',
+        body: 'turn acceleration on',
+      }),
     )
   })
 

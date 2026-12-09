@@ -22,7 +22,10 @@ export interface Fatal {
   //
   // 'build' is a shader or pipeline this browser rejects. WebGPU works and the
   // app is at fault, so the screen asks for a report and offers no reload.
-  kind: 'unavailable' | 'lost' | 'hung' | 'budget' | 'build'
+  //
+  // 'software' is WebGPU running on the CPU. The browser has WebGPU, so the
+  // body says which setting to change, and the reload is for after it.
+  kind: 'unavailable' | 'software' | 'lost' | 'hung' | 'budget' | 'build'
   // 'budget' only: spend the session anyway. The ceiling is measured from one
   // browser on one OS, so the gate has to be arguable with — see declineDevice.
   onOverride?: () => void

@@ -1,3 +1,4 @@
+import { SoftwareAdapterError } from '../core/gpu/context'
 import { Engine, EngineBuildError } from '../core/gpu/pipeline'
 import { trace } from '../core/gpu/trace'
 import { SLIDER_BY_KEY } from './controls'
@@ -41,7 +42,17 @@ export interface Supervision {
 }
 
 const engineOn = (canvas: HTMLCanvasElement, audio?: AudioState) =>
-  Engine.create(canvas, { audio, ranges: SLIDER_BY_KEY })
+  Engine.create(canvas, {
+    audio,
+    ranges: SLIDER_BY_KEY,
+    refuseSoftware: true,
+  })
+
+const softwareFatal = (e: SoftwareAdapterError): Fatal => ({
+  title: 'WebGPU is running on the CPU',
+  body: e.message,
+  kind: 'software',
+})
 
 // Boots an engine on `canvas` and replaces it in place each time its device is
 // lost or hangs. It never destroys a device (docs/adr/0004): `pagehide` lets go
@@ -190,6 +201,10 @@ export function superviseEngine(
         gaveUp = true
         s.onRebuilding(null)
         dead.audioState.close()
+        if (e instanceof SoftwareAdapterError) {
+          fatal(softwareFatal(e))
+          return
+        }
         fatal({
           title:
             fault === 'hung'
@@ -216,11 +231,13 @@ export function superviseEngine(
                 body: e.message,
                 kind: 'build',
               }
-            : {
-                title: 'WebGPU unavailable',
-                body: reason(e),
-                kind: 'unavailable',
-              },
+            : e instanceof SoftwareAdapterError
+              ? softwareFatal(e)
+              : {
+                  title: 'WebGPU unavailable',
+                  body: reason(e),
+                  kind: 'unavailable',
+                },
         ),
     )
   }

@@ -12,6 +12,7 @@ import { device } from './takeLog'
 export type ErrorKind =
   | 'build'
   | 'unavailable'
+  | 'software'
   | 'lost'
   | 'hung'
   | 'budget'

@@ -7,6 +7,9 @@ import {
   gpuDestroyAllowed,
   gpuPowerFromSearch,
   outOfGpuBudget,
+  initGpu,
+  isSoftwareAdapter,
+  SoftwareAdapterError,
   underErrorScopes,
 } from './context'
 
@@ -279,6 +282,79 @@ describe('underErrorScopes', () => {
       }),
     ).rejects.toThrow('constructor threw')
     expect(d.depth()).toBe(0)
+  })
+})
+
+describe('isSoftwareAdapter', () => {
+  it('turns away SwiftShader however the browser marks it', () => {
+    expect(
+      isSoftwareAdapter({
+        architecture: 'swiftshader',
+        isFallbackAdapter: false,
+      }),
+    ).toBe(true)
+    expect(
+      isSoftwareAdapter({ architecture: '', isFallbackAdapter: true }),
+    ).toBe(true)
+  })
+
+  it('takes a hardware adapter, named or not', () => {
+    expect(
+      isSoftwareAdapter({
+        architecture: 'adreno-6xx',
+        isFallbackAdapter: false,
+      }),
+    ).toBe(false)
+    expect(
+      isSoftwareAdapter({ architecture: '', isFallbackAdapter: false }),
+    ).toBe(false)
+  })
+})
+
+describe('initGpu on a software adapter', () => {
+  const offer = (architecture: string, isFallbackAdapter: boolean) => {
+    vi.stubGlobal('OffscreenCanvas', Object)
+    vi.stubGlobal('navigator', {
+      gpu: {
+        requestAdapter: () =>
+          Promise.resolve({
+            info: {
+              vendor: '',
+              architecture,
+              device: '',
+              description: '',
+              isFallbackAdapter,
+            },
+            requestDevice: () =>
+              Promise.reject(new Error('asked for a device')),
+          }),
+      },
+    })
+    return new OffscreenCanvas(4, 4)
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('turns SwiftShader away from the live app and names it', async () => {
+    const refused = initGpu(
+      offer('swiftshader', true),
+      'high-performance',
+      true,
+    )
+    await expect(refused).rejects.toBeInstanceOf(SoftwareAdapterError)
+    await expect(refused).rejects.toThrow('SwiftShader')
+  })
+
+  it('names no browser for another CPU adapter', async () => {
+    await expect(
+      initGpu(offer('', true), 'high-performance', true),
+    ).rejects.toThrow("the browser's hardware acceleration")
+  })
+
+  it('lets an offline render use one', async () => {
+    await expect(initGpu(offer('', true))).rejects.toThrow('asked for a device')
   })
 })
 
