@@ -1,10 +1,9 @@
 // The still the app shows for each preset: the preset over
 // `public/presetthumbs/source.jpg`, with `public/sample-b.jpg` on deck B and a
-// caption for the character generator,
-// rendered by the command-line engine, so no browser window opens. A preset
-// that is flat or close to the clean picture at the usual moment gets the
-// frame furthest from clean. The presets that score cannot serve are listed
-// below with a moment or a second picture chosen by eye.
+// caption for the character generator, rendered by the command-line engine, so
+// no browser window opens. A preset that is flat or close to the clean picture
+// at the usual moment gets the frame furthest from clean. A preset that this
+// cannot show has a recipe in `RECIPES`.
 //
 // Usage: node scripts/presetthumbs.mjs [--only=name,name] [--at=2.5]
 //   needs `pnpm render:build` first, and deno, ffmpeg and ImageMagick.
@@ -30,24 +29,128 @@ const FIT = ['-resize', '160x120^', '-gravity', 'center', '-extent', '160x120']
 const CLEAN = join(OUT, 'clean.webp')
 const NEAR = 0.06
 const WASHED = 0.8
-const PICKED = {
-  extrudedRibbons: '1.625',
-  greenScreen: '1',
-  heldRaster: '1.5',
-  keyLoop: '0.05',
-  keyOffADub: '1.625',
-  keySweep: '0.375',
-  negativeDrifter: '1.25',
-  ringInTheHighlights: '0.016',
-  slowSwim: '1',
-  strobeTrails: '1.2',
-  verticalHoldGone: '2.95',
-}
-// This keys a colour out of B that the picture on it does not have.
-const GREEN_BACKED_B = new Set(['greenScreen'])
-const at = flag('at', '2.5')
-const only = flag('only', null)?.split(',') ?? null
+const RASTER =
+  'scale=754:480:force_original_aspect_ratio=increase,crop=754:480,setsar=1'
 
+const dir = mkdtempSync(join(tmpdir(), 'presetthumbs-'))
+const mov = join(dir, 'take.mov')
+const staged = join(dir, 'staged')
+mkdirSync(staged)
+
+const ffmpeg = (file, args) => {
+  const path = join(dir, file)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...args, path])
+  return path
+}
+const magick = (file, args) => {
+  const path = join(dir, file)
+  execFileSync('magick', [...args, path])
+  return path
+}
+
+const darkened = percent => () =>
+  magick(`dark-${percent}.png`, [SOURCE, '-modulate', String(percent)])
+
+// The face as a disc, for the recipes that need a subject with a background of
+// its own around it.
+const disc = (file, size, tone) => {
+  const half = size / 2
+  return magick(file, [
+    SOURCE,
+    ...['-crop', '380x380+470+110', '+repage', '-resize', `${size}x${size}`],
+    ...tone,
+    ...['(', '-size', `${size}x${size}`, 'xc:black', '-fill', 'white'],
+    ...['-draw', `circle ${half},${half} ${half},2`, ')'],
+    ...['-alpha', 'off', '-compose', 'CopyOpacity', '-composite'],
+  ])
+}
+
+// The portrait, then bars: a held frame shows the one and a live frame the
+// other.
+const cutToBars = () =>
+  ffmpeg('cut.mp4', [
+    ...['-loop', '1', '-t', '0.5', '-r', '60', '-i', SOURCE],
+    ...['-f', 'lavfi', '-t', '3.5', '-i', 'smptebars=s=754x480:r=60'],
+    '-filter_complex',
+    `[0]${RASTER}[a];[1]setsar=1[b];[a][b]concat=n=2:v=1`,
+    ...['-pix_fmt', 'yuv420p'],
+  ])
+
+// The face circling over black, so each trail lands where nothing else is.
+const orbitingFace = () => {
+  const face = disc('orbiter.png', 290, [
+    ...['-modulate', '160,180', '-sigmoidal-contrast', '4,50%'],
+  ])
+  return ffmpeg('orbit.mp4', [
+    ...['-f', 'lavfi', '-i', 'color=black:s=754x480:r=60'],
+    ...['-loop', '1', '-i', face, '-filter_complex'],
+    "[0][1]overlay=x='232+225*sin(2*PI*t*1.3)':y='95+80*cos(2*PI*t*1.3)'",
+    ...['-t', '4', '-pix_fmt', 'yuv420p'],
+  ])
+}
+
+const faceOnGreen = () =>
+  magick('face-on-green.png', [
+    ...['-size', '754x480', 'xc:#00bf00'],
+    disc('face.png', 400, []),
+    ...['-gravity', 'center', '-compose', 'over', '-composite'],
+  ])
+
+const greenSky = () =>
+  magick('green-sky.png', [
+    DECK_B,
+    ...['(', '+clone', '-fill', '#00bf00', '-colorize', '100', ')'],
+    ...['(', '-clone', '0', '-colorspace', 'gray', '-level', '40%,60%', ')'],
+    '-composite',
+  ])
+
+const bars = () =>
+  ffmpeg('bars.png', [
+    ...['-f', 'lavfi', '-i', 'smptebars=s=754x480', '-frames:v', '1'],
+  ])
+
+const tone = (file, expression) => () =>
+  ffmpeg(file, [
+    ...['-f', 'lavfi', '-i', `aevalsrc='${expression}':d=6:s=48000`],
+  ])
+const hum = tone('hum.wav', '0.75*sin(2*PI*70*t)')
+const kicks = tone('kicks.wav', '0.95*sin(2*PI*55*t)*exp(-10*mod(t\\,0.5))')
+
+// What each needs, chosen by eye off sheets of frames. `at` is the second to
+// take the still from, `a` and `b` make the pictures on the two decks, `audio`
+// makes a soundtrack and `set` holds controls where a pad hit would throw them.
+const RECIPES = {
+  // Triggered by a pad, which a render never hits.
+  degauss: { at: '0.5', set: 'crtPurity:3,bendUs:5' },
+  powerOn: { at: '0.5', set: 'vSize:0.35,hvSagUs:8' },
+  punchIn: { at: '0.5', set: 'hHold:1.6,bendUs:70' },
+  // Driven by sound.
+  bassSmack: { at: '0.6', audio: kicks },
+  slowSwim: { at: '1', audio: hum },
+  // Nothing happens to a picture that holds still.
+  heldRaster: { at: '1.5', a: cutToBars },
+  strobeTrails: { at: '1.2', a: orbitingFace },
+  // Washed out over a picture this bright.
+  fringeReception: { at: '0.5', a: darkened(42) },
+  noTerminator: { at: '0.5', a: darkened(62) },
+  // These key a colour out of B, which needs to have it.
+  greenScreen: { at: '1', b: greenSky },
+  keyIntoTheLoop: { at: '1.5', b: faceOnGreen },
+  matteFlood: { at: '0.5', b: () => SOURCE },
+  // B leaks through as edges, and bars have the most of them.
+  leakingFader: { at: '0.5', b: bars },
+  // The moment that shows it best.
+  extrudedRibbons: { at: '1.625' },
+  keyLoop: { at: '0.05' },
+  keyOffADub: { at: '1.625' },
+  keySweep: { at: '0.375' },
+  negativeDrifter: { at: '1.25' },
+  ringInTheHighlights: { at: '0.016' },
+  verticalHoldGone: { at: '2.95' },
+}
+
+const usualMoment = flag('at', '2.5')
+const only = flag('only', null)?.split(',') ?? null
 const presets = readFileSync('src/ui/presets.ts', 'utf8')
   .split(/^ {4}name: '/m)
   .slice(1)
@@ -55,16 +158,7 @@ const presets = readFileSync('src/ui/presets.ts', 'utf8')
     name: body.slice(0, body.indexOf("'")),
     synthOnB: body.includes("sourceB: 'synth'"),
   }))
-const names = presets
-  .map(p => p.name)
-  .filter(n => only === null || only.includes(n))
-const synthOnB = new Set(presets.filter(p => p.synthOnB).map(p => p.name))
-
-const dir = mkdtempSync(join(tmpdir(), 'presetthumbs-'))
-const mov = join(dir, 'take.mov')
-const staged = join(dir, 'staged')
-mkdirSync(staged)
-const failed = []
+  .filter(p => only === null || only.includes(p.name))
 
 // The frame at `moment` seconds, how far its greys spread, and how far it is
 // from the clean picture. A flat or washed-out frame scores under every frame
@@ -91,85 +185,32 @@ const frame = moment => {
   const weak = spread < FLAT || washed
   return { path, spread, far, weak, score: weak ? spread - 1 : far }
 }
-const ffmpeg = (file, args) => {
-  const path = join(dir, file)
-  execFileSync('ffmpeg', ['-v', 'error', '-y', ...args, path])
-  return path
-}
-const RASTER =
-  'scale=754:480:force_original_aspect_ratio=increase,crop=754:480,setsar=1'
-// Held raster and strobe trails do nothing to a picture that holds still.
-const MOVING_A = {
-  // The portrait, then bars: the held frame is one and the live frame the other.
-  heldRaster: () =>
-    ffmpeg('cut.mp4', [
-      ...['-loop', '1', '-t', '0.5', '-r', '60', '-i', SOURCE],
-      ...['-f', 'lavfi', '-t', '3.5', '-i', 'smptebars=s=754x480:r=60'],
-      '-filter_complex',
-      `[0]${RASTER}[a];[1]setsar=1[b];[a][b]concat=n=2:v=1`,
-      ...['-pix_fmt', 'yuv420p'],
-    ]),
-  // The face circling over black, so each trail lands where nothing else is.
-  strobeTrails: () => {
-    const face = join(dir, 'face.png')
-    execFileSync('magick', [
-      SOURCE,
-      ...['-crop', '380x380+470+110', '+repage', '-resize', '290x290'],
-      ...['-modulate', '160,180', '-sigmoidal-contrast', '4,50%'],
-      ...['(', '-size', '290x290', 'xc:black', '-fill', 'white'],
-      ...['-draw', 'circle 145,145 145,2', ')'],
-      ...['-alpha', 'off', '-compose', 'CopyOpacity', '-composite', face],
-    ])
-    return ffmpeg('orbit.mp4', [
-      ...['-f', 'lavfi', '-i', 'color=black:s=754x480:r=60'],
-      ...['-loop', '1', '-i', face, '-filter_complex'],
-      "[0][1]overlay=x='232+225*sin(2*PI*t*1.3)':y='95+80*cos(2*PI*t*1.3)'",
-      ...['-t', '4', '-pix_fmt', 'yuv420p'],
-    ])
-  },
-}
-// Slow swim sways deeper the louder the soundtrack is.
-const loud = ffmpeg('loud.wav', [
-  ...['-f', 'lavfi', '-i', 'sine=frequency=70:duration=6:sample_rate=48000'],
-  ...['-af', 'volume=6'],
-])
-const sound = name =>
-  name === 'slowSwim'
-    ? ['--audio=source', `--audio-file=${loud}`]
-    : ['--audio=none']
-const greenBacked = join(dir, 'green-backed.png')
-execFileSync('magick', [
-  DECK_B,
-  ...['(', '+clone', '-fill', '#00bf00', '-colorize', '100', ')'],
-  ...['(', '-clone', '0', '-colorspace', 'gray', '-level', '40%,60%', ')'],
-  ...['-composite', greenBacked],
-])
-const deckB = name =>
-  synthOnB.has(name)
-    ? ['--look=?srcb=synth']
-    : [
-        `--look=?caption=${CAPTION}`,
-        `--b=${GREEN_BACKED_B.has(name) ? greenBacked : DECK_B}`,
-      ]
-for (const name of names) {
-  const picked = PICKED[name]
-  const seconds = Math.max(SECONDS, Math.ceil(Number(picked ?? 0) + 0.5))
+
+const failed = []
+for (const { name, synthOnB } of presets) {
+  const recipe = RECIPES[name] ?? {}
+  const seconds = Math.max(SECONDS, Math.ceil(Number(recipe.at ?? 0) + 0.5))
   try {
     execFileSync(
       'deno',
       [
         ...['run', '-A', '--config', 'scripts/gpuprof/deno.json'],
-        ...['scripts/render/main.ts', MOVING_A[name]?.() ?? SOURCE, mov],
+        ...['scripts/render/main.ts', recipe.a?.() ?? SOURCE, mov],
         ...[`--preset=${name}`, `--seconds=${seconds}`],
-        ...deckB(name),
-        ...sound(name),
+        ...(synthOnB
+          ? ['--look=?srcb=synth']
+          : [`--look=?caption=${CAPTION}`, `--b=${recipe.b?.() ?? DECK_B}`]),
+        ...(recipe.audio
+          ? ['--audio=source', `--audio-file=${recipe.audio()}`]
+          : ['--audio=none']),
+        ...(recipe.set ? [`--set=${recipe.set}`] : []),
         '--quiet',
       ],
       { stdio: ['ignore', 'ignore', 'pipe'] },
     )
-    const first = frame(picked ?? at)
+    const first = frame(recipe.at ?? usualMoment)
     const settled =
-      picked !== undefined ||
+      recipe.at !== undefined ||
       (!first.weak && (first.far >= NEAR || name === 'clean'))
     const best = settled
       ? first
@@ -190,5 +231,5 @@ for (const name of names) {
 // Copied in at the end, since a write to `public/` reloads a dev server's page.
 execFileSync('sh', ['-c', `cp ${staged}/*.webp ${OUT}/`])
 rmSync(dir, { recursive: true })
-console.log(`${names.length - failed.length} stills, ${failed.length} failed`)
+console.log(`${presets.length - failed.length} stills, ${failed.length} failed`)
 if (failed.length > 0) console.log(`failed: ${failed.join(', ')}`)
