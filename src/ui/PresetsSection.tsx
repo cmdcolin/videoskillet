@@ -269,6 +269,7 @@ function PresetButton(props: {
           : undefined
       }
       onBlur={() => props.onHover(null)}
+      onWheel={() => props.onHover(props.def.name)}
       onPointerLeave={e => {
         props.onHover(null)
         // Leaving with the button up ends any gesture this chip still thinks it
