@@ -131,9 +131,9 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
         Each preset is a named look that sets a whole bank of controls at once,
         five for a simple fault or twenty for a whole-board look, spread across
         every stage of the chain, because that is what it takes to recreate a
-        particular signal fault or device. Hover one for what it does and how
-        many controls it moves. “this look” in the bar above then lists every
-        one of them as a live row you can drag.
+        particular signal fault or device. The line under the presets says what
+        the one you picked does and how many controls it moves. “this look” in
+        the bar above then lists every one of them as a live row you can drag.
       </p>
       <div className={ui.muted}>
         A mix lasts only until something else moves the look (a slider, mutate,
@@ -219,7 +219,9 @@ function PresetButton(props: {
           ? cx(
               styles.tile,
               mixable && styles.tileMixable,
-              props.weight > 0 && styles.tileWeighted,
+              props.weight > 0 &&
+                !(props.active && props.weight >= 1) &&
+                styles.tileWeighted,
               props.active && styles.tileOn,
               props.edited && styles.tileEdited,
             )
@@ -512,7 +514,7 @@ function PresetCatalog(props: {
             title={`all ${PRESETS.length} presets, grouped by the kind of fault each models`}
             onClick={props.onShowMore}
           >
-            show more…
+            {props.tiles ? `show all ${PRESETS.length}` : 'show more…'}
           </button>
         </div>
       )}
@@ -535,7 +537,10 @@ function PresetCatalog(props: {
           run past three lines in a panel this narrow, and letting the caption
           grow to five meant sweeping the chips pumped everything below it up
           and down by 60px. */}
-      <div className={styles.caption} title={presetCaption}>
+      <div
+        className={cx(styles.caption, props.showAll && styles.captionPinned)}
+        title={presetCaption}
+      >
         {captionTouches === 0 ? null : (
           <span className={styles.captionCount}>
             {captionTouches} controls ·{' '}

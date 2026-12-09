@@ -44,12 +44,20 @@
   color: var(--fg);
 }
 
+/* Pinned while its group scrolls under it. The shadow covers the panel's top
+   padding, which Firefox leaves open above a pinned element, and the group's
+   margin gives it room at rest. */
 .grpLabel {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 3px 0;
+  background: var(--app-bg);
+  box-shadow: 0 -10px 0 var(--app-bg);
   color: var(--fg2);
   font-size: var(--fs-sm);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  margin: 7px 0 3px;
 }
 /* What the hovered preset does. Capped rather than left to run: the blurbs are
    62–282 characters, which is one line to five in a panel this narrow, so an
@@ -70,6 +78,27 @@
   margin: 3px 0 var(--space-2xs);
   line-height: var(--prose-lh);
 }
+/* Under the full catalog the caption would be thousands of pixels from the
+   preset it describes, so it holds the bottom of the panel. Two lines tall
+   always, so sweeping the presets does not resize it. */
+.captionPinned {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  min-height: calc(2em * var(--prose-lh));
+  margin: 0;
+  padding-top: 5px;
+  border-top: 1px solid var(--border-faint);
+  background: var(--app-bg);
+  box-shadow: 0 10px 0 var(--app-bg);
+}
+/* Stacked on a phone, the transport bar floats over the panel's bottom edge. A
+   border rather than padding, which would show the clamped third line. */
+@media (orientation: portrait) and (max-width: 900px) {
+  .captionPinned {
+    border-bottom: 16px solid var(--app-bg);
+  }
+}
 /* How many controls the described preset moves, leading the caption. In the
    panel's "this has been moved" gold rather than the caption's own grey: it is
    a count of edits, which is the one thing the chips read as a single switch
@@ -82,7 +111,7 @@
 
 /* a preset group in the unfolded catalog */
 .presetGroup {
-  margin: var(--space-2xs) 0 var(--space-xs);
+  margin: 10px 0 var(--space-xs);
 }
 
 /* The chip carries its "moved since" mark in its own top-right corner, so the
@@ -103,8 +132,9 @@
   background: var(--edit);
 }
 
-.viewSwitch {
+div.viewSwitch {
   width: 180px;
+  margin: var(--space-xs) 0 8px;
 }
 .tiles {
   display: grid;
@@ -166,6 +196,20 @@
 }
 .tileEdited .pic::after {
   border: 2px solid #7f7f50;
+}
+.tile .editedDot {
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 1px #000c;
+}
+.tileWeighted {
+  color: var(--fg);
+}
+.tileWeighted .pic::after,
+.tileWeighted:hover .pic::after {
+  border: 2px solid color-mix(in srgb, var(--accent) 60%, transparent);
 }
 .tileOn,
 .tileOn:hover {
