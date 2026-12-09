@@ -31,7 +31,7 @@ vi.mock('./record', () => ({
   },
 }))
 
-import { useCapture } from './useCapture'
+import { lowStorageMessage, useCapture } from './useCapture'
 
 function fakeRecorder() {
   let frames = 0
@@ -52,6 +52,7 @@ function fakeRecorder() {
       frame.close()
     },
     full: () => false,
+    secondsLeft: () => 600,
     busy: () => false,
     hold: () => {
       frames++
@@ -356,5 +357,55 @@ describe('useCapture, a take whose encoder fell back', () => {
     vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('next browser')
     await recordOnce()
     expect(recorder.from).toEqual(['', ''])
+  })
+})
+
+describe('useCapture, a take short of storage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
+    localStorage.clear()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const startWith = async (secondsLeft: number) => {
+    recorder.current = { ...fakeRecorder(), secondsLeft: () => secondsLeft }
+    const onLowStorage = vi.fn()
+    const { result, unmount } = renderHook(() =>
+      useCapture({ current: canvas() }, 'test', () => {}, undefined, {
+        clock: true,
+        onLowStorage,
+      }),
+    )
+    await start(result)
+    unmount()
+    return onLowStorage
+  }
+
+  it('warns when the take has room for under two minutes', async () => {
+    expect(await startWith(42)).toHaveBeenCalledWith(
+      'storage is low: about 40 seconds of recording left',
+    )
+  })
+
+  it('says nothing when there is room', async () => {
+    expect(await startWith(600)).not.toHaveBeenCalled()
+  })
+})
+
+describe('lowStorageMessage', () => {
+  it('counts short takes in seconds and longer ones in minutes', () => {
+    expect(lowStorageMessage(8)).toBe(
+      'storage is low: about 10 seconds of recording left',
+    )
+    expect(lowStorageMessage(2)).toBe(
+      'storage is low: about 5 seconds of recording left',
+    )
+    expect(lowStorageMessage(115)).toBe(
+      'storage is low: about 2 minutes of recording left',
+    )
   })
 })

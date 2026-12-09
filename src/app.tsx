@@ -138,6 +138,7 @@ import { useSharedMedia } from './ui/useSharedMedia'
 import { useShortcuts } from './ui/useShortcuts'
 import { useStrip } from './ui/useStrip'
 import { useTempo } from './ui/useTempo'
+import { useToast } from './ui/useToast'
 import { useUrlState } from './ui/useUrlState'
 import { useWakeLock } from './ui/useWakeLock'
 import { useWikiCaption } from './ui/useWikiCaption'
@@ -807,6 +808,7 @@ export function App() {
   // differently. matchPreset returns undefined for "matches nothing authored".
   const activePreset = matched === '' ? undefined : PRESET_BY_NAME.get(matched)
   const lookName = activePreset ? activePreset.name : mix.lastPreset
+  const [storageToast, setStorageToast] = useToast()
   // A take records what the speakers play, and its frames come off the GPU
   // without blocking the page.
   const capture = useCapture(
@@ -818,6 +820,7 @@ export function App() {
       audio: () => engineRef.current?.audioState.heard() ?? null,
       channels: 2,
       engine: () => engineRef.current,
+      onLowStorage: setStorageToast,
     },
   )
   // The same look, spelled for a human rather than for a query string. `?preset=`
@@ -1926,6 +1929,8 @@ export function App() {
       canvasRef={eng.canvasRef}
       error={eng.error}
       onDismissError={() => setError('')}
+      toast={storageToast}
+      onDismissToast={() => setStorageToast('')}
       frozen={eng.frozen}
       rebuilding={eng.rebuilding}
       budget={eng.budget}

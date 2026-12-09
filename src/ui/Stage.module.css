@@ -41,13 +41,21 @@
   }
 }
 
-/* On the frozen notice's backing, because the picture under it is anything and
-   red text over colour bars was unreadable. */
-.error {
+/* The error banner and the toast stack in one column at the top left, away
+   from the corner menu at the top right. */
+.notices {
   position: absolute;
   top: 20px;
   left: 20px;
   max-width: calc(100% - 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 8px;
+}
+/* On the frozen notice's backing, because the picture under it is anything and
+   red text over colour bars was unreadable. */
+.error {
   display: flex;
   align-items: baseline;
   gap: 10px;
@@ -60,6 +68,21 @@
 .error > span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+/* The toast uses the budget notice's amber, because it reports a limit and
+   not a failure. */
+.toast {
+  max-width: 420px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: var(--space-md) 10px;
+  border: 1px solid #a86;
+  border-radius: 6px;
+  background: #000000d8;
+  color: #fc9;
+  font-size: 13px;
+  line-height: 1.45;
 }
 /* Give-up notice: the fallback has stopped bridging and the picture is frozen
    until the browser paints again. Centred rather than tucked in a corner —

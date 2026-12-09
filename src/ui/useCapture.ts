@@ -133,6 +133,18 @@ const endNote = (ref: RefObject<TakeNote | null>) => {
   clearTake()
 }
 
+// A take that starts with less room than this gets a warning, and records
+// until the room runs out.
+export const LOW_STORAGE_SECONDS = 120
+
+export const lowStorageMessage = (seconds: number) => {
+  const left =
+    seconds < 90
+      ? `${Math.max(5, Math.round(seconds / 5) * 5)} seconds`
+      : `${Math.round(seconds / 60)} minutes`
+  return `storage is low: about ${left} of recording left`
+}
+
 // Save the rendered canvas as a PNG still or an MP4.
 // Downstream of `present` — the same pixels the user sees — so nothing touches
 // the signal path. Recording holds the window visible (rAF at full rate) by
@@ -167,6 +179,7 @@ export function useCapture(
     audio?: () => InputTap | null
     channels?: 1 | 2
     engine?: () => FrameSource | null
+    onLowStorage?: (message: string) => void
   } = {},
 ) {
   const fps = opts.fps ?? FPS
@@ -373,6 +386,8 @@ export function useCapture(
         startingRef.current = null
         recRef.current = rec
         setRecording(true)
+        if (rec.secondsLeft() < LOW_STORAGE_SECONDS)
+          opts.onLowStorage?.(lowStorageMessage(rec.secondsLeft()))
         const start = performance.now()
         startRef.current = start
         noteRef.current = {

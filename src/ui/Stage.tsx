@@ -39,6 +39,8 @@ export function Stage(props: {
   canvasRef: RefObject<HTMLCanvasElement | null>
   error: string
   onDismissError: () => void
+  toast: string
+  onDismissToast: () => void
   frozen: FrozenKind | null
   rebuilding: 'lost' | 'hung' | null
   // What has been spent on GPU devices — `builds` by this page, `releases` by this
@@ -170,24 +172,41 @@ export function Stage(props: {
           behind it, and a GPU validation error repeats nothing a reader can act
           on but a reload. Reloading is safe: the app lets its device go on the
           way out rather than destroying it (docs/adr/0004). */}
-      {props.error !== '' && (
-        <div className={styles.error} role="alert">
-          <span>{props.error}</span>
-          {props.error.startsWith('gpu:') ? (
-            <button className={ui.btn} onClick={() => location.reload()}>
-              reload
+      <div className={styles.notices}>
+        {props.error !== '' && (
+          <div className={styles.error} role="alert">
+            <span>{props.error}</span>
+            {props.error.startsWith('gpu:') ? (
+              <button className={ui.btn} onClick={() => location.reload()}>
+                reload
+              </button>
+            ) : null}
+            <button
+              className={styles.budgetDismiss}
+              title="dismiss"
+              aria-label="dismiss"
+              onClick={props.onDismissError}
+            >
+              ✕
             </button>
-          ) : null}
-          <button
-            className={styles.budgetDismiss}
-            title="dismiss"
-            aria-label="dismiss"
-            onClick={props.onDismissError}
-          >
-            ✕
-          </button>
+          </div>
+        )}
+        <div role="status">
+          {props.toast === '' ? null : (
+            <div className={styles.toast}>
+              <span>{props.toast}</span>
+              <button
+                className={styles.budgetDismiss}
+                title="dismiss"
+                aria-label="dismiss"
+                onClick={props.onDismissToast}
+              >
+                ✕
+              </button>
+            </div>
+          )}
         </div>
-      )}
+      </div>
       {/* The GPU handed the device back — a driver reset, a sleep/wake. The
           session rebuilds itself, so this says what the gap is rather than
           offering a button; it clears itself when the picture returns. Ahead of

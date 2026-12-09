@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { useCapture } from '../ui/useCapture'
+import { useToast } from '../ui/useToast'
 
 import type { InputTap } from '../core/signal/audiostate'
 import type { FrameSource } from '../ui/useCapture'
@@ -20,6 +21,7 @@ export function useShutter(
   const [mode, setMode] = useState<Mode>('photo')
   const [shot, setShot] = useState<Shot | null>(null)
   const [recSince, setRecSince] = useState(0)
+  const [toast, setToast] = useToast()
 
   const capture = useCapture(
     canvasRef,
@@ -36,7 +38,13 @@ export function useShutter(
     // encoding a phone's encoder has to keep up with. Frames come off the
     // engine into memory, because Chrome on Mali phones cannot read a frame
     // built on the WebGPU canvas back for the encoder.
-    { clock: true, fps: { num: 30, den: 1 }, audio, engine },
+    {
+      clock: true,
+      fps: { num: 30, den: 1 },
+      audio,
+      engine,
+      onLowStorage: setToast,
+    },
   )
 
   useEffect(() => {
@@ -56,6 +64,7 @@ export function useShutter(
   }
 
   return {
+    toast,
     mode,
     setMode,
     shot,

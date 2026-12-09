@@ -185,6 +185,8 @@ export interface Recorder {
   // Whether the sink has run out of room: the storage the browser grants a
   // file take, or the memory cap on a Blob one.
   full: () => boolean
+  // Seconds of picture the sink still has room for, at the take's bitrate.
+  secondsLeft: () => number
   // Whether the encoder is too far behind to take another frame.
   busy: () => boolean
   // Keep the last frame up for one more frame period without encoding
@@ -595,6 +597,7 @@ export async function startRecording(spec: RecorderSpec): Promise<Recorder> {
     errorName: () => failureName,
     busy,
     full: () => sink.room() <= 0,
+    secondsLeft: () => (sink.room() * 8) / bitrateOf(setting),
     hold: () => {
       if (closed) return
       held++

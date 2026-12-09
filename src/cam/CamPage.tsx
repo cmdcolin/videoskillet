@@ -444,6 +444,9 @@ export function CamPage(props: { link: CamLink | null }) {
           {flash === null ? null : (
             <span className={styles.flash}>{flash}</span>
           )}
+          <p className={styles.toast} role="status">
+            {shutter.toast}
+          </p>
           {on && !hintSeen && !showHelp ? (
             <span className={styles.firstHint}>
               swipe for looks · hold for the original

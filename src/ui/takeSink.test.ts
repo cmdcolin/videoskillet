@@ -245,7 +245,7 @@ describe('the file sink', () => {
     disk.quota = 300 * 1024 * 1024
     disk.usage = 0
     await expect(fileSink()).rejects.toThrow(
-      'not enough storage to record (300 MB free)',
+      'this site has 300 MB of storage left',
     )
     expect(disk.files.size).toBe(0)
   })

@@ -169,7 +169,9 @@ export async function fileSink(): Promise<TakeSink | null> {
   const free = room === null ? STREAM_UNKNOWN : room - STREAM_RESERVE
   if (free < STREAM_MIN) {
     const mb = Math.floor((room ?? 0) / (1024 * 1024))
-    throw new Error(`not enough storage to record (${mb} MB free)`)
+    throw new Error(
+      `this site has ${mb} MB of storage left, which is too little for a take. Free some disk space, or reload the page in a few minutes to clear earlier takes.`,
+    )
   }
   const name = `take-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.mp4`
   let dir: FileSystemDirectoryHandle

@@ -417,6 +417,27 @@
   text-align: center;
 }
 
+/* Under the badges, over the picture, so that it moves nothing below it. */
+.toast {
+  position: absolute;
+  top: 48px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 90%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #000000a8;
+  color: #fc9;
+  font-size: var(--fs-sm);
+  text-align: center;
+  pointer-events: none;
+}
+.toast:empty {
+  padding: 0;
+  background: none;
+}
+
 .slider {
   flex: 1;
   min-width: 0;
