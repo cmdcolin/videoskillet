@@ -828,6 +828,7 @@
    width for the looks. */
 .strip {
   --roll: 4.75rem;
+  --tile: 72px;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -845,7 +846,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 72px;
+  height: var(--tile);
   padding: 0 14px;
   border: 1px solid #ffffff38;
   border-radius: 12px;
@@ -857,12 +858,13 @@
 /* A look is a still of itself with its name under it. Sideways scrolls the
    strip; up and down weigh the look in. */
 .tile {
+  position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  width: 72px;
+  width: var(--tile);
   padding: 0;
   border: 0;
   background: none;
@@ -877,8 +879,8 @@
 .tilePic {
   position: relative;
   flex: none;
-  width: 72px;
-  height: 72px;
+  width: var(--tile);
+  height: var(--tile);
   border-radius: 12px;
   overflow: hidden;
 }
@@ -938,13 +940,23 @@
 .tileOn .tilePic::after {
   border-color: #fff;
 }
-/* A look stacked on the one that is up, filled to its weight. */
+/* A look stacked on the one that is up. Its weight shows on a thin slider
+   beside the still, so the still stays clear. */
 .tileMixed {
   color: #fff;
 }
 .tileMixed .tilePic::after {
   border-color: #fc3;
-  background: linear-gradient(to top, #fc38 var(--w), transparent var(--w));
+}
+.tileMixed::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(100% + 2px);
+  width: 4px;
+  height: var(--tile);
+  border-radius: 2px;
+  background: linear-gradient(to top, #fc3 var(--w), #ffffff30 var(--w));
 }
 .chipStrength {
   position: absolute;
@@ -1156,6 +1168,7 @@
     min-height: 0;
   }
   .strip {
+    --tile: 60px;
     flex-wrap: wrap;
     align-content: flex-start;
     overflow-x: hidden;
@@ -1164,16 +1177,10 @@
     flex: 1;
   }
   .chip {
-    height: 60px;
     padding: 0 10px;
   }
   .tile {
-    width: 60px;
     touch-action: pan-y;
-  }
-  .tilePic {
-    width: 60px;
-    height: 60px;
   }
   .row {
     padding: 0 16px;
