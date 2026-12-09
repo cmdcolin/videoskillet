@@ -69,8 +69,9 @@ export function FatalScreen({ fatal }: { fatal: Fatal }) {
               />
             </div>
             <p className={styles.fatalLead}>
-              This app requires WebGPU. Try another browser or even nightly
-              build like Chrome Canary or Firefox Nightly.
+              This app requires WebGPU. Try another browser, or a nightly build
+              like Chrome Canary or Firefox Nightly. On a computer, check that
+              hardware acceleration is turned on. On a phone, try a computer.
             </p>
             {/* The cat, which is what this screen showed before it was briefly
                 one of the recorded demos. It is a dark tape transfer and it does
