@@ -229,6 +229,7 @@ describe('underErrorScopes', () => {
     expect(validation).toEqual({
       built: 2,
       error: { message: 'bad bind group' },
+      dropped: null,
     })
     expect(d.depth()).toBe(0)
   })
@@ -238,7 +239,36 @@ describe('underErrorScopes', () => {
     const scoped = underErrorScopes(d.device, () => 3)
     expect(d.depth()).toBe(0)
     d.raise('validation', 'first frame')
-    expect(await scoped).toEqual({ built: 3, error: null })
+    expect(await scoped).toEqual({ built: 3, error: null, dropped: null })
+  })
+
+  it('builds on through a device that drops its scopes, and says why', async () => {
+    const device = {
+      pushErrorScope: () => undefined,
+      popErrorScope: () =>
+        Promise.reject(new Error('Instance dropped in popErrorScope')),
+    }
+    expect(await underErrorScopes(device, () => 4)).toEqual({
+      built: 4,
+      error: null,
+      dropped: 'Instance dropped in popErrorScope',
+    })
+  })
+
+  it('keeps the error one scope caught when the other drops', async () => {
+    const pops = [
+      Promise.reject(new Error('Instance dropped in popErrorScope')),
+      Promise.resolve({ message: 'bad bind group' }),
+    ]
+    const device = {
+      pushErrorScope: () => undefined,
+      popErrorScope: () => pops.shift() ?? Promise.resolve(null),
+    }
+    expect(await underErrorScopes(device, () => 5)).toEqual({
+      built: 5,
+      error: { message: 'bad bind group' },
+      dropped: 'Instance dropped in popErrorScope',
+    })
   })
 
   it('takes both scopes off a device when construction throws', async () => {

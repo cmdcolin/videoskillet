@@ -216,17 +216,25 @@ export function releaseGpu(device: GPUDevice): void {
 // once the device has finished compiling every pipeline `make` created, and a
 // validation scope left on the stack across that wait would catch errors from
 // any API call made meanwhile and fail the build with them.
+//
+// A pop that rejects reports no error, and its reason comes back as `dropped`.
+// Chrome on Android rejects both with "Instance dropped in popErrorScope" when
+// a hidden tab loses its GPU mid-build: a lost device, for the caller to
+// rebuild.
 export async function underErrorScopes<T>(
   device: Pick<GPUDevice, 'pushErrorScope' | 'popErrorScope'>,
   make: () => T,
 ) {
   device.pushErrorScope('validation')
   device.pushErrorScope('internal')
+  const dropped: string[] = []
+  const pop = () =>
+    device.popErrorScope().catch((e: unknown) => {
+      dropped.push(e instanceof Error ? e.message : String(e))
+      return null
+    })
   const popBoth = async () => {
-    const [internal, validation] = await Promise.all([
-      device.popErrorScope(),
-      device.popErrorScope(),
-    ])
+    const [internal, validation] = await Promise.all([pop(), pop()])
     return internal ?? validation
   }
   let built: T
@@ -236,7 +244,8 @@ export async function underErrorScopes<T>(
     await popBoth()
     throw e
   }
-  return { built, error: await popBoth() }
+  const error = await popBoth()
+  return { built, error, dropped: dropped[0] ?? null }
 }
 
 // Point a canvas at a device. Separate from creating one because the reuse path

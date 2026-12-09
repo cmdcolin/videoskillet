@@ -86,6 +86,7 @@ import timebaseSrc from './shaders/timebase.wgsl?raw'
 import underDownSrc from './shaders/under_down.wgsl?raw'
 import virSrc from './shaders/vir.wgsl?raw'
 import { Sources } from './sources'
+import { trace } from './trace'
 import {
   dubGenerations,
   loRadPerSample,
@@ -242,12 +243,15 @@ type ComputeLabel = (typeof COMPUTE_SHADERS)[number][0]
 
 const shaderModule = (d: GPUDevice, label: string, src: string) => {
   const m = d.createShaderModule({ label, code: PRELUDE + src })
-  void m.getCompilationInfo().then(info => {
-    for (const msg of info.messages) {
-      if (msg.type === 'error')
-        console.error(`${wgslLine(label, msg)} ${msg.message}`)
-    }
-  })
+  void m
+    .getCompilationInfo()
+    .then(info => {
+      for (const msg of info.messages) {
+        if (msg.type === 'error')
+          console.error(`${wgslLine(label, msg)} ${msg.message}`)
+      }
+    })
+    .catch(NOOP)
   return m
 }
 
@@ -625,7 +629,11 @@ export class Engine implements EngineApi {
   ): Promise<Engine> {
     const gpu = await initGpu(canvas, gpuPowerFromSearch(pageSearch()))
     const pipelines = await compileComputePipelines(gpu.device)
-    const { built: engine, error } = await underErrorScopes(
+    const {
+      built: engine,
+      error,
+      dropped,
+    } = await underErrorScopes(
       gpu.device,
       () =>
         new Engine(
@@ -640,6 +648,10 @@ export class Engine implements EngineApi {
       // An adopted graph goes back to the caller, which retries with it.
       engine.destroy({ keepDevice: true, keepAudio: opts.audio !== undefined })
       throw new EngineBuildError(error.message)
+    }
+    if (dropped !== null && engine.stopFault === null) {
+      trace.add('scopesDropped', dropped.slice(0, 120))
+      engine.stopFault = { kind: 'lost', message: dropped }
     }
     // A loop started before the error scopes settle runs while Chrome's GPU
     // process is still compiling, and scores that wait as a hang.
