@@ -2,7 +2,7 @@
 // size, driven through a look, the tune sheet, its loop knobs, the fault pads
 // and the mixer.
 //
-// No phone is involved. The page's camera is `public/sample.jpg` panning on a
+// No phone is involved. The page's camera is `public/camthumbs/source.jpg` panning on a
 // canvas, standing in for getUserMedia, and the clip it mixes in is
 // `public/sample-b.jpg` panning, encoded to an mp4 with ffmpeg and handed to
 // the page's own file picker. So the shots are the real page on the real GPU
@@ -107,7 +107,7 @@ await page.evaluateOnNewDocument(src => {
     setInterval(tick, 33)
     return c.captureStream(30)
   }
-}, `${APP}/sample.jpg`)
+}, `${APP}/camthumbs/source.jpg`)
 
 // Each shot keeps the bottom edge of every element a still is cropped to.
 const shots = new Map()
@@ -181,6 +181,9 @@ try {
   await clickText('Start camera')
   await page.waitForSelector('nav[aria-label="Looks"]', { timeout: 30000 })
   await settle(3000)
+  // From normal, since a second tap on the look the page opened on opens its
+  // knobs.
+  await clickText('normal')
   // A tape look with a second one dragged in under it.
   await click('xpath/.//button[@role="tab" and text()="tape"]')
   await click('[data-look="pictureSearch"]')
