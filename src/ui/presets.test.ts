@@ -586,10 +586,8 @@ describe('the mixer loop and the sync tip', () => {
   // lock 0, and each saying so in its own blurb or its group.
   //
   //   meltdown           the loop rewrites its own timing every lap
-  //   everyColourButOne  names the sync tip going over to product, and the two
-  //                      timings either side of the seam that follows
   //   railSlam           Past the redline, 22 us of delay, a third of a line
-  const tearsOnPurpose = new Set(['meltdown', 'everyColourButOne', 'railSlam'])
+  const tearsOnPurpose = new Set(['meltdown', 'railSlam'])
 
   // Loops that displace inside the line and keep the raster anyway, measured
   // rather than assumed: a modest mix, a sub-microsecond delay, and nothing

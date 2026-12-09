@@ -3523,27 +3523,29 @@ export const PRESETS: PresetDef[] = [
   // spacing, arcs that cluster, a loop ringing against its own rails.
   {
     name: 'everyColourButOne',
-    displayName: 'loop eats the colour',
+    displayName: 'every colour but one',
     group: 'Past the redline',
     blurb:
-      "The loop's chroma keyer inverted, which is a large change. A wedge a hundred and forty degrees wide inverted leaves everything outside it regenerating, which is very nearly a loop with no key on it. What survives is one narrow band of hue and the rest of the frame goes over to product, including blanking and the sync tip, which no longer have a key holding them out. The receiver loses the top of the picture to one timing and the bottom to another and a hard seam sits between them. The surviving hue drifts, so which band of the picture is still a picture moves.",
+      "The loop's chroma keyer inverted and fed from the live picture. A wedge forty degrees either side of skin tone holds the loop out, so skin, orange and red stay a photograph. Every other hue, and every grey and white, goes over to the loop and smears into bands of its own colour. The frame store rewrites sync and burst, so the set stays locked and the surviving hue keeps its true colour. The wedge drifts a little, so the edge of what is still a picture moves. Tap the picture on the camera page to choose the colour that survives.",
     patch: {
-      cfbMix: 0.62,
+      cfbMix: 0.72,
       cfbGain: 0.95,
       cfbDelayUs: 1.1,
       cfbLines: 1,
-      cfbRing: 0.8,
+      cfbRing: 0.6,
+      cfbServoUs: 0.1,
       cfbKey: -1,
-      cfbKeyAcceptDeg: 140,
-      cfbKeyHueDeg: 180,
+      cfbKeyExt: 1,
+      cfbKeyAcceptDeg: 40,
+      cfbKeyHueDeg: 123,
       cfbKeySoft: 12,
+      cfbGenlock: 1,
       chromaGain: 1.5,
     },
-    // Parked mid-wheel so a quarter-span walk has room either side: the control
-    // clamps at 0 and 360, and a sweep into a clamp parks the surviving band
-    // off the end of the picture for most of its cycle.
+    // A walk of 27 degrees either side keeps the wedge on skin. A quarter-span
+    // walk carried it off the face for most of its cycle.
     mod: [
-      { target: 'cfbKeyHueDeg', source: 'smooth', rateHz: 0.04, depth: 0.25 },
+      { target: 'cfbKeyHueDeg', source: 'smooth', rateHz: 0.04, depth: 0.075 },
     ],
   },
   {
