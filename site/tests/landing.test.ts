@@ -65,6 +65,14 @@ test('the stage starts still, and every reader gets the way in', () => {
   expect(page).toContain('class="slideTabs"')
 })
 
+test('the tabs and the head script are in the page as it arrives', () => {
+  const tabs = [...page.matchAll(/class="chip slideTab"[^>]*>\s*([^<]+?)\s*</g)]
+  expect(tabs.map(tab => tab[1])).toEqual(slides.map(slide => slide.name))
+  const head = page.indexOf("root.classList.add('phone')")
+  expect(head).toBeGreaterThan(-1)
+  expect(head).toBeLessThan(page.indexOf('<body'))
+})
+
 test('the carousel has slides', () => {
   expect(slides.length).toBeGreaterThan(0)
 })

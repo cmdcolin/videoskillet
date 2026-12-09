@@ -10,6 +10,7 @@ import Page from '../layouts/Page.astro'
 import { SIGNED_IN_HINT } from '../../src/ui/cloud.ts'
 import { ORIGIN } from '../lib/site'
 import script from '../scripts/landing.js?raw'
+import headScript from '../scripts/landingHead.js?raw'
 import css from '../styles/landing.css?raw'
 
 const TITLE = 'videoskillet — WebGPU analog video emulation'
@@ -38,6 +39,7 @@ const SHARE_IMAGE_H = 630
 
   <Fragment slot="head">
     <SignedInHint hint={SIGNED_IN_HINT} />
+    <script is:inline set:html={headScript}></script>
   </Fragment>
 
   <!-- The signed-in home, filled by site/scripts/home.ts once Firebase has
@@ -71,7 +73,7 @@ const SHARE_IMAGE_H = 630
           </a>
         </p>
 
-        <p class="req gpuwarn" hidden>
+        <p class="req gpuwarn">
           Unfortunately, this browser has no WebGPU. You'll just get an error if
           you try to open the app. Please try another browser or use Chrome
           Canary or Firefox Nightly or look up how to enable WebGPU in your

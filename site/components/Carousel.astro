@@ -1,8 +1,6 @@
 ---
 // The carousel: the stage and the bar under it, both from the same list. The
-// tabs are the one part not written here — the
-// page builds them from whatever slides the stage ends up holding, so a slide
-// arrives with its own way in, alongside the Play button the stage waits on.
+// tabs are written here so the bar has its height before any script runs.
 //
 // `alt` is real prose rather than the gallery's `alt=""`, because these stills
 // are not decoration standing in for a clip of the same thing: they are the
@@ -84,5 +82,15 @@ import { FRAME, NARROW, slides } from '../../scripts/reel.mjs'
   ))}
 </div>
 <div class="slideBar">
-  <div class="slideTabs" role="group" aria-label="what the stage shows"></div>
+  <div class="slideTabs" role="group" aria-label="what the stage shows">
+    {slides.map((slide, i) => (
+      <button
+        type="button"
+        class="chip slideTab"
+        aria-current={i === 0 ? 'true' : 'false'}
+      >
+        {slide.name}
+      </button>
+    ))}
+  </div>
 </div>

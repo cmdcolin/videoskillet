@@ -9,6 +9,7 @@ import {
 } from './phone'
 
 import { readFileSync } from 'node:fs'
+import { runInThisContext } from 'node:vm'
 
 interface Device {
   screen: [number, number]
@@ -35,13 +36,15 @@ function holding(device: Device) {
             ? coarse && device.layoutWidth <= 900
             : false,
   }))
+  const classes = new Set<string>()
   vi.stubGlobal('document', {
-    documentElement: { clientWidth: device.layoutWidth },
+    documentElement: { clientWidth: device.layoutWidth, classList: classes },
   })
   vi.stubGlobal('navigator', {
     userAgent: device.userAgent ?? 'Mozilla/5.0 (Linux; Android 14) Mobile',
     maxTouchPoints: device.touchPoints ?? 5,
   })
+  return classes
 }
 
 afterEach(() => {
@@ -106,6 +109,24 @@ test('landing.css writes PHONE the same way', () => {
     'utf8',
   )
   expect(css.replaceAll(/\s+/g, ' ')).toContain(PHONE)
+})
+
+test.each<Device>([
+  { screen: [412, 915], layoutWidth: 980 },
+  { screen: [360, 780], layoutWidth: 1024 },
+  { screen: [412, 915], layoutWidth: 412 },
+  { screen: [412, 915], layoutWidth: 824 },
+  { screen: [412, 915], layoutWidth: 980, portrait: false },
+  { screen: [820, 1180], layoutWidth: 980 },
+  { screen: [400, 900], layoutWidth: 980, coarse: false },
+])('landingHead.js marks a phone as showsDesktopSite does: %o', device => {
+  const classes = holding(device)
+  const script = readFileSync(
+    new URL('../../site/scripts/landingHead.js', import.meta.url),
+    'utf8',
+  )
+  runInThisContext(script)
+  expect(classes.has('phone')).toBe(showsDesktopSite())
 })
 
 describe('desktopSiteSwitch', () => {

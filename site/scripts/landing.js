@@ -10,34 +10,6 @@
 // Everything degrades to the stills if it does not run.
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 
-// ---- can this browser run it at all ----
-//
-// Two questions, not one. `navigator.gpu` is whether the browser has the
-// API; `requestAdapter()` is whether there is a GPU it will hand over,
-// which is a different answer on a blocklisted driver or a Linux build
-// with the API present and switched off — and it is the second one the
-// app dies of. An adapter is not a device: nothing here creates one, so
-// this costs the page a promise and leaves the app's own session
-// untouched (docs/adr/0004).
-{
-  const warn = document.querySelector('.gpuwarn')
-  const say = () => {
-    warn.hidden = false
-  }
-  if (navigator.gpu === undefined) {
-    say()
-  } else {
-    navigator.gpu
-      .requestAdapter()
-      .then(adapter => {
-        if (adapter === null) {
-          say()
-        }
-      })
-      .catch(() => say())
-  }
-}
-
 // ---- the carousel ----
 //
 // Recordings of the app's own window, one showing at a time. The reel
@@ -49,11 +21,9 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)')
 // steps through them by hand: the tabs are the way in for everybody, so
 // there is no path here that only one kind of reader can walk.
 //
-// The tabs are read off the slides rather than written beside them, so a
-// slide added to the reel arrives with its own way in — and each slide
-// carries how long its own recording runs, because they are timelines of
-// different lengths and a stage that advances on a fixed clock cuts one of
-// them off mid-drag.
+// Each slide carries how long its own recording runs, because they are
+// timelines of different lengths and a stage that advances on a fixed clock
+// cuts one of them off mid-drag.
 {
   const stage = document.querySelector('.stage')
   const slides = [...stage.querySelectorAll('.slide')]
@@ -68,7 +38,6 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)')
   // both lengths.
   const secsOf = slide =>
     narrow.matches ? slide.dataset.secsNarrow : slide.dataset.secs
-  const tabs = document.querySelector('.slideTabs')
   // After the clip has run once, a beat to read the line under it before the
   // next slide. It was 2.5s once and came down to 1.2s because a stage that
   // sat still that long between clips read as having stopped — but what it was
@@ -226,18 +195,13 @@ const motion = matchMedia('(prefers-reduced-motion: reduce)')
     cue()
   }
 
-  const buttons = slides.map((slide, i) => {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'chip slideTab'
-    button.textContent = slide.dataset.name
+  const buttons = [...document.querySelectorAll('.slideTab')]
+  for (const [i, button] of buttons.entries()) {
     button.addEventListener('click', () => {
       show(i)
       sync()
     })
-    tabs.append(button)
-    return button
-  })
+  }
 
   // The way into the reel, and the stage starts still for everybody. The
   // button is the stage itself rather than a control beside it, so the

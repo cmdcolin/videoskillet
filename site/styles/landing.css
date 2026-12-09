@@ -102,7 +102,8 @@
    the instrument at, and adds touch so a narrow desktop window keeps the app.
    A phone drops the bar's button, which sits right over the hero's two. The
    query is PHONE in src/ui/phone.ts. A phone showing the desktop site misses
-   the query, and site/scripts/phone.ts marks it with the `phone` class. */
+   the query, and site/scripts/landingHead.js marks it with the `phone`
+   class. */
 .heroCta .onPhone {
   display: none;
 }
@@ -406,6 +407,7 @@
    page a reader has to act on, and at --fg4 on a scrimmed video it read
    as a footnote. */
 .gpuwarn {
+  display: none;
   max-width: 34rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--border-faint);
@@ -413,6 +415,9 @@
   border-radius: 0.4rem;
   background: rgb(14 14 17 / 72%);
   color: var(--fg2);
+}
+.nogpu .gpuwarn {
+  display: block;
 }
 
 figure {
