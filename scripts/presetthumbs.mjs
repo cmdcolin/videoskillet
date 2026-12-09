@@ -111,9 +111,8 @@ const kicks = () =>
   ])
 
 // What each needs, chosen by eye off sheets of frames. `at` is the second to
-// take the still from, `a` and `b` make the pictures on the two decks, `synthB`
-// puts the video synth on B, `audio` makes a soundtrack and `set` moves
-// controls off where the preset leaves them.
+// take the still from, `a` and `b` make the pictures on the two decks, `audio`
+// makes a soundtrack and `set` holds controls where a pad hit would throw them.
 const RECIPES = {
   // Triggered by a pad, which a render never hits.
   degauss: { at: '0.5', set: 'crtPurity:3,bendUs:5' },
@@ -130,21 +129,10 @@ const RECIPES = {
   // These key a colour out of B, which needs to have it.
   greenScreen: { at: '1', b: greenSky },
   keyIntoTheLoop: { at: '1.5', b: faceOnGreen },
-  // As the preset has it, nearly the whole frame is one flat green. A wider key
-  // on another hue leaves most of the picture.
-  matteFlood: {
-    at: '0.5',
-    b: () => SOURCE,
-    set: 'bKeyHueDeg:200,bKeyAcceptDeg:130',
-  },
-  // Too faint to see at this size until the leak and the sway are turned up.
-  leakingFader: {
-    at: '0.5',
-    a: darkened(60),
-    synthB: true,
-    set: 'bLeak:0.3,bDetuneHz:60,synthColor:1,chromaGain:2',
-  },
-  slowSwim: { at: '1', set: 'synthDelayUs:6' },
+  matteFlood: { at: '0.5', b: () => SOURCE },
+  // The bands are hard to see over a picture this bright.
+  leakingFader: { at: '0.5', a: darkened(60) },
+  slowSwim: { at: '1' },
   // The moment that shows it best.
   extrudedRibbons: { at: '1.625' },
   keyLoop: { at: '0.05' },
@@ -203,7 +191,7 @@ for (const { name, synthOnB } of presets) {
         ...['run', '-A', '--config', 'scripts/gpuprof/deno.json'],
         ...['scripts/render/main.ts', recipe.a?.() ?? SOURCE, mov],
         ...[`--preset=${name}`, `--seconds=${seconds}`],
-        ...(synthOnB || recipe.synthB
+        ...(synthOnB
           ? ['--look=?srcb=synth']
           : [`--look=?caption=${CAPTION}`, `--b=${recipe.b?.() ?? DECK_B}`]),
         ...(recipe.audio

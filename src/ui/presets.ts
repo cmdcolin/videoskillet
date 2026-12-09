@@ -2373,12 +2373,15 @@ export const PRESETS: PresetDef[] = [
     displayName: 'leaking fader',
     group: 'A/B mixing',
     blurb:
-      "B's fader is shut and B is still on the wire. Stray capacitance passes the high end of it, its subcarrier and its edges, and none of its flat areas, so no picture comes through. B's carrier is detuned against the burst, so a band of colour that belongs to nothing on screen crawls across A and the line edges of B ripple along it.",
+      "B's fader is shut and B, a video synth, is still on the wire. Stray capacitance passes the high end of it, its subcarrier and its edges, and none of its flat areas, so no picture comes through. B's carrier is detuned against the burst, so broad bands of colour that belong to nothing on screen crawl across A and the line edges of B ripple along them. The set's colour is turned up.",
+    sourceB: 'synth',
     patch: {
-      bLeak: 0.26,
-      bDetuneHz: 380,
+      bLeak: 0.3,
+      bDetuneHz: 60,
       bLineHz: 0.3,
       bRollLps: 0.08,
+      synthColor: 1,
+      chromaGain: 2,
     },
   },
   {
@@ -2505,13 +2508,13 @@ export const PRESETS: PresetDef[] = [
     displayName: 'matte flood',
     group: 'A/B mixing',
     blurb:
-      "The keyer's own matte generator poured through an inverted key, so what floods the picture is a single flat encoded colour and what survives is one hue. Inverted, the wedge is the only thing the box keeps. Everything more than eighty degrees off the backing is cut and the fill comes up behind it. The fill is a flat field on the house carrier rather than an RGB value pasted on, so it dot-crawls and demodulates like any other colour the chain carries. The result is large areas of one hue with a hard organic boundary shaped by where the picture's own colour happens to sit, with the subject still legible inside it as brightness. The backing hue sweeps, so the boundary migrates through the picture's colours and the flood takes over a different part of the room as it goes. The most saturated look in the table, and among the flattest: three hues holding more than half the frame.",
+      "The keyer's own matte generator poured through an inverted key, so a single flat encoded colour floods part of the picture. Inverted, the wedge is the only thing the box keeps. Everything more than 130 degrees off the backing is cut and the fill comes up behind it. The fill is a flat field on the house carrier rather than an RGB value pasted on, so it dot-crawls and demodulates like any other colour the chain carries. Its boundary is hard and organic, shaped by where the picture's own colour happens to sit. The backing hue sweeps, so the boundary migrates through the picture's colours and the flood takes over a different part of the room as it goes.",
     patch: {
       bGenlock: 1,
       bGain: 1,
       bKey: -1,
-      bKeyHueDeg: 40,
-      bKeyAcceptDeg: 80,
+      bKeyHueDeg: 200,
+      bKeyAcceptDeg: 130,
       bKeyClip: 0.02,
       bKeyFill: 1,
       bKeyMatteY: 0.6,
@@ -2521,9 +2524,6 @@ export const PRESETS: PresetDef[] = [
       demodMHz: 0.4,
     },
     mod: [
-      // Depth kept inside the base: the bay's LFOs are bipolar, and 0.15 of a
-      // 360-degree span swings past 0 from a base of 40, which is a routing
-      // spending part of its run against the clamp (docs/CURATION.md).
       { target: 'bKeyHueDeg', source: 'smooth', rateHz: 0.03, depth: 0.08 },
     ],
   },
@@ -2947,7 +2947,7 @@ export const PRESETS: PresetDef[] = [
     blurb:
       "One synth oscillator at 60 Hz drives a delay line in input A's cable. A sine at field rate changes the delay slowly down the frame, so the picture leans and sways like something seen through water, and the slow change of delay turns the hue a little from top to bottom. The oscillator drifts and jitters the way a cheap one does, so the sway never settles into a clean wave, and the soundtrack's loudness deepens it.",
     patch: {
-      synthDelayUs: 2,
+      synthDelayUs: 6,
       synthAHz: 60,
       synthShape: 2,
       synthJitterUs: 8,
