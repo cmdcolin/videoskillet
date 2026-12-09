@@ -65,6 +65,14 @@
    picture, and a group tinted the same green read as a second stage rather than
    as something inside one. */
 .sec.secOpen .headSub {
+  /* Pinned while its rows scroll, under the stage strip that pins above it
+     (SignalPath.module.css .stageRow sets --group-pin to that strip's height).
+     It sticks within .sec, so it lets go where the group's fill ends. Outside a
+     stage row, on the bench, the variable is unset, `top` falls back to auto,
+     and the header stays in the flow. */
+  position: sticky;
+  top: var(--group-pin);
+  z-index: 1;
   margin: 0 -6px;
   color: var(--fg);
   background: color-mix(in srgb, var(--fg4) 36%, var(--surface-raised));
