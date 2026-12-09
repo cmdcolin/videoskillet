@@ -66,9 +66,9 @@ const whySignInBtn = need('whySignIn') as HTMLButtonElement
 const whyTrouble = need('whyTrouble')
 
 // The gallery cards are server-rendered once, inside the landing page, and the
-// signed-in home borrows the same <ul>. Copying the markup into the script
+// signed-in home borrows the same elements. Copying the markup into the script
 // would put every demo's name, still and clip in the bundle a second time.
-const galleryCards = galleryHost.firstElementChild
+const galleryParts = [...galleryHost.children]
 
 // PROFILE_SLOTS in profileModel: the number keys recall the first nine, so a
 // card past the ninth has no key to name.
@@ -384,7 +384,7 @@ function gallerySection(): HTMLElement {
     'From the gallery',
     'Open one and you land on that exact board.',
   )
-  if (galleryCards !== null) box.append(galleryCards)
+  box.append(...galleryParts)
   return box
 }
 
@@ -543,9 +543,9 @@ export function showLanding(): void {
   acct.hidden = true
   signInBtn.hidden = false
   for (const button of whyBtns) button.hidden = false
-  // The gallery <ul> goes back where Astro rendered it, so the landing page is
+  // The gallery goes back where Astro rendered it, so the landing page is
   // whole again without a reload.
-  if (galleryCards !== null) galleryHost.append(galleryCards)
+  galleryHost.append(...galleryParts)
   landingGallery?.setAttribute('id', 'gallery')
   home.textContent = ''
   home.hidden = true
