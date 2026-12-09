@@ -122,6 +122,10 @@ for (const [where, raw] of documents) {
 }
 
 use('Station-Master Tama.JPG', 'public/sample.jpg')
+use(
+  '500px photo (42740396).jpeg',
+  'public/camthumbs/ (cropped, and under our effects, CC BY 3.0)',
+)
 use('Station-Master Tama.JPG', 'public/demo-v2.mp4 (our effects, CC BY-SA 3.0)')
 
 const plain = html =>

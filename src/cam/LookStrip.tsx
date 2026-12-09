@@ -1,7 +1,7 @@
 import { cx } from '../ui/cx'
 import styles from './cam.module.css'
 import { ShuffleIcon } from './icons'
-import { LookChip } from './LookChip'
+import { LookChip, TileFace } from './LookChip'
 import { lookLabel } from './looks'
 
 import type { Layers, Look, Shelf } from './looks'
@@ -82,12 +82,13 @@ export function LookStrip(props: {
             </button>
           </span>
           <button
-            className={cx(styles.chip, props.normal && styles.chipOn)}
+            className={cx(styles.tile, props.normal && styles.tileOn)}
             data-look="normal"
+            aria-label="normal"
             aria-pressed={props.normal}
             onClick={() => props.onNormal()}
           >
-            normal
+            <TileFace name="normal" label="normal" />
           </button>
           {shelf.looks.map(name => {
             const up = look !== null && !look.rolled && look.name === name

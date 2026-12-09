@@ -40,6 +40,7 @@ import { PanelSwitches } from './PanelSwitches'
 import { CLEAN, FIRST_MIX, boardOf, mixerOwned, sliceOf } from './scene'
 import { SetSwitches } from './SetSwitches'
 import { Shutter } from './Shutter'
+import { Tip } from './Tip'
 import { TopBar } from './TopBar'
 import { Tune } from './Tune'
 import { useCamEngine } from './useCamEngine'
@@ -68,6 +69,7 @@ import type { PointerEvent } from 'react'
 
 const HINT_STORE = 'videoskillet_cam_hint_seen'
 const SIDEWAYS_STORE = 'videoskillet_cam_sideways'
+const BLEND_TIP_STORE = 'videoskillet_cam_blend_tip_seen'
 
 const scrollToChip = (name: string) =>
   document.querySelector(`[data-look="${name}"]`)?.scrollIntoView({
@@ -150,6 +152,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const [part, setPart] = useState<Part>('look')
   const [help, setHelp] = useState(false)
   const [hintSeen, setHintSeen] = usePersistedFlag(HINT_STORE)
+  const [blendSeen, setBlendSeen] = usePersistedFlag(BLEND_TIP_STORE)
   const [comparing, setComparing] = useState(false)
   const [firedOn, setFiredOn] = useState<string | null>(null)
   const { look } = scene
@@ -452,6 +455,17 @@ export function CamPage(props: { link: CamLink | null }) {
               swipe for looks · hold for the original
             </span>
           ) : null}
+          {on &&
+          hintSeen &&
+          !blendSeen &&
+          !showHelp &&
+          !faults &&
+          panel === null &&
+          look !== null ? (
+            <Tip onDismiss={() => setBlendSeen(true)}>
+              tap a picture to switch looks · slide one up to mix part of it in
+            </Tip>
+          ) : null}
           {keyTap.ring === null ? null : <KeyRing {...keyTap.ring} />}
           {showHelp ? <Hints onClose={() => setHelp(false)} /> : null}
           <CameraNotice
@@ -509,7 +523,10 @@ export function CamPage(props: { link: CamLink | null }) {
               onRoll={() => sc.roll(rollPool(shelf))}
               onNormal={() => sc.land(null)}
               onPick={name => pick(name)}
-              onWeigh={(name, w) => sc.weigh(name, w)}
+              onWeigh={(name, w) => {
+                sc.weigh(name, w)
+                if (!blendSeen) setBlendSeen(true)
+              }}
             >
               <Deck onHit={hit} />
             </LookStrip>

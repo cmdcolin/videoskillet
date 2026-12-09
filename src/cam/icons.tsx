@@ -15,6 +15,26 @@ export function FlipIcon() {
   )
 }
 
+// A lightbulb: the mark beside a tip.
+export function BulbIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2.2h5c.1-1 .5-1.7 1.1-2.2A6 6 0 0 0 12 3z" />
+    </svg>
+  )
+}
+
 // Two arrows crossing: the shuffle mark.
 export function ShuffleIcon() {
   return (

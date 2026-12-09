@@ -335,6 +335,30 @@
   pointer-events: none;
   animation: hintOut 6s ease-in forwards;
 }
+/* A tip sits above the lens stops, clear of the switches on the right. */
+.tip {
+  position: absolute;
+  bottom: 58px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 84px);
+  padding: 7px 12px 7px 9px;
+  border: 1px solid #fc36;
+  border-radius: 14px;
+  line-height: 1.3;
+  background: #000000c0;
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.tip svg {
+  flex: none;
+  color: #fc3;
+}
 @keyframes hintOut {
   0%,
   75% {
@@ -407,7 +431,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 71px;
+  min-height: 146px;
 }
 
 .error {
@@ -798,7 +822,7 @@
   background: #ffffff38;
 }
 
-/* The looks sit in one row that scrolls sideways. A chip snaps to the right
+/* The looks sit in one row that scrolls sideways. A tile snaps to the right
    of random, which stays pinned over the row's start at a fixed width so the
    snap lands just past it. Random is its icon alone, so the row keeps its
    width for the looks. */
@@ -820,19 +844,62 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px;
+  justify-content: center;
+  height: 72px;
+  padding: 0 14px;
   border: 1px solid #ffffff38;
-  border-radius: var(--pill-radius);
+  border-radius: 12px;
   background: transparent;
   color: var(--fg2);
   font: inherit;
-  font-size: var(--fs-md);
-  white-space: nowrap;
+  cursor: pointer;
+}
+/* A look is a still of itself with its name under it. Sideways scrolls the
+   strip; up and down weigh the look in. */
+.tile {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 72px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.15;
   scroll-snap-align: start;
   cursor: pointer;
-  /* Sideways scrolls the strip; up and down weigh the chip's look in. */
   touch-action: pan-x;
+}
+.tilePic {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.tilePic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tilePic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-radius: inherit;
+}
+.tileName {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 /* Random stays at the strip's left edge while the looks scroll under it. Its
    black margin and the fade across the strip's gap hide a chip sliding under
@@ -843,6 +910,7 @@
   z-index: 1;
   flex: none;
   display: flex;
+  align-items: flex-start;
   min-width: var(--roll);
   padding: 0 12px 0 16px;
   background: #000;
@@ -862,13 +930,24 @@
   background: #fff;
   color: #000;
 }
+.tileOn {
+  color: #fff;
+  font-weight: 600;
+}
+.tileOn .tilePic::after {
+  border-color: #fff;
+}
 /* A look stacked on the one that is up, filled to its weight. */
-.chipMixed {
-  border-color: #fc3;
-  background: linear-gradient(to top, #fc36 var(--w), transparent var(--w));
+.tileMixed {
   color: #fff;
 }
+.tileMixed .tilePic::after {
+  border-color: #fc3;
+  background: linear-gradient(to top, #fc38 var(--w), transparent var(--w));
+}
+/* Shown after the name. */
 .chipStrength {
+  margin-left: 4px;
   font-family: var(--mono);
   font-size: var(--fs-sm);
   opacity: 0.6;
@@ -1026,12 +1105,12 @@
    easy way to scroll a row sideways. */
 @media (min-width: 1000px) and (min-height: 561px) {
   .tray {
-    min-height: 107px;
+    min-height: 150px;
   }
   .strip {
     flex-wrap: wrap;
     justify-content: center;
-    max-height: 76px;
+    max-height: 212px;
     scrollbar-width: thin;
   }
 }
@@ -1078,8 +1157,15 @@
     flex: 1;
   }
   .chip {
-    padding: 6px 11px;
-    font-size: var(--fs-sm);
+    height: 60px;
+    padding: 0 10px;
+  }
+  .tile {
+    width: 60px;
+  }
+  .tilePic {
+    width: 60px;
+    height: 60px;
   }
   .row {
     padding: 0 16px;

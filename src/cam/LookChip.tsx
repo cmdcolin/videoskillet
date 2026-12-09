@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 
 import { clamp01 } from '../core/math'
+import { publicUrl } from '../publicUrl'
 import { cx } from '../ui/cx'
 import styles from './cam.module.css'
 
@@ -11,9 +12,32 @@ import type { CSSProperties, ReactNode } from 'react'
 const SLOP = 6
 const FULL = 90
 
+// A still of the look with its name under it.
+export function TileFace(props: {
+  name: string
+  label: string
+  children?: ReactNode
+}) {
+  return (
+    <>
+      <span className={styles.tilePic}>
+        <img
+          src={publicUrl(`camthumbs/${props.name}.webp`)}
+          alt=""
+          draggable={false}
+        />
+      </span>
+      <span className={styles.tileName}>
+        {props.label}
+        {props.children}
+      </span>
+    </>
+  )
+}
+
 // A chip on the strip. A tap puts its look up; a drag up mixes it in partway,
 // the way the app's preset chips mix on a sideways drag. Up rather than
-// sideways, since sideways scrolls the strip. The chip fills to its weight.
+// sideways, since sideways scrolls the strip. The still fills to its weight.
 export function LookChip(props: {
   name: string
   label: string
@@ -42,9 +66,9 @@ export function LookChip(props: {
       data-look={props.name}
       style={fill}
       className={cx(
-        styles.chip,
-        props.up && styles.chipOn,
-        !props.up && props.weight > 0 && styles.chipMixed,
+        styles.tile,
+        props.up && styles.tileOn,
+        !props.up && props.weight > 0 && styles.tileMixed,
       )}
       aria-pressed={props.up}
       title="tap to put this look up, drag up to mix it in partway"
@@ -85,8 +109,9 @@ export function LookChip(props: {
         else props.onPick()
       }}
     >
-      {props.label}
-      {props.children}
+      <TileFace name={props.name} label={props.label}>
+        {props.children}
+      </TileFace>
     </button>
   )
 }
