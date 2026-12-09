@@ -11,11 +11,11 @@ and it works on mobile! tested on Google Pixel with Chrome
 
 ## The signal path
 
-**This is the thing to click.** The map sits at the top of the sidebar, and
-nearly every control in the app is behind one of its boxes — click a stage and
-that stage's controls open underneath it.
+**This is the thing to click.** The map sits in the sidebar under the presets,
+and nearly every control in the app is behind one of its boxes — click a stage
+and that stage's controls open underneath it.
 
-![The app window with the signal path map boxed in red at the head of the sidebar and enlarged over the picture: SOURCE A and SOURCE B into MIX, then CHANNEL, RECEIVER and SCREEN, with camera and mixer returns arching back over the trunk, and SOUND and VIEW hanging below](docs/img/signal-path-callout.jpg)
+![The app window with the signal path map boxed in red in the sidebar and enlarged over the picture: SOURCE A and SOURCE B into MIX, then CHANNEL, RECEIVER and SCREEN, with camera and mixer returns arching back over the trunk, and SOUND and VIEW hanging below](docs/img/signal-path-callout.jpg)
 
 ## Features
 
