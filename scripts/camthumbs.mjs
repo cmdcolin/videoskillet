@@ -7,6 +7,7 @@
 // the page's own file picker.
 //
 // Usage: node scripts/camthumbs.mjs [--shots=<folder>] [--skip-thumbs]
+//          [--only=look,look]
 //   needs Firefox Nightly, ffmpeg and ImageMagick. Starts its own astro dev
 //   server. The Firefox window has to stay uncovered: a covered one stops
 //   delivering camera frames.
@@ -24,6 +25,7 @@ import { join } from 'node:path'
 
 const shots = flag('shots', null)
 const skipThumbs = process.argv.includes('--skip-thumbs')
+const only = flag('only', null)?.split(',') ?? null
 const PORT = 5311
 const APP = `http://127.0.0.1:${PORT}`
 const THUMBS = 'public/camthumbs'
@@ -158,6 +160,37 @@ const dragUp = async (name, px) => {
   await page.mouse.up()
 }
 
+// Looks whose fault comes and goes, so one frame can miss it. Each is shot
+// several times and keeps the frame furthest from the plain picture.
+const INTERMITTENT = new Set([
+  'verticalHoldGone',
+  'ignitionStorm',
+  'shadowLadder',
+  'runaway',
+  'powerOn',
+  'channelChange',
+  'degauss',
+  'transmissionFault',
+  'servoHunt',
+])
+const BURST = 8
+
+const distance = (a, b) => {
+  const said = (() => {
+    try {
+      return execFileSync(
+        'magick',
+        ['compare', '-metric', 'RMSE', a, b, 'null:'],
+        { stdio: ['ignore', 'pipe', 'pipe'] },
+      ).toString()
+    } catch (e) {
+      // `compare` exits 1 when the two differ, with the metric on stderr.
+      return String(e.stderr)
+    }
+  })()
+  return Number(/\(([\d.e-]+)\)/.exec(said)?.[1] ?? 0)
+}
+
 const thumb = async name => {
   const canvas = await page.$('canvas')
   const waiting = await page.evaluate(() =>
@@ -165,19 +198,29 @@ const thumb = async name => {
       s => s.textContent === 'tap to fire',
     ),
   )
-  if (waiting) {
-    await canvas.click()
-    await settle(500)
+  if (waiting) await canvas.click()
+  const burst = INTERMITTENT.has(name)
+  const plain = join(dir, 'normal.png')
+  const frames = []
+  for (let i = 0; i < (burst ? BURST : 1); i++) {
+    await settle(burst ? (waiting ? 180 : 550) : waiting ? 500 : 0)
+    const path = join(dir, `${name}-${i}.png`)
+    await canvas.screenshot({ path })
+    frames.push(path)
   }
-  const raw = join(dir, `${name}.png`)
-  await canvas.screenshot({ path: raw })
+  const raw = burst
+    ? frames
+        .map(path => ({ path, far: distance(path, plain) }))
+        .reduce((best, f) => (f.far > best.far ? f : best)).path
+    : frames[0]
   execFileSync('magick', [
     raw,
     ...['-gravity', 'north', '-crop', '100%x75%+0+0', '+repage'],
     ...['-gravity', 'center', '-extent', '%[fx:min(w,h)]x%[fx:min(w,h)]'],
     ...['-resize', '192x192', '-quality', '80'],
-    join(dir, `${name}.webp`),
+    join(dir, name === 'normal' ? 'normal.webp' : `${name}.webp`),
   ])
+  if (name === 'normal') execFileSync('cp', [raw, plain])
 }
 
 const looksOnStrip = () =>
@@ -187,7 +230,10 @@ const looksOnStrip = () =>
       .filter(n => n !== 'normal'),
   )
 const shootStrip = async () => {
-  for (const name of await looksOnStrip()) {
+  const wanted = (await looksOnStrip()).filter(
+    n => only === null || only.includes(n),
+  )
+  for (const name of wanted) {
     await click(`[data-look="${name}"]`)
     await settle(2600)
     await thumb(name)
@@ -213,14 +259,15 @@ try {
       content:
         '[class*="switches"],[class*="zoom"],[class*="badges"],[class*="flash"],[class*="tip"],[class*="firstHint"]{opacity:0 !important}',
     })
+    await click('[data-look="normal"]')
+    await settle(1500)
+    await thumb('normal')
     for (const shelf of SHELF_TABS) {
       await tab(shelf)
       await settle(300)
       await shootStrip()
     }
     await click('[data-look="normal"]')
-    await settle(1500)
-    await thumb('normal')
     // A clip on B opens the mix tab behind the mixer.
     const input = await page.$('input[type=file]')
     await input.uploadFile(clip)
