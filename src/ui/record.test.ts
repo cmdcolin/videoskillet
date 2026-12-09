@@ -40,6 +40,12 @@ describe('H.264 level selection', () => {
     expect(candidatesFor(640, 480, 30, 16_000_000)[0]).toBe('avc1.64001f')
   })
 
+  it('takes level 5.2 for a retina window at 60fps', () => {
+    // 2560x1814 is 18240 macroblocks: 1094400 a second at 60fps against 5.1's
+    // 983040. Safari refuses 6.0, and recording failed outright.
+    expect(candidatesFor(2560, 1814, 60, 60_000_000)[0]).toBe('avc1.640034')
+  })
+
   it('gives High more bitrate at a level than the other profiles', () => {
     const codecs = candidatesFor(1920, 1080, 30, 24_000_000)
     expect(codecs[0]).toBe('avc1.640028')

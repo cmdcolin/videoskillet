@@ -81,6 +81,7 @@ const LEVELS: {
   { code: 0x2a, maxMacroblocks: 8704, maxRate: 522240, maxKbps: 50000 },
   { code: 0x32, maxMacroblocks: 22080, maxRate: 589824, maxKbps: 135000 },
   { code: 0x33, maxMacroblocks: 36864, maxRate: 983040, maxKbps: 240000 },
+  { code: 0x34, maxMacroblocks: 36864, maxRate: 2073600, maxKbps: 240000 },
   { code: 0x3c, maxMacroblocks: 139264, maxRate: 4177920, maxKbps: 240000 },
 ]
 
