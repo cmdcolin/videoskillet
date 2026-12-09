@@ -101,7 +101,8 @@
    phone opens the camera. The query uses the two sizes app.module.css restacks
    the instrument at, and adds touch so a narrow desktop window keeps the app.
    A phone drops the bar's button, which sits right over the hero's two. The
-   query is PHONE in src/ui/phone.ts. */
+   query is PHONE in src/ui/phone.ts. A phone showing the desktop site misses
+   the query, and site/scripts/phone.ts marks it with the `phone` class. */
 .heroCta .onPhone {
   display: none;
 }
@@ -115,6 +116,14 @@
   .siteBar .btn.primary {
     display: none;
   }
+}
+.phone .heroCta .onPhone {
+  display: inline-block;
+}
+.phone .heroCta .offPhone,
+.phone .deskOnly,
+.phone .siteBar .btn.primary {
+  display: none;
 }
 
 /* A word, not a glyph: a bare ▶ is a guess, and these sit next to each

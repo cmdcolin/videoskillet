@@ -51,8 +51,8 @@ const SHARE_IMAGE_H = 630
       <Hero />
       <div class="wrap heroBody">
         <!-- A phone gets the camera first and the instrument beside it, and a
-             desktop the other way round. The media query in landing.css hides
-             the pair that does not apply, so no script rewrites the links. -->
+             desktop the other way round. landing.css hides the pair that does
+             not apply, so no script rewrites the links. -->
         <p class="heroCta">
           <a class="btn primary onPhone" href="/cam/">
             Open the camera →
@@ -133,7 +133,7 @@ const SHARE_IMAGE_H = 630
 
   <Fragment slot="scripts">
     <script is:inline set:html={script}></script>
-    <!-- Bundled rather than inlined like the three above it, so its firebase
+    <!-- Bundled rather than inlined like the script above it, so its firebase
          imports stay dynamic chunks the page only fetches when somebody signs
          in (src/ui/cloud.ts). -->
     <script src="../scripts/home.ts"></script>

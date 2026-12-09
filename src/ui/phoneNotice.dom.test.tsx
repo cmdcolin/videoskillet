@@ -60,6 +60,11 @@ test('a closed note stays closed on the next visit', async () => {
 
 test('a page with no camera link shows only the desktop-site note', async () => {
   expect((await show()).hidden).toBe(true)
+  document.body.replaceChildren()
+  phone.desktopSite = true
+  const bar = await show()
+  expect(bar.textContent).toContain('desktop version')
+  expect(bar.querySelector('a')).toBeNull()
 })
 
 test('a visitor who came from this site gets no camera note', async () => {
@@ -77,6 +82,9 @@ test('the camera link is read again when pressed', async () => {
   const bar = await show(() => `/cam/#set=${look}`)
   look = 'b'
   const go = bar.querySelector('a')
+  go?.addEventListener('click', e => {
+    e.preventDefault()
+  })
   go?.dispatchEvent(new MouseEvent('click', { cancelable: true }))
   expect(go?.getAttribute('href')).toBe('/cam/#set=b')
 })
