@@ -25,6 +25,12 @@
   color: var(--fg);
   border-color: var(--border-hover);
 }
+.withIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
 .on {
   composes: filledChosen from './ui.module.css';
 }

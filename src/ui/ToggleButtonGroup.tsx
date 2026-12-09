@@ -1,11 +1,14 @@
 import { cx } from './cx'
 import styles from './ToggleButtonGroup.module.css'
 
+import type { ReactNode } from 'react'
+
 // A discrete control: one button per option, index == value. Writes the same
 // number a slider would, so MIDI, mod and presets treat it identically.
 export function ToggleButtonGroup(props: {
   label: string
   options: string[]
+  icons?: ReactNode[]
   value: number
   disabled?: boolean
   // Sitting in a control row's track column rather than on a line of its own,
@@ -37,11 +40,13 @@ export function ToggleButtonGroup(props: {
           aria-checked={props.value === i}
           className={cx(
             styles.button,
+            props.icons !== undefined && styles.withIcon,
             props.value === i && (props.lit === i ? styles.lit : styles.on),
           )}
           disabled={props.disabled}
           onClick={() => props.onChange(i)}
         >
+          {props.icons?.[i]}
           {opt}
         </button>
       ))}

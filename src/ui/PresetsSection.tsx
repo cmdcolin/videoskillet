@@ -6,7 +6,7 @@ import { publicUrl } from '../publicUrl'
 import { cx } from './cx'
 import { DemoDialog } from './DemoDialog'
 import { Dialog } from './Dialog'
-import { BulbIcon, GridIcon } from './icons'
+import { BulbIcon, GridIcon, MenuIcon } from './icons'
 import {
   PRESETS,
   UNROLLED_GROUPS,
@@ -18,6 +18,7 @@ import styles from './PresetsSection.module.css'
 import { Section } from './Section'
 import { usePersistedFlag } from './storage'
 import { subtleLoop } from './subtleLoop'
+import { ToggleButtonGroup } from './ToggleButtonGroup'
 import ui from './ui.module.css'
 import { useClickWord } from './useMediaQuery'
 import { useRecentPresets } from './useRecentPresets'
@@ -613,28 +614,13 @@ export function PresetsSection(props: {
         help={({ open }) => (
           <>
             {props.saved}
-            {open ? (
-              <button
-                className={asText ? styles.headerBtn : styles.headerBtnOn}
-                title={
-                  asText
-                    ? 'show the presets as pictures'
-                    : 'show the presets as names only'
-                }
-                aria-label="presets as pictures"
-                aria-pressed={!asText}
-                onClick={() => setAsText(!asText)}
-              >
-                <GridIcon />
-              </button>
-            ) : null}
             {showAll && open ? (
               <button
                 className={styles.headerBtn}
                 title="fold the catalog back to your shortlist"
                 onClick={() => setShowAll(false)}
               >
-                less
+                show less
               </button>
             ) : null}
             <button
@@ -661,6 +647,14 @@ export function PresetsSection(props: {
             stale name for the rest of the session; Firefox re-hit-tested its
             way out. */}
         <div ref={bodyRef}>
+          <ToggleButtonGroup
+            label="how the presets are shown"
+            options={['tiles', 'names']}
+            icons={[<GridIcon key="tiles" />, <MenuIcon key="names" />]}
+            value={asText ? 1 : 0}
+            className={styles.viewSwitch}
+            onChange={v => setAsText(v === 1)}
+          />
           <PresetCatalog
             key={showAll ? 'catalog' : 'shortlist'}
             active={active}
