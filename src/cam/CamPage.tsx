@@ -463,7 +463,7 @@ export function CamPage(props: { link: CamLink | null }) {
           panel === null &&
           look !== null ? (
             <Tip onDismiss={() => setBlendSeen(true)}>
-              tap a picture to switch looks · slide one up to mix part of it in
+              tap a look to switch · drag one up to mix part of it in
             </Tip>
           ) : null}
           {keyTap.ring === null ? null : <KeyRing {...keyTap.ring} />}

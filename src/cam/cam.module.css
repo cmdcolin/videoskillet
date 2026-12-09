@@ -884,6 +884,7 @@
 }
 .tilePic img {
   display: block;
+  pointer-events: none;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -945,12 +946,18 @@
   border-color: #fc3;
   background: linear-gradient(to top, #fc38 var(--w), transparent var(--w));
 }
-/* Shown after the name. */
 .chipStrength {
-  margin-left: 4px;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  padding: 1px 5px;
+  border-radius: 8px;
+  background: #000000b0;
+  color: #fff;
   font-family: var(--mono);
-  font-size: var(--fs-sm);
-  opacity: 0.6;
+  font-size: var(--fs-xs);
+  font-weight: 400;
 }
 
 /* The last shot, the shutter and the flip button share a row, with the
@@ -1110,7 +1117,7 @@
   .strip {
     flex-wrap: wrap;
     justify-content: center;
-    max-height: 212px;
+    max-height: 232px;
     scrollbar-width: thin;
   }
 }
@@ -1162,6 +1169,7 @@
   }
   .tile {
     width: 60px;
+    touch-action: pan-y;
   }
   .tilePic {
     width: 60px;

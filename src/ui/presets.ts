@@ -2199,7 +2199,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'sheared every generation',
     group: 'Feedback loops',
     blurb:
-      'The two synchronous demodulators thirty-five degrees off quadrature, inside the loop. The plane the colour lands on is sheared instead of turned, so hues that were opposite stop being opposite and the pair that would have cancelled reinforce. Then the loop hands what that made back to be sheared again. Where the products land shears a mixer loop full of ring products; here the shear is the whole mechanism, applied once a lap to a picture that keeps coming back.',
+      'The two synchronous demodulators thirty-five degrees off quadrature, inside the loop. The plane the colour lands on is sheared instead of turned, so hues that were opposite stop being opposite and the pair that would have cancelled reinforce. Then the loop hands what that made back to be sheared again. Fluorescent loop shears a mixer loop full of ring products; here the shear is the whole mechanism, applied once a lap to a picture that keeps coming back.',
     patch: {
       demodAxisDeg: 55,
       fbMix: 0.9,

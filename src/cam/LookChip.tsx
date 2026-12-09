@@ -12,7 +12,6 @@ import type { CSSProperties, ReactNode } from 'react'
 const SLOP = 6
 const FULL = 90
 
-// A still of the look with its name under it.
 export function TileFace(props: {
   name: string
   label: string
@@ -25,12 +24,13 @@ export function TileFace(props: {
           src={publicUrl(`camthumbs/${props.name}.webp`)}
           alt=""
           draggable={false}
+          onError={e => {
+            e.currentTarget.hidden = true
+          }}
         />
-      </span>
-      <span className={styles.tileName}>
-        {props.label}
         {props.children}
       </span>
+      <span className={styles.tileName}>{props.label}</span>
     </>
   )
 }
@@ -48,14 +48,16 @@ export function LookChip(props: {
   onWeigh: (weight: number) => void
 }) {
   // Gesture bookkeeping only. `last` is null until the press has gone far
-  // enough up or down to be a drag; a press that goes sideways first is the
-  // strip's to scroll.
+  // enough along the weighing axis to be a drag; a press that goes the other
+  // way first is the strip's to scroll. The axis is up and down, and sideways
+  // where the strip scrolls up and down.
   const drag = useRef<{
     id: number
     x: number
     y: number
     w: number
     last: number | null
+    sideways: boolean
   } | null>(null)
   const dragged = useRef(false)
   const fill: CSSProperties & Record<'--w', string> = {
@@ -79,24 +81,29 @@ export function LookChip(props: {
           y: e.clientY,
           w: props.weight,
           last: null,
+          sideways: getComputedStyle(e.currentTarget).touchAction === 'pan-y',
         }
         dragged.current = false
       }}
       onPointerMove={e => {
         const d = drag.current
-        if (d === null || d.id !== e.pointerId) return
-        if (d.last === null) {
-          const dy = d.y - e.clientY
-          if (Math.abs(dy) > SLOP && Math.abs(dy) > Math.abs(e.clientX - d.x)) {
-            d.last = e.clientY
-            dragged.current = true
-            e.currentTarget.setPointerCapture(e.pointerId)
+        if (d !== null && d.id === e.pointerId) {
+          const along = d.sideways ? e.clientX : -e.clientY
+          if (d.last !== null) {
+            d.w = clamp01(d.w + (along - d.last) / FULL)
+            d.last = along
+            props.onWeigh(d.w)
+          } else {
+            const dx = Math.abs(e.clientX - d.x)
+            const dy = Math.abs(e.clientY - d.y)
+            const [travel, across] = d.sideways ? [dx, dy] : [dy, dx]
+            if (travel > SLOP && travel > across) {
+              d.last = along
+              dragged.current = true
+              e.currentTarget.setPointerCapture(e.pointerId)
+            }
           }
-          return
         }
-        d.w = clamp01(d.w + (d.last - e.clientY) / FULL)
-        d.last = e.clientY
-        props.onWeigh(d.w)
       }}
       onPointerUp={() => {
         drag.current = null

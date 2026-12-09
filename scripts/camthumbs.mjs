@@ -51,8 +51,8 @@ page.on('pageerror', err =>
   console.log('[pageerror]', String(err).slice(0, 300)),
 )
 await page.evaluateOnNewDocument(src => {
-  if (navigator.mediaDevices === undefined) return
-  navigator.mediaDevices.getUserMedia = async () => {
+  const devices = navigator.mediaDevices ?? {}
+  devices.getUserMedia = async () => {
     const img = new Image()
     img.src = src
     await img.decode()

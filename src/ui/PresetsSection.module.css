@@ -103,20 +103,14 @@
   background: var(--edit);
 }
 
-/* The hovered preset's still. Fixed to the window, since the panel scrolls and
-   clips. Shown only where a pointer can hover: a touch would leave it up. */
+/* The hovered preset's still, fixed to the window from the body, since the
+   panel scrolls, clips and contains its own fixed boxes. */
 .still {
   position: fixed;
   z-index: 50;
-  display: none;
   border: 1px solid var(--border-hover);
   border-radius: 6px;
   background: #000;
   box-shadow: 0 6px 20px #000a;
   pointer-events: none;
-}
-@media (hover: hover) {
-  .still {
-    display: block;
-  }
 }

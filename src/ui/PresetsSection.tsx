@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 
 import { clamp01 } from '../core/math'
 import { publicUrl } from '../publicUrl'
@@ -155,13 +155,24 @@ interface HoverAt {
 const within = (v: number, max: number) =>
   Math.max(STILL_GAP, Math.min(v, max - STILL_GAP))
 
+// Nothing where no pointer hovers, since a touch would leave the still up.
+const hoverAt = (chip: HTMLElement): HoverAt | undefined =>
+  window.matchMedia('(hover: hover)').matches
+    ? {
+        chip: chip.getBoundingClientRect(),
+        edge:
+          chip.closest('[data-preset-catalog]')?.getBoundingClientRect().left ??
+          0,
+      }
+    : undefined
+
 // A still of the preset over a photograph, floated beside the catalog level
-// with the chip the pointer is on, over the picture's edge. It takes no room in
-// the panel, so sweeping the chips moves nothing. A window with no room beside
-// the catalog gets it above the chip.
+// with the chip the pointer is on, over the picture's edge. A window with no
+// room beside the catalog gets it above the chip, or below a chip near the top.
 function PresetStill(props: { name: string; at: HoverAt }) {
   const { chip, edge } = props.at
   const beside = edge - STILL_W - STILL_GAP
+  const above = chip.top - STILL_H - STILL_GAP
   const place: CSSProperties =
     beside >= STILL_GAP
       ? {
@@ -173,9 +184,9 @@ function PresetStill(props: { name: string; at: HoverAt }) {
         }
       : {
           left: within(chip.left, window.innerWidth - STILL_W),
-          top: within(chip.top - STILL_H - STILL_GAP, window.innerHeight),
+          top: above >= STILL_GAP ? above : chip.bottom + STILL_GAP,
         }
-  return (
+  return createPortal(
     <img
       className={styles.still}
       style={place}
@@ -183,7 +194,11 @@ function PresetStill(props: { name: string; at: HoverAt }) {
       width={STILL_W}
       height={STILL_H}
       alt=""
-    />
+      onError={e => {
+        e.currentTarget.hidden = true
+      }}
+    />,
+    document.body,
   )
 }
 
@@ -245,16 +260,15 @@ function PresetButton(props: {
         props.active && ui.active,
         props.edited && ui.edited,
       )}
-      onPointerEnter={e => {
-        const chip = e.currentTarget.getBoundingClientRect()
-        props.onHover(props.def.name, {
-          chip,
-          edge:
-            e.currentTarget
-              .closest('[data-preset-catalog]')
-              ?.getBoundingClientRect().left ?? chip.left,
-        })
-      }}
+      onPointerEnter={e =>
+        props.onHover(props.def.name, hoverAt(e.currentTarget))
+      }
+      onFocus={e =>
+        e.currentTarget.matches(':focus-visible')
+          ? props.onHover(props.def.name, hoverAt(e.currentTarget))
+          : undefined
+      }
+      onBlur={() => props.onHover(null)}
       onPointerLeave={e => {
         props.onHover(null)
         // Leaving with the button up ends any gesture this chip still thinks it
@@ -410,8 +424,11 @@ function PresetCatalog(props: {
   const { recent, noteUse } = useRecentPresets()
   // The hovered preset's blurb takes over the caption line: faster to browse
   // than the tooltip delay, and the only way touch users ever see the blurbs.
-  const [hovered, setHovered] = useState<string | null>(null)
-  const [hoveredAt, setHoveredAt] = useState<HoverAt | null>(null)
+  const [hover, setHover] = useState<{
+    name: string
+    at: HoverAt | null
+  } | null>(null)
+  const hovered = hover?.name ?? null
 
   // The shortlist: the reset, whatever is currently dialed into the mix (so a
   // "surprise me" recipe stays legible with the catalog folded), then recents,
@@ -489,8 +506,7 @@ function PresetCatalog(props: {
         props.onMix(name, w)
       }}
       onHover={(name, at) => {
-        setHovered(name)
-        setHoveredAt(at ?? null)
+        setHover(name === null ? null : { name, at: at ?? null })
       }}
     />
   )
@@ -547,8 +563,10 @@ function PresetCatalog(props: {
           </button>
         </>
       ) : null}
-      {hoveredDef === undefined || hoveredAt === null ? null : (
-        <PresetStill name={hoveredDef.name} at={hoveredAt} />
+      {hoveredDef === undefined ||
+      hover === null ||
+      hover.at === null ? null : (
+        <PresetStill name={hoveredDef.name} at={hover.at} />
       )}
       {/* Clamped, and carrying the whole line as its tooltip: half the blurbs
           run past three lines in a panel this narrow, and letting the caption
