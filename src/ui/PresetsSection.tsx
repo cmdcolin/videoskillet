@@ -67,6 +67,9 @@ const PRESET_GROUPS = PRESETS.reduce<{ name: string; defs: PresetDef[] }[]>(
 // Click applies the preset outright; dragging sideways past a few pixels turns
 // the button into a weight slider, mixing that preset onto the current look.
 const DRAG_SLOP = 4
+// How far up or down a press may wander and still be a click, with room for a
+// finger's jitter.
+const TAP_DRIFT = 12
 // Horizontal travel for the full 0→100% sweep. A fixed distance rather than the
 // chip's own width, so a narrow chip ("clean") and a wide one ("vertical hold
 // gone") scrub at the same rate, and the drag can run past the chip's edge —
@@ -195,6 +198,7 @@ function PresetButton(props: {
   // an ordinary click would teleport the mix to ~50% with nothing to say why.
   const dragRef = useRef<{
     pressX: number
+    pressY: number
     lastX: number | null
     w: number
     pointerId: number
@@ -279,6 +283,7 @@ function PresetButton(props: {
                 // stays the right starting point either way.
                 dragRef.current = {
                   pressX: e.clientX,
+                  pressY: e.clientY,
                   lastX: null,
                   w: props.weight,
                   pointerId: e.pointerId,
@@ -338,7 +343,8 @@ function PresetButton(props: {
               const d = dragRef.current
               if (d !== null && d.pointerId === e.pointerId) {
                 dragRef.current = null
-                if (d.lastX === null) apply()
+                const stayed = Math.abs(e.clientY - d.pressY) <= TAP_DRIFT
+                if (d.lastX === null && stayed) apply()
               }
             }
       }
