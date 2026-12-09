@@ -24,6 +24,8 @@ export interface PresetDef {
   group: string
   blurb: string
   patch: Partial<Controls>
+  // The source the look is built around, put on B when the preset is applied.
+  sourceB?: 'synth'
   // How the look moves, if it moves at all. A preset without one says nothing
   // about motion rather than asserting stillness: clearing the bay on every
   // chip click would make each one destroy hand-patched routings, and most
@@ -2530,7 +2532,8 @@ export const PRESETS: PresetDef[] = [
     displayName: 'key sweep',
     group: 'A/B mixing',
     blurb:
-      "The keyer's backing colour moved round the wheel by an LFO, so the transparent hue travels and the picture dissolves into A one colour at a time. Best with the video synth in slot B. Its colorizer turns level into hue, so B is a moving ramp *through* the wheel and the key cuts a band out of it. The acceptance angle becomes the width of the hole and the key hue becomes where it sits, with nothing anywhere drawing a stripe.",
+      "The keyer's backing colour moved round the wheel by an LFO, so the transparent hue travels and the picture dissolves into A one colour at a time. Its colorizer turns level into hue, so B is a moving ramp *through* the wheel and the key cuts a band out of it. The acceptance angle becomes the width of the hole and the key hue becomes where it sits, with nothing anywhere drawing a stripe.",
+    sourceB: 'synth',
     patch: {
       bGenlock: 1,
       bGain: 1,
@@ -2559,7 +2562,8 @@ export const PRESETS: PresetDef[] = [
     displayName: 'extruded ribbons',
     group: 'A/B mixing',
     blurb:
-      "The keyer's edge generator set to extrude, over the video synth's colorizer bands. Best with the synth in slot B. The key cuts the green band out of B so A shows through, and the edge generator runs the key through a chain of sample and line delays down and to the right and fills behind every copy with a copper matte, dimmer the further the copy is delayed. Each band left standing sits on a slab of its own outline, lit where it meets the band and falling into shadow, a 3D look built from delay lines. The slab steps where the copies part, and its edges have the key's soft-across, sharp-down composite edge, because the slab is the key moved.",
+      "The keyer's edge generator set to extrude, over the video synth's colorizer bands. The key cuts the green band out of B so A shows through, and the edge generator runs the key through a chain of sample and line delays down and to the right and fills behind every copy with a copper matte, dimmer the further the copy is delayed. Each band left standing sits on a slab of its own outline, lit where it meets the band and falling into shadow, a 3D look built from delay lines. The slab steps where the copies part, and its edges have the key's soft-across, sharp-down composite edge, because the slab is the key moved.",
+    sourceB: 'synth',
     patch: {
       bGenlock: 1,
       bGain: 1,
@@ -2583,7 +2587,8 @@ export const PRESETS: PresetDef[] = [
     displayName: 'key off a dub',
     group: 'A/B mixing',
     blurb:
-      "A chroma key fed from a worn tape. Best with the video synth in slot B. B's feed carries snow and dropouts, and the keyer is a box on the bus, so the damage is in the chroma it slices. A colour well inside the acceptance wedge holds. The teal bands sit near its edge, and every frame the noise pushes their samples across it and back, so they boil into grain with A showing through. Each dropout tears a streak through the key along the line it hit.",
+      "A chroma key fed from a worn tape. B's feed carries snow and dropouts, and the keyer is a box on the bus, so the damage is in the chroma it slices. A colour well inside the acceptance wedge holds. The teal bands sit near its edge, and every frame the noise pushes their samples across it and back, so they boil into grain with A showing through. Each dropout tears a streak through the key along the line it hit.",
+    sourceB: 'synth',
     patch: {
       bGenlock: 1,
       bGain: 1,

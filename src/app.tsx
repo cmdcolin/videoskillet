@@ -642,6 +642,8 @@ export function App() {
   const applyPreset = (name: string, patch: Partial<Controls>) => {
     applyMixPreset(name, patch)
     bringWords(patch)
+    const source = PRESET_BY_NAME.get(name)?.sourceB
+    if (source !== undefined && eng.b.mode !== source) eng.b.select(source)
   }
 
   // The board — or one stage of it — wandering by itself (ui/drift.ts). The
