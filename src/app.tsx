@@ -1678,12 +1678,17 @@ export function App() {
       {filtering ? (
         <PresetMatches
           hits={presetHits}
+          active={activePreset}
+          lastPreset={mix.lastPreset}
+          weights={mix.weights}
           onUseSynth={
             presetHits.some(p => p.name === mix.lastPreset)
               ? useSynth
               : undefined
           }
           onApplyPreset={(name, patch) => applyPreset(name, patch)}
+          onMixStart={mix.startMix}
+          onMix={mix.setPresetWeight}
         />
       ) : (
         <PresetsSection

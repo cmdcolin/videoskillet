@@ -587,23 +587,39 @@ function PresetCatalog(props: {
 // rainbow controls and hid the rainbow storm preset.
 export function PresetMatches(props: {
   hits: readonly PresetDef[]
+  active: PresetDef | undefined
+  lastPreset: string | null
+  weights: PresetWeights
   onUseSynth: (() => void) | undefined
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
+  onMixStart: () => void
+  onMix: (name: string, w: number) => void
 }) {
   const [asText] = usePersistedFlag(TEXT_STORE)
+  const { noteUse } = useRecentPresets()
   return props.hits.length === 0 ? null : (
     <div className={styles.presetGroup}>
       <div className={styles.grpLabel}>presets</div>
       <div className={asText ? undefined : styles.tiles}>
         {props.hits.map(def => (
-          <button
+          <PresetButton
             key={def.name}
-            className={asText ? cx(ui.btn, styles.chip) : styles.tile}
-            title={def.blurb}
-            onClick={() => props.onApplyPreset(def.name, def.patch)}
-          >
-            {asText ? presetLabel(def) : <TileFace def={def} />}
-          </button>
+            def={def}
+            tile={!asText}
+            weight={props.weights.get(def.name) ?? 0}
+            active={props.active?.name === def.name}
+            edited={props.active === undefined && props.lastPreset === def.name}
+            onApply={(name, patch) => {
+              noteUse(name)
+              props.onApplyPreset(name, patch)
+            }}
+            onMixStart={props.onMixStart}
+            onMix={(name, w) => {
+              noteUse(name)
+              props.onMix(name, w)
+            }}
+            onHover={() => undefined}
+          />
         ))}
       </div>
       <SynthOffer onUseSynth={props.onUseSynth} />
