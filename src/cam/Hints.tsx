@@ -8,7 +8,10 @@ const HINTS: [string, string][] = [
     'tap',
     'fire a look marked tap to fire, or aim the key on looks that key by colour',
   ],
-  ['drag up', 'on a look, mixes it in partway; stack as many as you like'],
+  [
+    'drag up',
+    'on a picture below, mixes it in partway; stack as many as you like',
+  ],
 ]
 
 export function Hints(props: { onClose: () => void }) {
