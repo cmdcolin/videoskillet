@@ -31,6 +31,9 @@
 .headerBtn {
   composes: outline from './ui.module.css';
 }
+.headerBtnOn {
+  composes: outlineOn from './ui.module.css';
+}
 .moreBtn {
   padding: 0 4px;
   border: 0;
@@ -103,14 +106,108 @@
   background: var(--edit);
 }
 
-/* The hovered preset's still, fixed to the window from the body, since the
-   panel scrolls, clips and contains its own fixed boxes. */
-.still {
-  position: fixed;
-  z-index: 50;
-  border: 1px solid var(--border-hover);
-  border-radius: 6px;
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  align-items: start;
+  gap: 8px 6px;
+  margin: var(--space-2xs) 0;
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg2);
+  font: inherit;
+  font-size: var(--fs-sm);
+  line-height: 1.2;
+  text-align: center;
+}
+.tile:hover {
+  color: var(--fg);
+}
+/* pan-y, so a vertical swipe across the gallery still scrolls the panel. */
+.tileMixable {
+  touch-action: pan-y;
+}
+.tileMixable:hover {
+  cursor: ew-resize;
+}
+.pic {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 5px;
   background: #000;
-  box-shadow: 0 6px 20px #000a;
+}
+.pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
+}
+/* The frame is drawn over the picture, so choosing a tile moves nothing. */
+.pic::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--border-quiet);
+  border-radius: inherit;
+}
+.tile:hover .pic::after {
+  border-color: var(--fg4);
+}
+.tileEdited .pic::after {
+  border: 2px solid #7f7f50;
+}
+.tileOn,
+.tileOn:hover {
+  color: var(--accent);
+}
+.tileOn .pic::after,
+.tileOn:hover .pic::after {
+  border: 2px solid var(--accent);
+}
+/* How much of the preset is in the mix, filling left to right as the drag
+   does. */
+.tileWeighted .pic::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--w), #000b var(--w));
+  box-shadow: 0 0 0 1px #000a;
+}
+.name {
+  display: -webkit-box;
+  line-height: 1.35;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.moreTile {
+  aspect-ratio: 4 / 3;
+  padding: 0 4px;
+  border: 1px dashed var(--border);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--fg3);
+  font: inherit;
+  font-size: var(--fs-sm);
+}
+.moreTile:hover {
+  border-color: var(--border-hover);
+  color: var(--fg);
 }

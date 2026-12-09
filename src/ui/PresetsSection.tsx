@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react'
-import { createPortal, flushSync } from 'react-dom'
+import { flushSync } from 'react-dom'
 
 import { clamp01 } from '../core/math'
 import { publicUrl } from '../publicUrl'
 import { cx } from './cx'
 import { DemoDialog } from './DemoDialog'
 import { Dialog } from './Dialog'
-import { BulbIcon } from './icons'
+import { BulbIcon, GridIcon } from './icons'
 import {
   PRESETS,
   UNROLLED_GROUPS,
@@ -81,6 +81,7 @@ const DRAG_FULL = 120
 const HINT_STORE = 'video_feedback_preset_hint_dismissed'
 // Whether the full grouped catalog is unfolded below the shortlist.
 const ALL_STORE = 'video_feedback_presets_expanded'
+const TEXT_STORE = 'video_feedback_presets_as_text'
 
 // The shortlist a first visit opens on. Recents displace these as they
 // accumulate, and `useRecentPresets` keeps eight — so this row is what a
@@ -142,75 +143,34 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
   )
 }
 
-const STILL_W = 160
-const STILL_H = 120
-const STILL_GAP = 12
-
-// Where the pointer's chip is, and the left edge of the catalog it sits in.
-interface HoverAt {
-  chip: DOMRect
-  edge: number
-}
-
-const within = (v: number, max: number) =>
-  Math.max(STILL_GAP, Math.min(v, max - STILL_GAP))
-
-// Nothing where no pointer hovers, since a touch would leave the still up.
-const hoverAt = (chip: HTMLElement): HoverAt | undefined =>
-  window.matchMedia('(hover: hover)').matches
-    ? {
-        chip: chip.getBoundingClientRect(),
-        edge:
-          chip.closest('[data-preset-catalog]')?.getBoundingClientRect().left ??
-          0,
-      }
-    : undefined
-
-// A still of the preset over a photograph, floated beside the catalog level
-// with the chip the pointer is on, over the picture's edge. A window with no
-// room beside the catalog gets it above the chip, or below a chip near the top.
-function PresetStill(props: { name: string; at: HoverAt }) {
-  const { chip, edge } = props.at
-  const beside = edge - STILL_W - STILL_GAP
-  const above = chip.top - STILL_H - STILL_GAP
-  const place: CSSProperties =
-    beside >= STILL_GAP
-      ? {
-          left: beside,
-          top: within(
-            chip.top + chip.height / 2 - STILL_H / 2,
-            window.innerHeight - STILL_H,
-          ),
-        }
-      : {
-          left: within(chip.left, window.innerWidth - STILL_W),
-          top: above >= STILL_GAP ? above : chip.bottom + STILL_GAP,
-        }
-  return createPortal(
-    <img
-      className={styles.still}
-      style={place}
-      src={publicUrl(`presetthumbs/${props.name}.webp`)}
-      width={STILL_W}
-      height={STILL_H}
-      alt=""
-      onError={e => {
-        e.currentTarget.hidden = true
-      }}
-    />,
-    document.body,
+function TileFace(props: { def: PresetDef }) {
+  return (
+    <>
+      <span className={styles.pic}>
+        <img
+          src={publicUrl(`presetthumbs/${props.def.name}.webp`)}
+          width={160}
+          height={120}
+          loading="lazy"
+          draggable={false}
+          alt=""
+        />
+      </span>
+      <span className={styles.name}>{presetLabel(props.def)}</span>
+    </>
   )
 }
 
 function PresetButton(props: {
   def: PresetDef
+  tile: boolean
   weight: number
   active: boolean
   edited: boolean
   onApply: (name: string, patch: Partial<Controls>) => void
   onMixStart: () => void
   onMix: (name: string, w: number) => void
-  onHover: (name: string | null, at?: HoverAt) => void
+  onHover: (name: string | null) => void
 }) {
   // Gesture bookkeeping only — nothing here should cause a render. The weight
   // is integrated one pointer step at a time, so a clamp at either end can't
@@ -253,23 +213,30 @@ function PresetButton(props: {
           : props.def.blurb
       }
       style={mixable ? fill : undefined}
-      className={cx(
-        ui.btn,
-        styles.chip,
-        mixable && ui.presetBtn,
-        props.active && ui.active,
-        props.edited && ui.edited,
-      )}
-      onPointerEnter={e =>
-        props.onHover(props.def.name, hoverAt(e.currentTarget))
+      className={
+        props.tile
+          ? cx(
+              styles.tile,
+              mixable && styles.tileMixable,
+              props.weight > 0 && styles.tileWeighted,
+              props.active && styles.tileOn,
+              props.edited && styles.tileEdited,
+            )
+          : cx(
+              ui.btn,
+              styles.chip,
+              mixable && ui.presetBtn,
+              props.active && ui.active,
+              props.edited && ui.edited,
+            )
       }
+      onPointerEnter={() => props.onHover(props.def.name)}
       onFocus={e =>
         e.currentTarget.matches(':focus-visible')
-          ? props.onHover(props.def.name, hoverAt(e.currentTarget))
+          ? props.onHover(props.def.name)
           : undefined
       }
       onBlur={() => props.onHover(null)}
-      onWheel={() => props.onHover(props.def.name)}
       onPointerLeave={e => {
         props.onHover(null)
         // Leaving with the button up ends any gesture this chip still thinks it
@@ -392,7 +359,7 @@ function PresetButton(props: {
         if (!mixable || e.detail === 0) apply()
       }}
     >
-      {presetLabel(props.def)}
+      {props.tile ? <TileFace def={props.def} /> : presetLabel(props.def)}
       {props.edited ? <span className={styles.editedDot} /> : null}
     </button>
   )
@@ -414,6 +381,7 @@ function PresetCatalog(props: {
   lastPreset: string | null
   weights: PresetWeights
   showAll: boolean
+  tiles: boolean
   onShowMore: () => void
   onShowLess: () => void
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
@@ -425,11 +393,7 @@ function PresetCatalog(props: {
   const { recent, noteUse } = useRecentPresets()
   // The hovered preset's blurb takes over the caption line: faster to browse
   // than the tooltip delay, and the only way touch users ever see the blurbs.
-  const [hover, setHover] = useState<{
-    name: string
-    at: HoverAt | null
-  } | null>(null)
-  const hovered = hover?.name ?? null
+  const [hovered, setHovered] = useState<string | null>(null)
 
   // The shortlist: the reset, whatever is currently dialed into the mix (so a
   // "surprise me" recipe stays legible with the catalog folded), then recents,
@@ -494,6 +458,7 @@ function PresetCatalog(props: {
     <PresetButton
       key={p.name}
       def={p}
+      tile={props.tiles}
       weight={props.weights.get(p.name) ?? 0}
       active={props.active?.name === p.name}
       edited={props.active === undefined && props.lastPreset === p.name}
@@ -506,9 +471,7 @@ function PresetCatalog(props: {
         noteUse(name)
         props.onMix(name, w)
       }}
-      onHover={(name, at) => {
-        setHover(name === null ? null : { name, at: at ?? null })
-      }}
+      onHover={setHovered}
     />
   )
 
@@ -540,10 +503,11 @@ function PresetCatalog(props: {
         <div
           onPointerEnter={() => setPinned(live)}
           onPointerLeave={() => setPinned(null)}
+          className={props.tiles ? styles.tiles : undefined}
         >
           {shortlist.map(renderButton)}
           <button
-            className={styles.moreBtn}
+            className={props.tiles ? styles.moreTile : styles.moreBtn}
             title={`all ${PRESETS.length} presets, grouped by the kind of fault each models`}
             onClick={props.onShowMore}
           >
@@ -556,7 +520,9 @@ function PresetCatalog(props: {
           {PRESET_GROUPS.map(grp => (
             <div key={grp.name} className={styles.presetGroup}>
               <div className={styles.grpLabel}>{grp.name}</div>
-              {grp.defs.map(renderButton)}
+              <div className={props.tiles ? styles.tiles : undefined}>
+                {grp.defs.map(renderButton)}
+              </div>
             </div>
           ))}
           <button className={styles.moreBtn} onClick={props.onShowLess}>
@@ -564,11 +530,6 @@ function PresetCatalog(props: {
           </button>
         </>
       ) : null}
-      {hoveredDef === undefined ||
-      hover === null ||
-      hover.at === null ? null : (
-        <PresetStill name={hoveredDef.name} at={hover.at} />
-      )}
       {/* Clamped, and carrying the whole line as its tooltip: half the blurbs
           run past three lines in a panel this narrow, and letting the caption
           grow to five meant sweeping the chips pumped everything below it up
@@ -585,27 +546,29 @@ function PresetCatalog(props: {
   )
 }
 
-// The presets a live filter names, as plain chips above the matching rows.
+// The presets a live filter names, above the matching rows.
 // The catalog drops out under a filter, so without these "rainbow" found the
 // rainbow controls and hid the rainbow storm preset.
 export function PresetMatches(props: {
   hits: readonly PresetDef[]
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
 }) {
-  if (props.hits.length === 0) return null
-  return (
+  const [asText] = usePersistedFlag(TEXT_STORE)
+  return props.hits.length === 0 ? null : (
     <div className={styles.presetGroup}>
       <div className={styles.grpLabel}>presets</div>
-      {props.hits.map(def => (
-        <button
-          key={def.name}
-          className={cx(ui.btn, styles.chip)}
-          title={def.blurb}
-          onClick={() => props.onApplyPreset(def.name, def.patch)}
-        >
-          {presetLabel(def)}
-        </button>
-      ))}
+      <div className={asText ? undefined : styles.tiles}>
+        {props.hits.map(def => (
+          <button
+            key={def.name}
+            className={asText ? cx(ui.btn, styles.chip) : styles.tile}
+            title={def.blurb}
+            onClick={() => props.onApplyPreset(def.name, def.patch)}
+          >
+            {asText ? presetLabel(def) : <TileFace def={def} />}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -628,6 +591,7 @@ export function PresetsSection(props: {
   const [showHelp, setShowHelp] = useState(false)
   const [showDemos, setShowDemos] = useState(false)
   const [showAll, setShowAll] = usePersistedFlag(ALL_STORE)
+  const [asText, setAsText] = usePersistedFlag(TEXT_STORE)
   const { active } = props
   const bodyRef = useRef<HTMLDivElement>(null)
 
@@ -649,13 +613,28 @@ export function PresetsSection(props: {
         help={({ open }) => (
           <>
             {props.saved}
+            {open ? (
+              <button
+                className={asText ? styles.headerBtn : styles.headerBtnOn}
+                title={
+                  asText
+                    ? 'show the presets as pictures'
+                    : 'show the presets as names only'
+                }
+                aria-label="presets as pictures"
+                aria-pressed={!asText}
+                onClick={() => setAsText(!asText)}
+              >
+                <GridIcon />
+              </button>
+            ) : null}
             {showAll && open ? (
               <button
                 className={styles.headerBtn}
                 title="fold the catalog back to your shortlist"
                 onClick={() => setShowAll(false)}
               >
-                show less
+                less
               </button>
             ) : null}
             <button
@@ -681,13 +660,14 @@ export function PresetsSection(props: {
             and a destroyed chip fires no pointerleave. Chrome then held the
             stale name for the rest of the session; Firefox re-hit-tested its
             way out. */}
-        <div ref={bodyRef} data-preset-catalog>
+        <div ref={bodyRef}>
           <PresetCatalog
             key={showAll ? 'catalog' : 'shortlist'}
             active={active}
             lastPreset={props.lastPreset}
             weights={props.weights}
             showAll={showAll}
+            tiles={!asText}
             onShowMore={() => setShowAll(true)}
             onShowLess={() => {
               flushSync(() => setShowAll(false))
