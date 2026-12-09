@@ -643,10 +643,18 @@ export function App() {
     applyMixPreset(name, patch)
     bringWords(patch)
     const source = PRESET_BY_NAME.get(name)?.sourceB
-    if (source !== undefined && easyToRestore(eng.b.mode)) eng.b.select(source)
+    // A file waiting to be reopened is dropped by any pick, so it counts as
+    // something to lose, whatever B is showing meanwhile.
+    const free = easyToRestore(eng.b.mode) && eng.b.pendingFile === ''
+    if (source !== undefined && free) eng.b.select(source)
   }
-  // Offered rather than taken when B holds something the switch would lose.
-  const sourceWanted = PRESET_BY_NAME.get(mix.lastPreset ?? '')?.sourceB
+  // Offered rather than taken when B holds something the switch would lose, for
+  // as long as the preset is still part of the look.
+  const inLook =
+    mix.lastPreset !== null && (mix.weights.get(mix.lastPreset) ?? 0) > 0
+  const sourceWanted = inLook
+    ? PRESET_BY_NAME.get(mix.lastPreset ?? '')?.sourceB
+    : undefined
   const useSynth =
     sourceWanted === undefined || eng.b.mode === sourceWanted
       ? undefined
@@ -1670,7 +1678,11 @@ export function App() {
       {filtering ? (
         <PresetMatches
           hits={presetHits}
-          onUseSynth={useSynth}
+          onUseSynth={
+            presetHits.some(p => p.name === mix.lastPreset)
+              ? useSynth
+              : undefined
+          }
           onApplyPreset={(name, patch) => applyPreset(name, patch)}
         />
       ) : (
