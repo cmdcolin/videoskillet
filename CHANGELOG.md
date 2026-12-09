@@ -2,6 +2,22 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.25.17](https://github.com/cmdcolin/videoskillet/compare/v2.25.16...v2.25.17) - 2026-12-09
+
+### Features
+- *(ui)* [`3c404f4`](https://github.com/cmdcolin/videoskillet/commit/3c404f43863ef954fc2db7427c8f6060a572e5b6) fold the phone camera's full app link under more
+- *(ui)* [`6cfa6e3`](https://github.com/cmdcolin/videoskillet/commit/6cfa6e3c5c0844c275f6bcdf3d8dad5dac3b7a21) send a signed-in phone to the camera, and spot the desktop site
+- *(ui)* [`94300a3`](https://github.com/cmdcolin/videoskillet/commit/94300a39a73a7bc5f9d267352bd64a537217d4ab) warn when a take starts short of storage
+
+### Fixes
+- *(ui)* [`19432de`](https://github.com/cmdcolin/videoskillet/commit/19432de67193e611289649c4d00d51a57c8683be) clear up the phone camera's help, key, reset and mixer
+- *(ui)* [`250d2e2`](https://github.com/cmdcolin/videoskillet/commit/250d2e208875132e9b49a30302b8f15114b2f84c) keep the phone bars out of reel takes, and let them close without storage
+- *(ui)* [`f4d6183`](https://github.com/cmdcolin/videoskillet/commit/f4d61838fc3f0582fad125c01b2fd22b0110e7ba) give a phone showing the desktop site the hero's camera buttons
+- *(ui)* [`fbd45bb`](https://github.com/cmdcolin/videoskillet/commit/fbd45bb4330343e1158eac433dc7cbeed5169c09) label a retina take at 60fps with H.264 level 5.2
+- *(ui)* [`2062c8b`](https://github.com/cmdcolin/videoskillet/commit/2062c8be1a2227c293c72f9d8810b43c2e68282c) offer screen sharing only where the browser has it
+- *(gpu)* [`977019f`](https://github.com/cmdcolin/videoskillet/commit/977019fc765205d8e99b3c4bfc99e274d6abf9bb) rebuild when a hidden tab drops the GPU mid-build
+- *(gpu)* [`0875ddd`](https://github.com/cmdcolin/videoskillet/commit/0875ddd892b60a35b64c1b94141a3c69330e3516) turn away Chrome's software renderer with a reason
+
 ## [2.25.16](https://github.com/cmdcolin/videoskillet/compare/v2.25.15...v2.25.16) - 2026-12-07
 
 ### Performance
