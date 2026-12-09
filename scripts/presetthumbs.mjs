@@ -33,27 +33,32 @@ const WASHED = 0.8
 const PICKED = {
   extrudedRibbons: '1.625',
   greenScreen: '1',
-  heldRaster: '5.375',
+  heldRaster: '1.5',
   keyLoop: '0.05',
   keyOffADub: '1.625',
   keySweep: '0.375',
   negativeDrifter: '1.25',
   ringInTheHighlights: '0.016',
-  slowSwim: '1.625',
-  strobeTrails: '0.8',
+  slowSwim: '1',
+  strobeTrails: '1.2',
   verticalHoldGone: '2.95',
 }
-// These key a colour out of B that the picture on it does not have.
-const SYNTH_ON_B = new Set(['extrudedRibbons', 'keyOffADub', 'keySweep'])
+// This keys a colour out of B that the picture on it does not have.
 const GREEN_BACKED_B = new Set(['greenScreen'])
 const at = flag('at', '2.5')
 const only = flag('only', null)?.split(',') ?? null
 
-const names = [
-  ...readFileSync('src/ui/presets.ts', 'utf8').matchAll(/^ {4}name: '(\w+)'/gm),
-]
-  .map(m => m[1])
+const presets = readFileSync('src/ui/presets.ts', 'utf8')
+  .split(/^ {4}name: '/m)
+  .slice(1)
+  .map(body => ({
+    name: body.slice(0, body.indexOf("'")),
+    synthOnB: body.includes("sourceB: 'synth'"),
+  }))
+const names = presets
+  .map(p => p.name)
   .filter(n => only === null || only.includes(n))
+const synthOnB = new Set(presets.filter(p => p.synthOnB).map(p => p.name))
 
 const dir = mkdtempSync(join(tmpdir(), 'presetthumbs-'))
 const mov = join(dir, 'take.mov')
@@ -86,6 +91,52 @@ const frame = moment => {
   const weak = spread < FLAT || washed
   return { path, spread, far, weak, score: weak ? spread - 1 : far }
 }
+const ffmpeg = (file, args) => {
+  const path = join(dir, file)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', ...args, path])
+  return path
+}
+const RASTER =
+  'scale=754:480:force_original_aspect_ratio=increase,crop=754:480,setsar=1'
+// Held raster and strobe trails do nothing to a picture that holds still.
+const MOVING_A = {
+  // The portrait, then bars: the held frame is one and the live frame the other.
+  heldRaster: () =>
+    ffmpeg('cut.mp4', [
+      ...['-loop', '1', '-t', '0.5', '-r', '60', '-i', SOURCE],
+      ...['-f', 'lavfi', '-t', '3.5', '-i', 'smptebars=s=754x480:r=60'],
+      '-filter_complex',
+      `[0]${RASTER}[a];[1]setsar=1[b];[a][b]concat=n=2:v=1`,
+      ...['-pix_fmt', 'yuv420p'],
+    ]),
+  // The face circling over black, so each trail lands where nothing else is.
+  strobeTrails: () => {
+    const face = join(dir, 'face.png')
+    execFileSync('magick', [
+      SOURCE,
+      ...['-crop', '380x380+470+110', '+repage', '-resize', '290x290'],
+      ...['-modulate', '160,180', '-sigmoidal-contrast', '4,50%'],
+      ...['(', '-size', '290x290', 'xc:black', '-fill', 'white'],
+      ...['-draw', 'circle 145,145 145,2', ')'],
+      ...['-alpha', 'off', '-compose', 'CopyOpacity', '-composite', face],
+    ])
+    return ffmpeg('orbit.mp4', [
+      ...['-f', 'lavfi', '-i', 'color=black:s=754x480:r=60'],
+      ...['-loop', '1', '-i', face, '-filter_complex'],
+      "[0][1]overlay=x='232+225*sin(2*PI*t*1.3)':y='95+80*cos(2*PI*t*1.3)'",
+      ...['-t', '4', '-pix_fmt', 'yuv420p'],
+    ])
+  },
+}
+// Slow swim sways deeper the louder the soundtrack is.
+const loud = ffmpeg('loud.wav', [
+  ...['-f', 'lavfi', '-i', 'sine=frequency=70:duration=6:sample_rate=48000'],
+  ...['-af', 'volume=6'],
+])
+const sound = name =>
+  name === 'slowSwim'
+    ? ['--audio=source', `--audio-file=${loud}`]
+    : ['--audio=none']
 const greenBacked = join(dir, 'green-backed.png')
 execFileSync('magick', [
   DECK_B,
@@ -94,7 +145,7 @@ execFileSync('magick', [
   ...['-composite', greenBacked],
 ])
 const deckB = name =>
-  SYNTH_ON_B.has(name)
+  synthOnB.has(name)
     ? ['--look=?srcb=synth']
     : [
         `--look=?caption=${CAPTION}`,
@@ -108,10 +159,11 @@ for (const name of names) {
       'deno',
       [
         ...['run', '-A', '--config', 'scripts/gpuprof/deno.json'],
-        ...['scripts/render/main.ts', SOURCE, mov],
+        ...['scripts/render/main.ts', MOVING_A[name]?.() ?? SOURCE, mov],
         ...[`--preset=${name}`, `--seconds=${seconds}`],
         ...deckB(name),
-        ...['--audio=none', '--quiet'],
+        ...sound(name),
+        '--quiet',
       ],
       { stdio: ['ignore', 'ignore', 'pipe'] },
     )
