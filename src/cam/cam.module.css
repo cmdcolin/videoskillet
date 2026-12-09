@@ -940,14 +940,17 @@
 .tileOn .tilePic::after {
   border-color: #fff;
 }
-/* A look stacked on the one that is up. Its weight shows on a thin slider
-   beside the still, so the still stays clear. */
+/* A look stacked on the one that is up is outlined in yellow. */
 .tileMixed {
   color: #fff;
 }
 .tileMixed .tilePic::after {
   border-color: #fc3;
 }
+/* How much of a look is in the picture, on a thin slider beside its still, so
+   the still stays clear: white for the look that is up, yellow for one stacked
+   on it. */
+.tileOn::after,
 .tileMixed::after {
   content: '';
   position: absolute;
@@ -956,7 +959,16 @@
   width: 4px;
   height: var(--tile);
   border-radius: 2px;
-  background: linear-gradient(to top, #fc3 var(--w), #ffffff30 var(--w));
+  background: linear-gradient(to top, var(--fill) var(--w), #ffffff30 var(--w));
+}
+.tileOn {
+  --fill: #fff;
+}
+.tilePlain::after {
+  content: none;
+}
+.tileMixed {
+  --fill: #fc3;
 }
 .chipStrength {
   position: absolute;

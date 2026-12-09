@@ -33,7 +33,6 @@ export function LookStrip(props: {
   children: ReactNode
 }) {
   const { look, shelf, faults } = props
-  const strength = look === null ? 0 : Math.round(look.strength * 100)
   return (
     <>
       <div className={styles.tabs} role="tablist" aria-label="Kinds of look">
@@ -82,7 +81,11 @@ export function LookStrip(props: {
             </button>
           </span>
           <button
-            className={cx(styles.tile, props.normal && styles.tileOn)}
+            className={cx(
+              styles.tile,
+              styles.tilePlain,
+              props.normal && styles.tileOn,
+            )}
             data-look="normal"
             aria-label="normal"
             aria-pressed={props.normal}
@@ -102,10 +105,8 @@ export function LookStrip(props: {
                 onPick={() => props.onPick(name)}
                 onWeigh={w => props.onWeigh(name, w)}
               >
-                {up && (look.strength < 1 || props.tweaked) ? (
-                  <span className={styles.chipStrength}>
-                    {props.tweaked ? '•' : strength}
-                  </span>
+                {up && props.tweaked ? (
+                  <span className={styles.chipStrength}>•</span>
                 ) : null}
               </LookChip>
             )
