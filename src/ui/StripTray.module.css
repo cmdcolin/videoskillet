@@ -202,5 +202,5 @@
   min-height: 0;
   /* the drag is ours: without this a touch drag scrolls the list instead of
      moving the row, and the reorder never starts */
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }

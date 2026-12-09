@@ -22,10 +22,10 @@
   width: 100%;
   height: 100%;
   display: block;
-  /* the pointer drags on the picture are ours (box zoom, push the glass
-     around); left to the browser a touch drag here scrolls or pinches instead
-     and the lens never moves */
-  touch-action: none;
+  /* one-finger drags on the picture are ours (box zoom, push the glass
+     around); left to the browser a touch drag here scrolls instead and the
+     lens never moves. A two-finger pinch still zooms the page. */
+  touch-action: pinch-zoom;
 }
 /* Stacked layout (see app.module.css): the stage stops stretching and takes a
    4:3 slice off the top, which is the picture's own shape — so there is no

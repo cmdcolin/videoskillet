@@ -2,7 +2,7 @@
    drags read the plot; vertical ones still scroll the panel. */
 .catch {
   fill: transparent;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
   cursor: crosshair;
 }
 

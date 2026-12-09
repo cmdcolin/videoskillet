@@ -179,7 +179,7 @@ div.viewSwitch {
 }
 /* pan-y, so a vertical swipe across the gallery still scrolls the panel. */
 .tileMixable {
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .tileMixable:hover {
   cursor: ew-resize;

@@ -300,7 +300,7 @@ button.filledChosen:hover:not(:disabled) {
     #3a6355 var(--w, 0%),
     var(--surface-raised) var(--w, 0%)
   );
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
 }
 .presetBtn:hover {
   cursor: ew-resize;
