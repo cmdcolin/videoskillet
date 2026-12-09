@@ -1,4 +1,7 @@
-import { SoftwareAdapterError } from '../core/gpu/context'
+import {
+  SoftwareAdapterError,
+  WebGpuUnavailableError,
+} from '../core/gpu/context'
 import { Engine, EngineBuildError } from '../core/gpu/pipeline'
 import { trace } from '../core/gpu/trace'
 import { SLIDER_BY_KEY } from './controls'
@@ -223,8 +226,8 @@ export function superviseEngine(
         if (disposed) created.destroy({ keepDevice: handOn })
         else goLive(created, null)
       },
-      (e: unknown) =>
-        fatal(
+      (e: unknown) => {
+        const f: Fatal =
           e instanceof EngineBuildError
             ? {
                 title: 'The signal path failed to build',
@@ -237,8 +240,10 @@ export function superviseEngine(
                   title: 'WebGPU unavailable',
                   body: reason(e),
                   kind: 'unavailable',
-                },
-        ),
+                }
+        if (e instanceof WebGpuUnavailableError) s.onFatal(f)
+        else fatal(f)
+      },
     )
   }
 

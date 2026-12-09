@@ -7,7 +7,7 @@ export interface Gpu {
   format: GPUTextureFormat
 }
 
-class WebGpuUnavailableError extends Error {}
+export class WebGpuUnavailableError extends Error {}
 
 export class SoftwareAdapterError extends Error {}
 

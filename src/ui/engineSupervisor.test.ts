@@ -1,12 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { SoftwareAdapterError } from '../core/gpu/context'
+import {
+  SoftwareAdapterError,
+  WebGpuUnavailableError,
+} from '../core/gpu/context'
 import { EngineBuildError } from '../core/gpu/pipeline'
 import {
   CREATE_RETRY_MS,
   CREATE_TRIES,
   superviseEngine,
 } from './engineSupervisor'
+import { reportError } from './errorLog'
 import { MAX_REBUILDS } from './rebuildPolicy'
 
 import type { Engine } from '../core/gpu/pipeline'
@@ -16,6 +20,7 @@ vi.mock('../core/gpu/pipeline', () => ({
   Engine: { create: vi.fn() },
   EngineBuildError: class extends Error {},
 }))
+vi.mock('./errorLog', () => ({ reportError: vi.fn() }))
 vi.mock('../core/gpu/trace', () => ({
   trace: { add: () => {}, flush: () => {} },
 }))
@@ -67,6 +72,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  vi.clearAllMocks()
   vi.useRealTimers()
 })
 
@@ -189,6 +195,25 @@ describe('superviseEngine', () => {
         kind: 'software',
         body: 'turn acceleration on',
       }),
+    )
+  })
+
+  it('shows a browser without WebGPU its screen and sends no report', async () => {
+    const { s } = harness([new WebGpuUnavailableError('no adapter')])
+    await flush()
+    expect(s.onFatal).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'unavailable' }),
+    )
+    expect(reportError).not.toHaveBeenCalled()
+  })
+
+  it('reports a boot that failed for any other reason', async () => {
+    harness([new Error('requestDevice failed')])
+    await flush()
+    expect(reportError).toHaveBeenCalledWith(
+      'unavailable',
+      'WebGPU unavailable: requestDevice failed',
+      true,
     )
   })
 
