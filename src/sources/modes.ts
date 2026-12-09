@@ -114,6 +114,11 @@ export const SOURCE_KIND: Record<SourceMode | SourceBMode, SourceKind> = {
   screen: 'live',
 }
 
+// Whether a source can be had back with one pick from the list, so replacing it
+// loses nothing.
+export const easyToRestore = (mode: SourceMode | SourceBMode) =>
+  ['off', 'pattern', 'bundled'].includes(SOURCE_KIND[mode])
+
 // The band headings, in the order a picker offers them. 'off' is deliberately
 // unlabelled: B's "Off" is one entry and a heading over it would be a row of
 // chrome introducing a single word. The rest say what the band *costs* as much as

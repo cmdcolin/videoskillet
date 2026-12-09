@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom'
 import styles from './app.module.css'
 import { DEFAULT_CONTROLS } from './core/controls'
 import { publicUrl } from './publicUrl'
-import { A_OPTIONS, B_OPTIONS } from './sources/modes'
+import { A_OPTIONS, B_OPTIONS, easyToRestore } from './sources/modes'
 import { poolCaption } from './sources/pools'
 import { AboutDialog } from './ui/AboutDialog'
 import { Account } from './ui/Account'
@@ -643,8 +643,14 @@ export function App() {
     applyMixPreset(name, patch)
     bringWords(patch)
     const source = PRESET_BY_NAME.get(name)?.sourceB
-    if (source !== undefined && eng.b.mode !== source) eng.b.select(source)
+    if (source !== undefined && easyToRestore(eng.b.mode)) eng.b.select(source)
   }
+  // Offered rather than taken when B holds something the switch would lose.
+  const sourceWanted = PRESET_BY_NAME.get(mix.lastPreset ?? '')?.sourceB
+  const useSynth =
+    sourceWanted === undefined || eng.b.mode === sourceWanted
+      ? undefined
+      : () => eng.b.select(sourceWanted)
 
   // The board — or one stage of it — wandering by itself (ui/drift.ts). The
   // switches, and everything a leg needs, handed over at the press rather than
@@ -1664,11 +1670,13 @@ export function App() {
       {filtering ? (
         <PresetMatches
           hits={presetHits}
+          onUseSynth={useSynth}
           onApplyPreset={(name, patch) => applyPreset(name, patch)}
         />
       ) : (
         <PresetsSection
           active={activePreset}
+          onUseSynth={useSynth}
           lastPreset={mix.lastPreset}
           weights={mix.weights}
           openStage={nav.openPhase}

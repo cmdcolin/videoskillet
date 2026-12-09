@@ -144,6 +144,17 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
   )
 }
 
+function SynthOffer(props: { onUseSynth: (() => void) | undefined }) {
+  return props.onUseSynth === undefined ? null : (
+    <div className={styles.offer}>
+      <span>This preset is made for the video synth on source B.</span>
+      <button className={cx(ui.btn, ui.btnFlush)} onClick={props.onUseSynth}>
+        use synth
+      </button>
+    </div>
+  )
+}
+
 function TileFace(props: { def: PresetDef }) {
   return (
     <>
@@ -385,6 +396,7 @@ function PresetCatalog(props: {
   weights: PresetWeights
   showAll: boolean
   tiles: boolean
+  onUseSynth: (() => void) | undefined
   onShowMore: () => void
   onShowLess: () => void
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
@@ -533,20 +545,20 @@ function PresetCatalog(props: {
           </button>
         </>
       ) : null}
-      {/* Clamped, and carrying the whole line as its tooltip: half the blurbs
-          run past three lines in a panel this narrow, and letting the caption
-          grow to five meant sweeping the chips pumped everything below it up
-          and down by 60px. */}
-      <div
-        className={cx(styles.caption, props.showAll && styles.captionPinned)}
-        title={presetCaption}
-      >
-        {captionTouches === 0 ? null : (
-          <span className={styles.captionCount}>
-            {captionTouches} controls ·{' '}
-          </span>
-        )}
-        {presetCaption}
+      <div className={props.showAll ? styles.pinned : undefined}>
+        <SynthOffer onUseSynth={props.onUseSynth} />
+        {/* Clamped, and carrying the whole line as its tooltip: half the blurbs
+            run past three lines in a panel this narrow, and letting the caption
+            grow to five meant sweeping the chips pumped everything below it up
+            and down by 60px. */}
+        <div className={styles.caption} title={presetCaption}>
+          {captionTouches === 0 ? null : (
+            <span className={styles.captionCount}>
+              {captionTouches} controls ·{' '}
+            </span>
+          )}
+          {presetCaption}
+        </div>
       </div>
     </>
   )
@@ -557,6 +569,7 @@ function PresetCatalog(props: {
 // rainbow controls and hid the rainbow storm preset.
 export function PresetMatches(props: {
   hits: readonly PresetDef[]
+  onUseSynth: (() => void) | undefined
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
 }) {
   const [asText] = usePersistedFlag(TEXT_STORE)
@@ -575,6 +588,7 @@ export function PresetMatches(props: {
           </button>
         ))}
       </div>
+      <SynthOffer onUseSynth={props.onUseSynth} />
     </div>
   )
 }
@@ -584,6 +598,9 @@ export function PresetsSection(props: {
   active: PresetDef | undefined
   lastPreset: string | null
   weights: PresetWeights
+  // Present when the last preset wants the synth on B and B holds another
+  // source.
+  onUseSynth: (() => void) | undefined
   // The stage the panel has open, as a token for "browsing is over" — see
   // Section's `foldOn`. The catalog hands its 162px to the stage that was just
   // opened over it, and is a click away for the rest of the session.
@@ -667,6 +684,7 @@ export function PresetsSection(props: {
             weights={props.weights}
             showAll={showAll}
             tiles={!asText}
+            onUseSynth={props.onUseSynth}
             onShowMore={() => setShowAll(true)}
             onShowLess={() => {
               flushSync(() => setShowAll(false))

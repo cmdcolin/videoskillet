@@ -81,21 +81,37 @@
 /* Under the full catalog the caption would be thousands of pixels from the
    preset it describes, so it holds the bottom of the panel. Two lines tall
    always, so sweeping the presets does not resize it. */
-.captionPinned {
+.pinned {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  min-height: calc(2em * var(--prose-lh));
-  margin: 0;
   padding-top: 5px;
   border-top: 1px solid var(--border-faint);
   background: var(--app-bg);
   box-shadow: 0 10px 0 var(--app-bg);
 }
+.pinned .caption {
+  min-height: calc(2em * var(--prose-lh));
+  margin: 0;
+}
+.offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: var(--space-xs) 0;
+  padding: 5px 7px;
+  border: 1px solid var(--edit);
+  border-radius: var(--ctl-radius);
+  line-height: var(--prose-lh);
+}
+.offer button {
+  flex: none;
+}
 /* Stacked on a phone, the transport bar floats over the panel's bottom edge. A
    border rather than padding, which would show the clamped third line. */
 @media (orientation: portrait) and (max-width: 900px) {
-  .captionPinned {
+  .pinned {
     border-bottom: 16px solid var(--app-bg);
   }
 }
