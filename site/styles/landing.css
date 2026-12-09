@@ -534,12 +534,15 @@ code {
   border-color: var(--accent);
 }
 .links {
-  margin: 0;
-  padding: 0.5rem 0.85rem 0.6rem;
-  border-top: 1px solid var(--border-faint);
+  margin: 0 0 0.75rem;
   font-size: 0.8rem;
   color: var(--fg4);
   line-height: 1.5;
+}
+.grid .links {
+  margin: 0;
+  padding: 0.5rem 0.85rem 0.6rem;
+  border-top: 1px solid var(--border-faint);
 }
 .links a {
   color: var(--fg2);
