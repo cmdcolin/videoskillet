@@ -31,7 +31,9 @@ function holding(device: Device) {
         ? coarse
         : query === '(orientation: portrait)'
           ? portrait
-          : false,
+          : query === PHONE
+            ? coarse && device.layoutWidth <= 900
+            : false,
   }))
   vi.stubGlobal('document', {
     documentElement: { clientWidth: device.layoutWidth },
@@ -83,16 +85,27 @@ describe('showsDesktopSite', () => {
   })
 })
 
+test('a phone at its own width counts as a phone', () => {
+  holding({ screen: [412, 915], layoutWidth: 412 })
+  expect(isPhone()).toBe(true)
+})
+
+test('a desktop does not count as a phone', () => {
+  holding({ screen: [1920, 1080], layoutWidth: 1600, coarse: false })
+  expect(isPhone()).toBe(false)
+})
+
 test('a phone showing the desktop site still counts as a phone', () => {
   holding({ screen: [412, 915], layoutWidth: 980 })
   expect(isPhone()).toBe(true)
 })
 
-test('the landing page writes PHONE the same way, in its CSS and its script', () => {
-  const flat = (path: string) =>
-    readFileSync(path, 'utf8').replaceAll(/\s+/g, ' ')
-  expect(flat('site/styles/landing.css')).toContain(PHONE)
-  expect(flat('site/scripts/landing.js')).toContain(`'${PHONE}'`)
+test('landing.css writes PHONE the same way', () => {
+  const css = readFileSync(
+    new URL('../../site/styles/landing.css', import.meta.url),
+    'utf8',
+  )
+  expect(css.replaceAll(/\s+/g, ' ')).toContain(PHONE)
 })
 
 describe('desktopSiteSwitch', () => {

@@ -16,13 +16,16 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 // What the app has stashed in localStorage before a shot loads. Panels remember
 // whether they were open, the preset shortlist remembers what you last used, and
 // hints remember being dismissed — so without a seed, every shot would show
-// whichever state the last one happened to leave behind.
+// whichever state the last one happened to leave behind. The phone bars from
+// src/ui/phoneNotice.ts start closed, so a phone take shows the app alone.
 //
 // No open stage is seeded here, which is deliberate: that is the app's own
 // resting state, the map with nothing unfolded over it. A shot that wants a
 // stage open says which one (`video_feedback_open_phase`) in its own spec,
 // rather than every shot inheriting whichever one a default happened to pick.
 export const SEED = {
+  videoskillet_cameraNote: '1',
+  videoskillet_desktopSiteNote: '1',
   videoskillet_overlay_bar_hidden: '0',
   videoskillet_fps_hidden: '0',
   video_feedback_preset_hint_dismissed: '0',

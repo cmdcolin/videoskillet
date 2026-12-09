@@ -12,19 +12,22 @@ interface Note {
   go?: { label: string; href: () => string }
 }
 
+const closed = new Set<string>()
+
 const seen = (key: string) => {
   try {
-    return localStorage.getItem(key) !== null
+    return closed.has(key) || localStorage.getItem(key) !== null
   } catch {
-    return false
+    return closed.has(key)
   }
 }
 
 const markSeen = (key: string) => {
+  closed.add(key)
   try {
     localStorage.setItem(key, '1')
   } catch {
-    // Without storage the note comes back on the next visit.
+    // Without storage the note stays closed until the page reloads.
   }
 }
 

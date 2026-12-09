@@ -66,6 +66,12 @@ await page.setViewport({
   hasTouch: true,
   isMobile: true,
 })
+// The phone bars from src/ui/phoneNotice.ts start closed, so they cover none of
+// the controls this measures.
+await page.evaluateOnNewDocument(() => {
+  localStorage.setItem('videoskillet_cameraNote', '1')
+  localStorage.setItem('videoskillet_desktopSiteNote', '1')
+})
 await page.goto('http://localhost:5381/app/', { waitUntil: 'load' })
 await settle(6000)
 

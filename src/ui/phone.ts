@@ -1,6 +1,6 @@
 // A touch screen too small for the instrument's sidebar, at the two sizes
-// app.module.css restacks the instrument at. landing.css and landing.js carry
-// the same query, because neither can import it.
+// app.module.css restacks the instrument at. landing.css carries the same
+// query, because a stylesheet cannot import it.
 export const PHONE =
   '(pointer: coarse) and (orientation: portrait) and (max-width: 900px), (pointer: coarse) and (orientation: landscape) and (max-height: 560px)'
 
