@@ -540,7 +540,16 @@ function PresetCatalog(props: {
         <>
           {PRESET_GROUPS.map(grp => (
             <div key={grp.name} className={styles.presetGroup}>
-              <div className={styles.grpLabel}>{grp.name}</div>
+              <div className={styles.grpLabel}>
+                {grp.name}
+                <button
+                  className={styles.grpLess}
+                  title="fold the catalog back to your shortlist"
+                  onClick={props.onShowLess}
+                >
+                  show less
+                </button>
+              </div>
               <div className={props.tiles ? styles.tiles : undefined}>
                 {grp.defs.map(renderButton)}
               </div>

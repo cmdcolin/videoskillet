@@ -59,6 +59,17 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
+.grpLess {
+  composes: moreBtn;
+  float: right;
+  letter-spacing: normal;
+}
+@media (pointer: coarse) {
+  .grpLess {
+    padding-block: 4px;
+    margin-block: -4px;
+  }
+}
 /* What the hovered preset does. Capped rather than left to run: the blurbs are
    62–282 characters, which is one line to five in a panel this narrow, so an
    uncapped caption made sweeping the chips shove the whole panel below it up
