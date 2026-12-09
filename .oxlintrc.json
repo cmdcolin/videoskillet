@@ -15,6 +15,10 @@
   "ignorePatterns": ["dist", "scripts", "**/*.mjs", ".claude"],
   // CROSS_REPO_SYNC_END(oxlint-root)
   // Rules only videoskillet needs. Everything shared is in oxlint.shared.json.
+  "rules": {
+    // `react/exhaustive-deps` covers this and its disables are already in place.
+    "react/exhaustive-effect-dependencies": "off"
+  },
   "overrides": [
     {
       "files": ["**/*.js"],

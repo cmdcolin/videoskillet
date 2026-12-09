@@ -715,6 +715,7 @@ export function useEngine(args: { rand: Rand }) {
   useEffect(() => {
     // A fresh gate is a fresh source: clear the old reading rather than let the
     // previous clip's bar sit there for the first tenth of a second.
+    // oxlint-disable-next-line react/set-state-in-effect
     setTransport({ a: NO_CLIP, b: NO_CLIP })
     let id = 0
     if (clipA || clipB) {

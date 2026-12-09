@@ -113,6 +113,8 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
     // withheld. Verified by mutation — swapping `get` for `read` in the rules
     // turns exactly this line red and leaves the rest of the file green.
     await assertFails(
+      // The modular `documentId()` is what the compat query takes at runtime.
+      // oxlint-disable-next-line typescript/no-unsafe-class-instance-assignment
       asOwner().collection('users').where(documentId(), '==', OWNER).get(),
     )
   })
