@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 
 import { clamp01 } from '../core/math'
+import { publicUrl } from '../publicUrl'
 import { cx } from './cx'
 import { DemoDialog } from './DemoDialog'
 import { Dialog } from './Dialog'
@@ -141,6 +142,51 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
   )
 }
 
+const STILL_W = 160
+const STILL_H = 120
+const STILL_GAP = 12
+
+// Where the pointer's chip is, and the left edge of the catalog it sits in.
+interface HoverAt {
+  chip: DOMRect
+  edge: number
+}
+
+const within = (v: number, max: number) =>
+  Math.max(STILL_GAP, Math.min(v, max - STILL_GAP))
+
+// A still of the preset over a photograph, floated beside the catalog level
+// with the chip the pointer is on, over the picture's edge. It takes no room in
+// the panel, so sweeping the chips moves nothing. A window with no room beside
+// the catalog gets it above the chip.
+function PresetStill(props: { name: string; at: HoverAt }) {
+  const { chip, edge } = props.at
+  const beside = edge - STILL_W - STILL_GAP
+  const place: CSSProperties =
+    beside >= STILL_GAP
+      ? {
+          left: beside,
+          top: within(
+            chip.top + chip.height / 2 - STILL_H / 2,
+            window.innerHeight - STILL_H,
+          ),
+        }
+      : {
+          left: within(chip.left, window.innerWidth - STILL_W),
+          top: within(chip.top - STILL_H - STILL_GAP, window.innerHeight),
+        }
+  return (
+    <img
+      className={styles.still}
+      style={place}
+      src={publicUrl(`presetthumbs/${props.name}.webp`)}
+      width={STILL_W}
+      height={STILL_H}
+      alt=""
+    />
+  )
+}
+
 function PresetButton(props: {
   def: PresetDef
   weight: number
@@ -149,7 +195,7 @@ function PresetButton(props: {
   onApply: (name: string, patch: Partial<Controls>) => void
   onMixStart: () => void
   onMix: (name: string, w: number) => void
-  onHover: (name: string | null) => void
+  onHover: (name: string | null, at?: HoverAt) => void
 }) {
   // Gesture bookkeeping only — nothing here should cause a render. The weight
   // is integrated one pointer step at a time, so a clamp at either end can't
@@ -199,7 +245,16 @@ function PresetButton(props: {
         props.active && ui.active,
         props.edited && ui.edited,
       )}
-      onPointerEnter={() => props.onHover(props.def.name)}
+      onPointerEnter={e => {
+        const chip = e.currentTarget.getBoundingClientRect()
+        props.onHover(props.def.name, {
+          chip,
+          edge:
+            e.currentTarget
+              .closest('[data-preset-catalog]')
+              ?.getBoundingClientRect().left ?? chip.left,
+        })
+      }}
       onPointerLeave={e => {
         props.onHover(null)
         // Leaving with the button up ends any gesture this chip still thinks it
@@ -356,6 +411,7 @@ function PresetCatalog(props: {
   // The hovered preset's blurb takes over the caption line: faster to browse
   // than the tooltip delay, and the only way touch users ever see the blurbs.
   const [hovered, setHovered] = useState<string | null>(null)
+  const [hoveredAt, setHoveredAt] = useState<HoverAt | null>(null)
 
   // The shortlist: the reset, whatever is currently dialed into the mix (so a
   // "surprise me" recipe stays legible with the catalog folded), then recents,
@@ -432,7 +488,10 @@ function PresetCatalog(props: {
         noteUse(name)
         props.onMix(name, w)
       }}
-      onHover={setHovered}
+      onHover={(name, at) => {
+        setHovered(name)
+        setHoveredAt(at ?? null)
+      }}
     />
   )
 
@@ -488,6 +547,9 @@ function PresetCatalog(props: {
           </button>
         </>
       ) : null}
+      {hoveredDef === undefined || hoveredAt === null ? null : (
+        <PresetStill name={hoveredDef.name} at={hoveredAt} />
+      )}
       {/* Clamped, and carrying the whole line as its tooltip: half the blurbs
           run past three lines in a panel this narrow, and letting the caption
           grow to five meant sweeping the chips pumped everything below it up
@@ -600,7 +662,7 @@ export function PresetsSection(props: {
             and a destroyed chip fires no pointerleave. Chrome then held the
             stale name for the rest of the session; Firefox re-hit-tested its
             way out. */}
-        <div ref={bodyRef}>
+        <div ref={bodyRef} data-preset-catalog>
           <PresetCatalog
             key={showAll ? 'catalog' : 'shortlist'}
             active={active}

@@ -102,3 +102,21 @@
   border-radius: 50%;
   background: var(--edit);
 }
+
+/* The hovered preset's still. Fixed to the window, since the panel scrolls and
+   clips. Shown only where a pointer can hover: a touch would leave it up. */
+.still {
+  position: fixed;
+  z-index: 50;
+  display: none;
+  border: 1px solid var(--border-hover);
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 6px 20px #000a;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .still {
+    display: block;
+  }
+}
