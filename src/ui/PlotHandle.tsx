@@ -1,18 +1,29 @@
 import styles from './PlotHandle.module.css'
+import { pointerIn } from './svgPointer'
 
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 
-// The pointer in the drawing's own units.
-const at = (e: PointerEvent<SVGCircleElement>) => {
-  const to = e.currentTarget.ownerSVGElement!.getScreenCTM()!.inverse()
-  const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(to)
-  return { x: pt.x, y: pt.y }
-}
+export type HandleAxis = 'x' | 'xy' | 'turn'
+
+const REACH = 13
+const ARROW_AT = 11.5
+
+const chevron = (x: number, y: number, angle: number) => (
+  <path
+    key={angle}
+    d="M -1.6 -2.6 L 1.4 0 L -1.6 2.6"
+    transform={`translate(${x} ${y}) rotate(${angle}) translate(${ARROW_AT} 0)`}
+    className={styles.arrow}
+  />
+)
+
+const ANGLES = { x: [0, 180], xy: [0, 90, 180, 270], turn: [] }
 
 // A point on a plot that the pointer drags. `onMove` gets the pointer in the
 // drawing's own units; the arrow keys call `onNudge` with the direction, and
 // the end of a drag calls `onDrop`. `value` and `range` are the control the
-// handle moves across the plot, which a screen reader announces.
+// handle moves across the plot, which a screen reader announces. `axis` says
+// which ways it moves, and chevrons beside the knob show those ways.
 export function PlotHandle({
   x,
   y,
@@ -20,6 +31,7 @@ export function PlotHandle({
   reading,
   value,
   range,
+  axis = 'xy',
   onGrab,
   onMove,
   onNudge,
@@ -31,6 +43,7 @@ export function PlotHandle({
   reading: string
   value: number
   range: { min: number; max: number }
+  axis?: HandleAxis
   onGrab: () => void
   onMove: (at: { x: number; y: number }) => void
   onNudge: (dx: number, dy: number) => void
@@ -45,11 +58,15 @@ export function PlotHandle({
     onNudge(dx, dy)
   }
   return (
-    <>
+    <g className={styles.handle} data-axis={axis}>
+      <circle cx={x} cy={y} r={8} className={styles.ping} />
+      <circle cx={x} cy={y} r={7} className={styles.halo} />
+      {ANGLES[axis].map(angle => chevron(x, y, angle))}
+      <circle cx={x} cy={y} r={4.2} className={styles.knob} />
       <circle
         cx={x}
         cy={y}
-        r={9}
+        r={REACH}
         className={styles.hit}
         role="slider"
         tabIndex={0}
@@ -61,17 +78,17 @@ export function PlotHandle({
         onPointerDown={e => {
           e.currentTarget.setPointerCapture(e.pointerId)
           onGrab()
-          onMove(at(e))
+          onMove(pointerIn(e))
         }}
         onPointerMove={e => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) onMove(at(e))
+          if (e.currentTarget.hasPointerCapture(e.pointerId))
+            onMove(pointerIn(e))
         }}
         onLostPointerCapture={onDrop}
         onKeyDown={key}
       >
-        <title>{`${label} — drag, or use the arrow keys`}</title>
+        <title>{`${label}: drag, or use the arrow keys`}</title>
       </circle>
-      <circle cx={x} cy={y} r={3.5} className={styles.knob} />
-    </>
+    </g>
   )
 }

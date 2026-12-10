@@ -73,6 +73,7 @@ export function PlugZoom({
           {pulled ? `${Math.round(inserted * 100)}% in` : 'seated'}
         </Label>
         <PlotHandle
+          axis="x"
           x={x}
           y={y}
           label={`${name} pin`}
@@ -130,7 +131,7 @@ export function PlugZoom({
             <circle
               cx={(CROSS.from + CROSS.to) / 2}
               cy={(Y_ROW + C_ROW) / 2}
-              r={2.5}
+              r={3.5}
               className={mirrored ? own.junction : own.node}
             />
           </g>

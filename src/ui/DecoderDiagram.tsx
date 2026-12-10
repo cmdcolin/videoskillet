@@ -404,6 +404,7 @@ export function DecoderDiagram() {
             />
             {cornerAt && (
               <PlotHandle
+                axis="x"
                 x={cornerAt.x}
                 y={plotY(cornerAt.s.chroma)}
                 label="chroma bandwidth"

@@ -173,6 +173,7 @@ function RfDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               </>
             )}
             <PlotHandle
+              axis="x"
               x={ifX(mistune)}
               y={ifY(ifResponse(mistune))}
               label="fine tuning"

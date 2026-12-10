@@ -376,6 +376,7 @@ function MixerLoopDrawing({
               <>
                 <TurnDial {...WHEEL} turn={turn} on={!off} arrow={arrow} />
                 <PlotHandle
+                  axis="turn"
                   x={WHEEL.cx + WHEEL.radius * Math.cos(tip)}
                   y={WHEEL.cy - WHEEL.radius * Math.sin(tip)}
                   label="hue turn per lap"

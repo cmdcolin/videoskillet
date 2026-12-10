@@ -1,6 +1,7 @@
 .hit {
-  fill: transparent;
-  stroke: none;
+  fill: color-mix(in srgb, var(--fg) 4%, transparent);
+  stroke: var(--border-quiet);
+  stroke-dasharray: 2 2;
 }
 
 .hitOpen {
@@ -60,6 +61,6 @@
 
 .node {
   fill: var(--surface);
-  stroke: var(--fg3);
-  stroke-width: 1;
+  stroke: var(--accent);
+  stroke-width: 1.2;
 }

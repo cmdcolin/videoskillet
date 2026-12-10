@@ -6,6 +6,8 @@ import { STORIES } from './stories'
 import { TvSet } from './TvSet'
 import { useLabEngine } from './useLabEngine'
 
+const GROUPS = [...new Set(STORIES.map(s => s.group))]
+
 const storyFromHash = () =>
   new URLSearchParams(location.hash.slice(1)).get('story') ?? STORIES[0]!.id
 
@@ -17,6 +19,7 @@ export function LabPage() {
   const [ears, setEars] = useState(EARS_AT_REST)
   const [on, setOn] = useState(true)
   const [sound, setSound] = useState(false)
+  const [menu, setMenu] = useState(false)
   const drives = story.drivesSet === true
 
   const portrait = useRef<ImageBitmap | null>(null)
@@ -47,39 +50,63 @@ export function LabPage() {
 
   return (
     <div className={styles.lab}>
-      <nav className={styles.sidebar}>
-        <h1 className={styles.title}>
-          <a className={styles.home} href="../">
-            videoskillet
-          </a>
-          <svg
-            className={styles.flask}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+      <nav className={styles.sidebar} aria-label="Experiments">
+        <div className={styles.sideHead}>
+          <p className={styles.title}>
+            <svg
+              className={styles.flask}
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
+            </svg>
+            Lab
+          </p>
+          <button
+            type="button"
+            className={styles.menuToggle}
+            aria-expanded={menu}
+            aria-controls="lab-stories"
+            onClick={() => setMenu(m => !m)}
           >
-            <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
-          </svg>
-          Lab
-        </h1>
+            Experiments
+          </button>
+        </div>
         <p className={styles.lede}>
           Standalone uses of the videoskillet engine.
         </p>
-        <ul className={styles.stories}>
-          {STORIES.map(s => (
-            <li key={s.id}>
-              <a href={`#story=${s.id}`} aria-current={s.id === story.id}>
-                {s.name}
-              </a>
-            </li>
+        <div id="lab-stories" className={styles.groups} data-open={menu}>
+          {GROUPS.map(group => (
+            <div key={group} className={styles.group}>
+              <h2 className={styles.groupTitle}>{group}</h2>
+              <ul className={styles.stories}>
+                {STORIES.filter(s => s.group === group).map(s => (
+                  <li key={s.id}>
+                    <a
+                      href={`#story=${s.id}`}
+                      aria-current={s.id === story.id ? 'page' : undefined}
+                      onClick={() => setMenu(false)}
+                    >
+                      <span className={styles.storyName}>{s.name}</span>
+                      <span className={styles.gist}>{s.gist}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
+        </div>
       </nav>
       <main className={styles.main}>
+        <header className={styles.storyHead}>
+          <h1>{story.name}</h1>
+          <p>{story.hint}</p>
+        </header>
         <TvSet
           antenna={drives ? { ears, onEars: setEars } : undefined}
           power={
@@ -120,8 +147,7 @@ export function LabPage() {
             )}
           </div>
         </TvSet>
-        <section className={styles.docs}>
-          <h2>{story.name}</h2>
+        <div className={styles.docs}>
           {engine !== null && story.Panel !== undefined ? (
             <story.Panel
               key={`${story.id}-panel`}
@@ -135,7 +161,6 @@ export function LabPage() {
               setSound={setSound}
             />
           ) : null}
-          <p>{story.hint}</p>
           <details key={story.id} className={styles.about}>
             <summary>How it works</summary>
             <p>{story.says}</p>
@@ -145,7 +170,7 @@ export function LabPage() {
               ))}
             </p>
           </details>
-        </section>
+        </div>
       </main>
     </div>
   )

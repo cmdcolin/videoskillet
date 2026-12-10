@@ -171,7 +171,7 @@ export function BusZoom({
                     <circle
                       cx={x}
                       cy={(TOP + BOTTOM) / 2}
-                      r={2.5}
+                      r={3.5}
                       className={on ? own.junction : own.node}
                     />
                   </Press>

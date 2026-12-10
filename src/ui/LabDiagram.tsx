@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
 import { ControlsContext, ControlStoreContext } from './ControlsContext'
 import { BoxScope } from './diagram'
+import handles from './PlotHandle.module.css'
 
 import type { Controls } from '../core/controls'
 import type { ControlsApi, ControlStore } from './ControlsContext'
@@ -78,11 +79,18 @@ export function LabDrawing({
   children: ReactNode
 }) {
   const [{ store, api }] = useState(() => bench(start, onChange))
+  const [touched, setTouched] = useState(false)
   return (
-    <ControlStoreContext value={store}>
-      <ControlsContext value={api}>
-        <BoxScope value={name}>{children}</BoxScope>
-      </ControlsContext>
-    </ControlStoreContext>
+    <div
+      className={touched ? undefined : handles.untouched}
+      onPointerDownCapture={() => setTouched(true)}
+      onKeyDownCapture={() => setTouched(true)}
+    >
+      <ControlStoreContext value={store}>
+        <ControlsContext value={api}>
+          <BoxScope value={name}>{children}</BoxScope>
+        </ControlsContext>
+      </ControlStoreContext>
+    </div>
   )
 }

@@ -5,8 +5,23 @@
   outline: none;
 }
 
+.handle[data-axis='x'] .hit {
+  cursor: ew-resize;
+}
+
+.handle[data-axis='xy'] .hit {
+  cursor: move;
+}
+
 .hit:active {
   cursor: grabbing;
+}
+
+.halo {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1;
+  pointer-events: none;
 }
 
 .knob {
@@ -16,7 +31,70 @@
   pointer-events: none;
 }
 
-.hit:hover + .knob,
-.hit:focus-visible + .knob {
-  stroke: var(--fg2);
+.arrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.ping {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.handle:hover .halo,
+.handle:has(.hit:focus-visible) .halo {
+  fill: color-mix(in srgb, var(--accent) 30%, transparent);
+  stroke: var(--accent);
+}
+
+.handle:hover .arrow,
+.handle:has(.hit:focus-visible) .arrow {
+  opacity: 1;
+}
+
+.handle:has(.hit:focus-visible) .knob {
+  stroke: var(--fg);
+}
+
+/* Until the reader first grabs a handle, each one sends out a slow ring. */
+.untouched .ping {
+  animation: ping 2.4s ease-out infinite;
+}
+
+@keyframes ping {
+  0% {
+    r: 7px;
+    opacity: 0.8;
+  }
+
+  70%,
+  100% {
+    r: 17px;
+    opacity: 0;
+  }
+}
+
+.track {
+  fill: var(--surface-raised);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.trackHeld {
+  fill: color-mix(in srgb, var(--accent) 28%, transparent);
+  pointer-events: none;
+}
+
+.trackHit {
+  fill: transparent;
+  cursor: pointer;
+  touch-action: none;
 }

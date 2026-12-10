@@ -1,23 +1,40 @@
 ---
+import SiteBar from 'skillet-shared/components/SiteBar.astro'
+import base from 'skillet-shared/base.css?raw'
+import designTokens from 'skillet-shared/tokens.css?raw'
+import site from 'skillet-shared/site.css?raw'
 import Island from '../../../src/lab/main.tsx'
+import tokens from '../../styles/tokens.css?raw'
+import { SITE } from '../../lib/site'
+
+const fullWidthBar = '.barIn { max-width: none; }'
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="darkreader-lock" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#0e0e11" />
+    <meta name="color-scheme" content="dark" />
     <title>videoskillet lab</title>
     <meta
       name="description"
       content="Small instruments built on the videoskillet engine: aim a pair of rabbit ears, flip channels, steer a feedback loop on a pad, or put your own camera through the set."
     />
     <link rel="canonical" href="https://videoskillet.com/lab/" />
+    <style
+      is:inline
+      set:html={designTokens + base + tokens + site + fullWidthBar}
+    ></style>
   </head>
   <body>
+    <SiteBar site={SITE} account={false} current="/lab/" />
     <div id="root">
       <Island client:only="react" />
     </div>
