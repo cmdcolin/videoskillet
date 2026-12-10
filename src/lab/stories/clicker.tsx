@@ -19,7 +19,7 @@ import guide from '../tvGuide.json'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Tape } from '../tuner'
-import type { PointerEvent, WheelEvent } from 'react'
+import type { MouseEvent, WheelEvent } from 'react'
 
 interface Station {
   look: Look
@@ -211,7 +211,7 @@ export function ClickerPanel({
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const clickDial = (e: PointerEvent<HTMLButtonElement>) => {
+  const clickDial = (e: MouseEvent<HTMLButtonElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     turn(e.clientX < r.left + r.width / 2 ? -1 : 1)
   }
@@ -244,7 +244,7 @@ export function ClickerPanel({
             className={styles.knob}
             aria-label={`Channel ${number}. Click the left half to go down, the right half to go up.`}
             style={{ transform: `rotate(${turns * DETENT_DEG}deg)` }}
-            onPointerDown={clickDial}
+            onClick={clickDial}
             onWheel={wheel}
           />
         </div>

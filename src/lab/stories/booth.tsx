@@ -85,6 +85,8 @@ export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
         </button>
         <button
           type="button"
+          className={styles.hold}
+          onContextMenu={e => e.preventDefault()}
           onPointerDown={() => engine.preview({ ...DEFAULT_CONTROLS })}
           onPointerUp={() => engine.preview(null)}
           onPointerCancel={() => engine.preview(null)}
