@@ -9,6 +9,7 @@ const GUIDE = [
   { file: 'docs/MIDI.md', slug: 'midi', nav: 'MIDI' },
   { file: 'docs/CLI.md', slug: 'cli', nav: 'CLI' },
   { file: 'docs/AI-USAGE.md', slug: 'ai', nav: 'Agentic AI usage' },
+  { file: 'docs/ENGINE.md', slug: 'engine', nav: 'Build on the engine' },
   { file: 'docs/COMPARISON.md', slug: 'comparison', nav: 'Comparison' },
   { file: 'docs/FAQ.md', slug: 'faq', nav: 'FAQ' },
 ]

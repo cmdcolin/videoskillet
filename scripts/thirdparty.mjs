@@ -127,6 +127,10 @@ use(
   'public/lab/ (cropped)',
 )
 use(
+  '1951 Toni Frissell outdoor fashion photo of model and lighthouse (enhanced).jpg',
+  'public/blog/lab-channel-clicker.webp (our effects)',
+)
+use(
   '500px photo (42740396).jpeg',
   'public/camthumbs/ (cropped, and under our effects, CC BY 3.0)',
 )
