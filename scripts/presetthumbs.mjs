@@ -195,6 +195,7 @@ const RECIPES = {
   negativeDrifter: { at: '1.25' },
   ringInTheHighlights: { at: '0.016' },
   verticalHoldGone: { at: '2.95' },
+  crushedSyncInTheDark: { at: '0.8' },
 }
 
 const usualMoment = flag('at', '2.5')

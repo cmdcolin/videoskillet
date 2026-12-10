@@ -2563,6 +2563,32 @@ export const PRESETS: PresetDef[] = [
     mod: [{ target: 'synthDelayUs', source: 'level', rateHz: 1, depth: 0.1 }],
   },
   {
+    name: 'crushedSyncInTheDark',
+    displayName: 'crushed sync in the dark',
+    group: 'Feedback loops',
+    blurb:
+      'Crushed sync under colour in the dark. A pulse oscillator just above line rate turns input A down along leaning diagonals, and inside them the set loses the line start and the picture goes black. Between the bars the picture holds, and the mixer loop sends only its colour round over live brightness, so the colour between the bars builds up lap after lap and drifts from pink to yellow-green as the subject moves.',
+    patch: {
+      synthAHz: 15900,
+      synthDriftPct: 2,
+      synthJitterUs: 8,
+      synthVca: 0.85,
+      synthShape: 3,
+      chromaGain: 2.2,
+      noiseIre: 1.2,
+      crtSat: 1.3,
+      cfbMix: 0.88,
+      cfbGain: 1.02,
+      cfbDelayUs: 0.419,
+      cfbLines: 2,
+      cfbReturn: 1,
+      cfbGenlock: 1,
+    },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
+  },
+  {
     name: 'cleanDissolve',
     displayName: 'clean dissolve',
     group: 'A/B mixing',
