@@ -64,6 +64,18 @@ const CHANNELS = [
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
   },
+  {
+    number: 14,
+    shows: ['house_on_haunted_hill_ipod', 'TheLittleShopOfHorrors1960'],
+  },
+  {
+    number: 15,
+    shows: ['his_girl_friday', 'Kansas_City_Confidential_1952'],
+  },
+  {
+    number: 16,
+    shows: ['CarnivalofSouls', 'TheKillerShrews'],
+  },
 ]
 
 const CUT_S = 45

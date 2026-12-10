@@ -157,3 +157,18 @@ export const SCRAMBLED: Look = {
   },
   mod: [wobble(4, 'scDetuneKHz', 'lorenz', 0.2, 0.00005, [-200, 200])],
 }
+
+export const SCRAMBLED_INVERTED: Look = {
+  ...SCRAMBLED,
+  patch: { ...SCRAMBLED.patch, scrambleMode: 2 },
+}
+
+export const SCRAMBLED_KEYED: Look = {
+  ...SCRAMBLED,
+  patch: { ...SCRAMBLED.patch, scrambleMode: 6 },
+}
+
+export const SCRAMBLED_ROLLING: Look = {
+  ...SCRAMBLED,
+  patch: { ...SCRAMBLED.patch, scramble: 1, scrambleMode: 7 },
+}

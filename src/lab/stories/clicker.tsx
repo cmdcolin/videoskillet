@@ -11,6 +11,9 @@ import {
   NEGATIVE_ZEBRA,
   PUBLIC_ACCESS_LOOP,
   SCRAMBLED,
+  SCRAMBLED_INVERTED,
+  SCRAMBLED_KEYED,
+  SCRAMBLED_ROLLING,
   TIRED_TAPE,
   UHF_GHOSTS,
   wear,
@@ -104,10 +107,40 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       listing: 'Premium (scrambled channel)',
     },
   ],
+  [
+    14,
+    {
+      look: SCRAMBLED_INVERTED,
+      tower: { left: -0.6, right: 0.2 },
+      snow: 0.04,
+      mistune: 0,
+      listing: 'Pay-per-view (inverted-video scrambler)',
+    },
+  ],
+  [
+    15,
+    {
+      look: SCRAMBLED_KEYED,
+      tower: { left: -0.35, right: 0.5 },
+      snow: 0.05,
+      mistune: 0,
+      listing: 'Movie channel (mode-switching scrambler)',
+    },
+  ],
+  [
+    16,
+    {
+      look: SCRAMBLED_ROLLING,
+      tower: { left: -0.55, right: 0.4 },
+      snow: 0.06,
+      mistune: 0.05,
+      listing: 'Subscription TV (sync replaced by data)',
+    },
+  ],
 ])
 
 const FIRST = 2
-const LAST = 13
+const LAST = 16
 const CHANNELS: readonly number[] = Array.from(
   { length: LAST - FIRST + 1 },
   (_, i) => FIRST + i,

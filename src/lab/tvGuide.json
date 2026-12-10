@@ -230,6 +230,69 @@
           "base": "https://myloveydove.com/videoskillet/lab/nightofthelivingdead1968-restored-2"
         }
       ]
+    },
+    {
+      "number": 14,
+      "cuts": [
+        {
+          "show": "house_on_haunted_hill_ipod",
+          "base": "https://myloveydove.com/videoskillet/lab/house-on-haunted-hill-ipod-1"
+        },
+        {
+          "show": "house_on_haunted_hill_ipod",
+          "base": "https://myloveydove.com/videoskillet/lab/house-on-haunted-hill-ipod-2"
+        },
+        {
+          "show": "TheLittleShopOfHorrors1960",
+          "base": "https://myloveydove.com/videoskillet/lab/thelittleshopofhorrors1960-1"
+        },
+        {
+          "show": "TheLittleShopOfHorrors1960",
+          "base": "https://myloveydove.com/videoskillet/lab/thelittleshopofhorrors1960-2"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "cuts": [
+        {
+          "show": "his_girl_friday",
+          "base": "https://myloveydove.com/videoskillet/lab/his-girl-friday-1"
+        },
+        {
+          "show": "his_girl_friday",
+          "base": "https://myloveydove.com/videoskillet/lab/his-girl-friday-2"
+        },
+        {
+          "show": "Kansas_City_Confidential_1952",
+          "base": "https://myloveydove.com/videoskillet/lab/kansas-city-confidential-1952-1"
+        },
+        {
+          "show": "Kansas_City_Confidential_1952",
+          "base": "https://myloveydove.com/videoskillet/lab/kansas-city-confidential-1952-2"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "cuts": [
+        {
+          "show": "CarnivalofSouls",
+          "base": "https://myloveydove.com/videoskillet/lab/carnivalofsouls-1"
+        },
+        {
+          "show": "CarnivalofSouls",
+          "base": "https://myloveydove.com/videoskillet/lab/carnivalofsouls-2"
+        },
+        {
+          "show": "TheKillerShrews",
+          "base": "https://myloveydove.com/videoskillet/lab/thekillershrews-1"
+        },
+        {
+          "show": "TheKillerShrews",
+          "base": "https://myloveydove.com/videoskillet/lab/thekillershrews-2"
+        }
+      ]
     }
   ],
   "shows": {
@@ -388,6 +451,42 @@
       "creator": "Unknown",
       "licence": "Public domain",
       "url": "https://archive.org/details/NightOfTheLivingDead1968-Restored"
+    },
+    "house_on_haunted_hill_ipod": {
+      "title": "House on Haunted Hill",
+      "creator": "William Castle",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/house_on_haunted_hill_ipod"
+    },
+    "TheLittleShopOfHorrors1960": {
+      "title": "The Little Shop of Horrors (1960)",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/TheLittleShopOfHorrors1960"
+    },
+    "his_girl_friday": {
+      "title": "His Girl Friday",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/his_girl_friday"
+    },
+    "Kansas_City_Confidential_1952": {
+      "title": "Kansas City Confidential",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Kansas_City_Confidential_1952"
+    },
+    "CarnivalofSouls": {
+      "title": "Carnival of Souls",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/CarnivalofSouls"
+    },
+    "TheKillerShrews": {
+      "title": "The Killer Shrews",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/TheKillerShrews"
     }
   }
 }
