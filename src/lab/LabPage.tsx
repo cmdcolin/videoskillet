@@ -93,7 +93,6 @@ export function LabPage() {
                       onClick={() => setMenu(false)}
                     >
                       <span className={styles.storyName}>{s.name}</span>
-                      <span className={styles.gist}>{s.gist}</span>
                     </a>
                   </li>
                 ))}

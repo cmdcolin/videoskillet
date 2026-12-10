@@ -18,7 +18,6 @@ export interface Story {
   id: string
   name: string
   group: string
-  gist: string
   hint: string
   says: string
   calls: readonly string[]

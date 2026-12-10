@@ -87,12 +87,6 @@
   font-weight: 600;
 }
 
-.gist {
-  color: var(--fg4);
-  font-size: var(--fs-sm);
-  line-height: 1.35;
-}
-
 .stories a:hover {
   background: var(--ctl-bg-hover);
   color: var(--fg);
@@ -105,10 +99,6 @@
 
 .stories a[aria-current='page'] .storyName {
   color: var(--accent);
-}
-
-.stories a[aria-current='page'] .gist {
-  color: var(--fg3);
 }
 
 .storyHead {
