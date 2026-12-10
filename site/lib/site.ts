@@ -10,6 +10,7 @@ export const SITE = {
   app: '/app/',
   nav: [
     ['/#gallery', 'Gallery'],
+    ['/lab/', 'Lab'],
     ['/guide/', 'User guide'],
     ['/blog/', 'Blog'],
     ['/about/', 'About'],

@@ -2,9 +2,22 @@
    for the site and the app alike. Everything below is inlined ahead of each
    page's own sheet. */
 :root {
+  --flask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10'/%3E%3C/svg%3E");
   --accent: #7fd0a0;
   --accent-ink: #0b160f;
 }
 * {
   min-width: 0;
+}
+
+.barNav a[href='/lab/']::before,
+.flask::before {
+  content: '';
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.3em;
+  vertical-align: -0.18em;
+  background: currentColor;
+  mask: var(--flask) center / contain no-repeat;
 }

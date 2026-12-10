@@ -23,6 +23,13 @@
   font-size: var(--fs-lg);
 }
 
+.flask {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.3em;
+  vertical-align: -0.18em;
+}
+
 .lede {
   margin: 0 0 var(--space-md);
   color: var(--fg2);

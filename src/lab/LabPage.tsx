@@ -51,7 +51,21 @@ export function LabPage() {
         <a className={styles.home} href="../">
           videoskillet
         </a>
-        <h1 className={styles.title}>Lab</h1>
+        <h1 className={styles.title}>
+          <svg
+            className={styles.flask}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
+          </svg>
+          Lab
+        </h1>
         <p className={styles.lede}>
           Small instruments built on the published engine alone.
         </p>
