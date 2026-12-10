@@ -69,6 +69,7 @@ const SHORT: Partial<Record<ControlKey, string>> = {
   cfbReturn: 'return',
   cfbRing: 'ring mod',
   cfbGenlock: 'frame sync',
+  cfbFraming: 'colour frame',
   cfbClockPct: 'clock error',
   cfbCarrierKHz: 'ring detune',
   cfbFilterMHz: 'resonance',
