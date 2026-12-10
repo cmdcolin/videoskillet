@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [osd] → [enhancer] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [osdSync] → [osd] → [enhancer] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -111,14 +111,23 @@ outboard box between the deck and the set — it runs after the last dub
 generation and before anything measures sync, so the pulses it stamps are the
 pulses the receiver has to lock to.
 
-`osd` draws the deck's on-screen display into the output after the last dub,
-ahead of the enhancer. Tape wobble is already behind it, so the word holds
-still, and the receiver then locks to it and decodes it with the rest of the
-line. A pass that writes chroma into the composite from here on has to write it
-at the phase of the line's own burst. Time-base error and colour-under move the
-burst, the set takes hue from it, and chroma written at the house phase decodes
-as a different colour on every line. `osd.wgsl` runs one workgroup per line,
-measures that line's burst once, and rotates the carrier by it.
+`osd` keys the deck's on-screen display into the output after the last dub,
+ahead of the enhancer. The deck's character chip restarts its dot clock on each
+sync edge it separates out of the playback signal, so `osdSync` first finds
+where every line's edge fell, and `osd` starts that line's letters there. The
+letters therefore carry the tape's time-base error with the picture, and noise
+on the edge leaves their strokes ragged. Drawn at fixed sample positions
+instead, they would hold still against the house clock, and the set, which
+follows the slow part of the error, would show them swimming over a steady
+picture. The blue background is the one thing `osd` writes on house timing: a
+deck mutes to it from its own sync generator, so the whole line is replaced,
+sync and burst included.
+
+A pass that writes chroma into the composite from here on has to write it at the
+phase of the line's own burst. Time-base error and colour-under move the burst,
+the set takes hue from it, and chroma written at the house phase decodes as a
+different colour on every line. The deck's letters are white and the blue line
+carries its own burst, so `osd` needs neither.
 
 **Each input also has its own feed** (`feedA`, `feedB`) — the deck, cable and
 head-end between that one source and the mixer, so a fault there (scramble,

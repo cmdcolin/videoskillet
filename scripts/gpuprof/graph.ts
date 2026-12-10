@@ -16,6 +16,7 @@ import {
   FEEDS,
 } from '../../src/core/gpu/feedgates'
 import { designFilterBank } from '../../src/core/gpu/filterbank'
+import { buildOsdRom } from '../../src/core/gpu/osdfont'
 import {
   GEN_OFFSET,
   packParams,
@@ -227,6 +228,10 @@ export class Graph {
     // `decode` reads whether or not a caption is switched on.
     const ccBuf = storage(CC_BUF_LEN * 4)
     d.queue.writeBuffer(ccBuf, 0, buildCaptionRom())
+    const osdRom = buildOsdRom()
+    const osdRomBuf = storage(osdRom.byteLength)
+    d.queue.writeBuffer(osdRomBuf, 0, osdRom)
+    const osdEdgeBuf = storage(LINES * 4)
     const buzzBuf = storage(LINES * 8, GPUBufferUsage.COPY_SRC)
     const persist = [
       storage(ACTIVE_WIDTH * ACTIVE_HEIGHT * 8),
@@ -476,9 +481,21 @@ export class Graph {
     ]
     this.post = [
       {
+        label: 'osdSync',
+        shader: 'osd_sync',
+        variants: one({ P, comp: this.compA, edges: osdEdgeBuf }),
+        dispatch: [1, LINES],
+        when: () => c.osd > 0 && c.osdBlueS === 0,
+      },
+      {
         label: 'osd',
         shader: 'osd',
-        variants: one({ P, comp: this.compA, font: ccBuf }),
+        variants: one({
+          P,
+          comp: this.compA,
+          rom: osdRomBuf,
+          edges: osdEdgeBuf,
+        }),
         dispatch: [1, LINES],
         when: () => c.osd > 0,
       },

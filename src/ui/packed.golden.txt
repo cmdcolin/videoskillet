@@ -284,14 +284,12 @@
 296 osdHoldS step=0.5 default=4
 297 osdX step=0.01 default=0.07
 298 osdY step=0.01 default=0.09
-299 osdScale step=0.25 default=1.5
 300 busCut step=0.001 default=0
 301 bLeak step=0.001 default=0
 302 bWanderUs step=0.01 default=0
 303 bCaptureUs step=0.01 default=2
 304 osdBlueS step=0.5 default=0
-305 osdColour step=1 default=0 choices=white|green
-306 osdEdge step=1 default=0 choices=none|black
+306 osdEdge step=1 default=0 choices=none|border|shadow
 307 fbLag step=0.01 default=0
 308 fbComet step=0.01 default=0
 309 vLin step=0.01 default=0
@@ -352,6 +350,7 @@
 364 bHPosUs step=0.1 default=0
 365 bVPosLines step=1 default=0
 366 cfbFraming step=1 default=0 choices=off|on
+367 osdSize step=1 default=1
 
 # ?mod= sources, by name
 sine

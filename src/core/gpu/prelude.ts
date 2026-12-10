@@ -64,6 +64,12 @@ import {
   TV_LINE,
   TV_LINE_COLS,
 } from './captionrom'
+import {
+  OSD_CELL_H,
+  OSD_CELL_W,
+  OSD_GLYPH_BASE,
+  OSD_LABEL_CELLS,
+} from './osdfont'
 
 export const PARAM_DEFS = [
   ['frame', 'u32'],
@@ -388,14 +394,13 @@ export const PARAM_DEFS = [
   ['cgPageAddr', 'f32'], // a line held on its page-address counter
   ['cgPageSlip', 'f32'], // and that counter slipping, counts per frame
   // the deck's on-screen display, drawn into the output after the tape
-  ['osdMix', 'f32'], // display opacity while it is up, 0 when it is down
-  ['osdLabel', 'f32'], // which word: play, pause, slow, ff, rew
+  ['osdLevel', 'f32'], // letter level while it is up, 0 when it is down
+  ['osdLabel', 'f32'], // which word: play, pause, slow, cue, rev
   ['osdBlue', 'f32'], // 1 while the deck outputs its blue background
-  ['osdColour', 'f32'], // letter colour: 0 white, 1 green
-  ['osdEdge', 'f32'], // 1 draws a black outline round the letters
+  ['osdEdge', 'f32'], // 0 none, 1 a black border, 2 a black shadow
   ['osdX', 'f32'], // left edge, active-picture UV
   ['osdY', 'f32'], // top edge, active-picture UV
-  ['osdScale', 'f32'], // multiple of the stock dot size
+  ['osdSize', 'f32'], // whole-number enlargement: 1, 2 or 3
   // bent video enhancer, inline between the deck and the set
   ['enhClampOff', 'f32'], // clamp gate displaced off the back porch, samples
   ['enhDroop', 'f32'], // coupling-capacitor leak per sample (0 = DC coupled)
@@ -662,6 +667,18 @@ const TV_CORNER = ${TV_CORNER}u;
 const TV_CORNER_COLS = ${TV_CORNER_COLS}u;
 const TV_LINE = ${TV_LINE}u;
 const TV_LINE_COLS = ${TV_LINE_COLS}u;
+const OSD_CELL_W = ${OSD_CELL_W}u;
+const OSD_CELL_H = ${OSD_CELL_H}u;
+const OSD_LABEL_CELLS = ${OSD_LABEL_CELLS}u;
+const OSD_GLYPH_BASE = ${OSD_GLYPH_BASE}u;
+// The deck display's dot row on a raster line, a dot row being one line of each
+// field, and whether that line is in the band the letters and their edge use.
+fn osdDotRow(row: u32, top: f32, size: f32) -> i32 {
+  return i32(floor((f32(row) - f32(ACTIVE_TOP) - top * f32(ACTIVE_H)) / (2.0 * size)));
+}
+fn osdInBand(row: u32, dy: i32) -> bool {
+  return row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H && dy >= -1 && dy <= i32(OSD_CELL_H);
+}
 // The character-generator part both boxes are built around: a 2 KiB EPROM on
 // eleven address lines, holding a 1152-byte font with 896 bytes above it that
 // were never programmed. An erased cell on this part reads all ones, so an

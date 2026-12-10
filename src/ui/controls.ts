@@ -3276,8 +3276,7 @@ export const GROUPS: Group[] = [
   },
   {
     // A deck draws its own on-screen display into its output, so the word is
-    // filed with the tape and not with the set. It stands after the timebase:
-    // the picture behind it shakes and the word does not.
+    // filed with the tape and not with the set.
     name: 'Deck display (OSD)',
     place: 'Channel',
     sliders: [
@@ -3289,13 +3288,13 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: `The word a deck draws over its picture when the transport moves: PLAY
-          at normal speed, PAUSE when held, SLOW, FF and REW off play. It shows
-          when this is switched on and again each time the shuttle changes.
+        help: `The word a deck keys over its picture when the transport moves:
+          PLAY, PAUSE, SLOW, and CUE or REV in picture search. The value is the
+          letters' brightness, and 0 turns the display off.
 
-          The deck mixes it in after the tape, so tape wobble and tracking bars
-          stay out of the letters. The set still locks to it and decodes it
-          with the rest of the line.
+          The deck times each line of letters from the sync on the tape, so the
+          letters wobble with the picture and go ragged where that sync is
+          noisy. The tracking bars stay out of them.
 
           Switching it on is the PLAY button going down, so it also unseats the
           tracking servo. Servo hunt above 0 lets the band sweep and settle.`,
@@ -3308,29 +3307,18 @@ export const GROUPS: Group[] = [
         max: 30,
         step: 0.5,
         unit: 's',
-        help: 'How long the word stays up after the transport last moved. A deck takes it down by itself after a few seconds.',
-      },
-      {
-        key: 'osdColour',
-        id: 305,
-        label: 'letter colour',
-        min: 0,
-        max: 1,
-        step: 1,
-        unit: '',
-        choices: ['white', 'green'],
-        help: 'White is what a deck draws. Green is the bright phosphor green a television draws its own channel and volume in.',
+        help: 'How long PLAY stays up after the transport last moved. PAUSE, SLOW, CUE and REV stay up for as long as the deck is in them.',
       },
       {
         key: 'osdEdge',
         id: 306,
         label: 'outline',
         min: 0,
-        max: 1,
+        max: 2,
         step: 1,
         unit: '',
-        choices: ['none', 'black'],
-        help: 'A black outline round the letters. Most displays have none; some decks drew one to stay legible over a bright picture.',
+        choices: ['none', 'border', 'shadow'],
+        help: 'A black edge the character chip draws to keep the letters legible over a bright picture: a border one dot wide all round, or a shadow one dot below and to the right.',
       },
       {
         key: 'osdBlueS',
@@ -3340,7 +3328,7 @@ export const GROUPS: Group[] = [
         max: 10,
         step: 0.5,
         unit: 's',
-        help: 'How long the deck outputs a flat blue field before the picture comes in, counted from when the word appears. A deck with no lock on its tape mutes to blue, and PLAY is drawn over it. 0 leaves the picture up throughout.',
+        help: "How long the deck outputs a flat blue field before the picture comes in, counted from when the word appears. A deck with no lock on its tape mutes to blue from its own sync generator, so the blue holds steady and the set has to lock again when the tape's picture comes in. 0 leaves the picture up throughout.",
       },
       {
         key: 'osdX',
@@ -3350,7 +3338,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: "The word's left edge across the picture.",
+        help: "The word's left edge across the picture, counted from the line's sync.",
       },
       {
         key: 'osdY',
@@ -3363,14 +3351,14 @@ export const GROUPS: Group[] = [
         help: "The word's top edge down the picture. Decks put it at the top or the bottom.",
       },
       {
-        key: 'osdScale',
-        id: 299,
+        key: 'osdSize',
+        id: 367,
         label: 'display size',
-        min: 0.5,
+        min: 1,
         max: 3,
-        step: 0.25,
+        step: 1,
         unit: 'x',
-        help: 'The size of the letters as a multiple of the base dot, 4 samples by 3 lines. The letters are dots on a grid, so they stay blocky at every size.',
+        help: 'How much the character chip enlarges each dot. At 1 x a dot is one line of each field tall and one tick of its 5.5 MHz dot clock wide. The chip enlarges only by whole numbers.',
       },
     ],
   },
@@ -4756,12 +4744,11 @@ export const NEEDS: Partial<Record<ControlKey, SliderNeed>> = {
   ccPageAddr: captioned,
   ccPageSlip: captioned,
   osdHoldS: displaying,
-  osdColour: displaying,
   osdEdge: displaying,
   osdBlueS: displaying,
   osdX: displaying,
   osdY: displaying,
-  osdScale: displaying,
+  osdSize: displaying,
   cgX: chyroning,
   cgY: chyroning,
   cgScale: chyroning,

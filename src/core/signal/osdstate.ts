@@ -1,24 +1,24 @@
 // A deck's on-screen display: the word it draws over the output when the
-// transport moves, and takes down again a few seconds later.
-//
-// The label follows the tape speed. Play, pause and slow motion are the three
-// states a deck names with a word; anything faster or backwards is its search
-// mode. The same state also decides when to show it: a change of speed, or the
-// display being switched on, starts the hold.
+// transport moves. PLAY comes down by itself after the hold; pause, slow and
+// picture search stay up for as long as the deck is in them. Picture search is
+// CUE forwards and REV backwards: FF and REW name winding with no picture.
 
 export const OSD_PLAY = 0
 export const OSD_PAUSE = 1
 export const OSD_SLOW = 2
-export const OSD_FF = 3
-export const OSD_REW = 4
+export const OSD_CUE = 3
+export const OSD_REV = 4
 
-export function osdLabel(shuttleX: number): number {
-  if (shuttleX === 1) return OSD_PLAY
-  if (shuttleX === 0) return OSD_PAUSE
-  if (shuttleX > 1) return OSD_FF
-  if (shuttleX < 0) return OSD_REW
-  return OSD_SLOW
-}
+export const osdLabel = (shuttleX: number) =>
+  shuttleX === 1
+    ? OSD_PLAY
+    : shuttleX === 0
+      ? OSD_PAUSE
+      : shuttleX > 1
+        ? OSD_CUE
+        : shuttleX < 0
+          ? OSD_REV
+          : OSD_SLOW
 
 export interface OsdStep {
   label: number
@@ -58,9 +58,10 @@ export class OsdState {
     this.wasOn = on
     this.lastShuttle = shuttleX
     const age = nowMs - this.shownAt
-    const visible = on && age < holdS * 1000
+    const label = osdLabel(shuttleX)
+    const visible = on && (label !== OSD_PLAY || age < holdS * 1000)
     return {
-      label: osdLabel(shuttleX),
+      label,
       visible,
       muted: visible && age < muteS * 1000,
       engaged,

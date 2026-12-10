@@ -76,6 +76,9 @@ describe('the wire numbers', () => {
     const ids = new Set(ALL_SLIDERS.map(s => s.id))
     // The fourteen the tape delay loop had, and the gap it left behind.
     for (let n = 155; n <= 168; n++) expect(ids.has(n)).toBe(false)
+    // The deck display's continuous size and its green letters.
+    expect(ids.has(299)).toBe(false)
+    expect(ids.has(305)).toBe(false)
   })
 })
 

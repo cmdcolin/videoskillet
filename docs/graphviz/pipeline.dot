@@ -98,9 +98,10 @@ digraph ntsc_js {
                    label="timebase\njitter / wow resample\n525 lines × 910 samples"];
   }
 
-  // The deck draws its own PLAY / PAUSE word into its output, after the tape.
-  osd [passes="osd" fillcolor="@OUT@" style="rounded,filled,dashed"
-       label="osd — deck display\nPLAY · PAUSE · SLOW · FF · REW\n525 lines × 910 samples"];
+  // The deck keys its own PLAY / PAUSE word into its output, after the tape,
+  // timed from the sync edges it separates out of the playback signal.
+  osd [passes="osdSync,osd" fillcolor="@OUT@" style="rounded,filled,dashed"
+       label="osdSync → osd — deck display\nPLAY · PAUSE · SLOW · CUE · REV\n525 lines × 910 samples"];
 
   // Outboard, so it is neither channel nor receiver: it runs after the last dub
   // and before anything measures sync, so the pulses it stamps are the pulses

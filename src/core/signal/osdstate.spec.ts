@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  OSD_FF,
+  OSD_CUE,
   OSD_PAUSE,
   OSD_PLAY,
-  OSD_REW,
+  OSD_REV,
   OSD_SLOW,
   OsdState,
   osdLabel,
@@ -15,8 +15,8 @@ describe('osdLabel', () => {
     expect(osdLabel(1)).toBe(OSD_PLAY)
     expect(osdLabel(0)).toBe(OSD_PAUSE)
     expect(osdLabel(0.5)).toBe(OSD_SLOW)
-    expect(osdLabel(8)).toBe(OSD_FF)
-    expect(osdLabel(-2)).toBe(OSD_REW)
+    expect(osdLabel(8)).toBe(OSD_CUE)
+    expect(osdLabel(-2)).toBe(OSD_REV)
   })
 })
 
@@ -37,16 +37,22 @@ describe('OsdState', () => {
     expect(osd.step(true, 1, 4, 0, 5000).visible).toBe(false)
   })
 
-  it('restarts the hold when the transport changes speed', () => {
+  it('restarts the hold when the transport returns to play', () => {
     const osd = new OsdState()
     osd.step(true, 1, 4, 0, 0)
     expect(osd.step(true, 1, 4, 0, 5000).visible).toBe(false)
-    expect(osd.step(true, 0, 4, 0, 6000)).toMatchObject({
-      label: OSD_PAUSE,
-      visible: true,
-    })
-    expect(osd.step(true, 0, 4, 0, 9999).visible).toBe(true)
-    expect(osd.step(true, 0, 4, 0, 10000).visible).toBe(false)
+    osd.step(true, 0, 4, 0, 6000)
+    expect(osd.step(true, 1, 4, 0, 7000).visible).toBe(true)
+    expect(osd.step(true, 1, 4, 0, 10999).visible).toBe(true)
+    expect(osd.step(true, 1, 4, 0, 11000).visible).toBe(false)
+  })
+
+  it('keeps pause, slow and search up for as long as the deck is in them', () => {
+    const osd = new OsdState()
+    for (const speed of [0, 0.5, 8, -2]) {
+      expect(osd.step(true, speed, 4, 0, 0).visible).toBe(true)
+      expect(osd.step(true, speed, 4, 0, 60_000).visible).toBe(true)
+    }
   })
 
   it('shows again when the display is switched off and on', () => {
@@ -91,7 +97,7 @@ describe('OsdState', () => {
     osd.step(false, 1, 4, 0, 0)
     osd.step(false, 8, 4, 0, 100)
     expect(osd.step(true, 8, 4, 0, 200)).toMatchObject({
-      label: OSD_FF,
+      label: OSD_CUE,
       visible: true,
     })
   })

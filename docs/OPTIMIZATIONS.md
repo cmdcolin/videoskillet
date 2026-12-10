@@ -4,7 +4,7 @@ Why the render path looks the way it does. [`ARCHITECTURE.md`](ARCHITECTURE.md)
 draws the path itself, and [the FAQ](FAQ.md#how-does-it-actually-work) is the
 one-page version of what a pass is.
 
-One frame is 477,750 f32 samples (910 × 525) through up to twenty-five compute
+One frame is 477,750 f32 samples (910 × 525) through up to twenty-six compute
 dispatches, sixty times a second, and six of those passes are FIR filters 33 to
 63 taps wide. That budget is the reason for everything below. Every built-in
 preset lands **3.3–5.4 ms** against a 3.3 ms always-on floor, and the headroom
@@ -31,11 +31,10 @@ In order of what actually moves the number:
 - **`crt_face`'s bloom + halation gather** is ~0.30 ms of a 4.90 ms frame
   ([Tiering](#tiering-because-tap-count-is-the-only-lever)).
 - **Per-source feed snow** ~0.9 ms per engaged feed.
-- **The deck display** (`osd`) ~0.04 ms with its word up, and ~0.07 ms during
-  the blue background, which writes the whole active picture. The burst
-  measurement is the cost: one workgroup per line measures it once, its lanes
-  striding across the active picture (0.074 ms in gpuprof, November 2026,
-  against 0.86 ms for one lane per sample walking 36 loads).
+- **The deck display** (`osdSync`, `osd`) ~0.03 ms with its word up (0.016 and
+  0.012 ms in gpuprof, December 2026), and ~0.09 ms during the blue background,
+  which rewrites the whole raster on house timing. `osdSync` finds the sync edge
+  only on the lines the word covers: measuring all 525 cost 0.064 ms.
 - **The true-waveform B chain** (`encodeChromaB → encodeCompositeB → mixB`)
   totals ~0.9 ms engaged, and dispatches nothing idle.
 
@@ -263,9 +262,7 @@ rather than a performance one: **the predicate sits ahead of the bounds
 return**, since every invocation in the workgroup has to reach the barrier and
 910 samples do not divide by 64.
 
-`channel` tables the FM fold's 31-tap decay the same way. `osd` measures each
-line's 36-sample burst once, the lanes loading one sample apiece, because every
-sample of the line wants the same rotation.
+`channel` tables the FM fold's 31-tap decay the same way.
 
 `decode`'s vertical retrace tables its flyback lines per row. Each of up to 54
 candidate lines needs a bend, an EHT and three or four timing loads that depend

@@ -286,14 +286,13 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     cgRomRot: c.cgRomRot,
     cgPageAddr: c.cgPageAddr,
     cgPageSlip: c.cgPageSlip,
-    osdMix: env.osd.visible ? c.osd : 0,
+    osdLevel: env.osd.visible ? c.osd : 0,
     osdLabel: env.osd.label,
     osdBlue: env.osd.muted ? 1 : 0,
-    osdColour: c.osdColour,
     osdEdge: c.osdEdge,
     osdX: c.osdX,
     osdY: c.osdY,
-    osdScale: c.osdScale,
+    osdSize: c.osdSize,
     enhClampOff: c.enhClampUs * 1e-6 * SAMPLE_RATE,
     // RC leak per sample from the coupling time constant; 0 us is the
     // DC-coupled box, which never lets the level move at all.

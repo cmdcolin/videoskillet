@@ -56,6 +56,7 @@ import { designFilterBank, FILTER_KEYS } from './filterbank'
 import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
 import { FrameStore } from './framestore'
+import { buildOsdRom } from './osdfont'
 import {
   GEN_OFFSET,
   PARAM_BYTES,
@@ -87,6 +88,7 @@ import grainBakeSrc from './shaders/grain_bake.wgsl?raw'
 import lineAnalyzeSrc from './shaders/line_analyze.wgsl?raw'
 import mixBSrc from './shaders/mix_b.wgsl?raw'
 import osdSrc from './shaders/osd.wgsl?raw'
+import osdSyncSrc from './shaders/osd_sync.wgsl?raw'
 import presentSrc from './shaders/present.wgsl?raw'
 import storePrevSrc from './shaders/store_prev.wgsl?raw'
 import syncSrc from './shaders/sync.wgsl?raw'
@@ -247,6 +249,7 @@ const COMPUTE_SHADERS = [
   ['decode', decodeSrc],
   ['caption', captionSrc],
   ['chyron', chyronSrc],
+  ['osd_sync', osdSyncSrc],
   ['osd', osdSrc],
   ['crt_face', crtFaceSrc],
   ['grain_bake', grainBakeSrc],
@@ -581,6 +584,8 @@ export class Engine implements EngineApi {
   private ccBuf: GPUBuffer
   private tvDisplay = TV_DARK
   private cgBuf: GPUBuffer
+  private osdRomBuf: GPUBuffer
+  private osdEdgeBuf: GPUBuffer
   private buzzBuf: GPUBuffer
   private buzzRead: BuzzRead
   // A live take's readback, while one is recording.
@@ -766,6 +771,10 @@ export class Engine implements EngineApi {
     // about the other.
     this.cgBuf = storage(CC_BUF_LEN * 4, GPUBufferUsage.COPY_DST)
     d.queue.writeBuffer(this.cgBuf, 0, rom)
+    const osdRom = buildOsdRom()
+    this.osdRomBuf = storage(osdRom.byteLength, GPUBufferUsage.COPY_DST)
+    d.queue.writeBuffer(this.osdRomBuf, 0, osdRom)
+    this.osdEdgeBuf = storage(LINES * 4)
     // and the traffic in the other direction: one (mean, deviation) pair per
     // line, read back to the sound detector (buzz_tap.wgsl, signal/buzz.ts)
     this.buzzBuf = storage(LINES * 8, GPUBufferUsage.COPY_SRC)
@@ -850,6 +859,7 @@ export class Engine implements EngineApi {
     const decodePl = compute('decode')
     const captionPl = compute('caption')
     const chyronPl = compute('chyron')
+    const osdSyncPl = compute('osd_sync')
     const osdPl = compute('osd')
     const crtFacePl = compute('crt_face')
 
@@ -1191,17 +1201,27 @@ export class Engine implements EngineApi {
       y: perPixelT[1],
     }
     this.postPasses = [
-      // The deck's on-screen display, drawn into its output after the tape. The
-      // word stays put while the picture beneath it wobbles, because the
-      // timebase error is already behind it, and the receiver then locks to it
-      // and decodes it like the rest of the line.
+      // The deck's on-screen display, keyed into its output after the tape and
+      // timed from the sync edges the deck separates out of it.
+      pass(
+        'osdSync',
+        osdSyncPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compA },
+          { buffer: this.osdEdgeBuf },
+        ],
+        [1, LINES],
+        () => this.osdStep.visible && !this.osdStep.muted,
+      ),
       pass(
         'osd',
         osdPl,
         [
           { buffer: this.paramsBuf },
           { buffer: this.compA },
-          { buffer: this.cgBuf },
+          { buffer: this.osdRomBuf },
+          { buffer: this.osdEdgeBuf },
         ],
         [1, LINES],
         () => this.osdStep.visible,
@@ -1877,7 +1897,7 @@ export class Engine implements EngineApi {
   // Every buffer this engine owns, for `destroy` to hand back.
   // `pipeline-bufs.test.ts` fails on a `GPUBuffer` field missing from it.
   private allBufs(): GPUBuffer[] {
-    return [...this.stateBufs(), this.ccBuf, this.cgBuf]
+    return [...this.stateBufs(), this.ccBuf, this.cgBuf, this.osdRomBuf]
   }
 
   // The buffers `resetSignal` zeroes whole. The two caption buffers hold the
@@ -1907,6 +1927,7 @@ export class Engine implements EngineApi {
       this.audioBuf,
       this.synthLineBuf,
       this.buzzBuf,
+      this.osdEdgeBuf,
       ...this.persistBufs,
       this.targetBuf,
     ]

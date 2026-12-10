@@ -173,14 +173,13 @@ export const DEFAULT_CONTROLS = {
   cgPageAddr: 0, // a line held on its page-address counter
   cgPageSlip: 0, // and that counter slipping, counts per frame
   // The deck's on-screen display, drawn after the tape
-  osd: 0, // display opacity (0 = the deck draws nothing)
-  osdHoldS: 4, // seconds it stays up after the transport moves
+  osd: 0, // letter level (0 = the deck draws nothing)
+  osdHoldS: 4, // seconds PLAY stays up after the transport moves
   osdBlueS: 0, // seconds the deck outputs its blue background first (0 = never)
-  osdColour: 0, // letter colour: 0 white (a deck), 1 green (a television)
-  osdEdge: 0, // 1 outlines the letters in black
+  osdEdge: 0, // 0 none, 1 black border, 2 black shadow
   osdX: 0.07, // left edge, active-picture UV
   osdY: 0.09, // top edge, active-picture UV
-  osdScale: 1.5, // multiple of the base dot size
+  osdSize: 1, // whole-number enlargement of the dot: 1, 2 or 3
   // bent video enhancer, patched inline between the deck and the set
   enhClampUs: 0, // clamp gate slid off the back porch (0 = correct)
   enhDroopUs: 0, // coupling-capacitor time constant (0 = DC coupled, no droop)

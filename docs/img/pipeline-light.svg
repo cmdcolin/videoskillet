@@ -332,9 +332,9 @@
 <!-- osd -->
 <g id="node17" class="node">
 <title>osd</title>
-<path fill="#e4e0d4" stroke="#333333" stroke-dasharray="5,2" stroke-opacity="0.133333" d="M598.75,-746.25C598.75,-746.25 437.25,-746.25 437.25,-746.25 431.25,-746.25 425.25,-740.25 425.25,-734.25 425.25,-734.25 425.25,-716.5 425.25,-716.5 425.25,-710.5 431.25,-704.5 437.25,-704.5 437.25,-704.5 598.75,-704.5 598.75,-704.5 604.75,-704.5 610.75,-710.5 610.75,-716.5 610.75,-716.5 610.75,-734.25 610.75,-734.25 610.75,-740.25 604.75,-746.25 598.75,-746.25"/>
-<text xml:space="preserve" text-anchor="middle" x="518" y="-731.8" font-family="Helvetica,Arial,sans-serif" font-size="11.00" fill="#111111">osd — deck display</text>
-<text xml:space="preserve" text-anchor="middle" x="518" y="-720.55" font-family="Helvetica,Arial,sans-serif" font-size="11.00" fill="#111111">PLAY · PAUSE · SLOW · FF · REW</text>
+<path fill="#e4e0d4" stroke="#333333" stroke-dasharray="5,2" stroke-opacity="0.133333" d="M602.5,-746.25C602.5,-746.25 433.5,-746.25 433.5,-746.25 427.5,-746.25 421.5,-740.25 421.5,-734.25 421.5,-734.25 421.5,-716.5 421.5,-716.5 421.5,-710.5 427.5,-704.5 433.5,-704.5 433.5,-704.5 602.5,-704.5 602.5,-704.5 608.5,-704.5 614.5,-710.5 614.5,-716.5 614.5,-716.5 614.5,-734.25 614.5,-734.25 614.5,-740.25 608.5,-746.25 602.5,-746.25"/>
+<text xml:space="preserve" text-anchor="middle" x="518" y="-731.8" font-family="Helvetica,Arial,sans-serif" font-size="11.00" fill="#111111">osdSync → osd — deck display</text>
+<text xml:space="preserve" text-anchor="middle" x="518" y="-720.55" font-family="Helvetica,Arial,sans-serif" font-size="11.00" fill="#111111">PLAY · PAUSE · SLOW · CUE · REV</text>
 <text xml:space="preserve" text-anchor="middle" x="518" y="-709.3" font-family="Helvetica,Arial,sans-serif" font-size="11.00" fill="#111111">525 lines × 910 samples</text>
 </g>
 <!-- timebase&#45;&gt;osd -->
@@ -408,10 +408,10 @@
 <!-- sync&#45;&gt;compose -->
 <g id="edge39" class="edge">
 <title>sync&#45;&gt;compose</title>
-<path fill="none" stroke="#3aa049" stroke-dasharray="5,2" d="M515,-534.13C534.07,-547.26 560.79,-563.37 587,-571.5 598.39,-575.03 685.89,-570.76 694,-579.5 699.9,-585.85 694.66,-590.36 694,-599 691.33,-633.86 684.67,-641.89 682,-676.75 678.69,-719.85 676.06,-731.19 682,-774 686.94,-809.57 699.06,-816.18 704,-851.75 705.19,-860.33 704.37,-862.59 704,-871.25 688.1,-1248.19 635.11,-1282.68 680,-1359 721.51,-1429.57 782.08,-1398.86 831,-1464.5 832.05,-1465.91 887.1,-1574.11 860,-1605 851.28,-1614.94 487.21,-1649.27 327.17,-1663.92"/>
+<path fill="none" stroke="#3aa049" stroke-dasharray="5,2" d="M515,-534.13C534.07,-547.26 560.79,-563.37 587,-571.5 598.39,-575.03 685.89,-570.76 694,-579.5 699.9,-585.85 694.5,-590.35 694,-599 692,-633.73 687,-642.02 685,-676.75 682.51,-719.9 680.36,-731.03 685,-774 688.8,-809.17 698.2,-816.58 702,-851.75 702.93,-860.37 702.34,-862.59 702,-871.25 695.11,-1045.22 677.89,-1087.78 671,-1261.75 669.28,-1305.12 657.99,-1321.59 680,-1359 721.51,-1429.57 782.08,-1398.86 831,-1464.5 832.05,-1465.91 887.1,-1574.11 860,-1605 851.28,-1614.94 487.21,-1649.27 327.17,-1663.92"/>
 <polygon fill="#3aa049" stroke="#3aa049" points="327.16,-1660.4 317.52,-1664.8 327.79,-1667.37 327.16,-1660.4"/>
-<text xml:space="preserve" text-anchor="start" x="689.37" y="-1097.58" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#3aa049"> &#160;timing[] auto&#45;iris</text>
-<text xml:space="preserve" text-anchor="start" x="689.37" y="-1087.83" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#3aa049"> &#160;next frame</text>
+<text xml:space="preserve" text-anchor="start" x="685.47" y="-1097.58" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#3aa049"> &#160;timing[] auto&#45;iris</text>
+<text xml:space="preserve" text-anchor="start" x="685.47" y="-1087.83" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#3aa049"> &#160;next frame</text>
 </g>
 <!-- lineAnalyze -->
 <g id="node21" class="node">
@@ -507,10 +507,10 @@
 <!-- storePrev&#45;&gt;fbComposite -->
 <g id="edge37" class="edge">
 <title>storePrev&#45;&gt;fbComposite</title>
-<path fill="none" stroke="#c8961a" stroke-dasharray="5,2" d="M675.91,-534.09C686,-551.28 696.78,-576.67 690,-599 677.92,-638.78 650.08,-636.97 638,-676.75 625.44,-718.11 629.83,-731.56 638,-774 638.91,-778.7 641.09,-779.3 642,-784 657.59,-864.96 676.33,-1080.04 642,-1155 637.22,-1165.43 629.69,-1174.77 621.28,-1182.81"/>
+<path fill="none" stroke="#c8961a" stroke-dasharray="5,2" d="M675.76,-534.04C685.75,-551.21 696.48,-576.58 690,-599 678.67,-638.24 652.33,-637.51 641,-676.75 629.01,-718.27 638.85,-730.83 641,-774 641.22,-778.46 641.78,-779.54 642,-784 650.21,-948.68 710.66,-1005.09 642,-1155 637.22,-1165.43 629.69,-1174.77 621.28,-1182.81"/>
 <polygon fill="#c8961a" stroke="#c8961a" points="618.98,-1180.18 613.79,-1189.42 623.61,-1185.43 618.98,-1180.18"/>
-<text xml:space="preserve" text-anchor="start" x="653.89" y="-862.7" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#c8961a"> &#160;compPrev</text>
-<text xml:space="preserve" text-anchor="start" x="653.89" y="-852.95" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#c8961a"> &#160;next frame</text>
+<text xml:space="preserve" text-anchor="start" x="651.52" y="-862.7" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#c8961a"> &#160;compPrev</text>
+<text xml:space="preserve" text-anchor="start" x="651.52" y="-852.95" font-family="Helvetica,Arial,sans-serif" font-size="9.00" fill="#c8961a"> &#160;next frame</text>
 </g>
 <!-- crtFace&#45;&gt;compose -->
 <g id="edge38" class="edge">
