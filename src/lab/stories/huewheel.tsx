@@ -1,13 +1,8 @@
-import { useEffect } from 'react'
-
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { LabDrawing, MixerLoopBends } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
-import styles from '../lab.module.css'
+import { MixerLoopBends } from '../../ui/LabDiagram'
+import { DrawingPanel } from './DrawingPanel'
 
 import type { StoryProps } from '../story'
-
-const STATION = 2
 
 const START = {
   ...DEFAULT_CONTROLS,
@@ -23,27 +18,8 @@ const START = {
   noiseIre: 1.5,
 }
 
-export function HuewheelPanel({
-  engine,
-  showPicture,
-  showPortrait,
-}: StoryProps) {
-  useBroadcast(engine, STATION, showPicture, showPortrait)
-
-  useEffect(() => {
-    engine.applyControls(START)
-    engine.setModSlots([])
-  }, [engine])
-
-  return (
-    <div className={styles.drawing}>
-      <LabDrawing
-        name="huewheel"
-        start={START}
-        onChange={controls => engine.applyControls(controls)}
-      >
-        <MixerLoopBends />
-      </LabDrawing>
-    </div>
-  )
-}
+export const HuewheelPanel = (props: StoryProps) => (
+  <DrawingPanel {...props} name="huewheel" start={START}>
+    <MixerLoopBends />
+  </DrawingPanel>
+)

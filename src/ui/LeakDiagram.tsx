@@ -41,9 +41,11 @@ const PLOT = { top: 78, bottom: 122 }
 const LINE = { left: 24, right: 164, ...PLOT }
 const COMB = { left: 200, right: 336, ...PLOT }
 const HEIGHT = PLOT.bottom + 14
+const IRE_FLOOR = -60
+const IRE_CEILING = 140
 const IRE_SCALE: TraceScale = {
-  lo: -60,
-  hi: 140,
+  lo: IRE_FLOOR,
+  hi: IRE_CEILING,
   ticks: [0, 100],
   reference: 0,
 }
@@ -52,6 +54,25 @@ const FSC_X = COMB.left + ((COMB.right - COMB.left) * FSC) / 1e6 / BAND_MHZ
 
 const signed = (v: number) => (v < 0 ? `−${(-v).toFixed(2)}` : v.toFixed(2))
 const times = (v: number) => (v === 0 ? '0' : `${v}×`)
+const ECHO_GAIN = { min: -0.6, max: 1 }
+// The height on the line plot of a bar's echo at `gain`: the bar is 100 IRE.
+const echoLevelY = (gain: number) =>
+  LINE.bottom -
+  ((LINE.bottom - LINE.top) *
+    (Math.min(Math.max(gain, ECHO_GAIN.min), ECHO_GAIN.max) * 100 -
+      IRE_FLOOR)) /
+    (IRE_CEILING - IRE_FLOOR)
+const gainAt = (y: number) =>
+  Math.min(
+    Math.max(
+      (IRE_FLOOR +
+        ((LINE.bottom - y) / (LINE.bottom - LINE.top)) *
+          (IRE_CEILING - IRE_FLOOR)) /
+        100,
+      ECHO_GAIN.min,
+    ),
+    ECHO_GAIN.max,
+  )
 const usX = (us: number) =>
   LINE.left + ((LINE.right - LINE.left) * (us % LINE_US)) / LINE_US
 // The delay that puts the bar's echo under `x`. Where that needs more than the
@@ -75,9 +96,9 @@ const combPoints = (delayUs: number) =>
 // same carrier, and with it the picture, as buzz. Under the drawing, one line
 // of a black picture with a white bar as it leaves, and what the ghost does at
 // each frequency.
-export function LeakDiagram() {
+function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
   const r = useReadings(LEAK_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
   const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const l: Leak = {
@@ -97,11 +118,13 @@ export function LeakDiagram() {
   const combTop = 1 + Math.abs(l.ghostGain) > 2 ? 3 : 2
   const echoFrom = usX(BAR_US[0])
   const echoTo = usX(BAR_US[0] + l.ghostDelayUs)
-  const echoY = LINE.top + 4
+  const echoY = echoLevelY(l.ghostGain)
   const echoShown = ghostOn && l.ghostDelayUs * 1e-6 * SAMPLE_RATE >= 1
   const delay = sliderFor('ghostDelayUs')
   const setDelay = (us: number) =>
     writeControl('ghostDelayUs', snapToStep(delay, us))
+  const setGain = (gain: number) =>
+    writeControl('ghostGain', snapToStep(sliderFor('ghostGain'), gain))
 
   const box = stageBoxes(OPENS, H, r)
   const boxes = [
@@ -135,6 +158,7 @@ export function LeakDiagram() {
     ),
   ]
 
+  const open = openBox(boxes, pick.selected)
   return (
     <>
       <Diagram width={WIDTH} height={HEIGHT} label="ghosting and leakage">
@@ -232,19 +256,23 @@ export function LeakDiagram() {
                 />
               </>
             )}
-            {ghostOn && (
-              <PlotHandle
-                x={echoTo}
-                y={echoY}
-                label="ghost delay"
-                reading={`${l.ghostDelayUs.toFixed(2)} µs`}
-                value={l.ghostDelayUs}
-                range={delay}
-                onGrab={beginHand}
-                onMove={pointer => setDelay(delayAt(pointer.x, delay.max))}
-                onNudge={dx => setDelay(l.ghostDelayUs + dx * delay.step * 10)}
-              />
-            )}
+            <PlotHandle
+              x={echoTo}
+              y={echoY}
+              label="ghost echo"
+              reading={`${l.ghostDelayUs.toFixed(2)} µs, ×${signed(l.ghostGain)}`}
+              value={l.ghostDelayUs}
+              range={delay}
+              onGrab={beginHand}
+              onMove={pointer => {
+                setDelay(delayAt(pointer.x, delay.max))
+                setGain(gainAt(pointer.y))
+              }}
+              onNudge={(dx, dy) => {
+                if (dx !== 0) setDelay(l.ghostDelayUs + dx * delay.step * 10)
+                if (dy !== 0) setGain(l.ghostGain + dy * 0.05)
+              }}
+            />
 
             <TracePlot
               {...COMB}
@@ -274,7 +302,13 @@ export function LeakDiagram() {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const LeakDiagram = () => <LeakDrawing rows first={null} />
+
+// The drawing with no rows under it: the echo drags on the line plot, across
+// for how late it arrives and up or down for how strong it is.
+export const GhostBends = () => <LeakDrawing rows={false} first="ghost" />

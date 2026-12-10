@@ -4,11 +4,14 @@ import { afterEach, describe, expect, test } from 'vitest'
 import { DEFAULT_CONTROLS } from '../core/controls'
 import {
   ChyronBends,
+  DeflectionBends,
   FeedPlugBends,
+  GhostBends,
   LabDrawing,
   MixerLoopBends,
   RfTuningBends,
   SyncBends,
+  TrackingBends,
 } from './LabDiagram'
 
 import type { Controls } from '../core/controls'
@@ -129,5 +132,41 @@ describe('the sync drawing on a lab page', () => {
     const field = screen.getByRole('slider', { name: 'field oscillator' })
     fireEvent.keyDown(field, { key: 'ArrowLeft' })
     expect(last()?.vFreqHz).toBeCloseTo(59.75)
+  })
+})
+
+describe('the ghost drawing on a lab page', () => {
+  test('moves the echo later with one arrow and stronger with another', () => {
+    const last = mount(<GhostBends />, { ghostDelayUs: 4, ghostGain: 0.5 })
+    const echo = screen.getByRole('slider', { name: 'ghost echo' })
+    fireEvent.keyDown(echo, { key: 'ArrowRight' })
+    expect(last()?.ghostDelayUs).toBeCloseTo(4.5)
+    fireEvent.keyDown(echo, { key: 'ArrowUp' })
+    expect(last()?.ghostGain).toBeCloseTo(0.55)
+  })
+})
+
+describe('the tracking drawing on a lab page', () => {
+  test('moves the band up and pushes the head further off', () => {
+    const last = mount(<TrackingBends />, { trackAmt: 0.5, trackPos: 0.5 })
+    const band = screen.getByRole('slider', { name: 'tracking band' })
+    fireEvent.keyDown(band, { key: 'ArrowUp' })
+    expect(last()?.trackPos).toBeCloseTo(0.48)
+    fireEvent.keyDown(band, { key: 'ArrowRight' })
+    expect(last()?.trackAmt).toBeCloseTo(0.55)
+  })
+})
+
+describe('the deflection drawing on a lab page', () => {
+  test('sets the sag and the limiter from their rails', () => {
+    const last = mount(<DeflectionBends />)
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'HV sag' }), {
+      key: 'ArrowRight',
+    })
+    expect(last()?.hvSagUs).toBeCloseTo(1)
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'beam limiter' }), {
+      key: 'ArrowRight',
+    })
+    expect(last()?.abl).toBeCloseTo(0.05)
   })
 })

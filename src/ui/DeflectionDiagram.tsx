@@ -1,4 +1,6 @@
 import { ACTIVE_HEIGHT } from '../core/signal/constants'
+import { sliderFor, snapToStep } from './controls'
+import { useControlsApi } from './ControlsContext'
 import { openBox, useReadings, useSelectedBox, stageBoxes } from './diagram'
 import {
   BoxRows,
@@ -12,6 +14,9 @@ import { alongPicture, alongRange } from './plotAlong'
 import { ablDrive, beamIre, cardLoads, leftEdges, WHITE_BAR } from './scanModel'
 import { DEFLECTION_KEYS, DEFLECTION_OPENS as OPENS } from './schematicKeys'
 import { TracePlot } from './TracePlot'
+import { TuningRail } from './TuningRail'
+
+type Part = keyof typeof OPENS
 
 const WIDTH = 340
 const TOP_Y = 14
@@ -29,7 +34,10 @@ const MIDDLE_MID = COL.middle.x + COL.middle.w / 2
 const PLOT = { top: 76, bottom: 116 }
 const LEFT_PLOT = { left: 24, right: 164 }
 const RIGHT_PLOT = { left: 200, right: 336 }
-const HEIGHT = PLOT.bottom + 14
+const RAIL_Y = PLOT.bottom + 22
+const HEIGHT = RAIL_Y + 8
+const SAG_RAIL_US = { lo: -30, hi: 30 }
+const ABL_RAIL = { lo: 0, hi: 1 }
 const DRIVE_FRAMES = 120
 const WHITE_BEAM = beamIre(cardLoads('white'))
 const BAR_BAND = [
@@ -43,9 +51,16 @@ const BAR_BAND = [
 // while its EHT sets the height. The vertical output stage draws the sweep and
 // the flyback returns it. Under the drawing, where the left edge lands with a
 // white bar on screen, and the drive the limiter allows after a cut to white.
-export function DeflectionDiagram() {
+function DeflectionDrawing({
+  rows,
+  first,
+}: {
+  rows: boolean
+  first: Part | null
+}) {
   const r = useReadings(DEFLECTION_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
+  const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const sagOn = v('hvSagUs') !== 0
   const ablOn = v('abl') > 0
@@ -108,6 +123,8 @@ export function DeflectionDiagram() {
   })
   const h = into(TOP_Y, sagLook)
   const vy = into(BOT_Y, r.touched(...OPENS.output) ? 'on' : 'plain')
+
+  const open = openBox(boxes, pick.selected)
 
   return (
     <>
@@ -189,10 +206,46 @@ export function DeflectionDiagram() {
               along={alongRange(0, 2, 's')}
               look={pumps ? 'alarm' : ablOn ? 'on' : 'plain'}
             />
+            <TuningRail
+              {...LEFT_PLOT}
+              y={RAIL_Y}
+              range={SAG_RAIL_US}
+              slider={sliderFor('hvSagUs')}
+              value={v('hvSagUs')}
+              label="HV sag"
+              reading={`sag ${v('hvSagUs').toFixed(1)} µs`}
+              nudge={1}
+              onGrab={beginHand}
+              onSet={us =>
+                writeControl('hvSagUs', snapToStep(sliderFor('hvSagUs'), us))
+              }
+            />
+            <TuningRail
+              {...RIGHT_PLOT}
+              y={RAIL_Y}
+              range={ABL_RAIL}
+              slider={sliderFor('abl')}
+              value={v('abl')}
+              label="beam limiter"
+              reading={`limiter ${v('abl').toFixed(2)}`}
+              nudge={0.05}
+              onGrab={beginHand}
+              onSet={abl =>
+                writeControl('abl', snapToStep(sliderFor('abl'), abl))
+              }
+            />
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const DeflectionDiagram = () => <DeflectionDrawing rows first={null} />
+
+// The drawing with no rows under it: the supply's sag and the beam limiter set
+// on the rails under their plots.
+export const DeflectionBends = () => (
+  <DeflectionDrawing rows={false} first="tank" />
+)

@@ -7,6 +7,8 @@ import {
   LINES,
   SAMPLE_RATE,
 } from '../core/signal/constants'
+import { sliderFor, snapToStep } from './controls'
+import { useControlsApi } from './ControlsContext'
 import { openBox, useReadings, useSelectedBox, stageBoxes } from './diagram'
 import styles from './Diagram.module.css'
 import {
@@ -18,6 +20,7 @@ import {
   type WireLook,
 } from './DiagramParts'
 import { alongRange } from './plotAlong'
+import { PlotHandle } from './PlotHandle'
 import { VHS_KEYS, VHS_OPENS as OPENS } from './schematicKeys'
 import {
   lost,
@@ -79,9 +82,16 @@ const US_WIDE =
 // Along the bottom, the servo steers the capstan to keep the head on its track.
 // Under the drawing, the head's path across the helical tracks beside the
 // picture it plays, and where the servo puts the band after a kick.
-export function VhsDiagram() {
+function VhsDrawing({
+  rows: withRows,
+  first,
+}: {
+  rows: boolean
+  first: Part | null
+}) {
   const r = useReadings(VHS_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
+  const { beginHand, writeControl } = useControlsApi()
   const clip = useId()
   const v = r.value
 
@@ -231,6 +241,13 @@ export function VhsDiagram() {
     },
     FRAMES,
   )
+
+  const pictureWidth = PICTURE.right - PICTURE.left
+  const setBand = (amount: number, place: number) => {
+    writeControl('trackAmt', snapToStep(sliderFor('trackAmt'), amount))
+    writeControl('trackPos', snapToStep(sliderFor('trackPos'), place))
+  }
+  const open = openBox(boxes, pick.selected)
 
   const underLook: WireLook = underOn ? 'on' : 'dash'
   const trackLook: WireLook = r.touched(...OPENS.tracking) ? 'on' : 'plain'
@@ -422,6 +439,22 @@ export function VhsDiagram() {
               height={rowY(ACTIVE_TOP + ACTIVE_HEIGHT) - rowY(ACTIVE_TOP)}
               className={own.tape}
             />
+            <PlotHandle
+              x={PICTURE.left + amt * pictureWidth}
+              y={rowY(pos * LINES)}
+              label="tracking band"
+              reading={`error ${amt.toFixed(2)}, ${Math.round(pos * 100)}% down`}
+              value={pos}
+              range={sliderFor('trackPos')}
+              onGrab={beginHand}
+              onMove={at =>
+                setBand(
+                  (at.x - PICTURE.left) / pictureWidth,
+                  (at.y - FOOT.top) / (FOOT.bottom - FOOT.top),
+                )
+              }
+              onNudge={(dx, dy) => setBand(amt + dx * 0.05, pos - dy * 0.02)}
+            />
             <Label x={FOOT.left} y={FOOT.bottom + 11} on={clog > 0}>
               {clog > 0 ? 'head B clogged' : 'A and B azimuth'}
             </Label>
@@ -447,7 +480,13 @@ export function VhsDiagram() {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(withRows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const VhsDiagram = () => <VhsDrawing rows first={null} />
+
+// The drawing with no rows under it: the noise band drags on the little
+// picture, down for where it sits and across for how far off track the head is.
+export const TrackingBends = () => <VhsDrawing rows={false} first="tracking" />

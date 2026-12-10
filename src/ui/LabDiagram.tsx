@@ -15,10 +15,13 @@ import type { ReactNode } from 'react'
 // ask of the app is inert.
 
 export { ChyronBends } from './ChyronDiagram'
+export { DeflectionBends } from './DeflectionDiagram'
 export { FeedPlugBends } from './FeedCableDiagram'
+export { GhostBends } from './LeakDiagram'
 export { MixerLoopBends } from './MixerLoopDiagram'
 export { RfTuningBends } from './RfDiagram'
 export { SyncBends } from './SyncDiagram'
+export { TrackingBends } from './VhsDiagram'
 
 const NONE = new Set<never>()
 const nothing = () => {}

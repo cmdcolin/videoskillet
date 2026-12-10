@@ -5,8 +5,8 @@ import own from './TracePlot.module.css'
 
 const BAND = 7
 
-// A horizontal tuning rail drawn into a Diagram, with the range the receiver
-// can hold shaded on it.
+// A horizontal tuning rail drawn into a Diagram. `held` shades the range the
+// receiver can lock to.
 export function TuningRail({
   left,
   right,
@@ -25,7 +25,7 @@ export function TuningRail({
   right: number
   y: number
   range: { lo: number; hi: number }
-  held: readonly [number, number]
+  held?: readonly [number, number]
   slider: { min: number; max: number }
   value: number
   label: string
@@ -39,13 +39,15 @@ export function TuningRail({
     left + ((right - left) * (clamp(v) - range.lo)) / (range.hi - range.lo)
   return (
     <>
-      <rect
-        x={x(held[0])}
-        y={y - BAND / 2}
-        width={x(held[1]) - x(held[0])}
-        height={BAND}
-        className={own.band}
-      />
+      {held && (
+        <rect
+          x={x(held[0])}
+          y={y - BAND / 2}
+          width={x(held[1]) - x(held[0])}
+          height={BAND}
+          className={own.band}
+        />
+      )}
       <line x1={left} x2={right} y1={y} y2={y} className={styles.grid} />
       <Label x={(left + right) / 2} y={y - 11} anchor="middle">
         {reading}

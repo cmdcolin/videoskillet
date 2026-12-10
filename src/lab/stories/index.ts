@@ -1,11 +1,14 @@
+import { BellowsPanel } from './bellows'
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { CrawldialPanel } from './crawldial'
 import { HuewheelPanel } from './huewheel'
+import { LatecomerPanel } from './latecomer'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
+import { SnowlinePanel } from './snowline'
 
 import type { Story } from '../story'
 
@@ -74,6 +77,30 @@ export const STORIES: readonly Story[] = [
     says: 'A cartoon on channel 2, on a set with both hold controls turned low. The receiver draws the picture with two oscillators of its own, one for the lines and one for the frames, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways. Tune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The frame oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
     calls: ['setVideoSource', 'applyControls'],
     Panel: SlantrollPanel,
+  },
+  {
+    id: 'latecomer',
+    name: 'Latecomer',
+    hint: 'Drag the echo on the left plot: across to make the reflection arrive later, up or down to make it stronger or turn it negative.',
+    says: 'A cartoon off an aerial that hears the station twice, once directly and once bounced off a building a few microseconds later. The late copy adds into the picture to the right of the original, as far over as the beam has travelled in that time. It brings its colour subcarrier along, and every 70 ns of extra delay turns the copy’s colour a quarter of the way round the wheel, so the ghost changes colour as you drag it across. Drag it below the middle and the reflection arrives upside down, which draws a dark shadow with the complementary colour.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: LatecomerPanel,
+  },
+  {
+    id: 'snowline',
+    name: 'Snowline',
+    hint: 'Drag the knob on the little picture: down to move the band, right to push the head further off its track.',
+    says: 'A cartoon on a tired VHS tape with the tracking set wrong. The tape holds the picture in thin slanted tracks, and the spinning head has to run along the middle of each one. Where it strays onto the neighbouring track the signal fades, so a band of lines turns to snow and tears sideways. The tracking knob on the deck moves that band up and down the picture, and the further off the head is, the wider and worse the band gets. The drawing shows the head’s path across the tape next to the picture it plays back.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: SnowlinePanel,
+  },
+  {
+    id: 'bellows',
+    name: 'Bellows',
+    hint: 'Drag the sag knob under the left plot to weaken the high-voltage supply, and the limiter knob under the right one to let the set fight back.',
+    says: 'A cartoon on a set whose high-voltage supply is too weak for the picture. Bright areas draw more current from the tube, the voltage sags, and the lines being drawn at that moment swing wider and slide sideways, so the picture bulges and bends with whatever is on it. The supply also rings after each hit, which sends a ripple down the lines below. The beam limiter is the circuit that protects the supply by turning the brightness down, and because it reacts late, turning it up makes the picture breathe after every cut to a bright scene.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: BellowsPanel,
   },
   {
     id: 'booth',

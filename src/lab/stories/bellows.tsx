@@ -1,0 +1,19 @@
+import { DEFAULT_CONTROLS } from '../../core/controls'
+import { DeflectionBends } from '../../ui/LabDiagram'
+import { BROADCAST } from '../looks'
+import { DrawingPanel } from './DrawingPanel'
+
+import type { StoryProps } from '../story'
+
+const START = {
+  ...DEFAULT_CONTROLS,
+  ...BROADCAST.patch,
+  hvSagUs: 9,
+  hvRing: 0.45,
+}
+
+export const BellowsPanel = (props: StoryProps) => (
+  <DrawingPanel {...props} name="bellows" start={START}>
+    <DeflectionBends />
+  </DrawingPanel>
+)
