@@ -2,9 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 import { EARS_AT_REST } from './aerial'
 import styles from './lab.module.css'
+import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
 import { TvSet } from './TvSet'
 import { useLabEngine } from './useLabEngine'
+
+import type { Controls } from '../core/controls'
 
 const GROUPS = [...new Set(STORIES.map(s => s.group))]
 
@@ -21,6 +24,28 @@ export function LabPage() {
   const [sound, setSound] = useState(false)
   const [menu, setMenu] = useState(false)
   const drives = story.drivesSet === true
+  const kept = useRef<Controls | null>(null)
+  const glides = useRef<(() => void)[]>([])
+
+  const stopGlides = () => {
+    for (const stop of glides.current) stop()
+    glides.current = []
+  }
+
+  const flipSet = () => {
+    if (engine !== null) {
+      stopGlides()
+      if (on) {
+        kept.current = engine.getControls()
+        glides.current = switchOff(engine)
+      } else if (kept.current !== null) {
+        const { phosphor, phosphorBleed, crtBloom, crtHalation } = kept.current
+        engine.applyControls({ phosphor, phosphorBleed, crtBloom, crtHalation })
+        glides.current = switchOn(engine, kept.current)
+      }
+    }
+    setOn(o => !o)
+  }
 
   const portrait = useRef<ImageBitmap | null>(null)
   const showPortrait = () => {
@@ -41,6 +66,7 @@ export function LabPage() {
 
   useEffect(() => {
     const onHash = () => {
+      stopGlides()
       setStoryId(storyFromHash())
       setOn(true)
     }
@@ -108,17 +134,17 @@ export function LabPage() {
         </header>
         <TvSet
           antenna={drives ? { ears, onEars: setEars } : undefined}
-          power={
-            drives
-              ? {
-                  on,
-                  onPower: () => {
-                    setOn(o => !o)
-                    setSound(true)
-                  },
-                }
-              : undefined
-          }
+          power={{
+            on,
+            onPower: () => {
+              if (drives) {
+                setOn(o => !o)
+                setSound(true)
+              } else {
+                flipSet()
+              }
+            },
+          }}
         >
           <div className={styles.stage}>
             <canvas ref={canvasRef} className={styles.canvas} />
@@ -146,7 +172,7 @@ export function LabPage() {
             )}
           </div>
         </TvSet>
-        <div className={styles.docs}>
+        <div className={styles.docs} inert={!drives && !on}>
           {engine !== null && story.Panel !== undefined ? (
             <story.Panel
               key={`${story.id}-panel`}

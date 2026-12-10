@@ -156,6 +156,12 @@
   text-decoration: underline solid;
 }
 
+/* Outside the panel a box opens only its help line, so its label carries no
+   underline that would draw the eye from the drawing's handles. */
+.bench .pick:not(:hover) text {
+  text-decoration: none;
+}
+
 /* A box with no knobs behind it is drawn, and does nothing when pressed — the
    dashed outline is the panel's word for that. */
 .inert {

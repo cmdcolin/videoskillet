@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 
-import { DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
 import { ControlsContext, ControlStoreContext } from './ControlsContext'
 import { BoxScope } from './diagram'
+import styles from './Diagram.module.css'
+import own from './LabDiagram.module.css'
 import handles from './PlotHandle.module.css'
 
-import type { Controls } from '../core/controls'
+import type { ControlKey, Controls } from '../core/controls'
 import type { ControlsApi, ControlStore } from './ControlsContext'
 import type { ReactNode } from 'react'
 
@@ -54,7 +55,7 @@ function bench(start: Controls, onChange: (controls: Controls) => void) {
     syncLabel: () => null,
     cycleSync: nothing,
     mutateGroup: nothing,
-    resetControl: key => write({ ...board, [key]: DEFAULT_CONTROLS[key] }),
+    resetControl: key => write({ ...board, [key]: start[key] }),
     resetSeconds: 0,
     beginHand: nothing,
     resetGroup: nothing,
@@ -67,22 +68,71 @@ function bench(start: Controls, onChange: (controls: Controls) => void) {
   return { store, api }
 }
 
+export interface LabReset {
+  label: string
+  keys: readonly ControlKey[]
+}
+
+const ResetIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
+  </svg>
+)
+
+export const ResetButton = ({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string
+  disabled: boolean
+  onClick: () => void
+}) => (
+  <button
+    type="button"
+    className={own.reset}
+    disabled={disabled}
+    onClick={onClick}
+  >
+    <ResetIcon />
+    Reset {label}
+  </button>
+)
+
 export function LabDrawing({
   name,
   start,
+  resets = [],
   onChange,
   children,
 }: {
   name: string
   start: Controls
+  resets?: readonly LabReset[]
   onChange: (controls: Controls) => void
   children: ReactNode
 }) {
   const [{ store, api }] = useState(() => bench(start, onChange))
+  const board = useSyncExternalStore(store.subscribe, store.get)
   const [touched, setTouched] = useState(false)
+  const restore = (keys: readonly ControlKey[]) => {
+    const next = { ...store.get() }
+    for (const key of keys) next[key] = start[key]
+    api.writeControls(next)
+  }
   return (
     <div
-      className={touched ? undefined : handles.untouched}
+      className={
+        touched ? styles.bench : `${styles.bench} ${handles.untouched}`
+      }
       onPointerDownCapture={() => setTouched(true)}
       onKeyDownCapture={() => setTouched(true)}
     >
@@ -91,6 +141,18 @@ export function LabDrawing({
           <BoxScope value={name}>{children}</BoxScope>
         </ControlsContext>
       </ControlStoreContext>
+      {resets.length === 0 ? null : (
+        <div className={own.resets}>
+          {resets.map(reset => (
+            <ResetButton
+              key={reset.label}
+              label={reset.label}
+              disabled={reset.keys.every(key => board[key] === start[key])}
+              onClick={() => restore(reset.keys)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

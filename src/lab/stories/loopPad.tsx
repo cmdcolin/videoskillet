@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { ResetButton } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import styles from '../lab.module.css'
 import { COLOUR_WALKS, wear } from '../looks'
@@ -19,6 +20,8 @@ const LABELS = [
   'turn right, pull in',
 ] as const
 
+const REST = { x: 0.5, y: 0.55 }
+
 const camera = (x: number, y: number) => ({
   fbRotateDeg: (x * 2 - 1) * TURN_DEG,
   fbZoom: ZOOM_OUT + (ZOOM_IN - ZOOM_OUT) * y,
@@ -30,8 +33,9 @@ export function LoopPadPanel({
   showPortrait,
 }: StoryProps) {
   useBroadcast(engine, STATION, showPicture, showPortrait)
-  const [at, setAt] = useState({ x: 0.5, y: 0.55 })
+  const [at, setAt] = useState(REST)
   const [held, setHeld] = useState(false)
+  const [touched, setTouched] = useState(false)
 
   useEffect(() => {
     wear(engine, COLOUR_WALKS)
@@ -50,27 +54,38 @@ export function LoopPadPanel({
   }
 
   return (
-    <div
-      className={styles.pad}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        setHeld(true)
-        point(e)
-      }}
-      onPointerMove={e => {
-        if (held) point(e)
-      }}
-      onPointerUp={() => setHeld(false)}
-    >
-      {LABELS.map((label, i) => (
-        <span key={label} className={styles.corner} data-corner={i}>
-          {label}
-        </span>
-      ))}
-      <span
-        className={styles.puck}
-        style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%` }}
-      />
-    </div>
+    <>
+      <div
+        className={styles.pad}
+        data-touched={touched}
+        onPointerDown={e => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setHeld(true)
+          setTouched(true)
+          point(e)
+        }}
+        onPointerMove={e => {
+          if (held) point(e)
+        }}
+        onPointerUp={() => setHeld(false)}
+      >
+        {LABELS.map((label, i) => (
+          <span key={label} className={styles.corner} data-corner={i}>
+            {label}
+          </span>
+        ))}
+        <span
+          className={styles.puck}
+          style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%` }}
+        />
+      </div>
+      <div className={styles.padTools}>
+        <ResetButton
+          label="camera"
+          disabled={at.x === REST.x && at.y === REST.y}
+          onClick={() => setAt(REST)}
+        />
+      </div>
+    </>
   )
 }

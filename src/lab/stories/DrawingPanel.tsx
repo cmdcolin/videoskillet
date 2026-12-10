@@ -5,6 +5,7 @@ import { useBroadcast } from '../broadcast'
 import styles from '../lab.module.css'
 
 import type { Controls } from '../../core/controls'
+import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { ReactNode } from 'react'
 
@@ -17,8 +18,14 @@ export function DrawingPanel({
   showPortrait,
   name,
   start,
+  resets,
   children,
-}: StoryProps & { name: string; start: Controls; children: ReactNode }) {
+}: StoryProps & {
+  name: string
+  start: Controls
+  resets: readonly LabReset[]
+  children: ReactNode
+}) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
 
   useEffect(() => {
@@ -31,6 +38,7 @@ export function DrawingPanel({
       <LabDrawing
         name={name}
         start={start}
+        resets={resets}
         onChange={controls => engine.applyControls(controls)}
       >
         {children}

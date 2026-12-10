@@ -2,6 +2,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { FeedPlugBends } from '../../ui/LabDiagram'
 import { DrawingPanel } from './DrawingPanel'
 
+import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 // The lead half out of the jack: a dark picture under hot colour, on a set
@@ -14,8 +15,12 @@ const START = {
   noiseIre: 2,
 }
 
+const RESETS: readonly LabReset[] = [
+  { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz'] },
+]
+
 export const LumaslipPanel = (props: StoryProps) => (
-  <DrawingPanel {...props} name="lumaslip" start={START}>
+  <DrawingPanel {...props} name="lumaslip" start={START} resets={RESETS}>
     <FeedPlugBends />
   </DrawingPanel>
 )

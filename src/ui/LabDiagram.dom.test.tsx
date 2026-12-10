@@ -170,3 +170,32 @@ describe('the deflection drawing on a lab page', () => {
     expect(last()?.abl).toBeCloseTo(0.05)
   })
 })
+
+describe('the reset buttons under a lab drawing', () => {
+  test('put a moved slider back where the story started it', () => {
+    const writes: Controls[] = []
+    const start = { ...DEFAULT_CONTROLS, vHold: 0.15, hDetuneHz: 40 }
+    render(
+      <LabDrawing
+        name={String(Math.random())}
+        start={start}
+        resets={[{ label: 'line oscillator', keys: ['hDetuneHz'] }]}
+        onChange={c => writes.push(c)}
+      >
+        <SyncBends />
+      </LabDrawing>,
+    )
+    const reset = screen.getByRole('button', {
+      name: 'Reset line oscillator',
+    })
+    expect(reset).toHaveProperty('disabled', true)
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'line oscillator' }), {
+      key: 'ArrowRight',
+    })
+    expect(writes.at(-1)?.hDetuneHz).toBe(50)
+    expect(reset).toHaveProperty('disabled', false)
+    fireEvent.click(reset)
+    expect(writes.at(-1)?.hDetuneHz).toBe(40)
+    expect(reset).toHaveProperty('disabled', true)
+  })
+})

@@ -15,11 +15,11 @@ import {
   UHF_GHOSTS,
   wear,
 } from '../looks'
+import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
 
 import type { ControlKey, Controls } from '../../core/controls'
-import type { Engine } from '../../core/gpu/pipeline'
 import type { Ears } from '../aerial'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
@@ -163,16 +163,7 @@ const reach = (station: Station | undefined, ears: Ears): Partial<Controls> =>
 const SETTLE_MS = 450
 const WEAK = { rfSnow: 0.45, rfMistuneMHz: 1.6, vHold: 0.1, vFreqHz: 57.5 }
 const OFF_AIR = { rfSnow: 1, rfMistuneMHz: 1.2, vHold: 0.1, vFreqHz: 57.5 }
-const AFTERGLOW = {
-  phosphor: 0.9,
-  phosphorBleed: 0.25,
-  crtBloom: 0.8,
-  crtHalation: 0.6,
-}
-const DARK = { vSize: 0.01, crtCutoff: 0.97 }
 const TUNE_IN = [0.05, 0.75] as const
-
-const ease = (t: number) => 1 - (1 - t) ** 3
 
 const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo)
 const either = () => (Math.random() < 0.5 ? -1 : 1)
@@ -204,33 +195,6 @@ const thumped = (): Partial<Controls> =>
         )
 
 const JOLT_MS = 380
-
-function glide(
-  engine: Engine,
-  from: Partial<Controls>,
-  to: Partial<Controls>,
-  ms: number,
-  delayMs = 0,
-) {
-  const keys = Object.keys(to).filter(
-    (k): k is ControlKey => k in from && k in DEFAULT_CONTROLS,
-  )
-  const start = performance.now() + delayMs
-  engine.applyControls(from)
-  let frame = requestAnimationFrame(function step(now) {
-    const t = ease(Math.max(0, Math.min(1, (now - start) / ms)))
-    engine.applyControls(
-      Object.fromEntries(
-        keys.map(k => {
-          const a = from[k] ?? 0
-          return [k, a + ((to[k] ?? a) - a) * t]
-        }),
-      ),
-    )
-    if (t < 1) frame = requestAnimationFrame(step)
-  })
-  return () => cancelAnimationFrame(frame)
-}
 
 const gain = (level: number) => 1.5 * (level / VOLUME_STEPS) ** 2
 
@@ -310,19 +274,10 @@ export function ClickerPanel({
       if (wasOff.current) {
         wasOff.current = false
         stops.push(
-          glide(
-            engine,
-            { crtCutoff: DARK.crtCutoff },
-            { crtCutoff: patch.crtCutoff ?? DEFAULT_CONTROLS.crtCutoff },
-            1500,
-          ),
-          glide(
-            engine,
-            { vSize: DARK.vSize },
-            { vSize: patch.vSize ?? DEFAULT_CONTROLS.vSize },
-            500,
-            350,
-          ),
+          ...switchOn(engine, {
+            crtCutoff: patch.crtCutoff ?? DEFAULT_CONTROLS.crtCutoff,
+            vSize: patch.vSize ?? DEFAULT_CONTROLS.vSize,
+          }),
         )
       }
       const locked = {
@@ -381,22 +336,7 @@ export function ClickerPanel({
     } else {
       wasOff.current = true
       engine.setModSlots([])
-      engine.applyControls(AFTERGLOW)
-      stops.push(
-        glide(
-          engine,
-          { vSize: engine.getControls().vSize },
-          { vSize: DARK.vSize },
-          90,
-        ),
-        glide(
-          engine,
-          { crtCutoff: 0 },
-          { crtCutoff: DARK.crtCutoff },
-          900,
-          140,
-        ),
-      )
+      stops.push(...switchOff(engine))
     }
     return () => {
       tuned = false

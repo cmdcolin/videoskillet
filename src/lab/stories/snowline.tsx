@@ -2,6 +2,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { TrackingBends } from '../../ui/LabDiagram'
 import { DrawingPanel } from './DrawingPanel'
 
+import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 const START = {
@@ -16,8 +17,12 @@ const START = {
   noiseIre: 2,
 }
 
+const RESETS: readonly LabReset[] = [
+  { label: 'tracking', keys: ['trackAmt', 'trackPos'] },
+]
+
 export const SnowlinePanel = (props: StoryProps) => (
-  <DrawingPanel {...props} name="snowline" start={START}>
+  <DrawingPanel {...props} name="snowline" start={START} resets={RESETS}>
     <TrackingBends />
   </DrawingPanel>
 )

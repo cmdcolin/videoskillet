@@ -3,6 +3,7 @@ import { SyncBends } from '../../ui/LabDiagram'
 import { BROADCAST } from '../looks'
 import { DrawingPanel } from './DrawingPanel'
 
+import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 const START = {
@@ -14,8 +15,13 @@ const START = {
   noiseIre: 2,
 }
 
+const RESETS: readonly LabReset[] = [
+  { label: 'line oscillator', keys: ['hDetuneHz'] },
+  { label: 'frame oscillator', keys: ['vFreqHz'] },
+]
+
 export const SlantrollPanel = (props: StoryProps) => (
-  <DrawingPanel {...props} name="slantroll" start={START}>
+  <DrawingPanel {...props} name="slantroll" start={START} resets={RESETS}>
     <SyncBends />
   </DrawingPanel>
 )

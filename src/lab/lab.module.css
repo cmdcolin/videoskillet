@@ -300,6 +300,12 @@
   box-shadow: var(--shadow-pop);
 }
 
+.docs[inert] .drawing,
+.docs[inert] .pad,
+.docs[inert] .booth {
+  opacity: 0.4;
+}
+
 .docs {
   max-width: 44rem;
   color: var(--fg2);
@@ -326,9 +332,18 @@
   margin-bottom: var(--space-md);
   border: 1px solid var(--border);
   border-radius: var(--ctl-radius);
-  background: var(--surface);
+  background:
+    linear-gradient(var(--border-faint), var(--border-faint)) center / 1px 100%
+      no-repeat,
+    linear-gradient(var(--border-faint), var(--border-faint)) center / 100% 1px
+      no-repeat,
+    var(--surface);
   touch-action: none;
-  cursor: crosshair;
+  cursor: move;
+}
+
+.padTools {
+  margin-bottom: var(--space-md);
 }
 
 .corner {
@@ -361,12 +376,44 @@
 
 .puck {
   position: absolute;
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--bg);
   border-radius: 50%;
   background: var(--accent);
+  box-shadow:
+    0 0 0 0.45rem color-mix(in srgb, var(--accent) 16%, transparent),
+    0 0 0 calc(0.45rem + 1px) color-mix(in srgb, var(--accent) 55%, transparent);
   transform: translate(-50%, -50%);
   pointer-events: none;
+}
+
+.pad:hover .puck {
+  box-shadow:
+    0 0 0 0.45rem color-mix(in srgb, var(--accent) 30%, transparent),
+    0 0 0 calc(0.45rem + 1px) var(--accent);
+}
+
+.pad[data-touched='false'] .puck::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation: pad-ping 2.4s ease-out infinite;
+}
+
+@keyframes pad-ping {
+  0% {
+    transform: scale(1.6);
+    opacity: 0.8;
+  }
+
+  70%,
+  100% {
+    transform: scale(3.6);
+    opacity: 0;
+  }
 }
 
 .booth {
@@ -486,7 +533,7 @@
   }
 }
 
-.lab button:not(:where(.drawing *)) {
+.lab button:not(:where(.drawing *, .padTools *)) {
   padding: var(--btn-pad-y) var(--space-sm);
   border: 1px solid var(--border);
   border-radius: var(--ctl-radius);
@@ -496,7 +543,7 @@
   cursor: pointer;
 }
 
-.lab button:not(:where(.drawing *)):hover {
+.lab button:not(:where(.drawing *, .padTools *)):hover {
   background: var(--ctl-bg-hover);
 }
 
@@ -767,7 +814,12 @@
 }
 
 .drawing {
-  max-width: 44rem;
   margin-bottom: var(--space-md);
   line-height: normal;
+}
+
+.docs:has(.drawing) {
+  width: 90%;
+  max-width: 32rem;
+  margin-inline: auto;
 }

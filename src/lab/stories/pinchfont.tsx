@@ -6,6 +6,7 @@ import { useBroadcast } from '../broadcast'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
 
+import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 const STATION = 2
@@ -23,6 +24,13 @@ const START = {
   cgHueDeg: 40,
   cgFill: 90,
 }
+
+const RESETS: readonly LabReset[] = [
+  {
+    label: 'all lines',
+    keys: ['cgPageAddr', 'cgRomAddr', 'cgRomData', 'cgRomCross'],
+  },
+]
 
 export function PinchfontPanel({
   engine,
@@ -43,6 +51,7 @@ export function PinchfontPanel({
       <LabDrawing
         name="pinchfont"
         start={START}
+        resets={RESETS}
         onChange={controls => engine.applyControls(controls)}
       >
         <ChyronBends />
