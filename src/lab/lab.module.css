@@ -1182,3 +1182,45 @@
   box-shadow: 0 3px 0 #000;
   color: #f0ece2;
 }
+
+.lamp {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 12px;
+  max-width: 30rem;
+  padding: 10px 14px;
+  border: 2px solid #050505;
+  border-radius: 4px;
+  background: #2a2520;
+  box-shadow: 4px 6px 0 rgb(0 0 0 / 0.45);
+  font-family:
+    'Arial Narrow', 'Roboto Condensed', 'Liberation Sans Narrow', sans-serif;
+  font-weight: 700;
+}
+
+.bulb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fff6d0, #ffc24a 60%, #a8640c);
+  box-shadow: 0 0 14px #ffc24a;
+}
+
+.lab .lamp .tracking button {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid #000;
+  border-radius: 3px;
+  background: #34322e;
+  box-shadow: 0 3px 0 #000;
+  color: #f0ece2;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+.lab .lamp .tracking button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #000;
+}

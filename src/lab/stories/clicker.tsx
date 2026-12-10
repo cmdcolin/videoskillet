@@ -7,6 +7,7 @@ import { CUTS, ROOM, SUFFIX, tvVideo } from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
+import { useLamp, useTraffic } from '../interference'
 import styles from '../lab.module.css'
 import {
   BROADCAST,
@@ -26,6 +27,7 @@ import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
 import { CableBox } from './cablebox'
+import { Lamp } from './lamp'
 import { Deck } from './vcr'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -311,7 +313,10 @@ export function ClickerPanel({
   const steady = useRef<Partial<Controls>>({})
   const box = useCableBox(engine, on)
   const wired = STATIONS.get(number)?.wired === true
-  usePlanes(engine, steady, on && STATIONS.has(number) && !wired)
+  const listening = on && STATIONS.has(number) && !wired
+  usePlanes(engine, steady, listening)
+  useTraffic(engine, listening)
+  const lamp = useLamp(engine, listening)
 
   useEffect(() => {
     tapes.prime([...STATIONS.keys()])
@@ -340,6 +345,7 @@ export function ClickerPanel({
         ...(station === undefined ? {} : STATION_BUG),
         ...(station === undefined ? OFF_AIR : WEAK),
         ...box.controls,
+        ...lamp.controls,
         ...faults,
       }
       wear(engine, { patch, mod: station?.look.mod })
@@ -726,6 +732,7 @@ export function ClickerPanel({
       </ul>
       <Deck {...deck} />
       <CableBox {...box} />
+      <Lamp {...lamp} />
       <button type="button" className={styles.whack} onClick={thump}>
         whack the set
       </button>
