@@ -104,7 +104,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.3, right: 0.45 },
       snow: 0.05,
       mistune: 0,
-      listing: 'Premium (scrambled channel)',
+      listing: 'Premium (carrier-gate scrambler)',
     },
   ],
   [
