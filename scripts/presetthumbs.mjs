@@ -112,6 +112,21 @@ const orbitingFace = () => {
   ])
 }
 
+// The face circling on a transparent field, for the alpha keyer, so each copy
+// the loop bus leaves lands where nothing else is.
+const orbitingCutout = () => {
+  const face = disc('cutout.png', 240, [
+    ...['-modulate', '130,170', '-sigmoidal-contrast', '4,50%'],
+  ])
+  return ffmpeg('cutout.webm', [
+    ...['-f', 'lavfi', '-i', 'color=c=black@0:s=754x480:r=60,format=rgba'],
+    ...['-loop', '1', '-i', face, '-filter_complex'],
+    "[0][1]overlay=x='257+250*sin(2*PI*t*0.9)':y='120+100*cos(2*PI*t*0.9)':format=auto,format=yuva420p",
+    ...['-t', '4', '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p'],
+    ...['-auto-alt-ref', '0', '-b:v', '0', '-crf', '30'],
+  ])
+}
+
 const faceOnGreen = () =>
   magick('face-on-green.png', [
     ...['-size', '754x480', 'xc:#00bf00'],
@@ -202,6 +217,10 @@ const RECIPES = {
   verticalHoldGone: { at: '2.95' },
   crushedSyncInTheDark: { at: '0.8' },
   tornCircleInTheDark: { at: '1.5' },
+  // The diamond's torn edges only show over a darker picture.
+  diamondTearInTheDark: { at: '1.5', a: darkened(55) },
+  heldGhostsInTheDark: { at: '2', a: orbitingFace },
+  zebraTrails: { at: '2', b: orbitingCutout },
 }
 
 const usualMoment = flag('at', '2.5')
