@@ -131,11 +131,11 @@ use(
   'public/blog/lab-channel-clicker.webp (our effects)',
 )
 use(
-  '500px photo (42740396).jpeg',
+  'Portrait of a Macaw.jpg',
   'public/camthumbs/ (cropped, and under our effects, CC BY 3.0)',
 )
 use(
-  '500px photo (42740396).jpeg',
+  'Portrait of a Macaw.jpg',
   'public/presetthumbs/ (cropped, and under our effects, CC BY 3.0)',
 )
 use(

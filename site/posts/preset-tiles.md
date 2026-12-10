@@ -49,6 +49,8 @@ When you pick one of the presets we built around the video synth, we now put the
 synth on B, as its tile shows. If B already holds your own file, camera or
 screen share, we ask before we replace it.
 
-The photo in the tiles is by Stephon Joseph, from
-[Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:500px_photo_(42740396).jpeg>)
-under CC BY 3.0.
+The macaw in the tiles is by Bjørn Christian Tørrissen, from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_a_Macaw.jpg)
+under CC BY 3.0. The screenshot in this post shows our first photo, by
+[Stephon Joseph](<https://commons.wikimedia.org/wiki/File:500px_photo_(42740396).jpeg>),
+also under CC BY 3.0.
