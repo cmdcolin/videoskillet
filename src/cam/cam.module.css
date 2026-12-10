@@ -1216,7 +1216,8 @@
 /* On a phone held sideways, and on a tablet or a window wider than it is
    tall, the picture takes the full height and the controls move to a column
    on the right. */
-@media (orientation: landscape) and (max-height: 560px), (min-aspect-ratio: 5/4) {
+@media (orientation: landscape) and (max-height: 560px),
+  (min-aspect-ratio: 5/4) {
   .page {
     display: grid;
     grid-template-columns: 1fr 230px;
