@@ -1,6 +1,7 @@
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { CrawldialPanel } from './crawldial'
+import { HuewheelPanel } from './huewheel'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
 import { PinchfontPanel } from './pinchfont'
@@ -56,6 +57,14 @@ export const STORIES: readonly Story[] = [
     says: 'A cartoon on channel 2, with the fine-tuning knob a little off. The drawing plots the IF passband the tuner shapes: the picture carrier sits halfway down its Nyquist slope and the sound carrier sits in its trap 4.5 MHz above. Drag the picture carrier right and the sound carrier climbs out of the trap. The detector then multiplies it against the picture, so fine detail turns to crawling rainbow, a beat pattern rides over everything and the buzz in the sound grows. Drag it left and the picture carrier slides down the slope, which cuts the upper sideband: fine detail softens, and the colour holds while the burst shrinks, because the set turns its colour gain up to match. Then the colour killer trips and the colour drops out all at once.',
     calls: ['setVideoSource', 'applyControls'],
     Panel: CrawldialPanel,
+  },
+  {
+    id: 'huewheel',
+    name: 'Huewheel',
+    hint: 'Drag the spoke on the dial to turn the hue of each lap, and drag the peak on the plot above 1× to make the loop ring.',
+    says: 'A vision mixer with its frame store patched back into its own input, over a cartoon on channel 2. Each frame the fader mixes the program with the frame before it, so every moving shape leaves a trail of copies that fade a little on each lap. The store reads its frame back a fraction of a microsecond late, and on a composite loop that delay shifts the phase of the colour subcarrier: every 70 ns of delay turns the hue a quarter of the way round. The dial beside the loop shows how far one lap turns the hue, and dragging its spoke sets the delay, so each copy in a trail comes back a step further round the colour wheel. The plot under the loop shows the gain of one lap at each frequency, and a resonance in the return lifts one band to just under 1×. Drag the peak above the line and that band gains more on each lap than it loses, so the loop builds a pattern of its own at that frequency and covers the picture with it. Pull the peak back under the line and the pattern dies away. Slide the peak onto the colour subcarrier and the pattern becomes bands of colour over a picture that still holds.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: HuewheelPanel,
   },
   {
     id: 'booth',

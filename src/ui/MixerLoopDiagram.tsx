@@ -13,10 +13,10 @@ import {
   Wire,
   type WireLook,
 } from './DiagramParts'
-import { loopSlice } from './hueKey'
+import { BURST_ANGLE, loopSlice } from './hueKey'
 import { HueWheel, LevelBar, TurnDial } from './HueWheel'
 import { LapPlot } from './LapPlot'
-import { lapTurn, turnWords } from './lapTurn'
+import { delayForTurn, lapTurn, turnWords } from './lapTurn'
 import {
   BAND_MHZ,
   bandMHz,
@@ -82,11 +82,21 @@ const plotY = (g: number) =>
 // arcs on the frequency axis show where its products land. On its own
 // oscillator the bridge moves brightness up onto the subcarrier and chroma down
 // to brightness. On the program, the bridge moves chroma down to DC.
-export function MixerLoopDiagram() {
+const TURN_NUDGE_DEG = 15
+
+type Part = keyof typeof OPENS
+
+function MixerLoopDrawing({
+  rows,
+  first,
+}: {
+  rows: boolean
+  first: Part | null
+}) {
   const r = useReadings(MIXER_LOOP_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
   const store = use(ControlStoreContext)
-  const { beginHand, writeControls } = useControlsApi()
+  const { beginHand, writeControl, writeControls } = useControlsApi()
   const v = r.value
   const loop: MixerLoop = {
     mix: v('cfbMix'),
@@ -116,6 +126,14 @@ export function MixerLoopDiagram() {
     cfbClockPct: v('cfbClockPct'),
     cfbServoUs: v('cfbServoUs'),
   })
+  const turnMid = (turn.from + turn.to) / 2
+  const delay = sliderFor('cfbDelayUs')
+  const setTurn = (deg: number) =>
+    writeControl(
+      'cfbDelayUs',
+      snapToStep(delay, delayForTurn(store.get(), deg)),
+    )
+  const tip = BURST_ANGLE + (turnMid * Math.PI) / 180
   const right = inset ? PLOT.right : WIDE_RIGHT
   const x = (mhz: number) => plotX(mhz, right)
   const byProgram = v('cfbKeyExt') > 0.5
@@ -191,6 +209,7 @@ export function MixerLoopDiagram() {
   const back = (from: { x: number }, to: { x: number; w: number }) =>
     `M${from.x} ${BOT_Y} H${to.x + to.w}`
 
+  const open = openBox(boxes, pick.selected)
   return (
     <>
       <Diagram width={WIDTH} height={HEIGHT} label="mixer feedback loop">
@@ -353,7 +372,29 @@ export function MixerLoopDiagram() {
               </Label>
             )}
             {inset === 'turn' ? (
-              <TurnDial {...WHEEL} turn={turn} on={!off} arrow={arrow} />
+              <>
+                <TurnDial {...WHEEL} turn={turn} on={!off} arrow={arrow} />
+                <PlotHandle
+                  x={WHEEL.cx + WHEEL.radius * Math.cos(tip)}
+                  y={WHEEL.cy - WHEEL.radius * Math.sin(tip)}
+                  label="hue turn per lap"
+                  reading={`${turnWords(turn)}, ${v('cfbDelayUs').toFixed(3)} µs`}
+                  value={v('cfbDelayUs')}
+                  range={delay}
+                  onGrab={beginHand}
+                  onMove={at =>
+                    setTurn(
+                      ((Math.atan2(WHEEL.cy - at.y, at.x - WHEEL.cx) -
+                        BURST_ANGLE) *
+                        180) /
+                        Math.PI,
+                    )
+                  }
+                  onNudge={(dx, dy) =>
+                    setTurn(turnMid + (dy - dx) * TURN_NUDGE_DEG)
+                  }
+                />
+              </>
             ) : inset !== 'slice' ? null : byHue ? (
               <HueWheel
                 {...WHEEL}
@@ -419,7 +460,15 @@ export function MixerLoopDiagram() {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const MixerLoopDiagram = () => <MixerLoopDrawing rows first={null} />
+
+// The drawing with no rows under it, open on the frame store: the dial beside
+// the loop turns each lap's hue and the resonance peak drags on the plot.
+export const MixerLoopBends = () => (
+  <MixerLoopDrawing rows={false} first="store" />
+)

@@ -6,6 +6,7 @@ import {
   ChyronBends,
   FeedPlugBends,
   LabDrawing,
+  MixerLoopBends,
   RfTuningBends,
 } from './LabDiagram'
 
@@ -86,5 +87,34 @@ describe('the tuning drawing on a lab page', () => {
   test('says what a box does and draws no rows under it', () => {
     mount(<RfTuningBends />)
     expect(screen.queryAllByRole('slider')).toHaveLength(1)
+  })
+})
+
+describe('the mixer loop drawing on a lab page', () => {
+  test('turns the hue of each lap with the dial', () => {
+    const last = mount(<MixerLoopBends />, { cfbMix: 0.6 })
+    const dial = screen.getByRole('slider', { name: 'hue turn per lap' })
+    const degrees = () =>
+      Number(
+        /turns (\d+)°/.exec(dial.getAttribute('aria-valuetext') ?? '')?.[1],
+      )
+    expect(degrees()).toBe(13)
+    fireEvent.keyDown(dial, { key: 'ArrowRight' })
+    expect(last()?.cfbDelayUs).toBeGreaterThan(DEFAULT_CONTROLS.cfbDelayUs)
+    expect(Math.abs(degrees() - 28)).toBeLessThanOrEqual(1)
+    fireEvent.keyDown(dial, { key: 'ArrowUp' })
+    fireEvent.keyDown(dial, { key: 'ArrowUp' })
+    expect(degrees()).toBeLessThanOrEqual(3)
+  })
+
+  test('drags the resonance peak once the return has one', () => {
+    const last = mount(<MixerLoopBends />, {
+      cfbMix: 0.6,
+      cfbFilterMHz: 2.6,
+      cfbFilterBoost: 0.5,
+    })
+    const peak = screen.getByRole('slider', { name: 'loop resonance peak' })
+    fireEvent.keyDown(peak, { key: 'ArrowUp' })
+    expect(last()?.cfbFilterBoost).toBeGreaterThan(0.5)
   })
 })

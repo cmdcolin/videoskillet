@@ -58,3 +58,20 @@ export function turnWords(turn: LapTurn) {
   if (spread > SPREAD_MIN) return `fans ${Math.round(spread)}° a lap`
   return `turns ${Math.round(Math.abs(turn.from + turn.to) / 2)}° a lap`
 }
+
+const FULL = 4 * QUARTER
+const SAMPLE_US = 1e6 / SAMPLE_RATE
+
+// The delay that brings the middle of one lap's turn round to `deg`, reached
+// from the current delay by the shortest way round the U/V plane. A target
+// below zero delay is taken a full subcarrier cycle later.
+export function delayForTurn(
+  c: Pick<Controls, 'cfbDelayUs' | 'cfbLines' | 'cfbClockPct' | 'cfbServoUs'>,
+  deg: number,
+) {
+  const turn = lapTurn(c)
+  const off = deg - (turn.from + turn.to) / 2
+  const short = off - FULL * Math.round(off / FULL)
+  const delay = c.cfbDelayUs - (short / QUARTER) * SAMPLE_US
+  return delay < 0 ? delay + 4 * SAMPLE_US : delay
+}

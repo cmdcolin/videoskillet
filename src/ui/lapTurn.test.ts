@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { SAMPLE_RATE } from '../core/signal/constants'
-import { lapTurn } from './lapTurn'
+import { delayForTurn, lapTurn } from './lapTurn'
 
 const at = (over: Partial<typeof DEFAULT_CONTROLS>) =>
   lapTurn({ ...DEFAULT_CONTROLS, ...over })
@@ -40,5 +40,32 @@ describe('hue turn per lap of the mixer loop', () => {
     const servoUs = sampleUs
     const t = at({ cfbDelayUs: 2 * sampleUs, cfbServoUs: servoUs })
     expect(t.from - t.to).toBeCloseTo(0.925 * 90, 6)
+  })
+})
+
+describe('the delay that turns one lap to an angle', () => {
+  it('lands the turn on the angle asked for', () => {
+    for (const deg of [-170, -90, -13, 0, 45, 120]) {
+      const cfbDelayUs = delayForTurn(DEFAULT_CONTROLS, deg)
+      expect(at({ cfbDelayUs }).from).toBeCloseTo(deg, 6)
+    }
+  })
+
+  it('goes the shortest way round from the current delay', () => {
+    const now = DEFAULT_CONTROLS.cfbDelayUs
+    const next = delayForTurn(DEFAULT_CONTROLS, at({}).from - 30)
+    expect(next - now).toBeCloseTo((30 / 90) * sampleUs, 6)
+  })
+
+  it('takes a full cycle later rather than a delay below zero', () => {
+    const cfbDelayUs = delayForTurn({ ...DEFAULT_CONTROLS, cfbDelayUs: 0 }, 90)
+    expect(cfbDelayUs).toBeGreaterThan(0)
+    expect(at({ cfbDelayUs }).from).toBeCloseTo(90, 6)
+  })
+
+  it('aims the middle of a fanned turn', () => {
+    const c = { ...DEFAULT_CONTROLS, cfbClockPct: 0.05 }
+    const t = lapTurn({ ...c, cfbDelayUs: delayForTurn(c, 60) })
+    expect((t.from + t.to) / 2).toBeCloseTo(60, 6)
   })
 })

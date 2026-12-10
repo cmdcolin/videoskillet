@@ -16,6 +16,7 @@ import type { ReactNode } from 'react'
 
 export { ChyronBends } from './ChyronDiagram'
 export { FeedPlugBends } from './FeedCableDiagram'
+export { MixerLoopBends } from './MixerLoopDiagram'
 export { RfTuningBends } from './RfDiagram'
 
 const NONE = new Set<never>()
