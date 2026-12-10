@@ -384,6 +384,10 @@ cfbTrail  (trails)
   0..1 step 0.01  default 0
   Peak-hold decay in the loop's frame store: bright areas are retained and fade instead of being replaced. A frame synchronizer's smear, ahead of the phosphor.
 
+cfbFraming  (loop colour framing)
+  0=off 1=on  default 0
+  Whether the frame store keeps colour framing on its return to the loop. The subcarrier inverts every frame, so with strobe hold or trails the return alternates between in step and inverted against the live picture and cancels toward grey. On, the store reads those frames half a subcarrier cycle (140 ns) late, which inverts the carrier, so every lap comes back in step and keeps its colour. It also removes the frame's half turn from the lap, so a loop tuned with this off lands a half turn round the wheel.
+
 cfbFilterMHz  (loop resonance freq (0 off))
   0..5 step 0.05 MHz  default 0
   A resonant filter in the loop, centred here. Around 3.58 MHz it rings on the subcarrier; lower down it turns edges into repeating bars.

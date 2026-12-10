@@ -291,6 +291,7 @@ export const DEFAULT_CONTROLS = {
   cfbKeyAcceptDeg: 0, // hue wedge either side of it (0 = the box is a luma keyer)
   cfbHold: 0,
   cfbTrail: 0,
+  cfbFraming: 0, // 0 off, 1 the store's return to the loop keeps colour framing
   cfbFilterMHz: 0, // loop resonance center, 0 = flat loop
   cfbFilterQ: 0.5, // loop resonance selectivity
   cfbFilterBoost: 2, // added in-band loop gain once a center is set

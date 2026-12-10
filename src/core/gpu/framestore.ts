@@ -20,6 +20,10 @@
 //   the link has settled, freeze holds the last frame recorded and the loop bus
 //   builds its trails over it, and a source picked by hand leaves it alone, so
 //   a frozen picture can sit behind whatever is keyed in next.
+// - Colour framing on the return to the loop fader is a switch of its own. On,
+//   a frame of the other phase is read half a subcarrier cycle late, so every
+//   lap comes back on the live frame's phase, so strobe hold and trails
+//   stop alternating between in step and inverted and keep their colour.
 // - The character generator's bus fill is always colour framed. Its fill input
 //   is a switcher input, and a frame sync that fed one out of colour frame
 //   could not be timed into the switcher at all.
@@ -63,6 +67,8 @@ export interface StoreFrame {
   // Whether colour framing inverts the store's chroma this frame: it is on, and
   // the store was last written on the other subcarrier phase.
   flip: boolean
+  // The same for the store's return to the loop fader.
+  loopFlip: boolean
   // The `cgBus` value chyron reads: 0 its own characters, 1 the bus while the
   // store still tracks program, 2 the bus once the store holds.
   cgBus: number
@@ -123,11 +129,13 @@ export class FrameStore {
     const at = this.decide(c, bEnabled, frame, busy)
     const otherPhase = (frame - this.writtenAt) % 2 !== 0
     const flip = c.bKeyFillFraming > 0.5 && at.fill > 1.5 && otherPhase
+    const loopFlip = c.cfbFraming > 0.5 && otherPhase
     const bus = chyronReadsBus(c)
     if (at.records) this.writtenAt = frame
     return {
       ...at,
       flip,
+      loopFlip,
       cgBus: bus ? (this.loading ? 1 : 2) : 0,
       cgFlip: bus && otherPhase,
     }

@@ -81,6 +81,7 @@ describe('FrameStore', () => {
         records: true,
         fill: 0,
         flip: false,
+        loopFlip: false,
         cgBus: 0,
         cgFlip: false,
       })),
@@ -92,9 +93,30 @@ describe('FrameStore', () => {
     const c = keyed({ bKeyFill: 2, cfbHold: 2 })
     expect(Array.from({ length: 3 }, (_, i) => store.step(c, true, i))).toEqual(
       [
-        { records: true, fill: 0, flip: false, cgBus: 0, cgFlip: false },
-        { records: false, fill: 0, flip: false, cgBus: 0, cgFlip: false },
-        { records: false, fill: 0, flip: false, cgBus: 0, cgFlip: false },
+        {
+          records: true,
+          fill: 0,
+          flip: false,
+          loopFlip: false,
+          cgBus: 0,
+          cgFlip: false,
+        },
+        {
+          records: false,
+          fill: 0,
+          flip: false,
+          loopFlip: false,
+          cgBus: 0,
+          cgFlip: false,
+        },
+        {
+          records: false,
+          fill: 0,
+          flip: false,
+          loopFlip: false,
+          cgBus: 0,
+          cgFlip: false,
+        },
       ],
     )
     store.settle()
@@ -103,6 +125,7 @@ describe('FrameStore', () => {
       records: false,
       fill: 2,
       flip: false,
+      loopFlip: false,
       cgBus: 0,
       cgFlip: false,
     })
@@ -175,6 +198,34 @@ describe('FrameStore', () => {
     ])
     expect(flips({ cfbHold: 3 }).some(f => f)).toBe(false)
     expect(flips({ bKeyFill: 0, bKeyFillFraming: 1 }).some(f => f)).toBe(false)
+  })
+
+  it('flips the loop return on frames of the other phase when it is colour framed', () => {
+    const flips = (patch: Partial<Controls>) => {
+      const store = settled()
+      const c = { ...DEFAULT_CONTROLS, cfbMix: 0.9, ...patch }
+      return Array.from(
+        { length: 6 },
+        (_, i) => store.step(c, true, i).loopFlip,
+      )
+    }
+    expect(flips({ cfbFraming: 1 })).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+    ])
+    expect(flips({ cfbFraming: 1, cfbTrail: 0.5 })).toEqual([
+      false,
+      true,
+      false,
+      true,
+      false,
+      true,
+    ])
+    expect(flips({ cfbTrail: 0.5 }).some(f => f)).toBe(false)
   })
 
   it('shows the fill selected before on the frame freeze grabs', () => {

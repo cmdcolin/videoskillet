@@ -408,6 +408,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     cfbKeyLevel: c.cfbKeyLevel,
     cfbKeySoft: c.cfbKeySoft,
     cfbTrail: c.cfbTrail,
+    cfbFlip: 0,
     cfbFilterFc: (c.cfbFilterMHz * 1e6) / SAMPLE_RATE,
     cfbFilterQ: c.cfbFilterQ,
     cfbFilterBoost: c.cfbFilterBoost,

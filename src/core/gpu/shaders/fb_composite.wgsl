@@ -217,7 +217,13 @@ fn main(
   // the frame it reads the bottom of the one before.
   let back = P.cfbLines * f32(SPL);
   let base = i32(n) - i32(floor(back));
-  let off0 = f32(s) * P.cfbClock - P.cfbDelay - fract(back);
+  // Colour framing: a frame read back on the other subcarrier phase from the
+  // one it was written on is read half a subcarrier cycle late, two samples,
+  // which inverts its carrier and puts it in step with the live frame. The
+  // picture moves 140 ns with it, and the keyer and resonance below read the
+  // same shifted samples.
+  let framing = select(0.0, 2.0, P.cfbFlip > 0.5);
+  let off0 = f32(s) * P.cfbClock - P.cfbDelay - framing - fract(back);
   var pos = storeRead(base, off0);
   if (P.cfbServo != 0.0) {
     // The loop's delay trimmer replaced by a varactor hanging off the video

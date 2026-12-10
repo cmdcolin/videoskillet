@@ -449,6 +449,7 @@ export const PARAM_DEFS = [
   ['cfbKeyLevel', 'f32'], // key slice level, IRE
   ['cfbKeySoft', 'f32'], // key edge softness, IRE
   ['cfbTrail', 'f32'], // frame-store peak-hold decay (trails), 0 = plain capture
+  ['cfbFlip', 'f32'], // 1 when colour framing inverts the loop return's chroma this frame
   ['cfbFilterFc', 'f32'], // loop resonance center, cycles/sample (0 = flat loop)
   ['cfbFilterQ', 'f32'], // loop resonance selectivity, 0 broad .. 1 narrow/ringing
   ['cfbFilterBoost', 'f32'], // added in-band loop gain (self-oscillates past unity round trip)

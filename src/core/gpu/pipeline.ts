@@ -444,6 +444,7 @@ export class Engine implements EngineApi {
     records: false,
     fill: 0,
     flip: false,
+    loopFlip: false,
     cgBus: 0,
     cgFlip: false,
   }
@@ -2884,6 +2885,7 @@ export class Engine implements EngineApi {
     }
     vals.bKeyFill = this.store.fill
     vals.bKeyFillFlip = this.store.flip ? 1 : 0
+    vals.cfbFlip = this.store.loopFlip ? 1 : 0
     vals.bKeyFeed = this.bFeedOn() ? 1 : 0
     vals.cgBus = this.store.cgBus
     vals.cgFlip = this.store.cgFlip ? 1 : 0

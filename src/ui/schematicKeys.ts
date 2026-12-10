@@ -28,6 +28,7 @@ export const MIXER_LOOP_OPENS = {
   store: [
     'cfbHold',
     'cfbTrail',
+    'cfbFraming',
     'cfbGenlock',
     'cfbClockPct',
     'cfbLines',

@@ -351,6 +351,7 @@
 363 decoderSkewUs step=0.1 default=0
 364 bHPosUs step=0.1 default=0
 365 bVPosLines step=1 default=0
+366 cfbFraming step=1 default=0 choices=off|on
 
 # ?mod= sources, by name
 sine
