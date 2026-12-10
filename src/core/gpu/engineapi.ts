@@ -41,6 +41,7 @@ import type { AudioState } from '../signal/audiostate'
 import type { FaultPlan } from '../signal/fault'
 import type { GlidePlan } from '../signal/glide'
 import type { StabPlan } from '../signal/stab'
+import type { TvDisplay } from './captionrom'
 import type { FrameSink } from './frameread'
 import type { FrozenKind, RenderHealth } from './renderloop'
 import type { PullOpener, Relay, WrapHealth } from './videopump'
@@ -236,6 +237,10 @@ export interface EngineApi {
   // engine is handed them back rather than coming up mute.
   setCaption: (text: string) => void
   getCaption: () => string
+  // The set's own channel number and status line, in green on its raster.
+  // Empty strings take them down.
+  setTvDisplay: (display: TvDisplay) => void
+  getTvDisplay: () => TvDisplay
   // Re-arm the render loop after a transition (fullscreen exit, tab re-shown)
   // that can leave the browser having stopped delivering rAF callbacks. A no-op
   // on a healthy loop.

@@ -470,6 +470,54 @@ fn captionAt(x: u32, y: u32) -> vec2f {
   return vec2f(f32((romRead(cell & 0xffu, gy, y) >> gx) & 1u), 1.0);
 }
 
+// The set's channel and volume readout, painted on its own raster like the
+// caption, in green with a dot of black shadow below and to the right.
+const TV_GREEN = vec3f(0.1, 1.0, 0.2);
+const TV_CORNER_SX = 6u;
+const TV_CORNER_SY = 5u;
+const TV_CORNER_X0 = ACTIVE_W - TV_CORNER_COLS * GLYPH_W * TV_CORNER_SX - ACTIVE_W / 12u;
+const TV_CORNER_Y0 = ACTIVE_H / 12u;
+const TV_LINE_S = 2u;
+const TV_LINE_X0 = (ACTIVE_W - TV_LINE_COLS * GLYPH_W * TV_LINE_S) / 2u;
+const TV_LINE_Y0 = ACTIVE_H - ACTIVE_H / 5u;
+
+fn tvInk(cell: u32, gx: i32, gy: i32, line: u32) -> f32 {
+  var ink = 0.0;
+  let inGlyph = gx >= 0 && gy >= 0 && gx < i32(GLYPH_W) && gy < i32(GLYPH_H);
+  if (inGlyph && (cell & CC_SET) != 0u) {
+    if ((cell & CC_BLOCK) != 0u) {
+      let solid = gx > 0 && gx + 1 < i32(GLYPH_W) && gy > 1 && gy + 2 < i32(GLYPH_H);
+      ink = select(0.0, 1.0, solid);
+    } else {
+      ink = f32((romRead(cell & 0xffu, u32(gy), line) >> u32(gx)) & 1u);
+    }
+  }
+  return ink;
+}
+
+// (ink, shadow) for one screen pixel inside one row of the readout.
+fn tvRowAt(x: u32, y: u32, x0: u32, y0: u32, sx: u32, sy: u32, first: u32, cols: u32) -> vec2f {
+  var out = vec2f(0.0);
+  if (x >= x0 && y >= y0) {
+    let col = (x - x0) / (GLYPH_W * sx);
+    let row = (y - y0) / (GLYPH_H * sy);
+    if (col < cols && row == 0u) {
+      let cell = cc[first + col];
+      let gx = i32(((x - x0) % (GLYPH_W * sx)) / sx);
+      let gy = i32((y - y0) / sy);
+      out = vec2f(tvInk(cell, gx, gy, y), tvInk(cell, gx - 1, gy - 1, y));
+    }
+  }
+  return out;
+}
+
+fn tvAt(x: u32, y: u32) -> vec2f {
+  return max(
+    tvRowAt(x, y, TV_CORNER_X0, TV_CORNER_Y0, TV_CORNER_SX, TV_CORNER_SY, TV_CORNER, TV_CORNER_COLS),
+    tvRowAt(x, y, TV_LINE_X0, TV_LINE_Y0, TV_LINE_S, TV_LINE_S, TV_LINE, TV_LINE_COLS),
+  );
+}
+
 // The AC-coupled set's keyed clamp. The flyback keys it, so it samples what
 // the line oscillator takes for the back porch, between the end of its pulse
 // and the burst, and pulls that level to blanking. Four samples are one cycle
@@ -1122,6 +1170,9 @@ fn main(
       shown = mix(shown, vec3f(1.0), cap.x);
     }
   }
+  let tv = tvAt(gid.x, gid.y);
+  shown = mix(shown, vec3f(0.0), tv.y * (1.0 - tv.x));
+  shown = mix(shown, TV_GREEN, tv.x);
   // The gun's cutoff and gamma, applied as the screen is written (prelude):
   // crt_face then gathers emitted light and pays no pow per tap. The transfer
   // shapes the drive, so a gamma of 2 is a tube twice as steep as the one the

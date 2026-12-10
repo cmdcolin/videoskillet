@@ -12,7 +12,7 @@ instruments built on the package alone:
 
 - **Rabbit ears.** Dragging the picture aims an antenna, which sets the snow and
   the ghost.
-- **Channel clicker.** A VHF dial over seven channels of public-domain TV, each
+- **Channel clicker.** A TV remote over seven channels of public-domain TV, each
   with its own reception, including a scrambled premium channel.
 - **Loop pad.** A camera loop that the pad turns and zooms.
 - **Photo booth.** Your camera or a photo of your own as the source.
@@ -68,6 +68,9 @@ from the engine.
   bay does.
 - `setCaption(text)` sets the text that the caption decoder and the character
   generator draw.
+- `setTvDisplay({ corner, line })` sets the set's own green channel number and
+  status line, drawn on the set's raster after decoding. Each `█` in the line
+  draws a solid block, as a volume bar does, and empty strings clear both.
 - `preview(controls)` shows other controls until you call `preview(null)`.
 
 The package holds the signal path and leaves out the app's presets and slider

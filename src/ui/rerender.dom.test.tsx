@@ -120,6 +120,7 @@ class FakeEngine {
   readonly getStats = () => ({ fps: 0 })
   readonly getDbgView = () => 0
   readonly getCaption = () => ''
+  readonly getTvDisplay = () => ({ corner: '', line: '' })
   readonly glideTarget = () => null
   readonly frameNo = () => 0
   setControl(key: ControlKey, value: number) {

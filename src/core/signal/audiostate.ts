@@ -161,6 +161,7 @@ export class AudioState {
   private buzzSink: ((tap: Float32Array, drive: number) => void) | null = null
   private analysis: AnalysisSource | null = null
   private closed = false
+  private volume = 1
   level = 0
   hit = 0
 
@@ -210,6 +211,7 @@ export class AudioState {
       this.scratch = new Float32Array(analyser.fftSize)
       this.spectrum = new Float32Array(analyser.frequencyBinCount)
       const bus = ctx.createGain()
+      bus.gain.value = this.volume
       bus.connect(ctx.destination)
       const dry = ctx.createGain()
       dry.connect(bus)
@@ -439,6 +441,14 @@ export class AudioState {
   setDryLevel(level: number): void {
     const g = this.graph
     if (g !== null) ramp(g.dry, level, g.ctx.currentTime)
+  }
+
+  // The set's volume control. It stands after the sound detector, so the
+  // programme and the buzz turn down together.
+  setVolume(level: number): void {
+    this.volume = level
+    const g = this.graph
+    if (g !== null) ramp(g.bus, level, g.ctx.currentTime)
   }
 
   setReverbMix(reverb: number): void {

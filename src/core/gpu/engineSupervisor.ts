@@ -62,6 +62,7 @@ export function carryOver(created: Engine, dead: Engine | null): void {
     created.applyControls(dead.getControls())
     created.setDbgView(dead.getDbgView())
     created.setCaption(dead.getCaption())
+    created.setTvDisplay(dead.getTvDisplay())
     created.setSourceBEnabled(dead.sourceBOn)
     created.setSoundOut(dead.soundOutOn)
   }

@@ -59,6 +59,10 @@ import {
   GLYPH_COUNT,
   GLYPH_H,
   GLYPH_W,
+  TV_CORNER,
+  TV_CORNER_COLS,
+  TV_LINE,
+  TV_LINE_COLS,
 } from './captionrom'
 
 export const PARAM_DEFS = [
@@ -652,6 +656,10 @@ const CC_CR = ${CC_CR}u;
 const GLYPH_W = ${GLYPH_W}u;
 const GLYPH_H = ${GLYPH_H}u;
 const GLYPH_COUNT = ${GLYPH_COUNT}u;
+const TV_CORNER = ${TV_CORNER}u;
+const TV_CORNER_COLS = ${TV_CORNER_COLS}u;
+const TV_LINE = ${TV_LINE}u;
+const TV_LINE_COLS = ${TV_LINE_COLS}u;
 // The character-generator part both boxes are built around: a 2 KiB EPROM on
 // eleven address lines, holding a 1152-byte font with 896 bytes above it that
 // were never programmed. An erased cell on this part reads all ones, so an

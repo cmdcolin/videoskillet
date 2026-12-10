@@ -35,7 +35,22 @@ export const CC_SET = 1 << 9
 const FONT_LEN = GLYPH_COUNT * GLYPH_H
 export const CC_PAGE = FONT_LEN // first cell of page RAM
 export const CC_CURSOR = CC_PAGE + CC_ROWS * CC_COLS
-export const CC_BUF_LEN = CC_CURSOR + 1
+
+// The set's own channel and volume readout. Sets built after the decoder
+// mandate ran captions and the readout off one chip, so it shares this memory
+// and its font: the channel in the corner, and one line along the bottom.
+export const TV_CORNER_COLS = 3
+export const TV_LINE_COLS = 24
+export const TV_CORNER = CC_CURSOR + 1
+export const TV_LINE = TV_CORNER + TV_CORNER_COLS
+export const CC_BUF_LEN = TV_LINE + TV_LINE_COLS
+
+export interface TvDisplay {
+  corner: string
+  line: string
+}
+
+export const TV_DARK: TvDisplay = { corner: '', line: '' }
 
 // One u32 per glyph row, low bit leftmost. Wasteful against packing seven rows
 // into two words, and worth it: every read of this buffer is a row lookup, and
@@ -48,6 +63,44 @@ export function buildCaptionRom(): Uint32Array {
   const rom = new Uint32Array(CC_BUF_LEN)
   rom.set(CAPTION_FONT)
   return rom
+}
+
+const cellOf = (ch: string) => {
+  const code = ch.codePointAt(0) ?? 0x20
+  return ch === '█'
+    ? CC_BLOCK | CC_SET
+    : code >= GLYPH_FIRST && code < GLYPH_FIRST + GLYPH_COUNT
+      ? (code - GLYPH_FIRST) | CC_SET
+      : CC_SET
+}
+
+const cellsOf = (text: string, cols: number, start: number) => {
+  const row = new Uint32Array(cols)
+  Array.from(text)
+    .slice(0, cols - start)
+    .forEach((ch, c) => {
+      row[start + c] = cellOf(ch)
+    })
+  return row
+}
+
+// The readout's two pages, a full block drawn for each '█'. The channel sits
+// against the right of its corner and the line is centred.
+export function buildTvPage({ corner, line }: TvDisplay): Uint32Array {
+  const n = Math.min(Array.from(line).length, TV_LINE_COLS)
+  const page = new Uint32Array(TV_CORNER_COLS + TV_LINE_COLS)
+  page.set(
+    cellsOf(
+      corner,
+      TV_CORNER_COLS,
+      Math.max(0, TV_CORNER_COLS - Array.from(corner).length),
+    ),
+  )
+  page.set(
+    cellsOf(line, TV_LINE_COLS, Math.floor((TV_LINE_COLS - n) / 2)),
+    TV_CORNER_COLS,
+  )
+  return page
 }
 
 // The same memory laid out for a character generator that is *not* decoding

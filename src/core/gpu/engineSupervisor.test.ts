@@ -257,6 +257,7 @@ describe('superviseEngine', () => {
       getControls: () => ({ noiseIre: 4 }),
       getDbgView: () => 2,
       getCaption: () => 'hi',
+      getTvDisplay: () => ({ corner: '7', line: '' }),
       sourceBOn: true,
       soundOutOn: false,
     }
@@ -265,6 +266,7 @@ describe('superviseEngine', () => {
       applyControls: vi.fn(),
       setDbgView: vi.fn(),
       setCaption: vi.fn(),
+      setTvDisplay: vi.fn(),
       setSourceBEnabled: vi.fn(),
       setSoundOut: vi.fn(),
     }
@@ -278,6 +280,7 @@ describe('superviseEngine', () => {
     expect(next.applyControls).toHaveBeenCalledWith({ noiseIre: 4 })
     expect(next.setDbgView).toHaveBeenCalledWith(2)
     expect(next.setCaption).toHaveBeenCalledWith('hi')
+    expect(next.setTvDisplay).toHaveBeenCalledWith({ corner: '7', line: '' })
     expect(next.setSourceBEnabled).toHaveBeenCalledWith(true)
     expect(next.setSoundOut).toHaveBeenCalledWith(false)
   })

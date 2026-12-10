@@ -34,7 +34,16 @@ import { StabGate } from '../signal/stab'
 import { StrobeGate } from '../signal/strobe'
 import { SynthState } from '../signal/synthstate'
 import { BuzzRead } from './buzzread'
-import { buildCaptionRom, buildPage, CC_BUF_LEN, CC_PAGE } from './captionrom'
+import {
+  buildCaptionRom,
+  buildPage,
+  buildTvPage,
+  CC_BUF_LEN,
+  CC_CURSOR,
+  CC_PAGE,
+  TV_CORNER,
+  TV_DARK,
+} from './captionrom'
 import {
   gpuPowerFromSearch,
   initGpu,
@@ -111,6 +120,7 @@ import type { LineStateControls } from '../signal/linestate'
 import type { DeckPause } from '../signal/mixstate'
 import type { OsdStep } from '../signal/osdstate'
 import type { StabPlan } from '../signal/stab'
+import type { TvDisplay } from './captionrom'
 import type { Gpu, RenderTarget } from './context'
 import type { DestroyOptions, EngineApi } from './engineapi'
 import type { FeedSource } from './feedgates'
@@ -568,6 +578,7 @@ export class Engine implements EngineApi {
   private audioBuf: GPUBuffer
   private synthLineBuf: GPUBuffer
   private ccBuf: GPUBuffer
+  private tvDisplay = TV_DARK
   private cgBuf: GPUBuffer
   private buzzBuf: GPUBuffer
   private buzzRead: BuzzRead
@@ -1731,6 +1742,19 @@ export class Engine implements EngineApi {
     return this.captionState.text()
   }
 
+  setTvDisplay(display: TvDisplay): void {
+    this.tvDisplay = display
+    this.gpu.device.queue.writeBuffer(
+      this.ccBuf,
+      TV_CORNER * 4,
+      buildTvPage(display),
+    )
+  }
+
+  getTvDisplay(): TvDisplay {
+    return this.tvDisplay
+  }
+
   // A GPU-generated noise field (1 TV static, 2 VHS static); 0 restores the
   // texture path. Any real image/video source clears it.
   setNoiseSource(kind: number): void {
@@ -2285,7 +2309,7 @@ export class Engine implements EngineApi {
     const d = this.gpu.device
     const enc = d.createCommandEncoder()
     for (const b of this.stateBufs()) enc.clearBuffer(b)
-    enc.clearBuffer(this.ccBuf, CC_PAGE * 4)
+    enc.clearBuffer(this.ccBuf, CC_PAGE * 4, (CC_CURSOR + 1 - CC_PAGE) * 4)
     // A render pass whose only job is its `loadOp` — no shader and no bind
     // group, which is why the three textures carry RENDER_ATTACHMENT.
     for (const t of this.stateTexs()) {
