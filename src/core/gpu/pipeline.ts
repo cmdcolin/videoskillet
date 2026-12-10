@@ -455,10 +455,12 @@ export class Engine implements EngineApi {
   }
   private osd = new OsdState()
   private osdStep: OsdStep = OSD_IDLE
-  // The tracking control where the hand left it, before the modulation bay:
-  // the deck's display answers the knob, and a routing on the band position
-  // stands for the tape stretching under it.
+  // The tracking control before the modulation bay, and whether a hand turned
+  // it (setControl) since the display last looked. The deck's display answers
+  // the knob; a routing on the band position stands for the tape stretching
+  // under it, and a glide or a preset is not a hand.
   private trackKnob = DEFAULT_CONTROLS.trackPos
+  private trackTurned = false
   private modSlots: ModSlot[] = []
   // Last frame's wire-on-wire drive, keyed `slot * 2 + (depth ? 0 : 1)`. A Map
   // rather than an array so the engine needs no constant for how many slots the
@@ -1441,6 +1443,8 @@ export class Engine implements EngineApi {
     const checked = values[key]
     if (checked !== undefined) {
       this.endGlide()
+      this.trackTurned ||=
+        key === 'trackPos' && checked !== this.controls.trackPos
       this.controls[key] = checked
       if (FILTER_SET.has(key)) this.filtersDirty = true
       this.emitControls()
@@ -2727,13 +2731,17 @@ export class Engine implements EngineApi {
   // unseat the tracking on the same frame the word appears.
   private stepOsd(c: Controls): void {
     this.osdStep = this.osd.step(
-      c.osd > 0,
-      c.shuttleX,
-      this.trackKnob,
-      c.osdHoldS,
-      c.osdBlueS,
+      {
+        on: c.osd > 0,
+        shuttleX: c.shuttleX,
+        trackPos: this.trackKnob,
+        turned: this.trackTurned,
+        holdS: c.osdHoldS,
+        muteS: c.osdBlueS,
+      },
       this.now(),
     )
+    this.trackTurned = false
     if (this.osdStep.engaged) this.servo.kick(1)
   }
 

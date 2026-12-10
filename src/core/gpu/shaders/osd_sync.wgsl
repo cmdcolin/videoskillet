@@ -58,7 +58,7 @@ fn main(
       let k = i32(found & 511u) - REACH;
       let n = i32(row * SPL) + k;
       let before = comp[n - 1];
-      edge = f32(k - 1) + (before - slice) / (before - comp[n]);
+      edge = f32(k) - 0.5 + (before - slice) / (before - comp[n]);
     }
     edges[row] = edge;
   }

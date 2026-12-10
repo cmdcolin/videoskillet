@@ -3,7 +3,8 @@
 // picture search stay up for as long as the deck is in them. Picture search is
 // CUE forwards and REV backwards: FF and REW name winding with no picture.
 // The tape counter counts control-track pulses, so it runs with the tape: fast
-// in search, backwards in review, and not at all in pause.
+// in search, backwards in review, and not at all in pause. It reads zero when
+// the display comes on, which is PLAY going down on a freshly loaded tape.
 //
 // Turning the tracking control puts up TRACKING and a bar with a marker at the
 // control's setting for the hold time, in place of the transport word.
@@ -34,7 +35,7 @@ export interface OsdStep {
   label: number
   // The cell of the tracking bar the marker stands in.
   bar: number
-  // Seconds of tape past the heads since the take began, negative before it.
+  // Seconds of tape past the heads since PLAY, negative before it.
   counterS: number
   visible: boolean
   // The deck is still showing its blue background rather than the picture.
@@ -55,28 +56,34 @@ export const OSD_IDLE: OsdStep = {
   engaged: false,
 }
 
+export interface OsdInput {
+  on: boolean
+  shuttleX: number
+  // The tracking control's setting, and whether a hand turned it since the
+  // last step. A glide, a preset or a modulation routing moving the band is
+  // not a hand on the knob.
+  trackPos: number
+  turned: boolean
+  holdS: number
+  muteS: number
+}
+
 export class OsdState {
   private lastShuttle = 1
   private wasOn = false
   private shownAt = Number.NEGATIVE_INFINITY
-  private lastTrack = Number.NaN
   private trackedAt = Number.NEGATIVE_INFINITY
   private counterS = 0
   private lastMs = Number.NaN
 
   step(
-    on: boolean,
-    shuttleX: number,
-    trackPos: number,
-    holdS: number,
-    muteS: number,
+    { on, shuttleX, trackPos, turned, holdS, muteS }: OsdInput,
     nowMs: number,
   ): OsdStep {
     const engaged = on && !this.wasOn
     if (engaged || shuttleX !== this.lastShuttle) {
       this.shownAt = nowMs
     }
-    const turned = !Number.isNaN(this.lastTrack) && trackPos !== this.lastTrack
     this.trackedAt =
       !on || engaged
         ? Number.NEGATIVE_INFINITY
@@ -86,11 +93,10 @@ export class OsdState {
     const dtMs = Number.isNaN(this.lastMs)
       ? 0
       : Math.min(Math.max(nowMs - this.lastMs, 0), MAX_STEP_MS)
-    this.counterS += shuttleX * (dtMs / 1000)
+    this.counterS = engaged ? 0 : this.counterS + shuttleX * (dtMs / 1000)
     this.lastMs = nowMs
     this.wasOn = on
     this.lastShuttle = shuttleX
-    this.lastTrack = trackPos
     const hold = holdS * 1000
     const age = nowMs - this.shownAt
     const transport = osdLabel(shuttleX)

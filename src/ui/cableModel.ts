@@ -124,8 +124,8 @@ const throughCap = (line: readonly number[], cornerMHz: number) => {
 // An even line through the cable stages, in the shaders' order. A feed's lead
 // comes first, with its series capacitor (feed.wgsl). The program bus's chroma
 // pin and head-end scrambler are channel.wgsl's, and the polarity swap and the
-// termination are timebase.wgsl's. The echo is the line the cable carries,
-// five samples back.
+// termination are cable.wgsl's. The echo is the line the cable carries, five
+// samples back.
 export function cableLine(c: Cable, line = TEST_LINE): number[] {
   const flip = 1 - 2 * c.polarityFlip
   const load = c.seriesCapMHz > 0 ? SERIES_CAP_LOAD : 1
