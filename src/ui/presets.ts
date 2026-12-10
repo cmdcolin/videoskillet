@@ -1059,16 +1059,15 @@ export const PRESETS: PresetDef[] = [
     blurb: 'Composite fed back into itself — each line echoes into the next.',
     patch: {
       cfbMix: 0.85,
-      cfbDelayUs: 1.2,
+      cfbDelayUs: 1.117,
       cfbLines: 3,
       noiseIre: 1.5,
       cfbGenlock: 1,
-      cfbGain: 1.04,
+      cfbGain: 1.023,
     },
-    // The loop delay is also a hue rotation, so drifting it by a fraction of a
-    // microsecond walks the colour of every generation around the wheel while
-    // the geometry stays put.
-    mod: [{ target: 'cfbDelayUs', source: 'sine', rateHz: 0.12, depth: 0.01 }],
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'strobeTrails',
@@ -1079,11 +1078,14 @@ export const PRESETS: PresetDef[] = [
       cfbMix: 0.9,
       cfbTrail: 0.9,
       cfbHold: 3,
-      cfbDelayUs: 1.6,
+      cfbDelayUs: 1.537,
       noiseIre: 2,
       cfbGenlock: 1,
-      cfbGain: 1.06,
+      cfbGain: 1.014,
     },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'keyLoop',
@@ -1092,16 +1094,19 @@ export const PRESETS: PresetDef[] = [
     blurb:
       'Luma-keyed feedback. Only bright areas re-enter the loop and tunnel.',
     patch: {
-      cfbMix: 0.92,
+      cfbMix: 0.85,
       cfbKey: 0.85,
       cfbKeyLevel: 45,
       cfbKeySoft: 8,
-      cfbDelayUs: 1.5,
+      cfbDelayUs: 1.537,
       cfbLines: 2,
       noiseIre: 1.5,
       cfbGenlock: 1,
-      cfbGain: 1.05,
+      cfbGain: 0.98,
     },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'paperDolls',
@@ -1179,27 +1184,33 @@ export const PRESETS: PresetDef[] = [
       cfbMix: 0.9,
       cfbKey: -0.7,
       cfbLines: 4,
-      cfbDelayUs: 0.2,
+      cfbDelayUs: 0.14,
       noiseIre: 1.5,
       cfbGenlock: 1,
       cfbGain: 1.05,
     },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'ladderClimb',
     displayName: 'ladder climb',
     group: 'Feedback loops',
     blurb:
-      'Frame store walking six lines up per pass with its peak-hold left on: trails stack into a bleached ladder and tear the picture off its own edges.',
+      'Frame store walking six lines up per pass with its peak hold left on, so trails stack into a ladder and tear the picture off its own edges. The hold records every other frame, so on alternate frames the stored colour comes back inverted against the live picture, and the rungs flicker between two sets of colours.',
     patch: {
       cfbMix: 0.9,
-      cfbGain: 1.05,
+      cfbGain: 1.014,
       cfbLines: -6,
       cfbTrail: 0.85,
-      cfbDelayUs: 0.06,
+      cfbDelayUs: 0.14,
       noiseIre: 1.5,
       cfbGenlock: 1,
     },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'subcarrierSiren',
@@ -1368,7 +1379,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'subcarrier comb',
     group: 'Feedback loops',
     blurb:
-      'A mixer loop delayed by about a quarter of a subcarrier cycle, so what comes back is ninety degrees out and the hue steps round the wheel one generation at a time. Nothing here touches a colour control. The rotation is the delay, arriving as colour because the subcarrier went round the loop with the picture.',
+      'A mixer loop delayed 140 nanoseconds, two samples or half a subcarrier cycle. Each frame turns the subcarrier half a cycle as well, so the two cancel and every generation comes back in phase with the live picture, and the echoes stack their colour. The delay drifts by a fraction of a sample on a Lorenz attractor, which walks the stacked colour round the wheel with every colour control at rest.',
     patch: {
       cfbMix: 0.82,
       cfbGain: 0.98,
@@ -1376,11 +1387,8 @@ export const PRESETS: PresetDef[] = [
       chromaGain: 1.3,
       cfbGenlock: 1,
     },
-    // A hundred and forty nanoseconds is one sample; sweeping a fraction of one
-    // walks the whole wheel, so the picture cycles hue without a tint knob
-    // moving.
     mod: [
-      { target: 'cfbDelayUs', source: 'triangle', rateHz: 0.05, depth: 0.1 },
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
     ],
   },
   {
@@ -1391,34 +1399,32 @@ export const PRESETS: PresetDef[] = [
       'The loop bus multiplied against the live picture instead of summed with it. Subcarrier against subcarrier lands colour at sum and difference phases neither frame contained, and every product goes round to be multiplied again, so the spectrum folds over itself generation after generation rather than settling.',
     patch: {
       cfbMix: 0.9,
-      cfbGain: 1.06,
-      cfbDelayUs: 2.2,
+      cfbGain: 1.014,
+      cfbDelayUs: 2.095,
       cfbRing: 0.65,
       chromaGain: 1.2,
       cfbGenlock: 1,
     },
-    mod: [{ target: 'cfbRing', source: 'smooth', rateHz: 0.08, depth: 0.25 }],
+    mod: [
+      { target: 'cfbRing', source: 'smooth', rateHz: 0.08, depth: 0.25 },
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'ringLadder',
     displayName: 'ring ladder',
     group: 'Feedback loops',
     blurb:
-      'The loop offset two dozen lines a lap, with the return multiplied against the live program rather than summed into it. The offset stacks generations down the frame. The multiplier makes each one a product of the band above it and whatever the picture is doing there now, so instead of a ladder of copies the frame fills with blocks of colour at frequencies nothing in the chain is carrying.',
+      'The loop offset two dozen lines a lap, with the return multiplied against the live program rather than summed into it. The offset and the delay stack generations down the frame in diagonal rungs. Both inputs to the multiplier sit on one crystal, so the products land as brightness, and where the program is dark the product is zero and the rung goes black. Each lap lands in phase with the one before, so the rungs keep the colour of the picture that drew them.',
     patch: {
       cfbMix: 0.8,
       cfbGain: 1.02,
-      cfbDelayUs: 1.4,
+      cfbDelayUs: 1.537,
       cfbLines: 24,
       cfbRing: 0.7,
       chromaGain: 1.4,
       cfbGenlock: 1,
     },
-    // Walking the offset walks the rung spacing, so the mosaic re-lays itself
-    // at a new pitch rather than sitting where the first lap put it.
-    mod: [
-      { target: 'cfbLines', source: 'triangle', rateHz: 0.03, depth: 0.04 },
-    ],
   },
   {
     name: 'ringStorm',
@@ -1732,7 +1738,7 @@ export const PRESETS: PresetDef[] = [
       cfbMix: 0.85,
       cfbGain: 1.02,
       cfbClockPct: 0.3,
-      cfbDelayUs: 0.2,
+      cfbDelayUs: 0.279,
       cfbLines: 1,
       chromaGain: 1.9,
       noiseIre: 1.2,
@@ -1740,6 +1746,7 @@ export const PRESETS: PresetDef[] = [
     },
     mod: [
       { target: 'cfbClockPct', source: 'smooth', rateHz: 0.04, depth: 0.06 },
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
     ],
   },
   {
@@ -1773,11 +1780,11 @@ export const PRESETS: PresetDef[] = [
     displayName: 'colour in the dark',
     group: 'Feedback loops',
     blurb:
-      "The separator's chroma wire round the loop and the live brightness taken from the picture, so only the colour is fed back. Hue accumulates lap after lap and keeps turning through the delay's rotation, while the picture under it stays sharp and current. What builds up is colour detached from the thing that cast it, drifting across a subject that has not moved. Nothing is smeared, because brightness never enters the loop: the edges are as crisp as the source and the colour on them is minutes old. The slice is on nothing here and the key is out. What decides where colour survives is only how far round the wheel it has already turned.",
+      "The separator's chroma wire round the loop and the live brightness taken from the picture, so only the colour is fed back. Each lap lands in phase, so hue accumulates lap after lap while the picture under it stays sharp and current, and the delay drifts by a fraction of a sample to walk that colour round the wheel. What builds up is colour detached from the thing that cast it, drifting across a subject that has not moved. Nothing is smeared, because brightness never enters the loop: the edges are as crisp as the source and the colour on them is minutes old. The slice is on nothing here and the key is out.",
     patch: {
       cfbMix: 0.88,
       cfbGain: 1.02,
-      cfbDelayUs: 0.35,
+      cfbDelayUs: 0.419,
       cfbLines: 2,
       cfbReturn: 1,
       chromaGain: 2.2,
@@ -1785,6 +1792,9 @@ export const PRESETS: PresetDef[] = [
       noiseIre: 1.2,
       cfbGenlock: 1,
     },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'greyUnderTheColour',
@@ -1794,8 +1804,8 @@ export const PRESETS: PresetDef[] = [
       "The other wire off the same separator, with the live colour recombined over it. Brightness alone goes round, so the trails a moving subject leaves are grey rungs stacking four lines up a lap, and the colour laid over them is the picture's own, current and in the wrong place, because it belongs to where the subject is now rather than to the ladder of where it was. The sync tip is on the luma wire too, so this return still disturbs the receiver. The accumulation pulls at where each line starts, and the ladder tears along with the picture instead of sitting behind it.",
     patch: {
       cfbMix: 0.9,
-      cfbGain: 1.06,
-      cfbDelayUs: 0.2,
+      cfbGain: 1.014,
+      cfbDelayUs: 0.14,
       cfbLines: -4,
       cfbReturn: 2,
       cfbTrail: 0.45,
@@ -1804,6 +1814,9 @@ export const PRESETS: PresetDef[] = [
       noiseIre: 1.5,
       cfbGenlock: 0.6,
     },
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'noColourToTrade',
@@ -1945,7 +1958,7 @@ export const PRESETS: PresetDef[] = [
     patch: {
       cfbMix: 0.88,
       cfbGain: 1,
-      cfbDelayUs: 0.9,
+      cfbDelayUs: 0.978,
       cfbLines: -2,
       rfMistuneMHz: 1.4,
       chromaGain: 1.8,
@@ -1954,6 +1967,7 @@ export const PRESETS: PresetDef[] = [
     },
     mod: [
       { target: 'rfMistuneMHz', source: 'smooth', rateHz: 0.04, depth: 0.15 },
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
     ],
   },
   {
@@ -2089,16 +2103,18 @@ export const PRESETS: PresetDef[] = [
     displayName: 'lorenz loop',
     group: 'Feedback loops',
     blurb:
-      "The mixer loop's delay driven by a Lorenz attractor rather than an oscillator. The echo spacing never repeats and never settles, so the structure the loop builds never lands twice in the same place. Aperiodic without being random, which is the difference between this and shaking the control.",
+      "The mixer loop's delay driven by a Lorenz attractor over a fraction of a sample. Each lap lands within a few tens of degrees of in phase, so the two-microsecond echoes keep their colour, and the attractor walks that colour round the wheel on a path that never repeats and never settles.",
     patch: {
       cfbMix: 0.82,
       cfbGain: 1.02,
-      cfbDelayUs: 2,
+      cfbDelayUs: 1.956,
       cfbLines: 1,
       chromaGain: 1.4,
       cfbGenlock: 1,
     },
-    mod: [{ target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.5, depth: 0.06 }],
+    mod: [
+      { target: 'cfbDelayUs', source: 'lorenz', rateHz: 0.3, depth: 0.0006 },
+    ],
   },
   {
     name: 'strobeBloom',
@@ -2271,6 +2287,184 @@ export const PRESETS: PresetDef[] = [
       fbVign: 0.35,
       fbBlack: 0.04,
     },
+  },
+  {
+    name: 'colourWalksOffTheEdges',
+    displayName: 'colour walks off the edges',
+    group: 'Feedback loops',
+    blurb:
+      'A camera loop a little under unity, pointed at a set whose chroma runs half a microsecond behind its luma, on colour-under tape. Every lap prints the colour another half microsecond to the right of the edge that cast it, so hue smears off whatever moves while the brightness stays sharp. The chroma delay wanders on a Lorenz attractor, and the smear stretches and shrinks with it.',
+    patch: {
+      chromaGain: 1.4,
+      colorUnderMix: 1,
+      ycDelayNs: 490,
+      fbMix: 0.75,
+      fbZoom: 1.004,
+      fbGain: 1.05,
+      fbFocus: 0,
+    },
+    mod: [{ target: 'ycDelayNs', source: 'lorenz', rateHz: 0.2, depth: 0.1 }],
+  },
+  {
+    name: 'colourInPieces',
+    displayName: 'colour in pieces',
+    group: 'Feedback loops',
+    blurb:
+      'The same late-chroma camera loop into a set with its colour killer off, its burst-lock loops thirty and forty lines slow, and differential phase turning hue with brightness. The decoder chases colour that every lap moves further off its edge and never catches it, so the frame breaks into slabs of red and green that follow the subject around.',
+    patch: {
+      chromaGain: 1.4,
+      matrixClip: 1,
+      killThresh: 0,
+      accLagLines: 30,
+      afpcLagLines: 40,
+      colorUnderMix: 1,
+      ycDelayNs: 490,
+      diffGain: 0.4,
+      diffPhaseDeg: 40,
+      fbMix: 0.75,
+      fbZoom: 1.004,
+      fbGain: 1.05,
+      fbFocus: 0,
+    },
+    mod: [
+      { target: 'ycDelayNs', source: 'lorenz', rateHz: 0.2, depth: 0.1 },
+      { target: 'diffPhaseDeg', source: 'lorenz', rateHz: 0.15, depth: 0.15 },
+    ],
+  },
+  {
+    name: 'shadowsHalfDecoded',
+    displayName: 'shadows half decoded',
+    group: 'Feedback loops',
+    blurb:
+      "A mixer loop keyed to the dark parts of the picture and stepped four lines a lap, on a scrambled channel the set is half managing to decode. The receiver's burst lock lags the scrambler, so the shadows come round blue, violet and green, climb the frame in rungs, and keep the wrong colour while the highlights stay as they were shot.",
+    patch: {
+      chromaGain: 1.4,
+      burstLock: 0.65,
+      matrixClip: 0.5,
+      scDetuneKHz: 0.03,
+      killThresh: 5,
+      accLagLines: 15,
+      afpcLagLines: 20,
+      hHold: 0.32,
+      syncSlicer: 1,
+      hvSagUs: 7,
+      hvRing: 0.35,
+      hDetuneHz: 2,
+      scramble: 0.35,
+      noiseIre: 2.5,
+      agc: 0.35,
+      cfbMix: 0.9,
+      cfbGain: 1.05,
+      cfbDelayUs: 0.14,
+      cfbLines: 4,
+      cfbKey: -0.7,
+      cfbGenlock: 1,
+    },
+    mod: [
+      { target: 'scDetuneKHz', source: 'lorenz', rateHz: 0.2, depth: 0.000025 },
+    ],
+  },
+  {
+    name: 'negativeZebra',
+    displayName: 'negative zebra',
+    group: 'Feedback loops',
+    blurb:
+      'The same shadow-keyed loop on an SSAVI channel, whose scrambler inverts the picture on some lines and not others. The loop feeds those inverted lines back into the shadows four lines higher every lap, so the dark parts of the picture fill with black-and-white stripes that climb over a pale, negative-tinted subject.',
+    patch: {
+      chromaGain: 1.4,
+      matrixClip: 0.5,
+      killThresh: 1,
+      accLagLines: 15,
+      afpcLagLines: 20,
+      hHold: 0.3,
+      hvSagUs: 7,
+      hvRing: 0.35,
+      hDetuneHz: 1,
+      scramble: 0.43,
+      scrambleMode: 2,
+      noiseIre: 2.5,
+      agc: 0.3,
+      cfbMix: 0.9,
+      cfbGain: 1.05,
+      cfbDelayUs: 0.14,
+      cfbLines: 4,
+      cfbKey: -0.7,
+      cfbGenlock: 1,
+    },
+  },
+  {
+    name: 'warmTornShadows',
+    displayName: 'warm torn shadows',
+    group: 'Feedback loops',
+    blurb:
+      "Two loops. The mixer loop, keyed to the shadows, multiplies its return by its own oscillator running 6 kHz off the house crystal, which turns the shadows' brightness into hue that slides along each line. A camera loop turning a quarter of a degree a lap sits over it, and the set's chroma runs late. The shadows tear sideways in rainbow fringes while the lit parts of the picture stay hot and hold still.",
+    patch: {
+      chromaGain: 1.6,
+      ycDelayNs: 420,
+      fbMix: 0.6,
+      fbRotateDeg: 0.25,
+      fbGain: 1.04,
+      fbFocus: 0,
+      cfbMix: 0.92,
+      cfbGain: 1.14,
+      cfbDelayUs: 0.8,
+      cfbLines: 2,
+      cfbKey: -1,
+      cfbKeyLevel: 32,
+      cfbKeySoft: 14,
+      cfbRing: 1,
+      cfbRingSrc: 1,
+      cfbCarrierKHz: 6,
+      cfbGenlock: 1,
+    },
+    mod: [
+      { target: 'cfbCarrierKHz', source: 'lorenz', rateHz: 0.2, depth: 0.04 },
+      { target: 'ycDelayNs', source: 'lorenz', rateHz: 0.2, depth: 0.1 },
+    ],
+  },
+  {
+    name: 'swimmingRainbow',
+    displayName: 'swimming rainbow',
+    group: 'Feedback loops',
+    blurb:
+      "A synth oscillator at field rate sweeps a delay line in input A's cable, so the picture sways down the frame and its hue turns with the sway. That goes into the late-chroma camera loop, which stacks each lap's turned colour on the last, so the sway leaves flowing rainbow bands. On a dark source the bands take over the subject.",
+    patch: {
+      synthAHz: 60,
+      synthDriftPct: 3,
+      synthJitterUs: 8,
+      synthDelayUs: 6,
+      chromaGain: 1.4,
+      colorUnderMix: 1,
+      ycDelayNs: 490,
+      fbMix: 0.75,
+      fbZoom: 1.004,
+      fbGain: 1.05,
+      fbFocus: 0,
+    },
+    mod: [{ target: 'synthDelayUs', source: 'level', rateHz: 1, depth: 0.1 }],
+  },
+  {
+    name: 'swayingInTheDark',
+    displayName: 'swaying in the dark',
+    group: 'Feedback loops',
+    blurb:
+      "The field-rate synth swaying the picture through the delay line in input A's cable, into a mixer loop that sends only the colour round and takes brightness from the live picture. The edges stay sharp and sway, and rainbow fringes trail behind them where the colour of earlier laps is still going round.",
+    patch: {
+      synthAHz: 60,
+      synthDriftPct: 3,
+      synthJitterUs: 8,
+      synthDelayUs: 6,
+      chromaGain: 2.2,
+      noiseIre: 1.2,
+      crtSat: 1.3,
+      cfbMix: 0.88,
+      cfbGain: 1.02,
+      cfbDelayUs: 0.419,
+      cfbLines: 2,
+      cfbReturn: 1,
+      cfbGenlock: 1,
+    },
+    mod: [{ target: 'synthDelayUs', source: 'level', rateHz: 1, depth: 0.1 }],
   },
   {
     name: 'cleanDissolve',

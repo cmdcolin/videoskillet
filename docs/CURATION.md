@@ -259,7 +259,7 @@ One retirement: `dirtyDissolve` was `dirtyMix` with A pulled halfway down, and
 0.076 distance from `vhs` — the distance under-weights `shuttleX`'s range, and
 cueing at 5x is a different mechanism rather than a retune.
 
-## Seven findings that generalise
+## Eight findings that generalise
 
 ### Ring modulation does not make rainbows
 
@@ -410,13 +410,13 @@ rotating at all.
 against an end, naming the base and the range. It catches `bDetuneHz` based at
 1500 in a ±3000 span as well, at 28%. None of the 23 presets trip it.
 
-Two Feedback loops presets clamp this way. `subcarrierComb` routes depth 0.1
-onto `cfbDelayUs`, which swings ±6.3 µs about 0.14 in a 0–63 range and sits at 0
-for about 46% of each cycle; depth 0.002 is the fraction of a sample its comment
-describes. `servoWarp` swings ±36 µs about 34 on `cfbServoUs` and pins at +60
-for about a quarter of the run; base 28 with depth 0.26 stays inside. A
-2026-09-10 screening of camera-loop presets on the edge of chaos found both, and
-its report holds nine unshipped presets as paste-ready patches:
+`servoWarp` clamps this way. It swings ±36 µs about 34 on `cfbServoUs` and pins
+at +60 for about a quarter of the run; base 28 with depth 0.26 stays inside. A
+2026-09-10 screening of camera-loop presets on the edge of chaos found it, along
+with `subcarrierComb`, whose triangle swung the delay ±6.3 µs and sat at 0 for
+about 46% of each cycle. That routing is now a drift of a fraction of a sample
+(see _A mixer loop keeps its colour when each lap lands in phase_). The
+screening's report holds nine unshipped presets as paste-ready patches:
 https://claude.ai/code/artifact/fb375ee4-395f-4262-a579-29720d8d1c42
 
 ### The two failures of a feedback look
@@ -720,6 +720,64 @@ static round trip of 1.05 at zoom 1.01 held a mean of 145 to 148 for twenty
 seconds, with the contrast intact. The iris closes as the picture brightens,
 which puts its own gain inside the round trip. The test now lets a loop past
 unity when an iris meters it.
+
+### A mixer loop keeps its colour when each lap lands in phase
+
+The subcarrier turns half a cycle every frame and every line, as NTSC's does,
+and each 70 ns sample of loop delay turns it a further quarter cycle. So the
+frame a mixer loop stores comes back round the wheel from the live one by
+
+    180° × (1 + cfbLines) + 90° × delay in samples, + 180° for a negative gain
+
+and the crossfade sums generations at that spacing. Most of the group's presets
+had their delay chosen for its geometry, which put each lap 80 to 135 degrees
+from the one before, and their generations summed toward grey. A still part of
+the picture kept under 15% of its chroma and all of its brightness. On the
+carousel clip, `mixerLoop` measured a mean saturation of 5.9 as shipped, 25.1 at
+a 0° lap, 15.9 at 15° and 9.5 at 30°, against 27.8 for `vhs`.
+
+Snapping each delay to the nearest in-phase value moved it at most two samples,
+so the smear kept its length and direction. A Lorenz drift of ±0.04 µs on the
+delay replaces the old delay routings, which swept whole cycles and spent most
+of their time in cancellation; the drift wanders the stacked colour by about ±45
+degrees a lap. A still pixel settles at `(1 − cfbMix) / (1 − cfbMix × cfbGain)`
+of its level here as in the camera loop, so the gains that settled above 1.2
+came down to about 1.15. Measured on the same clip:
+
+| preset          | saturation before | after |
+| --------------- | ----------------: | ----: |
+| subcarrierComb  |               4.4 |  24.7 |
+| colourInTheDark |               8.9 |  37.5 |
+| intermodLoop    |               5.1 |  26.1 |
+| theWrongClock   |               5.1 |  19.9 |
+| lorenzLoop      |              11.4 |  26.7 |
+| shadowLadder    |              12.9 |  24.1 |
+| mixerLoop       |               5.5 |  18.0 |
+
+`greyUnderTheColour` came down from a mean luma of 171 to 121, where it had been
+walling out, and a close-up clip showed the same rise on every row.
+
+Two kinds of loop are exempt:
+
+- **The oscillator-ring loops** (`cfbRingSrc` 1) ran away in phase:
+  `whereTheProductsLand` flooded green and `lightBecomesHue` went black. Their
+  lap rotation is part of what holds them, so they keep their delays.
+- **Loops with peak hold** stay grey whatever the delay. The hold records every
+  other frame, so the stored colour alternates between in phase and inverted
+  against the live picture; `strobeTrails` and `ladderClimb` measured saturation
+  3 either way. The flip made a blend of `ringLadder` and `ladderClimb` shimmer.
+
+`presets.test.ts` holds every group mixer loop without the oscillator within 30
+degrees of in phase, and names the ones that still turn.
+
+To find presets worth having alone, the 2026-12-09 round also screened 49
+layered combinations on a carousel clip, a night portrait and a wall of colour
+blocks. The seven that shipped, from `colourWalksOffTheEdges` to
+`swayingInTheDark`, each pair a mechanism that moves colour (chroma running late
+on a Lorenz attractor, a scrambler's hue lag, the loop's own oscillator) with a
+loop that accumulates it. Most single-mechanism presets have one half of that
+pair. A combination that cast one hue over the whole frame read as a filter, and
+peak hold over a colour loop came out grey.
 
 ## The labelling system
 

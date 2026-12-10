@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { FILTER_KEYS } from '../core/gpu/filterbank'
+import { SAMPLE_RATE } from '../core/signal/constants'
 import { SLIDER_BY_KEY, VIEW_KEYS } from './controls'
 import { RATE_MAX, RATE_MIN, modSource } from './modSlots'
 import {
@@ -619,6 +620,48 @@ describe('the mixer loop and the sync tip', () => {
     expect(new Set(bare)).toEqual(
       new Set([...tearsOnPurpose, ...holdsWithoutIt]),
     )
+  })
+})
+
+// The subcarrier turns half a cycle every frame and every line, and each sample
+// of loop delay turns it a quarter more, so the stored frame comes back that far
+// round the wheel from the live one. A mixer loop at 80 to 135 degrees a lap
+// summed its generations to grey: on a moving clip `mixerLoop` measured a mean
+// saturation of 6 there, against 25 in phase (docs/CURATION.md).
+describe('the mixer loop lap rotation', () => {
+  const lapDegrees = (c: Controls) => {
+    const samples = c.cfbDelayUs * 1e-6 * SAMPLE_RATE
+    const turn =
+      180 * (1 + c.cfbLines) + 90 * samples + (c.cfbGain < 0 ? 180 : 0)
+    const wrapped = ((turn % 360) + 360) % 360
+    return wrapped > 180 ? wrapped - 360 : wrapped
+  }
+
+  // Loops whose look is the structure the lap builds rather than its colour,
+  // and loops not yet retuned against this measurement.
+  const turnsEveryLap = new Set([
+    'meltdown',
+    'ringStorm',
+    'ringOnTheBeat',
+    'invertedRungs',
+    'flipChain',
+    'ringInTheShadows',
+    'warpInTheHighlights',
+    'warpInTheShadows',
+    'rungsInTheLight',
+    'theHoleTheSubjectKeeps',
+    'servoWarp',
+    'bothLoops',
+  ])
+
+  it('lands every lap of a loop-group mixer loop within 30 degrees of in phase', () => {
+    const off = PRESETS.filter(p => p.group === 'Feedback loops')
+      .map(p => ({ name: p.name, c: presetControls(p.patch) }))
+      .filter(({ c }) => c.cfbMix > 0.5 && c.cfbRingSrc < 0.5)
+      .map(({ name, c }) => ({ name, lap: Math.round(lapDegrees(c)) }))
+      .filter(x => Math.abs(x.lap) > 30)
+      .map(x => x.name)
+    expect(new Set(off)).toEqual(turnsEveryLap)
   })
 })
 
