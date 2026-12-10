@@ -1,4 +1,5 @@
 import styles from '../lab.module.css'
+import { Stepper } from './stepper'
 
 export function Lamp({
   level,
@@ -8,30 +9,17 @@ export function Lamp({
   turn: (step: number) => void
 }) {
   return (
-    <div className={styles.lamp}>
-      <span
-        className={styles.bulb}
-        style={{ opacity: 0.15 + 0.85 * level }}
-        aria-hidden="true"
-      />
-      <span className={styles.deckBrand}>Lamp</span>
-      <div className={styles.tracking}>
-        <button
-          type="button"
-          aria-label="Dim the lamp"
-          onClick={() => turn(-1)}
-        >
-          −
-        </button>
-        <span>dimmer</span>
-        <button
-          type="button"
-          aria-label="Brighten the lamp"
-          onClick={() => turn(1)}
-        >
-          +
-        </button>
+    <div className={styles.device}>
+      <div className={styles.deviceHead}>
+        <h2>Lamp</h2>
+        <span>{Math.round(level * 100)}%</span>
       </div>
+      <Stepper
+        name="Dimmer"
+        down="Dim the lamp"
+        up="Brighten the lamp"
+        onStep={turn}
+      />
     </div>
   )
 }

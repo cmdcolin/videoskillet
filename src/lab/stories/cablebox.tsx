@@ -1,34 +1,32 @@
 import styles from '../lab.module.css'
+import { Stepper } from './stepper'
 
 export function CableBox({
   powered,
   toggle,
   trim,
+  live,
 }: {
   powered: boolean
   toggle: () => void
   trim: (step: number) => void
+  live: boolean
 }) {
   return (
-    <div className={styles.cableBox}>
-      <span className={styles.deckBrand}>Decoder</span>
-      <span className={styles.boxLamp} data-on={powered} aria-hidden="true" />
-      <button type="button" aria-pressed={powered} onClick={toggle}>
-        {powered ? 'on' : 'off'}
-      </button>
-      <div className={styles.tracking}>
-        <button
-          type="button"
-          aria-label="Gate earlier"
-          onClick={() => trim(-1)}
-        >
-          −
-        </button>
-        <span>gate timing</span>
-        <button type="button" aria-label="Gate later" onClick={() => trim(1)}>
-          +
-        </button>
+    <div className={styles.device} data-live={live}>
+      <div className={styles.deviceHead}>
+        <h2>Decoder box</h2>
+        <span>channel 13</span>
       </div>
+      <button type="button" aria-pressed={powered} onClick={toggle}>
+        {powered ? 'On' : 'Off'}
+      </button>
+      <Stepper
+        name="Gate timing"
+        down="Gate earlier"
+        up="Gate later"
+        onStep={trim}
+      />
     </div>
   )
 }

@@ -299,7 +299,6 @@ export function ClickerPanel({
   const [entry, setEntry] = useState('')
   const [volume, setVolume] = useState(START_VOLUME)
   const [muted, setMuted] = useState(false)
-  const [presses, setPresses] = useState(0)
   const wasOff = useRef(false)
   const [cornerShown, flashCorner] = useFlash(READOUT_MS)
   const [lineShown, flashLine] = useFlash(READOUT_MS)
@@ -482,7 +481,6 @@ export function ClickerPanel({
     engine.audioState.routeMedia([video], ROOM)
     video.muted = false
     setSound(true)
-    setPresses(p => p + 1)
   }
 
   const tune = (n: number) => {
@@ -628,94 +626,78 @@ export function ClickerPanel({
   return (
     <div className={styles.clicker}>
       <div className={styles.remote}>
-        <span
-          key={presses}
-          className={styles.ir}
-          data-blink={presses > 0}
-          aria-hidden="true"
-        />
         <div className={styles.remoteTop}>
-          <button
-            type="button"
-            className={styles.powerKey}
-            aria-pressed={on}
-            onClick={power}
-          >
-            power
+          <button type="button" aria-pressed={on} onClick={power}>
+            Power
+          </button>
+          <button type="button" aria-pressed={muted} onClick={toggleMute}>
+            Mute
+          </button>
+        </div>
+        <div className={styles.keypad}>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => (
+            <button key={d} type="button" onClick={() => digit(d)}>
+              {d}
+            </button>
+          ))}
+          <button type="button" onClick={() => tune(previous)}>
+            Prev
+          </button>
+          <button type="button" aria-label="0" onClick={() => digit(0)}>
+            0
           </button>
           <button
             type="button"
-            className={styles.muteKey}
-            aria-pressed={muted}
-            onClick={toggleMute}
+            aria-pressed={captioned}
+            onClick={toggleCaptions}
           >
-            mute
+            CC
           </button>
         </div>
-        <div className={styles.face}>
-          <div className={styles.keypad}>
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => (
-              <button key={d} type="button" onClick={() => digit(d)}>
-                {d}
-              </button>
-            ))}
+        <div className={styles.rockers}>
+          <div className={styles.rocker}>
             <button
               type="button"
-              className={styles.smallKey}
-              onClick={() => tune(previous)}
+              aria-label="Volume up"
+              onClick={() => changeVolume(1)}
             >
-              prev ch
+              +
             </button>
-            <button type="button" aria-label="0" onClick={() => digit(0)}>
-              0
-            </button>
+            <span>Volume</span>
             <button
               type="button"
-              className={styles.smallKey}
-              aria-pressed={captioned}
-              onClick={toggleCaptions}
+              aria-label="Volume down"
+              onClick={() => changeVolume(-1)}
             >
-              cc
+              −
             </button>
           </div>
-          <div className={styles.rockers}>
-            <div className={styles.rocker}>
-              <button
-                type="button"
-                aria-label="Volume up"
-                onClick={() => changeVolume(1)}
-              >
-                +
-              </button>
-              <span>vol</span>
-              <button
-                type="button"
-                aria-label="Volume down"
-                onClick={() => changeVolume(-1)}
-              >
-                −
-              </button>
-            </div>
-            <div className={styles.rocker}>
-              <button
-                type="button"
-                aria-label="Channel up"
-                onClick={() => tune(stepFrom(number, 1))}
-              >
-                ▲
-              </button>
-              <span>ch</span>
-              <button
-                type="button"
-                aria-label="Channel down"
-                onClick={() => tune(stepFrom(number, -1))}
-              >
-                ▼
-              </button>
-            </div>
+          <div className={styles.rocker}>
+            <button
+              type="button"
+              aria-label="Channel up"
+              onClick={() => tune(stepFrom(number, 1))}
+            >
+              ▲
+            </button>
+            <span>Channel</span>
+            <button
+              type="button"
+              aria-label="Channel down"
+              onClick={() => tune(stepFrom(number, -1))}
+            >
+              ▼
+            </button>
           </div>
         </div>
-        <span className={styles.remoteBrand}>Remote</span>
+      </div>
+      <div className={styles.devices}>
+        <Deck {...deck} live={on && wired} />
+        <CableBox {...box} live={on && number === 13} />
+        <Lamp {...lamp} />
+        <button type="button" onClick={thump}>
+          Whack the set
+        </button>
       </div>
       <ul className={styles.listings} aria-label="Listings">
         {[...STATIONS].map(([n, { listing }]) => (
@@ -730,12 +712,6 @@ export function ClickerPanel({
           </li>
         ))}
       </ul>
-      <Deck {...deck} />
-      <CableBox {...box} />
-      <Lamp {...lamp} />
-      <button type="button" className={styles.whack} onClick={thump}>
-        whack the set
-      </button>
     </div>
   )
 }
