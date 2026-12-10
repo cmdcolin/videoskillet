@@ -3,6 +3,7 @@ import { cx } from '../ui/cx'
 import { readingOf } from '../ui/format'
 import { fromTravel, toTravel } from '../ui/travel'
 import styles from './cam.module.css'
+import { knobName } from './knobNames'
 
 import type { SliderDef } from '../ui/controls'
 
@@ -16,8 +17,8 @@ export function Knob(props: {
   const { def, value } = props
   const t = Math.round(toTravel(def, value) * TRAVEL)
   return def.choices !== undefined ? (
-    <div className={styles.knob}>
-      <span className={styles.knobName}>{def.label}</span>
+    <div className={styles.knob} title={def.label}>
+      <span className={styles.knobName}>{knobName(def)}</span>
       <span className={styles.choices}>
         {def.choices.map((c, i) => (
           <button
@@ -35,8 +36,8 @@ export function Knob(props: {
       </span>
     </div>
   ) : (
-    <label className={styles.knob}>
-      <span className={styles.knobName}>{def.label}</span>
+    <label className={styles.knob} title={def.label}>
+      <span className={styles.knobName}>{knobName(def)}</span>
       <input
         className={styles.slider}
         type="range"
