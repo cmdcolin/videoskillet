@@ -648,7 +648,6 @@
 .clicker {
   display: grid;
   grid-template-columns: 10rem minmax(0, 1fr);
-  align-items: start;
   gap: var(--space-md);
   margin-bottom: var(--space-md);
 }
@@ -656,6 +655,7 @@
 .remote,
 .device {
   display: grid;
+  align-content: space-between;
   gap: var(--space-sm);
   padding: var(--space-sm);
   border: 1px solid var(--border-faint);
@@ -668,6 +668,7 @@
 
 .devices {
   display: grid;
+  align-content: space-between;
   gap: var(--space-sm);
 }
 
@@ -708,6 +709,7 @@
 
 .lab :is(.remote, .device) button {
   min-height: 2rem;
+  padding-block: 0;
   padding-inline: 0;
   touch-action: manipulation;
 }
@@ -724,14 +726,15 @@
   gap: var(--space-2xs);
 }
 
-.deviceHead h2 {
+.device h2 {
   margin: 0;
   font-size: var(--fs-md);
 }
 
-.deviceHead span {
+.lab .deviceHead button {
+  min-height: 1.5rem;
   margin-left: auto;
-  color: var(--fg3);
+  padding-inline: var(--space-2xs);
   font-size: var(--fs-sm);
 }
 
@@ -742,13 +745,12 @@
 }
 
 .lab .stepper button {
-  width: 2.5rem;
+  width: 2.25rem;
 }
 
 .listings {
   grid-column: 1 / -1;
   display: grid;
-  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -756,7 +758,11 @@
 }
 
 .lab .listings button {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
   width: 100%;
+  padding-block: 2px;
   border-color: transparent;
   background: none;
   text-align: left;
@@ -768,9 +774,15 @@
 }
 
 .listings b {
-  display: inline-block;
-  min-width: 1.6em;
+  min-width: 1.4em;
   font-variant-numeric: tabular-nums;
+}
+
+.listings span {
+  margin-left: auto;
+  color: var(--fg3);
+  font-size: var(--fs-sm);
+  text-align: right;
 }
 
 .about summary {

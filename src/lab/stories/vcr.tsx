@@ -1,5 +1,5 @@
 import styles from '../lab.module.css'
-import { Stepper } from './stepper'
+import { Device, Stepper } from './device'
 
 import type { Transport } from '../deck'
 
@@ -16,18 +16,16 @@ export function Deck({
   press,
   nudge,
   live,
+  onTune,
 }: {
   transport: Transport
   press: (next: Transport) => void
   nudge: (step: number) => void
   live: boolean
+  onTune: () => void
 }) {
   return (
-    <div className={styles.device} data-live={live}>
-      <div className={styles.deviceHead}>
-        <h2>VCR</h2>
-        <span>channel 3</span>
-      </div>
+    <Device title="VCR" channel={3} live={live} onTune={onTune}>
       <div className={styles.keys}>
         {KEYS.map(k => (
           <button
@@ -41,12 +39,9 @@ export function Deck({
           </button>
         ))}
       </div>
-      <Stepper
-        name="Tracking"
-        down="Tracking down"
-        up="Tracking up"
-        onStep={nudge}
-      />
-    </div>
+      <Stepper down="Tracking down" up="Tracking up" onStep={nudge}>
+        <span>Tracking</span>
+      </Stepper>
+    </Device>
   )
 }

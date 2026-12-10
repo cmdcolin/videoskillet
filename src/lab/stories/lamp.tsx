@@ -1,5 +1,5 @@
 import styles from '../lab.module.css'
-import { Stepper } from './stepper'
+import { Stepper } from './device'
 
 export function Lamp({
   level,
@@ -10,16 +10,10 @@ export function Lamp({
 }) {
   return (
     <div className={styles.device}>
-      <div className={styles.deviceHead}>
+      <Stepper down="Dim the lamp" up="Brighten the lamp" onStep={turn}>
         <h2>Lamp</h2>
         <span>{Math.round(level * 100)}%</span>
-      </div>
-      <Stepper
-        name="Dimmer"
-        down="Dim the lamp"
-        up="Brighten the lamp"
-        onStep={turn}
-      />
+      </Stepper>
     </div>
   )
 }

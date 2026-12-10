@@ -41,7 +41,8 @@ interface Station {
   tower: Ears
   snow: number
   mistune: number
-  listing: string
+  name: string
+  about: string
   wired?: boolean
   guide?: boolean
 }
@@ -54,7 +55,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.5, right: 0.35 },
       snow: 0.08,
       mistune: 0,
-      listing: 'Cartoons (clear signal)',
+      name: 'Cartoons',
+      about: 'Clear signal',
     },
   ],
   [
@@ -64,7 +66,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: 0, right: 0 },
       snow: 0,
       mistune: 0,
-      listing: 'VCR (tape playing on channel 3)',
+      name: 'VCR',
+      about: 'Tape playing',
       wired: true,
     },
   ],
@@ -75,7 +78,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.2, right: 0.65 },
       snow: 0,
       mistune: 0,
-      listing: 'Commercials (worn tape)',
+      name: 'Commercials',
+      about: 'Worn tape',
     },
   ],
   [
@@ -85,7 +89,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -1.1, right: 0.1 },
       snow: 0.18,
       mistune: 0.2,
-      listing: 'Classroom (UHF ghosts)',
+      name: 'Classroom',
+      about: 'UHF ghosts',
     },
   ],
   [
@@ -95,7 +100,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.35, right: 0.25 },
       snow: 0.05,
       mistune: 0,
-      listing: 'Guide (listings crawl)',
+      name: 'Guide',
+      about: 'Listings crawl',
       guide: true,
     },
   ],
@@ -106,7 +112,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.9, right: 1.1 },
       snow: 0.35,
       mistune: 0.6,
-      listing: 'Superman (weak fringe signal)',
+      name: 'Superman',
+      about: 'Weak fringe signal',
     },
   ],
   [
@@ -116,7 +123,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.35, right: 0.15 },
       snow: 0.02,
       mistune: -0.05,
-      listing: 'Betty Boop (mixer feedback)',
+      name: 'Betty Boop',
+      about: 'Mixer feedback',
     },
   ],
   [
@@ -126,7 +134,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: 0.15, right: 0.95 },
       snow: 0.06,
       mistune: 0,
-      listing: 'Public access (camera feedback)',
+      name: 'Public access',
+      about: 'Camera feedback',
     },
   ],
   [
@@ -136,7 +145,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.3, right: 0.45 },
       snow: 0.05,
       mistune: 0,
-      listing: 'Premium (carrier-gate scrambler)',
+      name: 'Premium',
+      about: 'Carrier-gate scrambler',
     },
   ],
   [
@@ -146,7 +156,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.6, right: 0.2 },
       snow: 0.04,
       mistune: 0,
-      listing: 'Pay-per-view (inverted-video scrambler)',
+      name: 'Pay-per-view',
+      about: 'Inverted-video scrambler',
     },
   ],
   [
@@ -156,7 +167,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.35, right: 0.5 },
       snow: 0.05,
       mistune: 0,
-      listing: 'Movie channel (mode-switching scrambler)',
+      name: 'Movie channel',
+      about: 'Mode-switching scrambler',
     },
   ],
   [
@@ -166,7 +178,8 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.55, right: 0.4 },
       snow: 0.06,
       mistune: 0.05,
-      listing: 'Subscription TV (sync replaced by data)',
+      name: 'Subscription TV',
+      about: 'Sync replaced by data',
     },
   ],
 ])
@@ -692,22 +705,22 @@ export function ClickerPanel({
         </div>
       </div>
       <div className={styles.devices}>
-        <Deck {...deck} live={on && wired} />
-        <CableBox {...box} live={on && number === 13} />
+        <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
+        <CableBox {...box} live={on && number === 13} onTune={() => tune(13)} />
         <Lamp {...lamp} />
         <button type="button" onClick={thump}>
           Whack the set
         </button>
       </div>
       <ul className={styles.listings} aria-label="Listings">
-        {[...STATIONS].map(([n, { listing }]) => (
+        {[...STATIONS].map(([n, { name, about }]) => (
           <li key={n}>
             <button
               type="button"
               aria-current={n === number}
               onClick={() => tune(n)}
             >
-              <b>{n}</b> {listing}
+              <b>{n}</b> {name} <span>{about}</span>
             </button>
           </li>
         ))}
