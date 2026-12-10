@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from 'react'
+
+import { carryOver, superviseEngine } from '../core/gpu/engineSupervisor'
+
+import type { EngineFatal, GpuFault } from '../core/gpu/engineSupervisor'
+import type { Engine } from '../core/gpu/pipeline'
+import type { RefObject } from 'react'
+
+export type Picture =
+  | { kind: 'image'; bitmap: ImageBitmap }
+  | { kind: 'video'; el: HTMLVideoElement }
+
+const show = (engine: Engine, picture: Picture | null) => {
+  if (picture?.kind === 'image') {
+    engine.setVideoSource(null)
+    engine.setImageSource(
+      picture.bitmap,
+      picture.bitmap.width / picture.bitmap.height,
+    )
+  } else if (picture?.kind === 'video') {
+    engine.setVideoSource(picture.el)
+  }
+}
+
+const fitBackingStore = (canvas: HTMLCanvasElement) => {
+  const scale = Math.min(window.devicePixelRatio, 2)
+  const w = Math.max(1, Math.round(canvas.clientWidth * scale))
+  const h = Math.max(1, Math.round(canvas.clientHeight * scale))
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w
+    canvas.height = h
+  }
+}
+
+export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
+  const [engine, setEngine] = useState<Engine | null>(null)
+  const [fatal, setFatal] = useState<EngineFatal | null>(null)
+  const [rebuilding, setRebuilding] = useState<GpuFault | null>(null)
+  const engineRef = useRef<Engine | null>(null)
+  const pictureRef = useRef<Picture | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (canvas === null) return undefined
+    fitBackingStore(canvas)
+    const ro = new ResizeObserver(() => fitBackingStore(canvas))
+    ro.observe(canvas)
+    const stop = superviseEngine(canvas, {
+      adopt: (created, dead) => {
+        carryOver(created, dead)
+        show(created, pictureRef.current)
+        engineRef.current = created
+        window.vf = created
+        setEngine(created)
+      },
+      onRebuilding: setRebuilding,
+      onFatal: setFatal,
+    })
+    return () => {
+      ro.disconnect()
+      stop()
+      engineRef.current = null
+    }
+  }, [canvasRef])
+
+  const showPicture = (picture: Picture) => {
+    pictureRef.current = picture
+    if (engineRef.current !== null) show(engineRef.current, picture)
+  }
+
+  return { engine, fatal, rebuilding, showPicture }
+}

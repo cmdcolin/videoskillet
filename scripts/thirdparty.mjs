@@ -123,6 +123,10 @@ for (const [where, raw] of documents) {
 
 use('Station-Master Tama.JPG', 'public/sample.jpg')
 use(
+  '1951 Toni Frissell outdoor fashion photo of model and lighthouse (enhanced).jpg',
+  'public/lab/ (cropped)',
+)
+use(
   '500px photo (42740396).jpeg',
   'public/camthumbs/ (cropped, and under our effects, CC BY 3.0)',
 )

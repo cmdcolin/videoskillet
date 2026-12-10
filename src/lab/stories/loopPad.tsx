@@ -1,0 +1,69 @@
+import { useEffect, useState } from 'react'
+
+import styles from '../lab.module.css'
+import { COLOUR_WALKS, wear } from '../looks'
+
+import type { StoryProps } from '../story'
+import type { PointerEvent } from 'react'
+
+const TURN_DEG = 1.2
+const ZOOM_IN = 0.985
+const ZOOM_OUT = 1.025
+
+const LABELS = [
+  'turn left, push out',
+  'turn right, push out',
+  'turn left, pull in',
+  'turn right, pull in',
+] as const
+
+const camera = (x: number, y: number) => ({
+  fbRotateDeg: (x * 2 - 1) * TURN_DEG,
+  fbZoom: ZOOM_OUT + (ZOOM_IN - ZOOM_OUT) * y,
+})
+
+export function LoopPadPanel({ engine }: StoryProps) {
+  const [at, setAt] = useState({ x: 0.5, y: 0.55 })
+  const [held, setHeld] = useState(false)
+
+  useEffect(() => {
+    wear(engine, COLOUR_WALKS)
+  }, [engine])
+
+  useEffect(() => {
+    engine.applyControls(camera(at.x, at.y))
+  }, [engine, at])
+
+  const point = (e: PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    setAt({
+      x: Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)),
+      y: Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)),
+    })
+  }
+
+  return (
+    <div
+      className={styles.pad}
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setHeld(true)
+        point(e)
+      }}
+      onPointerMove={e => {
+        if (held) point(e)
+      }}
+      onPointerUp={() => setHeld(false)}
+    >
+      {LABELS.map((label, i) => (
+        <span key={label} className={styles.corner} data-corner={i}>
+          {label}
+        </span>
+      ))}
+      <span
+        className={styles.puck}
+        style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%` }}
+      />
+    </div>
+  )
+}

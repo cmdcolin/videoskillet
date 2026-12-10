@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from 'react'
+
+import styles from './lab.module.css'
+import { STORIES } from './stories'
+import { useLabEngine } from './useLabEngine'
+
+const storyFromHash = () =>
+  new URLSearchParams(location.hash.slice(1)).get('story') ?? STORIES[0]!.id
+
+export function LabPage() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const { engine, fatal, rebuilding, showPicture } = useLabEngine(canvasRef)
+  const [storyId, setStoryId] = useState(storyFromHash)
+  const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
+
+  const portrait = useRef<ImageBitmap | null>(null)
+  const showPortrait = () => {
+    if (portrait.current !== null)
+      showPicture({ kind: 'image', bitmap: portrait.current })
+  }
+
+  useEffect(() => {
+    void fetch(new URL('lighthouse.webp', document.baseURI))
+      .then(r => r.blob())
+      .then(blob => createImageBitmap(blob))
+      .then(bitmap => {
+        portrait.current = bitmap
+        showPicture({ kind: 'image', bitmap })
+      })
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    const onHash = () => setStoryId(storyFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  return (
+    <div className={styles.lab}>
+      <nav className={styles.sidebar}>
+        <a className={styles.home} href="../">
+          videoskillet
+        </a>
+        <h1 className={styles.title}>Lab</h1>
+        <p className={styles.lede}>
+          Small instruments built on the published engine alone.
+        </p>
+        <ul className={styles.stories}>
+          {STORIES.map(s => (
+            <li key={s.id}>
+              <a href={`#story=${s.id}`} aria-current={s.id === story.id}>
+                {s.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <main className={styles.main}>
+        <div className={styles.stage}>
+          <canvas ref={canvasRef} className={styles.canvas} />
+          {engine !== null && story.Stage !== undefined ? (
+            <story.Stage
+              key={story.id}
+              engine={engine}
+              showPicture={showPicture}
+              showPortrait={showPortrait}
+            />
+          ) : null}
+          {rebuilding === null ? null : (
+            <p className={styles.notice}>Replacing the GPU device…</p>
+          )}
+          {fatal === null ? null : (
+            <div className={styles.fatal}>
+              <h2>{fatal.title}</h2>
+              <p>{fatal.body}</p>
+            </div>
+          )}
+        </div>
+        <section className={styles.docs}>
+          <h2>{story.name}</h2>
+          {engine !== null && story.Panel !== undefined ? (
+            <story.Panel
+              key={story.id}
+              engine={engine}
+              showPicture={showPicture}
+              showPortrait={showPortrait}
+            />
+          ) : null}
+          <p>{story.says}</p>
+          <p className={styles.calls}>
+            {story.calls.map(c => (
+              <code key={c}>{c}</code>
+            ))}
+          </p>
+        </section>
+      </main>
+    </div>
+  )
+}
