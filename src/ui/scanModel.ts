@@ -194,6 +194,16 @@ export const vRateOf = (freqHz: number) => LINES * (60 / freqHz - 1)
 export const hLocks = (h: Hold) =>
   Math.abs(hRateOf(h.hDetuneHz)) <= h.hHold * H_PULL_MAX
 
+// hRateOf and vRateOf run backwards.
+const hHzOf = (rate: number) => F_H * (SPL / (SPL + rate) - 1)
+const vHzOf = (rate: number) => (60 * LINES) / (LINES + rate)
+
+// The detunes at the two edges of the flywheel's pull-in range, in Hz.
+export function hPullHz(h: Hold) {
+  const auth = h.hHold * H_PULL_MAX
+  return [hHzOf(auth), hHzOf(-auth)] as const
+}
+
 // The flywheel down a clean signal, every edge where it belongs, settled over a
 // few frames. Each picture line's shift, in µs right, wrapped to half a line.
 export function lineShifts(h: Hold) {
@@ -219,6 +229,12 @@ export function lineShifts(h: Hold) {
 // the drift itself.
 export const vLocks = (h: Hold) =>
   Math.abs(vRateOf(h.vFreqHz)) <= h.vHold * V_PULL_MAX
+
+// The free-running rates at the two edges of the vertical pull-in range, in Hz.
+export function vPullHz(h: Hold) {
+  const auth = h.vHold * V_PULL_MAX
+  return [vHzOf(auth), vHzOf(-auth)] as const
+}
 
 // The vertical oscillator's phase frame by frame from a locked start, in lines
 // the picture has moved up, wrapped to half a frame.

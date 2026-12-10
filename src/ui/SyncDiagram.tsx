@@ -1,4 +1,6 @@
 import { LINES } from '../core/signal/constants'
+import { sliderFor, snapToStep } from './controls'
+import { useControlsApi } from './ControlsContext'
 import { openBox, useReadings, useSelectedBox, stageBoxes } from './diagram'
 import {
   BoxRows,
@@ -9,9 +11,20 @@ import {
   type WireLook,
 } from './DiagramParts'
 import { alongPicture, alongRange } from './plotAlong'
-import { frameShifts, hLocks, lineShifts, vLocks, type Hold } from './scanModel'
+import {
+  frameShifts,
+  hLocks,
+  hPullHz,
+  lineShifts,
+  vLocks,
+  vPullHz,
+  type Hold,
+} from './scanModel'
 import { SYNC_KEYS, SYNC_OPENS as OPENS } from './schematicKeys'
 import { TracePlot, type TraceScale } from './TracePlot'
+import { TuningRail } from './TuningRail'
+
+type Part = keyof typeof OPENS
 
 const WIDTH = 340
 const TOP_Y = 14
@@ -31,7 +44,10 @@ const BACK_Y = 34
 const PLOT = { top: 76, bottom: 116 }
 const LEFT_PLOT = { left: 24, right: 164 }
 const RIGHT_PLOT = { left: 200, right: 336 }
-const HEIGHT = PLOT.bottom + 14
+const RAIL_Y = PLOT.bottom + 22
+const HEIGHT = RAIL_Y + 8
+const H_RAIL_HZ = { lo: -400, hi: 400 }
+const V_RAIL_HZ = { lo: 55, hi: 65 }
 const FRAMES = 60
 const HALF_FRAME = LINES / 2
 const ROLLING: TraceScale = {
@@ -47,9 +63,10 @@ const ROLLING: TraceScale = {
 // as much as the hold allows each line, and the broad pulses trigger the
 // vertical oscillator early. Under the drawing, where a clean signal's lines
 // land down the picture, and where its frame lands over a second.
-export function SyncDiagram() {
+function SyncDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
   const r = useReadings(SYNC_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
+  const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const hold: Hold = {
     hHold: v('hHold'),
@@ -96,6 +113,8 @@ export function SyncDiagram() {
       'The field oscillator, free-running at its own rate. The broad pulses trigger it early by as much as the hold allows each frame; past that the frame rolls.',
     ),
   ]
+
+  const open = openBox(boxes, pick.selected)
 
   return (
     <>
@@ -181,10 +200,50 @@ export function SyncDiagram() {
                     : 'plain'
               }
             />
+
+            <TuningRail
+              {...LEFT_PLOT}
+              y={RAIL_Y}
+              range={H_RAIL_HZ}
+              held={hPullHz(hold)}
+              slider={sliderFor('hDetuneHz')}
+              value={hold.hDetuneHz}
+              label="line oscillator"
+              reading={`${hold.hDetuneHz > 0 ? '+' : ''}${hold.hDetuneHz} Hz`}
+              nudge={10}
+              onGrab={beginHand}
+              onSet={hz =>
+                writeControl(
+                  'hDetuneHz',
+                  snapToStep(sliderFor('hDetuneHz'), hz),
+                )
+              }
+            />
+            <TuningRail
+              {...RIGHT_PLOT}
+              y={RAIL_Y}
+              range={V_RAIL_HZ}
+              held={vPullHz(hold)}
+              slider={sliderFor('vFreqHz')}
+              value={hold.vFreqHz}
+              label="field oscillator"
+              reading={`${hold.vFreqHz.toFixed(2)} Hz`}
+              nudge={0.25}
+              onGrab={beginHand}
+              onSet={hz =>
+                writeControl('vFreqHz', snapToStep(sliderFor('vFreqHz'), hz))
+              }
+            />
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const SyncDiagram = () => <SyncDrawing rows first={null} />
+
+// The drawing with no rows under it: the two oscillators tune by hand on the
+// rails under the plots.
+export const SyncBends = () => <SyncDrawing rows={false} first="flywheel" />

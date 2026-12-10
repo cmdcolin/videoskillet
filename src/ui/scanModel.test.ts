@@ -7,10 +7,12 @@ import {
   cardLoads,
   frameShifts,
   hLocks,
+  hPullHz,
   hRateOf,
   leftEdges,
   lineShifts,
   vLocks,
+  vPullHz,
   vRateOf,
   WHITE_BAR,
 } from './scanModel'
@@ -90,5 +92,31 @@ describe('sync', () => {
     expect(vLocks(loose)).toBe(false)
     const roll = frameShifts(loose, 3)
     expect(roll[2]! - roll[1]!).toBeCloseTo(vRateOf(59) - 3, 3)
+  })
+})
+
+describe('pull-in range', () => {
+  const loose = { ...STOCK_HOLD, hHold: 0.15, vHold: 0.15 }
+
+  it('ends where the flywheel loses the line', () => {
+    const [lo, hi] = hPullHz(loose)
+    for (const [edge, out] of [
+      [lo, -1],
+      [hi, 1],
+    ] as const) {
+      expect(hLocks({ ...loose, hDetuneHz: edge - out })).toBe(true)
+      expect(hLocks({ ...loose, hDetuneHz: edge + out })).toBe(false)
+    }
+  })
+
+  it('ends where the picture starts to roll', () => {
+    const [lo, hi] = vPullHz(loose)
+    for (const [edge, out] of [
+      [lo, -0.05],
+      [hi, 0.05],
+    ] as const) {
+      expect(vLocks({ ...loose, vFreqHz: edge - out })).toBe(true)
+      expect(vLocks({ ...loose, vFreqHz: edge + out })).toBe(false)
+    }
   })
 })

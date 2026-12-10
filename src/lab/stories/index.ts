@@ -5,6 +5,7 @@ import { HuewheelPanel } from './huewheel'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
 import { PinchfontPanel } from './pinchfont'
+import { SlantrollPanel } from './slantroll'
 
 import type { Story } from '../story'
 
@@ -65,6 +66,14 @@ export const STORIES: readonly Story[] = [
     says: 'A vision mixer with its frame store patched back into its own input, over a cartoon on channel 2. Each frame the fader mixes the program with the frame before it, so every moving shape leaves a trail of copies that fade a little on each lap. The store reads its frame back a fraction of a microsecond late, and on a composite loop that delay shifts the phase of the colour subcarrier: every 70 ns of delay turns the hue a quarter of the way round. The dial beside the loop shows how far one lap turns the hue, and dragging its spoke sets the delay, so each copy in a trail comes back a step further round the colour wheel. The plot under the loop shows the gain of one lap at each frequency, and a resonance in the return lifts one band to just under 1×. Drag the peak above the line and that band gains more on each lap than it loses, so the loop builds a pattern of its own at that frequency and covers the picture with it. Pull the peak back under the line and the pattern dies away. Slide the peak onto the colour subcarrier and the pattern becomes bands of colour over a picture that still holds.',
     calls: ['setVideoSource', 'applyControls'],
     Panel: HuewheelPanel,
+  },
+  {
+    id: 'slantroll',
+    name: 'Slantroll',
+    hint: 'Drag the knob under either plot to retune that oscillator. Inside the shaded range the set holds the picture.',
+    says: 'A cartoon on channel 2, on a set with both hold controls turned low. The receiver draws the picture with two oscillators of its own, one for the lines and one for the frames, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways. Tune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The frame oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: SlantrollPanel,
   },
   {
     id: 'booth',

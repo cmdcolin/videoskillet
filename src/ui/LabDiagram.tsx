@@ -18,6 +18,7 @@ export { ChyronBends } from './ChyronDiagram'
 export { FeedPlugBends } from './FeedCableDiagram'
 export { MixerLoopBends } from './MixerLoopDiagram'
 export { RfTuningBends } from './RfDiagram'
+export { SyncBends } from './SyncDiagram'
 
 const NONE = new Set<never>()
 const nothing = () => {}

@@ -350,6 +350,11 @@
     align-items: start;
     max-width: 84rem;
   }
+
+  .main:has(.drawing) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 100rem;
+  }
 }
 
 @media (max-width: 720px) {
@@ -654,9 +659,10 @@
   cursor: pointer;
 }
 
-/* The app's own drawing, at the panel's width and in the panel's styles. */
+/* The app's own drawing, in the panel's styles. It scales with its column, so
+   a story that has one splits the page evenly between the set and the drawing. */
 .drawing {
-  max-width: 24rem;
+  max-width: 44rem;
   margin-bottom: var(--space-md);
   line-height: normal;
 }

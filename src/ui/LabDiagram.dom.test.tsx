@@ -8,6 +8,7 @@ import {
   LabDrawing,
   MixerLoopBends,
   RfTuningBends,
+  SyncBends,
 } from './LabDiagram'
 
 import type { Controls } from '../core/controls'
@@ -116,5 +117,17 @@ describe('the mixer loop drawing on a lab page', () => {
     const peak = screen.getByRole('slider', { name: 'loop resonance peak' })
     fireEvent.keyDown(peak, { key: 'ArrowUp' })
     expect(last()?.cfbFilterBoost).toBeGreaterThan(0.5)
+  })
+})
+
+describe('the sync drawing on a lab page', () => {
+  test('retunes each oscillator from its own rail', () => {
+    const last = mount(<SyncBends />, { vHold: 0.15 })
+    const line = screen.getByRole('slider', { name: 'line oscillator' })
+    fireEvent.keyDown(line, { key: 'ArrowRight' })
+    expect(last()?.hDetuneHz).toBe(10)
+    const field = screen.getByRole('slider', { name: 'field oscillator' })
+    fireEvent.keyDown(field, { key: 'ArrowLeft' })
+    expect(last()?.vFreqHz).toBeCloseTo(59.75)
   })
 })
