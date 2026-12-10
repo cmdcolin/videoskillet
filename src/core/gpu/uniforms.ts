@@ -288,6 +288,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     cgPageSlip: c.cgPageSlip,
     osdLevel: env.osd.visible ? c.osd : 0,
     osdLabel: env.osd.label,
+    osdBar: env.osd.bar,
     osdBlue: env.osd.muted ? 1 : 0,
     osdEdge: c.osdEdge,
     osdX: c.osdX,

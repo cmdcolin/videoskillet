@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  OSD_BAR_CELLS,
   OSD_CUE,
   OSD_PAUSE,
   OSD_PLAY,
   OSD_REV,
   OSD_SLOW,
+  OSD_TRACKING,
 } from '../signal/osdstate'
 import {
   OSD_CELL_H,
@@ -14,16 +16,18 @@ import {
   OSD_GLYPHS,
   OSD_LABEL_CELLS,
   OSD_LABEL_COUNT,
+  OSD_LABEL_ROWS,
   OSD_TEXT,
   buildOsdRom,
 } from './osdfont'
 
-const rendered = (label: number) => {
+const rendered = (label: number, line = 0) => {
   const rom = buildOsdRom()
   return Array.from({ length: OSD_CELL_H }, (_row, y) =>
     Array.from({ length: OSD_LABEL_CELLS * OSD_CELL_W }, (_dot, x) => {
+      const cell = Math.floor(x / OSD_CELL_W)
       const glyph =
-        rom[label * OSD_LABEL_CELLS + Math.floor(x / OSD_CELL_W)] ?? 0
+        rom[(label * OSD_LABEL_ROWS + line) * OSD_LABEL_CELLS + cell] ?? 0
       const bits = rom[OSD_GLYPH_BASE + glyph * OSD_CELL_H + y] ?? 0
       return (bits >> (x % OSD_CELL_W)) & 1 ? '#' : '.'
     })
@@ -41,19 +45,34 @@ describe('the deck display font', () => {
   })
 
   it('has a glyph for every character of every label, within the cells', () => {
-    for (const text of OSD_TEXT) {
-      expect(text.length).toBeLessThanOrEqual(OSD_LABEL_CELLS)
-      for (const ch of text) expect(OSD_GLYPHS).toHaveProperty(ch)
+    for (const lines of OSD_TEXT) {
+      expect(lines.length).toBeLessThanOrEqual(OSD_LABEL_ROWS)
+      for (const text of lines) {
+        expect(text.length).toBeLessThanOrEqual(OSD_LABEL_CELLS)
+        for (const ch of text) expect(OSD_GLYPHS).toHaveProperty(ch)
+      }
     }
   })
 
-  it('names each transport state with its own word', () => {
+  it('names each display with its own word', () => {
     expect(OSD_TEXT).toHaveLength(OSD_LABEL_COUNT)
-    expect(OSD_TEXT[OSD_PLAY]).toMatch(/^PLAY/)
-    expect(OSD_TEXT[OSD_PAUSE]).toMatch(/^PAUSE/)
-    expect(OSD_TEXT[OSD_SLOW]).toMatch(/^SLOW/)
-    expect(OSD_TEXT[OSD_CUE]).toMatch(/^CUE/)
-    expect(OSD_TEXT[OSD_REV]).toMatch(/^REV/)
+    expect(OSD_TEXT[OSD_PLAY]?.[0]).toMatch(/^PLAY/)
+    expect(OSD_TEXT[OSD_PAUSE]?.[0]).toMatch(/^PAUSE/)
+    expect(OSD_TEXT[OSD_SLOW]?.[0]).toMatch(/^SLOW/)
+    expect(OSD_TEXT[OSD_CUE]?.[0]).toMatch(/^CUE/)
+    expect(OSD_TEXT[OSD_REV]?.[0]).toMatch(/^REV/)
+    expect(OSD_TEXT[OSD_TRACKING]).toEqual([
+      'TRACKING',
+      '='.repeat(OSD_BAR_CELLS),
+    ])
+  })
+
+  it('lays the tracking bar out as a row of segments', () => {
+    const bar = rendered(OSD_TRACKING, 1)
+    expect(bar[7]).toBe(
+      '..########....########....########....########....########....########....########....########',
+    )
+    expect(bar[2]).toBe('')
   })
 
   it('keeps glyph 0 blank so unused cells draw nothing', () => {

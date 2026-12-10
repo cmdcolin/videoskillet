@@ -25,9 +25,12 @@ const OSD_WG = 64u;
 
 fn lit(label: u32, dx: i32, dy: i32) -> bool {
   var on = false;
-  if (dx >= 0 && dy >= 0 && dx < i32(OSD_LABEL_CELLS * OSD_CELL_W) && dy < i32(OSD_CELL_H)) {
-    let glyph = rom[label * OSD_LABEL_CELLS + u32(dx) / OSD_CELL_W];
-    on = ((rom[OSD_GLYPH_BASE + glyph * OSD_CELL_H + u32(dy)] >> (u32(dx) % OSD_CELL_W)) & 1u) != 0u;
+  if (dx >= 0 && dy >= 0 && dx < i32(OSD_LABEL_CELLS * OSD_CELL_W) && dy < i32(OSD_LABEL_ROWS * OSD_CELL_H)) {
+    let cell = u32(dx) / OSD_CELL_W;
+    let line = u32(dy) / OSD_CELL_H;
+    let marked = label == OSD_TRACKING && line == 1u && cell == u32(P.osdBar + 0.5);
+    let glyph = select(rom[(label * OSD_LABEL_ROWS + line) * OSD_LABEL_CELLS + cell], OSD_MARKER, marked);
+    on = ((rom[OSD_GLYPH_BASE + glyph * OSD_CELL_H + u32(dy) % OSD_CELL_H] >> (u32(dx) % OSD_CELL_W)) & 1u) != 0u;
   }
   return on;
 }

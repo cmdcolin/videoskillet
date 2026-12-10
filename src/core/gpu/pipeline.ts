@@ -2704,6 +2704,7 @@ export class Engine implements EngineApi {
     this.osdStep = this.osd.step(
       c.osd > 0,
       c.shuttleX,
+      c.trackPos,
       c.osdHoldS,
       c.osdBlueS,
       this.now(),

@@ -3165,7 +3165,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.005,
         unit: '',
-        help: 'Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit.',
+        help: "Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit. This is the deck's tracking control, so with the on-screen display up, turning it puts up TRACKING and a bar with a marker at the setting.",
       },
       {
         key: 'trackHunt',
@@ -3307,7 +3307,7 @@ export const GROUPS: Group[] = [
         max: 30,
         step: 0.5,
         unit: 's',
-        help: 'How long PLAY stays up after the transport last moved. PAUSE, SLOW, CUE and REV stay up for as long as the deck is in them.',
+        help: 'How long PLAY stays up after the transport last moved, and how long TRACKING and its bar stay up after the band position last moved. PAUSE, SLOW, CUE and REV stay up for as long as the deck is in them.',
       },
       {
         key: 'osdEdge',

@@ -1,11 +1,12 @@
 // The deck's character generator ROM: its own chip, hand-drawn, apart from the
 // caption decoder's font. A glyph is 10 by 14 dots in a 12 by 18 cell, with
-// strokes two dots wide and two dot rows tall. The transport symbols are
-// characters of the same ROM, so they stand as tall as the letters.
+// strokes two dots wide and two dot rows tall. The transport symbols and the
+// tracking bar's segment and marker are characters of the same ROM.
 
 export const OSD_CELL_W = 12
 export const OSD_CELL_H = 18
 export const OSD_LABEL_CELLS = 8
+export const OSD_LABEL_ROWS = 2
 
 const GLYPH_W = 10
 const GLYPH_H = 14
@@ -79,6 +80,54 @@ const GLYPHS: Record<string, string[]> = {
     '##########',
     '##########',
   ],
+  G: [
+    '..#######.',
+    '.#########',
+    '###.......',
+    '##........',
+    '##........',
+    '##........',
+    '##...#####',
+    '##...#####',
+    '##......##',
+    '##......##',
+    '##......##',
+    '###....###',
+    '.#########',
+    '..#######.',
+  ],
+  I: [
+    '..######..',
+    '..######..',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '..######..',
+    '..######..',
+  ],
+  K: [
+    '##.....###',
+    '##....###.',
+    '##...###..',
+    '##..###...',
+    '##.###....',
+    '#####.....',
+    '####......',
+    '####......',
+    '#####.....',
+    '##.###....',
+    '##..###...',
+    '##...###..',
+    '##....###.',
+    '##.....###',
+  ],
   L: [
     '##........',
     '##........',
@@ -94,6 +143,22 @@ const GLYPHS: Record<string, string[]> = {
     '##........',
     '##########',
     '##########',
+  ],
+  N: [
+    '###.....##',
+    '####....##',
+    '##.##...##',
+    '##.##...##',
+    '##..##..##',
+    '##..##..##',
+    '##...##.##',
+    '##...##.##',
+    '##....####',
+    '##....####',
+    '##.....###',
+    '##.....###',
+    '##......##',
+    '##......##',
   ],
   O: [
     '..######..',
@@ -158,6 +223,22 @@ const GLYPHS: Record<string, string[]> = {
     '.......###',
     '#########.',
     '.#######..',
+  ],
+  T: [
+    '##########',
+    '##########',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
+    '....##....',
   ],
   U: [
     '##......##',
@@ -226,6 +307,10 @@ const GLYPHS: Record<string, string[]> = {
   '>': PLAY_ARROW,
   '<': PLAY_ARROW.map(row => row.split('').toReversed().join('')),
   '|': Array.from({ length: GLYPH_H }, () => '.###..###.'),
+  '=': Array.from({ length: GLYPH_H }, (_row, y) =>
+    y >= 5 && y <= 8 ? '.########.' : '..........',
+  ),
+  '#': Array.from({ length: GLYPH_H }, () => '..######..'),
   ']': [
     '##.#......',
     '##.##.....',
@@ -244,14 +329,26 @@ const GLYPHS: Record<string, string[]> = {
   ],
 }
 
-// In the order of the labels in `osdstate.ts`.
-export const OSD_TEXT = ['PLAY >', 'PAUSE |', 'SLOW ]', 'CUE >>', 'REV <<']
+// In the order of the labels in `osdstate.ts`, a line or two each. The marker
+// takes the place of one segment of the tracking bar, at the cell `osd` is told.
+export const OSD_TEXT = [
+  ['PLAY >'],
+  ['PAUSE |'],
+  ['SLOW ]'],
+  ['CUE >>'],
+  ['REV <<'],
+  ['TRACKING', '========'],
+]
 
 export const OSD_LABEL_COUNT = OSD_TEXT.length
 
 const ORDER = Object.entries(GLYPHS)
 
-export const OSD_GLYPH_BASE = OSD_LABEL_COUNT * OSD_LABEL_CELLS
+const glyphIndex = (ch: string) => ORDER.findIndex(([c]) => c === ch)
+
+export const OSD_MARKER = glyphIndex('#')
+
+export const OSD_GLYPH_BASE = OSD_LABEL_COUNT * OSD_LABEL_ROWS * OSD_LABEL_CELLS
 
 export const glyphRows = (glyph: string[]) =>
   Array.from({ length: OSD_CELL_H }, (_, y) => {
@@ -264,9 +361,12 @@ export const glyphRows = (glyph: string[]) =>
 
 export function buildOsdRom() {
   const rom = new Uint32Array(OSD_GLYPH_BASE + ORDER.length * OSD_CELL_H)
-  OSD_TEXT.forEach((text, label) => {
-    Array.from(text).forEach((ch, cell) => {
-      rom[label * OSD_LABEL_CELLS + cell] = ORDER.findIndex(([c]) => c === ch)
+  OSD_TEXT.forEach((lines, label) => {
+    lines.forEach((text, line) => {
+      Array.from(text).forEach((ch, cell) => {
+        rom[(label * OSD_LABEL_ROWS + line) * OSD_LABEL_CELLS + cell] =
+          glyphIndex(ch)
+      })
     })
   })
   ORDER.forEach(([, rows], g) => {

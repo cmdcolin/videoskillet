@@ -46,6 +46,7 @@ import {
   TAPS,
 } from '../signal/filters'
 import { DOWN_PER_SAMPLE } from '../signal/linestate'
+import { OSD_TRACKING } from '../signal/osdstate'
 import { MIX_POT_OHMS, POT_OHMS } from '../signal/pot'
 import { SERIES_CAP_LOAD, SERIES_CAP_REACH } from '../signal/seriescap'
 import {
@@ -69,6 +70,8 @@ import {
   OSD_CELL_W,
   OSD_GLYPH_BASE,
   OSD_LABEL_CELLS,
+  OSD_LABEL_ROWS,
+  OSD_MARKER,
 } from './osdfont'
 
 export const PARAM_DEFS = [
@@ -395,7 +398,8 @@ export const PARAM_DEFS = [
   ['cgPageSlip', 'f32'], // and that counter slipping, counts per frame
   // the deck's on-screen display, drawn into the output after the tape
   ['osdLevel', 'f32'], // letter level while it is up, 0 when it is down
-  ['osdLabel', 'f32'], // which word: play, pause, slow, cue, rev
+  ['osdLabel', 'f32'], // which word: play, pause, slow, cue, rev, tracking
+  ['osdBar', 'f32'], // the tracking bar's marker cell
   ['osdBlue', 'f32'], // 1 while the deck outputs its blue background
   ['osdEdge', 'f32'], // 0 none, 1 a black border, 2 a black shadow
   ['osdX', 'f32'], // left edge, active-picture UV
@@ -671,13 +675,16 @@ const OSD_CELL_W = ${OSD_CELL_W}u;
 const OSD_CELL_H = ${OSD_CELL_H}u;
 const OSD_LABEL_CELLS = ${OSD_LABEL_CELLS}u;
 const OSD_GLYPH_BASE = ${OSD_GLYPH_BASE}u;
+const OSD_LABEL_ROWS = ${OSD_LABEL_ROWS}u;
+const OSD_MARKER = ${OSD_MARKER}u;
+const OSD_TRACKING = ${OSD_TRACKING}u;
 // The deck display's dot row on a raster line, a dot row being one line of each
 // field, and whether that line is in the band the letters and their edge use.
 fn osdDotRow(row: u32, top: f32, size: f32) -> i32 {
   return i32(floor((f32(row) - f32(ACTIVE_TOP) - top * f32(ACTIVE_H)) / (2.0 * size)));
 }
 fn osdInBand(row: u32, dy: i32) -> bool {
-  return row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H && dy >= -1 && dy <= i32(OSD_CELL_H);
+  return row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H && dy >= -1 && dy <= i32(OSD_LABEL_ROWS * OSD_CELL_H);
 }
 // The character-generator part both boxes are built around: a 2 KiB EPROM on
 // eleven address lines, holding a 1152-byte font with 896 bytes above it that
