@@ -1,6 +1,7 @@
 import { RasterPanel } from './BandLane'
 import styles from './CableDiagram.module.css'
 import { cableLine, contactBands, humColumn } from './cableModel'
+import { useControlsApi } from './ControlsContext'
 import {
   boxWidth,
   ire,
@@ -12,6 +13,7 @@ import {
 } from './diagram'
 import { Boxes, BoxRows, Chain, Diagram } from './DiagramParts'
 import { alongRange } from './plotAlong'
+import { PlugZoom } from './PlugZoom'
 import { FEED_CABLE_KEYS, FEED_CABLE_OPENS } from './schematicKeys'
 import { LINE_US, PICTURE_BAND } from './testLine'
 import { TracePlot } from './TracePlot'
@@ -52,10 +54,23 @@ const IRE_SCALE = { lo: -110, hi: 210, ticks: [0, 100], reference: 0 }
 const laneX = (lane: keyof typeof LANES, at: 0 | 1) =>
   RASTER.left + (RASTER.right - RASTER.left) * LANES[lane][at]
 
-function FeedCableDiagram({ feed }: { feed: Feed }) {
+// The adapter's own capacitor, the corner a mirrored lead puts the luma
+// through.
+const ADAPTER_MHZ = 3
+
+function FeedCableDiagram({
+  feed,
+  rows,
+  first,
+}: {
+  feed: Feed
+  rows: boolean
+  first: Part | null
+}) {
   const OPENS = FEED_CABLE_OPENS[feed]
   const r = useReadings(FEED_CABLE_KEYS[feed])
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
+  const { writeControl, beginHand } = useControlsApi()
   const hum = r.value(OPENS.hum[0])
   const amount = r.value(OPENS.plug[0])
   const mode = r.value(OPENS.plug[1])
@@ -114,6 +129,15 @@ function FeedCableDiagram({ feed }: { feed: Feed }) {
       `Termination on ${who}'s cable alone: negative is double-terminated and arrives dim, positive is open and runs hot with ringing.`,
     ),
   ]
+
+  // The plug's zoom pulls the S-video pins and wires the mirrored lead, so
+  // the rows under it keep the loose contact alone.
+  const open = openBox(boxes, pick.selected)
+  const zoomed: readonly string[] = [OPENS.plug[2], OPENS.plug[3]]
+  const shown = {
+    ...open,
+    keys: rows ? open.keys?.filter(k => !zoomed.includes(k)) : open.keys && [],
+  }
 
   return (
     <>
@@ -181,10 +205,32 @@ function FeedCableDiagram({ feed }: { feed: Feed }) {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      {pick.selected === 'plug' ? (
+        <PlugZoom
+          pin={pin}
+          mirrored={cap > 0}
+          onGrab={beginHand}
+          onPin={v => writeControl(OPENS.plug[2], v)}
+          onMirror={() => {
+            beginHand()
+            writeControl(OPENS.plug[3], cap > 0 ? 0 : ADAPTER_MHZ)
+          }}
+        />
+      ) : null}
+      <BoxRows {...shown} />
     </>
   )
 }
 
-export const FeedACableDiagram = () => <FeedCableDiagram feed="a" />
-export const FeedBCableDiagram = () => <FeedCableDiagram feed="b" />
+export const FeedACableDiagram = () => (
+  <FeedCableDiagram feed="a" rows first={null} />
+)
+export const FeedBCableDiagram = () => (
+  <FeedCableDiagram feed="b" rows first={null} />
+)
+
+// Feed A's drawing with no rows under it, open on the plug, for a page outside
+// the panel to pull the pins by hand.
+export const FeedPlugBends = () => (
+  <FeedCableDiagram feed="a" rows={false} first="plug" />
+)

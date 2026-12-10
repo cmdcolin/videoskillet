@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { LabChyron } from '../../ui/LabDiagram'
+import { ChyronBends, LabDrawing } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
@@ -40,10 +40,13 @@ export function PinchfontPanel({
 
   return (
     <div className={styles.drawing}>
-      <LabChyron
+      <LabDrawing
+        name="pinchfont"
         start={START}
         onChange={controls => engine.applyControls(controls)}
-      />
+      >
+        <ChyronBends />
+      </LabDrawing>
     </div>
   )
 }

@@ -1,0 +1,68 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
+
+import { DEFAULT_CONTROLS } from '../core/controls'
+import { ChyronBends, FeedPlugBends, LabDrawing } from './LabDiagram'
+
+import type { Controls } from '../core/controls'
+import type { ReactNode } from 'react'
+
+afterEach(cleanup)
+
+function mount(drawing: ReactNode, start: Partial<Controls> = {}) {
+  const writes: Controls[] = []
+  render(
+    <LabDrawing
+      name={String(Math.random())}
+      start={{ ...DEFAULT_CONTROLS, ...start }}
+      onChange={c => writes.push(c)}
+    >
+      {drawing}
+    </LabDrawing>,
+  )
+  return () => writes.at(-1)
+}
+
+describe('the chyron drawing on a lab page', () => {
+  test('holds a data line high, then low, then lets it go', () => {
+    const last = mount(<ChyronBends />, { cgMix: 1 })
+    fireEvent.click(screen.getByRole('button', { name: 'data bus controls' }))
+    fireEvent.click(screen.getByRole('button', { name: 'hold D3' }))
+    expect(last()?.cgRomData).toBe(4)
+    fireEvent.click(screen.getByRole('button', { name: 'D3 held high' }))
+    expect(last()?.cgRomData).toBe(-4)
+    fireEvent.click(screen.getByRole('button', { name: 'D3 held low' }))
+    expect(last()?.cgRomData).toBe(0)
+  })
+
+  test('fades the generator up when a line is held behind its gate', () => {
+    const last = mount(<ChyronBends />)
+    fireEvent.click(screen.getByRole('button', { name: 'hold A9' }))
+    expect(last()?.cgRomAddr).toBe(10)
+    expect(last()?.cgMix).toBeGreaterThan(0)
+  })
+})
+
+describe('the feed plug drawing on a lab page', () => {
+  test('backs a pin out of its springs and seats it again', () => {
+    const last = mount(<FeedPlugBends />)
+    const luma = screen.getByRole('slider', { name: 'luma pin' })
+    fireEvent.keyDown(luma, { key: 'ArrowLeft' })
+    expect(last()?.aChromaPin).toBeCloseTo(0.05)
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'chroma pin' }), {
+      key: 'ArrowLeft',
+    })
+    expect(last()?.aChromaPin).toBeCloseTo(-0.05)
+  })
+
+  test('wires the lead as the mirror of its plug, and back', () => {
+    const last = mount(<FeedPlugBends />)
+    const mirror = screen.getByRole('button', {
+      name: 'wire the lead as the mirror of its plug',
+    })
+    fireEvent.click(mirror)
+    expect(last()?.aSeriesCapMHz).toBe(3)
+    fireEvent.click(mirror)
+    expect(last()?.aSeriesCapMHz).toBe(0)
+  })
+})

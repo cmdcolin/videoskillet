@@ -2,16 +2,20 @@ import { useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
-import { ChyronBends } from './ChyronDiagram'
 import { ControlsContext, ControlStoreContext } from './ControlsContext'
 import { BoxScope } from './diagram'
 
 import type { Controls } from '../core/controls'
 import type { ControlsApi, ControlStore } from './ControlsContext'
+import type { ReactNode } from 'react'
 
-// The panel's chyron drawing, mounted outside the app over a board of its own.
-// The lab reaches the panel through this file alone. The drawing writes single
-// controls, so everything else a control row would ask of the app is inert.
+// The panel's drawings, mounted outside the app over a board of their own. The
+// lab reaches the panel through this file alone. A drawing here has no rows
+// under it and writes single controls, so everything else a control row would
+// ask of the app is inert.
+
+export { ChyronBends } from './ChyronDiagram'
+export { FeedPlugBends } from './FeedCableDiagram'
 
 const NONE = new Set<never>()
 const nothing = () => {}
@@ -56,20 +60,22 @@ function bench(start: Controls, onChange: (controls: Controls) => void) {
   return { store, api }
 }
 
-export function LabChyron({
+export function LabDrawing({
+  name,
   start,
   onChange,
+  children,
 }: {
+  name: string
   start: Controls
   onChange: (controls: Controls) => void
+  children: ReactNode
 }) {
   const [{ store, api }] = useState(() => bench(start, onChange))
   return (
     <ControlStoreContext value={store}>
       <ControlsContext value={api}>
-        <BoxScope value="lab chyron">
-          <ChyronBends />
-        </BoxScope>
+        <BoxScope value={name}>{children}</BoxScope>
       </ControlsContext>
     </ControlStoreContext>
   )

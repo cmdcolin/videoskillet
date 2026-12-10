@@ -1,6 +1,7 @@
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { LoopPadPanel } from './loopPad'
+import { LumaslipPanel } from './lumaslip'
 import { PinchfontPanel } from './pinchfont'
 
 import type { Story } from '../story'
@@ -38,6 +39,14 @@ export const STORIES: readonly Story[] = [
     says: 'The character generator that keys the lower third, drawn as the app draws it. A counter walks the page memory that holds the words, the character codes address a 2 KiB font ROM, and the ROM hands one row of dots at a time to a shift register and on to the keyer. Holding a page line reads characters from the wrong cells, so the words repeat and walk. Holding a low address line puts a seam through every letter, and a high one swaps in another part of the font. A data line held high or low stripes one dot column down every character, and crossing two address lines shuffles the rows inside each letter. The text is keyed in at the station, so it rides the same ghost and bloom as the cartoon under it.',
     calls: ['setVideoSource', 'applyControls', 'setCaption'],
     Panel: PinchfontPanel,
+  },
+  {
+    id: 'lumaslip',
+    name: 'Lumaslip',
+    hint: 'Drag a pin of the S-video lead in or out of its jack, or press the node on the lead to wire it as the mirror of its plug.',
+    says: 'A cartoon arrives over an S-video lead plugged into a composite jack, with the luma pin half out of its springs. What reaches the set is mostly the chroma wire: colour and burst at full strength over a picture and sync scaled down by what contact is left, so the colour glows over a dark picture and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back. Pull the chroma pin instead and the colour fades, the set turns its colour gain up to find it, and with the pin all the way out the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the picture edges and turns the sync into a spike at each end of the pulse.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: LumaslipPanel,
   },
   {
     id: 'booth',

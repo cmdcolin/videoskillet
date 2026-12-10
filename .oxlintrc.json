@@ -57,8 +57,6 @@
                 "group": [
                   "../ui/*",
                   "../../ui/*",
-                  "!../ui/LabDiagram",
-                  "!../../ui/LabDiagram",
                   "../sources/*",
                   "../../sources/*",
                   "../cam/*",
@@ -83,7 +81,7 @@
     {
       // The lab is the test that a page can be built on the published engine:
       // src/lab imports src/core and nothing else of the app's, except the
-      // panel's chyron drawing through ui/LabDiagram.
+      // panel's signal diagrams through ui/LabDiagram.
       "files": ["src/lab/**"],
       "rules": {
         "no-restricted-imports": [
