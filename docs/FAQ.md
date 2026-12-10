@@ -76,21 +76,21 @@ iOS has. Firefox on Android and Safari on macOS have no install.
 An installed copy starts offline, since the shell and bundle are cached; the
 sample clips and anything saved to the cloud still need a network. An installed
 copy also has separate storage, so a clip shelf built up in the browser tab is
-not in the installed copy. Saved looks appear once you sign in on the installed
-copy, but the clip library stays on each device.
+not in the installed copy. Saved presets appear once you sign in on the
+installed copy, but the clip library stays on each device.
 
 ## What does signing in give me?
 
-Saved profiles are stored on the account, so a look named on a laptop is there
+Saved profiles are stored on the account, so a preset named on a laptop is there
 on a phone. The app also autosaves the session you are running, so
 videoskillet.com opens on a home page with a card that resumes it and a still of
-each look you saved.
+each preset you saved.
 
 Everything else works signed out and offline: presets, scenes, pinned sliders,
-the rundown, recording, and [sharing a link](GETTING-STARTED.md#sharing-a-look).
-The clip library, the rundown and the pinned sliders stay on the machine that
-made them. [ADR 0010](adr/0010-the-account-holds-the-session.md) has the
-reasoning.
+the rundown, recording, and
+[sharing a link](GETTING-STARTED.md#sharing-a-board). The clip library, the
+rundown and the pinned sliders stay on the machine that made them.
+[ADR 0010](adr/0010-the-account-holds-the-session.md) has the reasoning.
 
 ## Is there a resolume plugin?
 

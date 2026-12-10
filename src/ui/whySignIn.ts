@@ -22,7 +22,7 @@ export const SHOT_W = 1280
 export const SHOT_H = 941
 
 export const SHOT_ALT =
-  'The home signed in: a card that resumes the last session, and a grid of saved looks with a still of each one'
+  'The home signed in: a card that resumes the last session, and a grid of saved presets with a still of each one'
 
 export const SHOT_CAPTION = 'Your home, once you’re signed in.'
 

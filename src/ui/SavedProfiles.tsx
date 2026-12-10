@@ -123,8 +123,8 @@ export function SavedProfiles(props: {
           style={attrs.style}
           title={
             signedIn
-              ? 'save this look as a named profile and bring it back later, like the voices on a synth (ctrl+S saves without opening this) — the list lives on your account'
-              : 'the looks you keep under a name — an account holds the list, so this opens onto what an account is for'
+              ? 'save this board as a named preset and bring it back later, like the voices on a synth (ctrl+S saves without opening this) — the list lives on your account'
+              : 'the presets you keep under a name — an account holds the list, so this opens onto what an account is for'
           }
         >
           {/* A glyph, never the name, so the header beside it does not shift
@@ -169,7 +169,7 @@ export function SavedProfiles(props: {
                 />
                 <button
                   className={styles.saveBtn}
-                  title="save the current look — controls and motion — under this name (an existing name is overwritten in place)"
+                  title="save the current board — controls and motion — under this name (an existing name is overwritten in place)"
                   onClick={() => save()}
                 >
                   save
@@ -177,7 +177,7 @@ export function SavedProfiles(props: {
               </div>
               {props.profiles.length === 0 ? (
                 <div className={ui.hint}>
-                  nothing saved yet — press save to keep this look under the
+                  nothing saved yet — press save to keep this board under the
                   name in the box. It is stored on your account, so it is there
                   on your next machine as well as your next session.
                 </div>
@@ -198,8 +198,8 @@ export function SavedProfiles(props: {
                           className={styles.recall}
                           title={
                             i < PROFILE_SLOTS
-                              ? `recall “${profile.name}” — or press ${i + 1}. Shift+click (or shift+${i + 1}) overwrites it with the look on screen`
-                              : `recall “${profile.name}” — shift+click to overwrite it with the look on screen`
+                              ? `recall “${profile.name}” — or press ${i + 1}. Shift+click (or shift+${i + 1}) overwrites it with the board on screen`
+                              : `recall “${profile.name}” — shift+click to overwrite it with the board on screen`
                           }
                           onClick={e => {
                             if (e.shiftKey) save(profile.name)
@@ -291,14 +291,14 @@ function SignInPane(props: {
   return (
     <div className={styles.signIn}>
       <div className={ui.hint}>
-        sign in to keep looks under a name — they live on your Google account,
+        sign in to keep presets under a name — they live on your Google account,
         so they follow you to another machine. Everything else here works signed
         out.
       </div>
       <div className={styles.signInRow}>
         <button
           className={styles.saveBtn}
-          title="sign in with Google — the app stores your saved looks and nothing else"
+          title="sign in with Google — the app stores your saved presets and nothing else"
           onClick={props.onSignIn}
         >
           sign in with Google

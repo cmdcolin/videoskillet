@@ -232,9 +232,9 @@ export function Stage(props: {
               : 'the GPU device was lost — rebuilding'}
           </b>
           <span>
-            Your look, the modulation and the sources are all being put back.
-            Anything the picture had built up — phosphor trails and the frame
-            store — starts over.
+            Your controls, the modulation and the sources are all being put
+            back. Anything the picture had built up — phosphor trails and the
+            frame store — starts over.
           </span>
         </div>
       ) : props.frozen !== null ? (
@@ -267,7 +267,7 @@ export function Stage(props: {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  open this look in a new tab
+                  open this board in a new tab
                 </a>
                 .
               </>
@@ -317,7 +317,7 @@ export function Stage(props: {
                 target="_blank"
                 rel="noreferrer"
               >
-                carry this look into a new tab
+                carry this board into a new tab
               </a>{' '}
               to start clean.
             </span>
@@ -328,7 +328,7 @@ export function Stage(props: {
               gone away and been replaced that many times, and each replacement
               starts the phosphor and the frame store empty. The session carries
               on; if it keeps happening the fault is below the app — a driver,
-              or a card suspending — rather than in the look.
+              or a card suspending — rather than in your settings.
             </span>
           )}
           <button

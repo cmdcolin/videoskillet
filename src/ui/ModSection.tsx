@@ -56,7 +56,7 @@ export function ModSection(props: {
   if (patched.length === 0 && !gated) return null
 
   const rate = stabHz.toFixed(1).replace(/\.0$/, '')
-  const gateName = gateFlips(stab) ? 'look flip' : 'stab gate'
+  const gateName = gateFlips(stab) ? 'board flip' : 'stab gate'
   const pct = Math.round(master * 100)
   const summary = hold.frozen
     ? 'frozen'

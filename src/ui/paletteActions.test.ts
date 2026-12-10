@@ -38,7 +38,7 @@ const actions = () => {
     slots: [] as readonly AnySlotView[],
     onVaporwave: noop,
     roll: { can: true, up: null, kept: false, again: noop, keep: noop },
-    save: { can: true, as: 'my look', run: noop },
+    save: { can: true, as: 'my preset', run: noop },
     onCopyLink: noop,
     onBoardText: noop,
     onAllSettings: noop,

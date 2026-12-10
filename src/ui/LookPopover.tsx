@@ -53,13 +53,13 @@ export function LookPopover(props: {
   if (stale) setHeld(props.sliders)
   const list = stale ? props.sliders : held
   const count = props.sliders.length
-  const label = `this look${count === 0 ? '' : ` ${count}`}`
+  const label = `this board${count === 0 ? '' : ` ${count}`}`
   if (stacked)
     return (
       <button
         className={cx(styles.trigger, props.showing && barStyles.btnShown)}
         aria-pressed={props.showing}
-        title="narrow the panel to every control this look moves off stock"
+        title="narrow the panel to every control this board moves off stock"
         onClick={props.onToggleShowing}
       >
         {label}
@@ -71,7 +71,7 @@ export function LookPopover(props: {
         <button
           {...attrs}
           className={styles.trigger}
-          title="every control this look moves off stock, as live rows — drag one, or put one piece back with its ↺"
+          title="every control this board moves off stock, as live rows — drag one, or put one piece back with its ↺"
         >
           {label}
         </button>

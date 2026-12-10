@@ -108,7 +108,7 @@ never what a control is set to. Read state as text:
 ## Driving it by link
 
 An agent that can only navigate can still set every control through
-[the link](GETTING-STARTED.md#sharing-a-look). `#set=key:value,…` sets controls
+[the link](GETTING-STARTED.md#sharing-a-board). `#set=key:value,…` sets controls
 by key, `#preset=` applies a preset, and `#mod=` sets modulation routings.
 [`llms.txt`](https://videoskillet.com/llms.txt) is the reference, with an
 example for every parameter, and

@@ -49,7 +49,7 @@ export function ShareDialog(props: {
           type="text"
           readOnly
           value={url}
-          aria-label={`${label} to this look`}
+          aria-label={`${label} to this board`}
           // Whoever opens this box means to take the link somewhere, so the
           // keyboard route is as short as the button.
           onFocus={e => e.currentTarget.select()}
@@ -69,7 +69,7 @@ export function ShareDialog(props: {
     </>
   )
   return (
-    <Dialog title="Share this look" size="prose" onClose={props.onClose}>
+    <Dialog title="Share this board" size="prose" onClose={props.onClose}>
       {row(
         'share',
         'Short link',
@@ -96,7 +96,7 @@ export function ShareDialog(props: {
             setCopied(null)
           }}
         />
-        start it with a burst of snow — for a look the feedback loops have to
+        start it with a burst of snow — for a picture the feedback loops have to
         build, which opens on black without something to amplify
       </label>
       <p className={ui.helpText}>

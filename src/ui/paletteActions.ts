@@ -164,25 +164,25 @@ export function paletteActions(o: {
     // in the blurbs: the palette matches on both, so anyone who learnt
     // "surprise" or "mutate" still types it and still lands on the right row.
     {
-      name: 'random look',
+      name: 'random stack',
       blurb: 'a surprise — stack a few random presets',
       run: o.onSurprise,
     },
     {
       name: 'random preset',
       blurb:
-        'one of the authored looks whole, at full strength — nothing stacked on it and nothing jittered',
+        'one of the authored presets whole, at full strength — nothing stacked on it and nothing jittered',
       run: o.onSurpriseOne,
     },
     {
       name: 'random nudge',
-      blurb: 'mutate: jitter every control around the current look',
+      blurb: 'mutate: jitter every control around the current board',
       run: () => o.onMutate('normal'),
     },
     {
       name: 'random nudge, gentle',
       blurb:
-        'a small mutation, for creeping around a look that is nearly right',
+        'a small mutation, for creeping around a board that is nearly right',
       run: () => o.onMutate('gentle'),
     },
     {
@@ -208,7 +208,7 @@ export function paletteActions(o: {
     {
       name: 'random fault',
       blurb:
-        'throw a couple of controls a long way and leave everything else alone — one accident, one glitch, on the look you have',
+        'throw a couple of controls a long way and leave everything else alone — one accident, one glitch, on the board you have',
       run: () => o.onSpike('normal'),
     },
     {
@@ -224,7 +224,7 @@ export function paletteActions(o: {
     {
       name: 'random cross',
       blurb:
-        'keep some circuits of this look — the tape, the tube, the sync, whichever way it falls — and let a fresh roll answer for the rest',
+        'keep some circuits of this board — the tape, the tube, the sync, whichever way it falls — and let a fresh roll answer for the rest',
       run: o.onCross,
     },
     // The motion roll, and the one row in this trio whose blurb has to say what
@@ -233,7 +233,7 @@ export function paletteActions(o: {
     {
       name: 'random motion',
       blurb:
-        'keep every slider and re-cable what moves them — a fresh patch of LFOs and drift onto controls this look is using',
+        'keep every slider and re-cable what moves them — a fresh patch of LFOs and drift onto controls this board is using',
       run: () => o.onRollMotion('normal'),
     },
     {
@@ -253,8 +253,8 @@ export function paletteActions(o: {
     {
       name: o.drifting ? 'stop drifting' : 'drift',
       blurb: o.drifting
-        ? 'stop the wander and keep the look wherever it has got to'
-        : `let the look wander on its own, unattended: a gentle nudge every ${DRIFT_SECONDS} seconds, travelling most of the way there so nothing cuts`,
+        ? 'stop the wander and keep the board wherever it has got to'
+        : `let the board wander on its own, unattended: a gentle nudge every ${DRIFT_SECONDS} seconds, travelling most of the way there so nothing cuts`,
       run: o.onToggleDrift,
     },
     // The two round trips, named the way this list names every other variant of
@@ -263,13 +263,13 @@ export function paletteActions(o: {
     {
       name: 'drift, cycle',
       blurb:
-        'travel out to one look and back, over and over: every other leg is exactly the look you set going',
+        'travel out to one board and back, over and over: every other leg is exactly the board you set going',
       run: () => o.onPickDriftMode('cycle'),
     },
     {
       name: 'drift, tour',
       blurb:
-        'the same round trip, somewhere new every time: out, home, and out again to a look you have not seen',
+        'the same round trip, somewhere new every time: out, home, and out again to a board you have not seen',
       run: () => o.onPickDriftMode('tour'),
     },
     // The gate, as a switch. It sits with the drifts because it is the same
@@ -280,8 +280,8 @@ export function paletteActions(o: {
     {
       name: o.gated ? 'stop the stab gate' : 'stab gate',
       blurb: o.gated
-        ? 'let the look run continuously again. The rate, the length and any look you held at the far end stay as they were'
-        : `cut the whole board out and back in ${STAB_ON_HZ} times a second: a clean picture with your look stabbed into it, on the beat if you lock it. The bay's own rows dial the rate, the length and the look at the far end`,
+        ? 'let the board run continuously again. The rate, the length and any board you held at the far end stay as they were'
+        : `cut the whole board out and back in ${STAB_ON_HZ} times a second: a clean picture with your board stabbed into it, on the beat if you lock it. The bay's own rows dial the rate, the length and the board at the far end`,
       run: o.onToggleStab,
     },
     {
@@ -321,7 +321,7 @@ export function paletteActions(o: {
     },
     {
       name: 'undo',
-      blurb: 'step back through the looks you have been through',
+      blurb: 'step back through the boards you have been through',
       run: o.onUndo,
     },
     {
@@ -341,7 +341,7 @@ export function paletteActions(o: {
       run: o.onShowMoving,
     },
     {
-      name: 'share this look',
+      name: 'share this board',
       blurb:
         'a short link to send, and the readable one the address bar carries',
       run: o.onCopyLink,
@@ -354,14 +354,14 @@ export function paletteActions(o: {
     {
       name: 'board as text',
       blurb:
-        'read the whole board back: the look, both decks, every control off stock with its reading, what the bay is driving, and the link. Paste a link or a board into the box under it to apply one',
+        'read the whole board back: the preset, both decks, every control off stock with its reading, what the bay is driving, and the link. Paste a link or a board into the box under it to apply one',
       run: o.onBoardText,
     },
     {
-      name: 'save this look',
+      name: 'save this board',
       blurb: o.save.can
         ? `keep the board as “${o.save.as}” under saved`
-        : 'sign in first — saved looks live on your account',
+        : 'sign in first — saved presets live on your account',
       run: o.save.run,
     },
     {
@@ -418,7 +418,7 @@ export function paletteActions(o: {
     {
       name: 'modulation bay',
       blurb:
-        'the stab gate that strobes the whole board in and out on the beat — against stock, or against a look you hold there, which flips between the two — plus the tempo every ♩ locks to, and every LFO, drift and envelope you have patched',
+        'the stab gate that strobes the whole board in and out on the beat — against stock, or against a board you hold there, which flips between the two — plus the tempo every ♩ locks to, and every LFO, drift and envelope you have patched',
       run: jump(MOD_STAGE),
     },
     // The deck is reachable by search only in the same roundabout way: every row

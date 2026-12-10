@@ -182,11 +182,11 @@ export const DRIFT_MODE_WORDS: Record<
 > = {
   wander: {
     label: 'drift',
-    does: 'wander, staying around the look it set off from',
+    does: 'wander, staying around the board it set off from',
   },
   cycle: {
     label: 'cycle',
-    does: 'travel out to one look and back to this one, over and over',
+    does: 'travel out to one board and back to this one, over and over',
   },
   tour: {
     label: 'tour',

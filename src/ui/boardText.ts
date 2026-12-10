@@ -106,7 +106,7 @@ const count = (n: number, one: string, many: string) =>
 
 export function boardText(board: Board): string {
   const head = table([
-    ['look', board.look],
+    ['preset', board.look],
     ...board.sources.map(s => [`source ${s.tag}`, s.what]),
   ])
   // The group as a caption over its run of rows rather than a column repeated

@@ -110,7 +110,7 @@ try {
     )
     await settle()
   }
-  // The rolls live behind the ▾ next to "random look".
+  // The rolls live behind the ▾ next to "random stack".
   const roll = async label => {
     await press('▾')
     await press(label)
@@ -134,7 +134,7 @@ try {
   await takesBack('a preset chip reached from the keyboard', () =>
     activate('spiral'),
   )
-  await takesBack('random look', () => press('random look'))
+  await takesBack('random stack', () => press('random stack'))
   await takesBack('random preset', () => roll('◆random preset'))
   await takesBack('random cross', () => roll('⤫random cross'))
   await takesBack('random nudge', () => roll('≈random nudge'))
@@ -170,7 +170,7 @@ try {
   // mistake was gone — and the undo that followed took back whatever whole-look
   // verb came before it instead, which is worse than doing nothing.
   //
-  // Reached through the "This look" section, where the rows a look has moved
+  // Reached through the "this board" section, where the rows a look has moved
   // are gathered: a stage's own rows are behind a fold, and which fold depends
   // on the preset.
   await press('reset')
@@ -178,7 +178,7 @@ try {
   const dialed2 = await look()
   await run(`
     const h = [...document.querySelectorAll('button')]
-      .find(b => (b.textContent ?? '').includes('This look'))
+      .find(b => (b.textContent ?? '').includes('this board'))
     if (h?.getAttribute('aria-expanded') === 'false') h.click()
     return 0
   `)
@@ -190,7 +190,7 @@ try {
     return b?.getAttribute('aria-label') ?? null
   `)
   await settle()
-  check(rowReset !== null, 'no row ↺ under "This look" after a preset')
+  check(rowReset !== null, 'no row ↺ under "this board" after a preset')
   const put = await apart(dialed2, await look())
   check(put === 1, `a row's ↺ moved ${put} controls, not 1 (${rowReset})`)
   await press('undo')
@@ -208,7 +208,7 @@ try {
   const held = await look()
   await run(`
     const h = [...document.querySelectorAll('button')]
-      .find(b => (b.textContent ?? '').includes('This look'))
+      .find(b => (b.textContent ?? '').includes('this board'))
     if (h?.getAttribute('aria-expanded') === 'false') h.click()
     return 0
   `)
@@ -217,7 +217,7 @@ try {
   // which can be the Modulation section's `amount` — a slider that is not a control row.
   const thumb = await run(`
     const h = [...document.querySelectorAll('h3 button')]
-      .find(b => (b.textContent ?? '').includes('This look'))
+      .find(b => (b.textContent ?? '').includes('this board'))
     const el = h?.closest('h3')?.parentElement?.querySelector('input[type=range]')
     if (!el) return null
     el.scrollIntoView({ block: 'center' })
@@ -227,7 +227,7 @@ try {
     return { x: r.left + 7 + at * (r.width - 14), y: r.top + r.height / 2,
       to: r.left + 7 + 0.25 * (r.width - 14) }
   `)
-  check(thumb !== null, 'no range input under "This look" after a preset')
+  check(thumb !== null, 'no range input under "this board" after a preset')
   if (thumb !== null) {
     await page.mouse.move(thumb.x, thumb.y)
     await page.mouse.down()

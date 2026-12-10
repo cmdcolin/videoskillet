@@ -125,7 +125,7 @@ export function FatalScreen({ fatal }: { fatal: Fatal }) {
               target="_blank"
               rel="noreferrer"
             >
-              open this look in a new tab
+              open this board in a new tab
             </a>
             <p className={ui.muted} style={{ margin: '14px 0 0' }}>
               Measured on Firefox Nightly / Linux: handing back a WebGPU device

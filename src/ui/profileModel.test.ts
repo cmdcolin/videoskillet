@@ -206,8 +206,8 @@ describe('name suggestions', () => {
   })
 
   it('falls back to a plain word for a board with no name', () => {
-    expect(suggestProfileName([], '')).toBe('my look')
-    expect(suggestProfileName([p('my look')], '')).toBe('my look 2')
+    expect(suggestProfileName([], '')).toBe('my preset')
+    expect(suggestProfileName([p('my preset')], '')).toBe('my preset 2')
   })
 })
 

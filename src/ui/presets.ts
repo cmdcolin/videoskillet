@@ -3428,7 +3428,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'block colour',
     group: 'Circuit bent',
     blurb:
-      'The same two slow oscillators as the poured look, into the comparator instead of the multiplier. A comparator has two output levels and nothing in between, so the second oscillator on its reference input decides only where the boundary falls. With both running down the frame at a few cycles, that boundary is a handful of horizontal edges that drift. The colorizer maps level to hue, and a signal with two levels lands on two opposite hues, so the screen becomes hard-edged slabs of red and cyan with the picture reading through each slab as brightness alone. Measured the flattest thing in the table: the fewest hues of any coloured look and less colour edging than a clean signal has.',
+      'The same two slow oscillators as the poured preset, into the comparator instead of the multiplier. A comparator has two output levels and nothing in between, so the second oscillator on its reference input decides only where the boundary falls. With both running down the frame at a few cycles, that boundary is a handful of horizontal edges that drift. The colorizer maps level to hue, and a signal with two levels lands on two opposite hues, so the screen becomes hard-edged slabs of red and cyan with the picture reading through each slab as brightness alone. Measured the flattest thing in the table: the fewest hues of any coloured look and less colour edging than a clean signal has.',
     patch: {
       synthOver: 0.8,
       synthAHz: 90,
@@ -3552,7 +3552,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'punch in',
     group: 'Circuit bent',
     blurb:
-      'A look that sits still until you hit it. The board rests just short of trouble, with two one-shot envelopes patched to the horizontal hold and the deflection bend. Press ⚡ fire in the Modulation section (or the ⚡ on either slot) and the picture is knocked out of lock and recovers on its own, fast one and slow one together. Everything else in the bay says what a knob is doing. This says what you just did.',
+      'A preset that sits still until you hit it. The board rests just short of trouble, with two one-shot envelopes patched to the horizontal hold and the deflection bend. Press ⚡ fire in the Modulation section (or the ⚡ on either slot) and the picture is knocked out of lock and recovers on its own, fast one and slow one together. Everything else in the bay says what a knob is doing. This says what you just did.',
     patch: {
       hHold: 0.5,
       bendPeriod: 40,

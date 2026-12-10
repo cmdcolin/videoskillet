@@ -139,7 +139,7 @@ preset or a shared link can raise either level control.
   from a pool.
 - **Recording**: the ⎙ render button in the strip steps the engine on a fixed
   clock, so the recording is 60 fps whatever frame rate the tab ran at.
-  [Sharing a look](GETTING-STARTED.md#sharing-a-look) covers links.
+  [Sharing a board](GETTING-STARTED.md#sharing-a-board) covers links.
 - **Rendering offline**: `pnpm render` writes ProRes 4444 with no browser open,
   which keeps the colour artifacts a browser's 4:2:0 encode loses. See
   [CLI](CLI.md).

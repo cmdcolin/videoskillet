@@ -49,7 +49,7 @@ test('closing the desktop-site note brings up the camera note', async () => {
   const bar = await show(() => '/cam/#set=a')
   close(bar)
   expect(bar.hidden).toBe(false)
-  expect(bar.textContent).toContain('Open this look in the camera')
+  expect(bar.textContent).toContain('Open this in the camera')
 })
 
 test('a closed note stays closed on the next visit', async () => {

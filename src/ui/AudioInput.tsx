@@ -167,7 +167,7 @@ export function SoundOut(props: {
         <div className={ui.hint}>
           {props.on
             ? 'nothing is driving it — raise sound buzz under Channel · Ghosting & leakage, or fine tuning under Channel · RF / Tuner.'
-            : 'the look on the board is asking to buzz; this is what is keeping it quiet.'}
+            : 'the board is asking to buzz; this is what is keeping it quiet.'}
         </div>
       )}
     </>

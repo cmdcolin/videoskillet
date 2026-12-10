@@ -59,8 +59,8 @@ export function AllSettingsSheet(props: {
           aria-pressed={props.offOnly}
           title={
             props.offOnly
-              ? 'showing only the controls this look moves off stock — click to show every control'
-              : 'show only the controls this look moves off stock'
+              ? 'showing only the controls moved off stock — click to show every control'
+              : 'show only the controls moved off stock'
           }
           onClick={props.onToggleOffOnly}
         >

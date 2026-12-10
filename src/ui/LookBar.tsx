@@ -142,7 +142,7 @@ export function LookBar(props: {
           onClick={() => props.onUndo()}
           disabled={!props.canUndo}
           aria-label="undo"
-          title="undo (ctrl+z): step back through the looks you have been through. It arrives however morph says looks arrive, so at a long one the way back is a transition too"
+          title="undo (ctrl+z): step back through the boards you have been through. It arrives however morph says changes arrive, so at a long one the way back is a transition too"
         >
           ↶
         </button>
@@ -184,7 +184,7 @@ export function LookBar(props: {
         <button
           className={styles.btn}
           onClick={() => props.onReset()}
-          title="put the whole board back to stock: every control, the modulation bay and the stab gate — the same as the “clean” chip. Your sources and where you are looking stay as they are, and ctrl+z takes the look back"
+          title="put the whole board back to stock: every control, the modulation bay and the stab gate — the same as the “clean” chip. Your sources and where you are looking stay as they are, and ctrl+z undoes it"
         >
           reset
         </button>
@@ -245,45 +245,45 @@ function Rolls(props: {
   // names a roll and there is no missing one to fall back from.
   const rolls: Record<RollName, Roll> = {
     look: {
-      label: 'random look',
+      label: 'random stack',
       icon: '✳',
       title:
-        'a look you have not seen: a few random presets from different groups, stacked over stock — the preset chips light up to show what went in. This replaces the look you have; random nudge keeps it',
+        'a combination you have not seen: a few random presets from different groups, stacked over stock — the preset chips light up to show what went in. This replaces the board you have; random nudge keeps it',
       run: () => props.onSurprise(),
     },
     preset: {
       label: 'random preset',
       icon: '◆',
       title:
-        'one of the authored looks, whole and at full strength — no stacking and no jitter, so what you get is what somebody tuned. The chip lights up to say which',
+        'one of the authored presets, whole and at full strength — no stacking and no jitter, so what you get is what somebody tuned. The chip lights up to say which',
       run: () => props.onSurpriseOne(),
     },
     cross: {
       label: 'random cross',
       icon: '⤫',
       title:
-        'keep some circuits of this look — the tape, the tube, whichever way it falls — and let a fresh roll answer for the rest',
+        'keep some circuits of this board — the tape, the tube, whichever way it falls — and let a fresh roll answer for the rest',
       run: () => props.onCross(),
     },
     nudge: {
       label: 'random nudge',
       icon: '≈',
       title:
-        'keep this look and nudge every control randomly around where it sits, for a related variation (also happy accidents) — shift for a wilder roll, alt for a gentler one, ctrl (or cmd) for turbo, which throws most controls past anything a real set would do. A stage heading\u2019s own randomize nudges that stage alone',
+        'keep this board and nudge every control randomly around where it sits, for a related variation (also happy accidents) — shift for a wilder roll, alt for a gentler one, ctrl (or cmd) for turbo, which throws most controls past anything a real set would do. A stage heading\u2019s own randomize nudges that stage alone',
       run: amount => props.onMutate(amount),
     },
     fault: {
       label: 'random fault',
       icon: '↯',
       title:
-        'throw a couple of controls a long way and touch nothing else: one fault you can see, name and take back, on a look otherwise exactly as you left it',
+        'throw a couple of controls a long way and touch nothing else: one fault you can see, name and take back, on a board otherwise exactly as you left it',
       run: amount => props.onSpike(amount),
     },
     motion: {
       label: 'random motion',
       icon: '∿',
       title:
-        'keep every slider where it is and re-cable what is moving them: a fresh patch of LFOs, drift and sample-and-hold onto controls this look is actually using. It replaces what is in the modulation bay, and undo puts it back — shift for more and deeper, alt for a single slow one, ctrl (or cmd) for turbo',
+        'keep every slider where it is and re-cable what is moving them: a fresh patch of LFOs, drift and sample-and-hold onto controls this board is actually using. It replaces what is in the modulation bay, and undo puts it back — shift for more and deeper, alt for a single slow one, ctrl (or cmd) for turbo',
       run: amount => props.onRollMotion(amount),
     },
   }
@@ -355,17 +355,17 @@ const DRIFT_MODES: Record<
   wander: {
     running: 'drifting…',
     icon: '↝',
-    title: `let the look wander with nobody at the keyboard: every ${DRIFT_SECONDS} seconds it nudges itself somewhere near where it stands and travels most of the way there, so the picture never cuts. It stays around the look you set drifting rather than wandering off`,
+    title: `let the board wander with nobody at the keyboard: every ${DRIFT_SECONDS} seconds it nudges itself somewhere near where it stands and travels most of the way there, so the picture never cuts. It stays around the board you set drifting rather than wandering off`,
   },
   cycle: {
     running: 'cycling…',
     icon: '⇄',
-    title: `travel out to one look and back, over and over: the board sets off every ${DRIFT_SECONDS} seconds and morphs most of the way there, so every other leg lands exactly on the look you set going. The far end is a nudge to that look, rolled once when you press this`,
+    title: `travel out to one board and back, over and over: the board sets off every ${DRIFT_SECONDS} seconds and morphs most of the way there, so every other leg lands exactly on the board you set going. The far end is a nudge to that board, rolled once when you press this`,
   },
   tour: {
     running: 'touring…',
     icon: '↻',
-    title: `the same round trip with a fresh far end every time: out to a look you have not seen, home to yours exactly, then out again somewhere else. Your look comes back every other leg however long it runs, so this is the one mode you can leave on all night and still find what you started with`,
+    title: `the same round trip with a fresh far end every time: out to a board you have not seen, home to yours exactly, then out again somewhere else. Your board comes back every other leg however long it runs, so this is the one mode you can leave on all night and still find what you started with`,
   },
 }
 
@@ -375,7 +375,7 @@ const DRIFT_ORDER: DriftMode[] = ['wander', 'cycle', 'tour']
 // the promise is the same whichever was running — the board keeps the look it
 // has got to, and the step behind it is the one you set going.
 const DRIFT_STOP =
-  'stop here and keep the look wherever it has got to. One ctrl+z then puts back the look you set going — none of the legs between is in the walk (d)'
+  'stop here and keep the board wherever it has got to. One ctrl+z then puts back the board you set going — none of the legs between is in the walk (d)'
 
 function Drifts(props: {
   drifting: boolean
@@ -405,7 +405,7 @@ function Drifts(props: {
             {...attrs}
             className={cx(styles.btn, styles.pairRight, styles.caret)}
             aria-label="pick a shape for the board to play itself in"
-            title="the other two shapes this switch has: out and back to one look, or out and back to a new one every time. Picking one sets it going, and it stays on the button. The stab gate is here too, which is the same trip at frames instead of seconds"
+            title="the other two shapes this switch has: out and back to one board, or out and back to a new one every time. Picking one sets it going, and it stays on the button. The stab gate is here too, which is the same trip at frames instead of seconds"
           >
             ▾
           </button>
@@ -441,8 +441,8 @@ function Drifts(props: {
               hint={props.gated ? `${STAB_ON_HZ}/s` : ''}
               title={
                 props.gated
-                  ? 'let the look run continuously again. The rate, the length and any look held at the far end stay as they are'
-                  : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your look stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the look at the far end`
+                  ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
+                  : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
               }
               closes={id}
               onClick={props.onToggleGate}
@@ -504,7 +504,7 @@ function MorphControl(props: {
         <button
           className={cx(styles.btn, styles.flight)}
           onClick={() => props.onStop()}
-          title={`travelling to the new look over ${props.morphSeconds}s — press to stop here and keep the half-way look, which is a look like any other. Grabbing any slider does the same`}
+          title={`travelling to the new board over ${props.morphSeconds}s — press to stop here and keep the half-way board, which is a board like any other. Grabbing any slider does the same`}
         >
           <span
             className={styles.flightFill}
@@ -537,8 +537,8 @@ function MorphSelect(props: {
       }}
       title={
         props.morphSeconds > 0
-          ? `presets, both rolls and undo travel to the new look over ${props.morphSeconds}s instead of cutting to it — change it here. While one travels this button becomes the way to stop it. Rolling again mid-morph carries on from wherever the board has got to`
-          : 'presets, rolls and undo land in one frame — pick a duration to make them travel there instead, which is where the looks between two presets live'
+          ? `presets, both rolls and undo travel to the new board over ${props.morphSeconds}s instead of cutting to it — change it here. While one travels this button becomes the way to stop it. Rolling again mid-morph carries on from wherever the board has got to`
+          : 'presets, rolls and undo land in one frame — pick a duration to make them travel there instead, which is where the states between two presets live'
       }
     >
       {MORPH_SECONDS.map(s => (

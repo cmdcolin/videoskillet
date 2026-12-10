@@ -178,7 +178,7 @@ export function StripRow(props: {
           style={ARRIVE_WIDTH}
           data-act="arrive"
           onClick={() => api.cycleArrive(props.index)}
-          title="how this row's look arrives — click to step"
+          title="how this row arrives — click to step"
         >
           {MORPH_LABELS[row.arrive.seconds]}
         </button>

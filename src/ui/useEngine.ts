@@ -2157,7 +2157,7 @@ export function useEngine(args: { rand: Rand }) {
     // sender's picture is the one thing the reader cannot check for themselves.
     if (params.damaged) {
       setError(
-        'link: the look in ?p= is damaged (a character lost or changed on the way), so the picture is stock',
+        'link: the board in ?p= is damaged (a character lost or changed on the way), so the picture is stock',
       )
     }
     // A cut, or a walk to the look over the row's arrival. `startGlide` takes
@@ -2507,8 +2507,8 @@ export function useEngine(args: { rand: Rand }) {
         if (!outOfGpuBudget()) return false
         declineDevice(
           fault === null
-            ? `This tab has destroyed ${gpuReleases()} WebGPU device${gpuReleases() === 1 ? '' : 's'} that had been presenting. That stops the browser giving this tab animation frames — nothing drawn reaches the screen, and reloading lands in the same place. Open this URL in a new tab: it starts clean and on the same look.`
-            : `${fault === 'hung' ? 'The GPU stopped completing work' : 'The GPU device was lost'}, and replacing it needs another WebGPU device — but this tab has already destroyed ${gpuReleases()} that had been presenting, which is what stops a browser painting a tab at all. Rather than spend a device on a tab the browser may already have given up on, this session stops here. Open this URL in a new tab instead: it starts clean, on the look you have now.`,
+            ? `This tab has destroyed ${gpuReleases()} WebGPU device${gpuReleases() === 1 ? '' : 's'} that had been presenting. That stops the browser giving this tab animation frames — nothing drawn reaches the screen, and reloading lands in the same place. Open this URL in a new tab: it starts clean and on the same board.`
+            : `${fault === 'hung' ? 'The GPU stopped completing work' : 'The GPU device was lost'}, and replacing it needs another WebGPU device — but this tab has already destroyed ${gpuReleases()} that had been presenting, which is what stops a browser painting a tab at all. Rather than spend a device on a tab the browser may already have given up on, this session stops here. Open this URL in a new tab instead: it starts clean, on the board you have now.`,
           spend,
         )
         return true

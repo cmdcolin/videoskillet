@@ -12,7 +12,7 @@
 // gets somewhere by hand; `pathprobe.mjs` walks rows on a stepped engine but
 // cannot press a button or drag a chip, and shoots once at the end. This one
 // takes the timeline's own verbs and shoots wherever a `shot` is written, so
-// four presses of `random look` are four tiles and a blend is a tile per chip.
+// four presses of `random stack` are four tiles and a blend is a tile per chip.
 // It is what the 2026-09-04 reel was chosen off: forty seeds, twenty-eight
 // chips, forty pairs, thirty-six rows and a dozen loop recipes, in an
 // afternoon, where recording each would have been ninety seconds a look.

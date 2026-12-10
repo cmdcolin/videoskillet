@@ -242,7 +242,7 @@ await wait(300)
 rows = await cards()
 check(
   'clearing a name falls back to what the session reads as',
-  rows[0].name === 'look only',
+  rows[0].name === 'board only',
   rows[0].name,
 )
 await rename(0, 'the drop')

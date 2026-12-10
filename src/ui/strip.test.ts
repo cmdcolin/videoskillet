@@ -758,14 +758,14 @@ describe('a row that names a clip', () => {
   it('falls back to the session when the clip has no name', () => {
     expect(
       derivedLabel(row({ clip: { id: 'c7', name: '', seconds: 0 } })),
-    ).toBe('look only')
+    ).toBe('board only')
   })
 
   // And when there is no clip key to read a name off, which is what a row built
   // by hand carries.
   it('falls back when the clip is missing rather than null', () => {
     const bare = { ...row(), clip: undefined } as unknown as Row
-    expect(derivedLabel(bare)).toBe('look only')
+    expect(derivedLabel(bare)).toBe('board only')
   })
 
   it('captures the clip on the deck', () => {
@@ -1121,7 +1121,7 @@ describe('what a card says', () => {
   // Not a broken row: a look change over whatever is already up is a thing a
   // set wants, and the only row that costs nothing at the boundary.
   it('calls a row that names no source what it is', () => {
-    expect(rowLabel(row({ session: 'set=vSize:0.4' }))).toBe('look only')
+    expect(rowLabel(row({ session: 'set=vSize:0.4' }))).toBe('board only')
   })
 
   it('falls back to the bare mode a build no longer has', () => {

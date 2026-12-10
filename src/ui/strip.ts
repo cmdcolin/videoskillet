@@ -709,7 +709,7 @@ export function derivedLabel(row: Row): string {
     // whatever is already up, which is a thing a set actually wants — and the
     // one kind of row that costs nothing at the boundary, since there is no
     // load.
-    return 'look only'
+    return 'board only'
   }
   // Narrowed through the mode list rather than asserted: `?src=` is a stored
   // string, and a row written by a build that had a mode this one does not

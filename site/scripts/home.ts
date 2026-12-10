@@ -324,7 +324,7 @@ function emptyLooks(): HTMLElement {
     el(
       'p',
       'emptySays',
-      'Open the app, dial something in and press ctrl+S. The look lands here under the name you give it, on every machine you sign in on.',
+      'Open the app, dial something in and press ctrl+S. It lands here under the name you give it, on every machine you sign in on.',
     ),
   )
   const go = el('a', 'btn primary')
@@ -340,7 +340,7 @@ function looksSection(
   now: number,
   edits: CardEdits,
 ) {
-  const box = section('saved', 'Your saved looks')
+  const box = section('saved', 'Your saved presets')
   if (doc.profiles.length === 0) {
     box.append(emptyLooks())
     return box
@@ -360,14 +360,14 @@ function looksSection(
 }
 
 function failedSection(retry: () => void): HTMLElement {
-  const box = section('saved', 'Your saved looks')
+  const box = section('saved', 'Your saved presets')
   const empty = el('div', 'empty')
   empty.append(
-    el('h3', 'emptyHead', 'Your saved looks did not load'),
+    el('h3', 'emptyHead', 'Your saved presets did not load'),
     el(
       'p',
       'emptySays',
-      'The account is signed in, but the request for its looks failed. Check the connection and try again.',
+      'The account is signed in, but the request for its saved presets failed. Check the connection and try again.',
     ),
   )
   const again = el('button', 'btn primary', 'Try again')
@@ -485,7 +485,7 @@ function showFrame(user: CloudUser, sections: HTMLElement[]) {
   rail.setAttribute('aria-label', 'Home')
   for (const [href, label, on] of [
     ['/', 'Home', true],
-    ['#saved', 'Saved looks', false],
+    ['#saved', 'Saved presets', false],
     ['#gallery', 'Gallery', false],
     ['/guide/', 'User guide', false],
   ] as [string, string, boolean][]) {

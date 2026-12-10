@@ -172,7 +172,7 @@ function StageHead(props: {
           <button
             className={cx(styles.stageStock, stock.held && styles.stageStockOn)}
             aria-pressed={stock.held}
-            title={`hold to see ${node.name} at stock — what the picture would be with nothing in here touched. The rest of the look stays, and no control moves`}
+            title={`hold to see ${node.name} at stock — what the picture would be with nothing in here touched. The rest of the board stays, and no control moves`}
             onPointerDown={() => stock.onHold()}
             onPointerUp={() => stock.onRelease()}
             onPointerLeave={() => stock.onRelease()}

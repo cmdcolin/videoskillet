@@ -251,7 +251,7 @@ export function StripTray(props: {
             <button
               className={ui.btn}
               onClick={() => props.onCapture('normal')}
-              title="add a row that shakes the look rather than setting one"
+              title="add a row that shakes the board rather than setting one"
             >
               + shake
             </button>
@@ -339,7 +339,7 @@ export function StripTray(props: {
       </div>
       {!open ? null : rows.length === 0 ? (
         <p className={cx(ui.hint, styles.empty)}>
-          A rundown is a list of looks that plays itself. Set the board up,
+          A rundown is a list of boards that plays itself. Set the board up,
           press
           <b> + row</b>, and do it again — each row holds for its own count and
           arrives its own way.

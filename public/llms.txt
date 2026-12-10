@@ -38,7 +38,7 @@ write; the packed one is for sending. Older links put their parameters on the
   puts a line on the line-21 caption track.
 - `#speeda=` / `#speedb=` / `#reverb=` / `#dry=` — playback and the audio send.
 - `#cuea=in,out` / `#cueb=in,out` — a loop over one deck, in seconds.
-- `#surprise` — a random look. `#debug` — the frame and timing readouts.
+- `#surprise` — a random stack. `#debug` — the frame and timing readouts.
 - `#snow` — open on a burst of snow, `#snow=3` for three seconds of it. A
   feedback look needs something to amplify and the reader's frame store
   starts empty, so a board built on the loops opens black without it. The

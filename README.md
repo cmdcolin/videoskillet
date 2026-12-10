@@ -66,7 +66,7 @@ have yt-dlp concept...running pnpm dev server also has yt-dlp integration) See
 
 ## Gallery
 
-Each tile opens that look in the app.
+Each tile opens that preset in the app.
 
 <table>
   <tr>

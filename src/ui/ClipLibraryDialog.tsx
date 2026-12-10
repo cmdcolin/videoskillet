@@ -389,7 +389,7 @@ export function ClipLibraryDialog(props: {
           a kept roll is only the file’s name, so it costs nothing on disk and
           comes back on its own next session. Playing one asks the archive for
           it again, at whatever size this app wants today. It is kept in this
-          browser only. A shared link carries just the look.
+          browser only. A shared link carries only the controls.
         </div>
       )}
 

@@ -5169,6 +5169,7 @@ export const MOD_KEYWORDS: readonly string[] = [
   'wobble',
   'flip',
   'held look',
+  'held board',
 ]
 
 // The deck: the panel's second organization of controls it already has, filed by

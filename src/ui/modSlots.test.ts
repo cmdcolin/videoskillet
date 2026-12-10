@@ -372,10 +372,10 @@ describe('what the bay is holding', () => {
   it('says which gate is running once a look is held', () => {
     const flip = { ...GATE, to: DEFAULT_CONTROLS, duty: 0.5 }
     expect(bayLoad(bay(), flip).say).toBe(
-      'the look flipping against a held one',
+      'the board flipping against a held one',
     )
     expect(bayLoad(bay(slot()), flip).say).toBe(
-      '1 slot patched, and the look flipping against a held one',
+      '1 slot patched, and the board flipping against a held one',
     )
     // Still one thing, however it is dialed — the gate holds no slot either way.
     expect(bayLoad(bay(), flip).n).toBe(1)

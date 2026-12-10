@@ -76,7 +76,7 @@ export const upsertProfile = upsertItem
 export const suggestProfileName = (
   profiles: Parameters<typeof suggestItemName>[0],
   base: string,
-) => suggestItemName(profiles, base, 'my look')
+) => suggestItemName(profiles, base, 'my preset')
 
 export const readRecent = (raw: unknown, legacy?: unknown) =>
   readItemRecent(raw, RECENT_MAX, legacy)

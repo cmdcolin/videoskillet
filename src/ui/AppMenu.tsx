@@ -296,7 +296,7 @@ export function AppMenu(props: {
             icon="⇄"
             label="connect an AI agent"
             hint=""
-            title="a prompt to copy that points an AI agent at this look and the docs it needs to drive the app"
+            title="a prompt to copy that points an AI agent at this board and the docs it needs to drive the app"
             closes={id}
             onClick={() => props.onShowAgent()}
           />

@@ -39,7 +39,7 @@ const desktopSite = (): Note => ({
 const camera = (href: () => string): Note => ({
   key: 'videoskillet_cameraNote',
   says: 'The camera page is made for touch screens.',
-  go: { label: 'Open this look in the camera →', href },
+  go: { label: 'Open this in the camera →', href },
 })
 
 // A visitor who came from another page of this site chose the full app there.

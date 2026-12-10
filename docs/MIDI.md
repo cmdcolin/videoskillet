@@ -111,9 +111,9 @@ rate stops at 10 Hz, which 1/16 reaches at 150 BPM.
 ## Storage
 
 Knob bindings, pad bindings, the hand-set tempo and the clock locks are saved in
-this browser. They are **not** in presets, saved looks or the URL, and there is
-no way to export a mapping. A modulation slot's clock lock is the exception: the
-link stores it.
+this browser. They are **not** in presets, saved presets or the URL, and there
+is no way to export a mapping. A modulation slot's clock lock is the exception:
+the link stores it.
 
 ## Limitations
 

@@ -34,7 +34,7 @@ export function Account(props: {
         title={
           checking
             ? 'checking your account…'
-            : 'sign in to keep looks under a name on your account — everything else in the app works signed out'
+            : 'sign in to keep presets under a name on your account — everything else in the app works signed out'
         }
         // The popup has to open inside the browser's allowance for the click
         // that asked for it, and a first sign-in that spent it downloading the

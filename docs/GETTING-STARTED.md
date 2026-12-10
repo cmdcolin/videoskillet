@@ -12,14 +12,14 @@ Visit https://videoskillet.com/app/
 
 **The picture** is on the left. Shift-drag a box across it to zoom in,
 double-click to pull back. **The ☰ menu**, top right, holds stills, recording,
-fullscreen and settings. **Presets**, below it, is a shortlist of whole looks:
+fullscreen and settings. **Presets**, below it, is a shortlist of whole presets:
 click one and every control it names moves at once.
 
 **Signal path** is the map at the top of the sidebar, and the main thing to
 click. Each box is a stage of the chain. Click one and its controls open
 underneath. Every control is in there, sources included.
 
-## Three looks to try
+## Three presets to try
 
 |                                                                                          |                                                                                           |                                                                            |
 | :--------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------: | :------------------------------------------------------------------------: |
@@ -30,19 +30,19 @@ underneath. Every control is in there, sources included.
 - **mixer loop** patches the composite into itself past unity, so the loop's
   output builds on itself.
 
-## Sharing a look
+## Sharing a board
 
 The address bar holds every control, so the page's URL is always a link to the
-look on screen, and whoever opens it gets the same board. `ctrl+k` → "share this
-look" gives a shorter link to send. A clip opened from your own disk is not in
-the link.
+board on screen, and whoever opens it gets the same board. `ctrl+k` → "share
+this board" gives a shorter link to send. A clip opened from your own disk is
+not in the link.
 
 ## Where next
 
 - [Features](FEATURES.md): a tour of everything it can break
 - [Effects](EFFECTS.md): every control
 - [MIDI](MIDI.md): setting up a controller
-- [CLI](CLI.md): getting a look onto a file, running locally
+- [CLI](CLI.md): getting a picture onto a file, running locally
 - [Agentic AI usage](AI-USAGE.md): letting Claude Code drive the app
 - [FAQ](FAQ.md): how it works, what runs it, how to bring a recording into a
   video editor

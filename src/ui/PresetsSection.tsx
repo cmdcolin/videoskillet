@@ -84,20 +84,20 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
   return (
     <Dialog title="Presets" size="prose" onClose={props.onClose}>
       <p className={ui.helpText}>
-        Each preset is a named look that sets a whole bank of controls at once,
-        five for a simple fault or twenty for a whole-board look, spread across
-        every stage of the chain, because that is what it takes to recreate a
-        particular signal fault or device. The line under the presets says what
-        the one you picked does and how many controls it moves. “this look” in
-        the bar above then lists every one of them as a live row you can drag.
+        Each preset sets a whole bank of controls at once, five for a simple
+        fault or twenty for a whole-board effect, spread across every stage of
+        the chain, because that is what it takes to recreate a particular signal
+        fault or device. The line under the presets says what the one you picked
+        does and how many controls it moves. “this board” in the bar above then
+        lists every one of them as a live row you can drag.
       </p>
       <p className={ui.helpText}>
         The favourite button under the presets keeps the one you picked in a row
         of its own at the top, saved in this browser.
       </p>
       <div className={ui.muted}>
-        A mix lasts only until something else moves the look (a slider, mutate,
-        a saved look). Then the fills reset, since a blended look can’t be
+        A mix lasts only until something else changes the board (a slider,
+        mutate, a saved preset). Then the fills reset, since a blend can’t be
         traced back to exact amounts.
       </div>
     </Dialog>
@@ -162,7 +162,7 @@ function PresetButton(props: {
     <button
       title={
         mixable
-          ? `sets ${touches} controls at once — ${props.def.blurb} Drag sideways to mix it in partially.${props.edited ? ' The look has moved since.' : ''}`
+          ? `sets ${touches} controls at once — ${props.def.blurb} Drag sideways to mix it in partially.${props.edited ? ' The board has changed since.' : ''}`
           : props.def.blurb
       }
       style={mixable ? fill : undefined}

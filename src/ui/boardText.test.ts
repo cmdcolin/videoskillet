@@ -53,9 +53,9 @@ describe('boardControls', () => {
 })
 
 describe('boardText', () => {
-  it('names the look, both decks and the link', () => {
+  it('names the preset, both decks and the link', () => {
     const out = boardText(EMPTY)
-    expect(out).toContain('look')
+    expect(out).toContain('preset  ')
     expect(out).toContain('source A  Color bars')
     expect(out).toContain('source B  nothing patched in')
     expect(out).toContain('http://localhost/app/#set=')

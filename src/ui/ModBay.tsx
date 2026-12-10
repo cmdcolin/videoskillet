@@ -62,8 +62,8 @@ function StabRows() {
         defaultValue={DEFAULT_STAB.hz}
         help={
           flips
-            ? 'Cuts the whole board between the look you are dialing and the one you held, this many times a second. 0 is off. It does not fade. Each side arrives as a hard cut, which is the only version of this the signal path can afford: a fade would rebuild the filter bank every frame, where a flip does it twice a cycle. Everything with memory runs straight through the flip, so the phosphor trail and the feedback each side leaves are still there when the other one lands. Lock it to the beat with ♩.'
-            : 'Cuts the whole look out and back in, this many times a second: a clean picture with the fault stabbed into it, rather than the fault running continuously. 0 is off. It does not fade. Each stab is a hard cut to stock and back, so the picture between them is the clean signal, still carrying the phosphor trail and the feedback the last stab left. The look itself is untouched. Every slider stays where you left it, and so does the view. Lock it to the beat with ♩.'
+            ? 'Cuts between the board you are dialing and the one you held, this many times a second. 0 is off. It does not fade. Each side arrives as a hard cut, which is the only version of this the signal path can afford: a fade would rebuild the filter bank every frame, where a flip does it twice a cycle. Everything with memory runs straight through the flip, so the phosphor trail and the feedback each side leaves are still there when the other one lands. Lock it to the beat with ♩.'
+            : 'Cuts the whole board out and back in, this many times a second: a clean picture with the fault stabbed into it, rather than the fault running continuously. 0 is off. It does not fade. Each stab is a hard cut to stock and back, so the picture between them is the clean signal, still carrying the phosphor trail and the feedback the last stab left. The board itself is untouched. Every slider stays where you left it, and so does the view. Lock it to the beat with ♩.'
         }
         midi={
           api.midiReady
@@ -92,14 +92,14 @@ function StabRows() {
            of a flip are peers and what a set wants to hold still across a tempo
            change is the ratio — PulsePlan.duty carries the whole argument. */
         <Slider
-          label="live look's share"
+          label="live board's share"
           unit="%"
           min={DUTY_MIN * 100}
           max={DUTY_MAX * 100}
           step={1}
           value={(stab.duty ?? DEFAULT_DUTY) * 100}
           defaultValue={DEFAULT_DUTY * 100}
-          help="How much of each cycle sits on the look you are dialing, with the held one taking the rest. A share rather than a length, so changing the rate or the tempo leaves the split where you put it. At 50 the two get equal time. Pushing it either way makes one look the resting state and the other the interruption, which at the far end is the same as a stab, with your own look in place of clean."
+          help="How much of each cycle sits on the board you are dialing, with the held one taking the rest. A share rather than a length, so changing the rate or the tempo leaves the split where you put it. At 50 the two get equal time. Pushing it either way makes one board the resting state and the other the interruption, which at the far end is the same as a stab, with your own board in place of clean."
           onChange={pct => setStab({ ...stab, duty: pct / 100 })}
         />
       ) : (
@@ -111,7 +111,7 @@ function StabRows() {
           step={4}
           value={stab.ms}
           defaultValue={DEFAULT_STAB.ms}
-          help="How long each stab of the look lasts. Milliseconds rather than a share of the gap, so changing the rate leaves each hit the same length. 60ms is about four frames, short enough that the clean signal is what you are mostly watching. Below one frame it is one frame, so the stab still lands rather than being skipped."
+          help="How long each stab of the board lasts. Milliseconds rather than a share of the gap, so changing the rate leaves each hit the same length. 60ms is about four frames, short enough that the clean signal is what you are mostly watching. Below one frame it is one frame, so the stab still lands rather than being skipped."
           onChange={ms => setStab({ ...stab, ms })}
         />
       )}
@@ -153,27 +153,27 @@ function FarEnd(props: {
     <>
       <div className={ui.hint}>
         {!props.flips
-          ? 'The far end is stock, so each stab shows a clean picture. Hold a look there and the gate cuts between the two instead.'
+          ? 'The far end is stock, so each stab shows a clean picture. Hold a board there and the gate cuts between the two instead.'
           : props.running
-            ? 'Cutting against a held look. The sliders still control the live one. The held look is a copy, and nothing you do here changes it.'
-            : 'A look is held at the far end, and the rate above is at 0. Set a rate and the board starts cutting between the two.'}
+            ? 'Cutting against a held board. The sliders still control the live one. The held board is a copy, and nothing you do here changes it.'
+            : 'A board is held at the far end, and the rate above is at 0. Set a rate and the board starts cutting between the two.'}
       </div>
       <div className={styles.farEnd}>
         <button
           className={ui.btn}
           title={
             props.flips
-              ? 'replace the held look with the one on screen now'
-              : 'hold the look on screen now at the far end of the gate — then dial a different one and the gate cuts between them'
+              ? 'replace the held board with the one on screen now'
+              : 'hold the board on screen now at the far end of the gate — then dial a different one and the gate cuts between them'
           }
           onClick={props.onHold}
         >
-          {props.flips ? '⧉ re-hold this look' : '⧉ hold this look'}
+          {props.flips ? '⧉ re-hold this board' : '⧉ hold this board'}
         </button>
         {!props.flips ? null : (
           <button
             className={cx(ui.btn, styles.dropHeld)}
-            title="drop the held look and go back to stabbing stock — the rate and the beat lock stay"
+            title="drop the held board and go back to stabbing stock — the rate and the beat lock stay"
             onClick={props.onDrop}
           >
             × drop
@@ -364,8 +364,8 @@ export function ModBay(props: {
           thing in here that is not a routing. */}
       <div className={ui.hint}>
         The gate below is the one thing in the bay that drives the whole board
-        rather than one control: it cuts between the look you are dialing and a
-        second one on the beat. That second one is stock until you hold a look
+        rather than one control: it cuts between the board you are dialing and a
+        second one on the beat. That second one is stock until you hold a board
         at the far end of it, so out of the box each cut pokes a clean picture
         through.
       </div>
@@ -431,7 +431,7 @@ export function ModBay(props: {
       {patchedSlots.length > 0 ? null : (
         <button
           className={ui.btn}
-          title="patch one slow wobble onto a control this look is using — the same as “random motion, gentle” in the palette"
+          title="patch one slow wobble onto a control this board is using — the same as “random motion, gentle” in the palette"
           onClick={() => props.onStart()}
         >
           ∿ start something moving

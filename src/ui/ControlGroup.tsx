@@ -460,7 +460,7 @@ function CardChips(props: {
             lit === chip.name ? styles.cardChipOn : undefined,
           )}
           aria-pressed={lit === chip.name}
-          title={`${chip.blurb} — puts this card back to stock first, and leaves the rest of the look alone`}
+          title={`${chip.blurb} — puts this card back to stock first, and leaves the rest of the board alone`}
           onClick={() => {
             landCard(chip, group)
             props.onLand(chip)
@@ -661,7 +661,7 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
       {touched > 0 ? (
         <button
           className={styles.revert}
-          title={`put this stage's controls back to stock, and leave the rest of the look alone (ctrl+z takes it back)`}
+          title={`put this stage's controls back to stock, and leave the rest of the board alone (ctrl+z takes it back)`}
           aria-label={`reset ${group.name} to defaults`}
           onClick={() => resetGroup(group.sliders)}
         >
@@ -721,7 +721,7 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
           title={
             drifting
               ? `stop here and keep ${group.name} wherever it has got to (the rest of the board carries on)`
-              : `let this stage ${driftWords.does}: a leg every ${DRIFT_SECONDS} seconds, travelling most of the way there so nothing cuts. The rest of the board holds still (${group.name}). The look bar's ▾ is where the three shapes are picked`
+              : `let this stage ${driftWords.does}: a leg every ${DRIFT_SECONDS} seconds, travelling most of the way there so nothing cuts. The rest of the board holds still (${group.name}). The top bar's ▾ is where the three shapes are picked`
           }
           onClick={() => toggleGroupDrift(group)}
         >

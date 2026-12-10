@@ -401,7 +401,7 @@ export function bayLoad(slots: readonly UiSlot[], stab: Stab): BayLoad {
   // board flipping between two full looks would be the drawing describing the
   // feature this gate used to be.
   const gateSay = gateFlips(stab)
-    ? 'the look flipping against a held one'
+    ? 'the board flipping against a held one'
     : 'the stab gate running'
   return {
     n: patched + (gate ? 1 : 0),

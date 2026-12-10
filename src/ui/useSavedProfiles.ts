@@ -106,7 +106,7 @@ export function libraryErrorText(error: LibraryError) {
         ? 'the browser blocked the sign-in window — allow pop-ups for this site and try again'
         : 'sign-in failed — try again'
     default:
-      return `could not save — this look is ${error.length} characters long, and the limit is ${QUERY_MAX}`
+      return `could not save — this board is ${error.length} characters long, and the limit is ${QUERY_MAX}`
   }
 }
 

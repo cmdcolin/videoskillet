@@ -6,11 +6,11 @@
 //
 // and look at /tmp/sheet/sheet.jpg.
 const rolls = seed => [
-  `random look, seed ${seed}`,
+  `random stack, seed ${seed}`,
   {
     query: `?src=cat&seed=${seed}`,
     beats: [1, 2, 3, 4].flatMap(i => [
-      { press: 'random look' },
+      { press: 'random stack' },
       { wait: 1500 },
       { steps: 40 },
       { shot: `press ${i}` },
