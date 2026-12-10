@@ -249,6 +249,9 @@
   text-align: left;
   cursor: pointer;
 }
+.frame:has(.hints) .switches {
+  visibility: hidden;
+}
 .hints dl {
   display: grid;
   gap: 10px;
@@ -421,17 +424,24 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 14px;
-  padding: 14px 0 18px;
+  gap: 10px;
+  padding: 10px 0 12px;
 }
 
 /* The tabs over the looks, the fault pads or the mixer, held at one height
-   so changing between them leaves the picture's size alone. */
+   so changing between them leaves the picture's size alone. Looks as names
+   take less height, and so does the tray. The fault pads fill it. */
 .tray {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  min-height: 146px;
+  gap: 10px;
+  min-height: 128px;
+}
+.trayNames {
+  min-height: 76px;
+}
+.tray > .hits {
+  flex: 1;
 }
 
 .error {
@@ -616,9 +626,10 @@
   overscroll-behavior: contain;
 }
 .knob {
+  flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   min-height: 36px;
   font-size: var(--fs-sm);
 }
@@ -691,14 +702,14 @@
 }
 .knobName {
   flex: none;
-  width: 7.5em;
+  width: 6.5em;
   color: var(--fg2);
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
 .knobValue {
   flex: none;
-  min-width: 6em;
+  min-width: 4.5em;
   white-space: nowrap;
   color: #fff;
   font-family: var(--mono);
@@ -749,6 +760,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 1px;
   padding: 6px 0 5px;
   border: 0;
@@ -784,7 +796,7 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
+  width: 32px;
   height: 36px;
   padding: 0;
   border: 0;
@@ -802,6 +814,13 @@
   padding: 0 6px;
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8px,
+    #000 calc(100% - 8px),
+    transparent
+  );
 }
 .tabs::-webkit-scrollbar {
   display: none;
@@ -814,15 +833,13 @@
 }
 .tab {
   flex: none;
-  padding: 10px 4px 12px;
+  padding: 10px 5px 12px;
   border: 0;
   background: none;
   color: var(--fg3);
   font: inherit;
   font-size: var(--fs-sm);
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   cursor: pointer;
 }
 .tabOn {
@@ -833,14 +850,14 @@
    their tab apart from the looks' tabs. */
 .faultsTab {
   position: relative;
-  margin-left: 17px;
+  margin-left: 13px;
 }
 .faultsTab::before {
   content: '';
   position: absolute;
   top: 12px;
   bottom: 14px;
-  left: -9px;
+  left: -7px;
   width: 1px;
   background: #ffffff38;
 }
@@ -851,7 +868,7 @@
    width for the looks. */
 .strip {
   --roll: 4.75rem;
-  --tile: 72px;
+  --tile: 64px;
   display: flex;
   gap: 8px;
   overflow-x: auto;
@@ -1042,14 +1059,14 @@
   padding: 0 32px;
 }
 .thumbSlot {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
 }
 .thumb {
   position: relative;
   justify-self: start;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   overflow: hidden;
   border: 2px solid #fff;
@@ -1078,10 +1095,10 @@
 }
 
 .shutter {
-  width: 76px;
-  height: 76px;
-  padding: 5px;
-  border: 4px solid #fff;
+  width: 64px;
+  height: 64px;
+  padding: 4px;
+  border: 3px solid #fff;
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
@@ -1130,8 +1147,8 @@
   justify-self: end;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 50%;
@@ -1147,10 +1164,10 @@
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin: -8px 0;
+  margin: -10px 0 -8px;
 }
 .mode {
-  padding: 12px 10px;
+  padding: 10px 10px;
   border: 0;
   background: none;
   color: var(--fg4);

@@ -488,7 +488,7 @@ export function CamPage(props: { link: CamLink | null }) {
           <p className={styles.error}>{failureMessage(failure)}</p>
         )}
 
-        <div className={styles.tray}>
+        <div className={cx(styles.tray, names && styles.trayNames)}>
           {mixOpen ? (
             <Mixer
               canFlip={cam.canFlip}
