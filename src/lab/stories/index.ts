@@ -42,6 +42,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'loop',
+    file: 'loopPad',
     name: 'Camera aimed at its monitor',
     group: 'Studio equipment',
     hint: 'Drag on the pad to turn and zoom the camera.',

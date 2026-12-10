@@ -2455,6 +2455,10 @@ export class Engine implements EngineApi {
     this.modSlots = slots
   }
 
+  getModSlots(): readonly ModSlot[] {
+    return this.modSlots
+  }
+
   // The stab gate: how often the look is poked into an otherwise clean picture,
   // and for how long. `hz` at 0 is off — the look runs continuously, which is
   // what every session that has not touched this has. Written to and never read

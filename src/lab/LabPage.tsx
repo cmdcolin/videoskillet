@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { EARS_AT_REST } from './aerial'
+import { CodePanel, CodeToggle } from './CodePanel'
 import styles from './lab.module.css'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
@@ -8,8 +9,12 @@ import { TvSet } from './TvSet'
 import { useLabEngine } from './useLabEngine'
 
 import type { Controls } from '../core/controls'
+import type { SourceKind } from './engineCode'
+import type { Picture } from './useLabEngine'
 
 const GROUPS = [...new Set(STORIES.map(s => s.group))]
+
+const CODE_KEY = 'lab-code'
 
 const storyFromHash = () =>
   new URLSearchParams(location.hash.slice(1)).get('story') ?? STORIES[0]!.id
@@ -23,6 +28,10 @@ export function LabPage() {
   const [on, setOn] = useState(true)
   const [sound, setSound] = useState(false)
   const [menu, setMenu] = useState(false)
+  const [code, setCode] = useState(
+    () => localStorage.getItem(CODE_KEY) === 'open',
+  )
+  const [source, setSource] = useState<SourceKind>('image')
   const drives = story.drivesSet === true
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
@@ -47,10 +56,20 @@ export function LabPage() {
     setOn(o => !o)
   }
 
+  const toggleCode = () => {
+    localStorage.setItem(CODE_KEY, code ? 'closed' : 'open')
+    setCode(!code)
+  }
+
+  const show = (picture: Picture) => {
+    setSource(picture.kind)
+    showPicture(picture)
+  }
+
   const portrait = useRef<ImageBitmap | null>(null)
   const showPortrait = () => {
     if (portrait.current !== null)
-      showPicture({ kind: 'image', bitmap: portrait.current })
+      show({ kind: 'image', bitmap: portrait.current })
   }
 
   useEffect(() => {
@@ -59,7 +78,7 @@ export function LabPage() {
       .then(blob => createImageBitmap(blob))
       .then(bitmap => {
         portrait.current = bitmap
-        showPicture({ kind: 'image', bitmap })
+        show({ kind: 'image', bitmap })
       })
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
@@ -75,7 +94,7 @@ export function LabPage() {
   }, [])
 
   return (
-    <div className={styles.lab}>
+    <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
       <nav className={styles.sidebar} aria-label="Experiments">
         <div className={styles.sideHead}>
           <p className={styles.title}>
@@ -129,30 +148,59 @@ export function LabPage() {
       </nav>
       <main className={styles.main}>
         <header className={styles.storyHead}>
-          <h1>{story.name}</h1>
-          <p>{story.hint}</p>
+          <div>
+            <h1>{story.name}</h1>
+            <p>{story.hint}</p>
+          </div>
+          <CodeToggle open={code} onToggle={toggleCode} />
         </header>
-        <TvSet
-          antenna={drives ? { ears, onEars: setEars } : undefined}
-          power={{
-            on,
-            onPower: () => {
-              if (drives) {
-                setOn(o => !o)
-                setSound(true)
-              } else {
-                flipSet()
-              }
-            },
-          }}
-        >
-          <div className={styles.stage}>
-            <canvas ref={canvasRef} className={styles.canvas} />
-            {engine !== null && story.Stage !== undefined ? (
-              <story.Stage
-                key={story.id}
+        <div className={styles.body}>
+          <TvSet
+            antenna={drives ? { ears, onEars: setEars } : undefined}
+            power={{
+              on,
+              onPower: () => {
+                if (drives) {
+                  setOn(o => !o)
+                  setSound(true)
+                } else {
+                  flipSet()
+                }
+              },
+            }}
+          >
+            <div className={styles.stage}>
+              <canvas ref={canvasRef} className={styles.canvas} />
+              {engine !== null && story.Stage !== undefined ? (
+                <story.Stage
+                  key={story.id}
+                  engine={engine}
+                  showPicture={show}
+                  showPortrait={showPortrait}
+                  ears={ears}
+                  on={on}
+                  setOn={setOn}
+                  sound={sound}
+                  setSound={setSound}
+                />
+              ) : null}
+              {rebuilding === null ? null : (
+                <p className={styles.notice}>Replacing the GPU device…</p>
+              )}
+              {fatal === null ? null : (
+                <div className={styles.fatal}>
+                  <h2>{fatal.title}</h2>
+                  <p>{fatal.body}</p>
+                </div>
+              )}
+            </div>
+          </TvSet>
+          <div className={styles.docs} inert={!drives && !on}>
+            {engine !== null && story.Panel !== undefined ? (
+              <story.Panel
+                key={`${story.id}-panel`}
                 engine={engine}
-                showPicture={showPicture}
+                showPicture={show}
                 showPortrait={showPortrait}
                 ears={ears}
                 on={on}
@@ -161,42 +209,26 @@ export function LabPage() {
                 setSound={setSound}
               />
             ) : null}
-            {rebuilding === null ? null : (
-              <p className={styles.notice}>Replacing the GPU device…</p>
-            )}
-            {fatal === null ? null : (
-              <div className={styles.fatal}>
-                <h2>{fatal.title}</h2>
-                <p>{fatal.body}</p>
-              </div>
-            )}
+            <details key={story.id} className={styles.about}>
+              <summary>How it works</summary>
+              <p>{story.says}</p>
+              <p className={styles.calls}>
+                {story.calls.map(c => (
+                  <code key={c}>{c}</code>
+                ))}
+              </p>
+            </details>
           </div>
-        </TvSet>
-        <div className={styles.docs} inert={!drives && !on}>
-          {engine !== null && story.Panel !== undefined ? (
-            <story.Panel
-              key={`${story.id}-panel`}
-              engine={engine}
-              showPicture={showPicture}
-              showPortrait={showPortrait}
-              ears={ears}
-              on={on}
-              setOn={setOn}
-              sound={sound}
-              setSound={setSound}
-            />
-          ) : null}
-          <details key={story.id} className={styles.about}>
-            <summary>How it works</summary>
-            <p>{story.says}</p>
-            <p className={styles.calls}>
-              {story.calls.map(c => (
-                <code key={c}>{c}</code>
-              ))}
-            </p>
-          </details>
         </div>
       </main>
+      {code ? (
+        <CodePanel
+          engine={engine}
+          file={story.file ?? story.id}
+          source={source}
+          onClose={toggleCode}
+        />
+      ) : null}
     </div>
   )
 }
