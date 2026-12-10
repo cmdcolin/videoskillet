@@ -385,14 +385,53 @@ function PresetButton(props: {
         if (!mixable || e.detail === 0) apply()
       }}
     >
-      {props.tile ? <TileFace def={props.def} /> : presetLabel(props.def)}
-      {props.edited ? <span className={styles.editedDot} /> : null}
       {props.favourite ? (
-        <span className={styles.favMark} aria-label="favourite">
+        <span
+          className={props.tile ? styles.favMark : styles.favInline}
+          role="img"
+          aria-label="favourite"
+        >
           ★
         </span>
       ) : null}
+      {props.tile ? <TileFace def={props.def} /> : presetLabel(props.def)}
+      {props.edited ? <span className={styles.editedDot} /> : null}
     </button>
+  )
+}
+
+function presetButtons(props: {
+  active: PresetDef | undefined
+  lastPreset: string | null
+  weights: PresetWeights
+  tiles: boolean
+  favourites: ReadonlySet<string>
+  noteUse: (name: string) => void
+  onApplyPreset: (name: string, patch: Partial<Controls>) => void
+  onMixStart: () => void
+  onMix: (name: string, w: number) => void
+  onHover: (name: string | null) => void
+}) {
+  return (p: PresetDef) => (
+    <PresetButton
+      key={p.name}
+      def={p}
+      tile={props.tiles}
+      weight={props.weights.get(p.name) ?? 0}
+      active={props.active?.name === p.name}
+      edited={props.active === undefined && props.lastPreset === p.name}
+      favourite={props.favourites.has(p.name)}
+      onApply={(name, patch) => {
+        props.noteUse(name)
+        props.onApplyPreset(name, patch)
+      }}
+      onMixStart={props.onMixStart}
+      onMix={(name, w) => {
+        props.noteUse(name)
+        props.onMix(name, w)
+      }}
+      onHover={props.onHover}
+    />
   )
 }
 
@@ -495,27 +534,12 @@ function PresetCatalog(props: {
   const captionTouches =
     captionDef === undefined ? 0 : Object.keys(captionDef.patch).length
 
-  const renderButton = (p: PresetDef) => (
-    <PresetButton
-      key={p.name}
-      def={p}
-      tile={props.tiles}
-      weight={props.weights.get(p.name) ?? 0}
-      active={props.active?.name === p.name}
-      edited={props.active === undefined && props.lastPreset === p.name}
-      favourite={favourites.has(p.name)}
-      onApply={(name, patch) => {
-        noteUse(name)
-        props.onApplyPreset(name, patch)
-      }}
-      onMixStart={props.onMixStart}
-      onMix={(name, w) => {
-        noteUse(name)
-        props.onMix(name, w)
-      }}
-      onHover={setHovered}
-    />
-  )
+  const renderButton = presetButtons({
+    ...props,
+    favourites,
+    noteUse,
+    onHover: setHovered,
+  })
 
   return (
     <>
@@ -556,7 +580,7 @@ function PresetCatalog(props: {
           onPointerLeave={() => setPinned(null)}
         >
           {starred.length === 0 ? null : (
-            <div className={styles.grpLabel}>Recent</div>
+            <div className={styles.grpLabel}>Shortlist</div>
           )}
           {props.tiles ? (
             <div className={styles.tiles}>{shortlist.map(renderButton)}</div>
@@ -644,31 +668,18 @@ export function PresetMatches(props: {
   const [asText] = usePersistedFlag(TEXT_STORE)
   const { noteUse } = useRecentPresets()
   const { favourites } = useFavouritePresets()
+  const renderButton = presetButtons({
+    ...props,
+    tiles: !asText,
+    favourites,
+    noteUse,
+    onHover: () => undefined,
+  })
   return props.hits.length === 0 ? null : (
     <div className={styles.presetGroup}>
       <div className={styles.grpLabel}>presets</div>
       <div className={asText ? undefined : styles.tiles}>
-        {props.hits.map(def => (
-          <PresetButton
-            key={def.name}
-            def={def}
-            tile={!asText}
-            weight={props.weights.get(def.name) ?? 0}
-            active={props.active?.name === def.name}
-            edited={props.active === undefined && props.lastPreset === def.name}
-            favourite={favourites.has(def.name)}
-            onApply={(name, patch) => {
-              noteUse(name)
-              props.onApplyPreset(name, patch)
-            }}
-            onMixStart={props.onMixStart}
-            onMix={(name, w) => {
-              noteUse(name)
-              props.onMix(name, w)
-            }}
-            onHover={() => undefined}
-          />
-        ))}
+        {props.hits.map(renderButton)}
       </div>
       <SynthOffer onUseSynth={props.onUseSynth} />
     </div>
@@ -744,12 +755,6 @@ export function PresetsSection(props: {
           </>
         )}
       >
-        {/* Keyed on the switch, so the hover is rebuilt along with the row it
-            names: `show more` destroys every chip in the shortlist and mounts the
-            grouped catalog in its place, the chip under the pointer among them,
-            and a destroyed chip fires no pointerleave. Chrome then held the
-            stale name for the rest of the session; Firefox re-hit-tested its
-            way out. */}
         <div ref={bodyRef}>
           <ToggleButtonGroup
             label="how the presets are shown"
@@ -759,6 +764,12 @@ export function PresetsSection(props: {
             className={styles.viewSwitch}
             onChange={v => setAsText(v === 1)}
           />
+          {/* Keyed on the switch, so the hover is rebuilt along with the row
+              it names: `show more` destroys every chip in the shortlist and
+              mounts the grouped catalog in its place, the chip under the
+              pointer among them, and a destroyed chip fires no pointerleave.
+              Chrome then held the stale name for the rest of the session;
+              Firefox re-hit-tested its way out. */}
           <PresetCatalog
             key={showAll ? 'catalog' : 'shortlist'}
             active={active}

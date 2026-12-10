@@ -288,3 +288,7 @@ div.viewSwitch {
     0 0 2px #000;
   pointer-events: none;
 }
+.favInline {
+  margin-right: 4px;
+  color: var(--edit);
+}
