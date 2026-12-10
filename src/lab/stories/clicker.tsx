@@ -16,6 +16,8 @@ import {
 import { tuner } from '../tuner'
 import guide from '../tvGuide.json'
 
+import type { ControlKey, Controls } from '../../core/controls'
+import type { Engine } from '../../core/gpu/pipeline'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Tape } from '../tuner'
@@ -91,11 +93,44 @@ const STATION_BUG = {
 const SETTLE_MS = 450
 const WEAK = { rfSnow: 0.45, rfMistuneMHz: 1.6, vHold: 0.1, vFreqHz: 57.5 }
 const OFF_AIR = { rfSnow: 1, rfMistuneMHz: 1.2, vHold: 0.1, vFreqHz: 57.5 }
-type Tuning = typeof WEAK
+const AFTERGLOW = {
+  phosphor: 0.9,
+  phosphorBleed: 0.25,
+  crtBloom: 0.8,
+  crtHalation: 0.6,
+}
+const DARK = { vSize: 0.01, crtCutoff: 0.97 }
 const ROOM = { dry: 1, reverb: 0 }
 const TUNE_IN = [0.05, 0.75] as const
 
 const ease = (t: number) => 1 - (1 - t) ** 3
+
+function glide(
+  engine: Engine,
+  from: Partial<Controls>,
+  to: Partial<Controls>,
+  ms: number,
+  delayMs = 0,
+) {
+  const keys = Object.keys(to).filter(
+    (k): k is ControlKey => k in from && k in DEFAULT_CONTROLS,
+  )
+  const start = performance.now() + delayMs
+  engine.applyControls(from)
+  let frame = requestAnimationFrame(function step(now) {
+    const t = ease(Math.max(0, Math.min(1, (now - start) / ms)))
+    engine.applyControls(
+      Object.fromEntries(
+        keys.map(k => {
+          const a = from[k] ?? 0
+          return [k, a + ((to[k] ?? a) - a) * t]
+        }),
+      ),
+    )
+    if (t < 1) frame = requestAnimationFrame(step)
+  })
+  return () => cancelAnimationFrame(frame)
+}
 
 const gain = (level: number) => 1.5 * (level / VOLUME_STEPS) ** 2
 
@@ -130,6 +165,8 @@ export function ClickerPanel({
   const [volume, setVolume] = useState(START_VOLUME)
   const [muted, setMuted] = useState(false)
   const [presses, setPresses] = useState(0)
+  const [on, setOn] = useState(true)
+  const wasOff = useRef(false)
   const [cornerShown, flashCorner] = useFlash(READOUT_MS)
   const [volumeShown, flashVolume] = useFlash(READOUT_MS)
   const [video] = useState(() => {
@@ -150,87 +187,120 @@ export function ClickerPanel({
 
   useEffect(() => {
     const station = STATIONS.get(number)
+    const stops: (() => void)[] = []
+    let tuned = true
     video.pause()
-    engine.setCaption(
-      station === undefined ? '' : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
-    )
-    wear(engine, {
-      patch: {
+    if (on) {
+      engine.setCaption(
+        station === undefined ? '' : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
+      )
+      const patch: Partial<Controls> = {
         ...station?.look.patch,
         ...(station === undefined ? {} : STATION_BUG),
         ...(station === undefined ? OFF_AIR : WEAK),
-      },
-      mod: station?.look.mod,
-    })
-
-    const locked: Tuning = {
-      rfSnow: station?.snow ?? 1,
-      rfMistuneMHz: station?.mistune ?? OFF_AIR.rfMistuneMHz,
-      vHold: station?.look.patch.vHold ?? DEFAULT_CONTROLS.vHold,
-      vFreqHz: station?.look.patch.vFreqHz ?? DEFAULT_CONTROLS.vFreqHz,
-    }
-    const keys = Object.keys(WEAK).filter((k): k is keyof Tuning => k in WEAK)
-    let tuned = true
-    let frame = 0
-    const settle = () => {
-      const start = performance.now()
-      frame = requestAnimationFrame(function step(now) {
-        const t = ease(Math.min(1, (now - start) / SETTLE_MS))
-        engine.applyControls(
-          Object.fromEntries(
-            keys.map(k => [k, WEAK[k] + (locked[k] - WEAK[k]) * t]),
+      }
+      wear(engine, { patch, mod: station?.look.mod })
+      if (wasOff.current) {
+        wasOff.current = false
+        stops.push(
+          glide(
+            engine,
+            { crtCutoff: DARK.crtCutoff },
+            { crtCutoff: patch.crtCutoff ?? DEFAULT_CONTROLS.crtCutoff },
+            1500,
+          ),
+          glide(
+            engine,
+            { vSize: DARK.vSize },
+            { vSize: patch.vSize ?? DEFAULT_CONTROLS.vSize },
+            500,
+            350,
           ),
         )
-        if (t < 1) frame = requestAnimationFrame(step)
+      }
+      const locked = {
+        rfSnow: station?.snow ?? 1,
+        rfMistuneMHz: station?.mistune ?? OFF_AIR.rfMistuneMHz,
+        vHold: station?.look.patch.vHold ?? DEFAULT_CONTROLS.vHold,
+        vFreqHz: station?.look.patch.vFreqHz ?? DEFAULT_CONTROLS.vFreqHz,
+      }
+      const settle = () => {
+        stops.push(glide(engine, WEAK, locked, SETTLE_MS))
+      }
+      const tuneIn = () => {
+        video.currentTime =
+          video.duration *
+          (TUNE_IN[0] + Math.random() * (TUNE_IN[1] - TUNE_IN[0]))
+        void video.play().catch(() => {})
+      }
+      video.addEventListener('loadedmetadata', tuneIn, { once: true })
+      video.addEventListener('playing', settle, { once: true })
+      stops.push(() => {
+        video.removeEventListener('loadedmetadata', tuneIn)
+        video.removeEventListener('playing', settle)
       })
+      const tape = station === undefined ? undefined : tapes.take(number)
+      tape?.then(
+        t => {
+          if (tuned) {
+            const was = playing.current
+            playing.current = t
+            video.src = t.blob
+            showPicture({ kind: 'video', el: video })
+            if (was !== null) tapes.release(was)
+          } else {
+            tapes.release(t)
+          }
+        },
+        () => {},
+      )
+    } else {
+      wasOff.current = true
+      engine.setModSlots([])
+      engine.applyControls(AFTERGLOW)
+      stops.push(
+        glide(
+          engine,
+          { vSize: engine.getControls().vSize },
+          { vSize: DARK.vSize },
+          90,
+        ),
+        glide(
+          engine,
+          { crtCutoff: 0 },
+          { crtCutoff: DARK.crtCutoff },
+          900,
+          140,
+        ),
+      )
     }
-    const tuneIn = () => {
-      video.currentTime =
-        video.duration *
-        (TUNE_IN[0] + Math.random() * (TUNE_IN[1] - TUNE_IN[0]))
-      void video.play().catch(() => {})
-    }
-    video.addEventListener('loadedmetadata', tuneIn, { once: true })
-    video.addEventListener('playing', settle, { once: true })
-    const tape = station === undefined ? undefined : tapes.take(number)
-    tape?.then(
-      t => {
-        if (tuned) {
-          const was = playing.current
-          playing.current = t
-          video.src = t.blob
-          showPicture({ kind: 'video', el: video })
-          if (was !== null) tapes.release(was)
-        } else {
-          tapes.release(t)
-        }
-      },
-      () => {},
-    )
     return () => {
       tuned = false
-      video.removeEventListener('loadedmetadata', tuneIn)
-      video.removeEventListener('playing', settle)
-      cancelAnimationFrame(frame)
+      for (const stop of stops) stop()
     }
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, number, video, tapes])
+  }, [engine, number, video, tapes, on])
 
   useEffect(() => {
     video.muted = !sound
-    engine.setSoundOut(sound)
-  }, [engine, video, sound])
+    engine.setSoundOut(sound && on)
+  }, [engine, video, sound, on])
 
   useEffect(() => {
-    engine.audioState.setVolume(muted ? 0 : gain(volume))
-  }, [engine, muted, volume])
+    engine.audioState.setVolume(muted || !on ? 0 : gain(volume))
+  }, [engine, muted, volume, on])
 
   useEffect(() => {
-    engine.setTvDisplay({
-      corner: entry !== '' ? `${entry}-` : cornerShown ? String(number) : '',
-      line: muted ? 'MUTE' : volumeShown ? volumeLine(volume) : '',
-    })
-  }, [engine, entry, cornerShown, number, muted, volumeShown, volume])
+    engine.setTvDisplay(
+      on
+        ? {
+            corner:
+              entry !== '' ? `${entry}-` : cornerShown ? String(number) : '',
+            line: muted ? 'MUTE' : volumeShown ? volumeLine(volume) : '',
+          }
+        : { corner: '', line: '' },
+    )
+  }, [engine, on, entry, cornerShown, number, muted, volumeShown, volume])
 
   useEffect(
     () => () => {
@@ -258,6 +328,7 @@ export function ClickerPanel({
 
   const tune = (n: number) => {
     press()
+    setOn(true)
     setEntry('')
     flashCorner()
     if (n !== number) {
@@ -266,16 +337,25 @@ export function ClickerPanel({
     }
   }
 
+  const power = () => {
+    press()
+    setEntry('')
+    setOn(o => !o)
+    if (!on) flashCorner()
+  }
+
   const changeVolume = (step: number) => {
     press()
-    setMuted(false)
-    setVolume(v => Math.max(0, Math.min(VOLUME_STEPS, v + step)))
-    flashVolume()
+    if (on) {
+      setMuted(false)
+      setVolume(v => Math.max(0, Math.min(VOLUME_STEPS, v + step)))
+      flashVolume()
+    }
   }
 
   const toggleMute = () => {
     press()
-    setMuted(m => !m)
+    if (on) setMuted(m => !m)
   }
 
   const digit = (d: number) => {
@@ -309,6 +389,7 @@ export function ClickerPanel({
         ArrowRight: () => changeVolume(1),
         ArrowLeft: () => changeVolume(-1),
         m: toggleMute,
+        p: power,
         Backspace: () => tune(previous),
       }
       const act = /^[0-9]$/.test(e.key)
@@ -336,7 +417,14 @@ export function ClickerPanel({
           aria-hidden="true"
         />
         <div className={styles.remoteTop}>
-          <span className={styles.remoteBrand}>Remote</span>
+          <button
+            type="button"
+            className={styles.powerKey}
+            aria-pressed={on}
+            onClick={power}
+          >
+            power
+          </button>
           <button
             type="button"
             className={styles.muteKey}
@@ -401,6 +489,7 @@ export function ClickerPanel({
             </div>
           </div>
         </div>
+        <span className={styles.remoteBrand}>Remote</span>
       </div>
       <ul className={styles.listings} aria-label="Listings">
         {[...STATIONS].map(([n, { listing }]) => (

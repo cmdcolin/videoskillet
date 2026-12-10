@@ -346,6 +346,7 @@
 }
 
 .remoteBrand {
+  justify-self: center;
   color: #e2852a;
   font-size: 12px;
   font-style: italic;
@@ -413,6 +414,21 @@
     0 1px 0 #5a2a08,
     0 0 8px #ff9a3c;
   transform: translateY(2px);
+}
+
+.lab .remote .powerKey {
+  padding: 5px 9px;
+  background: #b3201c;
+  box-shadow: 0 3px 0 #4a0806;
+  border-color: #4a0806;
+  color: #ffe9e6;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lab .remote .powerKey:hover {
+  background: #c92c27;
 }
 
 .keypad {
