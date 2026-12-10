@@ -7,6 +7,7 @@ import {
   gpuReleases,
   outOfGpuBudget,
 } from '../core/gpu/context'
+import { carryOver, superviseEngine } from '../core/gpu/engineSupervisor'
 import { debugLog, pageSearch } from '../core/gpu/env'
 import { MAX_SRC_EDGE } from '../core/gpu/sources'
 import { reportPreviousTrace, trace } from '../core/gpu/trace'
@@ -29,6 +30,7 @@ import { WHOLE_CLIP, fetchClipUrl, watchClipUrl } from '../sources/ytdlp'
 import { backingStoreSize } from './canvasSize'
 import { CAPTION_SEED, wantsWords } from './captionSeed'
 import { openClipById } from './clipLibrary'
+import { SLIDER_BY_KEY } from './controls'
 import {
   cueEntry,
   cueLooping,
@@ -39,7 +41,6 @@ import {
   wrapCostMs,
   tapCue,
 } from './cue'
-import { superviseEngine } from './engineSupervisor'
 import { reportError } from './errorLog'
 import {
   clearStash,
@@ -83,6 +84,7 @@ import {
 
 import type { Controls, FrameStats } from '../core/controls'
 import type { EngineApi } from '../core/gpu/engineapi'
+import type { GpuFault } from '../core/gpu/engineSupervisor'
 import type { Engine } from '../core/gpu/pipeline'
 import type { FrozenKind } from '../core/gpu/renderloop'
 import type { Store } from '../core/listeners'
@@ -98,7 +100,6 @@ import type {
 } from '../sources/pools'
 import type { TeletypeCard } from '../sources/teletype'
 import type { Cue, CueEdge } from './cue'
-import type { GpuFault } from './engineSupervisor'
 import type { Fatal } from './FatalScreen'
 import type { FeedItem, ListMode } from './feed'
 import type { StashSlot, Stashed } from './fileStash'
@@ -2483,11 +2484,7 @@ export function useEngine(args: { rand: Rand }) {
       const succeed = (created: Engine, dead: Engine) => {
         // Configured before it goes live, so the first frame it presents is
         // already the user's look.
-        created.applyControls(dead.getControls())
-        created.setDbgView(dead.getDbgView())
-        created.setCaption(dead.getCaption())
-        created.setSourceBEnabled(dead.sourceBOn)
-        created.setSoundOut(dead.soundOutOn)
+        carryOver(created, dead)
         wire(created)
         // Sources last: they write through engineRef, which `wire` just
         // moved. The modulation bay needs nothing here — it lives in React
@@ -2523,6 +2520,8 @@ export function useEngine(args: { rand: Rand }) {
         onRebuilding: setRebuilding,
         onFrozen: setFrozen,
         onFatal: setFatal,
+        report: reportError,
+        ranges: SLIDER_BY_KEY,
         declines,
       })
 

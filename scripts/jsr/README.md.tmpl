@@ -17,6 +17,31 @@ engine.setControl('rfSnow', 0.3)
 engine.step()
 ```
 
+## Keeping an engine alive
+
+A WebGPU device can be lost to a driver reset or a sleep, and a discrete card
+can stop completing work under a hidden tab. `superviseEngine` boots an engine
+and replaces it on a fresh device each time that happens. It hands the device
+on rather than destroying it when you tear it down, because destroying a device
+that has presented stops some browsers painting the tab at all.
+
+```ts
+import { carryOver, superviseEngine } from '@videoskillet/videoskillet'
+
+const stop = superviseEngine(canvas, {
+  adopt: (engine, replaced) => {
+    if (replaced === null) engine.applyControls({ noiseIre: 4, rfSnow: 0.3 })
+    else carryOver(engine, replaced)
+  },
+  onFatal: f => showError(f.title, f.body),
+})
+```
+
+`adopt` defaults to `carryOver`, which gives a replacement the controls,
+caption and switches of the engine it replaces. Set your picture source and any
+modulation again in `adopt`, because `carryOver` copies only the state it can
+read back from the engine.
+
 The signal-domain modules under `core/signal/` are plain TypeScript with no GPU
 dependency. A host can drive the fault, glide and stability planners on its own.
 

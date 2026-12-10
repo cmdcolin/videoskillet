@@ -12,6 +12,15 @@
  */
 
 export { Engine } from './core/gpu/pipeline.ts'
+export {
+  carryOver,
+  superviseEngine,
+} from './core/gpu/engineSupervisor.ts'
+export type {
+  EngineFatal,
+  GpuFault,
+  Supervision,
+} from './core/gpu/engineSupervisor.ts'
 export type {
   DestroyOptions,
   EngineApi,

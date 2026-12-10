@@ -1,27 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import {
-  SoftwareAdapterError,
-  WebGpuUnavailableError,
-} from '../core/gpu/context'
-import { EngineBuildError } from '../core/gpu/pipeline'
+import { SoftwareAdapterError, WebGpuUnavailableError } from './context'
 import {
   CREATE_RETRY_MS,
   CREATE_TRIES,
   superviseEngine,
 } from './engineSupervisor'
-import { reportError } from './errorLog'
+import { EngineBuildError } from './pipeline'
 import { MAX_REBUILDS } from './rebuildPolicy'
 
-import type { Engine } from '../core/gpu/pipeline'
 import type { Supervision } from './engineSupervisor'
+import type { Engine } from './pipeline'
 
-vi.mock('../core/gpu/pipeline', () => ({
+vi.mock('./pipeline', () => ({
   Engine: { create: vi.fn() },
   EngineBuildError: class extends Error {},
 }))
-vi.mock('./errorLog', () => ({ reportError: vi.fn() }))
-vi.mock('../core/gpu/trace', () => ({
+vi.mock('./trace', () => ({
   trace: { add: () => {}, flush: () => {} },
 }))
 
@@ -54,6 +49,7 @@ function harness(made: (Fake | Error)[]) {
     onRebuilding: vi.fn(),
     onFrozen: vi.fn(),
     onFatal: vi.fn(),
+    report: vi.fn(),
     create: vi.fn(() => {
       const next = made.shift() ?? fake()
       return next instanceof Error
@@ -204,13 +200,13 @@ describe('superviseEngine', () => {
     expect(s.onFatal).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'unavailable' }),
     )
-    expect(reportError).not.toHaveBeenCalled()
+    expect(s.report).not.toHaveBeenCalled()
   })
 
   it('reports a boot that failed for any other reason', async () => {
-    harness([new Error('requestDevice failed')])
+    const { s } = harness([new Error('requestDevice failed')])
     await flush()
-    expect(reportError).toHaveBeenCalledWith(
+    expect(s.report).toHaveBeenCalledWith(
       'unavailable',
       'WebGPU unavailable: requestDevice failed',
       true,
@@ -253,5 +249,36 @@ describe('superviseEngine', () => {
     window.dispatchEvent(new Event('pagehide'))
     await flush()
     expect(late.destroy).toHaveBeenCalledWith({ keepDevice: false })
+  })
+
+  it('carries the look over to a replacement when the host adopts nothing', async () => {
+    const dead = {
+      ...fake(),
+      getControls: () => ({ noiseIre: 4 }),
+      getDbgView: () => 2,
+      getCaption: () => 'hi',
+      sourceBOn: true,
+      soundOutOn: false,
+    }
+    const next = {
+      ...fake(),
+      applyControls: vi.fn(),
+      setDbgView: vi.fn(),
+      setCaption: vi.fn(),
+      setSourceBEnabled: vi.fn(),
+      setSoundOut: vi.fn(),
+    }
+    const s = {
+      create: vi.fn().mockResolvedValueOnce(dead).mockResolvedValueOnce(next),
+    } satisfies Supervision
+    superviseEngine({} as HTMLCanvasElement, s)
+    await flush()
+    dead.onDeviceLost('reset')
+    await flush()
+    expect(next.applyControls).toHaveBeenCalledWith({ noiseIre: 4 })
+    expect(next.setDbgView).toHaveBeenCalledWith(2)
+    expect(next.setCaption).toHaveBeenCalledWith('hi')
+    expect(next.setSourceBEnabled).toHaveBeenCalledWith(true)
+    expect(next.setSoundOut).toHaveBeenCalledWith(false)
   })
 })

@@ -1,17 +1,11 @@
-import {
-  SoftwareAdapterError,
-  WebGpuUnavailableError,
-} from '../core/gpu/context'
-import { Engine, EngineBuildError } from '../core/gpu/pipeline'
-import { trace } from '../core/gpu/trace'
-import { SLIDER_BY_KEY } from './controls'
-import { reportError } from './errorLog'
-import { reason } from './format'
+import { SoftwareAdapterError, WebGpuUnavailableError } from './context'
+import { Engine, EngineBuildError } from './pipeline'
 import { RebuildPolicy } from './rebuildPolicy'
+import { trace } from './trace'
 
-import type { FrozenKind } from '../core/gpu/renderloop'
-import type { AudioState } from '../core/signal/audiostate'
-import type { Fatal } from './FatalScreen'
+import type { ControlRanges } from '../controls'
+import type { AudioState } from '../signal/audiostate'
+import type { FrozenKind } from './renderloop'
 
 // Tries per rebuild, and the wait between them. requestAdapter can fail outright
 // in the moments after a driver reset, while the GPU stack is still coming back,
@@ -31,31 +25,47 @@ export const CREATE_RETRY_MS = 700
 //   process.
 export type GpuFault = 'lost' | 'hung'
 
+export interface EngineFatal {
+  title: string
+  body: string
+  kind: 'unavailable' | 'software' | 'lost' | 'hung' | 'build'
+}
+
 export interface Supervision {
   // Readies an engine before it goes live: the boot's, with `dead` null, and
-  // each replacement, with the engine it replaces.
-  adopt: (created: Engine, dead: Engine | null) => void
-  onRebuilding: (fault: GpuFault | null) => void
-  onFrozen: (frozen: FrozenKind | null) => void
-  onFatal: (fatal: Fatal) => void
+  // each replacement, with the engine it replaces. Defaults to `carryOver`.
+  adopt?: (created: Engine, dead: Engine | null) => void
+  onRebuilding?: (fault: GpuFault | null) => void
+  onFrozen?: (frozen: FrozenKind | null) => void
+  onFatal?: (fatal: EngineFatal) => void
+  report?: (kind: EngineFatal['kind'], message: string, fatal: boolean) => void
+  // Slider ranges for the default `create`, which clamps writes to them.
+  ranges?: ControlRanges
   // Returns true to refuse a new device for a rebuild (`fault`) or the boot
   // (null). `spend` buys it anyway.
   declines?: (fault: GpuFault | null, spend: () => void) => boolean
   create?: (canvas: HTMLCanvasElement, audio?: AudioState) => Promise<Engine>
 }
 
-const engineOn = (canvas: HTMLCanvasElement, audio?: AudioState) =>
-  Engine.create(canvas, {
-    audio,
-    ranges: SLIDER_BY_KEY,
-    refuseSoftware: true,
-  })
+const reason = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
-const softwareFatal = (e: SoftwareAdapterError): Fatal => ({
+const softwareFatal = (e: SoftwareAdapterError): EngineFatal => ({
   title: 'WebGPU is running on the CPU',
   body: e.message,
   kind: 'software',
 })
+
+// Hands a replacement engine the state its dead predecessor held on the engine
+// itself. Sources, relays and pull openers belong to the host and stay its job.
+export function carryOver(created: Engine, dead: Engine | null): void {
+  if (dead !== null) {
+    created.applyControls(dead.getControls())
+    created.setDbgView(dead.getDbgView())
+    created.setCaption(dead.getCaption())
+    created.setSourceBEnabled(dead.sourceBOn)
+    created.setSoundOut(dead.soundOutOn)
+  }
+}
 
 // Boots an engine on `canvas` and replaces it in place each time its device is
 // lost or hangs. It never destroys a device (docs/adr/0004): `pagehide` lets go
@@ -65,7 +75,16 @@ export function superviseEngine(
   canvas: HTMLCanvasElement,
   s: Supervision,
 ): () => void {
-  const create = s.create ?? engineOn
+  const create =
+    s.create ??
+    ((c: HTMLCanvasElement, audio?: AudioState) =>
+      Engine.create(c, { audio, ranges: s.ranges, refuseSoftware: true }))
+  const adopt = s.adopt ?? carryOver
+  const onRebuilding = s.onRebuilding ?? (() => {})
+  const onFrozen = s.onFrozen ?? (() => {})
+  const onFatal =
+    s.onFatal ?? ((f: EngineFatal) => console.error(`${f.title}: ${f.body}`))
+  const report = s.report ?? (() => {})
   let live: Engine | null = null
   // Latched by pagehide too, which can land while a create is in flight.
   let disposed = false
@@ -87,9 +106,9 @@ export function superviseEngine(
   // with its audio graph kept for the replacement. Nothing owns that graph until
   // a replacement goes live, so ending the session closes it here, or a live
   // microphone outlasts the page that opened it.
-  const fatal = (f: Fatal) => {
-    reportError(f.kind, `${f.title}: ${f.body}`, true)
-    s.onFatal(f)
+  const fatal = (f: EngineFatal) => {
+    report(f.kind, `${f.title}: ${f.body}`, true)
+    onFatal(f)
   }
 
   const closePendingAudio = () => {
@@ -110,11 +129,11 @@ export function superviseEngine(
     created.onDeviceLost = m => rebuild(created, 'lost', m)
     created.onHang = () =>
       rebuild(created, 'hung', created.stopFault?.message ?? '')
-    created.onFrozen = s.onFrozen
-    s.adopt(created, dead)
+    created.onFrozen = onFrozen
+    adopt(created, dead)
     // A stall latched against the old loop never clears itself: the new loop
     // only reports edges.
-    s.onFrozen(null)
+    onFrozen(null)
     // A device lost while the engine was still being built stopped its loop
     // before anything here was listening.
     if (created.stopFault !== null)
@@ -128,7 +147,7 @@ export function superviseEngine(
     )
     trace.flush(true)
     if (disposed || gaveUp || busy || live !== dead) return
-    reportError(fault, message === '' ? 'no reason given' : message, false)
+    report(fault, message === '' ? 'no reason given' : message, false)
     const policy = fault === 'hung' ? hangs : losses
     // A device that completed work before it hung was worth replacing, and the
     // gap between two such hangs is time spent in another tab. Only a device
@@ -154,7 +173,7 @@ export function superviseEngine(
       return
     }
     busy = true
-    s.onRebuilding(fault)
+    onRebuilding(fault)
     console.warn(
       fault === 'hung'
         ? `GPU work stopped completing (${message}); replacing the device (${policy.attempt}/${policy.limit})`
@@ -165,7 +184,7 @@ export function superviseEngine(
     dead.destroy({ keepAudio: true })
     // `busy` stays set while declined, so nothing tries again behind the screen.
     if (s.declines?.(fault, () => replace(dead, fault, CREATE_TRIES))) {
-      s.onRebuilding(null)
+      onRebuilding(null)
       return
     }
     replace(dead, fault, CREATE_TRIES)
@@ -175,7 +194,7 @@ export function superviseEngine(
     create(canvas, dead.audioState).then(
       created => {
         busy = false
-        s.onRebuilding(null)
+        onRebuilding(null)
         if (disposed) {
           created.destroy({ keepDevice: handOn })
           return
@@ -202,7 +221,7 @@ export function superviseEngine(
         }
         busy = false
         gaveUp = true
-        s.onRebuilding(null)
+        onRebuilding(null)
         dead.audioState.close()
         if (e instanceof SoftwareAdapterError) {
           fatal(softwareFatal(e))
@@ -227,7 +246,7 @@ export function superviseEngine(
         else goLive(created, null)
       },
       (e: unknown) => {
-        const f: Fatal =
+        const f: EngineFatal =
           e instanceof EngineBuildError
             ? {
                 title: 'The signal path failed to build',
@@ -241,7 +260,7 @@ export function superviseEngine(
                   body: reason(e),
                   kind: 'unavailable',
                 }
-        if (e instanceof WebGpuUnavailableError) s.onFatal(f)
+        if (e instanceof WebGpuUnavailableError) onFatal(f)
         else fatal(f)
       },
     )

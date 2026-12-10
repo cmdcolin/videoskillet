@@ -3,6 +3,8 @@ import { cx } from './cx'
 import styles from './FatalScreen.module.css'
 import ui from './ui.module.css'
 
+import type { EngineFatal } from '../core/gpu/engineSupervisor'
+
 export interface Fatal {
   title: string
   body: string
@@ -25,7 +27,7 @@ export interface Fatal {
   //
   // 'software' is WebGPU running on the CPU. The browser has WebGPU, so the
   // body says which setting to change, and the reload is for after it.
-  kind: 'unavailable' | 'software' | 'lost' | 'hung' | 'budget' | 'build'
+  kind: EngineFatal['kind'] | 'budget'
   // 'budget' only: spend the session anyway. The ceiling is measured from one
   // browser on one OS, so the gate has to be arguable with — see declineDevice.
   onOverride?: () => void

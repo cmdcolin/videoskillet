@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
+import { superviseEngine } from '../core/gpu/engineSupervisor'
 import { smpteBars, sweep } from '../sources/pattern'
 import { backingStoreSize } from '../ui/canvasSize'
-import { superviseEngine } from '../ui/engineSupervisor'
+import { SLIDER_BY_KEY } from '../ui/controls'
 import { reportError } from '../ui/errorLog'
 import { captioned, chyronText } from './chyron'
 import { sliceOf } from './scene'
@@ -12,9 +13,9 @@ import { SLICE } from './tape'
 import { steered } from './tilt'
 
 import type { Controls, ModSlot } from '../core/controls'
+import type { GpuFault } from '../core/gpu/engineSupervisor'
 import type { Engine } from '../core/gpu/pipeline'
 import type { FrozenKind } from '../core/gpu/renderloop'
-import type { GpuFault } from '../ui/engineSupervisor'
 import type { Fatal } from '../ui/FatalScreen'
 import type { Pattern } from './patterns'
 import type { Camera, Layout } from './tape'
@@ -356,6 +357,8 @@ export function useCamEngine(
       onRebuilding: setRebuilding,
       onFrozen: setFrozen,
       onFatal: setFatal,
+      report: reportError,
+      ranges: SLIDER_BY_KEY,
     })
 
     return () => {

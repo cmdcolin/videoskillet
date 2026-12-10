@@ -27,12 +27,15 @@ pictures come from, and `src/cam/` is the phone camera page.
 
 **Nothing under `core/` imports the app.** An engine runs against a canvas and a
 `Controls` object, which is why `src/cam/` can stand up its own engines without
-touching a line of the panel. An oxlint override on `src/core/**` fails the
-build on an import reaching back out — to `ui/`, `sources/`, `cam/`, React or
-firebase, and type-only imports count. Where core needs a shape the app owns,
-core declares the shape and the app satisfies it: `core/gpu/videopump.ts` does
-that for `Relay`, `PullOpener` and `FramePull`, so the pump names what it
-depends on instead of naming who builds it.
+touching a line of the panel. Every page boots its engine through
+`superviseEngine` (`core/gpu/engineSupervisor.ts`), which replaces the engine
+when its device is lost or hangs and never destroys a presenting device, so a
+new page inherits that behaviour instead of rewriting it. An oxlint override on
+`src/core/**` fails the build on an import reaching back out — to `ui/`,
+`sources/`, `cam/`, React or firebase, and type-only imports count. Where core
+needs a shape the app owns, core declares the shape and the app satisfies it:
+`core/gpu/videopump.ts` does that for `Relay`, `PullOpener` and `FramePull`, so
+the pump names what it depends on instead of naming who builds it.
 
 The boundary is a directory rather than a package: core has no build of its own,
 the app imports its source, HMR crosses the line freely, and the doc tests read
