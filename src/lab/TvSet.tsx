@@ -118,28 +118,66 @@ interface TvSetProps {
   children: ReactNode
 }
 
+const SET_KEY = 'lab-set'
+
+const CREDITS = {
+  plain: {
+    author: 'SarniaMD2002',
+    page: 'https://commons.wikimedia.org/wiki/File:Orion_TV1326C.jpg',
+    licence: 'CC0',
+    licenceUrl: undefined,
+  },
+  walnut: {
+    author: 'Tomislav Medak',
+    page: 'https://commons.wikimedia.org/wiki/File:Old_TV_set_(3804053850).jpg',
+    licence: 'CC BY 2.0',
+    licenceUrl: 'https://creativecommons.org/licenses/by/2.0',
+  },
+} as const
+
+type SetName = keyof typeof CREDITS
+
+const storedSet = (): SetName =>
+  localStorage.getItem(SET_KEY) === 'walnut' ? 'walnut' : 'plain'
+
 export function TvSet({ antenna, power, children }: TvSetProps) {
+  const [set, setSet] = useState(storedSet)
+  const credit = CREDITS[set]
+  const swap = () => {
+    const next = set === 'plain' ? 'walnut' : 'plain'
+    localStorage.setItem(SET_KEY, next)
+    setSet(next)
+  }
   return (
-    <div className={styles.set}>
+    <div className={styles.set} data-set={set}>
       {antenna === undefined ? null : <Antenna {...antenna} />}
-      <div className={styles.cabinet}>
-        <div className={styles.bezel}>{children}</div>
-        <div className={styles.fascia}>
-          <span className={styles.grille} />
-          {power === undefined ? null : (
-            <>
-              <span className={styles.pilot} data-lit={power.on} />
-              <button
-                type="button"
-                className={styles.setPower}
-                aria-label="Power"
-                aria-pressed={power.on}
-                onClick={power.onPower}
-              />
-            </>
-          )}
-        </div>
+      <div className={styles.tv}>
+        <div className={styles.tube}>{children}</div>
+        <span className={styles.shell} />
+        <span className={styles.glint} />
+        {power === undefined ? null : (
+          <button
+            type="button"
+            className={styles.setPower}
+            aria-label="Power"
+            aria-pressed={power.on}
+            onClick={power.onPower}
+          />
+        )}
       </div>
+      <p className={styles.credit}>
+        <button type="button" className={styles.swapSet} onClick={swap}>
+          {set === 'plain' ? 'Try the walnut set' : 'Try the plain set'}
+        </button>
+        <span>
+          Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
+          {credit.licenceUrl === undefined ? (
+            credit.licence
+          ) : (
+            <a href={credit.licenceUrl}>{credit.licence}</a>
+          )}
+        </span>
+      </p>
     </div>
   )
 }

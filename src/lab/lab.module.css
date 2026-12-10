@@ -230,7 +230,7 @@
 }
 
 .main {
-  --set-w: calc((100svh - 14rem) / 0.83);
+  --set-w: calc((100svh - 14rem) / 0.89);
 
   container-type: inline-size;
   display: flex;
@@ -241,7 +241,15 @@
 }
 
 .main:has(.ears) {
-  --set-w: calc((100svh - 14rem) / 1.08);
+  --set-w: calc((100svh - 14rem) / 1.09);
+}
+
+.main:has([data-set='walnut']) {
+  --set-w: calc((100svh - 14rem) / 0.81);
+}
+
+.main:has([data-set='walnut'] .ears) {
+  --set-w: calc((100svh - 14rem) / 1.01);
 }
 
 .set {
@@ -254,7 +262,7 @@
 
 .ears {
   display: block;
-  width: 58%;
+  width: 40%;
   margin-bottom: -1px;
   overflow: visible;
   touch-action: none;
@@ -290,34 +298,6 @@
   stroke-width: 1.2;
 }
 
-.cabinet {
-  container-type: inline-size;
-  width: 100%;
-  padding: 3.2% 3.2% 0;
-  border-radius: 18px;
-  background:
-    linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.08),
-      transparent 18%,
-      rgb(0 0 0 / 0.25)
-    ),
-    url('./walnut.webp') center / 640px;
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.12),
-    inset 0 -3px 0 rgb(0 0 0 / 0.35),
-    0 10px 28px rgb(0 0 0 / 0.55);
-}
-
-.bezel {
-  padding: 2.4%;
-  border-radius: 14px;
-  background: linear-gradient(160deg, #2b2b29, #121211);
-  box-shadow:
-    inset 0 2px 6px rgb(0 0 0 / 0.8),
-    0 1px 0 rgb(255 255 255 / 0.08);
-}
-
 .stage {
   position: relative;
   aspect-ratio: 4 / 3;
@@ -340,55 +320,6 @@
     transparent 45%
   );
   pointer-events: none;
-}
-
-.fascia {
-  display: flex;
-  align-items: center;
-  gap: 4%;
-  height: clamp(2.4rem, 9cqw, 4rem);
-  padding: 0 1.5%;
-}
-
-.grille {
-  flex: 1;
-  height: 52%;
-  border-radius: 4px;
-  background: repeating-linear-gradient(90deg, #1a120b 0 3px, #3d2a1a 3px 6px);
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.7);
-}
-
-.pilot {
-  width: clamp(0.4rem, 1.2cqw, 0.6rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: #3a1410;
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.7);
-}
-
-.pilot[data-lit='true'] {
-  background: radial-gradient(circle at 40% 35%, #ffb08a, #e0401c 60%);
-  box-shadow: 0 0 6px #ff5a2a;
-}
-
-.lab .setPower {
-  width: clamp(2.2rem, 7cqw, 3.2rem);
-  height: clamp(1.3rem, 4cqw, 1.9rem);
-  padding: 0;
-  border: 1px solid #0c0b0a;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #4a4642, #1d1b19);
-  box-shadow:
-    0 3px 0 #0c0b0a,
-    inset 0 1px 0 rgb(255 255 255 / 0.18);
-  cursor: pointer;
-}
-
-.lab .setPower:active {
-  transform: translateY(2px);
-  box-shadow:
-    0 1px 0 #0c0b0a,
-    inset 0 1px 0 rgb(255 255 255 / 0.1);
 }
 
 .canvas {
@@ -1234,4 +1165,108 @@
 .lab .lamp .tracking button:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #000;
+}
+
+.tv {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1600 / 1416;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.55));
+}
+
+[data-set='walnut'] .tv {
+  aspect-ratio: 1600 / 1297;
+}
+
+.tube {
+  position: absolute;
+  left: 9%;
+  top: 10.1%;
+  width: 84.4%;
+  background: #000;
+}
+
+[data-set='walnut'] .tube {
+  left: 21.4%;
+  top: 17.4%;
+  width: 57.2%;
+}
+
+.tube .stage {
+  border-radius: 0;
+}
+
+.shell,
+.glint {
+  position: absolute;
+  inset: 0;
+  background: url('./tv-plain.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+[data-set='walnut'] .shell {
+  background-image: url('./tv-walnut.webp');
+}
+
+.glint {
+  display: none;
+}
+
+[data-set='walnut'] .glint {
+  display: block;
+  background-image: url('./tv-walnut-glint.webp');
+  mix-blend-mode: screen;
+  opacity: 0.18;
+}
+
+.lab .setPower {
+  position: absolute;
+  left: 22%;
+  top: 94%;
+  width: 8%;
+  height: 3.2%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lab [data-set='walnut'] .setPower {
+  left: 29.4%;
+  top: 81%;
+  width: 7.6%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.lab .setPower:hover,
+.lab .setPower:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.credit {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+  margin: 4px 0 0;
+  color: var(--fg3);
+  font-size: var(--fs-xs);
+}
+
+.lab .swapSet {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lab .swapSet:hover {
+  text-decoration: underline;
 }
