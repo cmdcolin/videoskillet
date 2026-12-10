@@ -137,14 +137,18 @@ const CREDITS = {
 
 type SetName = keyof typeof CREDITS
 
+const SETS = [
+  { name: 'plain', label: 'Plain' },
+  { name: 'walnut', label: 'Walnut' },
+] as const
+
 const storedSet = (): SetName =>
   localStorage.getItem(SET_KEY) === 'walnut' ? 'walnut' : 'plain'
 
 export function TvSet({ antenna, power, children }: TvSetProps) {
   const [set, setSet] = useState(storedSet)
   const credit = CREDITS[set]
-  const swap = () => {
-    const next = set === 'plain' ? 'walnut' : 'plain'
+  const choose = (next: SetName) => {
     localStorage.setItem(SET_KEY, next)
     setSet(next)
   }
@@ -165,10 +169,20 @@ export function TvSet({ antenna, power, children }: TvSetProps) {
           />
         )}
       </div>
-      <p className={styles.credit}>
-        <button type="button" className={styles.swapSet} onClick={swap}>
-          {set === 'plain' ? 'Try the walnut set' : 'Try the plain set'}
-        </button>
+      <div className={styles.credit}>
+        <div className={styles.setChoice} role="radiogroup" aria-label="TV set">
+          {SETS.map(({ name, label }) => (
+            <button
+              key={name}
+              type="button"
+              role="radio"
+              aria-checked={set === name}
+              onClick={() => choose(name)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <span>
           Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
           {credit.licenceUrl === undefined ? (
@@ -177,7 +191,7 @@ export function TvSet({ antenna, power, children }: TvSetProps) {
             <a href={credit.licenceUrl}>{credit.licence}</a>
           )}
         </span>
-      </p>
+      </div>
     </div>
   )
 }
