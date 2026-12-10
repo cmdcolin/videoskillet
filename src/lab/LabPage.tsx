@@ -87,12 +87,16 @@ export function LabPage() {
               showPortrait={showPortrait}
             />
           ) : null}
-          <p>{story.says}</p>
-          <p className={styles.calls}>
-            {story.calls.map(c => (
-              <code key={c}>{c}</code>
-            ))}
-          </p>
+          <p>{story.hint}</p>
+          <details key={story.id} className={styles.about}>
+            <summary>How it works</summary>
+            <p>{story.says}</p>
+            <p className={styles.calls}>
+              {story.calls.map(c => (
+                <code key={c}>{c}</code>
+              ))}
+            </p>
+          </details>
         </section>
       </main>
     </div>

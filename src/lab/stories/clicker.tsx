@@ -14,6 +14,7 @@ import {
   wear,
 } from '../looks'
 import { tuner } from '../tuner'
+import captionsByCut from '../tvCaptions.json'
 import guide from '../tvGuide.json'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -79,6 +80,18 @@ const CUTS: ReadonlyMap<number, readonly string[]> = new Map(
   ]),
 )
 
+interface Cue {
+  t: number
+  text: string
+}
+
+const CAPTIONS: ReadonlyMap<string, readonly Cue[]> = new Map(
+  Object.entries(captionsByCut),
+)
+
+const cutName = (url: string) =>
+  url.slice(url.lastIndexOf('/') + 1, url.length - SUFFIX.length)
+
 const STATION_BUG = {
   cgMix: 1,
   cgX: 0.8,
@@ -104,6 +117,37 @@ const ROOM = { dry: 1, reverb: 0 }
 const TUNE_IN = [0.05, 0.75] as const
 
 const ease = (t: number) => 1 - (1 - t) ** 3
+
+const between = (lo: number, hi: number) => lo + Math.random() * (hi - lo)
+const either = () => (Math.random() < 0.5 ? -1 : 1)
+
+const LOOSE: readonly (() => Partial<Controls>)[] = [
+  () => ({ hDetuneHz: either() * between(60, 260) }),
+  () => ({ tintDeg: either() * between(25, 70) }),
+  () => ({ chromaGain: Math.random() < 0.4 ? 0 : between(1.8, 3) }),
+  () => ({ crtConverge: either() * between(2, 5) }),
+  () => ({
+    crtPurity: between(0.8, 2),
+    crtPurityX: between(0.2, 0.8),
+    crtPurityY: between(0.2, 0.8),
+  }),
+  () => ({ vLin: either() * between(0.2, 0.45) }),
+  () => ({ vFold: between(0.15, 0.35) }),
+  () => ({ bendUs: either() * between(4, 10), bendShape: 2 }),
+  () => ({ clipHz: between(0.4, 1.5), clipPoint: Math.floor(between(0, 5)) }),
+]
+
+const thumped = (): Partial<Controls> =>
+  Math.random() < 0.3
+    ? {}
+    : LOOSE.toSorted(() => Math.random() - 0.5)
+        .slice(0, Math.ceil(between(0, 3)))
+        .reduce<Partial<Controls>>(
+          (patch, loose) => ({ ...patch, ...loose() }),
+          {},
+        )
+
+const JOLT_MS = 380
 
 function glide(
   engine: Engine,
@@ -168,7 +212,10 @@ export function ClickerPanel({
   const [on, setOn] = useState(true)
   const wasOff = useRef(false)
   const [cornerShown, flashCorner] = useFlash(READOUT_MS)
-  const [volumeShown, flashVolume] = useFlash(READOUT_MS)
+  const [lineShown, flashLine] = useFlash(READOUT_MS)
+  const [lineText, setLineText] = useState('')
+  const [captioned, setCaptioned] = useState(false)
+  const [faults, setFaults] = useState<Partial<Controls>>({})
   const [video] = useState(() => {
     const el = document.createElement('video')
     el.crossOrigin = 'anonymous'
@@ -194,10 +241,13 @@ export function ClickerPanel({
       engine.setCaption(
         station === undefined ? '' : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
       )
+      engine.sendCaption('')
       const patch: Partial<Controls> = {
+        cc: captioned ? 1 : 0,
         ...station?.look.patch,
         ...(station === undefined ? {} : STATION_BUG),
         ...(station === undefined ? OFF_AIR : WEAK),
+        ...faults,
       }
       wear(engine, { patch, mod: station?.look.mod })
       if (wasOff.current) {
@@ -233,11 +283,27 @@ export function ClickerPanel({
           (TUNE_IN[0] + Math.random() * (TUNE_IN[1] - TUNE_IN[0]))
         void video.play().catch(() => {})
       }
+      let cues: readonly Cue[] = []
+      let next = 0
+      let last = Number.NEGATIVE_INFINITY
+      const caption = () => {
+        const now = video.currentTime
+        if (now < last || now - last > 2) {
+          next = cues.findIndex(c => c.t >= now)
+          next = next < 0 ? cues.length : next
+        }
+        for (; next < cues.length && cues[next]!.t <= now; next++) {
+          engine.sendCaption(cues[next]!.text)
+        }
+        last = now
+      }
       video.addEventListener('loadedmetadata', tuneIn, { once: true })
       video.addEventListener('playing', settle, { once: true })
+      video.addEventListener('timeupdate', caption)
       stops.push(() => {
         video.removeEventListener('loadedmetadata', tuneIn)
         video.removeEventListener('playing', settle)
+        video.removeEventListener('timeupdate', caption)
       })
       const tape = station === undefined ? undefined : tapes.take(number)
       tape?.then(
@@ -245,6 +311,7 @@ export function ClickerPanel({
           if (tuned) {
             const was = playing.current
             playing.current = t
+            cues = CAPTIONS.get(cutName(t.url)) ?? []
             video.src = t.blob
             showPicture({ kind: 'video', el: video })
             if (was !== null) tapes.release(was)
@@ -296,11 +363,15 @@ export function ClickerPanel({
         ? {
             corner:
               entry !== '' ? `${entry}-` : cornerShown ? String(number) : '',
-            line: muted ? 'MUTE' : volumeShown ? volumeLine(volume) : '',
+            line: muted ? 'MUTE' : lineShown ? lineText : '',
           }
         : { corner: '', line: '' },
     )
-  }, [engine, on, entry, cornerShown, number, muted, volumeShown, volume])
+  }, [engine, on, entry, cornerShown, number, muted, lineShown, lineText])
+
+  useEffect(() => {
+    engine.applyControls({ cc: captioned ? 1 : 0 })
+  }, [engine, captioned])
 
   useEffect(
     () => () => {
@@ -347,9 +418,66 @@ export function ClickerPanel({
   const changeVolume = (step: number) => {
     press()
     if (on) {
+      const level = Math.max(0, Math.min(VOLUME_STEPS, volume + step))
       setMuted(false)
-      setVolume(v => Math.max(0, Math.min(VOLUME_STEPS, v + step)))
-      flashVolume()
+      setVolume(level)
+      setLineText(volumeLine(level))
+      flashLine()
+    }
+  }
+
+  const thump = () => {
+    const next = thumped()
+    const station = STATIONS.get(number)
+    const settled = {
+      ...DEFAULT_CONTROLS,
+      ...station?.look.patch,
+      ...next,
+    }
+    setFaults(next)
+    document.querySelector('canvas')?.animate(
+      [
+        { transform: 'translate(0, 0)' },
+        {
+          transform: `translate(${either() * 6}px, 4px) rotate(${either() * 0.6}deg)`,
+        },
+        { transform: `translate(${either() * 3}px, -2px)` },
+        { transform: 'translate(0, 0)' },
+      ],
+      { duration: 260, easing: 'ease-out' },
+    )
+    if (on) {
+      engine.applyControls({
+        ...Object.fromEntries(
+          Object.keys(faults)
+            .filter((k): k is ControlKey => k in settled)
+            .map(k => [k, settled[k]]),
+        ),
+        ...next,
+      })
+      glide(
+        engine,
+        {
+          bendUs: either() * 40,
+          hDetuneHz: either() * 900,
+          vSize: settled.vSize * 0.92,
+        },
+        {
+          bendUs: settled.bendUs,
+          hDetuneHz: settled.hDetuneHz,
+          vSize: settled.vSize,
+        },
+        JOLT_MS,
+      )
+    }
+  }
+
+  const toggleCaptions = () => {
+    press()
+    if (on) {
+      setCaptioned(!captioned)
+      setLineText(captioned ? 'CAPTIONS OFF' : 'CAPTIONS ON')
+      flashLine()
     }
   }
 
@@ -389,6 +517,8 @@ export function ClickerPanel({
         ArrowRight: () => changeVolume(1),
         ArrowLeft: () => changeVolume(-1),
         m: toggleMute,
+        c: toggleCaptions,
+        w: thump,
         p: power,
         Backspace: () => tune(previous),
       }
@@ -448,8 +578,16 @@ export function ClickerPanel({
             >
               prev ch
             </button>
-            <button type="button" onClick={() => digit(0)}>
+            <button type="button" aria-label="0" onClick={() => digit(0)}>
               0
+            </button>
+            <button
+              type="button"
+              className={styles.smallKey}
+              aria-pressed={captioned}
+              onClick={toggleCaptions}
+            >
+              cc
             </button>
           </div>
           <div className={styles.rockers}>
@@ -504,6 +642,9 @@ export function ClickerPanel({
           </li>
         ))}
       </ul>
+      <button type="button" className={styles.whack} onClick={thump}>
+        whack the set
+      </button>
     </div>
   )
 }

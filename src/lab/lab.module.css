@@ -509,3 +509,50 @@
   min-width: 1.6em;
   font-variant-numeric: tabular-nums;
 }
+
+.lab .remote .smallKey[aria-pressed='true'] {
+  background: #f4e39a;
+  box-shadow:
+    0 1px 0 #4a463d,
+    0 0 6px #f4e39a;
+  transform: translateY(2px);
+}
+
+.lab .whack {
+  flex-basis: 100%;
+  padding: 10px 14px;
+  border: 2px solid #2a1a0c;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgb(0 0 0 / 0.12) 0 2px,
+      transparent 2px 7px
+    ),
+    linear-gradient(180deg, #8a5a2e, #5e3a1a);
+  box-shadow: 0 4px 0 #2a1a0c;
+  color: #f6e7cf;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lab .whack:hover {
+  background:
+    repeating-linear-gradient(
+      92deg,
+      rgb(0 0 0 / 0.12) 0 2px,
+      transparent 2px 7px
+    ),
+    linear-gradient(180deg, #9a6a3a, #6e4a26);
+}
+
+.lab .whack:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #2a1a0c;
+}
+
+.about summary {
+  color: var(--muted);
+  cursor: pointer;
+}

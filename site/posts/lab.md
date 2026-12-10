@@ -51,6 +51,17 @@ picture. We also gave the set its own green channel number and volume bar, and
 we draw them on the set's raster after decoding, so they stay crisp and steady
 while the picture under them rolls through snow.
 
+The remote has a few more toys. We transcribed every clip with
+[Whisper](https://github.com/openai/whisper) and send the words down line 21 as
+roll-up captions, so the CC key switches on the set's caption decoder, which
+reads them off the same weak signal as the picture: on the fringe station the
+words arrive with holes where parity failed. The power key collapses the scan
+into one bright line that fades as the gun cuts off, the way a tube switched off
+in the dark. And when the picture acts up, you can whack the set! We made each
+whack jolt the yoke and knock a loose part somewhere new, so sometimes it fixes
+everything and sometimes it slants the picture, smears the convergence, stains
+the colour or starts a bad contact crackling.
+
 **Loop pad.** We pointed a camera at its own monitor, on a set whose colour runs
 half a microsecond behind its brightness, so every lap prints the colour a
 little further to the right. The pad turns and zooms the camera, and you steer

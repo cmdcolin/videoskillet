@@ -11,6 +11,7 @@ export interface StoryProps {
 export interface Story {
   id: string
   name: string
+  hint: string
   says: string
   calls: readonly string[]
   Stage?: ComponentType<StoryProps>
