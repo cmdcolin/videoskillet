@@ -15,15 +15,15 @@ import type { Controls } from '../core/controls'
 // d samples late therefore comes back (d + 2) quarter turns behind the lattice
 // the decoder demodulates against, clockwise on a vectorscope. The stock delay
 // of 0.15 µs nearly cancels the frame's half cycle, and each line of offset
-// adds another half cycle. The read clock stretches the delay along the line
-// and the varactor stretches it with the level, so a turn is a range.
+// adds another half cycle. Colour framing reads a frame of the other phase two
+// samples late, which takes the frame's half cycle back out. The read clock
+// stretches the delay along the line and the varactor stretches it with the
+// level, so a turn is a range.
 
 const BUS_MID = 40
 const QUARTER = 90
 // Degrees of spread below which a turn reads as one angle.
 export const SPREAD_MIN = 3
-
-const turnOf = (delay: number) => -(delay + 2) * QUARTER
 
 export interface LapTurn {
   /** Degrees counter-clockwise at the shortest delay the read lands on. */
@@ -32,9 +32,14 @@ export interface LapTurn {
   to: number
 }
 
-export function lapTurn(
-  c: Pick<Controls, 'cfbDelayUs' | 'cfbLines' | 'cfbClockPct' | 'cfbServoUs'>,
-): LapTurn {
+type LapControls = Pick<
+  Controls,
+  'cfbDelayUs' | 'cfbLines' | 'cfbClockPct' | 'cfbServoUs' | 'cfbFraming'
+>
+
+export function lapTurn(c: LapControls): LapTurn {
+  const frame = c.cfbFraming > 0.5 ? 0 : 2
+  const turnOf = (delay: number) => -(delay + frame) * QUARTER
   const base =
     (c.cfbDelayUs * 1e-6 * SAMPLE_RATE + c.cfbLines * SAMPLES_PER_LINE) % 4
   const clock = c.cfbClockPct * 0.01
@@ -65,10 +70,7 @@ const SAMPLE_US = 1e6 / SAMPLE_RATE
 // The delay that brings the middle of one lap's turn round to `deg`, reached
 // from the current delay by the shortest way round the U/V plane. A target
 // below zero delay is taken a full subcarrier cycle later.
-export function delayForTurn(
-  c: Pick<Controls, 'cfbDelayUs' | 'cfbLines' | 'cfbClockPct' | 'cfbServoUs'>,
-  deg: number,
-) {
+export function delayForTurn(c: LapControls, deg: number) {
   const turn = lapTurn(c)
   const off = deg - (turn.from + turn.to) / 2
   const short = off - FULL * Math.round(off / FULL)

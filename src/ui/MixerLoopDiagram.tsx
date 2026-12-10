@@ -125,6 +125,7 @@ function MixerLoopDrawing({
     cfbLines: v('cfbLines'),
     cfbClockPct: v('cfbClockPct'),
     cfbServoUs: v('cfbServoUs'),
+    cfbFraming: v('cfbFraming'),
   })
   const turnMid = (turn.from + turn.to) / 2
   const delay = sliderFor('cfbDelayUs')
