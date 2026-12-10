@@ -442,6 +442,7 @@
 }
 .tray > .hits {
   flex: 1;
+  max-height: 96px;
 }
 
 .error {
@@ -1198,9 +1199,9 @@
   }
 }
 
-/* A desktop window has the width for every look at once, and a mouse has no
-   easy way to scroll a row sideways. */
-@media (min-width: 1000px) and (min-height: 561px) {
+/* A tall desktop window has the width for every look at once, and a mouse
+   has no easy way to scroll a row sideways. */
+@media (min-width: 1000px) and (min-height: 561px) and (max-aspect-ratio: 5/4) {
   .tray {
     min-height: 150px;
   }
@@ -1212,9 +1213,10 @@
   }
 }
 
-/* On a phone held sideways the picture takes the full height and the
-   controls move to a column on the right. */
-@media (orientation: landscape) and (max-height: 560px) {
+/* On a phone held sideways, and on a tablet or a window wider than it is
+   tall, the picture takes the full height and the controls move to a column
+   on the right. */
+@media (orientation: landscape) and (max-height: 560px), (min-aspect-ratio: 5/4) {
   .page {
     display: grid;
     grid-template-columns: 1fr 230px;
@@ -1289,5 +1291,25 @@
     left: auto;
     width: min(380px, 60vw);
     border-radius: 18px 0 0 18px;
+  }
+}
+
+/* A tablet or a desktop window has room for a wider column, full-size stills
+   and the name in the top bar. */
+@media (min-aspect-ratio: 5/4) and (min-height: 561px) {
+  .page {
+    grid-template-columns: 1fr 360px;
+  }
+  .top {
+    padding: 0 16px;
+  }
+  .brandName {
+    display: inline;
+  }
+  .strip {
+    --tile: 72px;
+  }
+  .sheet {
+    width: 360px;
   }
 }
