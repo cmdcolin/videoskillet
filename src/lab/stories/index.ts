@@ -15,8 +15,8 @@ import type { Story } from '../story'
 export const STORIES: readonly Story[] = [
   {
     id: 'clicker',
-    name: 'Channel clicker',
-    group: 'Watch',
+    name: 'TV with a remote',
+    group: 'Watch TV',
     hint: 'Flip channels with the remote, drag the rabbit ears to pull a station in, press CC for captions, and whack the set when it acts up.',
     says: 'Seven channels of public-domain TV from the Internet Archive, each with its own reception: Popeye and Woody Woodpecker on a clear station, 1950s commercials off tired tape, classroom films with UHF ghosts, Fleischer Superman on a fringe signal, Betty Boop through a mixer loop, dating advice on public access, and a scrambled premium channel. The empty channels between them are snow, and with the sound on the snow hisses, because the picture leaks into the sound. Each station transmits from its own tower, so the rabbit ears need aiming again on every channel. Off the bearing the signal weakens into snow and hiss, and one side gives a positive ghost and the other an inverted one. A passing plane reflects the signal as well: the picture flutters fast as it approaches, slows to a pulse overhead and speeds up again as it leaves. The set draws its own channel number and volume bar in green after decoding, so they hold still while the picture rolls. The stations send captions on line 21, transcribed with Whisper, and CC switches on the decoder, which reads them off the same weak signal as the picture. Power collapses the scan into one bright line that fades as the gun cuts off. Whacking the set jolts the yoke and knocks loose parts into new places: sometimes it fixes the picture, and sometimes it slants the picture, stains the colour or starts a loose contact crackling. Keys: digits, arrows for channel and volume, M, C, P, W, and Backspace for the previous channel.',
     calls: [
@@ -33,8 +33,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'booth',
-    name: 'Photo booth',
-    group: 'Watch',
+    name: 'Your camera on a TV',
+    group: 'Watch TV',
     hint: 'Use your camera or a photo of your own as the source.',
     says: 'Your camera or a photo of your own goes in as the source. Holding the clean button previews the picture with every control at rest, without losing the effect.',
     calls: ['setVideoSource', 'setImageSource', 'preview'],
@@ -42,8 +42,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'loop',
-    name: 'Camera feedback',
-    group: 'In the studio',
+    name: 'Camera aimed at its monitor',
+    group: 'Studio equipment',
     hint: 'Drag on the pad to turn and zoom the camera.',
     says: 'A camera pointed at its own monitor, on a set whose colour runs half a microsecond late, so every lap prints the hue a little further right. The pad is the camera on its tripod: sideways turns it and up and down zooms it, so you steer where the trails go while the loop keeps stacking colour.',
     calls: ['applyControls', 'setModSlots'],
@@ -51,8 +51,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'huewheel',
-    name: 'Mixer feedback',
-    group: 'In the studio',
+    name: 'Mixer looped into itself',
+    group: 'Studio equipment',
     hint: 'Drag the spoke on the dial to turn the hue of each lap, and drag the peak on the plot above 1× to make the loop ring.',
     says: 'A vision mixer with its frame store patched back into its own input, over a cartoon on channel 2. Each frame the fader mixes the program with the frame before it, so every moving shape leaves a trail of copies that fade a little on each lap. The store reads its frame back a fraction of a microsecond late, and on a composite loop that delay shifts the phase of the colour subcarrier: every 70 ns of delay turns the hue a quarter of the way round. The dial beside the loop shows how far one lap turns the hue, and dragging its spoke sets the delay, so each copy in a trail comes back a step further round the colour wheel. The plot under the loop shows the gain of one lap at each frequency, and a resonance in the return lifts one band to just under 1×. Drag the peak above the line and that band gains more on each lap than it loses, so the loop builds a pattern of its own at that frequency and covers the picture with it. Pull the peak back under the line and the pattern dies away. Slide the peak onto the colour subcarrier and the pattern becomes bands of colour over a picture that still holds.',
     calls: ['setVideoSource', 'applyControls'],
@@ -60,8 +60,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pinchfont',
-    name: 'Character generator',
-    group: 'In the studio',
+    name: 'Character generator faults',
+    group: 'Studio equipment',
     hint: 'Press a line to hold it, or the node between two address lines to cross them. Press another bus in the drawing to open its lines.',
     says: 'The character generator that keys the lower third, drawn as the app draws it. A counter walks the page memory that holds the words, the character codes address a 2 KiB font ROM, and the ROM hands one row of dots at a time to a shift register and on to the keyer. Holding a page line reads characters from the wrong cells, so the words repeat and walk. Holding a low address line puts a seam through every letter, and a high one swaps in another part of the font. A data line held high or low stripes one dot column down every character, and crossing two address lines shuffles the rows inside each letter. The text is keyed in at the station, so it rides the same ghost and bloom as the cartoon under it.',
     calls: ['setVideoSource', 'applyControls', 'setCaption'],
@@ -69,8 +69,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'latecomer',
-    name: 'Ghosting',
-    group: 'On the way to the set',
+    name: 'Ghost from a reflection',
+    group: 'Between the station and the TV',
     hint: 'Drag the echo on the left plot: across to make the reflection arrive later, up or down to make it stronger or turn it negative.',
     says: 'A cartoon off an aerial that hears the station twice, once directly and once bounced off a building a few microseconds later. The late copy adds into the picture to the right of the original, as far over as the beam has travelled in that time. It brings its colour subcarrier along, and every 70 ns of extra delay turns the copy’s colour a quarter of the way round the wheel, so the ghost changes colour as you drag it across. Drag it below the middle and the reflection arrives upside down, which draws a dark shadow with the complementary colour.',
     calls: ['setVideoSource', 'applyControls'],
@@ -78,8 +78,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'snowline',
-    name: 'VHS tracking',
-    group: 'On the way to the set',
+    name: 'VHS tracking error',
+    group: 'Between the station and the TV',
     hint: 'Drag the knob on the little picture: down to move the band, right to push the head further off its track.',
     says: 'A cartoon on a tired VHS tape with the tracking set wrong. The tape holds the picture in thin slanted tracks, and the spinning head has to run along the middle of each one. Where it strays onto the neighbouring track the signal fades, so a band of lines turns to snow and tears sideways. The tracking knob on the deck moves that band up and down the picture, and the further off the head is, the wider and worse the band gets. The drawing shows the head’s path across the tape next to the picture it plays back.',
     calls: ['setVideoSource', 'applyControls'],
@@ -88,7 +88,7 @@ export const STORIES: readonly Story[] = [
   {
     id: 'lumaslip',
     name: 'Loose S-video pin',
-    group: 'On the way to the set',
+    group: 'Between the station and the TV',
     hint: 'Drag a pin of the S-video lead in or out of its jack, or press the node on the lead to wire it as the mirror of its plug.',
     says: 'A cartoon arrives over an S-video lead plugged into a composite jack, with the luma pin half out of its springs. What reaches the set is mostly the chroma wire: colour and burst at full strength over a picture and sync scaled down by what contact is left, so the colour glows over a dark picture and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back. Pull the chroma pin instead and the colour fades, the set turns its colour gain up to find it, and with the pin all the way out the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the picture edges and turns the sync into a spike at each end of the pulse.',
     calls: ['setVideoSource', 'applyControls'],
@@ -96,8 +96,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'crawldial',
-    name: 'Fine tuning',
-    group: 'Inside the set',
+    name: 'Fine-tuning knob',
+    group: 'Inside the TV',
     hint: 'Drag the picture carrier along the IF curve to turn the fine tuning.',
     says: 'A cartoon on channel 2, with the fine-tuning knob a little off. The drawing plots the IF passband the tuner shapes: the picture carrier sits halfway down its Nyquist slope and the sound carrier sits in its trap 4.5 MHz above. Drag the picture carrier right and the sound carrier climbs out of the trap. The detector then multiplies it against the picture, so fine detail turns to crawling rainbow, a beat pattern rides over everything and the buzz in the sound grows. Drag it left and the picture carrier slides down the slope, which cuts the upper sideband: fine detail softens, and the colour holds while the burst shrinks, because the set turns its colour gain up to match. Then the colour killer trips and the colour drops out all at once.',
     calls: ['setVideoSource', 'applyControls'],
@@ -105,8 +105,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'slantroll',
-    name: 'Horizontal and vertical hold',
-    group: 'Inside the set',
+    name: 'Rolling and tearing picture',
+    group: 'Inside the TV',
     hint: 'Drag the knob under either plot to retune that oscillator. Inside the shaded range the set holds the picture.',
     says: 'A cartoon on channel 2, on a set with both hold controls turned low. The receiver draws the picture with two oscillators of its own, one for the lines and one for the frames, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways. Tune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The frame oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
     calls: ['setVideoSource', 'applyControls'],
@@ -114,8 +114,8 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'bellows',
-    name: 'Sagging high voltage',
-    group: 'Inside the set',
+    name: 'Weak high-voltage supply',
+    group: 'Inside the TV',
     hint: 'Drag the sag knob under the left plot to weaken the high-voltage supply, and the limiter knob under the right one to let the set fight back.',
     says: 'A cartoon on a set whose high-voltage supply is too weak for the picture. Bright areas draw more current from the tube, the voltage sags, and the lines being drawn at that moment swing wider and slide sideways, so the picture bulges and bends with whatever is on it. The supply also rings after each hit, which sends a ripple down the lines below. The beam limiter is the circuit that protects the supply by turning the brightness down, and because it reacts late, turning it up makes the picture breathe after every cut to a bright scene.',
     calls: ['setVideoSource', 'applyControls'],
