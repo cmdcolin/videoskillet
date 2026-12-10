@@ -194,6 +194,7 @@ const VOLUME_STEPS = 16
 const START_VOLUME = 12
 const READOUT_MS = 3000
 const ENTRY_MS = 1800
+const BUG_MS = 5000
 
 interface Cue {
   t: number
@@ -341,13 +342,15 @@ export function ClickerPanel({
     let tuned = true
     video.pause()
     if (on) {
-      engine.setCaption(
-        station === undefined ||
-          station.wired === true ||
-          station.guide === true
-          ? ''
-          : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
-      )
+      const bugged =
+        station !== undefined &&
+        station.wired !== true &&
+        station.guide !== true
+      engine.setCaption(bugged ? `${'\n'.repeat(CC_ROWS - 1)}${number}` : '')
+      if (bugged) {
+        const t = setTimeout(() => engine.setCaption(''), BUG_MS)
+        stops.push(() => clearTimeout(t))
+      }
       engine.sendCaption('')
       steady.current = reach(station, aimed.current)
       const patch: Partial<Controls> = {
