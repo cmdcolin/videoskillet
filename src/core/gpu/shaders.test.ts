@@ -2,8 +2,8 @@
 // browser's WebGPU implementation, so a typo survives until the app runs. Here
 // we prepend the same generated PRELUDE the engine uses and compile each shader
 // with both browsers' compilers: naga (Firefox) and Tint (Chrome, headless on
-// SwiftShader). Each check skips locally when its compiler is missing; CI has
-// both, so the checks are enforced there.
+// SwiftShader). Each check skips locally when its compiler is missing, or when
+// Chrome finds no WebGPU adapter; CI has both, so the checks are enforced there.
 
 import puppeteer, { type Browser } from 'puppeteer-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -197,7 +197,7 @@ describe('WGSL shaders compile in Chrome', () => {
 
   let browser: Browser | undefined
   let server: Server | undefined
-  let failures: Record<string, string> = {}
+  let failures: Record<string, string> | null = null
 
   beforeAll(async () => {
     if (!hasChrome) return
@@ -221,7 +221,7 @@ describe('WGSL shaders compile in Chrome', () => {
     )
     failures = await page.evaluate(async shaders => {
       const adapter = await navigator.gpu.requestAdapter()
-      if (!adapter) throw new Error('no WebGPU adapter in headless Chrome')
+      if (!adapter) return null
       const device = await adapter.requestDevice()
       const out: Record<string, string> = {}
       for (const [name, code] of Object.entries(shaders)) {
@@ -254,9 +254,16 @@ describe('WGSL shaders compile in Chrome', () => {
     server?.close()
   })
 
+  it('Chrome must find a WebGPU adapter under CI', () => {
+    if (process.env.CI !== undefined && hasChrome)
+      expect(failures, 'no WebGPU adapter in headless Chrome').not.toBeNull()
+  })
+
   for (const name of Object.keys(SHADERS)) {
-    it.runIf(hasChrome)(name, () => {
-      expect(failures[name], `${name}.wgsl failed in Chrome`).toBeUndefined()
+    it.runIf(hasChrome)(name, ctx => {
+      if (failures === null) ctx.skip()
+      else
+        expect(failures[name], `${name}.wgsl failed in Chrome`).toBeUndefined()
     })
   }
 })
