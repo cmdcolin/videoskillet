@@ -10,7 +10,7 @@ const HINTS: [string, string][] = [
   ],
   [
     'drag up',
-    'on a picture below, mixes it in partway; stack as many as you like',
+    'on a look below, mixes it in partway; stack as many as you like',
   ],
 ]
 

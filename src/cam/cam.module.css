@@ -772,10 +772,33 @@
 }
 
 /* Which part of the set the strip breaks. */
-/* Centred while the tabs fit, and scrolled sideways once B adds the mix tab. */
-.tabs {
+/* Centred while the tabs fit, and scrolled sideways once B adds the mix tab.
+   The names switch sits at the right end of the row. */
+.tabRow {
   display: flex;
+  align-items: center;
   margin: -6px 0 -12px;
+  padding: 0 6px 0 0;
+}
+.namesSwitch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg3);
+  cursor: pointer;
+}
+.namesSwitch[aria-pressed='true'] {
+  color: #fc3;
+}
+.tabs {
+  flex: 1;
+  min-width: 0;
+  display: flex;
   padding: 0 6px;
   overflow-x: auto;
   scrollbar-width: none;
@@ -969,6 +992,32 @@
 }
 .tileMixed {
   --fill: #fc3;
+}
+/* With names only, a look is its name in an outlined box the height of the
+   random chip, and the outline takes the colour the still's frame had. */
+.strip.names {
+  --tile: 44px;
+}
+.names .tile {
+  width: auto;
+  height: var(--tile);
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
+}
+.names .tileOn {
+  border-color: #fff;
+}
+.names .tileMixed {
+  border-color: #fc3;
+}
+.names .tileName {
+  white-space: nowrap;
+}
+.names .chipStrength {
+  top: 2px;
+  right: 2px;
 }
 .chipStrength {
   position: absolute;

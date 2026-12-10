@@ -70,6 +70,7 @@ import type { PointerEvent } from 'react'
 const HINT_STORE = 'videoskillet_cam_hint_seen'
 const SIDEWAYS_STORE = 'videoskillet_cam_sideways'
 const BLEND_TIP_STORE = 'videoskillet_cam_blend_tip_seen'
+const NAMES_STORE = 'videoskillet_cam_looks_as_names'
 
 const scrollToChip = (name: string) =>
   document.querySelector(`[data-look="${name}"]`)?.scrollIntoView({
@@ -153,6 +154,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const [help, setHelp] = useState(false)
   const [hintSeen, setHintSeen] = usePersistedFlag(HINT_STORE)
   const [blendSeen, setBlendSeen] = usePersistedFlag(BLEND_TIP_STORE)
+  const [names, setNames] = usePersistedFlag(NAMES_STORE)
   const [comparing, setComparing] = useState(false)
   const [firedOn, setFiredOn] = useState<string | null>(null)
   const { look } = scene
@@ -463,7 +465,7 @@ export function CamPage(props: { link: CamLink | null }) {
           panel === null &&
           look !== null ? (
             <Tip onDismiss={() => setBlendSeen(true)}>
-              tap a picture below to switch
+              tap a look below to switch
               <br />
               drag one up to mix part of it in
             </Tip>
@@ -517,6 +519,8 @@ export function CamPage(props: { link: CamLink | null }) {
               look={look}
               layers={scene.layers}
               tweaked={tweaked}
+              names={names}
+              onNames={setNames}
               onShelf={name => {
                 setShelfName(name)
                 setFaults(false)

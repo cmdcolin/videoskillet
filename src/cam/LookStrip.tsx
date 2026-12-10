@@ -1,4 +1,5 @@
 import { cx } from '../ui/cx'
+import { MenuIcon } from '../ui/icons'
 import styles from './cam.module.css'
 import { ShuffleIcon } from './icons'
 import { LookChip, TileFace } from './LookChip'
@@ -24,6 +25,8 @@ export function LookStrip(props: {
   look: Look | null
   layers: Layers
   tweaked: boolean
+  names: boolean
+  onNames: (names: boolean) => void
   onShelf: (name: string) => void
   onFaults: () => void
   onRoll: () => void
@@ -32,28 +35,43 @@ export function LookStrip(props: {
   onWeigh: (name: string, weight: number) => void
   children: ReactNode
 }) {
-  const { look, shelf, faults } = props
+  const { look, shelf, faults, names } = props
   return (
     <>
-      <div className={styles.tabs} role="tablist" aria-label="Kinds of look">
-        {props.shelves.map(s => (
+      <div className={styles.tabRow}>
+        <div className={styles.tabs} role="tablist" aria-label="Kinds of look">
+          {props.shelves.map(s => (
+            <button
+              key={s.name}
+              role="tab"
+              aria-selected={!faults && s === shelf}
+              className={cx(styles.tab, !faults && s === shelf && styles.tabOn)}
+              onClick={() => props.onShelf(s.name)}
+            >
+              {s.name}
+            </button>
+          ))}
           <button
-            key={s.name}
             role="tab"
-            aria-selected={!faults && s === shelf}
-            className={cx(styles.tab, !faults && s === shelf && styles.tabOn)}
-            onClick={() => props.onShelf(s.name)}
+            aria-selected={faults}
+            className={cx(styles.tab, styles.faultsTab, faults && styles.tabOn)}
+            onClick={() => props.onFaults()}
           >
-            {s.name}
+            faults
           </button>
-        ))}
+        </div>
         <button
-          role="tab"
-          aria-selected={faults}
-          className={cx(styles.tab, styles.faultsTab, faults && styles.tabOn)}
-          onClick={() => props.onFaults()}
+          className={styles.namesSwitch}
+          title={
+            names
+              ? 'show the looks as pictures'
+              : 'show the looks as names only'
+          }
+          aria-label="names only"
+          aria-pressed={names}
+          onClick={() => props.onNames(!names)}
         >
-          faults
+          <MenuIcon />
         </button>
       </div>
 
@@ -62,7 +80,7 @@ export function LookStrip(props: {
       ) : (
         <nav
           key={shelf.name}
-          className={styles.strip}
+          className={cx(styles.strip, names && styles.names)}
           aria-label="Looks"
           ref={showUpChip}
         >
@@ -91,7 +109,7 @@ export function LookStrip(props: {
             aria-pressed={props.normal}
             onClick={() => props.onNormal()}
           >
-            <TileFace name="normal" label="normal" />
+            <TileFace name="normal" label="normal" picture={!names} />
           </button>
           {shelf.looks.map(name => {
             const up = look !== null && !look.rolled && look.name === name
@@ -102,6 +120,7 @@ export function LookStrip(props: {
                 label={lookLabel({ name, strength: 1, rolled: false })}
                 up={up}
                 weight={up ? look.strength : (props.layers[name] ?? 0)}
+                picture={!names}
                 onPick={() => props.onPick(name)}
                 onWeigh={w => props.onWeigh(name, w)}
               >

@@ -15,21 +15,26 @@ const FULL = 90
 export function TileFace(props: {
   name: string
   label: string
+  picture: boolean
   children?: ReactNode
 }) {
   return (
     <>
-      <span className={styles.tilePic}>
-        <img
-          src={publicUrl(`camthumbs/${props.name}.webp`)}
-          alt=""
-          draggable={false}
-          onError={e => {
-            e.currentTarget.hidden = true
-          }}
-        />
-        {props.children}
-      </span>
+      {props.picture ? (
+        <span className={styles.tilePic}>
+          <img
+            src={publicUrl(`camthumbs/${props.name}.webp`)}
+            alt=""
+            draggable={false}
+            onError={e => {
+              e.currentTarget.hidden = true
+            }}
+          />
+          {props.children}
+        </span>
+      ) : (
+        props.children
+      )}
       <span className={styles.tileName}>{props.label}</span>
     </>
   )
@@ -43,6 +48,7 @@ export function LookChip(props: {
   label: string
   up: boolean
   weight: number
+  picture: boolean
   children?: ReactNode
   onPick: () => void
   onWeigh: (weight: number) => void
@@ -116,7 +122,7 @@ export function LookChip(props: {
         else props.onPick()
       }}
     >
-      <TileFace name={props.name} label={props.label}>
+      <TileFace name={props.name} label={props.label} picture={props.picture}>
         {props.children}
       </TileFace>
     </button>
