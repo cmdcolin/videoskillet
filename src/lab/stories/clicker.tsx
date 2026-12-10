@@ -66,7 +66,7 @@ const STATION_BUG = {
 
 const SETTLE_MS = 450
 const WEAK = { rfSnow: 0.45, rfMistuneMHz: 1.6, vHold: 0.1, vFreqHz: 57.5 }
-const OFF_AIR = { rfSnow: 1, rfMistuneMHz: 3.5, vHold: 0.1, vFreqHz: 57.5 }
+const OFF_AIR = { rfSnow: 1, rfMistuneMHz: 1.2, vHold: 0.1, vFreqHz: 57.5 }
 type Tuning = typeof WEAK
 const ROOM = { dry: 1, reverb: 0 }
 const TUNE_IN = [0.05, 0.75] as const
@@ -121,7 +121,7 @@ export function ClickerPanel({
 
     const locked: Tuning = {
       rfSnow: station?.snow ?? 1,
-      rfMistuneMHz: station?.mistune ?? 3.5,
+      rfMistuneMHz: station?.mistune ?? OFF_AIR.rfMistuneMHz,
       vHold: station?.look.patch.vHold ?? DEFAULT_CONTROLS.vHold,
       vFreqHz: station?.look.patch.vFreqHz ?? DEFAULT_CONTROLS.vFreqHz,
     }
@@ -175,7 +175,8 @@ export function ClickerPanel({
 
   useEffect(() => {
     video.muted = !sound
-  }, [video, sound])
+    engine.setSoundOut(sound)
+  }, [engine, video, sound])
 
   useEffect(
     () => () => {
@@ -184,6 +185,7 @@ export function ClickerPanel({
       video.load()
       engine.audioState.routeMedia([], ROOM)
       engine.audioState.releaseMedia(video)
+      engine.setSoundOut(false)
       engine.setCaption('')
       showPortrait()
     },

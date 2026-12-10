@@ -42,8 +42,9 @@ _Night of the Living Dead_ come through the cable company's scrambler. You turn
 a VHF dial from 2 to 13, and each visit tunes into a different show partway
 through. When you change channel, the picture passes through a weak, mistuned,
 rolling signal before the set locks onto the new station, and the empty channels
-in between are snow. We made each station key its channel number into its own
-picture with a
+in between are snow. The snow hisses too, because we let the picture leak into
+the sound the way a real set's sound detector does. We made each station key its
+channel number into its own picture with a
 [character generator](https://en.wikipedia.org/wiki/Character_generator), so the
 number takes the snow, ghosts and scrambling along with the rest of the picture.
 

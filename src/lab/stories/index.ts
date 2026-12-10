@@ -16,11 +16,12 @@ export const STORIES: readonly Story[] = [
   {
     id: 'clicker',
     name: 'Channel clicker',
-    says: 'A VHF dial over seven channels of public-domain TV from the Internet Archive: Popeye and Woody Woodpecker on a clear station, 1950s commercials off tired tape, classroom films with UHF ghosts, Fleischer Superman on a fringe signal, Betty Boop through a mixer loop that stacks her into negative stripes, dating advice on public access with a camera loop, and a scrambled premium channel showing Reefer Madness and Night of the Living Dead. Each visit tunes into a different show partway through, and the empty channels between them are snow. A change of channel passes through a weak, mistuned, rolling signal before the set locks onto the new station. Each station keys its channel number into its own picture with a character generator. Click either half of the dial, scroll on it, or use the arrow keys. The first turn switches the sound on.',
+    says: 'A VHF dial over seven channels of public-domain TV from the Internet Archive: Popeye and Woody Woodpecker on a clear station, 1950s commercials off tired tape, classroom films with UHF ghosts, Fleischer Superman on a fringe signal, Betty Boop through a mixer loop that stacks her into negative stripes, dating advice on public access with a camera loop, and a scrambled premium channel showing Reefer Madness and Night of the Living Dead. Each visit tunes into a different show partway through, and the empty channels between them are snow. With the sound on, the set lets the picture leak into the sound, so the snow hisses. A change of channel passes through a weak, mistuned, rolling signal before the set locks onto the new station. Each station keys its channel number into its own picture with a character generator. Click either half of the dial, scroll on it, or use the arrow keys. The first turn switches the sound on.',
     calls: [
       'setVideoSource',
       'applyControls',
       'setCaption',
+      'setSoundOut',
       'audioState.routeMedia',
     ],
     Panel: ClickerPanel,
