@@ -37,3 +37,26 @@ export function publish(file, dest) {
     ])
   }
 }
+
+// Sync a folder to a prefix ending in `/`, and drop CloudFront's cached copies
+// of everything under it with one wildcard invalidation, rather than one per
+// file the way `publish` would.
+export function publishFolder(dir, prefix) {
+  const aws = args =>
+    execFileSync('aws', [...args, '--profile', 'colin'], { stdio: 'inherit' })
+  aws(['s3', 'sync', dir, prefix, '--exclude', '*.tmp.*', '--only-show-errors'])
+  if (prefix.startsWith(`${BUCKET}/`)) {
+    aws([
+      'cloudfront',
+      'create-invalidation',
+      '--distribution-id',
+      DISTRIBUTION,
+      '--paths',
+      `${prefix.slice(BUCKET.length)}*`,
+      '--query',
+      'Invalidation.Id',
+      '--output',
+      'text',
+    ])
+  }
+}

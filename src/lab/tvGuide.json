@@ -1,0 +1,393 @@
+{
+  "channels": [
+    {
+      "number": 2,
+      "cuts": [
+        {
+          "show": "popeye_patriotic_popeye",
+          "base": "https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1"
+        },
+        {
+          "show": "popeye_patriotic_popeye",
+          "base": "https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-2"
+        },
+        {
+          "show": "popeye_shuteye_popeye",
+          "base": "https://myloveydove.com/videoskillet/lab/popeye-shuteye-popeye-1"
+        },
+        {
+          "show": "popeye_shuteye_popeye",
+          "base": "https://myloveydove.com/videoskillet/lab/popeye-shuteye-popeye-2"
+        },
+        {
+          "show": "popeye_taxi-turvey",
+          "base": "https://myloveydove.com/videoskillet/lab/popeye-taxi-turvey-1"
+        },
+        {
+          "show": "popeye_taxi-turvey",
+          "base": "https://myloveydove.com/videoskillet/lab/popeye-taxi-turvey-2"
+        },
+        {
+          "show": "woody_woodpecker_pantry_panic",
+          "base": "https://myloveydove.com/videoskillet/lab/woody-woodpecker-pantry-panic-1"
+        },
+        {
+          "show": "woody_woodpecker_pantry_panic",
+          "base": "https://myloveydove.com/videoskillet/lab/woody-woodpecker-pantry-panic-2"
+        },
+        {
+          "show": "mighty_mouse_wolf_wolf",
+          "base": "https://myloveydove.com/videoskillet/lab/mighty-mouse-wolf-wolf-1"
+        },
+        {
+          "show": "mighty_mouse_wolf_wolf",
+          "base": "https://myloveydove.com/videoskillet/lab/mighty-mouse-wolf-wolf-2"
+        },
+        {
+          "show": "felix_the_cat_the_goos_that_laid_the_golden_egg",
+          "base": "https://myloveydove.com/videoskillet/lab/felix-the-cat-the-goos-that-laid-the-golden-egg-1"
+        },
+        {
+          "show": "felix_the_cat_the_goos_that_laid_the_golden_egg",
+          "base": "https://myloveydove.com/videoskillet/lab/felix-the-cat-the-goos-that-laid-the-golden-egg-2"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "cuts": [
+        {
+          "show": "Coke_Commercial",
+          "base": "https://myloveydove.com/videoskillet/lab/coke-commercial-1"
+        },
+        {
+          "show": "ShastaSodaCommercial-Frankenstein",
+          "base": "https://myloveydove.com/videoskillet/lab/shastasodacommercial-frankenstein-1"
+        },
+        {
+          "show": "Sugar_Crisps_Ad1",
+          "base": "https://myloveydove.com/videoskillet/lab/sugar-crisps-ad1-1"
+        },
+        {
+          "show": "Sugar_Crisps_Ad1",
+          "base": "https://myloveydove.com/videoskillet/lab/sugar-crisps-ad1-2"
+        },
+        {
+          "show": "DuMont_Set_Commercial",
+          "base": "https://myloveydove.com/videoskillet/lab/dumont-set-commercial-1"
+        },
+        {
+          "show": "DuMont_Set_Commercial",
+          "base": "https://myloveydove.com/videoskillet/lab/dumont-set-commercial-2"
+        },
+        {
+          "show": "UNIVAC-AD-2",
+          "base": "https://myloveydove.com/videoskillet/lab/univac-ad-2-1"
+        },
+        {
+          "show": "DeSoto5",
+          "base": "https://myloveydove.com/videoskillet/lab/desoto5-1"
+        },
+        {
+          "show": "DeSoto5",
+          "base": "https://myloveydove.com/videoskillet/lab/desoto5-2"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "cuts": [
+        {
+          "show": "DuckandC1951",
+          "base": "https://myloveydove.com/videoskillet/lab/duckandc1951-1"
+        },
+        {
+          "show": "DuckandC1951",
+          "base": "https://myloveydove.com/videoskillet/lab/duckandc1951-2"
+        },
+        {
+          "show": "GoodTabl1951",
+          "base": "https://myloveydove.com/videoskillet/lab/goodtabl1951-1"
+        },
+        {
+          "show": "GoodTabl1951",
+          "base": "https://myloveydove.com/videoskillet/lab/goodtabl1951-2"
+        },
+        {
+          "show": "MindYour1953",
+          "base": "https://myloveydove.com/videoskillet/lab/mindyour1953-1"
+        },
+        {
+          "show": "MindYour1953",
+          "base": "https://myloveydove.com/videoskillet/lab/mindyour1953-2"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "cuts": [
+        {
+          "show": "superman_electric_earthquake",
+          "base": "https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-1"
+        },
+        {
+          "show": "superman_electric_earthquake",
+          "base": "https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-2"
+        },
+        {
+          "show": "superman_eleventh_hour",
+          "base": "https://myloveydove.com/videoskillet/lab/superman-eleventh-hour-1"
+        },
+        {
+          "show": "superman_eleventh_hour",
+          "base": "https://myloveydove.com/videoskillet/lab/superman-eleventh-hour-2"
+        },
+        {
+          "show": "superman_the_mechanical_monsters",
+          "base": "https://myloveydove.com/videoskillet/lab/superman-the-mechanical-monsters-1"
+        },
+        {
+          "show": "superman_the_mechanical_monsters",
+          "base": "https://myloveydove.com/videoskillet/lab/superman-the-mechanical-monsters-2"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "cuts": [
+        {
+          "show": "bb_snow_white",
+          "base": "https://myloveydove.com/videoskillet/lab/bb-snow-white-1"
+        },
+        {
+          "show": "bb_snow_white",
+          "base": "https://myloveydove.com/videoskillet/lab/bb-snow-white-2"
+        },
+        {
+          "show": "bb_minnie_the_moocher",
+          "base": "https://myloveydove.com/videoskillet/lab/bb-minnie-the-moocher-1"
+        },
+        {
+          "show": "bb_minnie_the_moocher",
+          "base": "https://myloveydove.com/videoskillet/lab/bb-minnie-the-moocher-2"
+        },
+        {
+          "show": "bb_and_grampy",
+          "base": "https://myloveydove.com/videoskillet/lab/bb-and-grampy-1"
+        },
+        {
+          "show": "bb_and_grampy",
+          "base": "https://myloveydove.com/videoskillet/lab/bb-and-grampy-2"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "cuts": [
+        {
+          "show": "WhattoDo1950",
+          "base": "https://myloveydove.com/videoskillet/lab/whattodo1950-1"
+        },
+        {
+          "show": "WhattoDo1950",
+          "base": "https://myloveydove.com/videoskillet/lab/whattodo1950-2"
+        },
+        {
+          "show": "DateWith1950",
+          "base": "https://myloveydove.com/videoskillet/lab/datewith1950-1"
+        },
+        {
+          "show": "DateWith1950",
+          "base": "https://myloveydove.com/videoskillet/lab/datewith1950-2"
+        },
+        {
+          "show": "Beginnin1953",
+          "base": "https://myloveydove.com/videoskillet/lab/beginnin1953-1"
+        },
+        {
+          "show": "Beginnin1953",
+          "base": "https://myloveydove.com/videoskillet/lab/beginnin1953-2"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "cuts": [
+        {
+          "show": "reefer_madness1938",
+          "base": "https://myloveydove.com/videoskillet/lab/reefer-madness1938-1"
+        },
+        {
+          "show": "reefer_madness1938",
+          "base": "https://myloveydove.com/videoskillet/lab/reefer-madness1938-2"
+        },
+        {
+          "show": "NightOfTheLivingDead1968-Restored",
+          "base": "https://myloveydove.com/videoskillet/lab/nightofthelivingdead1968-restored-1"
+        },
+        {
+          "show": "NightOfTheLivingDead1968-Restored",
+          "base": "https://myloveydove.com/videoskillet/lab/nightofthelivingdead1968-restored-2"
+        }
+      ]
+    }
+  ],
+  "shows": {
+    "popeye_patriotic_popeye": {
+      "title": "Patriotic Popeye",
+      "creator": "Unknown",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/popeye_patriotic_popeye"
+    },
+    "popeye_shuteye_popeye": {
+      "title": "Shuteye Popeye",
+      "creator": "Unknown",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/popeye_shuteye_popeye"
+    },
+    "popeye_taxi-turvey": {
+      "title": "Popeye: Taxi-Turvy",
+      "creator": "Unknown",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/popeye_taxi-turvey"
+    },
+    "woody_woodpecker_pantry_panic": {
+      "title": "Woody Woodpecker in Pantry Panic",
+      "creator": "Unknown",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/woody_woodpecker_pantry_panic"
+    },
+    "mighty_mouse_wolf_wolf": {
+      "title": "Mighty Mouse: Wolf! Wolf!",
+      "creator": "Unknown",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/mighty_mouse_wolf_wolf"
+    },
+    "felix_the_cat_the_goos_that_laid_the_golden_egg": {
+      "title": "Felix the Cat: The Goose That Laid the Golden Egg",
+      "creator": "Unknown",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/felix_the_cat_the_goos_that_laid_the_golden_egg"
+    },
+    "Coke_Commercial": {
+      "title": "Classic Coca-Cola Commercial from 1954",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Coke_Commercial"
+    },
+    "ShastaSodaCommercial-Frankenstein": {
+      "title": "Shasta soda commercial - Frankenstein",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/ShastaSodaCommercial-Frankenstein"
+    },
+    "Sugar_Crisps_Ad1": {
+      "title": "Classic Commercial for Post's Sugar Crisps",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Sugar_Crisps_Ad1"
+    },
+    "DuMont_Set_Commercial": {
+      "title": "Classic Commercial for Du Mont Laboratories Television Sets",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/DuMont_Set_Commercial"
+    },
+    "UNIVAC-AD-2": {
+      "title": "Fifties Advertising: UNIVAC Computer Commercial (5 February 1956) (Ad 2 of 2)",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/UNIVAC-AD-2"
+    },
+    "DeSoto5": {
+      "title": "Classic Car Commercial: 1955 DeSoto",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/DeSoto5"
+    },
+    "DuckandC1951": {
+      "title": "Duck and Cover",
+      "creator": "Archer Productions, Inc.",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/DuckandC1951"
+    },
+    "GoodTabl1951": {
+      "title": "Good Table Manners",
+      "creator": "Coronet Instructional Films",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/GoodTabl1951"
+    },
+    "MindYour1953": {
+      "title": "Mind Your Manners",
+      "creator": "Coronet Instructional Films",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/MindYour1953"
+    },
+    "superman_electric_earthquake": {
+      "title": "Superman: Electric Earthquake",
+      "creator": "Max Fleischer",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/superman_electric_earthquake"
+    },
+    "superman_eleventh_hour": {
+      "title": "Superman: Eleventh Hour",
+      "creator": "Max Fleischer",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/superman_eleventh_hour"
+    },
+    "superman_the_mechanical_monsters": {
+      "title": "Superman: The Mechanical Monsters",
+      "creator": "Max Fleischer",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/superman_the_mechanical_monsters"
+    },
+    "bb_snow_white": {
+      "title": "Betty Boop: Snow White",
+      "creator": "Max Fleischer",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/bb_snow_white"
+    },
+    "bb_minnie_the_moocher": {
+      "title": "Betty Boop: Minnie The Moocher",
+      "creator": "Max Fleischer",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/bb_minnie_the_moocher"
+    },
+    "bb_and_grampy": {
+      "title": "Betty Boop And Grampy",
+      "creator": "Max Fleischer",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/bb_and_grampy"
+    },
+    "WhattoDo1950": {
+      "title": "What to Do on a Date",
+      "creator": "Coronet Instructional Films",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/WhattoDo1950"
+    },
+    "DateWith1950": {
+      "title": "Date With Your Family, A",
+      "creator": "Simmel-Meservey",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/DateWith1950"
+    },
+    "Beginnin1953": {
+      "title": "Beginning to Date",
+      "creator": "Encyclopaedia Britannica Films, Inc.",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Beginnin1953"
+    },
+    "reefer_madness1938": {
+      "title": "Reefer Madness",
+      "creator": "George A. Hirliman",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/reefer_madness1938"
+    },
+    "NightOfTheLivingDead1968-Restored": {
+      "title": "Night of the Living Dead (1968) - restored",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/NightOfTheLivingDead1968-Restored"
+    }
+  }
+}

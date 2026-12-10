@@ -7,10 +7,11 @@ summary:
   a pair of rabbit ears you aim to a channel clicker.
 image: /blog/lab-channel-clicker.webp
 imageAlt:
-  Four frames of the same 1951 portrait of a woman in front of a lighthouse,
-  each on a different channel with its number in the top right corner. One is a
-  magenta wash with yellow trails, one a red and yellow smear, one washed out in
-  snow, and one a green negative cut by black stripes.
+  Four channels of the lab’s channel clicker, each with its number keyed into
+  the top right corner. One is a Woody Woodpecker cartoon with a little snow,
+  one a 1950s car commercial off worn tape, one Betty Boop cartoon figures
+  stacked into black and white stripes by a feedback loop, and one a scrambled
+  channel torn into sideways waves of grey with streaks of colour.
 ---
 
 You can build your own interface around the videoskillet engine! We publish the
@@ -29,12 +30,22 @@ ghost, a second copy of the picture that bounced off a building and arrives a
 few microseconds late. On one side of the room the ghost comes back as a
 negative.
 
-**Channel clicker.** We gave each channel a different look. When you change
-channel, we detune the tuner and drop the signal, then bring both back over most
-of a second, so the picture dissolves into snow and comes back on the next
-station. We made each station key its channel number into its own picture with a
+**Channel clicker.** We filled seven channels with public-domain TV from the
+[Internet Archive](https://archive.org), and gave each one the reception it
+would have had: Popeye and Woody Woodpecker on a clear station, 1950s
+commercials off tired tape, classroom films like _Duck and Cover_ with UHF
+ghosts and a neighbour's beat, Fleischer's Superman on a weak fringe signal,
+Betty Boop through a mixer loop that stacks her into negative stripes, and
+dating advice on public access with a camera pointed at its own monitor. Channel
+13 is a premium movie channel you haven't paid for, so _Reefer Madness_ and
+_Night of the Living Dead_ come through the cable company's scrambler. You turn
+a VHF dial from 2 to 13, and each visit tunes into a different show partway
+through. When you change channel, the picture passes through a weak, mistuned,
+rolling signal before the set locks onto the new station, and the empty channels
+in between are snow. We made each station key its channel number into its own
+picture with a
 [character generator](https://en.wikipedia.org/wiki/Character_generator), so the
-number takes the snow, smears and stripes along with the rest of the picture.
+number takes the snow, ghosts and scrambling along with the rest of the picture.
 
 **Loop pad.** We pointed a camera at its own monitor, on a set whose colour runs
 half a microsecond behind its brightness, so every lap prints the colour a

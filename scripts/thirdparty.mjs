@@ -144,6 +144,20 @@ use(
 )
 use('Station-Master Tama.JPG', 'public/demo-v2.mp4 (our effects, CC BY-SA 3.0)')
 
+const guide = JSON.parse(readFileSync('src/lab/tvGuide.json', 'utf8'))
+for (const show of Object.values(guide.shows)) {
+  use(
+    {
+      title: show.title,
+      author: show.creator,
+      license: show.licence,
+      url: show.url,
+    },
+    'the lab’s channel clicker',
+    'videoskillet/lab/: cut and re-encoded',
+  )
+}
+
 const plain = html =>
   (html ?? '')
     .replace(/<[^>]+>/g, '')

@@ -12,8 +12,8 @@ instruments built on the package alone:
 
 - **Rabbit ears.** Dragging the picture aims an antenna, which sets the snow and
   the ghost.
-- **Channel clicker.** Each channel is a look, and a change of channel dissolves
-  the picture into snow before the next station comes in.
+- **Channel clicker.** A VHF dial over seven channels of public-domain TV, each
+  with its own reception, including a scrambled premium channel.
 - **Loop pad.** A camera loop that the pad turns and zooms.
 - **Photo booth.** Your camera or a photo of your own as the source.
 
