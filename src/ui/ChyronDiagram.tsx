@@ -260,7 +260,7 @@ function CharGen({ cg }: { cg: boolean }) {
         }
       >
         {arrow => (
-          <g opacity={off ? 0.55 : 1}>
+          <g>
             <Wire arrow={arrow} d={`M50 ${M1} H62`} />
             <Wire arrow={arrow} d={`M334 ${M1} H222`} />
             <Label x={278} y={M1 - 5} anchor="middle">
@@ -376,7 +376,7 @@ function CharGen({ cg }: { cg: boolean }) {
                   d={`M${MIX.x + MIX.w / 2} ${KEY_R + ONE / 2} V${KEY_R + 24}`}
                 />
                 <Label x={MIX.x + MIX.w / 2 + 6} y={KEY_R + 25}>
-                  out
+                  {off ? 'faded out · press mix' : 'out'}
                 </Label>
               </>
             ) : (
@@ -390,7 +390,7 @@ function CharGen({ cg }: { cg: boolean }) {
                   d={`M${CAPTION.x + CAPTION.w} ${CC_R} H${CAPTION.x + CAPTION.w + 34}`}
                 />
                 <Label x={CAPTION.x + CAPTION.w + 38} y={CC_R + 4}>
-                  to the tube
+                  {off ? 'captions off' : 'to the tube'}
                 </Label>
               </>
             )}

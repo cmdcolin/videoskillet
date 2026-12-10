@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONTROLS, type ControlKey } from '../core/controls'
 import { NEEDS } from './controls'
 import { boxFold, shutBy } from './diagram'
-import { MIXER_LOOP_OPENS } from './schematicKeys'
+import { CHYRON_OPENS, MIXER_LOOP_OPENS } from './schematicKeys'
 
 const at = (over: Partial<typeof DEFAULT_CONTROLS>) => ({
   ...DEFAULT_CONTROLS,
@@ -50,5 +50,12 @@ describe('folding an open box', () => {
       at({ cfbMix: 0.6, cfbRing: 0, cfbCarrierKHz: 3 }),
     )
     expect(fold).toBe(',cfbRingSrc,')
+  })
+
+  it('draws the rows behind a gate the box does not hold', () => {
+    expect(boxFold(CHYRON_OPENS['address bus'], at({ cgMix: 0 }))).toBe(
+      '>cgRomAddr,>cgRomCross',
+    )
+    expect(boxFold(CHYRON_OPENS['address bus'], at({ cgMix: 1 }))).toBe(',')
   })
 })

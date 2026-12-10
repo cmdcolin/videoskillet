@@ -36,7 +36,7 @@ import { CrosspointDiagram } from './CrosspointDiagram'
 import { cx } from './cx'
 import { DecoderDiagram } from './DecoderDiagram'
 import { DeflectionDiagram } from './DeflectionDiagram'
-import { BoxScope } from './diagram'
+import { BoxScope, leaveOpen } from './diagram'
 import { DRIFT_MODE_WORDS, DRIFT_SECONDS } from './drift'
 import { DubDiagram } from './DubDiagram'
 import { EnhancerDiagram } from './EnhancerDiagram'
@@ -60,7 +60,12 @@ import { RecordingDiagram } from './RecordingDiagram'
 import { RfDiagram } from './RfDiagram'
 import { rowClaim } from './rollMod'
 import { sameKeySet, sameList } from './sameList'
-import { SCHEMATICS, type SchematicGroup } from './schematicKeys'
+import {
+  boxForPatch,
+  opensOf,
+  SCHEMATICS,
+  type SchematicGroup,
+} from './schematicKeys'
 import { Section } from './Section'
 import { useSignalDiagrams } from './signalDiagrams'
 import { SIGNAL_TAPS, tapFor } from './signalTap'
@@ -429,6 +434,12 @@ const HEADING: Partial<Record<string, string>> = {
   'Character generator (chyron)': 'Chyron',
 }
 
+const DRAWN_FIRST: ReadonlySet<string> = new Set([
+  'Character generator (chyron)',
+  'Captions',
+  'Enhancer (bent)',
+])
+
 const SCHEMATIC_FRAMES: Record<SchematicGroup, () => ReactElement> = {
   [CAMERA_LOOP_GROUP]: CameraLoopDiagram,
   [TUBE_FACE_GROUP]: TubeFaceDiagram,
@@ -560,7 +571,11 @@ const ROLL_TRAIN_MS = 800
 // which chip is lit, which changes on a write the header does not care about.
 // The reading is the lit chip's name, so a write that lights no other chip
 // re-renders nothing here.
-function CardChips(props: { group: Group; chips: CardPreset[] }) {
+function CardChips(props: {
+  group: Group
+  chips: CardPreset[]
+  onLand: (chip: CardPreset) => void
+}) {
   const { group, chips } = props
   const { landCard } = useControlsApi()
   const lit = useControlReading(c => activeCardPreset(group, c)?.name ?? '')
@@ -578,6 +593,7 @@ function CardChips(props: { group: Group; chips: CardPreset[] }) {
           title={`${chip.blurb} — puts this card back to stock first, and leaves the rest of the look alone`}
           onClick={() => {
             landCard(chip, group)
+            props.onLand(chip)
           }}
         >
           {chip.name}
@@ -653,10 +669,28 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
   const driftWords = DRIFT_MODE_WORDS[driftMode]
   // The menu's switch sets every group's schematic; this group's own fold
   // overrides it until the menu's switch moves again.
+  // A group whose drawing is mostly bends draws it from the start.
   const diagrams = useSignalDiagrams()
   const [here, setHere] = useState<{ everywhere: boolean; drawn: boolean }>()
   if (here !== undefined && here.everywhere !== diagrams) setHere(undefined)
-  const drawn = here?.drawn ?? diagrams
+  const drawn = here?.drawn ?? (diagrams || DRAWN_FIRST.has(group.name))
+  // Bumped when a chip lands, so the drawing remounts on the box it bent.
+  const [landed, setLanded] = useState(0)
+  const opens = opensOf(group.name)
+  const onLand = (chip: CardPreset) => {
+    const box =
+      opens &&
+      boxForPatch(
+        opens,
+        chip.patch,
+        cardPresetsFor(group.name).map(c => c.patch),
+      )
+    if (box !== undefined) {
+      leaveOpen(group.name, box)
+      setHere({ everywhere: diagrams, drawn: true })
+      setLanded(landed + 1)
+    }
+  }
   const schematic =
     !filterActive(filter) && Object.hasOwn(SCHEMATIC_FRAMES, group.name)
   const frame =
@@ -696,7 +730,9 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
 
   const body = (
     <>
-      {chips.length === 0 ? null : <CardChips group={group} chips={chips} />}
+      {chips.length === 0 ? null : (
+        <CardChips group={group} chips={chips} onLand={onLand} />
+      )}
       {schematic ? (
         <button
           className={styles.diagramToggle}
@@ -709,7 +745,7 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
       {frame === undefined ? null : (
         <>
           <BoxScope value={group.name}>
-            <frame.Frame />
+            <frame.Frame key={landed} />
           </BoxScope>
           <button
             className={styles.sliderToggle}

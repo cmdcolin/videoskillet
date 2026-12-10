@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { CARD_PRESETS } from './cardPresets'
 import { GROUPS } from './controls'
-import { SCHEMATICS } from './schematicKeys'
+import { boxForPatch, CHYRON_OPENS, SCHEMATICS } from './schematicKeys'
 
 describe.each(SCHEMATICS)('schematic for $group', schematic => {
   const opens: Record<string, readonly string[]> = schematic.opens
@@ -30,4 +31,26 @@ describe.each(SCHEMATICS)('schematic for $group', schematic => {
 it('registers each schematic group once', () => {
   const names = SCHEMATICS.map(s => s.group)
   expect(new Set(names).size).toBe(names.length)
+})
+
+const chyron = CARD_PRESETS.filter(
+  p => p.group === 'Character generator (chyron)',
+)
+const boxFor = (name: string) =>
+  boxForPatch(
+    CHYRON_OPENS,
+    chyron.find(p => p.name === name)!.patch,
+    chyron.map(p => p.patch),
+  )
+
+describe('the box a card preset opens', () => {
+  it('is the part the preset bent, past the keys every chip shares', () => {
+    expect(boxFor('held rom pin')).toBe('address bus')
+    expect(boxFor('page shuffle')).toBe('page bus')
+    expect(boxFor('mis-timed key')).toBe('keyer')
+  })
+
+  it('is none when the patch touches no box', () => {
+    expect(boxForPatch(CHYRON_OPENS, { cgSat: 1 }, [])).toBe(undefined)
+  })
 })

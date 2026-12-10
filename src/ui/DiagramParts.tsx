@@ -437,10 +437,11 @@ const NEED_OF = new Map<string, SliderNeed | undefined>(Object.entries(NEEDS))
 
 // The rows of the box that is open: the same rows the panel draws anywhere
 // else, so a drag, a reset and a mod wire all work from here. Rows behind a shut
-// gate fold into one line that opens it, drawn under the gate's own row when the
-// box has it. Pressing a box scrolls its first rows into view, because the
-// drawing puts them below its plots. A box open from the first render leaves
-// the panel where it is.
+// gate the box holds fold into one line under the gate's own row. Rows behind a
+// gate held elsewhere stay drawn, under one line that opens it, so pressing a
+// box always shows its rows. Pressing a box scrolls its first rows into view,
+// because the drawing puts them below its plots. A box open from the first
+// render leaves the panel where it is.
 export function BoxRows({
   keys,
   note,
@@ -461,27 +462,33 @@ export function BoxRows({
     top.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [opened])
   if (!keys) return null
-  const shown = keys.filter((_, i) => fold[i] === '')
+  const shown = keys.filter(
+    (_, i) => fold[i] === '' || fold[i]!.startsWith('>'),
+  )
   const folds = new Map<SliderNeed, number>()
-  for (const owner of fold) {
-    const need = NEED_OF.get(owner)
-    if (need) folds.set(need, (folds.get(need) ?? 0) + 1)
+  const gates = new Map<SliderNeed, number>()
+  for (const token of fold) {
+    const away = token.startsWith('>')
+    const need = NEED_OF.get(away ? token.slice(1) : token)
+    const into = away ? gates : folds
+    if (need) into.set(need, (into.get(need) ?? 0) + 1)
   }
-  const under = (key: ControlKey | undefined) =>
+  const muted = new Set([...gates.keys()].map(need => need.key))
+  const under = (key: ControlKey) =>
     [...folds]
-      .filter(([need]) =>
-        key === undefined ? !shown.includes(need.key) : need.key === key,
-      )
+      .filter(([need]) => need.key === key)
       .map(([need, n]) => <FoldLine key={need.hint} need={need} n={n} />)
   return (
     <div className={styles.rows}>
       <span ref={top} className={styles.rowsTop} aria-hidden />
       {help && <HelpLine key={help} text={help} />}
       {note && <p className={styles.noteLine}>{note}</p>}
-      {under(undefined)}
+      {[...gates].map(([need, n]) => (
+        <FoldLine key={need.hint} need={need} n={n} drawn />
+      ))}
       {shown.map(key => (
         <Fragment key={key}>
-          <ControlSlider slider={sliderFor(key)} />
+          <ControlSlider slider={sliderFor(key)} muted={muted} />
           {under(key)}
         </Fragment>
       ))}
@@ -502,17 +509,31 @@ function HelpLine({ text }: { text: string }) {
   )
 }
 
-function FoldLine({ need, n }: { need: SliderNeed; n: number }) {
+function FoldLine({
+  need,
+  n,
+  drawn = false,
+}: {
+  need: SliderNeed
+  n: number
+  drawn?: boolean
+}) {
   const { writeControl } = useControlsApi()
   const gate = sliderFor(need.key)
+  const count = drawn
+    ? n === 1
+      ? 'this control needs'
+      : `these ${n} controls need`
+    : n === 1
+      ? '1 more control needs'
+      : `${n} more controls need`
   return (
     <button
       className={styles.fold}
       title={`click to set "${gate.label}" to ${need.fix}${unitSuffix(gate.unit)}`}
       onClick={() => writeControl(need.key, need.fix)}
     >
-      {n === 1 ? '1 more control needs' : `${n} more controls need`} {need.hint}{' '}
-      · click to set
+      {count} {need.hint} · click to set
     </button>
   )
 }

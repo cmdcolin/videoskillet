@@ -473,3 +473,30 @@ export const SCHEMATICS = [
 }[]
 
 export type SchematicGroup = (typeof SCHEMATICS)[number]['group']
+
+// The box a card preset bent, to open when it lands: the one holding the
+// preset's rarest key among its siblings, since a key every chip shares (the
+// fade, the size) says nothing about which part this chip is about.
+export function boxForPatch(
+  opens: Opens,
+  patch: Partial<Record<ControlKey, unknown>>,
+  siblings: readonly Partial<Record<ControlKey, unknown>>[],
+) {
+  const boxOf = (key: ControlKey) =>
+    Object.keys(opens).find(id => opens[id]!.includes(key))
+  const uses = (key: ControlKey) =>
+    siblings.filter(other => Object.hasOwn(other, key)).length
+  const order = Object.keys(patch)
+  const keys = Object.values(opens)
+    .flat()
+    .filter(key => Object.hasOwn(patch, key))
+    .toSorted((a, b) => order.indexOf(a) - order.indexOf(b))
+  const rarest = keys.reduce<ControlKey | undefined>(
+    (best, key) => (best === undefined || uses(key) < uses(best) ? key : best),
+    undefined,
+  )
+  return rarest === undefined ? undefined : boxOf(rarest)
+}
+
+export const opensOf = (group: string): Opens | undefined =>
+  SCHEMATICS.find(s => s.group === group)?.opens

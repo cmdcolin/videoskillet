@@ -64,6 +64,11 @@ export const boxHeight = (name: string) =>
   PAD + LINE_H * name.split('\n').length
 // CROSS_REPO_SYNC_END(diagram-boxes)
 
+// Opens `id` in the drawing of group `scope` the next time that drawing mounts.
+export const leaveOpen = (scope: string, id: string) => {
+  leftOpen.set(scope, id)
+}
+
 // What `BoxRows` draws under a drawing: the rows, note and help of the box that
 // is open, and nothing while none is.
 export function openBox(boxes: readonly BoxSpec[], selected: string | null) {
@@ -155,7 +160,20 @@ export function shutBy(key: ControlKey, c: Controls): ControlKey | undefined {
   return owner
 }
 
-// An open box's rows, each either '' to draw it or the key `shutBy` names. A
-// row moved off its default always draws, so no setting goes out of sight.
+// An open box's rows. Each is '' to draw it, the key `shutBy` names to fold it
+// under that gate's own row, or `>` and that key to draw it under one line
+// that opens a gate the box does not hold. A row moved off its default always
+// draws, so no setting goes out of sight.
 export const boxFold = (keys: readonly ControlKey[], c: Controls) =>
-  keys.map(k => (atRest(c[k], k) ? (shutBy(k, c) ?? '') : '')).join(',')
+  keys
+    .map(k => {
+      const owner = shutBy(k, c)
+      return owner === undefined
+        ? ''
+        : keys.includes(NEEDS[owner]!.key)
+          ? atRest(c[k], k)
+            ? owner
+            : ''
+          : `>${owner}`
+    })
+    .join(',')

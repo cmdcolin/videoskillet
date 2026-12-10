@@ -644,4 +644,31 @@ describe('a stage in the panel', () => {
     })
     expect(box()?.getAttribute('aria-pressed')).toBe('true')
   })
+
+  test('a chip opens the drawing on the part it bent', async () => {
+    await inAsyncAct(() => {
+      setSignalDiagrams(false)
+    })
+    try {
+      await openGroup('cgRomAddr', 'Mix')
+      await inAsyncAct(() => {
+        fireEvent.click(
+          screen.getByRole('button', { name: '▸Chyron', expanded: false }),
+        )
+      })
+      expect(
+        screen.queryByRole('group', { name: 'character generator data path' }),
+      ).not.toBe(null)
+      await inAsyncAct(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'held rom pin' }))
+      })
+      const bus = screen.getByRole('button', { name: 'address bus controls' })
+      expect(bus.getAttribute('aria-pressed')).toBe('true')
+      expect(rowsUnder(ControlGroup)).toContain('cgRomAddr')
+    } finally {
+      await inAsyncAct(() => {
+        setSignalDiagrams(true)
+      })
+    }
+  })
 })
