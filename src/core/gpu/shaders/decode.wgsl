@@ -1167,7 +1167,7 @@ fn main(
   // picture. The chip that paints them counts the set's own scan lines and
   // samples, so they sit on the raster line and sample under the beam here:
   // they fold, collapse and breathe with the deflection, and do not roll.
-  if (!offRaster) {
+  if (!offRaster && P.beamBlank < 1.0) {
     let scanX = u32(max(b0A + tjA, 0));
     if (P.cc != 0.0) {
       let cap = captionAt(scanX, rr);

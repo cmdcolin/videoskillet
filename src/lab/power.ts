@@ -13,6 +13,16 @@ export const DARK = { vSize: 0.01, crtCutoff: 0.97 }
 
 const ease = (t: number) => 1 - (1 - t) ** 3
 
+function animate(ms: number, delayMs: number, apply: (t: number) => void) {
+  const start = performance.now() + delayMs
+  let frame = requestAnimationFrame(function step(now) {
+    const t = ease(Math.max(0, Math.min(1, (now - start) / ms)))
+    apply(t)
+    if (t < 1) frame = requestAnimationFrame(step)
+  })
+  return () => cancelAnimationFrame(frame)
+}
+
 export function glide(
   engine: Engine,
   from: Partial<Controls>,
@@ -23,10 +33,8 @@ export function glide(
   const keys = Object.keys(to).filter(
     (k): k is ControlKey => k in from && k in DEFAULT_CONTROLS,
   )
-  const start = performance.now() + delayMs
   engine.applyControls(from)
-  let frame = requestAnimationFrame(function step(now) {
-    const t = ease(Math.max(0, Math.min(1, (now - start) / ms)))
+  return animate(ms, delayMs, t => {
     engine.applyControls(
       Object.fromEntries(
         keys.map(k => {
@@ -35,33 +43,27 @@ export function glide(
         }),
       ),
     )
-    if (t < 1) frame = requestAnimationFrame(step)
   })
-  return () => cancelAnimationFrame(frame)
 }
 
 export function switchOff(engine: Engine) {
   engine.applyControls(AFTERGLOW)
+  const { vSize, crtCutoff } = engine.getControls()
   return [
-    glide(
-      engine,
-      { vSize: engine.getControls().vSize },
-      { vSize: DARK.vSize },
-      90,
-    ),
-    glide(engine, { crtCutoff: 0 }, { crtCutoff: DARK.crtCutoff }, 900, 140),
+    glide(engine, { vSize }, { vSize: DARK.vSize }, 90),
+    glide(engine, { crtCutoff }, { crtCutoff: DARK.crtCutoff }, 1200, 600),
+    animate(900, 140, t => engine.setGun(1 - t)),
+    () => engine.setGun(1),
   ]
 }
 
-export const switchOn = (
+export function switchOn(
   engine: Engine,
-  to: Pick<Controls, 'vSize' | 'crtCutoff'>,
-) => [
-  glide(
-    engine,
-    { crtCutoff: DARK.crtCutoff },
-    { crtCutoff: to.crtCutoff },
-    1500,
-  ),
-  glide(engine, { vSize: DARK.vSize }, { vSize: to.vSize }, 500, 350),
-]
+  { vSize, crtCutoff }: Pick<Controls, 'vSize' | 'crtCutoff'>,
+) {
+  return [
+    glide(engine, { crtCutoff: DARK.crtCutoff }, { crtCutoff }, 1500),
+    glide(engine, { vSize: DARK.vSize }, { vSize }, 500, 350),
+    () => engine.applyControls({ vSize, crtCutoff }),
+  ]
+}

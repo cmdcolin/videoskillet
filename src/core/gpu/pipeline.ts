@@ -444,6 +444,7 @@ export class Engine implements EngineApi {
   // — a cut gun is a thing the set does — so it takes a row on the Beam stage
   // and travels in presets and links like every other fault.
   private strobeGate = new StrobeGate()
+  private gun = 1
   private frameStore = new FrameStore()
   private store: StoreFrame = {
     records: false,
@@ -1799,6 +1800,10 @@ export class Engine implements EngineApi {
     this.captionState.send(text)
   }
 
+  setGun(level: number): void {
+    this.gun = level
+  }
+
   setTvDisplay(display: TvDisplay): void {
     this.tvDisplay = display
     this.gpu.device.queue.writeBuffer(
@@ -2159,9 +2164,9 @@ export class Engine implements EngineApi {
       srcFrame: this.tapeFrame.a,
       // Wall clock, not the frame counter: a strobe you count along with has to
       // be that rate under a frame lock and on a 144 Hz panel (signal/strobe.ts).
-      beamBlank: this.strobeGate.step(
-        { hz: c.strobeHz, ms: c.strobeMs },
-        this.now(),
+      beamBlank: Math.max(
+        1 - this.gun,
+        this.strobeGate.step({ hz: c.strobeHz, ms: c.strobeMs }, this.now()),
       ),
       scPhase: this.scPhase,
       cfbCarrierPhase: this.cfbCarrierPhase,
