@@ -654,3 +654,13 @@ code {
   font-size: 0.85rem;
   color: var(--fg4);
 }
+
+.labCard {
+  display: block;
+  max-width: 40rem;
+  color: inherit;
+  text-decoration: none;
+}
+.labCard:hover figcaption {
+  color: var(--fg2);
+}
