@@ -238,7 +238,7 @@ export function AppMenu(props: {
             icon="◉"
             label="camera"
             hint=""
-            title="your camera through the set: a strip of looks, a shutter, front and back camera"
+            title="your camera through the set: a strip of presets, a shutter, front and back camera"
             closes={id}
             onClick={() => location.assign(publicUrl('cam/'))}
           />

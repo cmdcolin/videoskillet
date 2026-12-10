@@ -37,9 +37,9 @@ const SCALE = 2
 // the part its card is about.
 const CROP_H = (WIDTH * 4) / 3
 const STILLS = {
-  looks: { shot: 'look', under: 'nav[aria-label="Looks"]' },
-  tune: { shot: 'tune', under: 'section[aria-label="Tune the look"]' },
-  loops: { shot: 'loops', under: 'section[aria-label="Tune the look"]' },
+  looks: { shot: 'look', under: 'nav[aria-label="Presets"]' },
+  tune: { shot: 'tune', under: 'section[aria-label="Tune the preset"]' },
+  loops: { shot: 'loops', under: 'section[aria-label="Tune the preset"]' },
   mix: { shot: 'mix', under: '[aria-label="Mixer"]' },
   faults: { shot: 'fault', under: '[aria-label="Faults"]' },
 }
@@ -179,7 +179,7 @@ try {
     content: 'astro-dev-toolbar { display: none !important; }',
   })
   await clickText('Start camera')
-  await page.waitForSelector('nav[aria-label="Looks"]', { timeout: 30000 })
+  await page.waitForSelector('nav[aria-label="Presets"]', { timeout: 30000 })
   await settle(3000)
   // From normal, since a second tap on the look the page opened on opens its
   // knobs.

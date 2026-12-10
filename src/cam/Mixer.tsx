@@ -56,7 +56,7 @@ export function Mixer(props: {
         />
         <button
           className={styles.sheetClose}
-          aria-label="back to the looks"
+          aria-label="back to the presets"
           onClick={() => props.onClose()}
         >
           <CloseIcon />

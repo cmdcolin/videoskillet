@@ -6,11 +6,11 @@ const HINTS: [string, string][] = [
   ['pinch', 'zoom, or tap a lens stop under the picture'],
   [
     'tap',
-    'fire a look marked tap to fire, or aim the key on looks that key by colour',
+    'fire a preset marked tap to fire, or aim the key on presets that key by colour',
   ],
   [
     'drag up',
-    'on a look below, mixes it in partway; stack as many as you like',
+    'on a preset below, mixes it in partway; stack as many as you like',
   ],
 ]
 

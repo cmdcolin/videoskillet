@@ -16,7 +16,7 @@ export function PanelSwitches(props: {
       <Switch
         on={open === 'tune'}
         label="tune"
-        title="the look's own knobs, the two feedback loops and the colour key"
+        title="the preset's own knobs, the two feedback loops and the colour key"
         onClick={() => onToggle('tune')}
       >
         <SlidersIcon />

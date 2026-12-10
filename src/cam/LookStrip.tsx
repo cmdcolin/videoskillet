@@ -39,7 +39,11 @@ export function LookStrip(props: {
   return (
     <>
       <div className={styles.tabRow}>
-        <div className={styles.tabs} role="tablist" aria-label="Kinds of look">
+        <div
+          className={styles.tabs}
+          role="tablist"
+          aria-label="Kinds of preset"
+        >
           {props.shelves.map(s => (
             <button
               key={s.name}
@@ -64,8 +68,8 @@ export function LookStrip(props: {
           className={styles.namesSwitch}
           title={
             names
-              ? 'show the looks as pictures'
-              : 'show the looks as names only'
+              ? 'show the presets as pictures'
+              : 'show the presets as names only'
           }
           aria-label="names only"
           aria-pressed={names}
@@ -81,7 +85,7 @@ export function LookStrip(props: {
         <nav
           key={shelf.name}
           className={cx(styles.strip, names && styles.names)}
-          aria-label="Looks"
+          aria-label="Presets"
           ref={showUpChip}
         >
           <span className={styles.roll}>

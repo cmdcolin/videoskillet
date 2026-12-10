@@ -78,7 +78,7 @@ export function SetSwitches(props: {
         <SwitchLink
           href={props.fullHref}
           label="full app"
-          title="open the whole instrument on this look"
+          title="open this preset in the full app"
         >
           <OpenIcon />
         </SwitchLink>

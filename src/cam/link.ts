@@ -22,7 +22,7 @@ export interface CamLink {
 }
 
 const BOARD_KEYS = ['p', 'set', 'preset']
-const LINKED = 'linked look'
+const LINKED = 'from a link'
 
 const weight = (raw: string | null): number => {
   const n = Number(raw ?? 1)

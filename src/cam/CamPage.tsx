@@ -470,7 +470,7 @@ export function CamPage(props: { link: CamLink | null }) {
           panel === null &&
           look !== null ? (
             <Tip onDismiss={() => setBlendSeen(true)}>
-              tap a look below to switch
+              tap a preset below to switch
               <br />
               drag one up to mix part of it in
             </Tip>
@@ -507,7 +507,11 @@ export function CamPage(props: { link: CamLink | null }) {
                 (scene.mix !== null || scene.keyer !== null) && second.loaded
               }
               owner={
-                scene.keyer !== null ? 'colour key' : ownedMixer ? 'look' : null
+                scene.keyer !== null
+                  ? 'colour key'
+                  : ownedMixer
+                    ? 'preset'
+                    : null
               }
               mix={scene.mix ?? FIRST_MIX}
               onPutA={picks.putOnA}

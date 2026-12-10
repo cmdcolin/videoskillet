@@ -63,7 +63,7 @@ function Weight(props: {
 export type Part = 'look' | LoopPart
 
 const PARTS: { part: Part; tab: string; name: string }[] = [
-  { part: 'look', tab: 'look', name: 'the look' },
+  { part: 'look', tab: 'preset', name: 'the preset' },
   ...LOOP_PARTS,
 ]
 
@@ -95,7 +95,7 @@ export function Tune(props: {
 }) {
   const { look, layers, part } = props
   return (
-    <section className={styles.sheet} aria-label="Tune the look">
+    <section className={styles.sheet} aria-label="Tune the preset">
       <header className={styles.sheetHead}>
         <span className={styles.places} role="tablist" aria-label="Knobs">
           {PARTS.map(p => (

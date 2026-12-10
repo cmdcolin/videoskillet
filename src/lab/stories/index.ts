@@ -106,7 +106,7 @@ export const STORIES: readonly Story[] = [
     id: 'booth',
     name: 'Photo booth',
     hint: 'Use your camera or a photo of your own as the source.',
-    says: 'Your camera or a photo of your own goes in as the source. Holding the clean button previews the picture with every control at rest, without losing the look.',
+    says: 'Your camera or a photo of your own goes in as the source. Holding the clean button previews the picture with every control at rest, without losing the effect.',
     calls: ['setVideoSource', 'setImageSource', 'preview'],
     Panel: BoothPanel,
   },

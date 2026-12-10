@@ -121,7 +121,7 @@ const open = async () => {
   await page.addStyleTag({
     content: 'astro-dev-toolbar { display: none !important; }',
   })
-  await page.waitForSelector('nav[aria-label="Looks"]', { timeout: 30000 })
+  await page.waitForSelector('nav[aria-label="Presets"]', { timeout: 30000 })
   await page.waitForFunction(
     () => {
       const stage = document.querySelector('main')?.innerText ?? ''
@@ -225,7 +225,7 @@ const thumb = async name => {
 
 const looksOnStrip = () =>
   page.evaluate(() =>
-    [...document.querySelectorAll('nav[aria-label="Looks"] [data-look]')]
+    [...document.querySelectorAll('nav[aria-label="Presets"] [data-look]')]
       .map(e => e.dataset.look)
       .filter(n => n !== 'normal'),
   )
@@ -272,7 +272,7 @@ try {
     const input = await page.$('input[type=file]')
     await input.uploadFile(clip)
     await settle(3000)
-    await click('button[aria-label="back to the looks"]')
+    await click('button[aria-label="back to the presets"]')
     await tab('mix')
     await settle(300)
     await shootStrip()

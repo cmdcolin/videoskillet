@@ -20,7 +20,7 @@ export function TopBar(props: {
       <span className={styles.topRight}>
         <button
           className={styles.help}
-          aria-label="undo the last change to the look"
+          aria-label="undo the last change"
           disabled={!props.canUndo}
           onClick={() => props.onUndo()}
         >
@@ -28,7 +28,7 @@ export function TopBar(props: {
         </button>
         <button
           className={styles.help}
-          aria-label="share a link to this look"
+          aria-label="share a link to this preset"
           onClick={() => props.onShare()}
         >
           <ShareIcon />
