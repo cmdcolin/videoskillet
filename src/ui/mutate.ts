@@ -1,5 +1,5 @@
 import { DEFAULT_CONTROLS } from '../core/controls'
-import { snapToStep } from './controls'
+import { needMet, NEEDS, snapToStep } from './controls'
 import { fromTravel, toTravel } from './travel'
 
 import type { ControlKey, Controls } from '../core/controls'
@@ -233,21 +233,21 @@ const SPIKE_THROW = 0.45
 // also the roll that survives being pressed on a look you like: everything you
 // dialed in is still exactly where you left it.
 //
-// Only look-makers are eligible. A fine trim thrown to the end of its track is
-// a press that appears to have done nothing, which for a two-control roll is
-// half the time — where `mutate` can afford to shake the trims because it is
-// shaking the look-makers in the same breath.
+// Controls behind a shut gate (`NEEDS`) are left out, because throwing one is a
+// press that appears to have done nothing.
 export function spike(
   controls: Controls,
   sliders: readonly SliderDef[],
   count: number,
   rand: Rand = Math.random,
 ): Controls {
-  const pool = sliders.filter(
-    s =>
-      s.fine !== true &&
-      !(ROLL_NEVER_STARTS.has(s.key) && controls[s.key] === 0),
-  )
+  const pool = sliders.filter(s => {
+    const need = NEEDS[s.key]
+    return (
+      (need === undefined || needMet(need, controls)) &&
+      !(ROLL_NEVER_STARTS.has(s.key) && controls[s.key] === 0)
+    )
+  })
   const order = [...pool]
   const next = { ...controls }
   for (let i = 0; i < Math.min(count, order.length); i++) {

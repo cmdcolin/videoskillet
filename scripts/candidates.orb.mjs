@@ -22,14 +22,11 @@
 // Travel fractions rather than values: the bisection that resolves a value
 // misreports on these curved rows. The value each fraction lands on is the
 // label on the tile.
-//
-// Fine rows are folded behind the group's `▸ N fine tweaks` toggle, which is
-// pressed here the way the take has to press it.
 import { showcase } from './demos.mjs'
 
 const RAINBORB = showcase.find(d => d.name === 'Rainborb').query
 
-const walk = (name, row, steps, { fine = false, bank } = {}) => [
+const walk = (name, row, steps, { bank } = {}) => [
   name,
   {
     query: RAINBORB,
@@ -37,7 +34,6 @@ const walk = (name, row, steps, { fine = false, bank } = {}) => [
     beats: [
       { open: 'camera' },
       ...(bank === undefined ? [] : [{ expand: bank }]),
-      ...(fine ? [{ expand: '7 fine tweaks' }] : []),
       { wait: 900 },
       { shot: 'stock' },
       ...steps.flatMap(([to, label]) => [
@@ -103,93 +99,53 @@ export default [
     [0.7481, '+8'],
     [0.8866, '+45'],
   ]),
-  walk(
-    'gain up',
-    'gain',
-    [
-      [0.6163, '1.28'],
-      [0.6487, '1.34'],
-      [0.677, '1.40'],
-    ],
-    { fine: true },
-  ),
-  walk(
-    'gain down',
-    'gain',
-    [
-      [0.5249, '1.15'],
-      [0.477, '1.10'],
-      [0.4163, '1.05'],
-    ],
-    { fine: true },
-  ),
+  walk('gain up', 'gain', [
+    [0.6163, '1.28'],
+    [0.6487, '1.34'],
+    [0.677, '1.40'],
+  ]),
+  walk('gain down', 'gain', [
+    [0.5249, '1.15'],
+    [0.477, '1.10'],
+    [0.4163, '1.05'],
+  ]),
   walk('mix down', 'mix', [
     [0.95, '0.95'],
     [0.94, '0.94'],
     [0.93, '0.93'],
     [0.92, '0.92'],
   ]),
-  walk(
-    'shift x, thousandths',
-    'shift x',
-    [
-      [0.504, '0.002'],
-      [0.5079, '0.004'],
-      [0.4921, '-0.004'],
-    ],
-    { fine: true },
-  ),
-  walk(
-    'shift the aim further',
-    'shift x',
-    [
-      [0.5367, '0.02'],
-      [0.582, '0.05'],
-      [0.6412, '0.10'],
-      [0.5, 'back to 0'],
-    ],
-    { fine: true },
-  ),
-  walk(
-    'defocus',
-    'defocus',
-    [
-      [0.1, '1.2px'],
-      [0.1667, '2px'],
-      [0.25, '3px'],
-    ],
-    { fine: true },
-  ),
-  walk(
-    'vignette',
-    'vignette',
-    [
-      [0.35, '0.35'],
-      [0.5, '0.5'],
-      [0.65, '0.65'],
-    ],
-    { fine: true },
-  ),
-  walk(
-    'black cut',
-    'black cut',
-    [
-      [0.3, '0.06'],
-      [0.45, '0.09'],
-      [0.6, '0.12'],
-    ],
-    { fine: true },
-  ),
-  walk(
-    'cam s-curve',
-    'cam s-curve',
-    [
-      [0.55, '0.55'],
-      [0.75, '0.75'],
-      [0.9, '0.9'],
-    ],
-    { fine: true },
-  ),
+  walk('shift x, thousandths', 'shift x', [
+    [0.504, '0.002'],
+    [0.5079, '0.004'],
+    [0.4921, '-0.004'],
+  ]),
+  walk('shift the aim further', 'shift x', [
+    [0.5367, '0.02'],
+    [0.582, '0.05'],
+    [0.6412, '0.10'],
+    [0.5, 'back to 0'],
+  ]),
+  walk('defocus', 'defocus', [
+    [0.1, '1.2px'],
+    [0.1667, '2px'],
+    [0.25, '3px'],
+  ]),
+  walk('vignette', 'vignette', [
+    [0.35, '0.35'],
+    [0.5, '0.5'],
+    [0.65, '0.65'],
+  ]),
+  walk('black cut', 'black cut', [
+    [0.3, '0.06'],
+    [0.45, '0.09'],
+    [0.6, '0.12'],
+  ]),
+  walk('cam s-curve', 'cam s-curve', [
+    [0.55, '0.55'],
+    [0.75, '0.75'],
+    [0.9, '0.9'],
+  ]),
   walk(
     'beam cutoff',
     'beam cutoff',

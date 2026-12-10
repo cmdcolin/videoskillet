@@ -65,10 +65,6 @@ export interface SliderDef {
   // mutate jitters by and mod depth is a fraction of, so a widened control makes
   // both proportionally wilder.
   redline?: readonly [number, number]
-  // A trim rather than a look-maker: adjusts the character of an effect some
-  // other control turns on. The group tucks these behind a "fine tweaks"
-  // disclosure so the rows that make the picture stay in reach. Absent = shown.
-  fine?: true
   // Offer the minor-adjustment card: a second track the row's `minor` button
   // opens under it (vernier.ts). Nothing about the row changes: the step, the
   // curve and the shared readout column are all as they were.
@@ -366,7 +362,6 @@ export const GROUPS: Group[] = [
         max: 60,
         step: 1,
         unit: 'IRE',
-        fine: true,
         help: "Noise on the deck's colour-under carrier, which had far less headroom than luma, smeared by the narrow chroma band into blotches of wrong hue.",
       },
       {
@@ -377,7 +372,6 @@ export const GROUPS: Group[] = [
         max: 500,
         step: 10,
         unit: 'ns',
-        fine: true,
         help: "The deck's chroma arriving late (+) or early (-) against its luma, displacing colour off its edges by a few hundred nanoseconds on a home deck.",
       },
       {
@@ -494,7 +488,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 2],
         unit: '%',
-        fine: true,
         help: "How far each oscillator's frequency wanders with temperature, as a share of its setting. The two wander independently, so leaning bars stall, lurch and reverse, and a pair set in step slides in and out of it.",
       },
       {
@@ -506,7 +499,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 8],
         unit: 'µs',
-        fine: true,
         help: "Timing noise in the oscillators. It accumulates from line to line, so a bar's edge wanders down the screen and the whole pattern shimmies. It is a time error, so it scrambles fine bars long before it moves a slow ramp.",
       },
       {
@@ -559,7 +551,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0.1, 4],
         unit: 'x',
-        fine: true,
         help: "The ramps' gain. Higher gain reaches the rails closer to the centre, so the shape shrinks, and a comparator against it draws a smaller outline.",
       },
       {
@@ -570,7 +561,6 @@ export const GROUPS: Group[] = [
         max: 16,
         step: 0.01,
         unit: 'x',
-        fine: true,
         help: "A wavefolder after the shape generator. Each time the shape's level reaches a rail it turns back, so a circle folded four times becomes four concentric rings, and anything the synth drives sees a ripple.",
       },
       {
@@ -604,7 +594,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 2],
         unit: 'x',
-        fine: true,
         help: 'Output contrast around mid-video, ahead of the colorizer. Past 1 the waveform runs into its rails and squares off.',
       },
       {
@@ -625,7 +614,6 @@ export const GROUPS: Group[] = [
         max: 360,
         step: 1,
         unit: 'deg',
-        fine: true,
         help: 'Rotates all three phase shifts together, sliding the palette around the wheel while the geometry holds still.',
       },
       {
@@ -702,7 +690,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [0, 3000],
         unit: 'Hz',
-        fine: true,
         help: "The sound into oscillator A's frequency input. The oscillator integrates it, so each line's pitch error adds to every line below it: a low note bends the bars into a wave that follows the waveform down the field, and a loud passage swings their lean across the screen. Past a few kilohertz the bars shred.",
       },
       {
@@ -714,7 +701,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 6],
         unit: 'µs',
-        fine: true,
         help: "The synth's output sweeping a delay line in input A's cable, after the combiner, so the comparator, the ring modulator and the shape generator all shape it. The picture comes out late by an amount that follows the synth's level, so it stretches and tears sideways along the oscillator's pattern, and every 0.28 µs of change slides the subcarrier a full turn against the burst, so the hue spins wherever the delay moves. The synth does not have to be on screen for this.",
       },
       {
@@ -878,7 +864,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "A hand working the pot's knob: quick twists either side of where it is set. The twists move the wiper, and a moving wiper is what makes a dirty track crackle. Near zero ohms a twist can bottom the pot out to full level.",
       },
       {
@@ -931,7 +916,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "A's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: A arrives as its colour and burst, with its luma and sync scaled down by what contact is left. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 A is black and white. The colour wire also carries fine luma detail near the subcarrier. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.",
       },
       {
@@ -942,7 +926,6 @@ export const GROUPS: Group[] = [
         max: 3,
         step: 0.01,
         unit: 'MHz',
-        fine: true,
         help: "A's S-video lead wired as the mirror image of its plug, into an S-video to composite adapter, so A's luma and sync go through the capacitor the adapter keeps for the chroma wire. The capacitor passes what changes faster than its corner: the picture arrives as its edges in relief, the sync as a spike at each end of the pulse, and the colour whole. 3 MHz is the adapter's own 470 pF, whose sync spikes are too shallow to hold the set. Lower corners are larger capacitors. Zero is a wire, and the lowest corner is 0.14 MHz.",
       },
     ],
@@ -1005,7 +988,6 @@ export const GROUPS: Group[] = [
         curve: 'zero',
         redline: [-0.3, 0.3],
         unit: '',
-        fine: true,
         vernier: true,
         help: "Camera aim off-centre horizontally, which moves the loop's fixed point: the tunnel mouth or spiral core.",
       },
@@ -1019,7 +1001,6 @@ export const GROUPS: Group[] = [
         curve: 'zero',
         redline: [-0.3, 0.3],
         unit: '',
-        fine: true,
         vernier: true,
         help: 'Camera aim off-centre vertically.',
       },
@@ -1033,7 +1014,6 @@ export const GROUPS: Group[] = [
         curve: 'unity',
         redline: [0.5, 1.5],
         unit: 'x',
-        fine: true,
         vernier: true,
         help: 'Camera exposure on the loop. Round-trip gain is this times the mix above, so at a mix of 0.6 patterns persist only past 1.67. A collapsing loop holds well above unity; an expanding one goes to white.',
       },
@@ -1056,7 +1036,6 @@ export const GROUPS: Group[] = [
         step: 0.05,
         redline: [0, 3],
         unit: 'px',
-        fine: true,
         help: 'Lens blur radius on the camera. Smoothing each generation keeps the loop on large structures.',
       },
       {
@@ -1067,7 +1046,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'Lens falloff toward the corners, so loop gain is high in the middle and feedback dies before the border.',
       },
       {
@@ -1078,7 +1056,6 @@ export const GROUPS: Group[] = [
         max: 0.2,
         step: 0.005,
         unit: '',
-        fine: true,
         help: "The camera sensor's black level. Anything dimmer reads as pure black, so trails cut off.",
       },
       {
@@ -1089,7 +1066,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'Sensor highlight compression. Bright areas roll into a shoulder instead of clipping flat.',
       },
       {
@@ -1311,7 +1287,6 @@ export const GROUPS: Group[] = [
         max: 100,
         step: 0.5,
         unit: 'IRE',
-        fine: true,
         help: 'The brightness the loop key slices at, in IRE (0 blanking, 100 peak white).',
       },
       {
@@ -1322,7 +1297,6 @@ export const GROUPS: Group[] = [
         max: 30,
         step: 0.5,
         unit: 'IRE',
-        fine: true,
         help: 'How wide the key transition is, in IRE. Narrow cuts a hard edge.',
       },
       {
@@ -1344,7 +1318,6 @@ export const GROUPS: Group[] = [
         max: 360,
         step: 1,
         unit: 'deg',
-        fine: true,
         help: 'Which chroma phase the keyer slices at, once the acceptance angle switches it from level to hue. 241 is a green backing.',
       },
       {
@@ -1365,7 +1338,6 @@ export const GROUPS: Group[] = [
         max: 60,
         step: 1,
         unit: 'frames',
-        fine: true,
         help: "Freezes the loop's frame store for this many frames before it grabs again, like a frame synchronizer stuttering.",
       },
       {
@@ -1387,7 +1359,6 @@ export const GROUPS: Group[] = [
         max: 5,
         step: 0.05,
         unit: 'MHz',
-        fine: true,
         help: 'A resonant filter in the loop, centred here. Around 3.58 MHz it rings on the subcarrier; lower down it turns edges into repeating bars.',
       },
       {
@@ -1398,7 +1369,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How selective that resonance is. Narrow rings for a long time after every edge and lays a fixed-frequency pattern across the line.',
       },
       {
@@ -1410,7 +1380,6 @@ export const GROUPS: Group[] = [
         step: 0.05,
         redline: [0, 4],
         unit: 'x',
-        fine: true,
         help: 'In-band gain added by the resonance. Push the round trip past unity at that frequency and the loop self-oscillates.',
       },
       {
@@ -1551,7 +1520,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         unit: '',
         help: 'How little headroom the summing amplifier has. At 0 the sum is pure arithmetic. Open it and the stage runs out of volts: gain falls away toward the rail, and falling gain multiplies the two signals sharing the bus, so a detuned B beats against A into the chroma band. It acts on the dirty sum only: the clean dissolve crossfades the two and never adds them.',
-        fine: true,
       },
       {
         key: 'busDiode',
@@ -1562,7 +1530,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         unit: '',
         help: "A non-additive mix in place of the sum. The inputs drive the bus through a pair of emitter followers, so at each instant one has the bus. To the right the lighter input wins: each picture shows through the other's shadows, and each sync tip is covered by the other's picture. To the left the darker input wins: each picture's shadows cut into the other, and both sync trains reach the set at full depth. Subcarrier crossing the handover is clipped, which shifts its colour. Part way, a resistor across the pair passes some of the sum. Dirty sum only.",
-        fine: true,
       },
       {
         key: 'bLineHz',
@@ -1837,7 +1804,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "A hand working the pot's knob: quick twists either side of where it is set. The twists move the wiper, and a moving wiper is what makes a dirty track crackle. Near zero ohms a twist can bottom the pot out to full level.",
       },
       {
@@ -1890,7 +1856,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "B's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: B arrives as its colour and burst, with its luma and sync scaled down by what contact is left. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 B is black and white. The colour wire also carries fine luma detail near the subcarrier. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.",
       },
       {
@@ -1901,7 +1866,6 @@ export const GROUPS: Group[] = [
         max: 3,
         step: 0.01,
         unit: 'MHz',
-        fine: true,
         help: "B's S-video lead wired as the mirror image of its plug, into an S-video to composite adapter, so B's luma and sync go through the capacitor the adapter keeps for the chroma wire. The capacitor passes what changes faster than its corner: the picture arrives as its edges in relief, the sync as a spike at each end of the pulse, and the colour whole. 3 MHz is the adapter's own 470 pF, whose sync spikes are too shallow to hold the set. Lower corners are larger capacitors. Zero is a wire, and the lowest corner is 0.14 MHz.",
       },
     ],
@@ -2025,7 +1989,6 @@ export const GROUPS: Group[] = [
         max: 24,
         step: 1,
         unit: 'smp',
-        fine: true,
         help: 'A CG drew its border and drop shadow by delaying the key a sample and a line and OR-ing it under the fill. This is that delay; far out, the shadow detaches from the type.',
       },
       {
@@ -2036,7 +1999,6 @@ export const GROUPS: Group[] = [
         max: 24,
         step: 1,
         unit: 'ln',
-        fine: true,
         help: 'The other half of the drop shadow, in lines.',
       },
       {
@@ -2047,7 +2009,6 @@ export const GROUPS: Group[] = [
         max: 120,
         step: 1,
         unit: 'IRE',
-        fine: true,
         help: 'How bright the characters are laid in, in IRE on the composite. 100 is peak white; past that the box overmodulates and everything downstream reacts.',
       },
       {
@@ -2058,7 +2019,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The block's left edge across the picture.",
       },
       {
@@ -2069,7 +2029,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The block's top edge down the picture. The stock value is a lower third, clear of the caption decoder's block.",
       },
       {
@@ -2080,7 +2039,6 @@ export const GROUPS: Group[] = [
         max: 6,
         step: 0.25,
         unit: '',
-        fine: true,
         help: 'Picture samples per font dot. The glyphs are dots on a grid, so the type stays as blocky as the ROM made it.',
       },
       {
@@ -2091,7 +2049,6 @@ export const GROUPS: Group[] = [
         max: 11,
         step: 1,
         unit: '',
-        fine: true,
         help: "A pin held high on this box's font ROM. Low lines carry the row inside the cell, so every glyph grows a seam; high lines carry the character code, so the whole font is substituted.",
       },
       {
@@ -2102,7 +2059,6 @@ export const GROUPS: Group[] = [
         max: 8,
         step: 1,
         unit: '',
-        fine: true,
         help: 'The data bus of the same chip: eight dots across one row, so holding one stripes a column down every character.',
       },
       {
@@ -2113,7 +2069,6 @@ export const GROUPS: Group[] = [
         max: 10,
         step: 1,
         unit: '',
-        fine: true,
         help: "Two adjacent address lines of this box's font ROM transposed. Low in the bus it shuffles the scan lines inside every cell; high in the bus it permutes the font in blocks.",
       },
       {
@@ -2124,7 +2079,6 @@ export const GROUPS: Group[] = [
         max: 4,
         step: 0.05,
         unit: '/frame',
-        fine: true,
         help: "The vertical reset failing on this box's character-address counter, so the whole page is out by the same count and further out every frame. Twelve counts is one whole character.",
       },
       {
@@ -2135,7 +2089,6 @@ export const GROUPS: Group[] = [
         max: 0.25,
         step: 0.001,
         unit: '/line',
-        fine: true,
         help: 'The horizontal reset failing on the same counter. The count grows on every scan line and the vertical still clears it, so each row comes off a different part of the font.',
       },
       {
@@ -2146,7 +2099,6 @@ export const GROUPS: Group[] = [
         max: 12,
         step: 1,
         unit: 'rows',
-        fine: true,
         help: "The cell-height jumper in the wrong hole. A glyph's first row is at its code times the cell height and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.",
       },
       {
@@ -2157,7 +2109,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "Charge leaked off this box's array. Decayed cells read back as the erased state: positive erases to a lit dot and the letters thicken, negative to a dark one and they crumble. The pattern is in the die.",
       },
       {
@@ -2168,7 +2119,6 @@ export const GROUPS: Group[] = [
         max: 7,
         step: 1,
         unit: '',
-        fine: true,
         help: "A line held on the counter that walks this box's page memory instead of its font. Low lines are the column, high lines the row, so characters keep their shapes and lose their places.",
       },
       {
@@ -2179,7 +2129,6 @@ export const GROUPS: Group[] = [
         max: 4,
         step: 0.05,
         unit: '/frame',
-        fine: true,
         help: 'The same slip on the page-memory counter, so the block walks diagonally through itself a cell at a time.',
       },
     ],
@@ -2350,7 +2299,6 @@ export const GROUPS: Group[] = [
         max: 0.03,
         step: 0.001,
         unit: '',
-        fine: true,
         help: 'Thickness of the matte border a switcher draws around a squeezed source.',
       },
       {
@@ -2361,7 +2309,6 @@ export const GROUPS: Group[] = [
         max: 0.05,
         step: 0.001,
         unit: '',
-        fine: true,
         help: 'Softness of the inset window edge.',
       },
       {
@@ -2382,7 +2329,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'The brightness the inset key slices at, 0 black to 1 white.',
       },
       {
@@ -2393,7 +2339,6 @@ export const GROUPS: Group[] = [
         max: 0.4,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'Width of the inset key transition. Narrow cuts a hard matte.',
       },
     ],
@@ -2445,7 +2390,6 @@ export const GROUPS: Group[] = [
         max: 0.3,
         step: 0.005,
         unit: '',
-        fine: true,
         help: 'The saturation a sample must reach before the keyer acts on its hue. A demodulator given an unsaturated sample reports an arbitrary phase, so without this greys key out at random. With key source on B alpha it is the alpha below which the key cuts, so a faint fringe or shadow drops out.',
       },
       {
@@ -2476,7 +2420,6 @@ export const GROUPS: Group[] = [
         max: 1.5,
         step: 0.01,
         unit: 'µs',
-        fine: true,
         help: 'The registration trim, because the key path and the video path are different lengths of circuit. Off zero the matte lies beside the subject: one edge keeps a rim of backing colour, the other removes a rim of subject.',
       },
       {
@@ -2509,7 +2452,6 @@ export const GROUPS: Group[] = [
         max: 0.6,
         step: 0.005,
         unit: '',
-        fine: true,
         help: "The backing's saturation where it is fully lit, in chroma units, for the additive keyer. A sample holding this much backing passes the fill at full strength and less light lets less through. Set too high, the whole fill comes up dimmed. Set too low, shadows fill in and the brightest backing stays lifted.",
       },
       {
@@ -2520,7 +2462,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The backing's brightness at that level, for the additive keyer, which subtracts it along with the colour. Too low leaves a grey veil over the fill. Too high crushes the backing to black and eats into dark edges of the subject.",
       },
       {
@@ -2542,7 +2483,6 @@ export const GROUPS: Group[] = [
         max: 4,
         step: 0.01,
         unit: 'µs',
-        fine: true,
         help: 'How far the edge generator delays the key, across the picture in microseconds and down it in the lines that match on a 4:3 screen. One microsecond is about a fiftieth of the picture width.',
       },
       {
@@ -2553,7 +2493,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "How bright the edge generator's matte sits. 0 with no saturation is a black edge, the usual drop shadow.",
       },
       {
@@ -2564,7 +2503,6 @@ export const GROUPS: Group[] = [
         max: 360,
         step: 1,
         unit: 'deg',
-        fine: true,
         help: "The edge matte's colour, as a phase on the subcarrier, off the same wheel as the backing hue.",
       },
       {
@@ -2575,7 +2513,6 @@ export const GROUPS: Group[] = [
         max: 0.6,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How much chroma the edge matte puts on the carrier. At 0 the edge is grey, from black to white with the level.',
       },
       {
@@ -2597,7 +2534,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How bright the matte generator sits. This is the luma of a real encoded line, so peak white with saturation up puts the sum past 100 IRE.',
       },
       {
@@ -2608,7 +2544,6 @@ export const GROUPS: Group[] = [
         max: 360,
         step: 1,
         unit: 'deg',
-        fine: true,
         help: 'The matte colour, as a phase on the subcarrier, off the same wheel as the backing hue. Set near the backing hue it lands inside the acceptance wedge, so a loop keys its own fill away.',
       },
       {
@@ -2619,7 +2554,6 @@ export const GROUPS: Group[] = [
         max: 0.6,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How much chroma the matte generator puts on the carrier. At 0 there is no subcarrier at all, which is how to get a black or white fill.',
       },
       {
@@ -2705,7 +2639,6 @@ export const GROUPS: Group[] = [
         // Both differential errors are trims on the amplifier the three rows
         // above set up, and neither is a look on its own — no preset in the
         // table reaches for either.
-        fine: true,
         help: "The video amplifier's gain is not flat against the brightness it is amplifying, so a subcarrier riding bright picture comes through smaller and saturation drains out of the highlights. Spec sheets list it as DG%.",
       },
       {
@@ -2716,7 +2649,6 @@ export const GROUPS: Group[] = [
         max: 60,
         step: 0.5,
         unit: 'deg',
-        fine: true,
         help: "The same amplifier's delay moves with brightness, and a delay at 3.58 MHz is a phase shift, so hue swings with the luma underneath it. The burst sits at blanking level where the shift is zero, so the decoder's reference never moves.",
       },
       {
@@ -2737,7 +2669,6 @@ export const GROUPS: Group[] = [
         max: 0.7,
         step: 0.01,
         unit: 'µs',
-        fine: true,
         help: 'How long the demodulator takes to recover from a fold: the deemphasis time constant, which smears the inversion rightward.',
       },
     ],
@@ -2768,7 +2699,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "Where the noise floor comes from, which decides its colour. At 0 it is the RF path, flat across the video band through the tuner's IF. At 1 it is the deck's FM demodulator, where recovering frequency from phase differentiates the noise, so the floor rises into the chroma bandpass near 3.58 MHz and decodes as crawling coloured speckle.",
       },
       {
@@ -2812,7 +2742,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [20, 140],
         unit: 'IRE',
-        fine: true,
         help: 'Peak amplitude of each impulse. Real impulses saturate the front end, so the range is large; past 100 IRE every hit drags the AGC.',
       },
       {
@@ -2823,7 +2752,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'A triac dimmer fires twice per mains cycle at its set angle, so the random hits concentrate into two bands of hash that roll with the hum bar.',
       },
     ],
@@ -2878,7 +2806,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The same mains ripple in the supply of an amplifier the signal passes through, so it moves that stage's gain instead of adding to its output. Sync is scaled too, so its depth varies and the receiver's AGC and hold chase the hum. The ripple is mostly at 120 Hz, from the rectified supply.",
       },
       {
@@ -2890,7 +2817,6 @@ export const GROUPS: Group[] = [
         step: 0.1,
         redline: [0, 10],
         unit: 'IRE',
-        fine: true,
         help: 'The 4.5 MHz intercarrier sound leaking past the trap that should remove it, as a fine herringbone over the picture.',
       },
       {
@@ -2901,7 +2827,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Sound stage is switched to buzz out loud.',
       },
     ],
@@ -3047,7 +2972,6 @@ export const GROUPS: Group[] = [
         unit: '',
         // The positive half is a party trick, since it takes sync and luma
         // away entirely. The negative half is the fault people meet.
-        fine: true,
         help: "The deck's S-video lead in a composite input with one pin making poor contact. Above zero the luma pin is the poor one, and at +1 the receiver free-runs on a bare subcarrier with no luma and no sync. Below zero the chroma pin is the poor one, and at -1 the picture is black and white. The deck separates its chroma with a bandpass, or with colour-under up plays it back off the tape. Each source's own pin, in its feed's cable group, works the same way at the mixer's jack.",
       },
       {
@@ -3153,7 +3077,6 @@ export const GROUPS: Group[] = [
         unit: 'deg',
         // A trim on the row above: colourstripe is the second half of macrovision
         // and does nothing without it.
-        fine: true,
         help: "The colorstripe half: bursts on moving bands of lines are rotated off the house phase by this much. The decoder corrects each line's hue by the burst it just gated, so the poisoned bands come out rotated the other way and hue banding crawls down the frame.",
       },
     ],
@@ -3200,7 +3123,6 @@ export const GROUPS: Group[] = [
         // an effect the row above it turns on (phase jitter rides colour-under,
         // band position rides tracking error), which is exactly what the tier is
         // for. Takes the merged group from eight rows on show to six.
-        fine: true,
         help: 'Per-line phase error in that down/up conversion, so hue wanders line to line and the picture picks up a coloured venetian-blind texture. Needs colour-under raised.',
       },
       {
@@ -3232,7 +3154,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.005,
         unit: '',
-        fine: true,
         help: 'Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit.',
       },
       {
@@ -3253,7 +3174,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How hard each of those events unseats the servo. Needs servo hunt above 0.',
       },
       {
@@ -3419,7 +3339,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The word's left edge across the picture.",
       },
       {
@@ -3430,7 +3349,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The word's top edge down the picture. Decks put it at the top or the bottom.",
       },
       {
@@ -3458,7 +3376,6 @@ export const GROUPS: Group[] = [
         step: 0.1,
         redline: [-8, 50],
         unit: 'µs',
-        fine: true,
         help: "How far the box's DC-restoration gate has slid off the back porch. A clamp pins one sample per line to blanking and the rest of the line rides on that, so dragged into active video the black level bounces line to line with the picture. Negative puts the gate on the sync tip, lifting the whole line.",
       },
       {
@@ -3470,7 +3387,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [0, 400],
         unit: 'µs',
-        fine: true,
         help: 'Time constant of the coupling capacitor between the gates. Short enough and the level sags back toward blanking within the line, so bright content drags a dark streak to the right edge. Vertical edges are untouched.',
       },
       {
@@ -3502,7 +3418,6 @@ export const GROUPS: Group[] = [
         step: 0.02,
         redline: [0, 4],
         unit: 'x',
-        fine: true,
         help: 'How much of the peaking stage is mixed back into the video. With the regen low it is a sharpness control; past unity it is how loud the howl is.',
       },
       {
@@ -3523,7 +3438,6 @@ export const GROUPS: Group[] = [
         max: 30,
         step: 0.1,
         unit: 'µs',
-        fine: true,
         help: 'Time constant of the capacitor in the feedback path. It sets how long a latched level holds before the loop lets go: short gives fine, busy slabs and long gives broad ones that run most of the way across the picture.',
       },
       {
@@ -3544,7 +3458,6 @@ export const GROUPS: Group[] = [
         max: 60,
         step: 0.5,
         unit: 'IRE',
-        fine: true,
         help: 'The level the separator calls sync, in IRE. Blanking is 0 and the real tip is -40, so anything under about -10 only finds real pulses. Raise it into picture territory and dark content produces pulses of its own, so the picture content supplies a line rate to the set. It slices a lowpassed copy, so only sustained dark areas trip it.',
       },
     ],
@@ -3730,7 +3643,6 @@ export const GROUPS: Group[] = [
         step: 0.5,
         redline: [0, 40],
         unit: 'µs',
-        fine: true,
         help: 'Bass loads the high-voltage supply as if the beam were drawing current, so the scan collapses on each hit and springs back. Needs supply ring (in Deflection) above zero.',
       },
       {
@@ -3754,7 +3666,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 3],
         unit: '',
-        fine: true,
         help: 'Drives the audio into the high-voltage tank alongside the beam current, so the supply rings with the music instead of just sagging. Needs bass → HV sag above zero.',
       },
       {
@@ -3787,7 +3698,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 4],
         unit: '',
-        fine: true,
         help: 'Input trim on the waveform routings, into deflection and into video in. The envelope routings (the two hold oscillators and HV sag) normalize against a decaying peak, so this trim does not move them.',
       },
     ],
@@ -3828,7 +3738,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [4, 480],
         unit: 'lines',
-        fine: true,
         help: 'How many scan lines the shape takes: the decay length for the flag hook, or the wavelength for the ripple.',
       },
       {
@@ -3883,7 +3792,6 @@ export const GROUPS: Group[] = [
         max: 30,
         step: 1,
         unit: 'lines',
-        fine: true,
         help: "How many line times the vertical flyback takes. The lines fan out from the bottom, where the yoke's current collapses fastest, and bunch toward the top. Sixteen reaches the test signals and the caption line, so their dashes ride the last few lines; fewer is a steeper fan with nothing on it.",
       },
       {
@@ -3906,7 +3814,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How well damped that supply is. At 0 it droops smoothly and recovers; toward 1 the tank rings, so a bright edge sets off a decaying wobble down the lines below it.',
       },
       {
@@ -3950,7 +3857,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: "The luma path's takeoff subtracts the separated chroma from the composite, and this fault takes away its gain. At 0.5 it subtracts nothing, so the subcarrier stays in the picture as a dense moving dot pattern over anything coloured. Past 0.5 its polarity is reversed and it adds the chroma a second time, so the subcarrier crawls through brightness as a herringbone.",
       },
       {
@@ -3972,7 +3878,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'Asymmetric colour smear, trailing to the right only. A lagging chroma path drags colour behind the edge, which is the direction real sets and tapes smear.',
       },
       {
@@ -3983,7 +3888,6 @@ export const GROUPS: Group[] = [
         max: 8,
         step: 1,
         unit: 'px',
-        fine: true,
         help: 'How coarsely the demodulated colour is sampled before being stretched back up. Coarse sampling lands on the subcarrier lattice at intervals, so moving detail rainbows in blocks.',
       },
       {
@@ -4048,7 +3952,6 @@ export const GROUPS: Group[] = [
         step: 0.1,
         redline: [0, 15],
         unit: 'IRE',
-        fine: true,
         help: 'The burst amplitude below which the set decides the broadcast is monochrome and shuts colour off, in IRE. Raise it and anything that weakens the burst makes colour cut in and out in patches.',
       },
       {
@@ -4060,7 +3963,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [0, 32],
         unit: 'lines',
-        fine: true,
         help: "The time constant of the chroma AGC's control voltage, in scan lines of burst memory. At 0 the set corrects colour gain instantly per line, which no real ACC can. Raised, gain and the colour killer respond to burst damage tens of lines late, so colour blooms back after a dropout band and the killer chatters down the frame.",
       },
       {
@@ -4072,7 +3974,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [0, 24],
         unit: 'lines',
-        fine: true,
         help: 'The time constant of the burst phase lock, in scan lines. The reference oscillator is a crystal pulled by an integrated error, so it takes this many lines to follow a step in burst phase: hue skews back into place below the head switch, and line-to-line time-base error faster than the loop reaches the picture as hue striping. At 0 the set corrects every line on its own burst, which no crystal can.',
       },
       {
@@ -4094,7 +3995,6 @@ export const GROUPS: Group[] = [
         step: 1,
         redline: [8, 120],
         unit: 'frames',
-        fine: true,
         help: "The corrector's time constant, in frames. Short and it chases the reference line by line, so damage that comes and goes makes the picture flicker. A real corrector was slow, responding over a second or more, so a bent reference drags the frame somewhere wrong and leaves it.",
       },
       {
@@ -4105,7 +4005,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How the RGB output amplifiers run out of headroom. At 0 the matrix is fitted back into gamut without moving the hue. At 1 the three guns hit their rails one at a time, and the first to clip drags the hue toward the two still in range.',
       },
       {
@@ -4127,7 +4026,6 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0.3, 2],
         unit: 'MHz',
-        fine: true,
         help: "Colour bandwidth at the encode end, the camera's own limit. Wide enough and the chroma sidebands spill into the luma band as cross-colour.",
       },
     ],
@@ -4192,7 +4090,6 @@ export const GROUPS: Group[] = [
         max: 8,
         step: 1,
         unit: '',
-        fine: true,
         help: "The other bus. A font ROM's data lines are the eight dots across one row, so holding one lights or kills the same column of every character on the page.",
       },
       {
@@ -4203,7 +4100,6 @@ export const GROUPS: Group[] = [
         max: 10,
         step: 1,
         unit: '',
-        fine: true,
         help: 'Two adjacent address lines transposed — a chip seated a pin over, or two traces swapped. Low in the bus they carry the row inside the cell, so every glyph gets its scan lines shuffled. High in the bus they carry the character code, so the font is permuted in blocks.',
       },
       {
@@ -4251,7 +4147,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'Charge that has leaked off the array over thirty years. A cell that has lost it reads back as the erased state, and which state depends on how the font was masked into the part: positive erases to a lit dot and the letters thicken, negative to a dark one and they crumble. The pattern is in the die.',
       },
       {
@@ -4262,7 +4157,6 @@ export const GROUPS: Group[] = [
         max: 7,
         step: 1,
         unit: '',
-        fine: true,
         help: 'A line held high on the counter that walks the page memory as the raster crosses the block. Low lines are the column, so holding one repeats columns in blocks of two, four, eight; high lines are the row. Every character is spelled correctly, from an undamaged font, and in the wrong place.',
       },
       {
@@ -4357,7 +4251,6 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        fine: true,
         help: 'How the sampled line is reconstructed into continuous light. Toward 0 is linear interpolation, which loses high frequencies; toward 1 is a cubic that stays flat past the subcarrier.',
       },
       // Scan velocity modulation is a deflection trick played on the beam, so it
@@ -4384,7 +4277,6 @@ export const GROUPS: Group[] = [
         step: 0.05,
         redline: [0.5, 6],
         unit: 'px',
-        fine: true,
         help: 'How wide a span the differentiator looks across. Narrow gives a tight edge-liner; wide reaches past the detail and shades whole objects.',
       },
     ],
@@ -5476,12 +5368,11 @@ const automapSliders = [
 
 // Controls in auto-map priority order. A controller has far fewer knobs than
 // there are controls, so the ranking decides what a 64-knob device actually
-// reaches: every look-maker first, then the fine trims, then the view. Within
+// reaches: every look-maker first, then the view. Within
 // each band the signal-path spine leads and the contextual source-B and audio
 // groups follow, so the low banks land on what is always on screen. Bindings are
 // stored by key, so re-ranking only changes what a fresh sweep assigns.
 export const AUTOMAP_KEYS: ControlKey[] = [
-  ...automapSliders.filter(s => s.fine !== true && !VIEW_KEYS.has(s.key)),
-  ...automapSliders.filter(s => s.fine === true && !VIEW_KEYS.has(s.key)),
+  ...automapSliders.filter(s => !VIEW_KEYS.has(s.key)),
   ...automapSliders.filter(s => VIEW_KEYS.has(s.key)),
 ].map(s => s.key)

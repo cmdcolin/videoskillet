@@ -199,11 +199,7 @@ async function main(): Promise<void> {
           CAP,
           move,
         )
-        const r = row(
-          `${s.key}${s.fine === true ? ' *' : ''}`,
-          `@${Number(v.toPrecision(3))}`,
-          shots,
-        )
+        const r = row(s.key, `@${Number(v.toPrecision(3))}`, shots)
         if (best === undefined || r.dep + r.p99 > best.dep + best.p99) best = r
       }
       if (best !== undefined) rows.push(best)
@@ -212,8 +208,6 @@ async function main(): Promise<void> {
 
   rows.sort((a, b) => a.dep + a.motion - (b.dep + b.motion))
   fmt(rows, mode === 'presets' ? 'group' : 'worst at')
-  if (mode !== 'presets')
-    console.log('\n* = already flagged `fine: true` in the control table')
   if (undrivable.length > 0)
     console.log(
       `\nrouting needs audio or a trigger, dropped from: ${undrivable.join(', ')}`,

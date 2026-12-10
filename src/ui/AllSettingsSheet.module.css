@@ -126,13 +126,3 @@ button.groupName:hover {
   white-space: nowrap;
   letter-spacing: normal;
 }
-
-/* The trims the panel folds behind "▸ N fine tweaks", unfolded under a caption
-   so the split the panel makes is still visible. */
-.fine {
-  margin: var(--space-xs) 0 1px;
-  color: var(--fg4);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}

@@ -210,9 +210,6 @@ export function rowClaim(def: SliderDef, value: number) {
 //   This is what makes the button answer the look on the board rather than
 //   answering the app.
 //
-//   `fine` marks a trim — it adjusts the character of an effect some other
-//   control turns on — so a wobble on one is a wobble on a detail of a detail.
-//
 //   `choices` is a mode select, and the engine does not snap a modulated value
 //   to its steps: a routing on one slides between modes on thresholds, which is
 //   a switch flipping rather than a fault breathing. Only at turbo, where the
@@ -243,8 +240,7 @@ function weightFor(def: SliderDef, controls: Controls, enums: boolean): number {
   if (ROLL_NEVER_STARTS.has(def.key) && controls[def.key] === 0) return 0
   const authored = AUTHORED_DEPTH.has(def.key) ? 6 : 1
   const live = controls[def.key] !== DEFAULT_CONTROLS[def.key] ? 3 : 1
-  const trim = def.fine === true ? 0.35 : 1
-  return authored * live * trim
+  return authored * live
 }
 
 // One draw from a weighted list, without replacement — the picked entry is

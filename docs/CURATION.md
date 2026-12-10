@@ -3,8 +3,8 @@
 This page is about which looks are worth keeping, and how anyone knows. The
 preset table is past 150 entries and the roll draws from all of them, so a
 preset that is not worth clicking is also a preset dragging every `surprise`
-toward mush. Same question one level down for the 285 controls — which are
-looks, and which are trims that belong behind `fine: true`.
+toward mush. Same question one level down for the 285 controls: which are looks,
+and which are trims.
 
 Most of this is a working record of the screening harness, its blind spots, what
 the surveys found and what the eye added.
@@ -143,10 +143,9 @@ The help text promises "a black comet" that "smears rightward for about a
 microsecond" and the streak's decay is ~10 samples, so the mechanism does what
 it says — the _scale_ is what the prose oversells.
 
-So it is a trim and is not flagged as one. Two ways to go, and they are
-different products: mark it `fine: true` and pull the prose back to what a few
-pixels of edge fringe is, or give the fold enough travel to earn the description
-(the ceiling only slides to 112 IRE at full knob).
+So it is a trim. Two ways to go, and they are different products: pull the prose
+back to what a few pixels of edge fringe is, or give the fold enough travel to
+earn the description (the ceiling only slides to 112 IRE at full knob).
 
 A dep-only sweep put 40-odd controls under dep 2 from stock, almost all of them
 dependency-gated rather than weak — nothing in the camera loop moves until

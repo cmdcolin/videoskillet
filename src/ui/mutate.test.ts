@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { rngFor } from '../core/rng'
-import { GROUPS, snapToStep } from './controls'
+import { GROUPS, needMet, NEEDS, snapToStep } from './controls'
 import { crossover, mutate, spike } from './mutate'
 import { toTravel } from './travel'
 
@@ -227,13 +227,13 @@ describe('spike', () => {
     }
   })
 
-  // A trim thrown to the end of its track is a press that appears to have done
-  // nothing, and at two controls a roll cannot afford one of them to be silent.
-  it('throws look-makers, never the fine trims', () => {
+  it('never throws a control behind a shut gate', () => {
     for (const seed of [1, 5, 12, 31, 64]) {
       const out = spike(DEFAULT_CONTROLS, SLIDERS, 7, rngFor(seed))
-      for (const s of SLIDERS.filter(d => d.fine === true)) {
-        expect(out[s.key], s.key).toBe(DEFAULT_CONTROLS[s.key])
+      for (const s of SLIDERS) {
+        const need = NEEDS[s.key]
+        if (need !== undefined && !needMet(need, DEFAULT_CONTROLS))
+          expect(out[s.key], s.key).toBe(DEFAULT_CONTROLS[s.key])
       }
     }
   })

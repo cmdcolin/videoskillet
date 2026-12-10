@@ -31,7 +31,7 @@ describe('settingsIndex', () => {
     const groups = index.flatMap(s => s.groups.map(g => g.group.name))
     expect(groups.toSorted()).toEqual(GROUPS.map(g => g.name).toSorted())
     const keys = index.flatMap(s =>
-      s.groups.flatMap(g => [...g.rows, ...g.fine].map(r => r.key)),
+      s.groups.flatMap(g => g.rows.map(r => r.key)),
     )
     expect(keys.toSorted()).toEqual(ALL_SLIDERS.map(s => s.key).toSorted())
   })
@@ -46,27 +46,17 @@ describe('settingsIndex', () => {
     expect(settingsIndex(null).map(s => s.name)).toEqual(ALL_SETTINGS_STAGES)
   })
 
-  it('splits the fine trims from the rows the panel shows unfolded', () => {
-    for (const stage of settingsIndex(null))
-      for (const g of stage.groups) {
-        expect(g.rows.every(s => s.fine !== true)).toBe(true)
-        expect(g.fine.every(s => s.fine === true)).toBe(true)
-      }
-  })
-
   it('narrows to the given controls and drops what is left empty', () => {
-    const fine = ALL_SLIDERS.find(s => s.fine === true)!
-    const plain = ALL_SLIDERS.find(
-      s =>
-        s.fine !== true &&
-        stageOf(groupOf(s.key)!) !== stageOf(groupOf(fine.key)!),
+    const first = ALL_SLIDERS[0]!
+    const other = ALL_SLIDERS.find(
+      s => stageOf(groupOf(s.key)!) !== stageOf(groupOf(first.key)!),
     )!
-    const index = settingsIndex(new Set([fine.key, plain.key]))
+    const index = settingsIndex(new Set([first.key, other.key]))
     expect(index).toHaveLength(2)
     const rows = index.flatMap(s => s.groups.flatMap(g => g.rows))
-    const trims = index.flatMap(s => s.groups.flatMap(g => g.fine))
-    expect(rows.map(s => s.key)).toEqual([plain.key])
-    expect(trims.map(s => s.key)).toEqual([fine.key])
+    expect(new Set(rows.map(s => s.key))).toEqual(
+      new Set([first.key, other.key]),
+    )
   })
 
   it('lists nothing when nothing is off stock', () => {

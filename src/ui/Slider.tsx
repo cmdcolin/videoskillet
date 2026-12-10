@@ -615,9 +615,7 @@ export function Slider(props: {
         {/* Beside the ? rather than out at the reading, because the label
             column is fr-sized: a word added here costs the track no width, and
             a group's tracks still start at one x whether or not a row offers
-            this. It reads "minor", not "fine" — a group's own ▸ fine tweaks
-            disclosure already owns that word, and three of the rows that carry
-            this card live inside one. */}
+            this. */}
         {vernier === undefined || choices !== undefined ? null : (
           <button
             type="button"

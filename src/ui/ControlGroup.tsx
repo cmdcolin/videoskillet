@@ -587,43 +587,6 @@ function CardChips(props: { group: Group; chips: CardPreset[] }) {
   )
 }
 
-// The fold over a group's fine tier. A component of its own because it counts
-// the touched trims behind it, which changes on a write the rest of the group
-// does not care about.
-function FineToggle(props: {
-  fine: readonly SliderDef[]
-  open: boolean
-  mod: boolean
-  onToggle: () => void
-}) {
-  const { fine } = props
-  const touched = useControlReading(
-    c => fine.filter(s => !atRest(c[s.key], s.key)).length,
-  )
-  return (
-    <button
-      className={styles.sliderToggle}
-      aria-expanded={props.open}
-      onClick={props.onToggle}
-      title="trims that shape an effect something else turns on"
-    >
-      {props.open ? (
-        '▾ fine tweaks'
-      ) : (
-        <>
-          {`▸ ${fine.length} fine tweaks`}
-          {touched === 0 ? null : (
-            <span className={styles.fineTouched}>
-              {` · ${touched} touched`}
-            </span>
-          )}
-          {props.mod ? <span className={styles.fineMod}> · mod</span> : null}
-        </>
-      )}
-    </button>
-  )
-}
-
 export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
   const { group } = props
   const {
@@ -660,7 +623,6 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
   // stands in for, and so does a schematic left folded. The wipe, PiP, mask and
   // view miniatures are controls, and stay.
   const [showFramed, setShowFramed] = useState(false)
-  const [showFine, setShowFine] = useState(false)
   // The group reads two primitives off the controls. This component builds
   // every row in the group, and a component that reads the whole board
   // re-renders on every write. With two primitives, a write to some other
@@ -710,26 +672,10 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
     frame === undefined || showFramed
       ? matched
       : matched.filter(s => !frame.keys.has(s.key))
-  // The trims a group hides so its look-makers stay in reach. A filter reaches
-  // them for free: with a query up the tier collapses, so a search or a palette
-  // jump lands on the row itself rather than on a toggle that hides it.
-  // Both through sameList, because both are what ControlRows is memoized on:
-  // the members change when the query or the fold does, and a fresh array in
-  // between is the difference between React skipping every row in the group and
-  // rebuilding it.
-  const fine = sameList(
-    filterActive(filter) ? [] : unframed.filter(s => s.fine === true),
-  )
-  const shown = sameList(
-    filterActive(filter) ? unframed : unframed.filter(s => s.fine !== true),
-  )
-  // Every row actually on screen, which is what the gate scan below counts: a
-  // banner is a summary of the notes it replaces, so a trim folded behind the
-  // fine tier must not be one of the three that raises it.
-  const onScreen = showFine ? [...shown, ...fine] : shown
-  // The touched count can't cover motion: a routing never moves the resting
-  // value, so a folded trim being driven by an LFO looks untouched from here.
-  const fineMod = fine.some(s => mod.modFor(s.key) !== null)
+  // Through sameList, because ControlRows is memoized on it: a fresh array on
+  // each render is the difference between React skipping every row in the group
+  // and rebuilding it.
+  const shown = sameList(unframed)
 
   // When most of a group is dead behind the same gate (e.g. all of the mixer loop
   // behind loop mix), one banner beats a stack of identical per-row notes; the
@@ -739,7 +685,7 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
   // counted here; the controls come in only through `shut` above.
   const needs = needsOf(group)
   const banners = gatesBehind(
-    onScreen,
+    shown,
     need => shut[needs.indexOf(need)] === 'x',
   ).filter(g => g.n >= 3)
   // Through sameKeySet, not `new Set(...)`: this is a prop on every row in the
@@ -784,9 +730,6 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
           {n} controls here are inert — needs {need.hint} · click to set
         </button>
       ))}
-      {/* Sized off the whole group rather than off what is currently on screen,
-        so unfolding the fine tier doesn't re-align the rows above it — the
-        reserve is the same whichever rows are showing. */}
       <Rack sliders={group.sliders}>
         <ControlRows sliders={shown} muted={muted} />
         {group.name === TAP_HOST_GROUP ? <SignalTapControl /> : null}
@@ -794,17 +737,6 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
           <CaptionControl field={wordsField} />
         )}
         <LoopTrip group={group.name} />
-        {fine.length === 0 ? null : (
-          <>
-            <FineToggle
-              fine={fine}
-              open={showFine}
-              mod={fineMod}
-              onToggle={() => setShowFine(!showFine)}
-            />
-            {showFine ? <ControlRows sliders={fine} muted={muted} /> : null}
-          </>
-        )}
       </Rack>
     </>
   )
@@ -893,11 +825,9 @@ export function ControlGroup(props: { group: Group; defaultOpen?: boolean }) {
     </>
   )
 
-  // A group the query left with nothing — no rows, no folded trims to offer,
+  // A group the query left with nothing — no rows
   // and no miniature — is a header over an empty body, so it drops out entirely.
-  return shown.length === 0 &&
-    fine.length === 0 &&
-    frame === undefined ? null : (
+  return shown.length === 0 && frame === undefined ? null : (
     <Section
       title={group.name}
       label={HEADING[group.name]}

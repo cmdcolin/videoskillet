@@ -27,7 +27,7 @@ export interface Patch {
 //
 // These three were the panel's clearest case of a control you could not use: the
 // *strength* had a row of its own on show while where-and-how-big were folded
-// away behind "fine tweaks", so the visible slider stained a picture at a place
+// away behind a disclosure, so the visible slider stained a picture at a place
 // you had to go two disclosures deep to discover, in units ("h", a fraction of
 // picture height) that mean nothing until you can see the circle they describe.
 // Nothing in the preset table ever set any of the four, which is about what you

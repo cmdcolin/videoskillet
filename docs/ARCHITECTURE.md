@@ -277,35 +277,18 @@ duplicates, behind the group's `▸ N sliders` toggle, which is what keeps MIDI
 binding, clock sync, presets, scenes and URL state working untouched. A
 miniature is another writer of a normal control, never the only one.
 
-Three other surfaces hide a row under that same contract.
-
-The **fine tier** is the first. A `fine: true` on a `SliderDef` in
-`src/ui/controls.ts` marks a trim — a control that shapes an effect some other
-control turns on — and `ControlGroup` folds those rows behind a
-`▸ N fine tweaks` disclosure so a group's look-makers stay scannable. The row
-stays where it was: it is one click away, a live filter collapses the tier
-entirely so search and the ⌘K palette reach fine rows directly, the group's
-touched dot and the phase roll-ups still walk every slider, and the fold shows
-`· N touched` in the same amber when a preset has moved something behind it. The
-tier is also the auto-map ranking (`AUTOMAP_KEYS` puts non-fine controls first,
-then fine, then `VIEW_KEYS`), so a knob-count-bound controller lands on
-look-makers first. Demotion criteria and the vetoes that protect mode switches,
-preset-heavy keys and the miniature-backed keys are pinned by
-`controls.test.ts`.
-
-The **generator gate** is the second, and it hides a whole group rather than
-rows inside one. Two groups in `src/ui/controls.ts` describe a generator instead
-of the stage they are filed under — the noise source behind TV and VHS static,
-and the video synth — because a group has to live somewhere and both are patched
-into whichever slot is calling for them. Each carries `generator:` on its
-`Group`, `generatorsLive` says which are actually running, and `panelChain.ts`
-leaves a group off the Source A stage while nothing is running it, so a stage
-headed by a picker reading `Webcam` no longer offers `Video synth (source)`
-under it. Same contract as the fine tier: a live filter lifts the gate, so
-search and ⌘K still reach every row, and the synth's liveness includes
-`synthOver > 0` — patched _over_ slot A's picture it is a module in the chain
-with no picker anywhere saying `synth`, and gating on the two source modes alone
-would take the group off screen while it was drawing half the picture.
+The **generator gate** hides a whole group under that same contract. Two groups
+in `src/ui/controls.ts` describe a generator instead of the stage they are filed
+under — the noise source behind TV and VHS static, and the video synth — because
+a group has to live somewhere and both are patched into whichever slot is
+calling for them. Each carries `generator:` on its `Group`, `generatorsLive`
+says which are actually running, and `panelChain.ts` leaves a group off the
+Source A stage while nothing is running it, so a stage headed by a picker
+reading `Webcam` no longer offers `Video synth (source)` under it. A live filter
+lifts the gate, so search and ⌘K still reach every row, and the synth's liveness
+includes `synthOver > 0` — patched _over_ slot A's picture it is a module in the
+chain with no picker anywhere saying `synth`, and gating on the two source modes
+alone would take the group off screen while it was drawing half the picture.
 
 Two things to respect when adding a miniature:
 
@@ -323,13 +306,13 @@ Two things to respect when adding a miniature:
 Drags write through `writeControls` (one `applyControls`), so a gesture that
 moves four controls is one notify, not four.
 
-The **minor-adjustment card** is the third. `vernier: true` on a `SliderDef`
-gives the row a `minor` button opening a card with a second track spanning one
-`step` of the control, in hundredths of it (`vernier.ts`, `Vernier` in
-`Slider.tsx`). Nothing is stored for it: the card splits the value already there
-into the nearest notch of the step grid plus a remainder, so a trimmed control
-is one number like any other and a preset, a link or a MIDI knob writes it
-without knowing the card exists. Two things it leans on — a control's `step`
+The **minor-adjustment card** adds a track to a row. `vernier: true` on a
+`SliderDef` gives the row a `minor` button opening a card with a second track
+spanning one `step` of the control, in hundredths of it (`vernier.ts`, `Vernier`
+in `Slider.tsx`). Nothing is stored for it: the card splits the value already
+there into the nearest notch of the step grid plus a remainder, so a trimmed
+control is one number like any other and a preset, a link or a MIDI knob writes
+it without knowing the card exists. Two things it leans on — a control's `step`
 sizes the row's shared readout column and its curve, so the extra two digits are
 printed on the card (`formatFine`) and never in the column; and `snapToStep`
 rounds a half up, which is why the remainder runs [-50, +49] and no value sits

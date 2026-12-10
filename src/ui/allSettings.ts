@@ -39,10 +39,7 @@ export const ALL_SETTINGS_STAGES: readonly string[] = [
 
 export interface GroupRows {
   group: Group
-  // The rows the panel shows, and the trims it folds behind "fine tweaks",
-  // which the sheet also shows unfolded.
   rows: readonly SliderDef[]
-  fine: readonly SliderDef[]
 }
 
 export interface StageRows {
@@ -59,10 +56,9 @@ export function settingsIndex(only: ReadonlySet<string> | null): StageRows[] {
     groups: stageGroups(name)
       .map(group => ({
         group,
-        rows: group.sliders.filter(s => s.fine !== true && keep(s)),
-        fine: group.sliders.filter(s => s.fine === true && keep(s)),
+        rows: group.sliders.filter(keep),
       }))
-      .filter(g => g.rows.length + g.fine.length > 0),
+      .filter(g => g.rows.length > 0),
   })).filter(stage => stage.groups.length > 0)
 }
 

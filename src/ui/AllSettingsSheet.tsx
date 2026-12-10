@@ -127,7 +127,6 @@ function SettingsList(props: {
                 stage={stage.name}
                 group={g.group}
                 rows={sameList(g.rows)}
-                fine={sameList(g.fine)}
                 reach={opensInPanel(
                   g.group,
                   props.openStages,
@@ -184,7 +183,6 @@ function GroupBlock(props: {
   stage: string
   group: Group
   rows: GroupRows['rows']
-  fine: GroupRows['fine']
   reach: boolean
   onOpen: (stage: string, group: string) => void
 }) {
@@ -210,12 +208,6 @@ function GroupBlock(props: {
       </h4>
       <Rack sliders={group.sliders}>
         <ControlRows sliders={props.rows} />
-        {props.fine.length === 0 ? null : (
-          <>
-            <div className={styles.fine}>fine tweaks</div>
-            <ControlRows sliders={props.fine} />
-          </>
-        )}
       </Rack>
     </div>
   )
