@@ -1286,9 +1286,12 @@ wants answering without a rebuild.
 ## Pre-commit hook
 
 `.husky/pre-commit` runs lint-staged with check-only tasks: `oxlint`,
-`oxfmt --check` and `prettier --check` on the staged files. A commit that fails
-a check is refused and the files are left as they were. Run `pnpm lint:fix` and
-`pnpm format`, then commit again.
+`oxfmt --check` and `prettier --check` on the staged files. A commit that
+touches a control, a preset, a source mode or a page `scripts/docgen.mjs` writes
+also runs `docgen --check`, so a forgotten `pnpm docgen` fails the commit
+instead of the next release. A commit that fails a check is refused and the
+files are left as they were. Run `pnpm lint:fix`, `pnpm format` or
+`pnpm docgen`, then commit again.
 
 The hook passes `--no-stash --no-hide-partially-staged --fail-on-changes`,
 because several agents commit from one worktree and one index. lint-staged's

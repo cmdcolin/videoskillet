@@ -91,6 +91,9 @@
     ],
     "*.astro": [
       "prettier --check"
+    ],
+    "{src/ui/controls.ts,src/ui/presets.ts,src/ui/modSlots.ts,src/core/controls.ts,src/sources/modes.ts,src/sources/clips.ts,docs/FEATURES.md,docs/EFFECTS.md,public/llms.txt,public/llms-full.txt}": [
+      "node scripts/docgen.mjs --check"
     ]
   },
   "dependencies": {
