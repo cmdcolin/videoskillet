@@ -38,15 +38,18 @@ ghosts and a neighbour's beat, Fleischer's Superman on a weak fringe signal,
 Betty Boop through a mixer loop that stacks her into negative stripes, and
 dating advice on public access with a camera pointed at its own monitor. Channel
 13 is a premium movie channel you haven't paid for, so _Reefer Madness_ and
-_Night of the Living Dead_ come through the cable company's scrambler. You turn
-a VHF dial from 2 to 13, and each visit tunes into a different show partway
-through. When you change channel, the picture passes through a weak, mistuned,
-rolling signal before the set locks onto the new station, and the empty channels
-in between are snow. The snow hisses too, because we let the picture leak into
-the sound the way a real set's sound detector does. We made each station key its
-channel number into its own picture with a
-[character generator](https://en.wikipedia.org/wiki/Character_generator), so the
-number takes the snow, ghosts and scrambling along with the rest of the picture.
+_Night of the Living Dead_ come through the cable company's scrambler. You flip
+through channels 2 to 13 with a chunky old remote, and each visit tunes into a
+different show partway through. When you change channel, the picture passes
+through a weak, mistuned, rolling signal before the set locks onto the new
+station, and the empty channels in between are snow. The snow hisses too,
+because we let the picture leak into the sound the way a real set's sound
+detector does. We made each station key its channel number into its own picture
+with a [character generator](https://en.wikipedia.org/wiki/Character_generator),
+so the number takes the snow, ghosts and scrambling along with the rest of the
+picture. We also gave the set its own green channel number and volume bar, and
+we draw them on the set's raster after decoding, so they stay crisp and steady
+while the picture under them rolls through snow.
 
 **Loop pad.** We pointed a camera at its own monitor, on a set whose colour runs
 half a microsecond behind its brightness, so every lap prints the colour a
