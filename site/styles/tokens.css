@@ -10,7 +10,6 @@
   min-width: 0;
 }
 
-.barNav a[href='/lab/']::before,
 .flask::before {
   content: '';
   display: inline-block;
