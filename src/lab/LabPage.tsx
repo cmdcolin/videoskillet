@@ -212,11 +212,6 @@ export function LabPage() {
             <details key={story.id} className={styles.about}>
               <summary>How it works</summary>
               <p>{story.says}</p>
-              <p className={styles.calls}>
-                {story.calls.map(c => (
-                  <code key={c}>{c}</code>
-                ))}
-              </p>
             </details>
           </div>
         </div>
@@ -224,6 +219,7 @@ export function LabPage() {
       {code ? (
         <CodePanel
           engine={engine}
+          id={story.id}
           file={story.file ?? story.id}
           source={source}
           onClose={toggleCode}

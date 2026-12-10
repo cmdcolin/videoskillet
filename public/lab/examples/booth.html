@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Your camera on a TV · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      button,
+      .fileButton {
+        font: inherit;
+      }
+      .fileButton {
+        padding: 0.15rem 0.5rem;
+        border: 1px solid #6f6f8a;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+      .fileButton input {
+        display: none;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+      .hold {
+        user-select: none;
+        touch-action: none;
+      }
+      .error {
+        color: #ff8a8a;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Your camera on a TV</h1>
+    <p>
+      Your camera or a photo of your own goes in as the source, and a preset
+      look wears it. Holding the clean button previews the picture with every
+      control at rest, and the look returns when you let go.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="row">
+      <button id="camera" type="button">Use camera</button>
+      <label class="fileButton">
+        Open a photo
+        <input id="file" type="file" accept="image/*" />
+      </label>
+      <button id="portrait" type="button">Portrait</button>
+      <button id="hold" class="hold" type="button">Hold for clean</button>
+    </div>
+    <div id="looks" class="row"></div>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const PORTRAIT = 'https://videoskillet.com/lab/lighthouse.webp'
+      const FALLBACK_VIDEO =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
+        id,
+        target,
+        source,
+        rateHz,
+        depth,
+        min,
+        max,
+      })
+
+      const LOOKS = [
+        {
+          name: 'colour walk',
+          patch: {
+            chromaGain: 1.4,
+            colorUnderMix: 1,
+            ycDelayNs: 490,
+            fbMix: 0.75,
+            fbZoom: 1.004,
+            fbGain: 1.05,
+            fbFocus: 0,
+          },
+          mod: [wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360])],
+        },
+        {
+          name: 'torn shadows',
+          patch: {
+            chromaGain: 1.6,
+            ycDelayNs: 420,
+            fbMix: 0.6,
+            fbRotateDeg: 0.25,
+            fbGain: 1.04,
+            fbFocus: 0,
+            cfbMix: 0.92,
+            cfbGain: 1.14,
+            cfbDelayUs: 0.8,
+            cfbLines: 2,
+            cfbKey: -1,
+            cfbKeyLevel: 32,
+            cfbKeySoft: 14,
+            cfbRing: 1,
+            cfbRingSrc: 1,
+            cfbCarrierKHz: 6,
+            cfbGenlock: 1,
+          },
+          mod: [
+            wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200]),
+            wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360]),
+          ],
+        },
+        {
+          name: 'negative zebra',
+          patch: {
+            chromaGain: 1.4,
+            matrixClip: 0.5,
+            killThresh: 1,
+            accLagLines: 15,
+            afpcLagLines: 20,
+            hHold: 0.3,
+            hvSagUs: 7,
+            hvRing: 0.35,
+            hDetuneHz: 1,
+            scramble: 0.43,
+            scrambleMode: 2,
+            noiseIre: 2.5,
+            agc: 0.3,
+            cfbMix: 0.9,
+            cfbGain: 1.05,
+            cfbDelayUs: 0.14,
+            cfbLines: 4,
+            cfbKey: -0.7,
+            cfbGenlock: 1,
+          },
+          mod: [],
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const looks = document.getElementById('looks')
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+
+      let stream = null
+
+      const stopCamera = () => {
+        stream?.getTracks().forEach(track => track.stop())
+        stream = null
+      }
+
+      const showImage = bitmap => {
+        engine.setImageSource(bitmap, bitmap.width / bitmap.height)
+      }
+
+      const showVideo = element => {
+        void element.play()
+        engine.setVideoSource(element)
+      }
+
+      const showFallbackVideo = () => {
+        const video = document.createElement('video')
+        video.crossOrigin = 'anonymous'
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.src = FALLBACK_VIDEO
+        showVideo(video)
+      }
+
+      const showPortrait = () => {
+        stopCamera()
+        fetch(PORTRAIT, { mode: 'cors' })
+          .then(response => response.blob())
+          .then(blob => createImageBitmap(blob))
+          .then(showImage, showFallbackVideo)
+      }
+
+      const wear = ({ patch, mod }) => {
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...patch })
+        engine.setModSlots([...mod])
+      }
+
+      const buttons = LOOKS.map((look, index) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = look.name
+        button.addEventListener('click', () => choose(index))
+        looks.append(button)
+        return button
+      })
+
+      const choose = index => {
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(i === index)),
+        )
+        wear(LOOKS[index])
+      }
+
+      document.getElementById('camera').addEventListener('click', () => {
+        navigator.mediaDevices.getUserMedia({ video: true }).then(
+          media => {
+            stopCamera()
+            stream = media
+            const element = document.createElement('video')
+            element.muted = true
+            element.playsInline = true
+            element.srcObject = media
+            showVideo(element)
+            status.textContent = ''
+          },
+          error => {
+            status.textContent =
+              error instanceof Error ? error.message : String(error)
+          },
+        )
+      })
+
+      document.getElementById('file').addEventListener('change', event => {
+        const [file] = event.currentTarget.files
+        if (file !== undefined) {
+          stopCamera()
+          void createImageBitmap(file).then(showImage)
+        }
+      })
+
+      document
+        .getElementById('portrait')
+        .addEventListener('click', showPortrait)
+
+      const hold = document.getElementById('hold')
+      hold.addEventListener('contextmenu', event => event.preventDefault())
+      hold.addEventListener('pointerdown', () =>
+        engine.preview({ ...DEFAULT_CONTROLS }),
+      )
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave']) {
+        hold.addEventListener(type, () => engine.preview(null))
+      }
+
+      choose(0)
+      showPortrait()
+    </script>
+  </body>
+</html>

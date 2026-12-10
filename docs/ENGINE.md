@@ -7,25 +7,26 @@ your own controls around the same simulated TV.
 
 ## The lab
 
-[videoskillet.com/lab/](https://videoskillet.com/lab/) holds four small
-instruments built on the package alone:
+[videoskillet.com/lab/](https://videoskillet.com/lab/) holds small experiments
+built on the package alone: a TV with a remote and rabbit ears, your own camera
+on a TV, studio equipment such as a camera aimed at its own monitor, faults
+between the station and the set, and faults inside the set.
 
-- **Rabbit ears.** Dragging the picture aims an antenna, which sets the snow and
-  the ghost.
-- **Channel clicker.** A TV remote over seven channels of public-domain TV, each
-  with its own reception, including a scrambled premium channel.
-- **Loop pad.** A camera loop that the pad turns and zooms.
-- **Photo booth.** Your camera or a photo of your own as the source.
-- **Pinchfont.** The app's character generator drawing over a cartoon, where you
-  hold and cross the lines of its buses by hand.
+Each experiment has a Code button. Its Example tab is one HTML file that stands
+the experiment up on its own, with its controls, and imports nothing but the
+package from esm.sh. The files are in
+[`public/lab/examples/`](https://github.com/cmdcolin/videoskillet/tree/main/public/lab/examples),
+and a test checks that each one imports only the package and sets only controls
+the engine has. The Live state tab writes out the calls that reproduce what the
+experiment has set on the engine at that moment.
 
-Each one is a short React component in
+The experiments themselves are React components in
 [`src/lab/stories/`](https://github.com/cmdcolin/videoskillet/tree/main/src/lab/stories).
 A lint rule limits `src/lab` to importing `src/core`, which is what the package
 contains, so the lab uses only what a page outside this repository can install.
-The stories with a diagram to drag, such as Pinchfont, are the exception: they
-draw the app's own signal diagrams, which they reach through
-`src/ui/LabDiagram.tsx`, the only file of the app the rule lets the lab import.
+The experiments with a diagram to drag are the exception: they draw the app's
+own signal diagrams, which they reach through `src/ui/LabDiagram.tsx`, the only
+file of the app the rule lets the lab import.
 
 ## Installing
 
@@ -37,6 +38,9 @@ npx jsr add @videoskillet/videoskillet
 The engine needs a browser with WebGPU.
 
 ## Starting an engine
+
+`superviseEngine` is in the package from the release after 2.25.17. On 2.25.17,
+start the engine with `await Engine.create(canvas)`, as the lab's examples do.
 
 Start the engine through `superviseEngine` rather than `Engine.create`. A GPU
 device can be lost to a driver reset or a sleep, and a discrete card can stop

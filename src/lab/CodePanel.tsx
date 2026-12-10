@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { engineCode } from './engineCode'
 import styles from './lab.module.css'
@@ -16,7 +16,10 @@ const SOURCES = import.meta.glob<string>('./stories/*.tsx', {
   import: 'default',
 })
 
-type Tab = 'calls' | 'source'
+type Tab = 'example' | 'calls' | 'source'
+
+const exampleUrl = (id: string) =>
+  new URL(`examples/${id}.html`, document.baseURI).href
 
 const read = (engine: Engine, source: SourceKind) =>
   engineCode({
@@ -60,18 +63,21 @@ export function CodeToggle({
 
 export function CodePanel({
   engine,
+  id,
   file,
   source,
   onClose,
 }: {
   engine: Engine | null
+  id: string
   file: string
   source: SourceKind
   onClose: () => void
 }) {
-  const [tab, setTab] = useState<Tab>('calls')
+  const [tab, setTab] = useState<Tab>('example')
   const [calls, setCalls] = useState({ text: '', changed: new Set<number>() })
-  const [raw, setRaw] = useState<{ file: string; text: string } | null>(null)
+  const [raw, setRaw] = useState<{ key: string; text: string } | null>(null)
+  const rawKey = `${tab}:${tab === 'example' ? id : file}`
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -101,14 +107,30 @@ export function CodePanel({
   }, [engine, source, tab])
 
   useEffect(() => {
-    const load = SOURCES[`./stories/${file}.tsx`]
-    if (tab === 'source' && raw?.file !== file && load !== undefined) {
-      void load().then(text => setRaw({ file, text }))
+    const load =
+      tab === 'example'
+        ? () => fetch(exampleUrl(id)).then(r => r.text())
+        : tab === 'source'
+          ? SOURCES[`./stories/${file}.tsx`]
+          : undefined
+    if (raw?.key !== rawKey && load !== undefined) {
+      void load().then(text => setRaw({ key: rawKey, text }))
     }
-  }, [tab, file, raw])
+  }, [tab, id, file, raw, rawKey])
 
   const text =
-    tab === 'calls' ? calls.text : raw?.file === file ? raw.text : 'Loading…'
+    tab === 'calls' ? calls.text : raw?.key === rawKey ? raw.text : 'Loading…'
+  const body = useRef<HTMLPreElement>(null)
+  const scriptAt =
+    tab === 'example' ? text.indexOf('<script type="module">') : -1
+
+  useEffect(() => {
+    const pre = body.current
+    const script = pre?.querySelector<HTMLElement>('[data-script]')
+    if (pre !== null && script !== null && script !== undefined) {
+      pre.scrollTop = script.offsetTop - pre.offsetTop
+    }
+  }, [scriptAt, rawKey])
 
   return (
     <aside id="lab-code" className={styles.code} aria-label="Code">
@@ -117,10 +139,18 @@ export function CodePanel({
           <button
             type="button"
             role="tab"
+            aria-selected={tab === 'example'}
+            onClick={() => setTab('example')}
+          >
+            Example
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={tab === 'calls'}
             onClick={() => setTab('calls')}
           >
-            Engine calls
+            Live state
           </button>
           <button
             type="button"
@@ -153,11 +183,18 @@ export function CodePanel({
         </button>
       </div>
       <p className={styles.codeNote}>
-        {tab === 'calls' ? (
+        {tab === 'example' ? (
           <>
-            What this experiment has set on the engine right now, from{' '}
-            <a href={PACKAGE}>@videoskillet/videoskillet</a>. Move a control and
-            its line lights up.
+            One HTML file that stands this experiment up on its own, with its
+            controls, from <a href={PACKAGE}>@videoskillet/videoskillet</a>.{' '}
+            <a href={exampleUrl(id)} target="_blank" rel="noreferrer">
+              Run it ↗
+            </a>
+          </>
+        ) : tab === 'calls' ? (
+          <>
+            What this experiment has set on the engine right now. Move a control
+            and its line lights up.
           </>
         ) : (
           <>
@@ -166,13 +203,18 @@ export function CodePanel({
           </>
         )}
       </p>
-      <pre className={styles.codeBody}>
+      <pre ref={body} className={styles.codeBody}>
         <code>
           {text.split('\n').map((line, i) => (
             <span
               key={`${i}:${line}`}
               className={styles.codeLine}
               data-changed={tab === 'calls' && calls.changed.has(i)}
+              data-script={
+                scriptAt >= 0 && line.includes('<script type="module">')
+                  ? true
+                  : undefined
+              }
             >
               {line === '' ? ' ' : line}
             </span>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loose S-video pin · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      select,
+      input[type='text'] {
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Loose S-video pin</h1>
+    <p>
+      A cartoon arrives over an S-video lead plugged into a composite jack, with
+      the luma pin half out of its springs. What reaches the set is mostly the
+      chroma wire, so the colour glows over a dark picture. Seat the luma pin to
+      bring the picture back, or pull the chroma pin instead to fade the colour.
+      Tick the mirrored lead to put the luma through the adapter's capacitor,
+      which passes only the picture edges. Only one pin can be out at a time.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="luma">Luma pin</label>
+      <input id="luma" type="range" min="0" max="100" step="1" value="50" />
+      <output id="lumaOut"></output>
+      <button id="lumaReset" type="button">Reset</button>
+      <label for="chroma">Chroma pin</label>
+      <input id="chroma" type="range" min="0" max="100" step="1" value="100" />
+      <output id="chromaOut"></output>
+      <button id="chromaReset" type="button">Reset</button>
+      <label for="mirror">Mirrored lead</label>
+      <input id="mirror" type="checkbox" />
+      <output id="mirrorOut"></output>
+      <button id="mirrorReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        aChromaPin: 0.5,
+        aSeriesCapMHz: 0,
+        chromaGain: 2.6,
+        hHold: 0.15,
+        noiseIre: 2,
+      }
+      const ADAPTER_MHZ = 3
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const luma = document.getElementById('luma')
+      const chroma = document.getElementById('chroma')
+      const mirror = document.getElementById('mirror')
+
+      // One signed control carries both pins: above 0 the luma pin is the loose
+      // one, below 0 the chroma pin is, and only one pin can be out at a time.
+      let pin = START.aChromaPin
+
+      const show = () => {
+        luma.value = String(Math.round((1 - Math.max(0, pin)) * 100))
+        chroma.value = String(Math.round((1 - Math.max(0, -pin)) * 100))
+        document.getElementById('lumaOut').textContent = `${luma.value}% seated`
+        document.getElementById('chromaOut').textContent =
+          `${chroma.value}% seated`
+        document.getElementById('mirrorOut').textContent = mirror.checked
+          ? `luma through ${ADAPTER_MHZ} MHz capacitor`
+          : 'luma straight through'
+      }
+
+      const send = () => {
+        engine.applyControls({
+          aChromaPin: pin,
+          aSeriesCapMHz: mirror.checked ? ADAPTER_MHZ : 0,
+        })
+        show()
+      }
+
+      engine.applyControls(START)
+
+      luma.addEventListener('input', () => {
+        pin = 1 - Number(luma.value) / 100
+        send()
+      })
+      chroma.addEventListener('input', () => {
+        pin = Number(chroma.value) / 100 - 1
+        send()
+      })
+      mirror.addEventListener('input', send)
+      for (const id of ['luma', 'chroma']) {
+        document.getElementById(`${id}Reset`).addEventListener('click', () => {
+          pin = START.aChromaPin
+          send()
+        })
+      }
+      document.getElementById('mirrorReset').addEventListener('click', () => {
+        mirror.checked = false
+        send()
+      })
+      show()
+    </script>
+  </body>
+</html>

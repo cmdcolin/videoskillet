@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weak high-voltage supply · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Weak high-voltage supply</h1>
+    <p>
+      A cartoon on a set whose high-voltage supply is too weak for the picture.
+      Bright areas draw more current from the tube, the voltage sags, and the
+      lines being drawn at that moment swing wider and slide sideways, so the
+      picture bulges and bends with whatever is on it. Raise the sag to weaken
+      the supply, and raise the limiter to let the set turn the brightness down
+      after each bright scene, which makes the picture breathe.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="hvSagUs">Sag</label>
+      <input
+        id="hvSagUs"
+        type="range"
+        min="-30"
+        max="30"
+        step="0.1"
+        value="9"
+      />
+      <output id="hvSagUsOut"></output>
+      <button id="hvSagUsReset" type="button">Reset</button>
+
+      <label for="abl">Beam limiter</label>
+      <input id="abl" type="range" min="0" max="1" step="0.01" value="0" />
+      <output id="ablOut"></output>
+      <button id="ablReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        rfSnow: 0.08,
+        ghostDelayUs: 1.6,
+        ghostGain: 0.18,
+        chromaGain: 1.25,
+        crtBloom: 0.4,
+        hvRing: 0.45,
+      }
+
+      const sign = value => (value > 0 ? '+' : '')
+
+      const TUNING = [
+        { key: 'hvSagUs', start: 9, format: value => `${value.toFixed(1)} µs` },
+        { key: 'abl', start: 0, format: value => value.toFixed(2) },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const inputs = TUNING.map(spec => ({
+        ...spec,
+        input: document.getElementById(spec.key),
+        output: document.getElementById(`${spec.key}Out`),
+        reset: document.getElementById(`${spec.key}Reset`),
+      }))
+
+      const tuning = () =>
+        Object.fromEntries(inputs.map(t => [t.key, Number(t.input.value)]))
+
+      const show = () => {
+        for (const t of inputs) {
+          t.output.textContent = t.format(Number(t.input.value))
+        }
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      for (const t of inputs) {
+        t.input.addEventListener('input', retune)
+        t.reset.addEventListener('click', () => {
+          t.input.value = String(t.start)
+          retune()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

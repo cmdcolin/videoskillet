@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mixer looped into itself · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      select,
+      input[type='text'] {
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Mixer looped into itself</h1>
+    <p>
+      A vision mixer with its frame store patched back into its own input, over
+      a cartoon. Every moving shape leaves a trail of copies, and each lap of
+      the loop turns their hue by an amount set by the loop delay: every 70 ns
+      is a quarter turn. The resonance lifts one band of the loop toward 1×.
+      Raise the boost until the loop builds a pattern of its own at that
+      frequency, and lower it to let the pattern die away.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="delay">Loop delay</label>
+      <input
+        id="delay"
+        type="range"
+        min="0"
+        max="0.5"
+        step="0.001"
+        value="0.085"
+      />
+      <output id="delayOut"></output>
+      <button id="delayReset" type="button">Reset</button>
+      <label for="centre">Resonance frequency</label>
+      <input id="centre" type="range" min="0" max="5" step="0.05" value="2.6" />
+      <output id="centreOut"></output>
+      <button id="centreReset" type="button">Reset</button>
+      <label for="boost">Resonance boost</label>
+      <input
+        id="boost"
+        type="range"
+        min="0"
+        max="16"
+        step="0.05"
+        value="0.45"
+      />
+      <output id="boostOut"></output>
+      <button id="boostReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        cfbMix: 0.65,
+        cfbGain: 1,
+        cfbDelayUs: 0.085,
+        cfbLines: -2,
+        cfbFilterMHz: 2.6,
+        cfbFilterQ: 0.55,
+        cfbFilterBoost: 0.45,
+        cfbGenlock: 1,
+        chromaGain: 1.8,
+        noiseIre: 1.5,
+      }
+      const SAMPLE_US = 70e-3
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const delay = document.getElementById('delay')
+      const centre = document.getElementById('centre')
+      const boost = document.getElementById('boost')
+
+      // One sample of delay, 70 ns, is a quarter turn of the subcarrier. The
+      // frame store's own frame adds two samples, and a two-line offset adds none.
+      const turnDegrees = delayUs => {
+        const turn = -(delayUs / SAMPLE_US + 2) * 90
+        return turn - 360 * Math.round(turn / 360)
+      }
+
+      const controls = () => ({
+        cfbDelayUs: Number(delay.value),
+        cfbFilterMHz: Number(centre.value),
+        cfbFilterBoost: Number(boost.value),
+      })
+
+      const show = () => {
+        const turn = Math.round(turnDegrees(Number(delay.value)))
+        document.getElementById('delayOut').textContent =
+          `${Number(delay.value).toFixed(3)} µs, hue ${turn > 0 ? '+' : ''}${turn}° a lap`
+        document.getElementById('centreOut').textContent =
+          `${Number(centre.value).toFixed(2)} MHz`
+        document.getElementById('boostOut').textContent =
+          `${Number(boost.value).toFixed(2)}×`
+      }
+
+      const retune = () => {
+        show()
+        engine.applyControls(controls())
+      }
+
+      engine.applyControls(START)
+
+      const resets = {
+        delay: [[delay, START.cfbDelayUs]],
+        centre: [[centre, START.cfbFilterMHz]],
+        boost: [[boost, START.cfbFilterBoost]],
+      }
+      for (const [id, pairs] of Object.entries(resets)) {
+        document.getElementById(id).addEventListener('input', retune)
+        document.getElementById(`${id}Reset`).addEventListener('click', () => {
+          for (const [input, value] of pairs) input.value = String(value)
+          retune()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

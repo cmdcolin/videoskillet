@@ -19,9 +19,10 @@ describe('the engine code a lab story shows', () => {
       ...state,
       controls: { ...DEFAULT_CONTROLS, hDetuneHz: 120.000001, ghostGain: 0.4 },
     })
-    expect(code).toContain('    engine.applyControls({')
-    expect(code).toContain('      hDetuneHz: 120,')
-    expect(code).toContain('      ghostGain: 0.4,')
+    expect(code).toContain('const engine = await Engine.create(canvas)')
+    expect(code).toContain('engine.applyControls({')
+    expect(code).toContain('  hDetuneHz: 120,')
+    expect(code).toContain('  ghostGain: 0.4,')
     expect(code).not.toContain('vFreqHz')
   })
 

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VHS tracking error · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>VHS tracking error</h1>
+    <p>
+      A cartoon on a tired VHS tape with the tracking set wrong. Where the
+      spinning head strays off the middle of a track the signal fades, so a band
+      of lines turns to snow and tears sideways. Move the band up and down the
+      picture with its position, and raise the error to make the band wider and
+      worse.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="trackAmt">Tracking error</label>
+      <input
+        id="trackAmt"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value="0.65"
+      />
+      <output id="trackAmtOut"></output>
+      <button id="trackAmtReset" type="button">Reset</button>
+
+      <label for="trackPos">Band position</label>
+      <input
+        id="trackPos"
+        type="range"
+        min="0"
+        max="1"
+        step="0.005"
+        value="0.7"
+      />
+      <output id="trackPosOut"></output>
+      <button id="trackPosReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        colorUnderMix: 1,
+        chromaGain: 1.3,
+        chromaNoiseIre: 4,
+        headSwitchNoise: 0.6,
+        tbJitterNs: 120,
+        noiseIre: 2,
+      }
+
+      const sign = value => (value > 0 ? '+' : '')
+
+      const TUNING = [
+        { key: 'trackAmt', start: 0.65, format: value => value.toFixed(2) },
+        {
+          key: 'trackPos',
+          start: 0.7,
+          format: value => `${Math.round(value * 100)}% down`,
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const inputs = TUNING.map(spec => ({
+        ...spec,
+        input: document.getElementById(spec.key),
+        output: document.getElementById(`${spec.key}Out`),
+        reset: document.getElementById(`${spec.key}Reset`),
+      }))
+
+      const tuning = () =>
+        Object.fromEntries(inputs.map(t => [t.key, Number(t.input.value)]))
+
+      const show = () => {
+        for (const t of inputs) {
+          t.output.textContent = t.format(Number(t.input.value))
+        }
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      for (const t of inputs) {
+        t.input.addEventListener('input', retune)
+        t.reset.addEventListener('click', () => {
+          t.input.value = String(t.start)
+          retune()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

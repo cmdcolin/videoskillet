@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rolling and tearing picture · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Rolling and tearing picture</h1>
+    <p>
+      A cartoon on a set with both hold controls turned low. The set draws the
+      picture with two oscillators of its own, and the sync pulses pull each one
+      into step. Retune one past the range its hold can pull in and the picture
+      shears into slanting bars, or rolls.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="line">Line oscillator</label>
+      <input id="line" type="range" min="-400" max="400" step="10" value="0" />
+      <output id="lineOut"></output>
+      <button id="lineReset" type="button">Reset</button>
+
+      <label for="frame">Frame oscillator</label>
+      <input id="frame" type="range" min="55" max="65" step="0.05" value="60" />
+      <output id="frameOut"></output>
+      <button id="frameReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        rfSnow: 0.08,
+        ghostDelayUs: 1.6,
+        ghostGain: 0.18,
+        chromaGain: 1.25,
+        crtBloom: 0.4,
+        hHold: 0.15,
+        vHold: 0.15,
+        syncBendUs: 7,
+        noiseIre: 2,
+      }
+
+      const canvas = document.getElementById('screen')
+      const line = document.getElementById('line')
+      const frame = document.getElementById('frame')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const tuning = () => ({
+        hDetuneHz: Number(line.value),
+        vFreqHz: Number(frame.value),
+      })
+
+      const show = () => {
+        const { hDetuneHz, vFreqHz } = tuning()
+        document.getElementById('lineOut').textContent =
+          `${hDetuneHz > 0 ? '+' : ''}${hDetuneHz} Hz`
+        document.getElementById('frameOut').textContent =
+          `${vFreqHz.toFixed(2)} Hz`
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      line.addEventListener('input', retune)
+      frame.addEventListener('input', retune)
+      document.getElementById('lineReset').addEventListener('click', () => {
+        line.value = '0'
+        retune()
+      })
+      document.getElementById('frameReset').addEventListener('click', () => {
+        frame.value = '60'
+        retune()
+      })
+      show()
+    </script>
+  </body>
+</html>

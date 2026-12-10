@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TV with a remote · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+      .panel {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 1rem;
+        margin-top: 1rem;
+        align-items: start;
+      }
+      .keypad {
+        display: grid;
+        grid-template-columns: repeat(3, 3.2rem);
+        gap: 0.4rem;
+      }
+      .keypad button {
+        padding: 0.6rem 0;
+      }
+      .keypad .wide {
+        grid-column: span 3;
+      }
+      .listings {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.3rem;
+      }
+      .listings button {
+        width: 100%;
+        text-align: left;
+      }
+      .listings button[aria-current='true'] {
+        border-color: #8ab4ff;
+      }
+      button[aria-pressed='true'] {
+        border-color: #8ab4ff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>TV with a remote</h1>
+    <p>
+      A TV with a remote and rabbit ears. Seven stations carry seven different
+      pictures and sit at different bearings, and the channels between them
+      carry only snow. Key a channel, then move the two ear angles to pull a
+      station in. Off-bearing ears give snow and ghosts.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="panel">
+      <div class="keypad" id="keypad"></div>
+      <ul class="listings" id="listings" aria-label="Listings"></ul>
+    </div>
+    <div class="controls">
+      <label for="left">Left ear</label>
+      <input
+        id="left"
+        type="range"
+        min="-1.45"
+        max="1.45"
+        step="0.01"
+        value="-0.45"
+      />
+      <output id="leftOut"></output>
+      <button id="leftReset" type="button">Reset</button>
+
+      <label for="right">Right ear</label>
+      <input
+        id="right"
+        type="range"
+        min="-1.45"
+        max="1.45"
+        step="0.01"
+        value="0.3"
+      />
+      <output id="rightOut"></output>
+      <button id="rightReset" type="button">Reset</button>
+    </div>
+    <p>
+      Keys: 0 to 9 enter a channel, up and down arrows change channel, Backspace
+      goes to the previous channel, P toggles power and W whacks the set.
+    </p>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        DEFAULT_CONTROLS,
+        Engine,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const LAB = 'https://myloveydove.com/videoskillet/lab'
+      const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
+        id,
+        target,
+        source,
+        rateHz,
+        depth,
+        min,
+        max,
+      })
+
+      const BROADCAST = {
+        patch: {
+          rfSnow: 0.08,
+          ghostDelayUs: 1.6,
+          ghostGain: 0.18,
+          chromaGain: 1.25,
+          crtBloom: 0.4,
+        },
+      }
+      const TIRED_TAPE = {
+        patch: {
+          dubGens: 3,
+          colorUnderMix: 1,
+          headSwitchNoise: 0.6,
+          tbJitterNs: 220,
+          chromaNoiseIre: 4,
+          noiseIre: 3,
+          dropoutRate: 2,
+        },
+      }
+      const UHF_GHOSTS = {
+        patch: {
+          ghostDelayUs: 3.2,
+          ghostGain: 0.22,
+          rfAdjacent: 0.15,
+          chromaGain: 1.1,
+        },
+      }
+      const FRINGE = {
+        patch: {
+          rfSnow: 0.35,
+          ghostDelayUs: 2.2,
+          ghostGain: 0.45,
+          rfMistuneMHz: 0.6,
+          impulseRate: 1.5,
+        },
+      }
+      const NEGATIVE_ZEBRA = {
+        patch: {
+          chromaGain: 1.4,
+          matrixClip: 0.5,
+          killThresh: 1,
+          accLagLines: 15,
+          afpcLagLines: 20,
+          hHold: 0.3,
+          hvSagUs: 7,
+          hvRing: 0.35,
+          hDetuneHz: 1,
+          scramble: 0.43,
+          scrambleMode: 2,
+          noiseIre: 2.5,
+          agc: 0.3,
+          cfbMix: 0.9,
+          cfbGain: 1.05,
+          cfbDelayUs: 0.14,
+          cfbLines: 4,
+          cfbKey: -0.7,
+          cfbGenlock: 1,
+        },
+      }
+      const PUBLIC_ACCESS_LOOP = {
+        patch: {
+          fbMix: 0.62,
+          fbZoom: 1.01,
+          fbRotateDeg: 0.35,
+          fbGain: 1,
+          noiseIre: 2,
+        },
+      }
+      const SCRAMBLED = {
+        patch: {
+          scramble: 0.6,
+          scrambleMode: 3,
+          hDetuneHz: 4,
+          agc: 1,
+          hHold: 0.08,
+          syncSlicer: 2,
+          hvSagUs: 14,
+          hvRing: 0.2,
+          killThresh: 2,
+          accLagLines: 30,
+          afpcLagLines: 40,
+          matrixClip: 1,
+          scDetuneKHz: 0.06,
+          burstLock: 0.3,
+          noiseIre: 2,
+        },
+        mod: [wobble(4, 'scDetuneKHz', 'lorenz', 0.2, 0.00005, [-200, 200])],
+      }
+
+      const STATIONS = new Map([
+        [
+          2,
+          {
+            look: BROADCAST,
+            tower: { left: -0.5, right: 0.35 },
+            snow: 0.08,
+            mistune: 0,
+            cut: 'popeye-patriotic-popeye-1',
+            listing: 'Cartoons (clear signal)',
+          },
+        ],
+        [
+          4,
+          {
+            look: TIRED_TAPE,
+            tower: { left: -0.2, right: 0.65 },
+            snow: 0,
+            mistune: 0,
+            cut: 'coke-commercial-1',
+            listing: 'Commercials (worn tape)',
+          },
+        ],
+        [
+          5,
+          {
+            look: UHF_GHOSTS,
+            tower: { left: -1.1, right: 0.1 },
+            snow: 0.18,
+            mistune: 0.2,
+            cut: 'duckandc1951-1',
+            listing: 'Classroom (UHF ghosts)',
+          },
+        ],
+        [
+          7,
+          {
+            look: FRINGE,
+            tower: { left: -0.9, right: 1.1 },
+            snow: 0.35,
+            mistune: 0.6,
+            cut: 'superman-electric-earthquake-1',
+            listing: 'Superman (weak fringe signal)',
+          },
+        ],
+        [
+          9,
+          {
+            look: NEGATIVE_ZEBRA,
+            tower: { left: -0.35, right: 0.15 },
+            snow: 0.02,
+            mistune: -0.05,
+            cut: 'bb-snow-white-1',
+            listing: 'Betty Boop (mixer feedback)',
+          },
+        ],
+        [
+          11,
+          {
+            look: PUBLIC_ACCESS_LOOP,
+            tower: { left: 0.15, right: 0.95 },
+            snow: 0.06,
+            mistune: 0,
+            cut: 'whattodo1950-1',
+            listing: 'Public access (camera feedback)',
+          },
+        ],
+        [
+          13,
+          {
+            look: SCRAMBLED,
+            tower: { left: -0.3, right: 0.45 },
+            snow: 0.05,
+            mistune: 0,
+            cut: 'reefer-madness1938-1',
+            listing: 'Premium (scrambled channel)',
+          },
+        ],
+      ])
+
+      const FIRST = 2
+      const LAST = 13
+      const CHANNELS = Array.from(
+        { length: LAST - FIRST + 1 },
+        (_, i) => FIRST + i,
+      )
+      const EARS_AT_REST = { left: -0.45, right: 0.3 }
+      const CC_ROWS = 4
+      const STATION_BUG = {
+        cgMix: 1,
+        cgX: 0.8,
+        cgY: 0.25,
+        cgScale: 6,
+        cgSat: 0.5,
+        cgHueDeg: 240,
+        cgEdgeX: 4,
+        cgEdgeY: 3,
+      }
+      const SETTLE_MS = 450
+      const WEAK = {
+        rfSnow: 0.45,
+        rfMistuneMHz: 1.6,
+        vHold: 0.1,
+        vFreqHz: 57.5,
+      }
+      const OFF_AIR = {
+        rfSnow: 1,
+        rfMistuneMHz: 1.2,
+        vHold: 0.1,
+        vFreqHz: 57.5,
+      }
+      const TUNE_IN = [0.05, 0.75]
+      const READOUT_MS = 3000
+      const ENTRY_MS = 1800
+      const JOLT_MS = 380
+      const AFTERGLOW = {
+        phosphor: 0.9,
+        phosphorBleed: 0.25,
+        crtBloom: 0.8,
+        crtHalation: 0.6,
+      }
+      const DARK = { vSize: 0.01, crtCutoff: 0.97 }
+
+      const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+      const between = (lo, hi) => lo + Math.random() * (hi - lo)
+      const either = () => (Math.random() < 0.5 ? -1 : 1)
+
+      const pickup = (ears, tower) => {
+        const dl = ears.left - tower.left
+        const dr = ears.right - tower.right
+        const off = Math.hypot(dl, dr) / 1.6
+        const bearing = Math.atan2(dr, dl)
+        return {
+          snow: clamp(off - 0.08, 0, 0.85),
+          ghostGain: clamp(off * 0.7, 0, 0.45) * Math.sign(Math.cos(bearing)),
+          ghostDelayUs: 1 + 4 * Math.abs(Math.sin(bearing)),
+          buzzLevel: clamp(off * 1.2 - 0.35, 0, 0.6),
+        }
+      }
+
+      const aerial = (station, ears) => {
+        const caught = pickup(ears, station.tower)
+        const lookGhost = station.look.patch.ghostGain ?? 0
+        return {
+          rfSnow: 1 - (1 - station.snow) * (1 - caught.snow),
+          ghostGain: clamp(lookGhost + caught.ghostGain, -0.7, 0.7),
+          ghostDelayUs:
+            Math.abs(caught.ghostGain) > Math.abs(lookGhost)
+              ? caught.ghostDelayUs
+              : (station.look.patch.ghostDelayUs ?? caught.ghostDelayUs),
+          buzzLevel: caught.buzzLevel,
+        }
+      }
+
+      const LOOSE = [
+        () => ({ hDetuneHz: either() * between(60, 260) }),
+        () => ({ tintDeg: either() * between(25, 70) }),
+        () => ({ chromaGain: Math.random() < 0.4 ? 0 : between(1.8, 3) }),
+        () => ({ crtConverge: either() * between(2, 5) }),
+        () => ({
+          crtPurity: between(0.8, 2),
+          crtPurityX: between(0.2, 0.8),
+          crtPurityY: between(0.2, 0.8),
+        }),
+        () => ({ vLin: either() * between(0.2, 0.45) }),
+        () => ({ vFold: between(0.15, 0.35) }),
+        () => ({ bendUs: either() * between(4, 10), bendShape: 2 }),
+        () => ({
+          clipHz: between(0.4, 1.5),
+          clipPoint: Math.floor(between(0, 5)),
+        }),
+      ]
+
+      const thumped = () =>
+        Math.random() < 0.3
+          ? {}
+          : LOOSE.toSorted(() => Math.random() - 0.5)
+              .slice(0, Math.ceil(between(0, 3)))
+              .reduce((patch, loose) => ({ ...patch, ...loose() }), {})
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const leftEar = document.getElementById('left')
+      const rightEar = document.getElementById('right')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      let on = true
+      let wasOff = false
+      let number = FIRST
+      let previous = FIRST
+      let entry = ''
+      let entryTimer = 0
+      let cornerTimer = 0
+      let faults = {}
+      let steady = {}
+      let stops = []
+
+      const ears = () => ({
+        left: Number(leftEar.value),
+        right: Number(rightEar.value),
+      })
+      const stopAll = () => {
+        stops.forEach(stop => stop())
+        stops = []
+      }
+
+      const glide = (from, to, ms, delayMs = 0) => {
+        const keys = Object.keys(to).filter(
+          k => k in from && k in DEFAULT_CONTROLS,
+        )
+        const start = performance.now() + delayMs
+        engine.applyControls(from)
+        let frame = requestAnimationFrame(function step(now) {
+          const t = 1 - (1 - clamp((now - start) / ms, 0, 1)) ** 3
+          engine.applyControls(
+            Object.fromEntries(
+              keys.map(k => [k, from[k] + (to[k] - from[k]) * t]),
+            ),
+          )
+          if (t < 1) frame = requestAnimationFrame(step)
+        })
+        return () => cancelAnimationFrame(frame)
+      }
+
+      const switchOff = () => {
+        engine.applyControls(AFTERGLOW)
+        return [
+          glide(
+            { vSize: engine.getControls().vSize },
+            { vSize: DARK.vSize },
+            90,
+          ),
+          glide({ crtCutoff: 0 }, { crtCutoff: DARK.crtCutoff }, 900, 140),
+        ]
+      }
+
+      const switchOn = to => [
+        glide({ crtCutoff: DARK.crtCutoff }, { crtCutoff: to.crtCutoff }, 1500),
+        glide({ vSize: DARK.vSize }, { vSize: to.vSize }, 500, 350),
+      ]
+
+      const showCaption = text =>
+        engine.setCaption(
+          text === '' ? '' : `${'\n'.repeat(CC_ROWS - 1)}${text}`,
+        )
+
+      const flashNumber = () => {
+        clearTimeout(cornerTimer)
+        showCaption(STATIONS.has(number) ? String(number) : '')
+        cornerTimer = setTimeout(() => showCaption(''), READOUT_MS)
+      }
+
+      const render = () => {
+        const { left, right } = ears()
+        document.getElementById('leftOut').textContent = left.toFixed(2)
+        document.getElementById('rightOut').textContent = right.toFixed(2)
+        document.querySelectorAll('#listings button').forEach(button => {
+          button.setAttribute(
+            'aria-current',
+            String(Number(button.dataset.channel) === number),
+          )
+        })
+        document
+          .getElementById('power')
+          .setAttribute('aria-pressed', String(on))
+      }
+
+      const settleTo = () => {
+        const station = STATIONS.get(number)
+        return {
+          rfSnow: steady.rfSnow ?? 1,
+          rfMistuneMHz: station?.mistune ?? OFF_AIR.rfMistuneMHz,
+          vHold: station?.look.patch.vHold ?? DEFAULT_CONTROLS.vHold,
+          vFreqHz: station?.look.patch.vFreqHz ?? DEFAULT_CONTROLS.vFreqHz,
+        }
+      }
+
+      const tuneInto = () => {
+        stopAll()
+        const station = STATIONS.get(number)
+        video.pause()
+        steady = station === undefined ? {} : aerial(station, ears())
+        const patch = {
+          ...station?.look.patch,
+          ...steady,
+          ...(station === undefined ? {} : STATION_BUG),
+          ...(station === undefined ? OFF_AIR : WEAK),
+          ...faults,
+        }
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...patch })
+        engine.setModSlots([...(station?.look.mod ?? [])])
+        if (wasOff) {
+          wasOff = false
+          stops.push(
+            ...switchOn({
+              crtCutoff: patch.crtCutoff ?? DEFAULT_CONTROLS.crtCutoff,
+              vSize: patch.vSize ?? DEFAULT_CONTROLS.vSize,
+            }),
+          )
+        }
+        flashNumber()
+        if (station !== undefined) {
+          video.addEventListener(
+            'loadedmetadata',
+            () => {
+              video.currentTime = video.duration * between(...TUNE_IN)
+              void video.play().catch(() => {})
+            },
+            { once: true },
+          )
+          video.addEventListener(
+            'playing',
+            () => stops.push(glide(WEAK, settleTo(), SETTLE_MS)),
+            { once: true },
+          )
+          video.src = `${LAB}/${station.cut}.h264.mp4`
+        }
+      }
+
+      const tune = n => {
+        clearTimeout(entryTimer)
+        entry = ''
+        if (!on) {
+          on = true
+          wasOff = true
+        }
+        if (n !== number || wasOff) {
+          if (n !== number) previous = number
+          number = n
+          tuneInto()
+        } else {
+          flashNumber()
+        }
+        render()
+      }
+
+      const power = () => {
+        clearTimeout(entryTimer)
+        entry = ''
+        on = !on
+        if (on) {
+          wasOff = true
+          tuneInto()
+        } else {
+          stopAll()
+          video.pause()
+          clearTimeout(cornerTimer)
+          engine.setCaption('')
+          engine.setModSlots([])
+          stops.push(...switchOff())
+        }
+        render()
+      }
+
+      const stepFrom = step =>
+        CHANNELS[
+          (CHANNELS.indexOf(number) + step + CHANNELS.length) % CHANNELS.length
+        ]
+
+      const tunable = n => n >= FIRST && n <= LAST
+
+      const digit = d => {
+        const typed = `${entry}${d}`
+        const n = Number(typed)
+        clearTimeout(entryTimer)
+        if (typed.length === 2 || n >= 2) {
+          entry = ''
+          if (tunable(n)) tune(n)
+        } else {
+          entry = typed
+          if (on) showCaption(`${entry}-`)
+          entryTimer = setTimeout(() => {
+            entry = ''
+            if (tunable(Number(typed))) tune(Number(typed))
+          }, ENTRY_MS)
+        }
+      }
+
+      const whack = () => {
+        const next = thumped()
+        const station = STATIONS.get(number)
+        const settled = { ...DEFAULT_CONTROLS, ...station?.look.patch, ...next }
+        const cleared = Object.fromEntries(
+          Object.keys(faults)
+            .filter(k => k in settled)
+            .map(k => [k, settled[k]]),
+        )
+        faults = next
+        canvas.animate(
+          [
+            { transform: 'translate(0, 0)' },
+            {
+              transform: `translate(${either() * 6}px, 4px) rotate(${either() * 0.6}deg)`,
+            },
+            { transform: `translate(${either() * 3}px, -2px)` },
+            { transform: 'translate(0, 0)' },
+          ],
+          { duration: 260, easing: 'ease-out' },
+        )
+        if (on) {
+          engine.applyControls({ ...cleared, ...next })
+          stops.push(
+            glide(
+              {
+                bendUs: either() * 40,
+                hDetuneHz: either() * 900,
+                vSize: settled.vSize * 0.92,
+              },
+              {
+                bendUs: settled.bendUs,
+                hDetuneHz: settled.hDetuneHz,
+                vSize: settled.vSize,
+              },
+              JOLT_MS,
+            ),
+          )
+        }
+      }
+
+      const aim = () => {
+        const station = STATIONS.get(number)
+        if (on && station !== undefined) {
+          steady = aerial(station, ears())
+          engine.applyControls(steady)
+        }
+        render()
+      }
+
+      const keypad = document.getElementById('keypad')
+      const key = (label, action, extra = '') => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = label
+        button.className = extra
+        button.addEventListener('click', action)
+        keypad.append(button)
+        return button
+      }
+      ;[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(d => key(d, () => digit(d)))
+      key('prev', () => tune(previous))
+      key('0', () => digit(0))
+      key('whack', whack)
+      key('CH up', () => tune(stepFrom(1)), 'wide')
+      key('CH down', () => tune(stepFrom(-1)), 'wide')
+      key('Power', power, 'wide').id = 'power'
+
+      const listings = document.getElementById('listings')
+      for (const [n, { listing }] of STATIONS) {
+        const item = document.createElement('li')
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.dataset.channel = String(n)
+        button.innerHTML = `<b>${n}</b> ${listing}`
+        button.addEventListener('click', () => tune(n))
+        item.append(button)
+        listings.append(item)
+      }
+
+      leftEar.addEventListener('input', aim)
+      rightEar.addEventListener('input', aim)
+      document.getElementById('leftReset').addEventListener('click', () => {
+        leftEar.value = String(EARS_AT_REST.left)
+        aim()
+      })
+      document.getElementById('rightReset').addEventListener('click', () => {
+        rightEar.value = String(EARS_AT_REST.right)
+        aim()
+      })
+
+      window.addEventListener('keydown', e => {
+        const keys = {
+          ArrowUp: () => tune(stepFrom(1)),
+          ArrowDown: () => tune(stepFrom(-1)),
+          w: whack,
+          p: power,
+          Backspace: () => tune(previous),
+        }
+        const act = /^[0-9]$/.test(e.key)
+          ? () => digit(Number(e.key))
+          : keys[e.key]
+        const typing = e.target instanceof HTMLInputElement
+        if (act !== undefined && !typing && !e.metaKey && !e.ctrlKey) {
+          e.preventDefault()
+          act()
+        }
+      })
+
+      tuneInto()
+      render()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Character generator faults · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      select,
+      input[type='text'] {
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Character generator faults</h1>
+    <p>
+      The character generator that keys the lower third over a cartoon. A
+      counter walks the page memory that holds the words, the character codes
+      address a font ROM, and the ROM hands one row of dots at a time to the
+      keyer. Hold a page line and the words repeat and walk, hold a low ROM
+      address line for a seam through every letter, or a data line for a stripe
+      down every character. Crossing two address lines shuffles the rows inside
+      each letter. Type your own caption to see the faults on other text.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="words">Caption</label>
+      <input id="words" type="text" value="SATURDAY MORNING" />
+      <output id="wordsOut"></output>
+      <button id="wordsReset" type="button">Reset</button>
+      <label for="page">Page address line</label>
+      <select id="page">
+        <option value="0">none</option>
+        <option value="1">A0</option>
+        <option value="2">A1</option>
+        <option value="3">A2</option>
+        <option value="4">A3</option>
+        <option value="5">A4</option>
+        <option value="6">A5</option>
+        <option value="7">A6</option>
+      </select>
+      <output id="pageOut"></output>
+      <button id="pageReset" type="button">Reset</button>
+      <label for="rom">Font ROM address line</label>
+      <select id="rom">
+        <option value="0">none</option>
+        <option value="1">A0</option>
+        <option value="2">A1</option>
+        <option value="3">A2</option>
+        <option value="4">A3</option>
+        <option value="5">A4</option>
+        <option value="6">A5</option>
+        <option value="7">A6</option>
+        <option value="8">A7</option>
+        <option value="9">A8</option>
+        <option value="10">A9</option>
+        <option value="11">A10</option>
+      </select>
+      <output id="romOut"></output>
+      <button id="romReset" type="button">Reset</button>
+      <label for="data">Font ROM data line</label>
+      <select id="data">
+        <option value="0">none</option>
+        <option value="1">D0</option>
+        <option value="2">D1</option>
+        <option value="3">D2</option>
+        <option value="4">D3</option>
+        <option value="5">D4</option>
+        <option value="6">D5</option>
+        <option value="7">D6</option>
+        <option value="8">D7</option>
+      </select>
+      <output id="dataOut"></output>
+      <button id="dataReset" type="button">Reset</button>
+      <label for="level">Data line held</label>
+      <select id="level">
+        <option value="1">high (+5 V)</option>
+        <option value="-1">low (0 V)</option>
+      </select>
+      <output id="levelOut"></output>
+      <button id="levelReset" type="button">Reset</button>
+      <label for="cross">Crossed address pair</label>
+      <select id="cross">
+        <option value="0">none</option>
+        <option value="1">A0 and A1</option>
+        <option value="2">A1 and A2</option>
+        <option value="3">A2 and A3</option>
+        <option value="4">A3 and A4</option>
+        <option value="5">A4 and A5</option>
+        <option value="6">A5 and A6</option>
+        <option value="7">A6 and A7</option>
+        <option value="8">A7 and A8</option>
+        <option value="9">A8 and A9</option>
+        <option value="10">A9 and A10</option>
+      </select>
+      <output id="crossOut"></output>
+      <button id="crossReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        rfSnow: 0.08,
+        ghostDelayUs: 1.6,
+        ghostGain: 0.18,
+        chromaGain: 1.25,
+        crtBloom: 0.4,
+        cgMix: 1,
+        cgY: 0.5,
+        cgScale: 3,
+        cgEdgeX: 3,
+        cgEdgeY: 2,
+        cgSat: 0.45,
+        cgHueDeg: 40,
+        cgFill: 90,
+        cgPageAddr: 0,
+        cgRomAddr: 0,
+        cgRomData: 0,
+        cgRomCross: 0,
+      }
+      const WORDS = 'SATURDAY MORNING'
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const words = document.getElementById('words')
+      const page = document.getElementById('page')
+      const rom = document.getElementById('rom')
+      const data = document.getElementById('data')
+      const level = document.getElementById('level')
+      const cross = document.getElementById('cross')
+
+      // A held line n is the number n + 1 on its bus. The data bus signs it:
+      // positive ties the line to +5 V, negative to ground. A crossed pair
+      // is numbered by its lower line, plus one.
+      const controls = () => ({
+        cgPageAddr: Number(page.value),
+        cgRomAddr: Number(rom.value),
+        cgRomData: Number(data.value) * Number(level.value) + 0,
+        cgRomCross: Number(cross.value),
+      })
+
+      const text = select => select.selectedOptions[0].textContent
+      const held = select =>
+        select.value === '0' ? 'none held' : `${text(select)} held high`
+      const show = () => {
+        document.getElementById('pageOut').textContent = held(page)
+        document.getElementById('romOut').textContent = held(rom)
+        document.getElementById('dataOut').textContent =
+          data.value === '0' ? 'none held' : `${text(data)} held ${text(level)}`
+        document.getElementById('crossOut').textContent = text(cross)
+      }
+
+      const update = () => {
+        show()
+        engine.applyControls(controls())
+      }
+
+      engine.applyControls(START)
+      engine.setCaption(WORDS)
+
+      words.addEventListener('input', () => engine.setCaption(words.value))
+      document.getElementById('wordsReset').addEventListener('click', () => {
+        words.value = WORDS
+        engine.setCaption(WORDS)
+      })
+      const resets = { page: '0', rom: '0', data: '0', level: '1', cross: '0' }
+      for (const [id, value] of Object.entries(resets)) {
+        const input = document.getElementById(id)
+        input.addEventListener('input', update)
+        document.getElementById(`${id}Reset`).addEventListener('click', () => {
+          input.value = value
+          update()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

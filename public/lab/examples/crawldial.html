@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fine-tuning knob · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Fine-tuning knob</h1>
+    <p>
+      A cartoon on channel 2, with the fine-tuning knob a little off. Turn the
+      knob up and the sound carrier climbs out of its trap, so fine detail turns
+      to crawling rainbow and a beat pattern rides over the picture. Turn it
+      down and the picture carrier slides down the IF slope, which softens
+      detail and shrinks the colour burst until the colour killer cuts the
+      colour all at once.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="rfMistuneMHz">Fine tuning</label>
+      <input
+        id="rfMistuneMHz"
+        type="range"
+        min="-1"
+        max="4"
+        step="0.01"
+        value="0.4"
+      />
+      <output id="rfMistuneMHzOut"></output>
+      <button id="rfMistuneMHzReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        rfSnow: 0.08,
+        ghostDelayUs: 1.6,
+        ghostGain: 0.18,
+        chromaGain: 1.25,
+        crtBloom: 0.4,
+      }
+
+      const sign = value => (value > 0 ? '+' : '')
+
+      const TUNING = [
+        {
+          key: 'rfMistuneMHz',
+          start: 0.4,
+          format: value => `${sign(value)}${value.toFixed(2)} MHz`,
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const inputs = TUNING.map(spec => ({
+        ...spec,
+        input: document.getElementById(spec.key),
+        output: document.getElementById(`${spec.key}Out`),
+        reset: document.getElementById(`${spec.key}Reset`),
+      }))
+
+      const tuning = () =>
+        Object.fromEntries(inputs.map(t => [t.key, Number(t.input.value)]))
+
+      const show = () => {
+        for (const t of inputs) {
+          t.output.textContent = t.format(Number(t.input.value))
+        }
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      for (const t of inputs) {
+        t.input.addEventListener('input', retune)
+        t.reset.addEventListener('click', () => {
+          t.input.value = String(t.start)
+          retune()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

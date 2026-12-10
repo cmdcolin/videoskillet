@@ -3,6 +3,8 @@ import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import type { Controls, ModSlot } from '../core/controls'
 import type { TvDisplay } from '../core/gpu/captionrom'
 
+export const PACKAGE_URL = 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
 export type SourceKind = 'video' | 'image'
 
 export interface EngineState {
@@ -61,12 +63,9 @@ export function engineCode(state: EngineState) {
       : [`engine.setTvDisplay(${literal({ corner, line })})`]),
   ]
   return [
-    "import { superviseEngine } from '@videoskillet/videoskillet'",
+    `import { Engine } from '${PACKAGE_URL}'`,
     '',
-    'superviseEngine(canvas, {',
-    '  adopt: engine => {',
-    ...body.map(l => `    ${l}`),
-    '  },',
-    '})',
+    'const engine = await Engine.create(canvas)',
+    ...body,
   ].join('\n')
 }
