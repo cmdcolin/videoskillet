@@ -128,7 +128,7 @@ export function TvSet({ antenna, power, children }: TvSetProps) {
           <span className={styles.grille} />
           {power === undefined ? null : (
             <>
-              <span className={styles.lamp} data-lit={power.on} />
+              <span className={styles.pilot} data-lit={power.on} />
               <button
                 type="button"
                 className={styles.setPower}
