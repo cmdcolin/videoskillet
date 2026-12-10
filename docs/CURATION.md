@@ -769,6 +769,34 @@ Two kinds of loop are exempt:
 `presets.test.ts` holds every group mixer loop without the oscillator within 30
 degrees of in phase, and names the ones that still turn.
 
+On 2026-12-10 a re-render of all 222 presets on the carousel clip (clean 26.6)
+found 33 under half the clean picture's saturation. Some are grey on purpose
+(power off, dead channel), and the keyer presets read grey only because the
+audit put a nearly colourless clip on B. The peak-hold loops got an engine fix:
+`loop colour framing` (`cfbFraming`) reads a frame stored on the other
+subcarrier phase two samples late, which inverts its carrier, so every lap comes
+back on the live frame's phase. It also takes the frame's half cycle out of the
+lap, so each loop switched to it had its delay snapped again. The camera loops
+lose a little colour on every pass through the encoder and decoder, and a chroma
+gain just over 1 makes that loss back up. Measured on the carousel clip:
+
+| preset                 | before | after | fix                             |
+| ---------------------- | -----: | ----: | ------------------------------- |
+| ringOnTheBeat          |   12.0 |  35.4 | framing                         |
+| bothLoops              |    1.5 |  21.1 | delay snapped, chroma gain 1.15 |
+| flagOnEveryLap         |   11.4 |  21.9 | chroma gain 1.15                |
+| shearedEveryGeneration |   11.9 |  16.6 | chroma gain 1.05                |
+| ladderClimb            |    3.1 |  14.9 | framing, delay snapped          |
+| ringStorm              |    5.5 |  19.2 | framing, delay snapped          |
+| strobeTrails           |    3.3 |  13.1 | framing, delay snapped          |
+| invertedRungs          |    9.8 |  14.8 | delay snapped                   |
+| threeServos            |   12.3 |  16.4 | chroma gain 1.15                |
+
+At a chroma gain of 1.15, `shearedEveryGeneration` flooded with flat green.
+`encoderWiredBackwards`, `latchedCameraLoop` and `servoWarp` stayed grey under
+every fix tried. Framing ends the shimmer that the blend of `ringLadder` and
+`ladderClimb` had.
+
 To find presets worth having alone, the 2026-12-09 round also screened 49
 layered combinations on a carousel clip, a night portrait and a wall of colour
 blocks. The seven that shipped, from `colourWalksOffTheEdges` to

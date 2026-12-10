@@ -1078,7 +1078,8 @@ export const PRESETS: PresetDef[] = [
       cfbMix: 0.9,
       cfbTrail: 0.9,
       cfbHold: 3,
-      cfbDelayUs: 1.537,
+      cfbDelayUs: 1.676,
+      cfbFraming: 1,
       noiseIre: 2,
       cfbGenlock: 1,
       cfbGain: 1.014,
@@ -1198,13 +1199,14 @@ export const PRESETS: PresetDef[] = [
     displayName: 'ladder climb',
     group: 'Feedback loops',
     blurb:
-      'Frame store walking six lines up per pass with its peak hold left on, so trails stack into a ladder and tear the picture off its own edges. The hold records every other frame, so on alternate frames the stored colour comes back inverted against the live picture, and the rungs flicker between two sets of colours.',
+      "Frame store walking six lines up per pass with its peak hold left on, so trails stack into a ladder and tear the picture off its own edges. The hold records every other frame, and the store keeps colour framing on its return, so the frames it holds come back on the live frame's phase and the rungs keep their colour.",
     patch: {
       cfbMix: 0.9,
       cfbGain: 1.014,
       cfbLines: -6,
       cfbTrail: 0.85,
-      cfbDelayUs: 0.14,
+      cfbDelayUs: 0.279,
+      cfbFraming: 1,
       noiseIre: 1.5,
       cfbGenlock: 1,
     },
@@ -1435,7 +1437,8 @@ export const PRESETS: PresetDef[] = [
     patch: {
       cfbMix: 0.9,
       cfbGain: 1,
-      cfbDelayUs: 0.9,
+      cfbDelayUs: 0.838,
+      cfbFraming: 1,
       cfbLines: 2,
       cfbRing: 0.55,
       cfbTrail: 0.8,
@@ -1453,7 +1456,8 @@ export const PRESETS: PresetDef[] = [
     patch: {
       cfbMix: 0.72,
       cfbGain: 1.02,
-      cfbDelayUs: 0.5,
+      cfbDelayUs: 0.419,
+      cfbFraming: 1,
       cfbLines: 3,
       cfbTrail: 0.6,
       chromaGain: 1.4,
@@ -1472,7 +1476,7 @@ export const PRESETS: PresetDef[] = [
     patch: {
       cfbMix: 0.78,
       cfbGain: -1.1,
-      cfbDelayUs: 1.2,
+      cfbDelayUs: 1.117,
       cfbLines: 60,
       cfbRing: 0.9,
       chromaGain: 1.6,
@@ -2055,8 +2059,9 @@ export const PRESETS: PresetDef[] = [
       fbRotateDeg: -1.5,
       cfbMix: 0.8,
       cfbGain: 1.04,
-      cfbDelayUs: 1.6,
+      cfbDelayUs: 1.537,
       cfbGenlock: 1,
+      chromaGain: 1.15,
     },
     // One routing, on the optical half only. Walking both at once makes a look
     // that never holds still long enough to read as either machine.
@@ -2190,6 +2195,7 @@ export const PRESETS: PresetDef[] = [
       fbVign: 0.12,
       fbBlack: 0.02,
       fbKnee: 0.65,
+      chromaGain: 1.15,
     },
     mod: [{ target: 'bendUs', source: 'sine', rateHz: 0.04, depth: 0.1 }],
   },
@@ -2224,6 +2230,7 @@ export const PRESETS: PresetDef[] = [
       fbGain: 1.16,
       fbZoom: 0.955,
       fbVign: 0.3,
+      chromaGain: 1.05,
     },
     // 0.12 of a 180-degree span is 22 degrees either side of 55, which stays
     // clear of both ends and of quadrature, where the shear stops.
@@ -4241,6 +4248,7 @@ export const PRESETS: PresetDef[] = [
       hvSagUs: 35,
       hvRing: 0.9,
       crtBloom: 0.6,
+      chromaGain: 1.15,
     },
   },
   {

@@ -627,12 +627,14 @@ describe('the mixer loop and the sync tip', () => {
 // of loop delay turns it a quarter more, so the stored frame comes back that far
 // round the wheel from the live one. A mixer loop at 80 to 135 degrees a lap
 // summed its generations to grey: on a moving clip `mixerLoop` measured a mean
-// saturation of 6 there, against 25 in phase (docs/CURATION.md).
+// saturation of 6 there, against 25 in phase (docs/CURATION.md). Loop colour
+// framing takes the frame's half cycle back out.
 describe('the mixer loop lap rotation', () => {
   const lapDegrees = (c: Controls) => {
     const samples = c.cfbDelayUs * 1e-6 * SAMPLE_RATE
+    const frame = c.cfbFraming > 0.5 ? 0 : 1
     const turn =
-      180 * (1 + c.cfbLines) + 90 * samples + (c.cfbGain < 0 ? 180 : 0)
+      180 * (frame + c.cfbLines) + 90 * samples + (c.cfbGain < 0 ? 180 : 0)
     const wrapped = ((turn % 360) + 360) % 360
     return wrapped > 180 ? wrapped - 360 : wrapped
   }
@@ -641,9 +643,6 @@ describe('the mixer loop lap rotation', () => {
   // and loops not yet retuned against this measurement.
   const turnsEveryLap = new Set([
     'meltdown',
-    'ringStorm',
-    'ringOnTheBeat',
-    'invertedRungs',
     'flipChain',
     'ringInTheShadows',
     'warpInTheHighlights',
@@ -651,7 +650,6 @@ describe('the mixer loop lap rotation', () => {
     'rungsInTheLight',
     'theHoleTheSubjectKeeps',
     'servoWarp',
-    'bothLoops',
   ])
 
   it('lands every lap of a loop-group mixer loop within 30 degrees of in phase', () => {
