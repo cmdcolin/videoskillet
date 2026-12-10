@@ -211,7 +211,9 @@ export function LabPage() {
             ) : null}
             <details key={story.id} className={styles.about}>
               <summary>How it works</summary>
-              <p>{story.says}</p>
+              {story.says.split('\n\n').map(paragraph => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
               {story.reading === undefined ? null : (
                 <>
                   <h3 className={styles.readingTitle}>Read more</h3>
