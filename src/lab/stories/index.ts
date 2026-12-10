@@ -20,7 +20,7 @@ export const STORIES: readonly Story[] = [
       'audioState.setVolume',
     ],
     Panel: ClickerPanel,
-    aerial: true,
+    drivesSet: true,
   },
   {
     id: 'loop',

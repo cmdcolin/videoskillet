@@ -15,6 +15,9 @@ export function LabPage() {
   const [storyId, setStoryId] = useState(storyFromHash)
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
   const [ears, setEars] = useState(EARS_AT_REST)
+  const [powerPresses, setPowerPresses] = useState(0)
+  const [lit, setLit] = useState(true)
+  const drives = story.drivesSet === true
 
   const portrait = useRef<ImageBitmap | null>(null)
   const showPortrait = () => {
@@ -60,7 +63,12 @@ export function LabPage() {
         </ul>
       </nav>
       <main className={styles.main}>
-        <TvSet ears={ears} onEars={story.aerial === true ? setEars : undefined}>
+        <TvSet
+          ears={ears}
+          lit={lit}
+          onEars={drives ? setEars : undefined}
+          onPower={drives ? () => setPowerPresses(n => n + 1) : undefined}
+        >
           <div className={styles.stage}>
             <canvas ref={canvasRef} className={styles.canvas} />
             {engine !== null && story.Stage !== undefined ? (
@@ -70,6 +78,8 @@ export function LabPage() {
                 showPicture={showPicture}
                 showPortrait={showPortrait}
                 ears={ears}
+                powerPresses={powerPresses}
+                setLit={setLit}
               />
             ) : null}
             {rebuilding === null ? null : (
@@ -92,6 +102,8 @@ export function LabPage() {
               showPicture={showPicture}
               showPortrait={showPortrait}
               ears={ears}
+              powerPresses={powerPresses}
+              setLit={setLit}
             />
           ) : null}
           <p>{story.hint}</p>

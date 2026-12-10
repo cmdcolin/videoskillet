@@ -8,6 +8,8 @@ export interface StoryProps {
   showPicture: (picture: Picture) => void
   showPortrait: () => void
   ears: Ears
+  powerPresses: number
+  setLit: (lit: boolean) => void
 }
 
 export interface Story {
@@ -16,7 +18,7 @@ export interface Story {
   hint: string
   says: string
   calls: readonly string[]
-  aerial?: boolean
+  drivesSet?: boolean
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }
