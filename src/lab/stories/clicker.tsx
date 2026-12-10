@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
+import { pickup, usePlanes } from '../aerial'
+import { CUTS, ROOM, SUFFIX, tvVideo } from '../broadcast'
 import styles from '../lab.module.css'
 import {
   BROADCAST,
@@ -15,30 +17,68 @@ import {
 } from '../looks'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
-import guide from '../tvGuide.json'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
+import type { Ears } from '../aerial'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Tape } from '../tuner'
 
 interface Station {
   look: Look
+  tower: Ears
   snow: number
   mistune: number
   listing: string
 }
 
 const STATIONS: ReadonlyMap<number, Station> = new Map([
-  [2, { look: BROADCAST, snow: 0.08, mistune: 0, listing: 'Cartoons' }],
-  [4, { look: TIRED_TAPE, snow: 0, mistune: 0, listing: 'Commercials' }],
-  [5, { look: UHF_GHOSTS, snow: 0.18, mistune: 0.2, listing: 'Classroom' }],
-  [7, { look: FRINGE, snow: 0.35, mistune: 0.6, listing: 'Superman' }],
+  [
+    2,
+    {
+      look: BROADCAST,
+      tower: { left: -0.5, right: 0.35 },
+      snow: 0.08,
+      mistune: 0,
+      listing: 'Cartoons',
+    },
+  ],
+  [
+    4,
+    {
+      look: TIRED_TAPE,
+      tower: { left: -0.2, right: 0.65 },
+      snow: 0,
+      mistune: 0,
+      listing: 'Commercials',
+    },
+  ],
+  [
+    5,
+    {
+      look: UHF_GHOSTS,
+      tower: { left: -1.1, right: 0.1 },
+      snow: 0.18,
+      mistune: 0.2,
+      listing: 'Classroom',
+    },
+  ],
+  [
+    7,
+    {
+      look: FRINGE,
+      tower: { left: -0.9, right: 1.1 },
+      snow: 0.35,
+      mistune: 0.6,
+      listing: 'Superman',
+    },
+  ],
   [
     9,
     {
       look: NEGATIVE_ZEBRA,
+      tower: { left: -0.35, right: 0.15 },
       snow: 0.02,
       mistune: -0.05,
       listing: 'Betty Boop',
@@ -48,12 +88,22 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
     11,
     {
       look: PUBLIC_ACCESS_LOOP,
+      tower: { left: 0.15, right: 0.95 },
       snow: 0.06,
       mistune: 0,
       listing: 'Public access',
     },
   ],
-  [13, { look: SCRAMBLED, snow: 0.05, mistune: 0, listing: 'Premium' }],
+  [
+    13,
+    {
+      look: SCRAMBLED,
+      tower: { left: -1.25, right: -0.35 },
+      snow: 0.05,
+      mistune: 0,
+      listing: 'Premium',
+    },
+  ],
 ])
 
 const FIRST = 2
@@ -66,19 +116,6 @@ const VOLUME_STEPS = 16
 const START_VOLUME = 12
 const READOUT_MS = 3000
 const ENTRY_MS = 1800
-
-const AV1 =
-  document
-    .createElement('video')
-    .canPlayType('video/mp4; codecs="av01.0.04M.08, mp4a.40.2"') !== ''
-const SUFFIX = AV1 ? '.av1.mp4' : '.h264.mp4'
-
-const CUTS: ReadonlyMap<number, readonly string[]> = new Map(
-  guide.channels.map(c => [
-    c.number,
-    c.cuts.map(cut => `${cut.base}${SUFFIX}`),
-  ]),
-)
 
 interface Cue {
   t: number
@@ -103,6 +140,26 @@ const STATION_BUG = {
   cgEdgeY: 3,
 }
 
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v))
+
+function aerial(station: Station, ears: Ears) {
+  const caught = pickup(ears, station.tower)
+  const lookGhost = station.look.patch.ghostGain ?? 0
+  return {
+    rfSnow: 1 - (1 - station.snow) * (1 - caught.snow),
+    ghostGain: clamp(lookGhost + caught.ghostGain, -0.7, 0.7),
+    ghostDelayUs:
+      Math.abs(caught.ghostGain) > Math.abs(lookGhost)
+        ? caught.ghostDelayUs
+        : (station.look.patch.ghostDelayUs ?? caught.ghostDelayUs),
+    buzzLevel: caught.buzzLevel,
+  }
+}
+
+const reach = (station: Station | undefined, ears: Ears): Partial<Controls> =>
+  station === undefined ? {} : aerial(station, ears)
+
 const SETTLE_MS = 450
 const WEAK = { rfSnow: 0.45, rfMistuneMHz: 1.6, vHold: 0.1, vFreqHz: 57.5 }
 const OFF_AIR = { rfSnow: 1, rfMistuneMHz: 1.2, vHold: 0.1, vFreqHz: 57.5 }
@@ -113,7 +170,6 @@ const AFTERGLOW = {
   crtHalation: 0.6,
 }
 const DARK = { vSize: 0.01, crtCutoff: 0.97 }
-const ROOM = { dry: 1, reverb: 0 }
 const TUNE_IN = [0.05, 0.75] as const
 
 const ease = (t: number) => 1 - (1 - t) ** 3
@@ -201,6 +257,7 @@ export function ClickerPanel({
   engine,
   showPicture,
   showPortrait,
+  ears,
 }: StoryProps) {
   const [number, setNumber] = useState<number>(FIRST)
   const [previous, setPrevious] = useState<number>(FIRST)
@@ -216,16 +273,12 @@ export function ClickerPanel({
   const [lineText, setLineText] = useState('')
   const [captioned, setCaptioned] = useState(false)
   const [faults, setFaults] = useState<Partial<Controls>>({})
-  const [video] = useState(() => {
-    const el = document.createElement('video')
-    el.crossOrigin = 'anonymous'
-    el.muted = true
-    el.loop = true
-    el.playsInline = true
-    return el
-  })
+  const [video] = useState(tvVideo)
   const [tapes] = useState(() => tuner(CUTS))
   const playing = useRef<Tape | null>(null)
+  const aimed = useRef(ears)
+  const steady = useRef<Partial<Controls>>({})
+  usePlanes(engine, steady, on && STATIONS.has(number))
 
   useEffect(() => {
     tapes.prime([2, 4, 5, 13, 11, 7, 9])
@@ -242,9 +295,11 @@ export function ClickerPanel({
         station === undefined ? '' : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
       )
       engine.sendCaption('')
+      steady.current = reach(station, aimed.current)
       const patch: Partial<Controls> = {
         cc: captioned ? 1 : 0,
         ...station?.look.patch,
+        ...steady.current,
         ...(station === undefined ? {} : STATION_BUG),
         ...(station === undefined ? OFF_AIR : WEAK),
         ...faults,
@@ -269,7 +324,7 @@ export function ClickerPanel({
         )
       }
       const locked = {
-        rfSnow: station?.snow ?? 1,
+        rfSnow: steady.current.rfSnow ?? 1,
         rfMistuneMHz: station?.mistune ?? OFF_AIR.rfMistuneMHz,
         vHold: station?.look.patch.vHold ?? DEFAULT_CONTROLS.vHold,
         vFreqHz: station?.look.patch.vFreqHz ?? DEFAULT_CONTROLS.vFreqHz,
@@ -347,6 +402,15 @@ export function ClickerPanel({
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, number, video, tapes, on])
+
+  useEffect(() => {
+    aimed.current = ears
+    const station = STATIONS.get(number)
+    if (on && station !== undefined) {
+      steady.current = reach(station, ears)
+      engine.applyControls(steady.current)
+    }
+  }, [engine, ears, number, on])
 
   useEffect(() => {
     video.muted = !sound

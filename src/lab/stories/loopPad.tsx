@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
 
+import { useBroadcast } from '../broadcast'
 import styles from '../lab.module.css'
 import { COLOUR_WALKS, wear } from '../looks'
 
 import type { StoryProps } from '../story'
 import type { PointerEvent } from 'react'
 
+const STATION = 2
 const TURN_DEG = 1.2
 const ZOOM_IN = 0.985
 const ZOOM_OUT = 1.025
@@ -22,7 +24,12 @@ const camera = (x: number, y: number) => ({
   fbZoom: ZOOM_OUT + (ZOOM_IN - ZOOM_OUT) * y,
 })
 
-export function LoopPadPanel({ engine }: StoryProps) {
+export function LoopPadPanel({
+  engine,
+  showPicture,
+  showPortrait,
+}: StoryProps) {
+  useBroadcast(engine, STATION, showPicture, showPortrait)
   const [at, setAt] = useState({ x: 0.5, y: 0.55 })
   const [held, setHeld] = useState(false)
 

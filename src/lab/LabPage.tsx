@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { EARS_AT_REST } from './aerial'
 import styles from './lab.module.css'
 import { STORIES } from './stories'
+import { TvSet } from './TvSet'
 import { useLabEngine } from './useLabEngine'
 
 const storyFromHash = () =>
@@ -12,6 +14,7 @@ export function LabPage() {
   const { engine, fatal, rebuilding, showPicture } = useLabEngine(canvasRef)
   const [storyId, setStoryId] = useState(storyFromHash)
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
+  const [ears, setEars] = useState(EARS_AT_REST)
 
   const portrait = useRef<ImageBitmap | null>(null)
   const showPortrait = () => {
@@ -57,34 +60,38 @@ export function LabPage() {
         </ul>
       </nav>
       <main className={styles.main}>
-        <div className={styles.stage}>
-          <canvas ref={canvasRef} className={styles.canvas} />
-          {engine !== null && story.Stage !== undefined ? (
-            <story.Stage
-              key={story.id}
-              engine={engine}
-              showPicture={showPicture}
-              showPortrait={showPortrait}
-            />
-          ) : null}
-          {rebuilding === null ? null : (
-            <p className={styles.notice}>Replacing the GPU device…</p>
-          )}
-          {fatal === null ? null : (
-            <div className={styles.fatal}>
-              <h2>{fatal.title}</h2>
-              <p>{fatal.body}</p>
-            </div>
-          )}
-        </div>
+        <TvSet ears={ears} onEars={story.aerial === true ? setEars : undefined}>
+          <div className={styles.stage}>
+            <canvas ref={canvasRef} className={styles.canvas} />
+            {engine !== null && story.Stage !== undefined ? (
+              <story.Stage
+                key={story.id}
+                engine={engine}
+                showPicture={showPicture}
+                showPortrait={showPortrait}
+                ears={ears}
+              />
+            ) : null}
+            {rebuilding === null ? null : (
+              <p className={styles.notice}>Replacing the GPU device…</p>
+            )}
+            {fatal === null ? null : (
+              <div className={styles.fatal}>
+                <h2>{fatal.title}</h2>
+                <p>{fatal.body}</p>
+              </div>
+            )}
+          </div>
+        </TvSet>
         <section className={styles.docs}>
           <h2>{story.name}</h2>
           {engine !== null && story.Panel !== undefined ? (
             <story.Panel
-              key={story.id}
+              key={`${story.id}-panel`}
               engine={engine}
               showPicture={showPicture}
               showPortrait={showPortrait}
+              ears={ears}
             />
           ) : null}
           <p>{story.hint}</p>
