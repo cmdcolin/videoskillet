@@ -260,11 +260,12 @@ export function ClickerPanel({
   ears,
   on,
   setOn,
+  sound,
+  setSound,
 }: StoryProps) {
   const [number, setNumber] = useState<number>(FIRST)
   const [previous, setPrevious] = useState<number>(FIRST)
   const [entry, setEntry] = useState('')
-  const [sound, setSound] = useState(false)
   const [volume, setVolume] = useState(START_VOLUME)
   const [muted, setMuted] = useState(false)
   const [presses, setPresses] = useState(0)
@@ -414,6 +415,7 @@ export function ClickerPanel({
   }, [engine, ears, number, on])
 
   useEffect(() => {
+    if (sound) engine.audioState.routeMedia([video], ROOM)
     video.muted = !sound
     engine.setSoundOut(sound && on)
   }, [engine, video, sound, on])

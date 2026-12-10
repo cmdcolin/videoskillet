@@ -4,99 +4,137 @@ import { EAR_LIMIT } from './aerial'
 import styles from './lab.module.css'
 
 import type { Ears } from './aerial'
-import type { PointerEvent, ReactNode } from 'react'
+import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 
 const ROD = 94
 const BASE = { x: 100, y: 96 }
+const KEY_STEP = 0.04
+const KEY_TURNS: Readonly<Record<string, number>> = {
+  ArrowLeft: -KEY_STEP,
+  ArrowDown: -KEY_STEP,
+  ArrowRight: KEY_STEP,
+  ArrowUp: KEY_STEP,
+  PageDown: -KEY_STEP * 5,
+  PageUp: KEY_STEP * 5,
+}
+
+const limit = (angle: number) =>
+  Math.min(EAR_LIMIT, Math.max(-EAR_LIMIT, angle))
+
+const degrees = (angle: number) => Math.round((angle * 180) / Math.PI)
 
 const tip = (angle: number) => ({
   x: BASE.x + ROD * Math.sin(angle),
   y: BASE.y - ROD * Math.cos(angle),
 })
 
-function Rod({ angle }: { angle: number }) {
-  const end = tip(angle)
-  return (
-    <>
-      <line x1={BASE.x} y1={BASE.y} x2={end.x} y2={end.y} />
-      <circle cx={end.x} cy={end.y} r={3.2} />
-    </>
-  )
-}
-
 const angleAt = (e: PointerEvent<SVGSVGElement>) => {
   const r = e.currentTarget.getBoundingClientRect()
   const x = ((e.clientX - r.left) / r.width) * 200
   const y = ((e.clientY - r.top) / r.height) * 100
-  return Math.min(
-    EAR_LIMIT,
-    Math.max(-EAR_LIMIT, Math.atan2(x - BASE.x, BASE.y - y)),
+  return limit(Math.atan2(x - BASE.x, BASE.y - y))
+}
+
+interface RodProps {
+  name: string
+  angle: number
+  onTurn: (angle: number) => void
+}
+
+function Rod({ name, angle, onTurn }: RodProps) {
+  const end = tip(angle)
+  const onKeyDown = (e: KeyboardEvent<SVGGElement>) => {
+    const step = KEY_TURNS[e.key]
+    if (step !== undefined) {
+      e.preventDefault()
+      e.stopPropagation()
+      onTurn(limit(angle + step))
+    }
+  }
+  return (
+    <g
+      className={styles.rod}
+      tabIndex={0}
+      role="slider"
+      aria-label={`${name} rod`}
+      aria-orientation="horizontal"
+      aria-valuemin={degrees(-EAR_LIMIT)}
+      aria-valuemax={degrees(EAR_LIMIT)}
+      aria-valuenow={degrees(angle)}
+      aria-valuetext={`${degrees(angle)} degrees`}
+      onKeyDown={onKeyDown}
+    >
+      <line x1={BASE.x} y1={BASE.y} x2={end.x} y2={end.y} />
+      <circle cx={end.x} cy={end.y} r={3.2} />
+    </g>
+  )
+}
+
+function Antenna({
+  ears,
+  onEars,
+}: {
+  ears: Ears
+  onEars: (ears: Ears) => void
+}) {
+  const [held, setHeld] = useState<keyof Ears | null>(null)
+
+  const turn = (rod: keyof Ears, angle: number) =>
+    onEars({ ...ears, [rod]: angle })
+
+  return (
+    <svg
+      className={styles.ears}
+      viewBox="0 0 200 100"
+      role="group"
+      aria-label="Rabbit-ear antenna"
+      onPointerDown={e => {
+        const a = angleAt(e)
+        const rod =
+          Math.abs(a - ears.left) < Math.abs(a - ears.right) ? 'left' : 'right'
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setHeld(rod)
+        turn(rod, a)
+      }}
+      onPointerMove={e => {
+        if (held !== null) turn(held, angleAt(e))
+      }}
+      onPointerUp={() => setHeld(null)}
+      onPointerCancel={() => setHeld(null)}
+    >
+      <Rod name="Left" angle={ears.left} onTurn={a => turn('left', a)} />
+      <Rod name="Right" angle={ears.right} onTurn={a => turn('right', a)} />
+      <path
+        className={styles.earsBase}
+        d="M78 100 Q78 85 100 85 Q122 85 122 100 Z"
+      />
+    </svg>
   )
 }
 
 interface TvSetProps {
-  ears: Ears
-  on: boolean
-  onEars?: (ears: Ears) => void
-  onPower?: () => void
+  antenna?: { ears: Ears; onEars: (ears: Ears) => void }
+  power?: { on: boolean; onPower: () => void }
   children: ReactNode
 }
 
-export function TvSet({ ears, on, onEars, onPower, children }: TvSetProps) {
-  const [held, setHeld] = useState<keyof Ears | null>(null)
-
-  const turn = (e: PointerEvent<SVGSVGElement>, rod: keyof Ears) =>
-    onEars?.({ ...ears, [rod]: angleAt(e) })
-
+export function TvSet({ antenna, power, children }: TvSetProps) {
   return (
     <div className={styles.set}>
-      <svg
-        className={styles.ears}
-        data-live={onEars !== undefined}
-        viewBox="0 0 200 100"
-        role={onEars === undefined ? undefined : 'img'}
-        aria-label={
-          onEars === undefined ? undefined : 'Rabbit-ear antenna: drag a rod'
-        }
-        aria-hidden={onEars === undefined}
-        onPointerDown={e => {
-          if (onEars !== undefined) {
-            const a = angleAt(e)
-            const rod =
-              Math.abs(a - ears.left) < Math.abs(a - ears.right)
-                ? 'left'
-                : 'right'
-            e.currentTarget.setPointerCapture(e.pointerId)
-            setHeld(rod)
-            turn(e, rod)
-          }
-        }}
-        onPointerMove={e => {
-          if (held !== null) turn(e, held)
-        }}
-        onPointerUp={() => setHeld(null)}
-        onPointerCancel={() => setHeld(null)}
-      >
-        <Rod angle={ears.left} />
-        <Rod angle={ears.right} />
-        <path
-          className={styles.earsBase}
-          d="M78 100 Q78 85 100 85 Q122 85 122 100 Z"
-        />
-      </svg>
+      {antenna === undefined ? null : <Antenna {...antenna} />}
       <div className={styles.cabinet}>
         <div className={styles.bezel}>{children}</div>
         <div className={styles.fascia}>
           <span className={styles.grille} />
-          {onPower === undefined ? null : (
+          {power === undefined ? null : (
             <>
-              <span className={styles.lamp} data-lit={on} />
+              <span className={styles.lamp} data-lit={power.on} />
               <button
                 type="button"
                 className={styles.setPower}
                 aria-label="Power"
-                aria-pressed={on}
-                onClick={onPower}
+                aria-pressed={power.on}
+                onClick={power.onPower}
               />
             </>
           )}

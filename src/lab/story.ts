@@ -10,6 +10,8 @@ export interface StoryProps {
   ears: Ears
   on: boolean
   setOn: Dispatch<SetStateAction<boolean>>
+  sound: boolean
+  setSound: (sound: boolean) => void
 }
 
 export interface Story {

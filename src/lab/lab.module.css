@@ -76,8 +76,18 @@
   touch-action: none;
 }
 
-.ears[data-live='true'] {
+.ears {
   cursor: grab;
+}
+
+.rod {
+  outline: none;
+}
+
+.rod:focus-visible line,
+.rod:focus-visible circle {
+  stroke: var(--accent);
+  fill: var(--accent);
 }
 
 .ears line {
