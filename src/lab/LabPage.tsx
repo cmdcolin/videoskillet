@@ -67,7 +67,7 @@ export function LabPage() {
           Lab
         </h1>
         <p className={styles.lede}>
-          Small instruments built on the published engine alone.
+          Small experiments with old TV signals.
         </p>
         <ul className={styles.stories}>
           {STORIES.map(s => (
