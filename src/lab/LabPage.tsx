@@ -48,10 +48,10 @@ export function LabPage() {
   return (
     <div className={styles.lab}>
       <nav className={styles.sidebar}>
-        <a className={styles.home} href="../">
-          videoskillet
-        </a>
         <h1 className={styles.title}>
+          <a className={styles.home} href="../">
+            videoskillet
+          </a>
           <svg
             className={styles.flask}
             viewBox="0 0 24 24"

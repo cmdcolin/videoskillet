@@ -13,20 +13,25 @@
 }
 
 .home {
+  margin-right: 0.4em;
   color: var(--fg3);
-  font-size: var(--fs-xs);
+  font-weight: normal;
   text-decoration: none;
 }
 
+.home:hover {
+  color: var(--fg);
+}
+
 .title {
-  margin: var(--space-xs) 0 var(--space-2xs);
+  margin: 0 0 var(--space-2xs);
   font-size: var(--fs-lg);
 }
 
 .flask {
   width: 1.1em;
   height: 1.1em;
-  margin-right: 0.3em;
+  margin-right: 0.2em;
   vertical-align: -0.18em;
 }
 
