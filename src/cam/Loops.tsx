@@ -72,6 +72,7 @@ export function LoopKnobs(props: {
   const { part } = props
   const [more, setMore] = useState(false)
   const camBus = cameraBusShare(props.controls)
+  const off = part !== 'key' && props.controls[MIX_KEY[part]] === 0
   const shown = LOOP_PARTS.find(p => p.part === part) ?? LOOP_PARTS[0]!
   const defs =
     part === 'key'
@@ -84,12 +85,12 @@ export function LoopKnobs(props: {
       <p className={styles.about}>
         {shown.name}: {shown.about}
       </p>
-      {part !== 'key' && props.controls[MIX_KEY[part]] === 0 ? (
+      {off ? (
         <p className={styles.about}>
           mix is at 0, so this loop is off until you turn mix up
         </p>
       ) : null}
-      {part === 'camera' && camBus !== 1 ? (
+      {part === 'camera' && !off && camBus !== 1 ? (
         <p className={styles.about}>{cameraBusNote(camBus)}</p>
       ) : null}
       {part === 'key' ? (
