@@ -212,6 +212,20 @@ export function LabPage() {
             <details key={story.id} className={styles.about}>
               <summary>How it works</summary>
               <p>{story.says}</p>
+              {story.reading === undefined ? null : (
+                <>
+                  <h3 className={styles.readingTitle}>Read more</h3>
+                  <ul className={styles.reading}>
+                    {story.reading.map(r => (
+                      <li key={r.url}>
+                        <a href={r.url} target="_blank" rel="noreferrer">
+                          {r.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </details>
           </div>
         </div>

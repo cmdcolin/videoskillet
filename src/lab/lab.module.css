@@ -980,6 +980,17 @@
   cursor: pointer;
 }
 
+.readingTitle {
+  margin: var(--space-sm) 0 var(--space-2xs);
+  font-size: var(--fs-sm);
+}
+
+.reading {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: var(--fs-sm);
+}
+
 .drawing {
   margin-bottom: var(--space-md);
   line-height: normal;
