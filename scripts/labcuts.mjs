@@ -53,6 +53,17 @@ const CHANNELS = [
     shows: ['DuckandC1951', 'GoodTabl1951', 'MindYour1953'],
   },
   {
+    number: 6,
+    shows: [
+      'Coke_Commercial',
+      'ShastaSodaCommercial-Frankenstein',
+      'Sugar_Crisps_Ad1',
+      'DuMont_Set_Commercial',
+      'UNIVAC-AD-2',
+      'DeSoto5',
+    ],
+  },
+  {
     number: 7,
     shows: [
       'superman_electric_earthquake',

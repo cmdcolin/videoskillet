@@ -153,6 +153,47 @@
       ]
     },
     {
+      "number": 6,
+      "cuts": [
+        {
+          "show": "Coke_Commercial",
+          "base": "https://myloveydove.com/videoskillet/lab/coke-commercial-1"
+        },
+        {
+          "show": "ShastaSodaCommercial-Frankenstein",
+          "base": "https://myloveydove.com/videoskillet/lab/shastasodacommercial-frankenstein-1"
+        },
+        {
+          "show": "Sugar_Crisps_Ad1",
+          "base": "https://myloveydove.com/videoskillet/lab/sugar-crisps-ad1-1"
+        },
+        {
+          "show": "Sugar_Crisps_Ad1",
+          "base": "https://myloveydove.com/videoskillet/lab/sugar-crisps-ad1-2"
+        },
+        {
+          "show": "DuMont_Set_Commercial",
+          "base": "https://myloveydove.com/videoskillet/lab/dumont-set-commercial-1"
+        },
+        {
+          "show": "DuMont_Set_Commercial",
+          "base": "https://myloveydove.com/videoskillet/lab/dumont-set-commercial-2"
+        },
+        {
+          "show": "UNIVAC-AD-2",
+          "base": "https://myloveydove.com/videoskillet/lab/univac-ad-2-1"
+        },
+        {
+          "show": "DeSoto5",
+          "base": "https://myloveydove.com/videoskillet/lab/desoto5-1"
+        },
+        {
+          "show": "DeSoto5",
+          "base": "https://myloveydove.com/videoskillet/lab/desoto5-2"
+        }
+      ]
+    },
+    {
       "number": 7,
       "cuts": [
         {

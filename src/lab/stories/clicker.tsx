@@ -6,6 +6,7 @@ import { pickup, usePlanes } from '../aerial'
 import { CUTS, ROOM, SUFFIX, tvVideo } from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
+import { useGuide } from '../guide'
 import styles from '../lab.module.css'
 import {
   BROADCAST,
@@ -40,6 +41,7 @@ interface Station {
   mistune: number
   listing: string
   wired?: boolean
+  guide?: boolean
 }
 
 const STATIONS: ReadonlyMap<number, Station> = new Map([
@@ -82,6 +84,17 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       snow: 0.18,
       mistune: 0.2,
       listing: 'Classroom (UHF ghosts)',
+    },
+  ],
+  [
+    6,
+    {
+      look: BROADCAST,
+      tower: { left: -0.35, right: 0.25 },
+      snow: 0.05,
+      mistune: 0,
+      listing: 'Guide (listings crawl)',
+      guide: true,
     },
   ],
   [
@@ -312,7 +325,9 @@ export function ClickerPanel({
     video.pause()
     if (on) {
       engine.setCaption(
-        station === undefined || station.wired === true
+        station === undefined ||
+          station.wired === true ||
+          station.guide === true
           ? ''
           : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
       )
@@ -403,6 +418,7 @@ export function ClickerPanel({
   }, [engine, number, video, tapes, on])
 
   const deck = useDeck(engine, video, on && wired)
+  useGuide(engine, on && STATIONS.get(number)?.guide === true)
 
   useEffect(() => {
     aimed.current = ears
