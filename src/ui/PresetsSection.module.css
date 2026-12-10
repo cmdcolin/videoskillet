@@ -268,3 +268,23 @@ div.viewSwitch {
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+
+.favBtn {
+  composes: outline from './ui.module.css';
+  margin: var(--space-2xs) 0 var(--space-xs);
+}
+.favBtnOn {
+  color: var(--edit);
+}
+.favMark {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  color: var(--edit);
+  font-size: var(--fs-sm);
+  line-height: 1;
+  text-shadow:
+    0 0 2px #000,
+    0 0 2px #000;
+  pointer-events: none;
+}

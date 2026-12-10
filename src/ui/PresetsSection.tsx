@@ -20,6 +20,7 @@ import { usePersistedFlag } from './storage'
 import { subtleLoop } from './subtleLoop'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 import ui from './ui.module.css'
+import { useFavouritePresets } from './useFavouritePresets'
 import { useClickWord } from './useMediaQuery'
 import { useRecentPresets } from './useRecentPresets'
 
@@ -138,6 +139,10 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
         the one you picked does and how many controls it moves. “this look” in
         the bar above then lists every one of them as a live row you can drag.
       </p>
+      <p className={ui.helpText}>
+        The favourite button under the presets keeps the one you picked in a row
+        of its own at the top, saved in this browser.
+      </p>
       <div className={ui.muted}>
         A mix lasts only until something else moves the look (a slider, mutate,
         a saved look). Then the fills reset, since a blended look can’t be
@@ -182,6 +187,7 @@ function PresetButton(props: {
   weight: number
   active: boolean
   edited: boolean
+  favourite: boolean
   onApply: (name: string, patch: Partial<Controls>) => void
   onMixStart: () => void
   onMix: (name: string, w: number) => void
@@ -381,6 +387,11 @@ function PresetButton(props: {
     >
       {props.tile ? <TileFace def={props.def} /> : presetLabel(props.def)}
       {props.edited ? <span className={styles.editedDot} /> : null}
+      {props.favourite ? (
+        <span className={styles.favMark} aria-label="favourite">
+          ★
+        </span>
+      ) : null}
     </button>
   )
 }
@@ -412,6 +423,7 @@ function PresetCatalog(props: {
   const click = useClickWord()
   const [hintDismissed, setHintDismissed] = usePersistedFlag(HINT_STORE)
   const { recent, noteUse } = useRecentPresets()
+  const { favourites, toggleFavourite } = useFavouritePresets()
   // The hovered preset's blurb takes over the caption line: faster to browse
   // than the tooltip delay, and the only way touch users ever see the blurbs.
   const [hovered, setHovered] = useState<string | null>(null)
@@ -427,7 +439,7 @@ function PresetCatalog(props: {
     ...recent,
     ...STARTERS,
   ]) {
-    if (live.size < SHORTLIST_MAX) live.add(name)
+    if (live.size < SHORTLIST_MAX && !favourites.has(name)) live.add(name)
   }
   // What the row keeps while a pointer is inside it. Membership moves on its own
   // clock — a roll's recipe arrives as weights, and weights only count once the
@@ -446,7 +458,13 @@ function PresetCatalog(props: {
   // renders, and a row that grows for as long as a hand rests on it.
   const [pinned, setPinned] = useState<Set<string> | null>(null)
   const picked = pinned ?? live
-  const shortlist = PRESETS.filter(p => picked.has(p.name))
+  const shortlist = PRESETS.filter(
+    p => picked.has(p.name) && !favourites.has(p.name),
+  )
+  const starred = PRESETS.filter(p => favourites.has(p.name))
+  const chosen = PRESETS.find(
+    p => p.name === (props.active?.name ?? props.lastPreset),
+  )
 
   // The caption describes the chip under the pointer, so it may only name a
   // chip that is on screen. A chip can still go out from under a pointer that
@@ -454,7 +472,9 @@ function PresetCatalog(props: {
   // vanishes fires no pointerleave, which left the caption describing a preset
   // nobody was on.
   const hoveredDef = PRESETS.find(
-    p => p.name === hovered && (props.showAll || picked.has(p.name)),
+    p =>
+      p.name === hovered &&
+      (props.showAll || picked.has(p.name) || favourites.has(p.name)),
   )
   const presetCaption = hoveredDef
     ? hoveredDef.blurb
@@ -483,6 +503,7 @@ function PresetCatalog(props: {
       weight={props.weights.get(p.name) ?? 0}
       active={props.active?.name === p.name}
       edited={props.active === undefined && props.lastPreset === p.name}
+      favourite={favourites.has(p.name)}
       onApply={(name, patch) => {
         noteUse(name)
         props.onApplyPreset(name, patch)
@@ -514,6 +535,14 @@ function PresetCatalog(props: {
           </button>
         </div>
       )}
+      {starred.length === 0 ? null : (
+        <div className={styles.presetGroup}>
+          <div className={styles.grpLabel}>Favourites</div>
+          <div className={props.tiles ? styles.tiles : undefined}>
+            {starred.map(renderButton)}
+          </div>
+        </div>
+      )}
       {props.showAll ? null : (
         // The pin goes on the row rather than on each chip: enter and leave
         // don't fire for a move between two chips inside it, so this is one
@@ -522,9 +551,13 @@ function PresetCatalog(props: {
         // none of it — it renders every preset in table order, so there is
         // nothing there for membership to change.
         <div
+          className={starred.length === 0 ? undefined : styles.presetGroup}
           onPointerEnter={() => setPinned(live)}
           onPointerLeave={() => setPinned(null)}
         >
+          {starred.length === 0 ? null : (
+            <div className={styles.grpLabel}>Recent</div>
+          )}
           {props.tiles ? (
             <div className={styles.tiles}>{shortlist.map(renderButton)}</div>
           ) : (
@@ -577,6 +610,19 @@ function PresetCatalog(props: {
           )}
           {presetCaption}
         </div>
+        {chosen === undefined || chosen.name === 'clean' ? null : (
+          <button
+            className={cx(
+              styles.favBtn,
+              favourites.has(chosen.name) && styles.favBtnOn,
+            )}
+            aria-pressed={favourites.has(chosen.name)}
+            onClick={() => toggleFavourite(chosen.name)}
+          >
+            {favourites.has(chosen.name) ? '★' : '☆'} favourite “
+            {presetLabel(chosen)}”
+          </button>
+        )}
       </div>
     </>
   )
@@ -597,6 +643,7 @@ export function PresetMatches(props: {
 }) {
   const [asText] = usePersistedFlag(TEXT_STORE)
   const { noteUse } = useRecentPresets()
+  const { favourites } = useFavouritePresets()
   return props.hits.length === 0 ? null : (
     <div className={styles.presetGroup}>
       <div className={styles.grpLabel}>presets</div>
@@ -609,6 +656,7 @@ export function PresetMatches(props: {
             weight={props.weights.get(def.name) ?? 0}
             active={props.active?.name === def.name}
             edited={props.active === undefined && props.lastPreset === def.name}
+            favourite={favourites.has(def.name)}
             onApply={(name, patch) => {
               noteUse(name)
               props.onApplyPreset(name, patch)
