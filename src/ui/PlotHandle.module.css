@@ -9,6 +9,10 @@
   cursor: ew-resize;
 }
 
+.handle[data-axis='y'] .hit {
+  cursor: ns-resize;
+}
+
 .handle[data-axis='xy'] .hit {
   cursor: move;
 }

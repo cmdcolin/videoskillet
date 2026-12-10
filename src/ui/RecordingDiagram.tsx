@@ -17,7 +17,15 @@ import { BoxRows, Boxes, Diagram, Label, Wire } from './DiagramParts'
 import { PlotHandle } from './PlotHandle'
 import { PlotProbe } from './PlotProbe'
 import own from './RecordingDiagram.module.css'
-import { BAR, barLine, chromaOn, fmCeiling, playBack } from './recordModel'
+import {
+  BAR,
+  barLine,
+  chromaOn,
+  FM_CEILING_HI,
+  FM_CEILING_LO,
+  fmCeiling,
+  playBack,
+} from './recordModel'
 import { magnitude, response } from './response'
 import { RECORDING_KEYS, RECORDING_OPENS as OPENS } from './schematicKeys'
 
@@ -46,6 +54,9 @@ const GAIN_TOPS = [2, 5, 15]
 const MHZ_MAX = 6
 const POINTS = 121
 const LINE = barLine()
+const CEILING_HANDLE_X = BAR_PLOT.right - 14
+
+type Part = keyof typeof OPENS
 
 const barX = (n: number) =>
   BAR_PLOT.left +
@@ -53,6 +64,8 @@ const barX = (n: number) =>
 const usX = (us: number) => barX(us * 1e-6 * SAMPLE_RATE)
 const ireY = (ire: number) =>
   PLOT.bottom - ((PLOT.bottom - PLOT.top) * (ire - IRE_LO)) / (IRE_HI - IRE_LO)
+const yIre = (y: number) =>
+  IRE_LO + ((PLOT.bottom - y) * (IRE_HI - IRE_LO)) / (PLOT.bottom - PLOT.top)
 const mhzX = (mhz: number) =>
   RESPONSE_PLOT.left +
   ((RESPONSE_PLOT.right - RESPONSE_PLOT.left) * mhz) / MHZ_MAX
@@ -72,11 +85,17 @@ const signed = (v: number) => {
 // can overrun, and the playback luma filter. The chroma rides through an
 // amplifier whose gain and phase the luma keys. Underneath, a white bar
 // recorded and played back, and the luma filter's response.
-export function RecordingDiagram() {
+function RecordingDrawing({
+  rows,
+  first,
+}: {
+  rows: boolean
+  first: Part | null
+}) {
   const r = useReadings(RECORDING_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
   const store = use(ControlStoreContext)
-  const { beginHand, writeControls } = useControlsApi()
+  const { beginHand, writeControl, writeControls } = useControlsApi()
   const clip = useId()
   const [held, setHeld] = useState<number | null>(null)
   const v = r.value
@@ -117,6 +136,15 @@ export function RecordingDiagram() {
     )
     writeControls({ ...store.get(), lumaMHz, lumaPeak })
   }
+  const overdev = sliderFor('fmOverdev')
+  const setCeiling = (ire: number) =>
+    writeControl(
+      'fmOverdev',
+      snapToStep(
+        overdev,
+        (FM_CEILING_HI - ire) / (FM_CEILING_HI - FM_CEILING_LO),
+      ),
+    )
 
   const box = stageBoxes(OPENS, H, r)
   const boxes = [
@@ -151,6 +179,7 @@ export function RecordingDiagram() {
   ]
   const keyLook = r.touched(...OPENS.differential) ? 'on' : 'dash'
 
+  const open = openBox(boxes, pick.selected)
   return (
     <>
       <Diagram width={WIDTH} height={HEIGHT} label="recording luma and FM path">
@@ -248,6 +277,18 @@ export function RecordingDiagram() {
             >
               FM ceiling
             </Label>
+            <PlotHandle
+              x={CEILING_HANDLE_X}
+              y={ireY(ceiling)}
+              axis="y"
+              label="FM ceiling"
+              reading={`${Math.round(ceiling)} IRE, over-deviation ${rec.fmOverdev.toFixed(2)}`}
+              value={rec.fmOverdev}
+              range={overdev}
+              onGrab={beginHand}
+              onMove={at => setCeiling(yIre(at.y))}
+              onNudge={(_, dy) => setCeiling(ceiling + dy * 8)}
+            />
             <clipPath id={`${clip}-plot`}>
               <rect
                 x={BAR_PLOT.left}
@@ -397,7 +438,13 @@ export function RecordingDiagram() {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const RecordingDiagram = () => <RecordingDrawing rows first={null} />
+
+// The drawing with no rows under it, opened on the FM modulator: the ceiling
+// drags up and down the white bar, and the luma corner drags on its response.
+export const RecordingBends = () => <RecordingDrawing rows={false} first="fm" />

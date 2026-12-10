@@ -3,7 +3,7 @@ import { pointerIn } from './svgPointer'
 
 import type { KeyboardEvent } from 'react'
 
-export type HandleAxis = 'x' | 'xy' | 'turn'
+export type HandleAxis = 'x' | 'y' | 'xy' | 'turn'
 
 const REACH = 13
 const ARROW_AT = 11.5
@@ -17,7 +17,7 @@ const chevron = (x: number, y: number, angle: number) => (
   />
 )
 
-const ANGLES = { x: [0, 180], xy: [0, 90, 180, 270], turn: [] }
+const ANGLES = { x: [0, 180], y: [90, 270], xy: [0, 90, 180, 270], turn: [] }
 
 // A point on a plot that the pointer drags. `onMove` gets the pointer in the
 // drawing's own units; the arrow keys call `onNudge` with the direction, and

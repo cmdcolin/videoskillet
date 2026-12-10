@@ -27,7 +27,10 @@ const clamp = (v: number, lo: number, hi: number) =>
   Math.min(Math.max(v, lo), hi)
 
 // The ceiling the emphasized signal folds past, in IRE: ceilIre in channel.wgsl.
-export const fmCeiling = (overdev: number) => mix(240, 112, overdev)
+export const FM_CEILING_HI = 240
+export const FM_CEILING_LO = 112
+export const fmCeiling = (overdev: number) =>
+  mix(FM_CEILING_HI, FM_CEILING_LO, overdev)
 
 // clampIdx: a read off either end takes the end sample.
 const at = (x: readonly number[], n: number) => x[clamp(n, 0, x.length - 1)]!

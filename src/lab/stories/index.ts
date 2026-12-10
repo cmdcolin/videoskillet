@@ -2,10 +2,12 @@ import { BellowsPanel } from './bellows'
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { CrawldialPanel } from './crawldial'
+import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
 import { LatecomerPanel } from './latecomer'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
+import { OverdrivePanel } from './overdrive'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
 import { SnowlinePanel } from './snowline'
@@ -70,6 +72,22 @@ export const STORIES: readonly Story[] = [
     hint: 'Drag the knob on the little picture: down to move the band, right to push the head further off its track.',
     says: 'A cartoon on a tired VHS tape with the tracking set wrong. The tape holds the picture in thin slanted tracks, and the spinning head has to run along the middle of each one. Where it strays onto the neighbouring track the signal fades, so a band of lines turns to snow and tears sideways. The tracking knob on the deck moves that band up and down the picture, and the further off the head is, the wider and worse the band gets. The drawing shows the head’s path across the tape next to the picture it plays back.',
     Panel: SnowlinePanel,
+  },
+  {
+    id: 'overdrive',
+    name: 'VHS recording too hot',
+    group: 'Between the station and the TV',
+    hint: 'Drag the FM ceiling down the white bar to record too hot, and the corner on the response plot to sharpen the playback.',
+    says: 'A cartoon dubbed on a VCR whose white clip is set too hot. The deck records brightness as FM, and before it does it boosts every edge, so a step from black to white spikes to more than twice the height of white. The tape can carry only so much deviation. Drag the ceiling down into that spike and the playback discriminator folds back past it: more frequency comes out as less video, so every bright edge drags a black streak to the right while the deemphasis recovers. Colour rides on its own carrier under the FM, so it passes through the fold and glows over the black. The playback filter comes after the discriminator, and dragging its corner up rings the edges of every streak into an outline.',
+    Panel: OverdrivePanel,
+  },
+  {
+    id: 'enhancer',
+    name: 'Circuit-bent enhancer',
+    group: 'Between the station and the TV',
+    hint: 'Drag the peak on the left plot to tune and boost the detail, the gate along the line on the right, and the knobs on both rails to feed the box back into itself.',
+    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Drag the peak across to retune it and up to mix in more. The regeneration rail feeds the resonator back on itself: each edge rings longer, and past 0.75 the ring grows on its own, so the sync pulse at the start of every line sets off bars that build across the picture into the rails. The clamp gate pins one point on each line to black. On the back porch that point is black anyway, and dragged into the picture it pins whatever the picture is there, so every line jumps up or down with the image and the frame breaks into slabs. The loop rail feeds the output back to the input. The two stages each invert, so the feedback is positive: below 1 every edge drags a tail, and near 1 the picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go.',
+    Panel: EnhancerPanel,
   },
   {
     id: 'lumaslip',

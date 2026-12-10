@@ -1,4 +1,8 @@
-import { FSC, SAMPLES_PER_LINE } from '../core/signal/constants'
+import { use } from 'react'
+
+import { FSC, SAMPLE_RATE, SAMPLES_PER_LINE } from '../core/signal/constants'
+import { sliderFor, snapToStep } from './controls'
+import { ControlStoreContext, useControlsApi } from './ControlsContext'
 import {
   ire,
   openBox,
@@ -20,6 +24,7 @@ import {
 } from './DiagramParts'
 import own from './EnhancerDiagram.module.css'
 import {
+  CLAMP_KEY,
   enhancedLine,
   gateSample,
   howls,
@@ -30,16 +35,18 @@ import {
   type Enhancer,
 } from './enhancerModel'
 import { alongRange } from './plotAlong'
+import { PlotHandle } from './PlotHandle'
 import { ENHANCER_KEYS, ENHANCER_OPENS as OPENS } from './schematicKeys'
 import { LINE_US, PICTURE_BAND } from './testLine'
 import { TracePlot } from './TracePlot'
+import { TuningRail } from './TuningRail'
 
 type Part = keyof typeof OPENS
 
 const WIDTH = 340
 const TOP_Y = 14
 const H = 20
-const LOOP_Y = 38
+const LOOP_Y = 44
 const OUTER_Y = 62
 const ROW = {
   clamp: { x: 34, w: 46 },
@@ -55,14 +62,18 @@ const CURVE_MHZ = Array.from(
   { length: POINTS },
   (_, i) => (BAND_MHZ * i) / (POINTS - 1),
 )
-const PLOT = { top: 86, bottom: 130 }
+const PLOT = { top: 86, bottom: 120 }
 const FREQ = { left: 24, right: 164, ...PLOT }
 const GAIN_LO = 0.25
 const GAIN_HI = 32
 const GAIN_TICKS = [1, 4, 16]
-const MHZ_TICKS = [0, 2, 4, BAND_MHZ]
+const MHZ_TICKS = [0, BAND_MHZ]
 const LINE = { left: 200, right: 336, ...PLOT }
-const HEIGHT = LINE.bottom + 14
+const RAIL_Y = PLOT.bottom + 30
+const HEIGHT = RAIL_Y + 8
+const REGEN_RAIL = { lo: 0, hi: 1 }
+const LOOP_RAIL = { lo: 0, hi: 1.5 }
+const HOWL_Q = 0.75
 const FSC_MHZ = FSC / 1e6
 
 const freqX = (mhz: number) =>
@@ -74,6 +85,30 @@ const freqY = (g: number) =>
     Math.log2(GAIN_HI / GAIN_LO)
 const lineX = (s: number) =>
   LINE.left + ((LINE.right - LINE.left) * s) / (SAMPLES_PER_LINE - 1)
+const xSample = (x: number) =>
+  ((x - LINE.left) * (SAMPLES_PER_LINE - 1)) / (LINE.right - LINE.left)
+const xMHz = (x: number) =>
+  ((x - FREQ.left) * BAND_MHZ) / (FREQ.right - FREQ.left)
+const yGain = (y: number) =>
+  GAIN_LO *
+  2 **
+    (((FREQ.bottom - y) * Math.log2(GAIN_HI / GAIN_LO)) /
+      (FREQ.bottom - FREQ.top))
+const peakGain = (e: Enhancer) => peakingGains(e, [e.peakMHz])[0]!
+
+// The boost that lifts the peak to `gain`. The peak's gain rises with the
+// boost, so halving the interval homes in on it.
+function boostFor(e: Enhancer, gain: number) {
+  const { min, max } = sliderFor('enhPeakBoost')
+  let lo = min
+  let hi = max
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2
+    if (peakGain({ ...e, peakBoost: mid }) < gain) lo = mid
+    else hi = mid
+  }
+  return (lo + hi) / 2
+}
 const LOOP_L = ROW.peaking.x + 12
 const LOOP_R = rightOf(ROW.peaking) - 12
 const OUTER_L = ROW.peaking.x - 9
@@ -83,10 +118,20 @@ const OUTER_R = rightOf(ROW.peaking) + 11
 // line meets them: the clamp gate, the coupling capacitor that droops between
 // gates, the peaking resonator with its regeneration loop, the feedback jumper
 // from the output back around the amplifiers, and the sync regenerator. Under the drawing, the peaking stage's gain at each frequency,
-// and one line of a black picture with a white bar as it leaves the box.
-export function EnhancerDiagram() {
+// and one line of a black picture with a white bar as it leaves the box. The
+// peak drags across for its frequency and up for its boost, the gate drags
+// along the line, and the rails set the regeneration and the outer loop.
+function EnhancerDrawing({
+  rows,
+  first,
+}: {
+  rows: boolean
+  first: Part | null
+}) {
   const r = useReadings(ENHANCER_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
+  const store = use(ControlStoreContext)
+  const { beginHand, writeControl, writeControls } = useControlsApi()
   const v = r.value
   const e: Enhancer = {
     clampUs: v('enhClampUs'),
@@ -103,11 +148,32 @@ export function EnhancerDiagram() {
   const howl = howls(e)
   const loop = looping(e)
   const latch = latches(e)
-  const gains = peakingGains(e, CURVE_MHZ)
+  const shown = { ...e, peakQ: Math.min(e.peakQ, HOWL_Q - 0.01) }
+  const gains = peakingGains(shown, CURVE_MHZ)
   const line = enhancedLine(e)
   const gate = lineX(gateSample(e))
   const curve = polyline(gains.map((g, i) => [freqX(CURVE_MHZ[i]!), freqY(g)]))
   const peakLook: WireLook = howl ? 'alarm' : peak ? 'on' : 'plain'
+
+  const mhzSlider = sliderFor('enhPeakMHz')
+  const boostSlider = sliderFor('enhPeakBoost')
+  const clampSlider = sliderFor('enhClampUs')
+  const setPeak = (mhz: number, gain: number) => {
+    const peakMHz = snapToStep(mhzSlider, Math.max(mhz, mhzSlider.step))
+    writeControls({
+      ...store.get(),
+      enhPeakMHz: peakMHz,
+      enhPeakBoost: snapToStep(
+        boostSlider,
+        boostFor({ ...shown, peakMHz }, gain),
+      ),
+    })
+  }
+  const setGate = (sample: number) =>
+    writeControl(
+      'enhClampUs',
+      snapToStep(clampSlider, ((sample - CLAMP_KEY) / SAMPLE_RATE) * 1e6),
+    )
 
   const box = stageBoxes(OPENS, H, r)
   const boxes = [
@@ -148,6 +214,7 @@ export function EnhancerDiagram() {
     ),
   ]
 
+  const open = openBox(boxes, pick.selected)
   return (
     <>
       <Diagram width={WIDTH} height={HEIGHT} label="bent video enhancer">
@@ -173,13 +240,17 @@ export function EnhancerDiagram() {
               look={peak ? peakLook : 'dash'}
             />
             <Wire
+              d={`M${OUTER_R} ${TOP_Y + H / 2} V${OUTER_Y} H${rightOf(ROW.loop)}`}
+              look={latch ? 'alarm' : loop ? 'on' : 'dash'}
+            />
+            <Wire
               arrow={arrow}
-              d={`M${OUTER_R} ${TOP_Y + H / 2} V${OUTER_Y} H${OUTER_L} V${TOP_Y + H / 2}`}
+              d={`M${ROW.loop.x} ${OUTER_Y} H${OUTER_L} V${TOP_Y + H / 2}`}
               look={latch ? 'alarm' : loop ? 'on' : 'dash'}
             />
             <text
               x={(LOOP_L + LOOP_R) / 2}
-              y={LOOP_Y + 11}
+              y={LOOP_Y - 4}
               textAnchor="middle"
               className={howl ? own.alarm : peak ? styles.noteOn : styles.note}
             >
@@ -252,6 +323,34 @@ export function EnhancerDiagram() {
                 className={styles.wireAlarm}
               />
             )}
+            <PlotHandle
+              x={freqX(e.peakMHz)}
+              y={freqY(peakGain(shown))}
+              label="detail peak"
+              reading={`${e.peakMHz.toFixed(2)} MHz, boost ${e.peakBoost.toFixed(2)}`}
+              value={e.peakMHz}
+              range={mhzSlider}
+              onGrab={beginHand}
+              onMove={at => setPeak(xMHz(at.x), yGain(at.y))}
+              onNudge={(dx, dy) =>
+                setPeak(e.peakMHz + dx * 0.1, peakGain(shown) * 1.15 ** dy)
+              }
+            />
+            <TuningRail
+              left={FREQ.left}
+              right={FREQ.right}
+              y={RAIL_Y}
+              range={REGEN_RAIL}
+              slider={sliderFor('enhPeakQ')}
+              value={e.peakQ}
+              label="regeneration"
+              reading={`regen ${e.peakQ.toFixed(2)}`}
+              nudge={0.02}
+              onGrab={beginHand}
+              onSet={q =>
+                writeControl('enhPeakQ', snapToStep(sliderFor('enhPeakQ'), q))
+              }
+            />
 
             <TracePlot
               {...LINE}
@@ -277,18 +376,47 @@ export function EnhancerDiagram() {
               y2={LINE.bottom + 4}
               className={e.clampUs !== 0 ? own.gateOn : own.gate}
             />
-            <Label
+            <PlotHandle
               x={gate}
-              y={LINE.bottom + 11}
-              anchor="middle"
-              on={e.clampUs !== 0}
-            >
-              gate
-            </Label>
+              y={LINE.bottom}
+              axis="x"
+              label="clamp gate"
+              reading={`gate ${e.clampUs.toFixed(1)} µs off the porch`}
+              value={e.clampUs}
+              range={clampSlider}
+              onGrab={beginHand}
+              onMove={at => setGate(xSample(at.x))}
+              onNudge={dx => setGate(gateSample(e) + dx * 0.5e-6 * SAMPLE_RATE)}
+            />
+            <TuningRail
+              left={LINE.left}
+              right={LINE.right}
+              y={RAIL_Y}
+              range={LOOP_RAIL}
+              slider={sliderFor('enhLoopGain')}
+              value={e.loopGain}
+              label="feedback loop"
+              reading={`loop ${e.loopGain.toFixed(2)}`}
+              nudge={0.05}
+              onGrab={beginHand}
+              onSet={g =>
+                writeControl(
+                  'enhLoopGain',
+                  snapToStep(sliderFor('enhLoopGain'), g),
+                )
+              }
+            />
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const EnhancerDiagram = () => <EnhancerDrawing rows first={null} />
+
+// The drawing with no rows under it, opened on the peaking stage.
+export const EnhancerBends = () => (
+  <EnhancerDrawing rows={false} first="peaking" />
+)

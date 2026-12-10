@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Circuit-bent enhancer · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Circuit-bent enhancer</h1>
+    <p>
+      A cartoon through a video enhancer with jumpers soldered across it. The
+      detail resonator rings on every edge, and with enough regeneration it
+      howls on its own and builds bars into the rails. Sliding the clamp gate
+      into the picture pins each line to whatever the picture is there, and the
+      feedback loop snaps the picture to black or white near 1.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="enhPeakMHz">Detail peak</label>
+      <input
+        id="enhPeakMHz"
+        type="range"
+        min="0.05"
+        max="5"
+        step="0.05"
+        value="2.2"
+      />
+      <output id="enhPeakMHzOut"></output>
+      <button id="enhPeakMHzReset" type="button">Reset</button>
+
+      <label for="enhPeakBoost">Boost</label>
+      <input
+        id="enhPeakBoost"
+        type="range"
+        min="0"
+        max="16"
+        step="0.02"
+        value="0.6"
+      />
+      <output id="enhPeakBoostOut"></output>
+      <button id="enhPeakBoostReset" type="button">Reset</button>
+
+      <label for="enhPeakQ">Regeneration</label>
+      <input
+        id="enhPeakQ"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value="0.7"
+      />
+      <output id="enhPeakQOut"></output>
+      <button id="enhPeakQReset" type="button">Reset</button>
+
+      <label for="enhClampUs">Clamp gate</label>
+      <input
+        id="enhClampUs"
+        type="range"
+        min="-5"
+        max="55"
+        step="0.1"
+        value="0"
+      />
+      <output id="enhClampUsOut"></output>
+      <button id="enhClampUsReset" type="button">Reset</button>
+
+      <label for="enhLoopGain">Feedback loop</label>
+      <input
+        id="enhLoopGain"
+        type="range"
+        min="0"
+        max="1.5"
+        step="0.01"
+        value="0.6"
+      />
+      <output id="enhLoopGainOut"></output>
+      <button id="enhLoopGainReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = {
+        enhDroopUs: 120,
+        enhLoopUs: 7,
+        chromaGain: 1.4,
+        noiseIre: 1.5,
+      }
+
+      const TUNING = [
+        {
+          key: 'enhPeakMHz',
+          start: 2.2,
+          format: value => `${value.toFixed(2)} MHz`,
+        },
+        { key: 'enhPeakBoost', start: 0.6, format: value => value.toFixed(2) },
+        {
+          key: 'enhPeakQ',
+          start: 0.7,
+          format: value =>
+            value >= 0.75 ? `${value.toFixed(2)} howls` : value.toFixed(2),
+        },
+        {
+          key: 'enhClampUs',
+          start: 0,
+          format: value => `${value.toFixed(1)} µs`,
+        },
+        {
+          key: 'enhLoopGain',
+          start: 0.6,
+          format: value =>
+            value >= 0.9 ? `${value.toFixed(2)} latches` : value.toFixed(2),
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const inputs = TUNING.map(spec => ({
+        ...spec,
+        input: document.getElementById(spec.key),
+        output: document.getElementById(`${spec.key}Out`),
+        reset: document.getElementById(`${spec.key}Reset`),
+      }))
+
+      const tuning = () =>
+        Object.fromEntries(inputs.map(t => [t.key, Number(t.input.value)]))
+
+      const show = () => {
+        for (const t of inputs) {
+          t.output.textContent = t.format(Number(t.input.value))
+        }
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      for (const t of inputs) {
+        t.input.addEventListener('input', retune)
+        t.reset.addEventListener('click', () => {
+          t.input.value = String(t.start)
+          retune()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

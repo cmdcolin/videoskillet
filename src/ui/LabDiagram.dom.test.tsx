@@ -5,10 +5,12 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import {
   ChyronBends,
   DeflectionBends,
+  EnhancerBends,
   FeedPlugBends,
   GhostBends,
   LabDrawing,
   MixerLoopBends,
+  RecordingBends,
   RfTuningBends,
   SyncBends,
   TrackingBends,
@@ -176,6 +178,56 @@ describe('the deflection drawing on a lab page', () => {
       key: 'ArrowRight',
     })
     expect(last()?.abl).toBeCloseTo(0.05)
+  })
+})
+
+describe('the enhancer drawing on a lab page', () => {
+  const BENT = { enhPeakMHz: 2.2, enhPeakQ: 0.6, enhPeakBoost: 2 }
+
+  test('retunes the detail peak across and boosts it up', () => {
+    const last = mount(<EnhancerBends />, BENT)
+    const peak = screen.getByRole('slider', { name: 'detail peak' })
+    fireEvent.keyDown(peak, { key: 'ArrowRight' })
+    expect(last()?.enhPeakMHz).toBeCloseTo(2.3)
+    expect(last()?.enhPeakBoost).toBeCloseTo(2, 1)
+    fireEvent.keyDown(peak, { key: 'ArrowUp' })
+    expect(last()?.enhPeakBoost).toBeGreaterThan(2.1)
+  })
+
+  test('slides the clamp gate into the picture', () => {
+    const last = mount(<EnhancerBends />, BENT)
+    const gate = screen.getByRole('slider', { name: 'clamp gate' })
+    fireEvent.keyDown(gate, { key: 'ArrowRight' })
+    expect(last()?.enhClampUs).toBeCloseTo(0.5, 0)
+  })
+
+  test('sets the regeneration and the outer loop from their rails', () => {
+    const last = mount(<EnhancerBends />, BENT)
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'regeneration' }), {
+      key: 'ArrowRight',
+    })
+    expect(last()?.enhPeakQ).toBeCloseTo(0.62)
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'feedback loop' }), {
+      key: 'ArrowRight',
+    })
+    expect(last()?.enhLoopGain).toBeCloseTo(0.05)
+  })
+})
+
+describe('the recording drawing on a lab page', () => {
+  test('lowers the FM ceiling to over-deviate', () => {
+    const last = mount(<RecordingBends />, { fmOverdev: 0.5 })
+    const ceiling = screen.getByRole('slider', { name: 'FM ceiling' })
+    fireEvent.keyDown(ceiling, { key: 'ArrowDown' })
+    expect(last()?.fmOverdev).toBeCloseTo(0.56)
+    fireEvent.keyDown(ceiling, { key: 'ArrowUp' })
+    fireEvent.keyDown(ceiling, { key: 'ArrowUp' })
+    expect(last()?.fmOverdev).toBeCloseTo(0.44)
+  })
+
+  test('draws no rows under it', () => {
+    mount(<RecordingBends />)
+    expect(screen.queryAllByRole('slider')).toHaveLength(2)
   })
 })
 
