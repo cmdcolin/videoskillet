@@ -7,9 +7,9 @@ import {
   type ReactNode,
 } from 'react'
 
-import { ControlSlider } from './ControlGroup'
 import { NEEDS, sliderFor, type SliderNeed } from './controls'
 import { useControlReading, useControlsApi } from './ControlsContext'
+import { ControlSlider } from './ControlSlider'
 import {
   boxFold,
   boxHeight,

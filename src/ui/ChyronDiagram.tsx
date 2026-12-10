@@ -158,11 +158,19 @@ const BUS_HELP: Record<string, string> = {
 // text to the mixer that lays it on the picture, with each bend wired into the
 // bus or counter it cuts. The caption decoder in the set carries the same part,
 // so it draws the same chip and swaps the keyer for the box it paints.
-function CharGen({ cg, rows }: { cg: boolean; rows: boolean }) {
+function CharGen({
+  cg,
+  rows,
+  first,
+}: {
+  cg: boolean
+  rows: boolean
+  first: string | null
+}) {
   const b = cg ? CG_BENDS : CC_BENDS
   const opens = cg ? CHYRON_OPENS : CAPTION_OPENS
   const r = useReadings(cg ? CHYRON_KEYS : CAPTION_READS)
-  const pick = useSelectedBox(cg ? 'mix' : null)
+  const pick = useSelectedBox(first)
   const off = r.value(cg ? 'cgMix' : 'cc') <= 0
   const box = stageBoxes(opens as Opens, TWO, r)
   const held = (key: ControlKey): Hold | null => {
@@ -454,15 +462,15 @@ function CharGen({ cg, rows }: { cg: boolean; rows: boolean }) {
 }
 
 export function ChyronDiagram() {
-  return <CharGen cg rows />
+  return <CharGen cg rows first="mix" />
 }
 
 // The same drawing with no rows under it: a box says what it does and a bus
 // still opens wide, so a page outside the panel can bend the box by hand.
 export function ChyronBends() {
-  return <CharGen cg rows={false} />
+  return <CharGen cg rows={false} first="address bus" />
 }
 
 export function CaptionDiagram() {
-  return <CharGen cg={false} rows />
+  return <CharGen cg={false} rows first={null} />
 }

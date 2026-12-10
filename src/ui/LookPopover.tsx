@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { ControlSlider } from './ControlGroup'
+import { ControlSlider } from './ControlSlider'
 import { cx } from './cx'
 import barStyles from './LookBar.module.css'
 import styles from './LookPopover.module.css'
