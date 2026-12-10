@@ -1,6 +1,7 @@
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { LoopPadPanel } from './loopPad'
+import { PinchfontPanel } from './pinchfont'
 
 import type { Story } from '../story'
 
@@ -29,6 +30,14 @@ export const STORIES: readonly Story[] = [
     says: 'A camera pointed at its own monitor, on a set whose colour runs half a microsecond late, so every lap prints the hue a little further right. The pad is the camera on its tripod: sideways turns it and up and down zooms it, so you steer where the trails go while the loop keeps stacking colour.',
     calls: ['applyControls', 'setModSlots'],
     Panel: LoopPadPanel,
+  },
+  {
+    id: 'pinchfont',
+    name: 'Pinchfont',
+    hint: 'Press a bus in the drawing to open it wide, then press a line to hold it, or the node between two address lines to cross them.',
+    says: 'The character generator that keys the lower third, drawn as the app draws it. A counter walks the page memory that holds the words, the character codes address a 2 KiB font ROM, and the ROM hands one row of dots at a time to a shift register and on to the keyer. Holding a page line reads characters from the wrong cells, so the words repeat and walk. Holding a low address line puts a seam through every letter, and a high one swaps in another part of the font. A data line held high or low stripes one dot column down every character, and crossing two address lines shuffles the rows inside each letter. The text is keyed in at the station, so it rides the same ghost and bloom as the cartoon under it.',
+    calls: ['setVideoSource', 'applyControls', 'setCaption'],
+    Panel: PinchfontPanel,
   },
   {
     id: 'booth',

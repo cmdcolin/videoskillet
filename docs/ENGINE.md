@@ -16,11 +16,16 @@ instruments built on the package alone:
   with its own reception, including a scrambled premium channel.
 - **Loop pad.** A camera loop that the pad turns and zooms.
 - **Photo booth.** Your camera or a photo of your own as the source.
+- **Pinchfont.** The app's character generator drawing over a cartoon, where you
+  hold and cross the lines of its buses by hand.
 
 Each one is a short React component in
 [`src/lab/stories/`](https://github.com/cmdcolin/videoskillet/tree/main/src/lab/stories).
 A lint rule limits `src/lab` to importing `src/core`, which is what the package
 contains, so the lab uses only what a page outside this repository can install.
+Pinchfont is the one exception: it draws the app's own chyron diagram, which it
+reaches through `src/ui/LabDiagram.tsx`, the only file of the app the rule lets
+the lab import.
 
 ## Installing
 

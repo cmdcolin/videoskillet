@@ -57,6 +57,8 @@
                 "group": [
                   "../ui/*",
                   "../../ui/*",
+                  "!../ui/LabDiagram",
+                  "!../../ui/LabDiagram",
                   "../sources/*",
                   "../../sources/*",
                   "../cam/*",
@@ -80,7 +82,8 @@
     },
     {
       // The lab is the test that a page can be built on the published engine:
-      // src/lab imports src/core and nothing else of the app's.
+      // src/lab imports src/core and nothing else of the app's, except the
+      // panel's chyron drawing through ui/LabDiagram.
       "files": ["src/lab/**"],
       "rules": {
         "no-restricted-imports": [
@@ -91,6 +94,8 @@
                 "group": [
                   "../ui/*",
                   "../../ui/*",
+                  "!../ui/LabDiagram",
+                  "!../../ui/LabDiagram",
                   "../sources/*",
                   "../../sources/*",
                   "../cam/*",
@@ -100,7 +105,7 @@
                   "firebase",
                   "firebase/*"
                 ],
-                "message": "src/lab builds on src/core alone, as a page outside this repo would."
+                "message": "src/lab builds on src/core alone, as a page outside this repo would. ui/LabDiagram is the one way in to the panel."
               }
             ]
           }

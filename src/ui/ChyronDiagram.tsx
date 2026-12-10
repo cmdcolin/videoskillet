@@ -1,4 +1,9 @@
+import { use } from 'react'
+
+import { BusZoom } from './BusZoom'
 import own from './ChyronDiagram.module.css'
+import { NEEDS, needMet } from './controls'
+import { ControlStoreContext, useControlsApi } from './ControlsContext'
 import { stageBoxes, useReadings, useSelectedBox } from './diagram'
 import styles from './Diagram.module.css'
 import {
@@ -20,6 +25,7 @@ import {
 } from './schematicKeys'
 
 import type { ControlKey } from '../core/controls'
+import type { Hold } from './BusZoom'
 
 type Opens = Record<string, readonly ControlKey[]>
 
@@ -28,11 +34,6 @@ const CAPTION_READS: readonly ControlKey[] = [...CAPTION_KEYS, 'cc']
 const WIDTH = 340
 const GAP = 3
 const SAMPLE_ROW = [0, 1, 1, 0, 0, 1, 1, 0]
-
-interface Hold {
-  bit: number
-  high: boolean
-}
 
 // A bus drawn as its lines, bit 0 at the bottom. A held line is tied to a rail
 // or to ground at a junction, and a crossed pair swaps places partway along.
@@ -157,7 +158,7 @@ const BUS_HELP: Record<string, string> = {
 // text to the mixer that lays it on the picture, with each bend wired into the
 // bus or counter it cuts. The caption decoder in the set carries the same part,
 // so it draws the same chip and swaps the keyer for the box it paints.
-function CharGen({ cg }: { cg: boolean }) {
+function CharGen({ cg, rows }: { cg: boolean; rows: boolean }) {
   const b = cg ? CG_BENDS : CC_BENDS
   const opens = cg ? CHYRON_OPENS : CAPTION_OPENS
   const r = useReadings(cg ? CHYRON_KEYS : CAPTION_READS)
@@ -173,6 +174,23 @@ function CharGen({ cg }: { cg: boolean }) {
     return v === 0 ? null : v - 1
   }
   const dataHold = held(b.romData)
+  const { writeControl } = useControlsApi()
+  const store = use(ControlStoreContext)
+  // A bend behind a shut gate shows nothing, so taking hold of a line opens
+  // every gate up its chain first: the CG's fade, or the decoder and line 21.
+  const bend = (key: ControlKey, value: number) => {
+    const c = store.get()
+    for (let need = NEEDS[key]; need; need = NEEDS[need.key]) {
+      if (!needMet(need, c)) writeControl(need.key, need.fix)
+    }
+    writeControl(key, value)
+  }
+  const tie = (key: ControlKey, bit: number) =>
+    bend(key, Math.round(r.value(key)) === bit + 1 ? 0 : bit + 1)
+  const tieData = (bit: number) => {
+    const v = Math.round(r.value(b.romData))
+    bend(b.romData, v === bit + 1 ? -(bit + 1) : v === -(bit + 1) ? 0 : bit + 1)
+  }
 
   const boxes = [
     box(
@@ -398,8 +416,34 @@ function CharGen({ cg }: { cg: boolean }) {
           </g>
         )}
       </Diagram>
+      {pick.selected === 'page bus' ? (
+        <BusZoom
+          prefix="A"
+          n={7}
+          hold={held(b.pageAddr)}
+          toGround={false}
+          onLine={bit => tie(b.pageAddr, bit)}
+        />
+      ) : pick.selected === 'address bus' ? (
+        <BusZoom
+          prefix="A"
+          n={11}
+          hold={held(b.romAddr)}
+          cross={crossAt(b.romCross)}
+          toGround={false}
+          onLine={bit => tie(b.romAddr, bit)}
+          onCross={low => tie(b.romCross, low)}
+        />
+      ) : pick.selected === 'data bus' ? (
+        <BusZoom prefix="D" n={8} hold={dataHold} toGround onLine={tieData} />
+      ) : null}
       <BoxRows
-        keys={open}
+        keys={
+          open !== undefined &&
+          (!rows || Object.hasOwn(BUS_HELP, pick.selected ?? ''))
+            ? []
+            : open
+        }
         help={
           boxes.find(x => x.id === pick.selected)?.help ??
           BUS_HELP[pick.selected ?? '']
@@ -410,9 +454,15 @@ function CharGen({ cg }: { cg: boolean }) {
 }
 
 export function ChyronDiagram() {
-  return <CharGen cg />
+  return <CharGen cg rows />
+}
+
+// The same drawing with no rows under it: a box says what it does and a bus
+// still opens wide, so a page outside the panel can bend the box by hand.
+export function ChyronBends() {
+  return <CharGen cg rows={false} />
 }
 
 export function CaptionDiagram() {
-  return <CharGen cg={false} />
+  return <CharGen cg={false} rows />
 }

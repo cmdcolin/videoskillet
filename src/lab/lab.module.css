@@ -374,7 +374,7 @@
   }
 }
 
-.lab button {
+.lab button:not(:where(.drawing *)) {
   padding: var(--btn-pad-y) var(--space-sm);
   border: 1px solid var(--border);
   border-radius: var(--ctl-radius);
@@ -384,7 +384,7 @@
   cursor: pointer;
 }
 
-.lab button:hover {
+.lab button:not(:where(.drawing *)):hover {
   background: var(--ctl-bg-hover);
 }
 
@@ -652,4 +652,11 @@
 .about summary {
   color: var(--muted);
   cursor: pointer;
+}
+
+/* The app's own drawing, at the panel's width and in the panel's styles. */
+.drawing {
+  max-width: 24rem;
+  margin-bottom: var(--space-md);
+  line-height: normal;
 }

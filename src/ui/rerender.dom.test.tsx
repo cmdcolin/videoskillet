@@ -664,7 +664,14 @@ describe('a stage in the panel', () => {
       })
       const bus = screen.getByRole('button', { name: 'address bus controls' })
       expect(bus.getAttribute('aria-pressed')).toBe('true')
-      expect(rowsUnder(ControlGroup)).toContain('cgRomAddr')
+      await inAsyncAct(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'hold A3' }))
+      })
+      expect(engine().getControls().cgRomAddr).toBe(4)
+      await inAsyncAct(() => {
+        fireEvent.click(screen.getByRole('button', { name: 'cross A3 and A4' }))
+      })
+      expect(engine().getControls().cgRomCross).toBe(4)
     } finally {
       await inAsyncAct(() => {
         setSignalDiagrams(true)
