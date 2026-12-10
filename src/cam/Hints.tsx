@@ -1,8 +1,8 @@
 import styles from './cam.module.css'
 
 const HINTS: [string, string][] = [
-  ['swipe', 'step to the next or previous look'],
-  ['hold', 'see the camera without the look'],
+  ['swipe', 'left or right to change the preset'],
+  ['hold', 'see the original camera picture'],
   ['pinch', 'zoom, or tap a lens stop under the picture'],
   [
     'tap',

@@ -16,6 +16,7 @@ import { Deck } from './Deck'
 import { shareLink } from './deliver'
 import { failureMessage } from './failure'
 import { Hints } from './Hints'
+import { SwipeHandIcon } from './icons'
 import { instrumentHref } from './instrumentHref'
 import { keysOnHue } from './keyed'
 import { KeyRing } from './KeyRing'
@@ -395,7 +396,7 @@ export function CamPage(props: { link: CamLink | null }) {
           <canvas
             ref={canvasRef}
             className={styles.canvas}
-            title="hold to see the camera without the look, swipe for another look, pinch to zoom"
+            title="hold to see the original, swipe left or right to change the preset, pinch to zoom"
             onPointerDown={gestures.press}
             onPointerMove={gestures.drag}
             onPointerUp={gestures.release(false)}
@@ -453,9 +454,13 @@ export function CamPage(props: { link: CamLink | null }) {
             {shutter.toast}
           </p>
           {on && !hintSeen && !showHelp ? (
-            <span className={styles.firstHint}>
-              swipe for looks · hold for the original
-            </span>
+            <div className={styles.firstHint}>
+              <span className={styles.swipeHand}>
+                <SwipeHandIcon />
+              </span>
+              <span>swipe left or right to change the preset</span>
+              <span className={styles.firstHintSub}>hold for the original</span>
+            </div>
           ) : null}
           {on &&
           hintSeen &&

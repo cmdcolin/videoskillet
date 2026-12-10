@@ -326,17 +326,44 @@
 /* A first visit's reminder of the gestures, gone by the first touch. */
 .firstHint {
   position: absolute;
-  top: 38%;
+  top: 34%;
   left: 50%;
   transform: translateX(-50%);
-  padding: 8px 14px;
-  border-radius: var(--pill-radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 18px 10px;
+  border-radius: 16px;
   background: #000000b0;
   color: #fff;
   font-size: var(--fs-sm);
   white-space: nowrap;
   pointer-events: none;
-  animation: hintOut 6s ease-in forwards;
+  animation: hintOut 9s ease-in forwards;
+}
+.firstHintSub {
+  opacity: 0.7;
+  font-size: var(--fs-xs);
+}
+.swipeHand {
+  display: block;
+  margin-bottom: 4px;
+  animation: thumbSwipe 1.6s ease-in-out infinite;
+}
+@keyframes thumbSwipe {
+  0%,
+  100% {
+    transform: translateX(-26px) rotate(-12deg);
+  }
+  50% {
+    transform: translateX(26px) rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipeHand {
+    animation: none;
+  }
 }
 /* A tip sits above the lens stops, clear of the switches on the right. */
 .tip {
