@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
 import { pickup, usePlanes } from '../aerial'
 import { CUTS, ROOM, SUFFIX, tvVideo } from '../broadcast'
+import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import styles from '../lab.module.css'
 import {
@@ -23,6 +24,7 @@ import {
 import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
+import { CableBox } from './cablebox'
 import { Deck } from './vcr'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -294,6 +296,7 @@ export function ClickerPanel({
   const playing = useRef<Tape | null>(null)
   const aimed = useRef(ears)
   const steady = useRef<Partial<Controls>>({})
+  const box = useCableBox(engine, on)
   const wired = STATIONS.get(number)?.wired === true
   usePlanes(engine, steady, on && STATIONS.has(number) && !wired)
 
@@ -321,6 +324,7 @@ export function ClickerPanel({
         ...steady.current,
         ...(station === undefined ? {} : STATION_BUG),
         ...(station === undefined ? OFF_AIR : WEAK),
+        ...box.controls,
         ...faults,
       }
       wear(engine, { patch, mod: station?.look.mod })
@@ -705,6 +709,7 @@ export function ClickerPanel({
         ))}
       </ul>
       <Deck {...deck} />
+      <CableBox {...box} />
       <button type="button" className={styles.whack} onClick={thump}>
         whack the set
       </button>
