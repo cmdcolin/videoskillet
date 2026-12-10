@@ -94,6 +94,13 @@ fn ccTake(v: u32) {
     ccRoll();
     return;
   }
+  if (v == CC_EDM) {
+    for (var i = 0u; i < CC_ROWS * CC_COLS; i = i + 1u) {
+      cc[CC_PAGE + i] = 0u;
+    }
+    cc[CC_CURSOR] = 0u;
+    return;
+  }
   if (v < 0x20u) {
     return; // a control code this decoder has no behaviour for
   }

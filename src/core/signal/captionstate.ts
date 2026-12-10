@@ -12,7 +12,7 @@
 // it is why a signal that dies mid-hold leaves the last caption sitting there
 // rather than blanking.
 
-import { wrapCaption } from './captionwrap'
+import { CC_COLS, wrapCaption } from './captionwrap'
 
 // Characters a second on the wire. Real line 21 can burst at 120 and rarely
 // does; this is roughly the rate a roll-up caption actually filled at, and slow
@@ -32,6 +32,9 @@ const ROW_HOLD_S = 1.2
 // here it is the single code that rolls the page up, because roll-up is the one
 // caption mode this models and the pair would carry nothing else.
 export const CC_CR = 0x0d
+// Erase displayed memory, which a live feed opens with so the page starts
+// clean. A single code for the same reason the roll-up is one.
+export const CC_EDM = 0x0c
 
 export interface CaptionInputs {
   vbi: number
@@ -43,14 +46,16 @@ export class CaptionState {
   private at = 0
   private hold = 0
   private carry = 0
+  private live = false
 
   text(): string {
     return this.raw
   }
 
   setText(text: string): void {
-    if (text === this.raw) return
+    if (text === this.raw && !this.live) return
     this.raw = text
+    this.live = false
     this.codes = CaptionState.encode(text)
     this.at = 0
     this.hold = 0
@@ -75,6 +80,20 @@ export class CaptionState {
     return out
   }
 
+  // A live feed: the rows join the queue behind whatever is still being sent,
+  // and nothing repeats. A row holds on screen only while the queue behind it
+  // is short, so a feed that talks faster than the wire catches up.
+  send(text: string): void {
+    const wasLive = this.live
+    this.live = true
+    this.codes = [
+      ...(wasLive ? this.codes.slice(this.at) : [CC_EDM]),
+      ...CaptionState.encode(text),
+    ]
+    this.at = 0
+    this.hold = wasLive ? this.hold : 0
+  }
+
   // Two codes a frame at the wire's rate, nulls the rest of the time. The
   // fractional carry is what keeps the rate honest: at 30 characters a second
   // and 60 frames, most frames send nothing and every fourth sends a pair.
@@ -93,7 +112,10 @@ export class CaptionState {
     // first character of the next time round. The hold is the caption sitting
     // on screen being read, and a pair that reached across it would put one
     // stray character on the page a beat before the rest of the line.
-    return { ccChar0: first, ccChar1: this.hold > 0 ? 0 : this.next() }
+    return {
+      ccChar0: first,
+      ccChar1: this.hold > 0 || this.codes.length === 0 ? 0 : this.next(),
+    }
   }
 
   private next(): number {
@@ -101,9 +123,12 @@ export class CaptionState {
     this.at += 1
     if (this.at >= this.codes.length) {
       this.at = 0
-      this.hold = Math.round(HOLD_S * 60)
+      this.hold = this.live ? 0 : Math.round(HOLD_S * 60)
+      if (this.live) this.codes = []
     } else if (code === CC_CR) {
-      this.hold = Math.round(ROW_HOLD_S * 60)
+      const queued = this.codes.length - this.at
+      this.hold =
+        this.live && queued > CC_COLS ? 0 : Math.round(ROW_HOLD_S * 60)
     }
     return code
   }

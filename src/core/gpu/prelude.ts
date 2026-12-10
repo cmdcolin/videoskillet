@@ -2,7 +2,7 @@
 // packer. PARAM_DEFS is the single source of truth for the Params struct:
 // field order here IS the GPU memory layout.
 
-import { CC_CR } from '../signal/captionstate'
+import { CC_CR, CC_EDM } from '../signal/captionstate'
 import {
   ACTIVE_HEIGHT,
   ACTIVE_START,
@@ -653,6 +653,7 @@ const CC_CURSOR = ${CC_CURSOR}u;
 const CC_BLOCK = ${CC_BLOCK}u;
 const CC_SET = ${CC_SET}u;
 const CC_CR = ${CC_CR}u;
+const CC_EDM = ${CC_EDM}u;
 const GLYPH_W = ${GLYPH_W}u;
 const GLYPH_H = ${GLYPH_H}u;
 const GLYPH_COUNT = ${GLYPH_COUNT}u;

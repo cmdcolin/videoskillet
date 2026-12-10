@@ -1742,6 +1742,13 @@ export class Engine implements EngineApi {
     return this.captionState.text()
   }
 
+  // A live caption feed on line 21 alone: each call queues its text behind
+  // what is still going out, nothing repeats, and the character generator
+  // keeps the text `setCaption` gave it.
+  sendCaption(text: string): void {
+    this.captionState.send(text)
+  }
+
   setTvDisplay(display: TvDisplay): void {
     this.tvDisplay = display
     this.gpu.device.queue.writeBuffer(

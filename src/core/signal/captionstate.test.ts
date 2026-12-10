@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CaptionState, CC_CR } from './captionstate'
+import { CaptionState, CC_CR, CC_EDM } from './captionstate'
 
 // Everything the encoder does is arithmetic over character codes and a frame
 // counter, which is exactly the kind of thing node can check every case of. What
@@ -21,7 +21,11 @@ const sent = (cc: CaptionState, frames: number, vbi = 1): number[] => {
 }
 
 const text = (codes: number[]): string =>
-  codes.map(c => (c === CC_CR ? '\n' : String.fromCodePoint(c))).join('')
+  codes
+    .map(c =>
+      c === CC_CR ? '\n' : c === CC_EDM ? '<erase>' : String.fromCodePoint(c),
+    )
+    .join('')
 
 describe('the caption encoder', () => {
   it('says nothing when it has nothing to say', () => {
@@ -102,5 +106,26 @@ describe('the caption encoder', () => {
     sent(cc, 12)
     cc.setText('BBBB')
     expect(text(sent(cc, 30))).toBe('BBBB\n')
+  })
+
+  it('sends a live feed once, in order, and then falls silent', () => {
+    const cc = new CaptionState()
+    cc.send('HELLO')
+    cc.send('THERE')
+    expect(text(sent(cc, 60 * 10))).toBe('<erase>HELLO\nTHERE\n')
+  })
+
+  it('drops a static page when a live feed starts', () => {
+    const cc = new CaptionState()
+    cc.setText('7')
+    cc.send('NEWS')
+    expect(text(sent(cc, 60 * 10))).toBe('<erase>NEWS\n')
+  })
+
+  it('goes back to a looping page on setText', () => {
+    const cc = new CaptionState()
+    cc.send('LIVE')
+    cc.setText('AB')
+    expect(text(sent(cc, 60 * 8))).toMatch(/^AB\nAB\n/)
   })
 })

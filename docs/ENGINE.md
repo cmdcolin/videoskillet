@@ -68,6 +68,10 @@ from the engine.
   bay does.
 - `setCaption(text)` sets the text that the caption decoder and the character
   generator draw.
+- `sendCaption(text)` queues live captions on line 21 alone. Each call's text
+  goes out once behind the text still being sent, as a roll-up caption, and the
+  character generator keeps the text `setCaption` gave it. Turn the decoder on
+  with the `cc` control.
 - `setTvDisplay({ corner, line })` sets the set's own green channel number and
   status line, drawn on the set's raster after decoding. Each `█` in the line
   draws a solid block, as a volume bar does, and empty strings clear both.

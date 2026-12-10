@@ -237,6 +237,9 @@ export interface EngineApi {
   // engine is handed them back rather than coming up mute.
   setCaption: (text: string) => void
   getCaption: () => string
+  // A live roll-up feed on line 21, queued and sent once, for a programme
+  // being captioned as it plays. `setCaption` goes back to a looping page.
+  sendCaption: (text: string) => void
   // The set's own channel number and status line, in green on its raster.
   // Empty strings take them down.
   setTvDisplay: (display: TvDisplay) => void
