@@ -74,6 +74,17 @@ export const TIRED_TAPE: Look = {
   },
 }
 
+export const HOME_TAPE: Look = {
+  patch: {
+    colorUnderMix: 1,
+    headSwitchNoise: 0.5,
+    tbJitterNs: 150,
+    chromaNoiseIre: 3,
+    noiseIre: 2,
+    dropoutRate: 1,
+  },
+}
+
 export const FRINGE: Look = {
   patch: {
     rfSnow: 0.35,

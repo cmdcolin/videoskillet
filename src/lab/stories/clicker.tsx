@@ -4,10 +4,12 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
 import { pickup, usePlanes } from '../aerial'
 import { CUTS, ROOM, SUFFIX, tvVideo } from '../broadcast'
+import { useDeck } from '../deck'
 import styles from '../lab.module.css'
 import {
   BROADCAST,
   FRINGE,
+  HOME_TAPE,
   NEGATIVE_ZEBRA,
   PUBLIC_ACCESS_LOOP,
   SCRAMBLED,
@@ -21,6 +23,7 @@ import {
 import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
+import { Deck } from './vcr'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Ears } from '../aerial'
@@ -34,6 +37,7 @@ interface Station {
   snow: number
   mistune: number
   listing: string
+  wired?: boolean
 }
 
 const STATIONS: ReadonlyMap<number, Station> = new Map([
@@ -45,6 +49,17 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       snow: 0.08,
       mistune: 0,
       listing: 'Cartoons (clear signal)',
+    },
+  ],
+  [
+    3,
+    {
+      look: HOME_TAPE,
+      tower: { left: 0, right: 0 },
+      snow: 0,
+      mistune: 0,
+      listing: 'VCR (tape playing on channel 3)',
+      wired: true,
     },
   ],
   [
@@ -176,8 +191,10 @@ const STATION_BUG = {
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v))
 
+const CABLED = { snow: 0, ghostGain: 0, ghostDelayUs: 1, buzzLevel: 0 }
+
 function aerial(station: Station, ears: Ears) {
-  const caught = pickup(ears, station.tower)
+  const caught = station.wired === true ? CABLED : pickup(ears, station.tower)
   const lookGhost = station.look.patch.ghostGain ?? 0
   return {
     rfSnow: 1 - (1 - station.snow) * (1 - caught.snow),
@@ -277,10 +294,11 @@ export function ClickerPanel({
   const playing = useRef<Tape | null>(null)
   const aimed = useRef(ears)
   const steady = useRef<Partial<Controls>>({})
-  usePlanes(engine, steady, on && STATIONS.has(number))
+  const wired = STATIONS.get(number)?.wired === true
+  usePlanes(engine, steady, on && STATIONS.has(number) && !wired)
 
   useEffect(() => {
-    tapes.prime([2, 4, 5, 13, 11, 7, 9])
+    tapes.prime([...STATIONS.keys()])
     return () => tapes.dispose()
   }, [tapes])
 
@@ -291,7 +309,9 @@ export function ClickerPanel({
     video.pause()
     if (on) {
       engine.setCaption(
-        station === undefined ? '' : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
+        station === undefined || station.wired === true
+          ? ''
+          : `${'\n'.repeat(CC_ROWS - 1)}${number}`,
       )
       engine.sendCaption('')
       steady.current = reach(station, aimed.current)
@@ -378,6 +398,8 @@ export function ClickerPanel({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, number, video, tapes, on])
 
+  const deck = useDeck(engine, video, on && wired)
+
   useEffect(() => {
     aimed.current = ears
     const station = STATIONS.get(number)
@@ -389,9 +411,9 @@ export function ClickerPanel({
 
   useEffect(() => {
     if (sound) engine.audioState.routeMedia([video], ROOM)
-    video.muted = !sound
+    video.muted = !sound || (wired && deck.transport !== 'play')
     engine.setSoundOut(sound && on)
-  }, [engine, video, sound, on])
+  }, [engine, video, sound, on, wired, deck.transport])
 
   useEffect(() => {
     engine.audioState.setVolume(muted || !on ? 0 : gain(volume))
@@ -682,6 +704,7 @@ export function ClickerPanel({
           </li>
         ))}
       </ul>
+      <Deck {...deck} />
       <button type="button" className={styles.whack} onClick={thump}>
         whack the set
       </button>

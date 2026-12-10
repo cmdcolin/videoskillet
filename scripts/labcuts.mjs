@@ -30,6 +30,14 @@ const CHANNELS = [
     ],
   },
   {
+    number: 3,
+    shows: [
+      'superman_the_mechanical_monsters',
+      'felix_the_cat_the_goos_that_laid_the_golden_egg',
+      'mighty_mouse_wolf_wolf',
+    ],
+  },
+  {
     number: 4,
     shows: [
       'Coke_Commercial',
