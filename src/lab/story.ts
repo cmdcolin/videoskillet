@@ -21,7 +21,6 @@ export interface Story {
   group: string
   hint: string
   says: string
-  calls: readonly string[]
   drivesSet?: boolean
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>

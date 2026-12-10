@@ -422,19 +422,6 @@
   line-height: var(--prose-lh);
 }
 
-.calls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
-}
-
-.calls code {
-  padding: 0 var(--space-xs);
-  border: 1px solid var(--border-quiet);
-  border-radius: var(--ctl-radius);
-  font-size: var(--fs-xs);
-}
-
 .padLede {
   max-width: 20rem;
   margin: 0 0 var(--space-md);

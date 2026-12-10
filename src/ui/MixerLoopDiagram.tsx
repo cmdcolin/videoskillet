@@ -115,7 +115,7 @@ function MixerLoopDrawing({
   const keyLook: WireLook = keyOn ? 'on' : 'dash'
   const byHue = v('cfbKeyAcceptDeg') > 0
   const inset =
-    pick.selected === 'store'
+    pick.selected === 'store' || !rows
       ? 'turn'
       : key !== 0 || pick.selected === 'keyer'
         ? 'slice'
@@ -470,7 +470,8 @@ function MixerLoopDrawing({
 export const MixerLoopDiagram = () => <MixerLoopDrawing rows first={null} />
 
 // The drawing with no rows under it, open on the frame store: the dial beside
-// the loop turns each lap's hue and the resonance peak drags on the plot.
+// the loop turns each lap's hue whichever box is open, and the resonance peak
+// drags on the plot.
 export const MixerLoopBends = () => (
   <MixerLoopDrawing rows={false} first="store" />
 )

@@ -95,6 +95,14 @@ describe('the tuning drawing on a lab page', () => {
 })
 
 describe('the mixer loop drawing on a lab page', () => {
+  test('keeps the hue dial when another box is opened', () => {
+    mount(<MixerLoopBends />, { cfbMix: 0.6 })
+    fireEvent.click(screen.getByRole('button', { name: 'keyer controls' }))
+    expect(
+      screen.getByRole('slider', { name: 'hue turn per lap' }),
+    ).toBeDefined()
+  })
+
   test('turns the hue of each lap with the dial', () => {
     const last = mount(<MixerLoopBends />, { cfbMix: 0.6 })
     const dial = screen.getByRole('slider', { name: 'hue turn per lap' })
