@@ -4462,11 +4462,12 @@ export const PRESETS: PresetDef[] = [
     displayName: 'tape in',
     group: 'Tape wear',
     blurb:
-      'A cassette just pushed into the deck and set to play. The deck outputs its blue background for a second and a half, then the picture comes in with the tracking servo still hunting for the track. The deck draws the blue and PLAY from its own sync, so the word holds steady there. Once the picture is in, the deck times the word from the sync on the tape, and it rides the wobble of the picture.',
+      'A cassette just pushed into the deck and set to play. The deck outputs its blue background for a second and a half, then the picture comes in with the tracking servo still hunting for the track, and the counter starts from zero. The deck draws the blue and PLAY from its own sync, so the word holds steady there. Once the picture is in, the deck times the word from the sync on the tape, and it rides the wobble of the picture.',
     patch: {
       osd: 1,
       osdHoldS: 5,
       osdBlueS: 1.5,
+      osdCounter: 1,
       trackHunt: 0.75,
       trackKick: 0.9,
       trackAmt: 0.1,
