@@ -400,11 +400,12 @@ fn scopeIre(y: f32) -> f32 {
   return mix(SCOPE_TOP_IRE, SCOPE_BOT_IRE, t);
 }
 
-// Where the caption sits on the glass. Indexed by output pixel, and that is the
-// point of the whole channel rather than a shortcut: a decoder holds characters
-// in a page and repaints them on the set's own timing, so the picture can roll,
-// tear and spin hue underneath a caption that does not move. It still bends
-// with the tube and still blooms, because both of those happen after this pass.
+// Where the caption sits on the raster. Indexed by the set's own line and
+// sample count, and that is the point of the whole channel rather than a
+// shortcut: a decoder holds characters in a page and repaints them on the set's
+// own timing, so the picture can roll, tear and spin hue underneath a caption
+// that does not move. It still follows the deflection, so a collapsing or
+// folding scan takes it along, and it still blooms after this pass.
 const CC_SCALE = 2u;
 const CC_CELL_W = GLYPH_W * CC_SCALE;
 const CC_CELL_H = GLYPH_H * CC_SCALE;
@@ -1162,17 +1163,23 @@ fn main(
       shown = v;
     }
   }
-  // The caption, over whatever the receiver made of the picture.
-  if (P.cc != 0.0) {
-    let cap = captionAt(gid.x, gid.y);
-    if (cap.y > 0.0) {
-      shown = mix(shown, vec3f(0.0), P.ccBox * (1.0 - cap.x));
-      shown = mix(shown, vec3f(1.0), cap.x);
+  // The caption and the set's readout, over whatever the receiver made of the
+  // picture. The chip that paints them counts the set's own scan lines and
+  // samples, so they sit on the raster line and sample under the beam here:
+  // they fold, collapse and breathe with the deflection, and do not roll.
+  if (!offRaster) {
+    let scanX = u32(max(b0A + tjA, 0));
+    if (P.cc != 0.0) {
+      let cap = captionAt(scanX, rr);
+      if (cap.y > 0.0) {
+        shown = mix(shown, vec3f(0.0), P.ccBox * (1.0 - cap.x));
+        shown = mix(shown, vec3f(1.0), cap.x);
+      }
     }
+    let tv = tvAt(scanX, rr);
+    shown = mix(shown, vec3f(0.0), tv.y * (1.0 - tv.x));
+    shown = mix(shown, TV_GREEN, tv.x);
   }
-  let tv = tvAt(gid.x, gid.y);
-  shown = mix(shown, vec3f(0.0), tv.y * (1.0 - tv.x));
-  shown = mix(shown, TV_GREEN, tv.x);
   // The gun's cutoff and gamma, applied as the screen is written (prelude):
   // crt_face then gathers emitted light and pays no pow per tap. The transfer
   // shapes the drive, so a gamma of 2 is a tube twice as steep as the one the
