@@ -1,9 +1,3 @@
-/* The preset front door: the shortlist of chips, the handle onto the full
-   catalog, and the group headings inside it. The chips themselves are .btn
-   variants and live in ui.module.css beside the rest of the button family. */
-
-/* The ? explainer beside the section title, on the same --border-quiet and
-   corner as the ⌕ above it and the handle beside it. */
 .helpBtn {
   width: 16px;
   height: 16px;
@@ -44,9 +38,6 @@
   color: var(--fg);
 }
 
-/* Pinned while its group scrolls under it. The shadow covers the panel's top
-   padding, which Firefox leaves open above a pinned element, and the group's
-   margin gives it room at rest. */
 .grpLabel {
   position: sticky;
   top: 0;
@@ -70,14 +61,6 @@
     margin-block: -4px;
   }
 }
-/* What the hovered preset does. Capped rather than left to run: the blurbs are
-   62–282 characters, which is one line to five in a panel this narrow, so an
-   uncapped caption made sweeping the chips shove the whole panel below it up
-   and down. Two lines rather than three — this sits above everything the panel
-   is actually for, and the third line was 19px of reserve that only the longest
-   quarter of the blurbs ever claimed. The element carries the full text as its
-   title for those. min-height keeps the one-line resting caption from
-   collapsing the gap under the chips. */
 .caption {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -89,9 +72,6 @@
   margin: 3px 0 var(--space-2xs);
   line-height: var(--prose-lh);
 }
-/* Under the full catalog the caption would be thousands of pixels from the
-   preset it describes, so it holds the bottom of the panel. Two lines tall
-   always, so sweeping the presets does not resize it. */
 .pinned {
   position: sticky;
   bottom: 0;
@@ -119,33 +99,21 @@
 .offer button {
   flex: none;
 }
-/* Stacked on a phone, the transport bar floats over the panel's bottom edge. A
-   border rather than padding, which would show the clamped third line. */
 @media (orientation: portrait) and (max-width: 900px) {
   .pinned {
     border-bottom: 16px solid var(--app-bg);
   }
 }
-/* How many controls the described preset moves, leading the caption. In the
-   panel's "this has been moved" gold rather than the caption's own grey: it is
-   a count of edits, which is the one thing the chips read as a single switch
-   and are not. Inline with the prose so it wraps and clamps with it. */
 .captionCount {
   color: var(--edit);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* a preset group in the unfolded catalog */
 .presetGroup {
   margin: 10px 0 var(--space-xs);
 }
 
-/* The chip carries its "moved since" mark in its own top-right corner, so the
-   mark costs no width. As a " •" appended to the label it widened the chip the
-   moment a drag set lastPreset — on the first pointer step of the gesture, with
-   the pointer already down — and every chip after it on the row shifted, often
-   rewrapping the row under the hand that was dragging. */
 .chip {
   position: relative;
 }
@@ -188,7 +156,6 @@ div.viewSwitch {
 .tile:hover {
   color: var(--fg);
 }
-/* pan-y, so a vertical swipe across the gallery still scrolls the panel. */
 .tileMixable {
   touch-action: pan-y pinch-zoom;
 }
@@ -210,7 +177,6 @@ div.viewSwitch {
   object-fit: cover;
   pointer-events: none;
 }
-/* The frame is drawn over the picture, so choosing a tile moves nothing. */
 .pic::after {
   content: '';
   position: absolute;
@@ -246,8 +212,6 @@ div.viewSwitch {
 .tileOn:hover .pic::after {
   border: 2px solid var(--accent);
 }
-/* How much of the preset is in the mix, filling left to right as the drag
-   does. */
 .tileWeighted .pic::before {
   content: '';
   position: absolute;
