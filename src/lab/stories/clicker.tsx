@@ -41,7 +41,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.5, right: 0.35 },
       snow: 0.08,
       mistune: 0,
-      listing: 'Cartoons',
+      listing: 'Cartoons (clear signal)',
     },
   ],
   [
@@ -51,7 +51,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.2, right: 0.65 },
       snow: 0,
       mistune: 0,
-      listing: 'Commercials',
+      listing: 'Commercials (worn tape)',
     },
   ],
   [
@@ -61,7 +61,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -1.1, right: 0.1 },
       snow: 0.18,
       mistune: 0.2,
-      listing: 'Classroom',
+      listing: 'Classroom (UHF ghosts)',
     },
   ],
   [
@@ -71,7 +71,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.9, right: 1.1 },
       snow: 0.35,
       mistune: 0.6,
-      listing: 'Superman',
+      listing: 'Superman (weak fringe signal)',
     },
   ],
   [
@@ -81,7 +81,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: -0.35, right: 0.15 },
       snow: 0.02,
       mistune: -0.05,
-      listing: 'Betty Boop',
+      listing: 'Betty Boop (mixer feedback)',
     },
   ],
   [
@@ -91,17 +91,17 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
       tower: { left: 0.15, right: 0.95 },
       snow: 0.06,
       mistune: 0,
-      listing: 'Public access',
+      listing: 'Public access (camera feedback)',
     },
   ],
   [
     13,
     {
       look: SCRAMBLED,
-      tower: { left: -1.25, right: -0.35 },
+      tower: { left: -0.3, right: 0.45 },
       snow: 0.05,
       mistune: 0,
-      listing: 'Premium',
+      listing: 'Premium (scrambled channel)',
     },
   ],
 ])
