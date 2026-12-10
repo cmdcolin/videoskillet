@@ -28,6 +28,11 @@ const MAIN: Record<LoopPlace, ControlKey[]> = {
 
 const LOOP_PLACES: LoopPlace[] = ['camera', 'mixer']
 
+const MIX_KEY: Record<LoopPlace, ControlKey> = {
+  camera: 'fbMix',
+  mixer: 'cfbMix',
+}
+
 const cameraBusNote = (share: number) =>
   share === 0
     ? 'the A/B mix keeps the camera off the screen, so this loop has nothing to go round'
@@ -79,6 +84,11 @@ export function LoopKnobs(props: {
       <p className={styles.about}>
         {shown.name}: {shown.about}
       </p>
+      {part !== 'key' && props.controls[MIX_KEY[part]] === 0 ? (
+        <p className={styles.about}>
+          mix is at 0, so this loop is off until you turn mix up
+        </p>
+      ) : null}
       {part === 'camera' && camBus !== 1 ? (
         <p className={styles.about}>{cameraBusNote(camBus)}</p>
       ) : null}
