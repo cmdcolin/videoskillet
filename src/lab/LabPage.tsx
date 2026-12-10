@@ -15,8 +15,7 @@ export function LabPage() {
   const [storyId, setStoryId] = useState(storyFromHash)
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
   const [ears, setEars] = useState(EARS_AT_REST)
-  const [powerPresses, setPowerPresses] = useState(0)
-  const [lit, setLit] = useState(true)
+  const [on, setOn] = useState(true)
   const drives = story.drivesSet === true
 
   const portrait = useRef<ImageBitmap | null>(null)
@@ -37,7 +36,10 @@ export function LabPage() {
   }, [])
 
   useEffect(() => {
-    const onHash = () => setStoryId(storyFromHash())
+    const onHash = () => {
+      setStoryId(storyFromHash())
+      setOn(true)
+    }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -65,9 +67,9 @@ export function LabPage() {
       <main className={styles.main}>
         <TvSet
           ears={ears}
-          lit={lit}
+          on={on}
           onEars={drives ? setEars : undefined}
-          onPower={drives ? () => setPowerPresses(n => n + 1) : undefined}
+          onPower={drives ? () => setOn(o => !o) : undefined}
         >
           <div className={styles.stage}>
             <canvas ref={canvasRef} className={styles.canvas} />
@@ -78,8 +80,8 @@ export function LabPage() {
                 showPicture={showPicture}
                 showPortrait={showPortrait}
                 ears={ears}
-                powerPresses={powerPresses}
-                setLit={setLit}
+                on={on}
+                setOn={setOn}
               />
             ) : null}
             {rebuilding === null ? null : (
@@ -102,8 +104,8 @@ export function LabPage() {
               showPicture={showPicture}
               showPortrait={showPortrait}
               ears={ears}
-              powerPresses={powerPresses}
-              setLit={setLit}
+              on={on}
+              setOn={setOn}
             />
           ) : null}
           <p>{story.hint}</p>

@@ -258,8 +258,8 @@ export function ClickerPanel({
   showPicture,
   showPortrait,
   ears,
-  powerPresses,
-  setLit,
+  on,
+  setOn,
 }: StoryProps) {
   const [number, setNumber] = useState<number>(FIRST)
   const [previous, setPrevious] = useState<number>(FIRST)
@@ -268,7 +268,6 @@ export function ClickerPanel({
   const [volume, setVolume] = useState(START_VOLUME)
   const [muted, setMuted] = useState(false)
   const [presses, setPresses] = useState(0)
-  const [on, setOn] = useState(true)
   const wasOff = useRef(false)
   const [cornerShown, flashCorner] = useFlash(READOUT_MS)
   const [lineShown, flashLine] = useFlash(READOUT_MS)
@@ -480,18 +479,6 @@ export function ClickerPanel({
     setOn(o => !o)
     if (!on) flashCorner()
   }
-
-  const pressesSeen = useRef(powerPresses)
-  useEffect(() => {
-    if (powerPresses !== pressesSeen.current) {
-      pressesSeen.current = powerPresses
-      power()
-    }
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [powerPresses])
-
-  useEffect(() => setLit(on), [on, setLit])
-  useEffect(() => () => setLit(true), [setLit])
 
   const changeVolume = (step: number) => {
     press()

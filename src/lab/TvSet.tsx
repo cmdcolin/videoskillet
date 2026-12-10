@@ -36,13 +36,13 @@ const angleAt = (e: PointerEvent<SVGSVGElement>) => {
 
 interface TvSetProps {
   ears: Ears
-  lit: boolean
+  on: boolean
   onEars?: (ears: Ears) => void
   onPower?: () => void
   children: ReactNode
 }
 
-export function TvSet({ ears, lit, onEars, onPower, children }: TvSetProps) {
+export function TvSet({ ears, on, onEars, onPower, children }: TvSetProps) {
   const [held, setHeld] = useState<keyof Ears | null>(null)
 
   const turn = (e: PointerEvent<SVGSVGElement>, rod: keyof Ears) =>
@@ -90,12 +90,12 @@ export function TvSet({ ears, lit, onEars, onPower, children }: TvSetProps) {
           <span className={styles.grille} />
           {onPower === undefined ? null : (
             <>
-              <span className={styles.lamp} data-lit={lit} />
+              <span className={styles.lamp} data-lit={on} />
               <button
                 type="button"
                 className={styles.setPower}
                 aria-label="Power"
-                aria-pressed={lit}
+                aria-pressed={on}
                 onClick={onPower}
               />
             </>
