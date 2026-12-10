@@ -67,7 +67,7 @@ export function LabPage() {
           Lab
         </h1>
         <p className={styles.lede}>
-          Small experiments with old TV signals.
+          Small experiments that use the videoskillet engine on its own.
         </p>
         <ul className={styles.stories}>
           {STORIES.map(s => (
