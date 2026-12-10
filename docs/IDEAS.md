@@ -552,12 +552,11 @@ Four smaller items sit next to this:
   are: a ground loop rides the shield whichever pin touches, and RF damage
   reaches the deck before its separator, so its chroma-band part is on C. Moving
   the pin after the tape damage means deciding what each fault does to C.
-- **The program bus's cable runs ahead of the OSD and the enhancer.** The plug,
-  the swapped pair and the termination act in the timebase pass, but the deck's
-  OSD and the outboard enhancer both sit between the deck and the set's
-  terminator and run in later passes. A double-terminated line into an enhancer
-  with sync regeneration therefore arrives with full-depth sync, where the
-  halved cable would halve the regenerated sync too.
+- **The last generation's S-video pin, scrambling and RF faults run ahead of the
+  OSD.** They act in `channel` on the generation the set plays back, so the
+  deck's letters escape the pin, the scrambler, the descrambler's gate, the
+  ghost and the snow. The cable itself now runs after the OSD and the enhancer
+  (`cable.wgsl`). Moving the rest means splitting the channel's last generation.
 - **A fractional Y/C delay.** `ycDelayNs` rounds to whole samples, about 70 ns,
   so the LFO on `the colour keeps walking` moves the colour a pixel at a time.
   Rotating the carrier by the fraction does not help: the burst rotates with it

@@ -12,6 +12,7 @@ import { CHROME } from '../../../scripts/browser.mjs'
 import { PRELUDE } from './prelude'
 import blitExt from './shaders/blit_ext.wgsl?raw'
 import buzzTap from './shaders/buzz_tap.wgsl?raw'
+import cable from './shaders/cable.wgsl?raw'
 import caption from './shaders/caption.wgsl?raw'
 import channel from './shaders/channel.wgsl?raw'
 import chromaExtract from './shaders/chroma_extract.wgsl?raw'
@@ -51,6 +52,7 @@ import { join } from 'node:path'
 const SHADERS: Record<string, string> = {
   blit_ext: blitExt,
   buzz_tap: buzzTap,
+  cable,
   caption,
   channel,
   chroma_extract: chromaExtract,

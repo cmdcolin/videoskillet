@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [osdSync] → [osd] → [enhancer] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [osdSync] → [osd] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -110,6 +110,15 @@ An effect belongs in the stage that physically causes it. `enhancer` is an
 outboard box between the deck and the set — it runs after the last dub
 generation and before anything measures sync, so the pulses it stamps are the
 pulses the receiver has to lock to.
+
+`cable` is the run into the set's terminator, and the program bus's cable
+controls (the loose plug, the swapped pair and the termination) stand for it. It
+comes after the deck's display and the enhancer, so a swapped pair inverts the
+letters with the picture, a double-terminated line halves the enhancer's
+restamped sync, and an open line's echo trails the letters too. The echo is the
+cable's own output five samples back, which reaches across workgroups, so
+`renderFrame` copies the line into `compB`, idle by then, and the pass reads
+that copy.
 
 `osd` keys the deck's on-screen display into the output after the last dub,
 ahead of the enhancer. The deck's character chip restarts its dot clock on each

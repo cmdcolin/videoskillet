@@ -9,18 +9,12 @@
 // edge sees all of it, which is the velocity error a decoder cannot take out
 // on the burst. Steps (the head switch, a track crossing) stay steps.
 //
-// The cable from the last deck to the set comes after its time-base error, so
-// its faults act here, on the generation the set plays back: the loose plug,
-// the swapped pair and the termination. The termination's echo is the cable's
-// own output five samples back, which carries everything the decks and the
-// cable did to the signal, and an open centre pin leaves nothing to reflect.
-// The deck's OSD and the outboard enhancer run in later passes, so the echo
-// leaves them out.
+// The cable from the last deck to the set, with its faults, is a pass of its
+// own after the deck's display and the enhancer (`cable.wgsl`).
 
-@group(0) @binding(0) var<uniform> P: Params;
-@group(0) @binding(1) var<storage, read> lineParams: array<vec4f>;
-@group(0) @binding(2) var<storage, read> src: array<f32>;
-@group(0) @binding(3) var<storage, read_write> dst: array<f32>;
+@group(0) @binding(0) var<storage, read> lineParams: array<vec4f>;
+@group(0) @binding(1) var<storage, read> src: array<f32>;
+@group(0) @binding(2) var<storage, read_write> dst: array<f32>;
 
 fn resampled(row: u32, s: u32) -> f32 {
   let n = row * SPL + s;
@@ -33,18 +27,6 @@ fn resampled(row: u32, s: u32) -> f32 {
   return catmull(src[clampIdx(i0 - 1)], src[clampIdx(i0)], src[clampIdx(i0 + 1)], src[clampIdx(i0 + 2)], fract(off));
 }
 
-// cableAt gives the cable's output at a sample. It passes through a loose plug
-// on the program bus (prelude `connectorAt`), shared with the per-source feeds,
-// which wiggle one input's plug alone, and then a hard polarity flip, with
-// signal and ground fully swapped on the line. Unlike the clean encoder invert (active video only), this
-// negates the whole waveform, sync tips and burst included, so the receiver's
-// sync separator latches onto the wrong level and the picture tears and rolls
-// while the colours invert.
-fn cableAt(row: u32, s: u32) -> f32 {
-  let v = connectorAt(resampled(row, s), row, row * SPL + s, P.frame, P.gen, P.connectorGlitch, P.connectorMode);
-  return mix(v, -v, P.polarityFlip);
-}
-
 @compute @workgroup_size(64, 1, 1)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let s = gid.x;
@@ -52,17 +34,5 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   if (s >= SPL || row >= NLINES) {
     return;
   }
-  let n = row * SPL + s;
-  var out: f32;
-  if (P.gen == P.lastGen) {
-    var echo = 0.0;
-    if (P.termination > 0.0) {
-      let e = clampIdx(i32(n) - 5);
-      echo = cableAt(e / SPL, e % SPL);
-    }
-    out = terminate(cableAt(row, s), P.termination, echo);
-  } else {
-    out = resampled(row, s);
-  }
-  dst[n] = out;
+  dst[row * SPL + s] = resampled(row, s);
 }

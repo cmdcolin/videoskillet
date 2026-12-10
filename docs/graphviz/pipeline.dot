@@ -109,6 +109,11 @@ digraph ntsc_js {
   enhancer [passes="enhancer" fillcolor="@OUT@" style="rounded,filled,dashed"
             label="enhancer — outboard box\nsharpening · pulse clamp · sync restamp\n525 lines, one thread each"];
 
+  // The run into the set's terminator, so it carries the deck's display and
+  // the enhancer's pulses as well as the tape.
+  cable [passes="cable" fillcolor="@OUT@" style="rounded,filled,dashed"
+         label="cable — to the set\nloose plug · swapped pair · termination\n525 lines × 910 samples"];
+
   // The one pass whose output leaves the GPU: read back to the sound detector
   // rather than handed to another pass, which is why nothing downstream of it
   // draws an edge.
@@ -177,7 +182,8 @@ digraph ntsc_js {
 
   timebase -> osd [label="  compA"];
   osd -> enhancer [label="  compA"];
-  enhancer -> sync [label="  compA" lhead=cluster_rx];
+  enhancer -> cable [label="  compA"];
+  cable -> sync [label="  compA" lhead=cluster_rx];
   sync -> lineAnalyze [label="  timing[]"];
   lineAnalyze -> decode [label="  lineInfo[]"];
   lineAnalyze -> vir [label="  lineInfo[]"];
@@ -186,8 +192,8 @@ digraph ntsc_js {
   caption -> decode [label="  ccBuf[]"];
   decode -> crtFace [label="  outTex"];
   crtFace -> present [label="  faceTex"];
-  enhancer -> storePrev [label="  compA — the same waveform\l  the receiver locked to\l"];
-  enhancer -> buzzTap [label="  compA" constraint=false];
+  cable -> storePrev [label="  compA — the same waveform\l  the receiver locked to\l"];
+  cable -> buzzTap [label="  compA" constraint=false];
 
   // ---- feedback loops (one frame of delay) ---------------------------------
   storePrev -> fbComposite [label="  compPrev\l  next frame\l" style=dashed

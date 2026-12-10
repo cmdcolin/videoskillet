@@ -124,6 +124,7 @@ export class Graph {
   private readonly progSnap: GPUBuffer
   private readonly compPrev: GPUBuffer
   private readonly prevSnap: GPUBuffer
+  private readonly compB: GPUBuffer
   private readonly paramsBuf: GPUBuffer
   private readonly genParamsBuf: GPUBuffer
   private readonly genLineParamsBuf: GPUBuffer
@@ -202,6 +203,7 @@ export class Graph {
     this.compA = storage(N * 4, GPUBufferUsage.COPY_SRC)
     const uvfBBuf = storage(N * 8)
     const compB = storage(N * 4)
+    this.compB = compB
     const bCompBuf = storage(N * 4)
     const compPrev = storage(N * 4, GPUBufferUsage.COPY_SRC)
     this.compPrev = compPrev
@@ -475,7 +477,7 @@ export class Graph {
       {
         label: 'timebase',
         shader: 'timebase',
-        variants: one({ P, lineParams, src: compB, dst: this.compA }),
+        variants: one({ lineParams, src: compB, dst: this.compA }),
         dispatch: perLine,
       },
     ]
@@ -508,7 +510,18 @@ export class Graph {
           c.enhClampUs !== 0 ||
           c.enhDroopUs > 0 ||
           (c.enhPeakMHz > 0 && c.enhPeakBoost > 0) ||
-          c.enhSync > 0,
+          c.enhSync > 0 ||
+          c.enhLoopGain > 0,
+      },
+      {
+        label: 'cable',
+        shader: 'cable',
+        variants: one({ P, src: compB, dst: this.compA }),
+        dispatch: perLine,
+        when: () =>
+          c.polarityFlip !== 0 ||
+          c.termination !== 0 ||
+          (c.connectorGlitch > 0 && c.connectorMode < 2.5),
       },
       {
         label: 'buzzTap',
@@ -915,6 +928,9 @@ export class Graph {
         (p.when === undefined || p.when())
       ) {
         enc.copyBufferToBuffer(this.compPrev, 0, this.prevSnap, 0, N * 4)
+      }
+      if (p.label === 'cable' && (p.when === undefined || p.when())) {
+        enc.copyBufferToBuffer(this.compA, 0, this.compB, 0, N * 4)
       }
       run(p)
     }

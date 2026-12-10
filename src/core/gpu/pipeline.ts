@@ -70,6 +70,7 @@ import { RenderLoop } from './renderloop'
 import { Overlay } from './savedBoard'
 import blitExtSrc from './shaders/blit_ext.wgsl?raw'
 import buzzTapSrc from './shaders/buzz_tap.wgsl?raw'
+import cableSrc from './shaders/cable.wgsl?raw'
 import captionSrc from './shaders/caption.wgsl?raw'
 import channelSrc from './shaders/channel.wgsl?raw'
 import chromaExtractSrc from './shaders/chroma_extract.wgsl?raw'
@@ -240,6 +241,7 @@ const COMPUTE_SHADERS = [
   ['under_down', underDownSrc],
   ['channel', channelSrc],
   ['timebase', timebaseSrc],
+  ['cable', cableSrc],
   ['enhancer', enhancerSrc],
   ['sync_measure', syncMeasureSrc],
   ['buzz_tap', buzzTapSrc],
@@ -608,6 +610,7 @@ export class Engine implements EngineApi {
   // the feed passes, so the routing and the gating cannot disagree.
   private fbCompositePass: Pass
   private storePrevPass: Pass
+  private cablePass: Pass
   private encodeCompositePass: Pass
   private encodeCompositeBgs: [GPUBindGroup, GPUBindGroup]
   private encodeCompositeBPass: Pass
@@ -854,6 +857,7 @@ export class Engine implements EngineApi {
     const underDownPl = compute('under_down')
     const channelPl = compute('channel')
     const timebasePl = compute('timebase')
+    const cablePl = compute('cable')
     const enhancerPl = compute('enhancer')
     const syncMeasurePl = compute('sync_measure')
     const buzzTapPl = compute('buzz_tap')
@@ -1167,7 +1171,6 @@ export class Engine implements EngineApi {
         'timebase',
         timebasePl,
         [
-          { buffer: this.paramsBuf },
           { buffer: this.lineParamsBuf },
           { buffer: this.compB },
           { buffer: this.compA },
@@ -1244,6 +1247,23 @@ export class Engine implements EngineApi {
           (c.enhPeakMHz > 0 && c.enhPeakBoost > 0) ||
           c.enhSync > 0 ||
           c.enhLoopGain > 0,
+      ),
+      // The cable to the set, after everything the deck and the enhancer put on
+      // the line. It reads a copy in compB, which renderFrame takes just ahead
+      // of it, because the termination's echo reaches back across workgroups.
+      pass(
+        'cable',
+        cablePl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+        ],
+        perLine,
+        () =>
+          c.polarityFlip !== 0 ||
+          c.termination !== 0 ||
+          (c.connectorGlitch > 0 && c.connectorMode < 2.5),
       ),
       // The sound detector's tap, reading the same waveform sync is about to
       // lock to. Gated hard: it is the app's only steady-state readback, so a
@@ -1356,6 +1376,7 @@ export class Engine implements EngineApi {
       ),
     ]
     this.storePrevPass = byLabel(this.postPasses, 'storePrev')
+    this.cablePass = byLabel(this.postPasses, 'cable')
     this.presentBg = d.createBindGroup({
       label: 'present',
       layout: this.presentPl.getBindGroupLayout(0),
@@ -3061,6 +3082,9 @@ export class Engine implements EngineApi {
     for (const p of this.postPasses) {
       if (p === this.storePrevPass && this.store.records && c.cfbTrail > 0) {
         enc.copyBufferToBuffer(this.compPrev, 0, this.prevSnap, 0, N * 4)
+      }
+      if (p === this.cablePass && live(p)) {
+        enc.copyBufferToBuffer(this.compA, 0, this.compB, 0, N * 4)
       }
       run(p)
     }

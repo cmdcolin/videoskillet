@@ -4,7 +4,7 @@ Why the render path looks the way it does. [`ARCHITECTURE.md`](ARCHITECTURE.md)
 draws the path itself, and [the FAQ](FAQ.md#how-does-it-actually-work) is the
 one-page version of what a pass is.
 
-One frame is 477,750 f32 samples (910 × 525) through up to twenty-six compute
+One frame is 477,750 f32 samples (910 × 525) through up to twenty-seven compute
 dispatches, sixty times a second, and six of those passes are FIR filters 33 to
 63 taps wide. That budget is the reason for everything below. Every built-in
 preset lands **3.3–5.4 ms** against a 3.3 ms always-on floor, and the headroom
@@ -35,6 +35,10 @@ In order of what actually moves the number:
   0.012 ms in gpuprof, December 2026), and ~0.09 ms during the blue background,
   which rewrites the whole raster on house timing. `osdSync` finds the sync edge
   only on the lines the word covers: measuring all 525 cost 0.064 ms.
+- **The program bus's cable** (`cable`) ~0.1 ms with a cable fault set, plus a
+  1.9 MB copy of the line into `compB` for the termination's echo, and nothing
+  without one. Inside `timebase` its faults had cost 0.015 ms (0.118 ms against
+  0.103 ms in gpuprof, December 2026); the pass of its own costs 0.097 ms.
 - **The true-waveform B chain** (`encodeChromaB → encodeCompositeB → mixB`)
   totals ~0.9 ms engaged, and dispatches nothing idle.
 
