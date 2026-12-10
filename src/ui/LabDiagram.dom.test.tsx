@@ -2,7 +2,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
-import { ChyronBends, FeedPlugBends, LabDrawing } from './LabDiagram'
+import {
+  ChyronBends,
+  FeedPlugBends,
+  LabDrawing,
+  RfTuningBends,
+} from './LabDiagram'
 
 import type { Controls } from '../core/controls'
 import type { ReactNode } from 'react'
@@ -64,5 +69,22 @@ describe('the feed plug drawing on a lab page', () => {
     expect(last()?.aSeriesCapMHz).toBe(3)
     fireEvent.click(mirror)
     expect(last()?.aSeriesCapMHz).toBe(0)
+  })
+})
+
+describe('the tuning drawing on a lab page', () => {
+  test('slides the picture carrier along the IF curve both ways', () => {
+    const last = mount(<RfTuningBends />)
+    const handle = screen.getByRole('slider', { name: 'fine tuning' })
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(last()?.rfMistuneMHz).toBeCloseTo(0.05)
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' })
+    expect(last()?.rfMistuneMHz).toBeCloseTo(-0.05)
+  })
+
+  test('says what a box does and draws no rows under it', () => {
+    mount(<RfTuningBends />)
+    expect(screen.queryAllByRole('slider')).toHaveLength(1)
   })
 })

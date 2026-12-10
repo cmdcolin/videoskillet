@@ -63,9 +63,9 @@ function Marker({ at, name, on }: { at: number; name: string; on: boolean }) {
   )
 }
 
-export function RfDiagram() {
+function RfDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
   const r = useReadings(RF_KEYS)
-  const pick = useSelectedBox()
+  const pick = useSelectedBox(first)
   const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const snow = v('rfSnow')
@@ -111,6 +111,7 @@ export function RfDiagram() {
       'A two-way radio getting into the cable through a cracked shield. The carrier is unrelated to any NTSC frequency, so its beat draws a herringbone at no fixed angle, and the program audio stands in for the speech.',
     ),
   ]
+  const open = openBox(boxes, pick.selected)
   return (
     <>
       <Diagram width={WIDTH} height={HEIGHT} label="RF and tuner">
@@ -185,7 +186,13 @@ export function RfDiagram() {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
     </>
   )
 }
+
+export const RfDiagram = () => <RfDrawing rows first={null} />
+
+// The drawing with no rows under it: a box says what it does, and the picture
+// carrier drags along the IF curve by hand.
+export const RfTuningBends = () => <RfDrawing rows={false} first="tuning" />

@@ -1,5 +1,6 @@
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
+import { CrawldialPanel } from './crawldial'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
 import { PinchfontPanel } from './pinchfont'
@@ -47,6 +48,14 @@ export const STORIES: readonly Story[] = [
     says: 'A cartoon arrives over an S-video lead plugged into a composite jack, with the luma pin half out of its springs. What reaches the set is mostly the chroma wire: colour and burst at full strength over a picture and sync scaled down by what contact is left, so the colour glows over a dark picture and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back. Pull the chroma pin instead and the colour fades, the set turns its colour gain up to find it, and with the pin all the way out the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the picture edges and turns the sync into a spike at each end of the pulse.',
     calls: ['setVideoSource', 'applyControls'],
     Panel: LumaslipPanel,
+  },
+  {
+    id: 'crawldial',
+    name: 'Crawldial',
+    hint: 'Drag the picture carrier along the IF curve to turn the fine tuning.',
+    says: 'A cartoon on channel 2, with the fine-tuning knob a little off. The drawing plots the IF passband the tuner shapes: the picture carrier sits halfway down its Nyquist slope and the sound carrier sits in its trap 4.5 MHz above. Drag the picture carrier right and the sound carrier climbs out of the trap. The detector then multiplies it against the picture, so fine detail turns to crawling rainbow, a beat pattern rides over everything and the buzz in the sound grows. Drag it left and the picture carrier slides down the slope, which cuts the upper sideband: fine detail softens, and the colour holds while the burst shrinks, because the set turns its colour gain up to match. Then the colour killer trips and the colour drops out all at once.',
+    calls: ['setVideoSource', 'applyControls'],
+    Panel: CrawldialPanel,
   },
   {
     id: 'booth',
