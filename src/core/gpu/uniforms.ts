@@ -289,6 +289,8 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     osdLevel: env.osd.visible ? c.osd : 0,
     osdLabel: env.osd.label,
     osdBar: env.osd.bar,
+    osdCounter: c.osdCounter,
+    osdCounterS: env.osd.counterS,
     osdBlue: env.osd.muted ? 1 : 0,
     osdEdge: c.osdEdge,
     osdX: c.osdX,

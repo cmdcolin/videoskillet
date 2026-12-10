@@ -139,4 +139,23 @@ describe('OsdState', () => {
     osd.step(false, 1, 0.4, 4, 0, 5100)
     expect(osd.step(true, 1, 0.4, 4, 0, 5200).label).toBe(OSD_PLAY)
   })
+
+  it('counts tape with the transport: on in play, faster in search, back in review, held in pause', () => {
+    const osd = new OsdState()
+    osd.step(true, 1, 0.85, 4, 0, 0)
+    for (let t = 50; t <= 2000; t += 50) osd.step(true, 1, 0.85, 4, 0, t)
+    expect(osd.step(true, 0, 0.85, 4, 0, 2000).counterS).toBeCloseTo(2)
+    for (let t = 2050; t <= 3000; t += 50) osd.step(true, 0, 0.85, 4, 0, t)
+    expect(osd.step(true, 3, 0.85, 4, 0, 3000).counterS).toBeCloseTo(2)
+    for (let t = 3050; t <= 4000; t += 50) osd.step(true, 3, 0.85, 4, 0, t)
+    expect(osd.step(true, -2, 0.85, 4, 0, 4000).counterS).toBeCloseTo(5)
+    for (let t = 4050; t <= 7000; t += 50) osd.step(true, -2, 0.85, 4, 0, t)
+    expect(osd.step(true, -2, 0.85, 4, 0, 7000).counterS).toBeCloseTo(-1)
+  })
+
+  it('does not wind on by the time a sleeping tab was away', () => {
+    const osd = new OsdState()
+    osd.step(true, 1, 0.85, 4, 0, 0)
+    expect(osd.step(true, 1, 0.85, 4, 0, 60_000).counterS).toBeCloseTo(0.1)
+  })
 })

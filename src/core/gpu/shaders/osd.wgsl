@@ -23,13 +23,38 @@ const EDGE_IRE = IRE_BLACK;
 const BLUE = vec3f(0.1, 0.2, 0.7);
 const OSD_WG = 64u;
 
+// The counter's line, H:MM:SS with a minus ahead of it before the take began.
+fn counterGlyph(cell: u32) -> u32 {
+  let t = u32(floor(abs(P.osdCounterS)));
+  let lead = select(0u, 1u, P.osdCounterS <= -1.0);
+  let h = (t / 3600u) % 10u;
+  let m = (t / 60u) % 60u;
+  let s = t % 60u;
+  let digits = array<u32, 7>(h, 10u, m / 10u, m % 10u, 10u, s / 10u, s % 10u);
+  var glyph = 0u;
+  if (cell < lead) {
+    glyph = OSD_MINUS;
+  } else if (cell - lead < 7u) {
+    let d = digits[cell - lead];
+    glyph = select(OSD_DIGIT_0 + d, OSD_COLON, d == 10u);
+  }
+  return glyph;
+}
+
 fn lit(label: u32, dx: i32, dy: i32) -> bool {
   var on = false;
   if (dx >= 0 && dy >= 0 && dx < i32(OSD_LABEL_CELLS * OSD_CELL_W) && dy < i32(OSD_LABEL_ROWS * OSD_CELL_H)) {
     let cell = u32(dx) / OSD_CELL_W;
     let line = u32(dy) / OSD_CELL_H;
-    let marked = label == OSD_TRACKING && line == 1u && cell == u32(P.osdBar + 0.5);
-    let glyph = select(rom[(label * OSD_LABEL_ROWS + line) * OSD_LABEL_CELLS + cell], OSD_MARKER, marked);
+    let tracking = label == OSD_TRACKING;
+    let marked = tracking && line == 1u && cell == u32(P.osdBar + 0.5);
+    let counted = !tracking && line == 1u && P.osdCounter > 0.5;
+    var glyph = rom[(label * OSD_LABEL_ROWS + line) * OSD_LABEL_CELLS + cell];
+    if (marked) {
+      glyph = OSD_MARKER;
+    } else if (counted) {
+      glyph = counterGlyph(cell);
+    }
     on = ((rom[OSD_GLYPH_BASE + glyph * OSD_CELL_H + u32(dy) % OSD_CELL_H] >> (u32(dx) % OSD_CELL_W)) & 1u) != 0u;
   }
   return on;

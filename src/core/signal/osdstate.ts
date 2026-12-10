@@ -2,6 +2,9 @@
 // transport moves. PLAY comes down by itself after the hold; pause, slow and
 // picture search stay up for as long as the deck is in them. Picture search is
 // CUE forwards and REV backwards: FF and REW name winding with no picture.
+// The tape counter counts control-track pulses, so it runs with the tape: fast
+// in search, backwards in review, and not at all in pause.
+//
 // Turning the tracking control puts up TRACKING and a bar with a marker at the
 // control's setting for the hold time, in place of the transport word.
 
@@ -12,6 +15,9 @@ export const OSD_CUE = 3
 export const OSD_REV = 4
 export const OSD_TRACKING = 5
 export const OSD_BAR_CELLS = 8
+
+// A tab that slept does not wind the tape on by the time it was away.
+const MAX_STEP_MS = 100
 
 export const osdLabel = (shuttleX: number) =>
   shuttleX === 1
@@ -28,6 +34,8 @@ export interface OsdStep {
   label: number
   // The cell of the tracking bar the marker stands in.
   bar: number
+  // Seconds of tape past the heads since the take began, negative before it.
+  counterS: number
   visible: boolean
   // The deck is still showing its blue background rather than the picture.
   // Always inside the visible window.
@@ -41,6 +49,7 @@ export interface OsdStep {
 export const OSD_IDLE: OsdStep = {
   label: OSD_PLAY,
   bar: 0,
+  counterS: 0,
   visible: false,
   muted: false,
   engaged: false,
@@ -52,6 +61,8 @@ export class OsdState {
   private shownAt = Number.NEGATIVE_INFINITY
   private lastTrack = Number.NaN
   private trackedAt = Number.NEGATIVE_INFINITY
+  private counterS = 0
+  private lastMs = Number.NaN
 
   step(
     on: boolean,
@@ -72,6 +83,11 @@ export class OsdState {
         : turned
           ? nowMs
           : this.trackedAt
+    const dtMs = Number.isNaN(this.lastMs)
+      ? 0
+      : Math.min(Math.max(nowMs - this.lastMs, 0), MAX_STEP_MS)
+    this.counterS += shuttleX * (dtMs / 1000)
+    this.lastMs = nowMs
     this.wasOn = on
     this.lastShuttle = shuttleX
     this.lastTrack = trackPos
@@ -82,6 +98,7 @@ export class OsdState {
     const visible = on && (tracking || transport !== OSD_PLAY || age < hold)
     return {
       label: tracking ? OSD_TRACKING : transport,
+      counterS: this.counterS,
       bar: Math.round(Math.min(Math.max(trackPos, 0), 1) * (OSD_BAR_CELLS - 1)),
       visible,
       muted: visible && age < muteS * 1000,

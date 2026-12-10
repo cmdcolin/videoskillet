@@ -1048,7 +1048,7 @@ trackAmt  (tracking error)
 
 trackPos  (band position)
   0..1 step 0.005  default 0.85
-  Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit. This is the deck's tracking control, so with the on-screen display up, turning it puts up TRACKING and a bar with a marker at the setting.
+  Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit. This is the deck's tracking control, so with the on-screen display up, turning it puts up TRACKING and a bar with a marker at the setting. A modulation routing moves the band as the tape stretching would, and the display ignores it.
 
 trackHunt  (servo hunt)
   0..1 step 0.01  default 0
@@ -1110,6 +1110,10 @@ osdHoldS  (display hold)
 osdEdge  (outline)
   0=none 1=border 2=shadow  default 0
   A black edge the character chip draws to keep the letters legible over a bright picture: a border one dot wide all round, or a shadow one dot below and to the right.
+
+osdCounter  (tape counter)
+  0=off 1=on  default 0
+  The tape counter under the word, in hours, minutes and seconds from the start of the take. The deck counts the pulses on the tape, so the counter runs fast in search, backwards in review, and stops in pause.
 
 osdBlueS  (blue background)
   0..10 step 0.5 s  default 0

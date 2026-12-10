@@ -177,6 +177,7 @@ export const DEFAULT_CONTROLS = {
   osdHoldS: 4, // seconds PLAY stays up after the transport moves
   osdBlueS: 0, // seconds the deck outputs its blue background first (0 = never)
   osdEdge: 0, // 0 none, 1 black border, 2 black shadow
+  osdCounter: 0, // 1 shows the tape counter under the word
   osdX: 0.07, // left edge, active-picture UV
   osdY: 0.09, // top edge, active-picture UV
   osdSize: 1, // whole-number enlargement of the dot: 1, 2 or 3

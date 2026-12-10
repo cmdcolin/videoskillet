@@ -351,6 +351,7 @@
 365 bVPosLines step=1 default=0
 366 cfbFraming step=1 default=0 choices=off|on
 367 osdSize step=1 default=1
+368 osdCounter step=1 default=0 choices=off|on
 
 # ?mod= sources, by name
 sine

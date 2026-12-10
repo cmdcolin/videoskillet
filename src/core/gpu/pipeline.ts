@@ -453,6 +453,10 @@ export class Engine implements EngineApi {
   }
   private osd = new OsdState()
   private osdStep: OsdStep = OSD_IDLE
+  // The tracking control where the hand left it, before the modulation bay:
+  // the deck's display answers the knob, and a routing on the band position
+  // stands for the tape stretching under it.
+  private trackKnob = DEFAULT_CONTROLS.trackPos
   private modSlots: ModSlot[] = []
   // Last frame's wire-on-wire drive, keyed `slot * 2 + (depth ? 0 : 1)`. A Map
   // rather than an array so the engine needs no constant for how many slots the
@@ -2704,7 +2708,7 @@ export class Engine implements EngineApi {
     this.osdStep = this.osd.step(
       c.osd > 0,
       c.shuttleX,
-      c.trackPos,
+      this.trackKnob,
       c.osdHoldS,
       c.osdBlueS,
       this.now(),
@@ -2784,6 +2788,7 @@ export class Engine implements EngineApi {
     this.lockPhase = (this.lockPhase + 1) % lockDiv
     if (this.lockPhase !== 0) return false
     this.advanceGlide()
+    this.trackKnob = this.controls.trackPos
     const restoreMod = this.applyMod()
     // After the bay, and restored before it: the stab saves values the mod has
     // already written, so handing the board back has to unwind in that order or

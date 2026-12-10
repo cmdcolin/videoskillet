@@ -70,8 +70,11 @@ import {
   OSD_CELL_W,
   OSD_GLYPH_BASE,
   OSD_LABEL_CELLS,
+  OSD_COLON,
+  OSD_DIGIT_0,
   OSD_LABEL_ROWS,
   OSD_MARKER,
+  OSD_MINUS,
 } from './osdfont'
 
 export const PARAM_DEFS = [
@@ -400,6 +403,8 @@ export const PARAM_DEFS = [
   ['osdLevel', 'f32'], // letter level while it is up, 0 when it is down
   ['osdLabel', 'f32'], // which word: play, pause, slow, cue, rev, tracking
   ['osdBar', 'f32'], // the tracking bar's marker cell
+  ['osdCounter', 'f32'], // 1 shows the tape counter under the word
+  ['osdCounterS', 'f32'], // the counter's reading, seconds
   ['osdBlue', 'f32'], // 1 while the deck outputs its blue background
   ['osdEdge', 'f32'], // 0 none, 1 a black border, 2 a black shadow
   ['osdX', 'f32'], // left edge, active-picture UV
@@ -677,6 +682,9 @@ const OSD_LABEL_CELLS = ${OSD_LABEL_CELLS}u;
 const OSD_GLYPH_BASE = ${OSD_GLYPH_BASE}u;
 const OSD_LABEL_ROWS = ${OSD_LABEL_ROWS}u;
 const OSD_MARKER = ${OSD_MARKER}u;
+const OSD_DIGIT_0 = ${OSD_DIGIT_0}u;
+const OSD_COLON = ${OSD_COLON}u;
+const OSD_MINUS = ${OSD_MINUS}u;
 const OSD_TRACKING = ${OSD_TRACKING}u;
 // The deck display's dot row on a raster line, a dot row being one line of each
 // field, and whether that line is in the band the letters and their edge use.
