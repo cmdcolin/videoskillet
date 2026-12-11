@@ -237,15 +237,17 @@ function FeedCableDiagram({
       {zoom !== 'contact' && (!rows || pick.selected === 'plug') ? (
         <PlugZoom
           pin={pin}
-          mirrored={cap > 0}
+          mirror={{
+            on: cap > 0,
+            toggle: () => {
+              beginHand()
+              writeControl(OPENS.plug[3], cap > 0 ? 0 : ADAPTER_MHZ)
+            },
+          }}
           onGrab={beginHand}
           onPin={v =>
             writeControl(OPENS.plug[2], snapToStep(sliderFor(OPENS.plug[2]), v))
           }
-          onMirror={() => {
-            beginHand()
-            writeControl(OPENS.plug[3], cap > 0 ? 0 : ADAPTER_MHZ)
-          }}
         />
       ) : null}
       <BoxRows {...shown} />

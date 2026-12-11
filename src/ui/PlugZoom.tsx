@@ -28,17 +28,16 @@ const tip = (inserted: number) => OUT + (IN - OUT) * inserted
 // time, so pushing a seated pin further in leaves the other pin where it is.
 export function PlugZoom({
   pin,
-  mirrored,
+  mirror,
   onPin,
-  onMirror,
   onGrab,
 }: {
   pin: number
-  mirrored: boolean
+  mirror?: { on: boolean; toggle: () => void }
   onPin: (pin: number) => void
-  onMirror: () => void
   onGrab: () => void
 }) {
+  const mirrored = mirror?.on ?? false
   const seated = {
     luma: 1 - Math.max(0, pin),
     chroma: 1 - Math.max(0, -pin),
@@ -110,33 +109,37 @@ export function PlugZoom({
           </Label>
           <Wire d={lead(Y_ROW, C_ROW)} look={mirrored ? 'on' : 'plain'} />
           <Wire d={lead(C_ROW, Y_ROW)} look={mirrored ? 'on' : 'plain'} />
-          <Press
-            label="wire the lead as the mirror of its plug"
-            pressed={mirrored}
-            onPress={onMirror}
-          >
-            <rect
-              x={CROSS.from - 2}
-              y={Y_ROW - 4}
-              width={CROSS.to - CROSS.from + 4}
-              height={C_ROW - Y_ROW + 8}
-              className={own.hit}
-            />
-            <circle
-              cx={(CROSS.from + CROSS.to) / 2}
-              cy={(Y_ROW + C_ROW) / 2}
-              r={3.5}
-              className={mirrored ? own.junction : own.node}
-            />
-          </Press>
-          <Label
-            x={(CROSS.from + CROSS.to) / 2}
-            y={HEIGHT - 2}
-            anchor="middle"
-            on={mirrored}
-          >
-            {mirrored ? 'mirrored' : 'straight'}
-          </Label>
+          {mirror === undefined ? null : (
+            <>
+              <Press
+                label="wire the lead as the mirror of its plug"
+                pressed={mirrored}
+                onPress={mirror.toggle}
+              >
+                <rect
+                  x={CROSS.from - 2}
+                  y={Y_ROW - 4}
+                  width={CROSS.to - CROSS.from + 4}
+                  height={C_ROW - Y_ROW + 8}
+                  className={own.hit}
+                />
+                <circle
+                  cx={(CROSS.from + CROSS.to) / 2}
+                  cy={(Y_ROW + C_ROW) / 2}
+                  r={3.5}
+                  className={mirrored ? own.junction : own.node}
+                />
+              </Press>
+              <Label
+                x={(CROSS.from + CROSS.to) / 2}
+                y={HEIGHT - 2}
+                anchor="middle"
+                on={mirrored}
+              >
+                {mirrored ? 'mirrored' : 'straight'}
+              </Label>
+            </>
+          )}
           {row('luma', Y_ROW)}
           {row('chroma', C_ROW)}
         </>

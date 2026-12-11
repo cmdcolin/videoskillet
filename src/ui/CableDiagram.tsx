@@ -14,6 +14,7 @@ import {
 } from './diagram'
 import { Boxes, BoxRows, Chain, Diagram } from './DiagramParts'
 import { alongRange } from './plotAlong'
+import { PlugZoom } from './PlugZoom'
 import { CABLE_KEYS, CABLE_OPENS as OPENS } from './schematicKeys'
 import { LINE_US, PICTURE_BAND } from './testLine'
 import { TracePlot } from './TracePlot'
@@ -40,7 +41,7 @@ const COL = {
   load: { x: 300, w: boxWidth('load') },
 } satisfies Record<Part, { x: number; w: number }>
 
-const CONTACT_KEYS: readonly string[] = OPENS.plug
+const ZOOMED_KEYS: readonly string[] = [...OPENS.plug, ...OPENS.chroma]
 
 const PLOT = { top: 50, bottom: 98 }
 const LINE = { left: 24, right: 164, ...PLOT }
@@ -121,7 +122,7 @@ export function CableDiagram() {
   const open = openBox(boxes, pick.selected)
   const shown = {
     ...open,
-    keys: open.keys?.filter(k => !CONTACT_KEYS.includes(k)),
+    keys: open.keys?.filter(k => !ZOOMED_KEYS.includes(k)),
   }
 
   return (
@@ -199,6 +200,18 @@ export function CableDiagram() {
             )
           }
           onMode={mode => writeControl('connectorMode', mode)}
+        />
+      ) : null}
+      {pick.selected === 'chroma' ? (
+        <PlugZoom
+          pin={v('chromaPinOnly')}
+          onGrab={beginHand}
+          onPin={at =>
+            writeControl(
+              'chromaPinOnly',
+              snapToStep(sliderFor('chromaPinOnly'), at),
+            )
+          }
         />
       ) : null}
       <BoxRows {...shown} />

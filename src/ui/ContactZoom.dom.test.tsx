@@ -52,4 +52,18 @@ describe('the cable drawing in the panel', () => {
       screen.queryByRole('slider', { name: /loose connector/i }),
     ).toBeNull()
   })
+
+  test('pulls an S-video pin from the chroma box, with no mirror node', () => {
+    const last = mount(<CableDiagram />)
+    fireEvent.click(screen.getByRole('button', { name: 'chroma controls' }))
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'luma pin' }), {
+      key: 'ArrowLeft',
+    })
+    expect(last()?.chromaPinOnly).toBeCloseTo(0.05)
+    expect(
+      screen.queryByRole('button', {
+        name: 'wire the lead as the mirror of its plug',
+      }),
+    ).toBeNull()
+  })
 })
