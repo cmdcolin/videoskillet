@@ -2,6 +2,7 @@ import { BellowsPanel } from './bellows'
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { CrawldialPanel } from './crawldial'
+import { DegaussPanel } from './degauss'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
@@ -161,5 +162,13 @@ export const STORIES: readonly Story[] = [
     hint: 'Drag the sag knob under the left plot to weaken the high-voltage supply, and the limiter knob under the right one to let the set fight back.',
     says: 'A cartoon on a set whose high-voltage supply is too weak for the picture. Bright areas draw more current from the tube, the voltage sags, and the lines being drawn at that moment swing wider and slide sideways, so the picture bulges and bends with whatever is on it. The supply also rings after each hit, which sends a ripple down the lines below. The beam limiter is the circuit that protects the supply by turning the brightness down, and because it reacts late, turning it up makes the picture breathe after every cut to a bright scene.',
     Panel: BellowsPanel,
+  },
+  {
+    id: 'degauss',
+    name: 'Degauss',
+    group: 'Inside the TV',
+    hint: 'A speaker left by the set has stained the colour. Press degauss and the coil rings the stain out.',
+    says: 'A speaker left against a colour set magnetises the steel shadow mask behind the glass. A triad is three phosphor dots 120° apart, and the field nudges all three beams the same way, so the dot they move toward is over-excited and the one opposite is starved. The picture gets a soft stain whose hue turns across it instead of a flat tint, and it stays put on the glass while the picture moves.\n\nThe degauss coil in the set is a loop of wire round the tube. Switched on, it carries an alternating current that fades away over a second or two, so it magnetises the mask first one way and then the other with a shrinking field and leaves it demagnetised. While it fires, the stain swings through the opposite hue and back, and the field shakes the raster too. Most colour sets fire the coil by themselves every time they are switched on from cold, which is why the picture shimmers for a moment.\n\nMove the speaker and the stain moves with it. Put the speaker back against the set and it is magnetised again.',
+    Panel: DegaussPanel,
   },
 ]

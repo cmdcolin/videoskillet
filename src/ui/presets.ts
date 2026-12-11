@@ -1,5 +1,6 @@
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { randomIndex } from '../core/rng'
+import { isOneShot } from '../core/signal/modstate'
 import { SLIDER_BY_KEY, VIEW_KEYS, snapToStep } from './controls'
 import {
   ROLL_NEVER_LANDS,
@@ -40,6 +41,10 @@ export interface PresetDef {
 // What a chip, palette row, or MIDI label should show — never the bare
 // identifier when a preset has words that didn't fit in it.
 export const presetLabel = (p: PresetDef): string => p.displayName ?? p.name
+
+// A preset that rests clean and plays its look when a pad is hit.
+export const waitsForHit = (p: PresetDef): boolean =>
+  p.mod?.some(routing => isOneShot(routing.source)) ?? false
 
 // The presets whose name holds a panel filter's text, for the chips that head
 // its results.
@@ -4238,6 +4243,53 @@ export const PRESETS: PresetDef[] = [
       { target: 'vSize', source: 'pull', rateHz: 3.5, depth: 0.248 },
       { target: 'abl', source: 'trig', rateHz: 0.6, depth: 0.9 },
       { target: 'hvSagUs', source: 'trig', rateHz: 2.5, depth: 0.06 },
+    ],
+  },
+  {
+    name: 'knockedSet',
+    displayName: 'knocked set',
+    group: 'Sync / Deflection',
+    blurb:
+      'A slap on the cabinet. The picture rests clean. Hit a pad and the yoke, the tube and the loose parts behind it all jolt at once and ring: the raster swings in size and bends sideways while the colour turns back and forth, each swing smaller than the last until the set settles.',
+    patch: {
+      bendShape: 1,
+      crtBloom: 0.2,
+    },
+    mod: [
+      { target: 'bendUs', source: 'ring', rateHz: 5, depth: 0.12 },
+      { target: 'vSize', source: 'ring', rateHz: 8, depth: 0.04 },
+      { target: 'tintDeg', source: 'ring', rateHz: 3, depth: 0.15 },
+    ],
+  },
+  {
+    name: 'lightning',
+    group: 'RF / Broadcast',
+    blurb:
+      'A storm cell passing. The picture rests on a clean signal. Hit a pad and a flurry of lightning strikes crosses the carrier, each a run of whole lines of hash that lands on sync and the beam load, so the raster tears and the supply rings. The storm drowns the signal, so the picture weakens while it lasts. The strikes thin out over a couple of seconds and the AGC pumps the picture back to level.',
+    patch: {
+      agc: 0.6,
+      hvSagUs: 3,
+      hvRing: 0.4,
+      crtCutoff: 0.08,
+    },
+    mod: [
+      { target: 'strikeRate', source: 'trig', rateHz: 0.9, depth: 0.5 },
+      { target: 'impulseRate', source: 'trig', rateHz: 1.4, depth: 0.5 },
+      { target: 'aGain', source: 'pull', rateHz: 1, depth: 0.12 },
+    ],
+  },
+  {
+    name: 'plugJiggle',
+    displayName: 'plug jiggle',
+    group: 'Bad cables',
+    blurb:
+      'A plug hanging on its own cable weight. The connection rests solid. Hit a pad and the plug gets knocked: bands of lines lose contact and make it again, re-rolled every frame, until the contacts seat and the picture comes back clean.',
+    patch: {
+      connectorMode: 2,
+      noiseIre: 1,
+    },
+    mod: [
+      { target: 'connectorGlitch', source: 'trig', rateHz: 1.3, depth: 0.7 },
     ],
   },
   {

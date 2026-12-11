@@ -17,6 +17,7 @@ import {
   randomPresetMix,
   randomSinglePreset,
   rollControls,
+  waitsForHit,
 } from './presets'
 import { subtleLoop } from './subtleLoop'
 
@@ -708,4 +709,33 @@ describe('the camera loop round trip', () => {
       .filter(x => x.trip > 1 && x.zoom >= 1 && x.iris === 0)
     expect(hot).toEqual([])
   })
+})
+
+describe('the presets that wait for a hit', () => {
+  const names = PRESETS.filter(waitsForHit).map(p => p.name)
+
+  it('are the ones with a one-shot routing', () => {
+    expect(names).toEqual(
+      expect.arrayContaining([
+        'degauss',
+        'knockedSet',
+        'lightning',
+        'plugJiggle',
+        'powerOn',
+        'channelChange',
+      ]),
+    )
+    expect(waitsForHit(PRESETS.find(p => p.name === 'vhs')!)).toBe(false)
+  })
+
+  it.each(['degauss', 'knockedSet', 'lightning', 'plugJiggle'])(
+    '%s rests clean until it is hit',
+    name => {
+      const mod = PRESETS.find(p => p.name === name)!.mod ?? []
+      expect(mod.length).toBeGreaterThan(0)
+      expect(mod.every(r => waitsForHit({ ...PRESETS[0]!, mod: [r] }))).toBe(
+        true,
+      )
+    },
+  )
 })

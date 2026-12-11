@@ -43,7 +43,9 @@ function mount(name: string) {
       onMix={onMix}
     />,
   )
-  const button = screen.getByRole('button', { name: presetLabel(def) })
+  const button = screen.getByRole('button', {
+    name: accessible => accessible.startsWith(presetLabel(def)),
+  })
   return { button, onApplyPreset, onMix, onMixStart }
 }
 
@@ -140,5 +142,17 @@ describe('a preset button', () => {
     fireEvent.click(button, { detail: 1 })
     expect(onMixStart).not.toHaveBeenCalled()
     expect(onApplyPreset).toHaveBeenCalledOnce()
+  })
+})
+
+describe('a one-shot preset button', () => {
+  test('says it waits for a hit', () => {
+    mount('degauss')
+    expect(screen.getByText('⚡ one-shot')).toBeTruthy()
+  })
+
+  test('is unmarked on a steady preset', () => {
+    mount('vhs')
+    expect(screen.queryByText('⚡ one-shot')).toBeNull()
   })
 })

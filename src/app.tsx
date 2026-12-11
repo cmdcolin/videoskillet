@@ -1694,6 +1694,7 @@ export function App() {
         <PresetsSection
           active={activePreset}
           onUseSynth={useSynth}
+          onFire={() => modApi.fire()}
           lastPreset={mix.lastPreset}
           weights={mix.weights}
           openStage={nav.openPhase}

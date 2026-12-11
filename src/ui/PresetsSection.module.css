@@ -256,3 +256,20 @@ div.viewSwitch {
   margin-right: 4px;
   color: var(--edit);
 }
+
+.shotMark {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  padding: 0 4px;
+  border-radius: var(--ctl-radius);
+  background: #000a;
+  color: var(--edit);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  pointer-events: none;
+}
+.shotInline {
+  margin-left: 4px;
+  color: var(--edit);
+}

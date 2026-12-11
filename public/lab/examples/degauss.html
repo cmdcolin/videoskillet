@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Degauss · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Degauss</h1>
+    <p>
+      A speaker left against a colour set has magnetised its shadow mask, which
+      stains the picture. The degauss coil carries an alternating current that
+      fades away, so the stain swings through the opposite hue, the raster
+      shakes, and the mask ends demagnetised.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <button id="degauss" type="button">Degauss</button>
+      <button id="speaker" type="button">Put the speaker back</button>
+      <label for="x">Speaker position</label>
+      <input id="x" type="range" min="0.1" max="0.9" step="0.01" value="0.3" />
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const x = document.getElementById('x')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const STAIN = 3
+      const stained = () => ({
+        crtPurity: STAIN,
+        crtPurityX: Number(x.value),
+        crtPurityY: 0.5,
+        crtPuritySize: 1.1,
+        bendShape: 1,
+        vSize: 1,
+        bendUs: 0,
+      })
+      engine.applyControls(stained())
+
+      let frame = 0
+      document.getElementById('degauss').addEventListener('click', () => {
+        cancelAnimationFrame(frame)
+        const start = performance.now()
+        const ring = now => {
+          const t = (now - start) / 1000
+          const envelope = Math.exp(-2.2 * t)
+          if (envelope > 0.01) {
+            engine.applyControls({
+              crtPurity: STAIN * envelope * Math.cos(2 * Math.PI * 4 * t),
+              vSize: 1 + 0.04 * envelope * Math.sin(2 * Math.PI * 7 * t),
+              bendUs: 10 * envelope * Math.sin(2 * Math.PI * 9 * t),
+            })
+            frame = requestAnimationFrame(ring)
+          } else {
+            engine.applyControls({ crtPurity: 0, vSize: 1, bendUs: 0 })
+          }
+        }
+        frame = requestAnimationFrame(ring)
+      })
+
+      document.getElementById('speaker').addEventListener('click', () => {
+        cancelAnimationFrame(frame)
+        engine.applyControls(stained())
+      })
+
+      x.addEventListener('input', () =>
+        engine.applyControls({ crtPurityX: Number(x.value) }),
+      )
+    </script>
+  </body>
+</html>

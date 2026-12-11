@@ -13,6 +13,7 @@ import {
   presetControls,
   presetLabel,
   presetLabelFor,
+  waitsForHit,
 } from './presets'
 import styles from './PresetsSection.module.css'
 import { Section } from './Section'
@@ -113,6 +114,23 @@ function SynthOffer(props: { onUseSynth: (() => void) | undefined }) {
       </button>
     </div>
   )
+}
+
+function FireOffer(props: { def: PresetDef | undefined; onFire: () => void }) {
+  return props.def !== undefined && waitsForHit(props.def) ? (
+    <div className={styles.offer}>
+      <span>
+        This preset rests clean and plays when it is hit. Press t, or:
+      </span>
+      <button
+        className={cx(ui.btn, ui.btnFlush)}
+        title="strike every one-shot envelope on the board"
+        onClick={props.onFire}
+      >
+        ⚡ fire
+      </button>
+    </div>
+  ) : null
 }
 
 function TileFace(props: { def: PresetDef }) {
@@ -281,6 +299,11 @@ function PresetButton(props: {
         </span>
       ) : null}
       {props.tile ? <TileFace def={props.def} /> : presetLabel(props.def)}
+      {waitsForHit(props.def) ? (
+        <span className={props.tile ? styles.shotMark : styles.shotInline}>
+          ⚡ one-shot
+        </span>
+      ) : null}
       {props.edited ? <span className={styles.editedDot} /> : null}
     </button>
   )
@@ -328,6 +351,7 @@ function PresetCatalog(props: {
   showAll: boolean
   tiles: boolean
   onUseSynth: (() => void) | undefined
+  onFire: () => void
   onShowMore: () => void
   onShowLess: () => void
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
@@ -459,6 +483,7 @@ function PresetCatalog(props: {
       ) : null}
       <div className={props.showAll ? styles.pinned : undefined}>
         <SynthOffer onUseSynth={props.onUseSynth} />
+        <FireOffer def={props.active} onFire={props.onFire} />
         <div className={styles.caption} title={presetCaption}>
           {captionTouches === 0 ? null : (
             <span className={styles.captionCount}>
@@ -521,6 +546,7 @@ export function PresetsSection(props: {
   lastPreset: string | null
   weights: PresetWeights
   onUseSynth: (() => void) | undefined
+  onFire: () => void
   openStage: string | null
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
   onMixStart: () => void
@@ -593,6 +619,7 @@ export function PresetsSection(props: {
             showAll={showAll}
             tiles={!asText}
             onUseSynth={props.onUseSynth}
+            onFire={props.onFire}
             onShowMore={() => setShowAll(true)}
             onShowLess={() => {
               flushSync(() => setShowAll(false))
