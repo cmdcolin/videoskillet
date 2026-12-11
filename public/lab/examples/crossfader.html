@@ -55,6 +55,11 @@
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
+      <label for="studio">Mixer</label>
+      <label><input id="studio" type="checkbox" /> Studio mixer</label>
+      <span></span>
+      <span></span>
+
       <label for="mixPotPos">Wiper</label>
       <input
         id="mixPotPos"
@@ -62,7 +67,7 @@
         min="0"
         max="1"
         step="0.001"
-        value="0"
+        value="0.2"
       />
       <output id="mixPotPosOut"></output>
       <button id="mixPotPosReset" type="button">Reset</button>
@@ -74,7 +79,7 @@
         min="0"
         max="1"
         step="0.01"
-        value="0"
+        value="0.3"
       />
       <output id="mixPotHandOut"></output>
       <button id="mixPotHandReset" type="button">Reset</button>
@@ -89,21 +94,15 @@
       const SECOND_CARTOON =
         'https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-1.h264.mp4'
 
-      const START = {
-        bGain: 1,
-        bGenlock: 0,
-        mixPot: 1,
-      }
-
       const TUNING = [
         {
           key: 'mixPotPos',
-          start: 0,
+          start: 0.2,
           format: value => `${Math.round(value * 100)}% toward B`,
         },
         {
           key: 'mixPotHand',
-          start: 0,
+          start: 0.3,
           format: value =>
             value === 0 ? 'hand off' : `${Math.round(value * 100)}%`,
         },
@@ -143,8 +142,16 @@
         reset: document.getElementById(`${spec.key}Reset`),
       }))
 
-      const tuning = () =>
-        Object.fromEntries(inputs.map(t => [t.key, Number(t.input.value)]))
+      const studio = document.getElementById('studio')
+
+      const tuning = () => {
+        const values = Object.fromEntries(
+          inputs.map(t => [t.key, Number(t.input.value)]),
+        )
+        return studio.checked
+          ? { ...values, bGenlock: 1, mixPot: 0, bGain: values.mixPotPos }
+          : { ...values, bGenlock: 0, mixPot: 1, bGain: 1 }
+      }
 
       const show = () => {
         for (const t of inputs) {
@@ -159,12 +166,14 @@
       engine.setVideoSource(video)
       engine.setVideoSourceB(second)
       engine.setSourceBEnabled(true)
-      engine.applyControls({ ...START, ...tuning() })
+      engine.applyControls(tuning())
 
       const retune = () => {
         show()
         engine.applyControls(tuning())
       }
+
+      studio.addEventListener('change', retune)
 
       for (const t of inputs) {
         t.input.addEventListener('input', retune)

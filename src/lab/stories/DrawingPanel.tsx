@@ -12,6 +12,8 @@ import type { ReactNode } from 'react'
 
 const CARTOONS = 2
 
+const same = (controls: Controls) => controls
+
 function SecondPicture({
   engine,
   channel,
@@ -33,20 +35,22 @@ export function DrawingPanel({
   start,
   resets,
   second,
+  adapt = same,
   children,
 }: StoryProps & {
   name: string
   start: Controls
   resets: readonly LabReset[]
   second?: number
+  adapt?: (controls: Controls) => Controls
   children: ReactNode
 }) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
 
   useEffect(() => {
-    engine.applyControls(start)
+    engine.applyControls(adapt(start))
     engine.setModSlots([])
-  }, [engine, start])
+  }, [engine, start, adapt])
 
   return (
     <div className={styles.drawing}>
@@ -57,7 +61,7 @@ export function DrawingPanel({
         name={name}
         start={start}
         resets={resets}
-        onChange={controls => engine.applyControls(controls)}
+        onChange={controls => engine.applyControls(adapt(controls))}
       >
         {children}
       </LabDrawing>
