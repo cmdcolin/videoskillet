@@ -6,7 +6,7 @@ import type { ComponentType, Dispatch, SetStateAction } from 'react'
 export interface StoryProps {
   engine: Engine
   showPicture: (picture: Picture) => void
-  showPortrait: () => void
+  showPortrait: (graceMs?: number) => void
   ears: Ears
   on: boolean
   setOn: Dispatch<SetStateAction<boolean>>

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
 import { pickup, usePlanes } from '../aerial'
-import { CUTS, ROOM, SUFFIX, tvVideo } from '../broadcast'
+import { CUTS, NEXT_STORY_GRACE_MS, ROOM, SUFFIX, tvVideo } from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
@@ -489,7 +489,7 @@ export function ClickerPanel({
       engine.setSoundOut(false)
       engine.setCaption('')
       engine.setTvDisplay({ corner: '', line: '' })
-      showPortrait()
+      showPortrait(NEXT_STORY_GRACE_MS)
     },
     // oxlint-disable-next-line react/exhaustive-deps
     [engine, video],

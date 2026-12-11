@@ -63,15 +63,21 @@ export function LabPage() {
     setCode(!code)
   }
 
+  const portrait = useRef<ImageBitmap | null>(null)
+  const portraitTimer = useRef(0)
+
   const show = (picture: Picture) => {
+    clearTimeout(portraitTimer.current)
     setSource(picture.kind)
     showPicture(picture)
   }
 
-  const portrait = useRef<ImageBitmap | null>(null)
-  const showPortrait = () => {
-    if (portrait.current !== null)
-      show({ kind: 'image', bitmap: portrait.current })
+  const showPortrait = (graceMs = 0) => {
+    clearTimeout(portraitTimer.current)
+    portraitTimer.current = window.setTimeout(() => {
+      if (portrait.current !== null)
+        show({ kind: 'image', bitmap: portrait.current })
+    }, graceMs)
   }
 
   useEffect(() => {

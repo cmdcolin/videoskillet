@@ -8,6 +8,8 @@ import type { Engine } from '../core/gpu/pipeline'
 import type { Tape } from './tuner'
 import type { Picture } from './useLabEngine'
 
+export const NEXT_STORY_GRACE_MS = 1500
+
 const AV1 =
   document
     .createElement('video')
@@ -80,7 +82,7 @@ export function useBroadcast(
   engine: Engine,
   channel: number,
   showPicture: (picture: Picture) => void,
-  showPortrait: () => void,
+  showPortrait: (graceMs?: number) => void,
 ) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
@@ -111,7 +113,7 @@ export function useBroadcast(
       video.load()
       if (tape !== null) tapes.release(tape)
       tapes.dispose()
-      showPortrait()
+      showPortrait(NEXT_STORY_GRACE_MS)
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, channel, video])
