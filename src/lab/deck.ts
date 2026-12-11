@@ -21,8 +21,8 @@ const WORDS: Record<Transport, string> = {
   ff: 'FF',
 }
 
-const REVIEW_STEP_S = 0.25
-const REVIEW_TICK_MS = 50
+const REWIND_SPEED = -SHUTTLE.rew
+const REWIND_FIRST_STEP_MS = 50
 const PLAY_WORD_MS = 3000
 const TRACK_STEP = 0.1
 const TRACK_START = 0.4
@@ -31,6 +31,10 @@ const OSD = { cgX: 0.1, cgSat: 0 }
 
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v))
+
+const seek = (video: HTMLVideoElement, time: number) => {
+  video.currentTime = time
+}
 
 const deckControls = (
   transport: Transport,
@@ -56,20 +60,31 @@ export function useDeck(
   }, [engine, active, transport, tracking])
 
   useEffect(() => {
-    const t =
-      active && transport === 'rew'
-        ? setInterval(() => {
-            const back = video.currentTime - REVIEW_STEP_S
-            if (back <= 0) {
-              video.currentTime = 0
-              setTransport('play')
-              setWordShown(true)
-            } else {
-              video.currentTime = back
-            }
-          }, REVIEW_TICK_MS)
-        : undefined
-    return () => clearInterval(t)
+    const rewinding = active && transport === 'rew'
+    let lastStep = performance.now() - REWIND_FIRST_STEP_MS
+    const step = () => {
+      const now = performance.now()
+      const back = video.currentTime - ((now - lastStep) / 1000) * REWIND_SPEED
+      lastStep = now
+      if (back <= 0) {
+        seek(video, 0)
+        setTransport('play')
+        setWordShown(true)
+      } else {
+        seek(video, back)
+      }
+    }
+    if (rewinding) {
+      video.pause()
+      video.addEventListener('seeked', step)
+      step()
+    }
+    return () => {
+      if (rewinding) {
+        video.removeEventListener('seeked', step)
+        void video.play().catch(() => {})
+      }
+    }
   }, [active, transport, video])
 
   useEffect(() => {
