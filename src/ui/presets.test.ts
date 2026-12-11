@@ -733,7 +733,7 @@ describe('the presets that wait for a hit', () => {
     name => {
       const def = PRESETS.find(p => p.name === name)!
       const targets = (def.mod ?? []).flatMap(r =>
-        r.target === '' ? [] : [r.target],
+        CONTROL_KEYS.filter(key => key === r.target),
       )
       expect(targets.length).toBeGreaterThan(0)
       for (const target of targets) {
