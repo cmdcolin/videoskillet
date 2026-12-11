@@ -12,6 +12,7 @@ export interface StoryProps {
   setOn: Dispatch<SetStateAction<boolean>>
   sound: boolean
   setSound: (sound: boolean) => void
+  shelf: HTMLElement | null
 }
 
 export interface Story {

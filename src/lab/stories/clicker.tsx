@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
@@ -29,6 +30,8 @@ import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
 import { CableBox } from './cablebox'
 import { Lamp } from './lamp'
+import { PhotoCredits } from './photoCredits'
+import { Remote } from './remote'
 import { Deck } from './vcr'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -312,6 +315,7 @@ export function ClickerPanel({
   setOn,
   sound,
   setSound,
+  shelf,
 }: StoryProps) {
   const [number, setNumber] = useState<number>(FIRST)
   const [previous, setPrevious] = useState<number>(FIRST)
@@ -647,80 +651,36 @@ export function ClickerPanel({
 
   return (
     <div className={styles.clicker}>
-      <div className={styles.remote}>
-        <div className={styles.remoteTop}>
-          <button type="button" aria-pressed={on} onClick={power}>
-            Power
-          </button>
-          <button type="button" aria-pressed={muted} onClick={toggleMute}>
-            Mute
-          </button>
-        </div>
-        <div className={styles.keypad}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => (
-            <button key={d} type="button" onClick={() => digit(d)}>
-              {d}
-            </button>
-          ))}
-          <button type="button" onClick={() => tune(previous)}>
-            Prev
-          </button>
-          <button type="button" aria-label="0" onClick={() => digit(0)}>
-            0
-          </button>
-          <button
-            type="button"
-            aria-pressed={captioned}
-            onClick={toggleCaptions}
-          >
-            CC
-          </button>
-        </div>
-        <div className={styles.rockers}>
-          <div className={styles.rocker}>
-            <button
-              type="button"
-              aria-label="Volume up"
-              onClick={() => changeVolume(1)}
-            >
-              +
-            </button>
-            <span>Volume</span>
-            <button
-              type="button"
-              aria-label="Volume down"
-              onClick={() => changeVolume(-1)}
-            >
-              −
-            </button>
-          </div>
-          <div className={styles.rocker}>
-            <button
-              type="button"
-              aria-label="Channel up"
-              onClick={() => tune(stepFrom(number, 1))}
-            >
-              ▲
-            </button>
-            <span>Channel</span>
-            <button
-              type="button"
-              aria-label="Channel down"
-              onClick={() => tune(stepFrom(number, -1))}
-            >
-              ▼
-            </button>
-          </div>
-        </div>
-      </div>
+      <Remote
+        live={on && wired}
+        muted={muted}
+        captioned={captioned}
+        transport={deck.transport}
+        onPower={power}
+        onMute={toggleMute}
+        onCaptions={toggleCaptions}
+        onPrevious={() => tune(previous)}
+        onDigit={digit}
+        onChannel={step => tune(stepFrom(number, step))}
+        onVolume={changeVolume}
+        onTransport={deck.press}
+      />
       <div className={styles.devices}>
-        <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
-        <CableBox {...box} live={on && number === 13} onTune={() => tune(13)} />
         <Lamp {...lamp} />
         <button type="button" onClick={thump}>
           Whack the set
         </button>
       </div>
+      {shelf === null
+        ? null
+        : createPortal(
+            <>
+              <CableBox {...box} />
+              <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
+              <PhotoCredits />
+            </>,
+            shelf,
+          )}
       <ul className={styles.listings} aria-label="Listings">
         {[...STATIONS].map(([n, { name, about }]) => (
           <li key={n}>

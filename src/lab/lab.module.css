@@ -543,6 +543,16 @@
     align-items: start;
   }
 
+  .body > .shelf {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .body > .docs {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
   .body:has(.drawing) {
     grid-template-columns:
       minmax(0, max(20rem, var(--set-w)))
@@ -647,12 +657,12 @@
 
 .clicker {
   display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr);
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  align-items: start;
   gap: var(--space-md);
   margin-bottom: var(--space-md);
 }
 
-.remote,
 .device {
   display: grid;
   align-content: space-between;
@@ -662,64 +672,20 @@
   border-radius: calc(var(--ctl-radius) * 2);
 }
 
-.device[data-live='true'] {
-  border-color: var(--accent);
-}
-
 .devices {
   display: grid;
-  align-content: space-between;
+  align-content: start;
   gap: var(--space-sm);
 }
 
-.remoteTop,
-.keypad,
-.rockers,
-.keys {
-  display: grid;
-  gap: var(--space-2xs);
-}
-
-.remoteTop,
-.rockers {
-  grid-template-columns: 1fr 1fr;
-}
-
-.keypad {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.keys {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.rockers {
-  text-align: center;
-}
-
-.rocker {
-  display: grid;
-  gap: var(--space-2xs);
-}
-
-.rocker span {
-  color: var(--fg3);
-  font-size: var(--fs-sm);
-}
-
-.lab :is(.remote, .device) button {
+.lab .device button,
+.lab .devices > button {
   min-height: 2rem;
   padding-block: 0;
-  padding-inline: 0;
+  padding-inline: var(--space-xs);
   touch-action: manipulation;
 }
 
-.lab :is(.remote, .device) button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.deviceHead,
 .stepper {
   display: flex;
   align-items: center;
@@ -731,13 +697,6 @@
   font-size: var(--fs-md);
 }
 
-.lab .deviceHead button {
-  min-height: 1.5rem;
-  margin-left: auto;
-  padding-inline: var(--space-2xs);
-  font-size: var(--fs-sm);
-}
-
 .stepper span {
   margin-right: auto;
   color: var(--fg3);
@@ -746,6 +705,103 @@
 
 .lab .stepper button {
   width: 2.25rem;
+}
+
+.photoDevice {
+  position: relative;
+}
+
+.photoDevice > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.55));
+  user-select: none;
+}
+
+.remoteBody {
+  width: 100%;
+}
+
+.lab .hot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lab .hot:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.lab .hot:active {
+  background: rgb(0 0 0 / 0.38);
+  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.6);
+  transform: translateY(1px);
+}
+
+.lab .hot[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.lab .hot:focus-visible,
+.knob:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+@media (pointer: coarse) {
+  .lab .hot::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+.knob {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 160ms ease-out;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.6));
+}
+
+.knob[data-turning='true'] {
+  cursor: grabbing;
+  transition: none;
+}
+
+.knob img {
+  display: block;
+  width: 100%;
+  user-select: none;
+}
+
+.shelf {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2xs);
+  width: 100%;
+  max-width: max(20rem, var(--set-w));
+}
+
+.shelf:empty {
+  display: none;
+}
+
+.decoderBox {
+  width: 64%;
+}
+
+.vcrBox {
+  width: 92%;
 }
 
 .listings {

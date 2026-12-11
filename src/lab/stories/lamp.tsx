@@ -1,5 +1,5 @@
 import styles from '../lab.module.css'
-import { Stepper } from './device'
+import { Stepper } from './stepper'
 
 export function Lamp({
   level,

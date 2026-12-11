@@ -144,6 +144,28 @@ use(
 )
 use('Station-Master Tama.JPG', 'public/demo-v2.mp4 (our effects, CC BY-SA 3.0)')
 
+const labPhotos = [
+  ['BW5040 Bondwell.jpg', 'remote.webp', 'the remote'],
+  ['Magnavox CMWV-405 VCR.jpg', 'vcr.webp', 'the VCR'],
+  [
+    'ONTV Box - front.jpg',
+    'decoder.webp, decoder-knob.webp',
+    'the decoder box',
+  ],
+]
+for (const [name, files, what] of labPhotos)
+  use(
+    name,
+    `the lab’s clicker, ${what}`,
+    `src/lab/photos/${files}: cut out and resized`,
+  )
+use('Orion TV1326C.jpg', 'the lab’s TV set', 'src/lab/tv-plain.webp: cut out')
+use(
+  'Old TV set (3804053850).jpg',
+  'the lab’s TV set',
+  'src/lab/tv-walnut.webp: cut out',
+)
+
 const guide = JSON.parse(readFileSync('src/lab/tvGuide.json', 'utf8'))
 for (const show of Object.values(guide.shows)) {
   use(

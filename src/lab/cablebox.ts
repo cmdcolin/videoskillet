@@ -5,8 +5,8 @@ import type { Engine } from '../core/gpu/pipeline'
 
 const RATING_DB = 10
 const SKEW_START_US = 2
-const SKEW_STEP_US = 0.2
-const SKEW_LIMIT_US = 6
+export const SKEW_STEP_US = 0.2
+export const SKEW_LIMIT_US = 6
 const TICK_MS = 150
 const DRIFT_PULL = 0.02
 const DRIFT_KICK_US = 0.035
@@ -66,11 +66,16 @@ export function useCableBox(engine: Engine, active: boolean) {
     setTrimUs(s =>
       clamp(s + step * SKEW_STEP_US, -SKEW_LIMIT_US, SKEW_LIMIT_US),
     )
+  const setTrim = (us: number) =>
+    setTrimUs(clamp(us, -SKEW_LIMIT_US, SKEW_LIMIT_US))
 
   return {
     powered,
+    trimUs,
     controls: boxControls(powered, trimUs),
+    setPowered,
     toggle,
     trim,
+    setTrim,
   }
 }
