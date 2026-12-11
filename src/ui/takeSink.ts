@@ -134,6 +134,8 @@ const root = (): Promise<FileSystemDirectoryHandle | null> => {
     : Promise.resolve(null)
 }
 
+const roundedMb = (bytes: number) => Math.round(bytes / (1024 * 1024))
+
 // What the browser will let this origin store beyond what it already has, or
 // null where it will not say.
 async function available(): Promise<number | null> {
@@ -190,6 +192,7 @@ export async function fileSink(): Promise<TakeSink | null> {
   }
 
   let written = 0
+  let landed = 0
   let backlog = 0
   let failure = ''
   // The picture gathered but not yet handed to the browser.
@@ -205,9 +208,16 @@ export async function fileSink(): Promise<TakeSink | null> {
     chain = chain.then(async () => {
       try {
         await stream.write(data)
+        landed += data.length
       } catch (e) {
-        if (failure === '')
-          failure = `could not write the take: ${messageOf(e)}`
+        if (failure === '') {
+          const kind = e instanceof Error ? e.name : 'unknown error'
+          const granted =
+            room === null
+              ? 'storage not reported'
+              : `${roundedMb(room)} MB of storage free at the start`
+          failure = `could not write the take: ${messageOf(e)} (${kind} after ${roundedMb(landed)} MB written, ${Math.round(data.length / 1024)} KB in this write, ${granted})`
+        }
       }
       backlog -= data.length
     })

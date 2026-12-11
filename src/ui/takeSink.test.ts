@@ -286,6 +286,17 @@ describe('the file sink', () => {
     )
   })
 
+  it('names the error, what was written and what was free when a write fails', async () => {
+    disk.limit = STREAM_HEAD + 4 * 1024 * 1024
+    const sink = await fileSink()
+    sink?.write(picture(4 * 1024 * 1024, 1))
+    sink?.write(picture(4 * 1024 * 1024, 2))
+    await settle()
+    expect(sink?.failure()).toMatch(
+      /after 4 MB written, 4096 KB in this write, \d+ MB of storage free at the start\)/,
+    )
+  })
+
   it('leaves no file behind when given up on', async () => {
     const sink = await fileSink()
     sink?.write(picture(3, 1))
