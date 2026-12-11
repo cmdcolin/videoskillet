@@ -220,8 +220,8 @@ export function DecoderDiagram() {
     at.map(({ x, s }): [number, number] => [x, plotY(f(s))])
 
   const bandwidth = sliderFor('demodMHz')
-  const corner = FSC / 1e6 + v('demodMHz')
-  const cornerAt = at[Math.round((corner / MHZ_MAX) * (POINTS - 1))]
+  const corner = Math.min(FSC / 1e6 + v('demodMHz'), MHZ_MAX)
+  const cornerAt = at[Math.round((corner / MHZ_MAX) * (POINTS - 1))]!
   const setBandwidth = (mhz: number) =>
     writeControl('demodMHz', snapToStep(bandwidth, mhz))
   const top = TOP_Y - H / 2
@@ -402,28 +402,26 @@ export function DecoderDiagram() {
                 }
               }}
             />
-            {cornerAt && (
-              <PlotHandle
-                axis="x"
-                x={cornerAt.x}
-                y={plotY(cornerAt.s.chroma)}
-                label="chroma bandwidth"
-                reading={`${v('demodMHz').toFixed(2)} MHz`}
-                value={v('demodMHz')}
-                range={bandwidth}
-                onGrab={beginHand}
-                onMove={pointer =>
-                  setBandwidth(
-                    (MHZ_MAX * (pointer.x - PLOT.left)) /
-                      (PLOT.right - PLOT.left) -
-                      FSC / 1e6,
-                  )
-                }
-                onNudge={dx =>
-                  setBandwidth(v('demodMHz') + dx * bandwidth.step * 10)
-                }
-              />
-            )}
+            <PlotHandle
+              axis="x"
+              x={cornerAt.x}
+              y={plotY(cornerAt.s.chroma)}
+              label="chroma bandwidth"
+              reading={`${v('demodMHz').toFixed(2)} MHz`}
+              value={v('demodMHz')}
+              range={bandwidth}
+              onGrab={beginHand}
+              onMove={pointer =>
+                setBandwidth(
+                  (MHZ_MAX * (pointer.x - PLOT.left)) /
+                    (PLOT.right - PLOT.left) -
+                    FSC / 1e6,
+                )
+              }
+              onNudge={dx =>
+                setBandwidth(v('demodMHz') + dx * bandwidth.step * 10)
+              }
+            />
           </>
         )}
       </Diagram>

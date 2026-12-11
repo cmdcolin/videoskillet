@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
+import { DecoderDiagram } from './DecoderDiagram'
 import {
   ChyronBends,
   DeflectionBends,
@@ -144,6 +145,15 @@ describe('the mixer loop drawing on a lab page', () => {
     expect(last()?.cfbFilterBoost).toBe(0)
     fireEvent.keyDown(peak(), { key: 'ArrowUp' })
     expect(last()?.cfbFilterBoost).toBeGreaterThan(0)
+  })
+})
+
+describe('the decoder drawing', () => {
+  test('keeps the bandwidth handle when the corner is past the plot', () => {
+    const last = mount(<DecoderDiagram />, { demodMHz: 4 })
+    const corner = screen.getByRole('slider', { name: 'chroma bandwidth' })
+    fireEvent.keyDown(corner, { key: 'ArrowLeft' })
+    expect(last()?.demodMHz).toBeCloseTo(3.9)
   })
 })
 
