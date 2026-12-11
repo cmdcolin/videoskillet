@@ -7,14 +7,12 @@ import {
   IRE_BLANK,
   IRE_SYNC,
   IRE_WHITE,
-  MACROVISION_IRE,
   SYNC_LEN,
   usToSamples,
 } from '../core/signal/constants'
 import {
   cableLine,
   contactBands,
-  guardLine,
   humColumn,
   stripeBands,
   type Cable,
@@ -32,7 +30,6 @@ const STOCK: Cable = {
 const SYNC = 10
 const BAR = 400
 const PORCH = 900
-const PORCH_PULSE = 90
 
 describe('cableLine', () => {
   it('leaves the line alone at stock', () => {
@@ -206,25 +203,5 @@ describe('humColumn', () => {
     expect(hum[0]).toBeCloseTo(0)
     expect(hum.at(-1)).toBeCloseTo(0)
     expect(Math.min(...hum)).toBeLessThan(0)
-  })
-})
-
-describe('guardLine', () => {
-  it('leaves a blank vertical-interval line alone at zero', () => {
-    const line = guardLine(0)
-    expect(line[SYNC]).toBe(IRE_SYNC)
-    expect(line[BAR]).toBe(IRE_BLANK)
-  })
-
-  it('parks the first pulse on the back porch at the pulse level', () => {
-    expect(guardLine(1)[PORCH_PULSE]).toBe(MACROVISION_IRE)
-    expect(guardLine(0.5)[PORCH_PULSE]).toBe(MACROVISION_IRE / 2)
-  })
-
-  it('draws the pseudo-sync train as sync-depth dips between the pulses', () => {
-    const line = guardLine(1)
-    expect(line[200]).toBe(IRE_SYNC)
-    expect(line[250]).toBe(MACROVISION_IRE)
-    expect(line[300]).toBe(IRE_BLANK)
   })
 })

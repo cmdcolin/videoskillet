@@ -11,7 +11,6 @@ import {
   F_H,
   IRE_VIDEO_RANGE,
   LINES,
-  MACROVISION_IRE,
   SAMPLE_RATE,
   SAMPLES_PER_LINE,
 } from '../signal/constants'
@@ -247,7 +246,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     scrambleMode: busScrambleSystem(c.scrambleMode),
     decoderDb: c.decoderDb,
     decoderSkew: Math.round(c.decoderSkewUs * 1e-6 * SAMPLE_RATE),
-    mvAgcIre: MACROVISION_IRE * c.macrovision,
+    mvAgcIre: 160 * c.macrovision,
     mvStripe: (c.mvStripeDeg * Math.PI) / 180,
     vbi: c.vbi,
     cc: c.cc,
