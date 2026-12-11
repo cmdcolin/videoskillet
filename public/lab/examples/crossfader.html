@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dirty crossfader · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Dirty crossfader</h1>
+    <p>
+      Two cartoons through a crossfader that is one bare 1 kΩ pot, with the
+      wiper going straight to the bus. Nothing buffers either source, so the
+      wiper sends the bus a mixture of their whole signals, sync and colour
+      bursts included. The two sources are not locked together, so the weaker
+      picture tears and slides across the stronger one. Work the wiper and the
+      track crackles, and a hand on it puts the wrong burst on part of a line.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="mixPotPos">Wiper</label>
+      <input
+        id="mixPotPos"
+        type="range"
+        min="0"
+        max="1"
+        step="0.001"
+        value="0"
+      />
+      <output id="mixPotPosOut"></output>
+      <button id="mixPotPosReset" type="button">Reset</button>
+
+      <label for="mixPotHand">Hand on the fader</label>
+      <input
+        id="mixPotHand"
+        type="range"
+        min="0"
+        max="1"
+        step="0.01"
+        value="0"
+      />
+      <output id="mixPotHandOut"></output>
+      <button id="mixPotHandReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const SECOND_CARTOON =
+        'https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-1.h264.mp4'
+
+      const START = {
+        bGain: 1,
+        bGenlock: 0,
+        mixPot: 1,
+      }
+
+      const TUNING = [
+        {
+          key: 'mixPotPos',
+          start: 0,
+          format: value => `${Math.round(value * 100)}% toward B`,
+        },
+        {
+          key: 'mixPotHand',
+          start: 0,
+          format: value =>
+            value === 0 ? 'hand off' : `${Math.round(value * 100)}%`,
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const second = document.createElement('video')
+      second.crossOrigin = 'anonymous'
+      second.muted = true
+      second.loop = true
+      second.playsInline = true
+      second.src = SECOND_CARTOON
+      void second.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const inputs = TUNING.map(spec => ({
+        ...spec,
+        input: document.getElementById(spec.key),
+        output: document.getElementById(`${spec.key}Out`),
+        reset: document.getElementById(`${spec.key}Reset`),
+      }))
+
+      const tuning = () =>
+        Object.fromEntries(inputs.map(t => [t.key, Number(t.input.value)]))
+
+      const show = () => {
+        for (const t of inputs) {
+          t.output.textContent = t.format(Number(t.input.value))
+        }
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.setVideoSourceB(second)
+      engine.setSourceBEnabled(true)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      for (const t of inputs) {
+        t.input.addEventListener('input', retune)
+        t.reset.addEventListener('click', () => {
+          t.input.value = String(t.start)
+          retune()
+        })
+      }
+      show()
+    </script>
+  </body>
+</html>

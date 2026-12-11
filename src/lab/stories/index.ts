@@ -3,6 +3,7 @@ import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { CopyguardPanel } from './copyguard'
 import { CrawldialPanel } from './crawldial'
+import { CrossfaderPanel } from './crossfader'
 import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
 import { LatecomerPanel } from './latecomer'
@@ -64,6 +65,14 @@ export const STORIES: readonly Story[] = [
     hint: 'Use your camera or a photo of your own as the source.',
     says: 'Your camera or a photo of your own goes in as the source. Holding the clean button previews the picture with every control at rest, without losing the effect.',
     Panel: BoothPanel,
+  },
+  {
+    id: 'crossfader',
+    name: 'Dirty crossfader',
+    group: 'Studio equipment',
+    hint: 'Drag the wiper away from the first cartoon toward the second, and turn the knob on the right rail to work the fader with a hand.',
+    says: 'Two cartoons through a crossfader that is one bare 1 kΩ pot, with one cartoon on one end of the track, another on the far end and the wiper going straight to the bus. Nothing buffers either source, so the wiper sends the bus whatever mixture of their whole signals its position gives, sync pulses and colour bursts included. Each source is a 75 Ω output into a track of 1 kΩ, so the two share the wiper unevenly near the ends and evenly in the middle, and through the middle each loads the other so the total level sags. The two sources are not locked to each other, so the receiver follows whichever sync is stronger and the weaker picture tears and slides across it. A carbon track crackles where the wiper moves, so dragging the fader breaks contact in short runs of lines, and a finger working it changes the mixture partway along a line, so a line’s burst and its picture come from different mixtures and its hue goes wrong.',
+    Panel: CrossfaderPanel,
   },
   {
     id: 'loop',

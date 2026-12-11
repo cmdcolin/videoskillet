@@ -6,6 +6,7 @@ import { sliderFor } from './controls'
 import { DecoderDiagram } from './DecoderDiagram'
 import {
   CopyGuardBends,
+  CrossfaderBends,
   DeflectionBends,
   EnhancerBends,
   FeedPlugBends,
@@ -81,6 +82,16 @@ const CASES: Case[] = [
     drawing: <CopyGuardBends />,
     handles: ['pulse level', 'burst turn'],
     keys: ['macrovision', 'mvStripeDeg'],
+  },
+  {
+    name: 'crossfader',
+    drawing: <CrossfaderBends />,
+    handles: [
+      'crossfader wiper',
+      'crossfader wiper rail',
+      'hand on the crossfader',
+    ],
+    keys: ['mixPotPos', 'mixPotHand'],
   },
   {
     name: 'sync',

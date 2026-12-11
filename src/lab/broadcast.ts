@@ -32,6 +32,46 @@ export function tvVideo() {
   return el
 }
 
+const playFromMiddle = (video: HTMLVideoElement) => {
+  video.currentTime = video.duration * (0.05 + Math.random() * 0.7)
+  void video.play().catch(() => {})
+}
+
+// A second picture on the engine's B input, for stories that mix two sources.
+export function useSecondPicture(engine: Engine, channel: number) {
+  const [video] = useState(tvVideo)
+
+  useEffect(() => {
+    const tapes = tuner(CUTS)
+    let tape: Tape | null = null
+    let live = true
+    const start = () => playFromMiddle(video)
+    video.addEventListener('loadedmetadata', start, { once: true })
+    tapes.take(channel)?.then(
+      t => {
+        if (live) {
+          tape = t
+          video.src = t.blob
+          engine.setVideoSourceB(video)
+          engine.setSourceBEnabled(true)
+        }
+      },
+      () => {},
+    )
+    return () => {
+      live = false
+      video.removeEventListener('loadedmetadata', start)
+      engine.setSourceBEnabled(false)
+      engine.setVideoSourceB(null)
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+      if (tape !== null) tapes.release(tape)
+      tapes.dispose()
+    }
+  }, [engine, channel, video])
+}
+
 export function useBroadcast(
   engine: Engine,
   channel: number,
@@ -45,10 +85,7 @@ export function useBroadcast(
     const tapes = tuner(CUTS)
     let tape: Tape | null = null
     let live = true
-    const start = () => {
-      video.currentTime = video.duration * (0.05 + Math.random() * 0.7)
-      void video.play().catch(() => {})
-    }
+    const start = () => playFromMiddle(video)
     video.addEventListener('loadedmetadata', start, { once: true })
     tapes.take(channel)?.then(
       t => {

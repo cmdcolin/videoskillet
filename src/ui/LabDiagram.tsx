@@ -18,6 +18,7 @@ import type { ReactNode } from 'react'
 
 export { ChyronBends } from './ChyronDiagram'
 export { CopyGuardDrawing as CopyGuardBends } from './CopyGuardDiagram'
+export { CrossfaderDrawing as CrossfaderBends } from './CrossfaderDiagram'
 export { DeflectionBends } from './DeflectionDiagram'
 export { EnhancerBends } from './EnhancerDiagram'
 export { FeedPlugBends } from './FeedCableDiagram'

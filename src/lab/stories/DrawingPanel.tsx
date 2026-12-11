@@ -1,17 +1,30 @@
 import { useEffect } from 'react'
 
 import { LabDrawing } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
+import { useBroadcast, useSecondPicture } from '../broadcast'
 import styles from '../lab.module.css'
 
 import type { Controls } from '../../core/controls'
+import type { Engine } from '../../core/gpu/pipeline'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { ReactNode } from 'react'
 
 const CARTOONS = 2
 
-// A story that is one of the app's diagrams over a cartoon.
+function SecondPicture({
+  engine,
+  channel,
+}: {
+  engine: Engine
+  channel: number
+}) {
+  useSecondPicture(engine, channel)
+  return null
+}
+
+// A story that is one of the app's diagrams over a cartoon, and over a second
+// station on the B input when `second` names one.
 export function DrawingPanel({
   engine,
   showPicture,
@@ -19,11 +32,13 @@ export function DrawingPanel({
   name,
   start,
   resets,
+  second,
   children,
 }: StoryProps & {
   name: string
   start: Controls
   resets: readonly LabReset[]
+  second?: number
   children: ReactNode
 }) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
@@ -35,6 +50,9 @@ export function DrawingPanel({
 
   return (
     <div className={styles.drawing}>
+      {second === undefined ? null : (
+        <SecondPicture engine={engine} channel={second} />
+      )}
       <LabDrawing
         name={name}
         start={start}

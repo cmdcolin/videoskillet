@@ -1,0 +1,113 @@
+import { potShares } from '../core/signal/pot'
+import { sliderFor, snapToStep } from './controls'
+import { useControlsApi } from './ControlsContext'
+import { useReadings } from './diagram'
+import { Diagram } from './DiagramParts'
+import { alongRange } from './plotAlong'
+import { PlotHandle } from './PlotHandle'
+import { TracePlot } from './TracePlot'
+import { TuningRail } from './TuningRail'
+
+const WIDTH = 340
+const PLOT = { top: 22, bottom: 78 }
+const LEFT_PLOT = { left: 28, right: 164 }
+const RIGHT_PLOT = { left: 204, right: 336 }
+const RAIL_Y = PLOT.bottom + 22
+const HEIGHT = RAIL_Y + 20
+const POINTS = 101
+const PERCENT = { lo: 0, hi: 100, ticks: [0, 50, 100], reference: 0 }
+const TRAVEL = { lo: 0, hi: 1 }
+const HAND = { lo: 0, hi: 1 }
+const NUDGE = 0.02
+
+const travels = Array.from({ length: POINTS }, (_, i) => i / (POINTS - 1))
+const shareOfB = travels.map(t => 100 * potShares(t).b)
+const totalLevel = travels.map(t => {
+  const { a, b } = potShares(t)
+  return 100 * (a + b)
+})
+const percent = (v: number) => `${v}%`
+
+// The crossfader as the mixer wires it: one 1 kΩ track with A on one end, B on
+// the other and the wiper out to the bus. The left plot is how much of B the
+// wiper passes at each position, and the right plot is the total level it
+// passes, which sags through the middle because each source loads the other.
+export function CrossfaderDrawing() {
+  const r = useReadings(['mixPotPos', 'mixPotHand'])
+  const { beginHand, writeControl } = useControlsApi()
+  const travel = r.value('mixPotPos')
+  const hand = r.value('mixPotHand')
+  const look = hand > 0 ? 'on' : 'plain'
+  const wiper = (to: number) =>
+    writeControl(
+      'mixPotPos',
+      snapToStep(sliderFor('mixPotPos'), Math.min(Math.max(to, 0), 1)),
+    )
+  const { left, right } = LEFT_PLOT
+  return (
+    <Diagram width={WIDTH} height={HEIGHT} label="crossfader pot">
+      {() => (
+        <>
+          <TracePlot
+            {...LEFT_PLOT}
+            {...PLOT}
+            title="share of B at the wiper"
+            values={shareOfB}
+            scale={PERCENT}
+            format={percent}
+            ends={['A', 'B']}
+            along={alongRange(0, 1, '')}
+            look={look}
+          />
+          <TracePlot
+            {...RIGHT_PLOT}
+            {...PLOT}
+            title="total level at the wiper"
+            values={totalLevel}
+            scale={PERCENT}
+            format={percent}
+            ends={['A', 'B']}
+            look={look}
+          />
+          <PlotHandle
+            x={left + (right - left) * travel}
+            y={
+              PLOT.bottom -
+              ((PLOT.bottom - PLOT.top) *
+                shareOfB[Math.round(travel * (POINTS - 1))]!) /
+                100
+            }
+            axis="x"
+            label="crossfader wiper"
+            reading={`${Math.round(travel * 100)}% toward B`}
+            value={travel}
+            range={TRAVEL}
+            onGrab={beginHand}
+            onMove={at => wiper((at.x - left) / (right - left))}
+            onNudge={dx => wiper(travel + dx * NUDGE)}
+          />
+          <TuningRail
+            {...LEFT_PLOT}
+            y={RAIL_Y}
+            range={TRAVEL}
+            control="mixPotPos"
+            label="crossfader wiper rail"
+            reading={`wiper ${Math.round(travel * 100)}% toward B`}
+            nudge={NUDGE}
+          />
+          <TuningRail
+            {...RIGHT_PLOT}
+            y={RAIL_Y}
+            range={HAND}
+            control="mixPotHand"
+            label="hand on the crossfader"
+            reading={
+              hand === 0 ? 'hand off' : `hand ${Math.round(hand * 100)}%`
+            }
+            nudge={0.05}
+          />
+        </>
+      )}
+    </Diagram>
+  )
+}
