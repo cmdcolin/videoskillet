@@ -127,8 +127,8 @@ use(
   'public/lab/ (cropped)',
 )
 use(
-  '1951 Toni Frissell outdoor fashion photo of model and lighthouse (enhanced).jpg',
-  'public/blog/lab-channel-clicker.webp (our effects)',
+  'Chemistry General.jpg',
+  'public/blog/lab-flask.webp (cropped and widened, under our effects, CC BY-SA 4.0)',
 )
 use(
   'Portrait of a Macaw.jpg',
