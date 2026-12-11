@@ -17,6 +17,7 @@ const HEIGHT = RAIL_Y + 20
 const POINTS = 101
 const PERCENT = { lo: 0, hi: 100, ticks: [0, 50, 100], reference: 0 }
 const TRAVEL = { lo: 0, hi: 1 }
+const TRAVEL_ENDS = { min: 0, max: 1 }
 const HAND = { lo: 0, hi: 1 }
 const NUDGE = 0.02
 
@@ -81,7 +82,7 @@ export function CrossfaderDrawing() {
             label="crossfader wiper"
             reading={`${Math.round(travel * 100)}% toward B`}
             value={travel}
-            range={TRAVEL}
+            range={TRAVEL_ENDS}
             onGrab={beginHand}
             onMove={at => wiper((at.x - left) / (right - left))}
             onNudge={dx => wiper(travel + dx * NUDGE)}
