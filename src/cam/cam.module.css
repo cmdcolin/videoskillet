@@ -648,7 +648,7 @@
 .place {
   position: relative;
   padding: 5px 11px;
-  border: 1px solid #ffffff30;
+  border: 1px solid #ffffff40;
   border-radius: var(--pill-radius);
   background: none;
   color: var(--fg2);
@@ -731,7 +731,7 @@
 .choice {
   position: relative;
   padding: 4px 10px;
-  border: 1px solid #ffffff30;
+  border: 1px solid #ffffff40;
   border-radius: var(--pill-radius);
   background: none;
   color: var(--fg2);
@@ -891,7 +891,7 @@
   --roll: 4.75rem;
   --tile: 64px;
   display: flex;
-  gap: 8px;
+  gap: 10px;
   overflow-x: auto;
   padding: 0 16px 0 0;
   scroll-padding: 0 16px 0 calc(var(--roll) + 8px);
@@ -903,7 +903,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 0 16px 8px 0;
+  margin: 0 16px 8px;
   color: #ffffff99;
   font-size: var(--fs-sm);
   line-height: 1.3;
@@ -933,8 +933,9 @@
   cursor: pointer;
 }
 /* A look is a still of itself with its name under it. Where the strip scrolls
-   sideways, up and down weigh the look in; where it wraps into a grid that
-   scrolls up and down, sideways weighs it in. */
+   sideways, up and down weigh the look in. The landscape column weighs
+   sideways; every other layout, the wrapped desktop strip included, weighs
+   up. */
 .tile {
   position: relative;
   flex: none;
@@ -953,6 +954,7 @@
   scroll-snap-align: start;
   cursor: pointer;
   touch-action: pan-x;
+  --fill: transparent;
 }
 .tilePic {
   position: relative;
@@ -1033,11 +1035,11 @@
   content: '';
   position: absolute;
   top: 0;
-  left: calc(100% + 2px);
-  width: 4px;
+  left: calc(100% + 1px);
+  width: 3px;
   height: var(--tile);
   border-radius: 2px;
-  background: linear-gradient(to top, var(--fill) var(--w), #ffffff30 var(--w));
+  background: linear-gradient(to top, var(--fill) var(--w), #ffffff40 var(--w));
 }
 .tileOn {
   --fill: #fff;
@@ -1242,6 +1244,9 @@
   .tray {
     min-height: 150px;
   }
+  .stripTip {
+    justify-content: center;
+  }
   .strip {
     flex-wrap: wrap;
     justify-content: center;
@@ -1300,6 +1305,9 @@
   .tile {
     touch-action: pan-y;
   }
+  .stripTip {
+    margin: 0 10px 8px 0;
+  }
   .tile::after {
     top: calc(var(--tile) + 1px);
     left: 0;
@@ -1308,7 +1316,7 @@
     background: linear-gradient(
       to right,
       var(--fill) var(--w),
-      #ffffff30 var(--w)
+      #ffffff40 var(--w)
     );
   }
   .names .tile::after {
@@ -1318,19 +1326,6 @@
     left: 8px;
     width: auto;
     height: 2px;
-  }
-  .names .tileOn::before,
-  .names .tileMixed::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-      to right,
-      color-mix(in srgb, var(--fill) 25%, transparent) var(--w),
-      transparent var(--w)
-    );
-    pointer-events: none;
   }
   .dragUp {
     display: none;

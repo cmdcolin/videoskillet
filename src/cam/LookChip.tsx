@@ -40,9 +40,8 @@ export function TileFace(props: {
   )
 }
 
-// A chip on the strip. A tap puts its look up; a drag up mixes it in partway,
-// the way the app's preset chips mix on a sideways drag. Up rather than
-// sideways, since sideways scrolls the strip. The still fills to its weight.
+// A chip on the strip. A tap puts its look up; a drag along the axis the strip
+// does not scroll mixes it in partway, and the slider beside it shows how much.
 export function LookChip(props: {
   name: string
   label: string
@@ -79,6 +78,11 @@ export function LookChip(props: {
         !props.up && props.weight > 0 && styles.tileMixed,
       )}
       aria-pressed={props.up}
+      aria-description={
+        props.up || props.weight === 0
+          ? undefined
+          : `${Math.round(props.weight * 100)}% mixed in`
+      }
       title="tap to switch to this, drag to fade part of it in"
       onPointerDown={e => {
         drag.current = {

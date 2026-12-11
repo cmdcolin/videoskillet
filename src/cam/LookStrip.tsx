@@ -97,8 +97,7 @@ export function LookStrip(props: {
           <p className={styles.stripTip}>
             <BulbIcon />
             <span>
-              tap a preset to switch, or drag it{' '}
-              <span className={styles.dragUp}>up</span>
+              drag a preset <span className={styles.dragUp}>up</span>
               <span className={styles.dragSideways}>sideways</span> to fade it
               in
             </span>
