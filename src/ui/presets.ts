@@ -3676,7 +3676,7 @@ export const PRESETS: PresetDef[] = [
     mod: [
       { target: 'crtPurity', source: 'ring', rateHz: 4, depth: 0.3 },
       { target: 'vSize', source: 'ring', rateHz: 7, depth: 0.03 },
-      { target: 'bendUs', source: 'ring', rateHz: 9, depth: 0.05 },
+      { target: 'bendUs', source: 'ring', rateHz: 9, depth: 0.015 },
     ],
   },
   {
