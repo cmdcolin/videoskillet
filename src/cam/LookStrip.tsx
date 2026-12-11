@@ -1,7 +1,7 @@
 import { cx } from '../ui/cx'
-import { MenuIcon } from '../ui/icons'
+import { GridIcon, MenuIcon } from '../ui/icons'
 import styles from './cam.module.css'
-import { ShuffleIcon } from './icons'
+import { BulbIcon, ShuffleIcon } from './icons'
 import { LookChip, TileFace } from './LookChip'
 import { lookLabel } from './looks'
 
@@ -26,6 +26,8 @@ export function LookStrip(props: {
   layers: Layers
   tweaked: boolean
   names: boolean
+  blendSeen: boolean
+  onBlendSeen: () => void
   onNames: (names: boolean) => void
   onShelf: (name: string) => void
   onFaults: () => void
@@ -64,77 +66,105 @@ export function LookStrip(props: {
             faults
           </button>
         </div>
-        <button
-          className={styles.namesSwitch}
-          title={
-            names
-              ? 'show the presets as pictures'
-              : 'show the presets as names only'
-          }
-          aria-label="names only"
-          aria-pressed={names}
-          onClick={() => props.onNames(!names)}
+        <div
+          className={styles.viewSwitch}
+          role="radiogroup"
+          aria-label="Preset display"
         >
-          <MenuIcon />
-        </button>
+          <button
+            role="radio"
+            aria-checked={!names}
+            aria-label="pictures"
+            title="show the presets as pictures"
+            onClick={() => props.onNames(false)}
+          >
+            <GridIcon />
+          </button>
+          <button
+            role="radio"
+            aria-checked={names}
+            aria-label="names"
+            title="show the presets as names only"
+            onClick={() => props.onNames(true)}
+          >
+            <MenuIcon />
+          </button>
+        </div>
       </div>
 
       {faults ? (
         props.children
       ) : (
-        <nav
-          key={shelf.name}
-          className={cx(styles.strip, names && styles.names)}
-          aria-label="Presets"
-          ref={showUpChip}
-        >
-          <span className={styles.roll}>
+        <>
+          {props.blendSeen ? null : (
+            <button
+              className={styles.stripTip}
+              title="tap to hide this tip"
+              onClick={() => props.onBlendSeen()}
+            >
+              <BulbIcon />
+              <span>
+                tap a preset to switch, or drag it{' '}
+                <span className={styles.dragUp}>up</span>
+                <span className={styles.dragSideways}>sideways</span> to fade it
+                in
+              </span>
+            </button>
+          )}
+          <nav
+            key={shelf.name}
+            className={cx(styles.strip, names && styles.names)}
+            aria-label="Presets"
+            ref={showUpChip}
+          >
+            <span className={styles.roll}>
+              <button
+                className={cx(
+                  styles.chip,
+                  look?.rolled === true && styles.chipOn,
+                )}
+                title="scramble the picture"
+                aria-label="random"
+                aria-pressed={look?.rolled === true}
+                onClick={() => props.onRoll()}
+              >
+                <ShuffleIcon />
+              </button>
+            </span>
             <button
               className={cx(
-                styles.chip,
-                look?.rolled === true && styles.chipOn,
+                styles.tile,
+                styles.tilePlain,
+                props.normal && styles.tileOn,
               )}
-              title="scramble the picture"
-              aria-label="random"
-              aria-pressed={look?.rolled === true}
-              onClick={() => props.onRoll()}
+              data-look="normal"
+              aria-label="normal"
+              aria-pressed={props.normal}
+              onClick={() => props.onNormal()}
             >
-              <ShuffleIcon />
+              <TileFace name="normal" label="normal" picture={!names} />
             </button>
-          </span>
-          <button
-            className={cx(
-              styles.tile,
-              styles.tilePlain,
-              props.normal && styles.tileOn,
-            )}
-            data-look="normal"
-            aria-label="normal"
-            aria-pressed={props.normal}
-            onClick={() => props.onNormal()}
-          >
-            <TileFace name="normal" label="normal" picture={!names} />
-          </button>
-          {shelf.looks.map(name => {
-            const up = look !== null && !look.rolled && look.name === name
-            return (
-              <LookChip
-                key={name}
-                name={name}
-                label={lookLabel({ name, strength: 1, rolled: false })}
-                up={up}
-                weight={up ? look.strength : (props.layers[name] ?? 0)}
-                picture={!names}
-                onPick={() => props.onPick(name)}
-                onWeigh={w => props.onWeigh(name, w)}
-              >
-                {up && props.tweaked ? (
-                  <span className={styles.chipStrength}>•</span>
-                ) : null}
-              </LookChip>
-            )
-          })}
-        </nav>
+            {shelf.looks.map(name => {
+              const up = look !== null && !look.rolled && look.name === name
+              return (
+                <LookChip
+                  key={name}
+                  name={name}
+                  label={lookLabel({ name, strength: 1, rolled: false })}
+                  up={up}
+                  weight={up ? look.strength : (props.layers[name] ?? 0)}
+                  picture={!names}
+                  onPick={() => props.onPick(name)}
+                  onWeigh={w => props.onWeigh(name, w)}
+                >
+                  {up && props.tweaked ? (
+                    <span className={styles.chipStrength}>•</span>
+                  ) : null}
+                </LookChip>
+              )
+            })}
+          </nav>
+        </>
       )}
     </>
   )

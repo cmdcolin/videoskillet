@@ -9,8 +9,8 @@ const HINTS: [string, string][] = [
     'fire a preset marked tap to fire, or aim the key on presets that key by colour',
   ],
   [
-    'drag up',
-    'on a preset below, mixes it in partway; stack as many as you like',
+    'drag',
+    'a preset to fade it in partway, up or sideways to match the grid; stack as many as you like',
   ],
 ]
 

@@ -41,7 +41,6 @@ import { PanelSwitches } from './PanelSwitches'
 import { CLEAN, FIRST_MIX, boardOf, mixerOwned, sliceOf } from './scene'
 import { SetSwitches } from './SetSwitches'
 import { Shutter } from './Shutter'
-import { Tip } from './Tip'
 import { TopBar } from './TopBar'
 import { Tune } from './Tune'
 import { useCamEngine } from './useCamEngine'
@@ -462,19 +461,6 @@ export function CamPage(props: { link: CamLink | null }) {
               <span className={styles.firstHintSub}>hold for the original</span>
             </div>
           ) : null}
-          {on &&
-          hintSeen &&
-          !blendSeen &&
-          !showHelp &&
-          !faults &&
-          panel === null &&
-          look !== null ? (
-            <Tip onDismiss={() => setBlendSeen(true)}>
-              tap a preset below to switch
-              <br />
-              drag one up to mix part of it in
-            </Tip>
-          ) : null}
           {keyTap.ring === null ? null : <KeyRing {...keyTap.ring} />}
           {showHelp ? <Hints onClose={() => setHelp(false)} /> : null}
           <CameraNotice
@@ -529,6 +515,8 @@ export function CamPage(props: { link: CamLink | null }) {
               layers={scene.layers}
               tweaked={tweaked}
               names={names}
+              blendSeen={blendSeen}
+              onBlendSeen={() => setBlendSeen(true)}
               onNames={setNames}
               onShelf={name => {
                 setShelfName(name)

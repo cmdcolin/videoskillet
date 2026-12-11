@@ -79,7 +79,7 @@ export function LookChip(props: {
         !props.up && props.weight > 0 && styles.tileMixed,
       )}
       aria-pressed={props.up}
-      title="tap to switch to this, drag up to mix part of it in"
+      title="tap to switch to this, drag to fade part of it in"
       onPointerDown={e => {
         drag.current = {
           id: e.pointerId,
