@@ -3847,9 +3847,9 @@ export const PRESETS: PresetDef[] = [
       // The gaps still read, and they are what the rate is for.
       clipHz: 3.2,
       clipPoint: 3,
-      clipBite: 0.85,
+      clipBite: 1,
       clipDwellMs: 200,
-      clipChatter: 0.45,
+      clipChatter: 0.25,
       accLagLines: 36,
       lumaMHz: 3.4,
       noiseIre: 2,

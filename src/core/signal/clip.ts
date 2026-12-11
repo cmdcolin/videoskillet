@@ -79,7 +79,7 @@ export const CLIP_POINTS: readonly ClipPointDef[] = [
     // The reference network is shorted: the decoder stops trusting the burst
     // and its two demodulators stop being 90° apart, so hue shears rather than
     // rotating. Nothing here moves the picture.
-    peak: { burstLock: 0, demodAxisDeg: 22, chromaGain: 6 },
+    peak: { burstLock: 0, demodAxisDeg: 0, chromaGain: 6 },
   },
   {
     value: 'video',
