@@ -4,12 +4,12 @@ import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 
 const RATING_DB = 10
-const SKEW_START_US = 3
-const SKEW_STEP_US = 0.5
+const SKEW_START_US = 2
+const SKEW_STEP_US = 0.2
 const SKEW_LIMIT_US = 6
 const TICK_MS = 150
 const DRIFT_PULL = 0.02
-const DRIFT_KICK_US = 0.12
+const DRIFT_KICK_US = 0.035
 const JOINT_GAP_MS = [15000, 40000] as const
 const JOINT_JUMP_US = 2
 

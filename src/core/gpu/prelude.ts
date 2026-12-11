@@ -1095,7 +1095,7 @@ fn scrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32) -> f3
 // unrestored, and then misreads packets, and restores whole fields by the
 // wrong amount.
 const KEY_MISS_PER_SNOW = 3.0;
-const KEY_MISS_ONSET = 0.05;
+const KEY_MISS_ONSET = 0.12;
 const KEY_MISREAD_SHARE = 0.5;
 
 fn descrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32, boxDb: f32, skew: f32, snow: f32) -> f32 {
