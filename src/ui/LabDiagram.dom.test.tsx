@@ -7,6 +7,7 @@ import {
   ChyronBends,
   DeflectionBends,
   EnhancerBends,
+  FeedContactBends,
   FeedPlugBends,
   GhostBends,
   LabDrawing,
@@ -109,6 +110,42 @@ describe('the feed plug drawing on a lab page', () => {
       key: 'ArrowRight',
     })
     expect(last()).toBeUndefined()
+  })
+})
+
+describe('the RCA plug drawing on a lab page', () => {
+  test('backs the plug out of its jack and seats it again', () => {
+    const last = mount(<FeedContactBends />)
+    const plug = screen.getByRole('slider', { name: 'plug looseness' })
+    fireEvent.keyDown(plug, { key: 'ArrowLeft' })
+    fireEvent.keyDown(plug, { key: 'ArrowLeft' })
+    expect(last()?.aConnector).toBeCloseTo(0.1)
+    fireEvent.keyDown(plug, { key: 'ArrowRight' })
+    expect(last()?.aConnector).toBeCloseTo(0.05)
+  })
+
+  test('adds the shield to the bad contacts, then takes the pin off', () => {
+    const last = mount(<FeedContactBends />, { aConnector: 0.4 })
+    fireEvent.click(screen.getByRole('button', { name: 'shield good contact' }))
+    expect(last()?.aConnectorMode).toBe(2)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'centre pin bad contact' }),
+    )
+    expect(last()?.aConnectorMode).toBe(1)
+  })
+
+  test('keeps the last bad contact when it is pressed', () => {
+    const last = mount(<FeedContactBends />, { aConnectorMode: 1 })
+    fireEvent.click(screen.getByRole('button', { name: 'shield bad contact' }))
+    expect(last()).toBeUndefined()
+  })
+
+  test('leaves the S-video pins to their own story', () => {
+    mount(<FeedContactBends />)
+    expect(screen.queryByRole('slider', { name: 'luma pin' })).toBeNull()
+    cleanup()
+    mount(<FeedPlugBends />)
+    expect(screen.queryByRole('slider', { name: 'plug looseness' })).toBeNull()
   })
 })
 

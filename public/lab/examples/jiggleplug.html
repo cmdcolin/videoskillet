@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loose RCA plug · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      select,
+      input[type='text'] {
+        min-width: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Loose RCA plug</h1>
+    <p>
+      A cartoon arrives over a composite cable whose plug hangs on its own
+      weight, half out of the jack. Bands of lines lose contact and come back, a
+      different set every frame. With the centre pin breaking, the bands lose
+      the signal and the sync with it, and they go black. With the shield
+      breaking, the ground lifts and a band of mains hum lands on those lines
+      while the picture holds. Push the plug home to settle it.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="loose">Plug looseness</label>
+      <input id="loose" type="range" min="0" max="100" step="1" value="50" />
+      <output id="looseOut"></output>
+      <button id="looseReset" type="button">Reset</button>
+      <label for="contact">Bad contact</label>
+      <select id="contact">
+        <option value="0">centre pin</option>
+        <option value="1">shield</option>
+        <option value="2">both</option>
+      </select>
+      <output id="contactOut"></output>
+      <button id="contactReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const START = { aConnector: 0.5, aConnectorMode: 0 }
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const loose = document.getElementById('loose')
+      const contact = document.getElementById('contact')
+
+      const show = () => {
+        document.getElementById('looseOut').textContent =
+          Number(loose.value) === 0 ? 'seated' : `${loose.value}% loose`
+        document.getElementById('contactOut').textContent =
+          contact.selectedOptions[0].textContent
+      }
+
+      const send = () => {
+        engine.applyControls({
+          aConnector: Number(loose.value) / 100,
+          aConnectorMode: Number(contact.value),
+        })
+        show()
+      }
+
+      engine.applyControls(START)
+      loose.value = String(START.aConnector * 100)
+      contact.value = String(START.aConnectorMode)
+
+      loose.addEventListener('input', send)
+      contact.addEventListener('input', send)
+      document.getElementById('looseReset').addEventListener('click', () => {
+        loose.value = String(START.aConnector * 100)
+        send()
+      })
+      document.getElementById('contactReset').addEventListener('click', () => {
+        contact.value = String(START.aConnectorMode)
+        send()
+      })
+      show()
+    </script>
+  </body>
+</html>

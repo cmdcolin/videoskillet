@@ -1,8 +1,6 @@
 import own from './ChyronDiagram.module.css'
-import styles from './Diagram.module.css'
 import { Diagram, Label, Wire } from './DiagramParts'
-
-import type { KeyboardEvent, ReactNode } from 'react'
+import { Press } from './Press'
 
 export interface Hold {
   bit: number
@@ -16,37 +14,6 @@ const TOP = 22
 const BOTTOM = 48
 const GROUND = 56
 const NAMES = 66
-
-function Press({
-  label,
-  pressed,
-  onPress,
-  children,
-}: {
-  label: string
-  pressed: boolean
-  onPress: () => void
-  children: ReactNode
-}) {
-  return (
-    <g
-      className={styles.pick}
-      role="button"
-      tabIndex={0}
-      aria-pressed={pressed}
-      aria-label={label}
-      onClick={onPress}
-      onKeyDown={(e: KeyboardEvent) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          if (!e.repeat) onPress()
-        }
-      }}
-    >
-      {children}
-    </g>
-  )
-}
 
 // One bus of the character generator drawn wide, one line per column, so a
 // finger can take hold of a single line: press it to tie it to the rail, and

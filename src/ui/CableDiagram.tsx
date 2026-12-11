@@ -1,6 +1,9 @@
 import { RasterPanel } from './BandLane'
 import styles from './CableDiagram.module.css'
 import { cableLine, contactBands, GUARD_ROWS, stripeBands } from './cableModel'
+import { ContactZoom } from './ContactZoom'
+import { sliderFor, snapToStep } from './controls'
+import { useControlsApi } from './ControlsContext'
 import {
   boxWidth,
   ire,
@@ -37,6 +40,8 @@ const COL = {
   load: { x: 300, w: boxWidth('load') },
 } satisfies Record<Part, { x: number; w: number }>
 
+const CONTACT_KEYS: readonly string[] = OPENS.plug
+
 const PLOT = { top: 50, bottom: 98 }
 const LINE = { left: 24, right: 164, ...PLOT }
 const RASTER = { left: 208, right: 346, ...PLOT }
@@ -46,6 +51,7 @@ const IRE_SCALE = { lo: -110, hi: 210, ticks: [0, 100], reference: 0 }
 export function CableDiagram() {
   const r = useReadings(CABLE_KEYS)
   const pick = useSelectedBox()
+  const { writeControl, beginHand } = useControlsApi()
   const v = r.value
   const cable = {
     polarityFlip: v('polarityFlip'),
@@ -112,6 +118,12 @@ export function CableDiagram() {
     ),
   ]
 
+  const open = openBox(boxes, pick.selected)
+  const shown = {
+    ...open,
+    keys: open.keys?.filter(k => !CONTACT_KEYS.includes(k)),
+  }
+
   return (
     <>
       <Diagram width={WIDTH} height={HEIGHT} label="cable and wiring">
@@ -175,7 +187,21 @@ export function CableDiagram() {
           </>
         )}
       </Diagram>
-      <BoxRows {...openBox(boxes, pick.selected)} />
+      {pick.selected === 'plug' ? (
+        <ContactZoom
+          loose={v('connectorGlitch')}
+          mode={v('connectorMode')}
+          onGrab={beginHand}
+          onLoose={at =>
+            writeControl(
+              'connectorGlitch',
+              snapToStep(sliderFor('connectorGlitch'), at),
+            )
+          }
+          onMode={mode => writeControl('connectorMode', mode)}
+        />
+      ) : null}
+      <BoxRows {...shown} />
     </>
   )
 }

@@ -6,6 +6,7 @@ import { DegaussPanel } from './degauss'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
+import { JiggleplugPanel } from './jiggleplug'
 import { LatecomerPanel } from './latecomer'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
@@ -138,6 +139,14 @@ export const STORIES: readonly Story[] = [
     hint: 'Drag a pin of the S-video lead in or out of its jack, or press the node on the lead to wire it as the mirror of its plug.',
     says: 'A cartoon arrives over an S-video lead plugged into a composite jack, with the luma pin half out of its springs. What reaches the set is mostly the chroma wire: colour and burst at full strength over a picture and sync scaled down by what contact is left, so the colour glows over a dark picture and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back.\n\nPull the chroma pin instead and the colour fades, the set turns its colour gain up to find it, and with the pin all the way out the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the picture edges and turns the sync into a spike at each end of the pulse.',
     Panel: LumaslipPanel,
+  },
+  {
+    id: 'jiggleplug',
+    name: 'Loose RCA plug',
+    group: 'Between the station and the TV',
+    hint: 'Drag the plug out of its jack to loosen it, and press the centre pin or the shield to choose which contact breaks.',
+    says: 'A cartoon arrives over a composite cable whose plug hangs on its own weight, half out of the jack. Bands of lines lose contact and come back, a different set every frame. With the centre pin breaking, each band loses the signal and the sync with it, and goes black.\n\nPress the shield instead and the signal survives. The ground lifts, so a band of mains hum lands on those lines and the picture and its sync hold. Press both and the two faults wander over the picture on bands of their own. Push the plug home and the picture settles.',
+    Panel: JiggleplugPanel,
   },
   {
     id: 'crawldial',

@@ -1,9 +1,7 @@
 import own from './ChyronDiagram.module.css'
-import styles from './Diagram.module.css'
 import { Diagram, Label, Plate, Wire } from './DiagramParts'
 import { PlotHandle } from './PlotHandle'
-
-import type { KeyboardEvent } from 'react'
+import { Press } from './Press'
 
 const WIDTH = 340
 const HEIGHT = 78
@@ -112,19 +110,10 @@ export function PlugZoom({
           </Label>
           <Wire d={lead(Y_ROW, C_ROW)} look={mirrored ? 'on' : 'plain'} />
           <Wire d={lead(C_ROW, Y_ROW)} look={mirrored ? 'on' : 'plain'} />
-          <g
-            className={styles.pick}
-            role="button"
-            tabIndex={0}
-            aria-pressed={mirrored}
-            aria-label="wire the lead as the mirror of its plug"
-            onClick={onMirror}
-            onKeyDown={(e: KeyboardEvent) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                if (!e.repeat) onMirror()
-              }
-            }}
+          <Press
+            label="wire the lead as the mirror of its plug"
+            pressed={mirrored}
+            onPress={onMirror}
           >
             <rect
               x={CROSS.from - 2}
@@ -139,7 +128,7 @@ export function PlugZoom({
               r={3.5}
               className={mirrored ? own.junction : own.node}
             />
-          </g>
+          </Press>
           <Label
             x={(CROSS.from + CROSS.to) / 2}
             y={HEIGHT - 2}

@@ -1,6 +1,7 @@
 import { RasterPanel } from './BandLane'
 import styles from './CableDiagram.module.css'
 import { cableLine, contactBands, humColumn } from './cableModel'
+import { ContactZoom } from './ContactZoom'
 import { sliderFor, snapToStep } from './controls'
 import { useControlsApi } from './ControlsContext'
 import {
@@ -62,16 +63,15 @@ const ADAPTER_MHZ = 3
 
 function FeedCableDiagram({
   feed,
-  rows,
-  first,
+  zoom,
 }: {
   feed: Feed
-  rows: boolean
-  first: Part | null
+  zoom: 'panel' | 'svideo' | 'contact'
 }) {
   const OPENS = FEED_CABLE_OPENS[feed]
   const r = useReadings(FEED_CABLE_KEYS[feed])
-  const pick = useSelectedBox(first)
+  const rows = zoom === 'panel'
+  const pick = useSelectedBox(rows ? null : 'plug')
   const { writeControl, beginHand } = useControlsApi()
   const hum = r.value(OPENS.hum[0])
   const amount = r.value(OPENS.plug[0])
@@ -116,7 +116,11 @@ function FeedCableDiagram({
       COL.plug,
       ROW_Y,
       'plug',
-      rows ? `${contact} ${svideo}` : svideo,
+      zoom === 'panel'
+        ? `${contact} ${svideo}`
+        : zoom === 'svideo'
+          ? svideo
+          : contact,
     ),
     box(
       'flip',
@@ -134,10 +138,15 @@ function FeedCableDiagram({
     ),
   ]
 
-  // The plug's zoom pulls the S-video pins and wires the mirrored lead, so
-  // the rows under it keep the loose contact alone.
+  // The zooms loosen the plug, pull the S-video pins and wire the mirrored
+  // lead, so the rows under them keep the bad-contact choice, which also
+  // names the S-video pins.
   const open = openBox(boxes, pick.selected)
-  const zoomed: readonly string[] = [OPENS.plug[2], OPENS.plug[3]]
+  const zoomed: readonly string[] = [
+    OPENS.plug[0],
+    OPENS.plug[2],
+    OPENS.plug[3],
+  ]
   const shown = {
     ...open,
     keys: rows ? open.keys?.filter(k => !zoomed.includes(k)) : open.keys && [],
@@ -211,7 +220,21 @@ function FeedCableDiagram({
           </>
         )}
       </Diagram>
-      {!rows || pick.selected === 'plug' ? (
+      {zoom !== 'svideo' && (!rows || pick.selected === 'plug') ? (
+        <ContactZoom
+          loose={amount}
+          mode={mode}
+          onGrab={beginHand}
+          onLoose={at =>
+            writeControl(
+              OPENS.plug[0],
+              snapToStep(sliderFor(OPENS.plug[0]), at),
+            )
+          }
+          onMode={at => writeControl(OPENS.plug[1], at)}
+        />
+      ) : null}
+      {zoom !== 'contact' && (!rows || pick.selected === 'plug') ? (
         <PlugZoom
           pin={pin}
           mirrored={cap > 0}
@@ -231,15 +254,16 @@ function FeedCableDiagram({
 }
 
 export const FeedACableDiagram = () => (
-  <FeedCableDiagram feed="a" rows first={null} />
+  <FeedCableDiagram feed="a" zoom="panel" />
 )
 export const FeedBCableDiagram = () => (
-  <FeedCableDiagram feed="b" rows first={null} />
+  <FeedCableDiagram feed="b" zoom="panel" />
 )
 
-// Feed A's drawing with no rows under it, for a page outside the panel to pull
-// the pins by hand. The plug's zoom stays drawn whichever box is open, and the
-// contact plot, which the zoom does not drive, gives its room to the line.
-export const FeedPlugBends = () => (
-  <FeedCableDiagram feed="a" rows={false} first="plug" />
+// Feed A's drawing with no rows under it, for a page outside the panel to work
+// one zoom by hand. The zoom stays drawn whichever box is open, and the contact
+// plot, which the zooms do not drive, gives its room to the line.
+export const FeedPlugBends = () => <FeedCableDiagram feed="a" zoom="svideo" />
+export const FeedContactBends = () => (
+  <FeedCableDiagram feed="a" zoom="contact" />
 )
