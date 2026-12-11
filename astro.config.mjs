@@ -100,6 +100,10 @@ export default defineConfig({
   vite: {
     plugins: appPlugins(),
     define: appDefine,
+    // `hidden` writes the maps without a `sourceMappingURL` comment, so no
+    // browser asks for them. CI keeps them out of the published site and
+    // stores them as an artifact; scripts/symbolicate.mjs reads them.
+    build: { sourcemap: 'hidden' },
     server: {
       // forwardConsole relays console.* through the dev server, which reports
       // each message at the patch site rather than where it was logged; the

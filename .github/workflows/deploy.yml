@@ -138,6 +138,16 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm build
+      # The maps decode the stacks in error reports (scripts/symbolicate.mjs).
+      # They stay out of the published site.
+      - run: |
+          mkdir sourcemaps
+          find dist -name '*.map' -exec mv {} sourcemaps/ \;
+      - uses: actions/upload-artifact@v5
+        with:
+          name: sourcemaps
+          path: sourcemaps
+          retention-days: 90
       # From v4 this leaves dotfiles out of the artifact. Nothing in dist/ is
       # hidden, so there is nothing to add back with `include-hidden-files`;
       # check that again if the build ever starts emitting one.
