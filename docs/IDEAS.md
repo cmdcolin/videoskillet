@@ -486,7 +486,11 @@ the bandpass lets through.
   hum, plug, pot, polarity and termination act after the pin. Above zero the
   luma pin loses its contact, and below zero the chroma pin does. A at -1 with B
   at +1 is a pair of crossed breakout leads: A's luma and sync with B's colour
-  and burst.
+  and burst. With the luma pin out, the open luma wire runs beside the chroma
+  wire and couples its edges into it through the lead's capacitance, about 100
+  pF on a cheap two-metre lead, so the picture's outline shows through the
+  colour. The chroma pin's side is not modelled: its burst would couple into the
+  luma wire, and the set's colour gain would turn it up to full colour at -1.
 - **`aConnectorMode` and `bConnectorMode`** 3 and 4 are the same lead's plug
   half out of the jack. The luma pin or the chroma pin opens in the bands of
   lines the loose centre pin uses, and an open band is that pin fully out.
@@ -521,10 +525,6 @@ Miswires that are not built:
   its corner near 14 kHz, which tilts each line and smears to the right of
   bright areas. The charge then outlasts a workgroup's tile, so the feed needs a
   pass that carries it along the whole line.
-- **The floating wire's crosstalk.** With one pin out, the open wire runs
-  unterminated beside the other for the length of the lead and couples into it
-  through the cable's capacitance, about 100 pF on a cheap two-metre lead. That
-  adds a few IRE of the lost wire's edges to the pinned signal.
 - **A breakout lead into component jacks.** Y in the green jack and C in the
   blue or the red one gives a sharp black and white picture with the subcarrier
   as fine blue and yellow or red and cyan stripes over anything coloured. The

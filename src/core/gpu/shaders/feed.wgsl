@@ -44,6 +44,12 @@ var<workgroup> tileOut: array<f32, TILE_WG + ECHO_LAG>;
 const BP_REACH = (CHROMA_BP_TAPS - 1u) / 2u;
 // The capacitor's sum reads each sample beside the one two before it.
 const CAP_PAD = CAP_REACH + 1u;
+// The luma wire, once its pin is out, runs unterminated beside the chroma wire
+// and couples into it through the lead's capacitance: about 100 pF into 75 Ω, a
+// 7.5 ns time constant, which is a tenth of a 70 ns sample. A capacitor passes
+// the wire's change, so the chroma wire gains that tenth of luma's first
+// difference.
+const XTALK = 0.107;
 // tileDeck holds the deck half's output from DECK_PAD samples before the
 // workgroup's first sample to BP_REACH after its last, which covers the
 // termination's echo, the capacitor's charge and the chroma bandpass around
@@ -225,6 +231,15 @@ fn deckAt(n: u32) -> f32 {
   return out;
 }
 
+// The chroma bandpass of the deck half at tile index j.
+fn deckChroma(j: u32) -> f32 {
+  var c = filters[SEC_CHROMA_BP * FILTER_STRIDE + BP_REACH] * tileDeck[j];
+  for (var k = 0u; k < BP_REACH; k = k + 1u) {
+    c = c + filters[SEC_CHROMA_BP * FILTER_STRIDE + k] * (tileDeck[j + k - BP_REACH] + tileDeck[j + BP_REACH - k]);
+  }
+  return c;
+}
+
 // The deck's S-video out, as the feed's lead hands it to the mixer's jack.
 // The synth's boxes count as part of the deck: they sit ahead of its
 // separator, so the bandpass strips the synth's slow sync along with the luma.
@@ -237,6 +252,12 @@ fn deckAt(n: u32) -> f32 {
 // capacitor in series with Y, so luma and sync arrive as their edges and C
 // arrives direct. The capacitor's charge is a one-pole lowpass of Y, and
 // averaging samples half a subcarrier cycle apart keeps C out of it.
+//
+// With the luma pin out, the luma wire's edges couple into the chroma wire, in
+// proportion to how much of the luma pin is out. The chroma pin's side is left
+// out: its subcarrier and burst would couple into the luma wire, and the set's
+// colour gain would turn that weak burst up to full colour, so the picture is no
+// longer black and white at the chroma pin's end.
 //
 // A half-seated plug opens one signal pin in bands of lines (connector modes 3
 // and 4), and an open pin there is that pin fully out.
@@ -259,11 +280,10 @@ fn leadAt(i: u32, row: u32) -> f32 {
     pin = select(1.0, -1.0, P.connectorMode > 3.5);
   }
   if (pin != 0.0) {
-    var c = filters[SEC_CHROMA_BP * FILTER_STRIDE + BP_REACH] * v;
-    for (var k = 0u; k < BP_REACH; k = k + 1u) {
-      c = c + filters[SEC_CHROMA_BP * FILTER_STRIDE + k] * (tileDeck[i + k - BP_REACH] + tileDeck[i + BP_REACH - k]);
-    }
-    out = chromaPin(out, load * c, pin);
+    let c = deckChroma(i);
+    let cBefore = deckChroma(i - 1u);
+    let lumaEdge = (v - c) - (tileDeck[i - 1u] - cBefore);
+    out = chromaPin(out, load * c, pin) + XTALK * max(pin, 0.0) * load * lumaEdge;
   }
   return out;
 }
@@ -351,7 +371,7 @@ fn main(
   // tile index i is global index n0 + i - DECK_PAD
   let open = P.termination > 0.0;
   let pinned = P.chromaPinOnly != 0.0 || (P.connectorMode > 2.5 && P.connectorGlitch > 0.0);
-  let back = select(select(0u, BP_REACH, pinned), CAP_PAD, P.seriesCap > 0.0);
+  let back = select(select(0u, BP_REACH + 1u, pinned), CAP_PAD, P.seriesCap > 0.0);
   let lo = DECK_PAD - select(0u, ECHO_LAG, open) - back;
   let hi = DECK_PAD + TILE_WG + select(0u, BP_REACH, pinned);
   let first = lo + lid.x;

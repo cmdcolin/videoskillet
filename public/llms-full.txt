@@ -232,7 +232,7 @@ aPolarity  (A polarity (flips sync))
 
 aChromaPin  (A S-video pin (-1 luma, +1 chroma))
   -1..1 step 0.01  default 0
-  A's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: A arrives as its colour and burst, with its luma and sync scaled down by what contact is left. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 A is black and white. The colour wire also carries fine luma detail near the subcarrier. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.
+  A's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: A arrives as its colour and burst, with its luma and sync scaled down by what contact is left, and the luma's edges leak faintly into the colour. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 A is black and white. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.
 
 aSeriesCapMHz  (A series capacitor)
   0..3 step 0.01 MHz  default 0
@@ -564,7 +564,7 @@ bPolarity  (B polarity (flips sync))
 
 bChromaPin  (B S-video pin (-1 luma, +1 chroma))
   -1..1 step 0.01  default 0
-  B's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: B arrives as its colour and burst, with its luma and sync scaled down by what contact is left. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 B is black and white. The colour wire also carries fine luma detail near the subcarrier. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.
+  B's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: B arrives as its colour and burst, with its luma and sync scaled down by what contact is left, and the luma's edges leak faintly into the colour. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 B is black and white. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.
 
 bSeriesCapMHz  (B series capacitor)
   0..3 step 0.01 MHz  default 0

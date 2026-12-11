@@ -28,6 +28,7 @@ const CASES: Case[] = [
   { name: 'mixerLoop', preset: 'mixerLoop' },
   { name: 'railSlam', preset: 'railSlam' },
   { name: 'tvStatic', noise: 1 },
+  { name: 'lumaPinOut', set: { aChromaPin: 0.5, chromaGain: 2.6 } },
   {
     name: 'overmodulatedChyron',
     preset: 'overmodulatedChyron',

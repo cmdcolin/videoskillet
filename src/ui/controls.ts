@@ -916,7 +916,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: "A's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: A arrives as its colour and burst, with its luma and sync scaled down by what contact is left. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 A is black and white. The colour wire also carries fine luma detail near the subcarrier. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.",
+        help: "A's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: A arrives as its colour and burst, with its luma and sync scaled down by what contact is left, and the luma's edges leak faintly into the colour. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 A is black and white. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.",
       },
       {
         key: 'aSeriesCapMHz',
@@ -1867,7 +1867,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: "B's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: B arrives as its colour and burst, with its luma and sync scaled down by what contact is left. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 B is black and white. The colour wire also carries fine luma detail near the subcarrier. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.",
+        help: "B's S-video lead in the mixer's composite jack with one pin making poor contact. Above zero the luma pin is the poor one: B arrives as its colour and burst, with its luma and sync scaled down by what contact is left, and the luma's edges leak faintly into the colour. Below zero the chroma pin is the poor one: the colour and burst shrink, the set turns its colour gain up, and at -1 B is black and white. With A at -1 and B at +1 the leads are crossed: A's picture in B's colours.",
       },
       {
         key: 'bSeriesCapMHz',
