@@ -763,6 +763,12 @@
   filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.6));
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
+}
+
 .knob[data-turning='true'] {
   cursor: grabbing;
   transition: none;
@@ -989,7 +995,7 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 5;
-  width: 15rem;
+  width: 13rem;
   padding: var(--space-sm);
   border: 1px solid var(--border);
   border-radius: var(--ctl-radius);

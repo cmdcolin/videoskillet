@@ -49,7 +49,7 @@ export function PhotoDevice({
       className={`${styles.photoDevice} ${className ?? ''}`}
       style={{ aspectRatio: `${size.width} / ${size.height}` }}
     >
-      <img src={src} alt="" draggable={false} />
+      <img src={src} alt="" draggable={false} decoding="async" />
       <span className={styles.photoHelp}>
         <Help>{help}</Help>
       </span>

@@ -7,19 +7,19 @@ const reaching = ([left, top, right, bottom]: Box, up: number): Box => [
   bottom,
 ]
 
-export const REMOTE_SIZE: PhotoSize = { width: 520, height: 1182 }
+export const REMOTE_SIZE: PhotoSize = { width: 520, height: 1154 }
 
 export const REMOTE_KEYS = {
   power: reaching([78, 939, 164, 982], 26),
   mute: reaching([78, 496, 166, 530], 22),
   captions: reaching([212, 261, 303, 297], 22),
   previous: reaching([78, 341, 167, 377], 22),
-  channelDown: [214, 416, 323, 453],
+  channelDown: [214, 416, 322, 453],
   channelUp: [322, 417, 432, 454],
-  volumeDown: [212, 493, 322, 531],
+  volumeDown: [212, 493, 321, 531],
   volumeUp: [321, 495, 432, 533],
   play: reaching([77, 572, 165, 609], 22),
-  rewind: [210, 568, 318, 607],
+  rewind: [210, 568, 317, 607],
   fastForward: [317, 570, 427, 609],
   pause: reaching([208, 642, 295, 682], 22),
   d1: reaching([80, 718, 164, 757], 26),
