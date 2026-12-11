@@ -4250,32 +4250,29 @@ export const PRESETS: PresetDef[] = [
     displayName: 'knocked set',
     group: 'Sync / Deflection',
     blurb:
-      'A slap on the cabinet. The picture rests clean. Hit a pad and the yoke, the tube and the loose parts behind it all jolt at once and ring: the raster swings in size and bends sideways while the colour turns back and forth, each swing smaller than the last until the set settles.',
+      'Someone slaps the cabinet. The picture rests clean. Hit a pad and the yoke jolts on its mount and rings: the raster swings in size and bends sideways, each swing smaller than the last, until the set settles.',
     patch: {
       bendShape: 1,
-      crtBloom: 0.2,
     },
     mod: [
       { target: 'bendUs', source: 'ring', rateHz: 5, depth: 0.12 },
       { target: 'vSize', source: 'ring', rateHz: 8, depth: 0.04 },
-      { target: 'tintDeg', source: 'ring', rateHz: 3, depth: 0.15 },
     ],
   },
   {
     name: 'lightning',
     group: 'RF / Broadcast',
     blurb:
-      'A storm cell passing. The picture rests on a clean signal. Hit a pad and a flurry of lightning strikes crosses the carrier, each a run of whole lines of hash that lands on sync and the beam load, so the raster tears and the supply rings. The storm drowns the signal, so the picture weakens while it lasts. The strikes thin out over a couple of seconds and the AGC pumps the picture back to level.',
+      'A storm cell passes over the aerial. The picture rests on a clean signal. Hit a pad and a flurry of lightning strikes crosses the carrier, each a run of whole lines of hash that lands on sync and the beam load, so the raster tears and the supply sags. The storm also weakens the signal while it lasts. The strikes thin out over a couple of seconds and the AGC pumps the picture back to level.',
     patch: {
       agc: 0.6,
-      hvSagUs: 3,
-      hvRing: 0.4,
-      crtCutoff: 0.08,
+      hvRing: 0.3,
     },
     mod: [
       { target: 'strikeRate', source: 'trig', rateHz: 0.9, depth: 0.5 },
       { target: 'impulseRate', source: 'trig', rateHz: 1.4, depth: 0.5 },
-      { target: 'aGain', source: 'pull', rateHz: 1, depth: 0.12 },
+      { target: 'rfSnow', source: 'trig', rateHz: 1, depth: 0.3 },
+      { target: 'hvSagUs', source: 'trig', rateHz: 1.5, depth: 0.06 },
     ],
   },
   {
@@ -4283,7 +4280,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'plug jiggle',
     group: 'Bad cables',
     blurb:
-      'A plug hanging on its own cable weight. The connection rests solid. Hit a pad and the plug gets knocked: bands of lines lose contact and make it again, re-rolled every frame, until the contacts seat and the picture comes back clean.',
+      'A plug hangs on its own cable weight. The connection rests solid. Hit a pad and the plug gets knocked: bands of lines lose contact and make it again, re-rolled every frame, until the contacts seat and the picture comes back clean.',
     patch: {
       connectorMode: 2,
       noiseIre: 1,

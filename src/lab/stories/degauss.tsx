@@ -31,6 +31,7 @@ export function DegaussPanel({
   const [x, setX] = useState(0.3)
   const [magnetised, setMagnetised] = useState(true)
   const frame = useRef(0)
+  const stain = useRef(STAIN)
 
   useEffect(() => {
     engine.applyControls(stained(x))
@@ -42,17 +43,20 @@ export function DegaussPanel({
   const degauss = () => {
     cancelAnimationFrame(frame.current)
     const start = performance.now()
+    const from = stain.current
     const ring = (now: number) => {
       const t = (now - start) / 1000
       const envelope = Math.exp(-DECAY_PER_SECOND * t)
       if (envelope > GONE) {
         engine.applyControls({
-          crtPurity: STAIN * envelope * Math.cos(2 * Math.PI * COIL_HZ * t),
+          crtPurity: from * envelope * Math.cos(2 * Math.PI * COIL_HZ * t),
           vSize: 1 + 0.04 * envelope * Math.sin(2 * Math.PI * 7 * t),
           bendUs: 10 * envelope * Math.sin(2 * Math.PI * 9 * t),
         })
+        stain.current = from * envelope
         frame.current = requestAnimationFrame(ring)
       } else {
+        stain.current = 0
         engine.applyControls(SETTLED)
         setMagnetised(false)
       }
@@ -62,6 +66,7 @@ export function DegaussPanel({
 
   const bringSpeaker = () => {
     cancelAnimationFrame(frame.current)
+    stain.current = STAIN
     engine.applyControls({ ...stained(x), vSize: 1, bendUs: 0 })
     setMagnetised(true)
   }

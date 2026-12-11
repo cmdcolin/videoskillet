@@ -105,20 +105,24 @@
       engine.applyControls(stained())
 
       let frame = 0
+      let stain = STAIN
       document.getElementById('degauss').addEventListener('click', () => {
         cancelAnimationFrame(frame)
         const start = performance.now()
+        const from = stain
         const ring = now => {
           const t = (now - start) / 1000
           const envelope = Math.exp(-2.2 * t)
           if (envelope > 0.01) {
             engine.applyControls({
-              crtPurity: STAIN * envelope * Math.cos(2 * Math.PI * 4 * t),
+              crtPurity: from * envelope * Math.cos(2 * Math.PI * 4 * t),
               vSize: 1 + 0.04 * envelope * Math.sin(2 * Math.PI * 7 * t),
               bendUs: 10 * envelope * Math.sin(2 * Math.PI * 9 * t),
             })
+            stain = from * envelope
             frame = requestAnimationFrame(ring)
           } else {
+            stain = 0
             engine.applyControls({ crtPurity: 0, vSize: 1, bendUs: 0 })
           }
         }
@@ -127,6 +131,7 @@
 
       document.getElementById('speaker').addEventListener('click', () => {
         cancelAnimationFrame(frame)
+        stain = STAIN
         engine.applyControls(stained())
       })
 

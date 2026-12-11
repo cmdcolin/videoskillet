@@ -260,7 +260,7 @@ div.viewSwitch {
 .shotMark {
   position: absolute;
   top: 2px;
-  right: 3px;
+  right: 16px;
   padding: 0 4px;
   border-radius: var(--ctl-radius);
   background: #000a;

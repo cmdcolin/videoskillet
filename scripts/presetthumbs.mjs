@@ -154,9 +154,9 @@ const kicks = () =>
 const RECIPES = {
   // Triggered by a pad, which a render never hits.
   degauss: { at: '0.5', set: 'crtPurity:3,bendUs:5' },
-  knockedSet: { at: '0.5', set: 'bendUs:30,vSize:0.88,tintDeg:55' },
+  knockedSet: { at: '0.5', set: 'bendUs:28,vSize:0.84' },
   lightning: {
-    set: 'impulseRate:4,impulseIre:120,strikeRate:1.5,aGain:0.3,agc:0.6,hvSagUs:5,hvRing:0.5',
+    set: 'impulseRate:12,strikeRate:10,rfSnow:0.3,hvSagUs:6,agc:0.6,hvRing:0.3',
   },
   plugJiggle: { at: '0.5', set: 'connectorGlitch:0.7' },
   powerOn: { at: '0.5', set: 'vSize:0.35,hvSagUs:8' },

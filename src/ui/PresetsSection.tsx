@@ -300,7 +300,10 @@ function PresetButton(props: {
       ) : null}
       {props.tile ? <TileFace def={props.def} /> : presetLabel(props.def)}
       {waitsForHit(props.def) ? (
-        <span className={props.tile ? styles.shotMark : styles.shotInline}>
+        <span
+          aria-hidden
+          className={props.tile ? styles.shotMark : styles.shotInline}
+        >
           ⚡ one-shot
         </span>
       ) : null}

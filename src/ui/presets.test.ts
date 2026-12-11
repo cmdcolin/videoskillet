@@ -729,13 +729,18 @@ describe('the presets that wait for a hit', () => {
   })
 
   it.each(['degauss', 'knockedSet', 'lightning', 'plugJiggle'])(
-    '%s rests clean until it is hit',
+    '%s leaves everything it plays at its default until it is hit',
     name => {
-      const mod = PRESETS.find(p => p.name === name)!.mod ?? []
-      expect(mod.length).toBeGreaterThan(0)
-      expect(mod.every(r => waitsForHit({ ...PRESETS[0]!, mod: [r] }))).toBe(
-        true,
+      const def = PRESETS.find(p => p.name === name)!
+      const targets = (def.mod ?? []).flatMap(r =>
+        r.target === '' ? [] : [r.target],
       )
+      expect(targets.length).toBeGreaterThan(0)
+      for (const target of targets) {
+        expect(def.patch[target] ?? DEFAULT_CONTROLS[target]).toBe(
+          DEFAULT_CONTROLS[target],
+        )
+      }
     },
   )
 })
