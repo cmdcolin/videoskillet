@@ -37,12 +37,12 @@ export const REMOTE_KEYS = {
 export const VCR_SIZE: PhotoSize = { width: 1100, height: 474 }
 
 export const VCR_KEYS = {
-  rewind: [810, 342, 849, 374],
-  play: [849, 342, 888, 375],
-  fastForward: [888, 342, 938, 374],
-  trackingDown: [221, 290, 241, 310],
-  trackingUp: [245, 291, 267, 310],
-  watch: [419, 307, 450, 339],
+  rewind: [810, 324, 849, 378],
+  play: [849, 324, 888, 379],
+  fastForward: [888, 324, 938, 378],
+  trackingDown: [216, 278, 241, 314],
+  trackingUp: [245, 278, 272, 314],
+  watch: [411, 300, 458, 346],
 } satisfies Record<string, Box>
 
 export const DECODER_SIZE: PhotoSize = { width: 1400, height: 538 }
