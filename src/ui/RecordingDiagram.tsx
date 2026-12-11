@@ -277,18 +277,6 @@ function RecordingDrawing({
             >
               FM ceiling
             </Label>
-            <PlotHandle
-              x={CEILING_HANDLE_X}
-              y={ireY(ceiling)}
-              axis="y"
-              label="FM ceiling"
-              reading={`${Math.round(ceiling)} IRE, over-deviation ${rec.fmOverdev.toFixed(2)}`}
-              value={rec.fmOverdev}
-              range={overdev}
-              onGrab={beginHand}
-              onMove={at => setCeiling(yIre(at.y))}
-              onNudge={(_, dy) => setCeiling(ceiling + dy * 8)}
-            />
             <clipPath id={`${clip}-plot`}>
               <rect
                 x={BAR_PLOT.left}
@@ -407,6 +395,18 @@ function RecordingDrawing({
                   text: `${mhz.toFixed(2)} MHz · ${gain.toFixed(2)}×`,
                 }
               }}
+            />
+            <PlotHandle
+              x={CEILING_HANDLE_X}
+              y={ireY(ceiling)}
+              axis="y"
+              label="FM ceiling"
+              reading={`${Math.round(ceiling)} IRE, over-deviation ${rec.fmOverdev.toFixed(2)}`}
+              value={rec.fmOverdev}
+              range={overdev}
+              onGrab={beginHand}
+              onMove={at => setCeiling(yIre(at.y))}
+              onNudge={(_, dy) => setCeiling(ceiling + dy * 8)}
             />
             <PlotHandle
               x={mhzX(rec.lumaMHz)}

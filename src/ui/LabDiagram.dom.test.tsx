@@ -320,6 +320,38 @@ describe('the recording drawing on a lab page', () => {
   })
 })
 
+describe('the plot probes under a lab drawing', () => {
+  const inside = (handle: Element, probe: Element) => {
+    const at = (el: Element, name: string) => Number(el.getAttribute(name))
+    const x = at(handle, 'cx')
+    const y = at(handle, 'cy')
+    return (
+      x >= at(probe, 'x') &&
+      x <= at(probe, 'x') + at(probe, 'width') &&
+      y >= at(probe, 'y') &&
+      y <= at(probe, 'y') + at(probe, 'height')
+    )
+  }
+
+  test.each([
+    ['recording', <RecordingBends key="recording" />],
+    ['mixer loop', <MixerLoopBends key="mixer" />],
+  ])('lie under every handle on their plot in the %s drawing', (_, drawing) => {
+    mount(drawing)
+    const probes = [...document.querySelectorAll('rect[class*="catch"]')]
+    expect(probes.length).toBeGreaterThan(0)
+    for (const handle of screen.getAllByRole('slider'))
+      for (const probe of probes)
+        expect(
+          inside(handle, probe) &&
+            Boolean(
+              handle.compareDocumentPosition(probe) &
+              Node.DOCUMENT_POSITION_FOLLOWING,
+            ),
+        ).toBe(false)
+  })
+})
+
 describe('the reset buttons under a lab drawing', () => {
   test('put a moved slider back where the story started it', () => {
     const writes: Controls[] = []
