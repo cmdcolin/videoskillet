@@ -5,6 +5,7 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import { sliderFor } from './controls'
 import { DecoderDiagram } from './DecoderDiagram'
 import {
+  CopyGuardBends,
   DeflectionBends,
   EnhancerBends,
   FeedPlugBends,
@@ -74,6 +75,12 @@ const CASES: Case[] = [
     drawing: <RfTuningBends />,
     handles: ['fine tuning'],
     keys: ['rfMistuneMHz'],
+  },
+  {
+    name: 'copy guard',
+    drawing: <CopyGuardBends />,
+    handles: ['pulse level', 'burst turn'],
+    keys: ['macrovision', 'mvStripeDeg'],
   },
   {
     name: 'sync',

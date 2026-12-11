@@ -1,6 +1,7 @@
 import { BellowsPanel } from './bellows'
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
+import { CopyguardPanel } from './copyguard'
 import { CrawldialPanel } from './crawldial'
 import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
@@ -112,6 +113,14 @@ export const STORIES: readonly Story[] = [
     hint: 'Drag the FM ceiling down the white bar to record too hot, and the corner on the response plot to sharpen the playback.',
     says: 'A cartoon dubbed on a VCR whose white clip is set too hot. The deck records brightness as FM, and before it does it boosts every edge, so a step from black to white spikes to more than twice the height of white. The tape can carry only so much deviation. Drag the ceiling down into that spike and the playback discriminator folds back past it: more frequency comes out as less video, so every bright edge drags a black streak to the right while the deemphasis recovers. Colour rides on its own carrier under the FM, so it passes through the fold and glows over the black. The playback filter comes after the discriminator, and dragging its corner up rings the edges of every streak into an outline.',
     Panel: OverdrivePanel,
+  },
+  {
+    id: 'copyguard',
+    name: 'Copy-protected tape',
+    group: 'Between the station and the TV',
+    hint: 'Drag the knob on the left rail to raise the pulses in the vertical interval, and the one on the right rail to turn the colour burst on the walking bands.',
+    says: 'A cartoon off a rental tape with Macrovision on it, into a set whose gain control trusts what it measures. The pressing carries pulses on the lines of the vertical interval, above the picture. The first pulse is parked on the back porch, where the set samples its sync, so the measured sync depth balloons and the set turns its gain down for a signal that was never hot. The pulses step through four levels over a few seconds, so the gain dips and recovers in steps instead of settling. On this set the dip is only a few percent of the brightness, because a recorder was the target: its gain control is much less forgiving, which is why dubs of rental tapes pumped dark and bright. The second half is colorstripe. On bands of picture lines that walk down the frame, the burst is turned off the house phase by the angle on the right rail. The decoder corrects each line by the burst it just read, so those bands come back rotated the other way, and bands of the wrong colour crawl down the picture.',
+    Panel: CopyguardPanel,
   },
   {
     id: 'enhancer',

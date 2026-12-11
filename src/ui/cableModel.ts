@@ -7,7 +7,9 @@ import {
   BURST_START,
   IRE_BLACK,
   IRE_BLANK,
+  IRE_SYNC,
   IRE_VIDEO_RANGE,
+  MACROVISION_IRE,
   LINES,
   SAMPLES_PER_LINE,
   SYNC_LEN,
@@ -184,6 +186,37 @@ export function stripeBands(degrees: number): Band[] {
 }
 
 export const GUARD_ROWS: Band = { row: 12, rows: 8 }
+
+const PORCH_PULSE = [70, 110] as const
+const FIRST_PSEUDO_SYNC = [110, 140] as const
+const PULSE_TRAIN = { from: 190, to: 790, period: 120, sync: 30, pulse: 75 }
+
+const within = (s: number, [from, to]: readonly [number, number]) =>
+  s >= from && s < to
+
+// A vertical-interval line carrying Macrovision's pulses at the top of their
+// level cycle, as encode_composite.wgsl stamps them on lines 12-19.
+export function guardLine(strength: number, line = TEST_LINE): number[] {
+  const level = MACROVISION_IRE * strength
+  const pseudoSync = IRE_BLANK + (IRE_SYNC - IRE_BLANK) * strength
+  return line.map((v, s) => {
+    const base = inPicture(s) ? IRE_BLANK : v
+    const t = (s - PULSE_TRAIN.from) % PULSE_TRAIN.period
+    return strength <= 0
+      ? base
+      : within(s, PORCH_PULSE)
+        ? level
+        : within(s, FIRST_PSEUDO_SYNC)
+          ? pseudoSync
+          : s >= PULSE_TRAIN.from && s < PULSE_TRAIN.to
+            ? t < PULSE_TRAIN.sync
+              ? pseudoSync
+              : t < PULSE_TRAIN.pulse
+                ? level
+                : base
+            : base
+  })
+}
 
 export const humColumn = (ire: number, points = 64): number[] =>
   Array.from(
