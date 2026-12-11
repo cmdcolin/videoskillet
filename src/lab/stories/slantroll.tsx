@@ -17,7 +17,7 @@ const START = {
 
 const RESETS: readonly LabReset[] = [
   { label: 'line oscillator', keys: ['hDetuneHz'] },
-  { label: 'frame oscillator', keys: ['vFreqHz'] },
+  { label: 'field oscillator', keys: ['vFreqHz'] },
 ]
 
 export const SlantrollPanel = (props: StoryProps) => (

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { use, useId } from 'react'
 
 import {
   ACTIVE_HEIGHT,
@@ -8,7 +8,7 @@ import {
   SAMPLE_RATE,
 } from '../core/signal/constants'
 import { sliderFor, snapToStep } from './controls'
-import { useControlsApi } from './ControlsContext'
+import { ControlStoreContext, useControlsApi } from './ControlsContext'
 import { openBox, useReadings, useSelectedBox, stageBoxes } from './diagram'
 import styles from './Diagram.module.css'
 import {
@@ -63,6 +63,7 @@ const ROW = {
 
 const FOOT = { left: 0, right: 118, top: 90, bottom: 130 }
 const PICTURE = { left: 128, right: 170 }
+const WIDE_PICTURE = { left: 128, right: 336 }
 const SLANT = 22
 const PATH_STEP = 3
 const SCAN_STEP = 24
@@ -73,15 +74,15 @@ const FRAMES = 180
 
 const rowY = (row: number) =>
   FOOT.top + ((FOOT.bottom - FOOT.top) * row) / LINES
-const US_WIDE =
-  (PICTURE.right - PICTURE.left) / ((ACTIVE_WIDTH / SAMPLE_RATE) * 1e6)
+const ACTIVE_US = (ACTIVE_WIDTH / SAMPLE_RATE) * 1e6
 
 // A deck's colour-under path and its head on the tape, as under_down.wgsl,
 // channel.wgsl and LineState run them. Along the top, chroma goes down to
 // 629 kHz, onto the tape and back up, and crossfades with the direct chroma.
 // Along the bottom, the servo steers the capstan to keep the head on its track.
 // Under the drawing, the head's path across the helical tracks beside the
-// picture it plays, and where the servo puts the band after a kick.
+// picture it plays, and where the servo puts the band after a kick. Without
+// rows nothing turns the servo, so the kick plot gives its room to the picture.
 function VhsDrawing({
   rows: withRows,
   first,
@@ -91,7 +92,8 @@ function VhsDrawing({
 }) {
   const r = useReadings(VHS_KEYS)
   const pick = useSelectedBox(first)
-  const { beginHand, writeControl } = useControlsApi()
+  const store = use(ControlStoreContext)
+  const { beginHand, writeControls } = useControlsApi()
   const clip = useId()
   const v = r.value
 
@@ -242,11 +244,15 @@ function VhsDrawing({
     FRAMES,
   )
 
-  const pictureWidth = PICTURE.right - PICTURE.left
-  const setBand = (amount: number, place: number) => {
-    writeControl('trackAmt', snapToStep(sliderFor('trackAmt'), amount))
-    writeControl('trackPos', snapToStep(sliderFor('trackPos'), place))
-  }
+  const picture = withRows ? PICTURE : WIDE_PICTURE
+  const pictureWidth = picture.right - picture.left
+  const usWide = pictureWidth / ACTIVE_US
+  const setBand = (amount: number, place: number) =>
+    writeControls({
+      ...store.get(),
+      trackAmt: snapToStep(sliderFor('trackAmt'), amount),
+      trackPos: snapToStep(sliderFor('trackPos'), place),
+    })
   const open = openBox(boxes, pick.selected)
 
   const underLook: WireLook = underOn ? 'on' : 'dash'
@@ -357,7 +363,7 @@ function VhsDrawing({
             <Label x={FOOT.left} y={FOOT.top - 6}>
               tracks
             </Label>
-            <Label x={PICTURE.left} y={FOOT.top - 6}>
+            <Label x={picture.left} y={FOOT.top - 6}>
               picture
             </Label>
             <clipPath id={`${clip}-tape`}>
@@ -400,9 +406,9 @@ function VhsDrawing({
 
             <clipPath id={`${clip}-picture`}>
               <rect
-                x={PICTURE.left}
+                x={picture.left}
                 y={rowY(ACTIVE_TOP)}
-                width={PICTURE.right - PICTURE.left}
+                width={picture.right - picture.left}
                 height={rowY(ACTIVE_TOP + ACTIVE_HEIGHT) - rowY(ACTIVE_TOP)}
               />
             </clipPath>
@@ -410,8 +416,8 @@ function VhsDrawing({
               {pictureRows.map(row => (
                 <line
                   key={row}
-                  x1={PICTURE.left - tear[row]! * US_WIDE}
-                  x2={PICTURE.right - tear[row]! * US_WIDE}
+                  x1={picture.left - tear[row]! * usWide}
+                  x2={picture.right - tear[row]! * usWide}
                   y1={rowY(row)}
                   y2={rowY(row)}
                   className={own.scan}
@@ -422,9 +428,9 @@ function VhsDrawing({
                 return s > 0 ? (
                   <rect
                     key={row}
-                    x={PICTURE.left}
+                    x={picture.left}
                     y={rowY(row)}
-                    width={PICTURE.right - PICTURE.left}
+                    width={picture.right - picture.left}
                     height={rowY(row + SNOW_STEP) - rowY(row)}
                     opacity={s}
                     className={own.snow}
@@ -433,14 +439,14 @@ function VhsDrawing({
               })}
             </g>
             <rect
-              x={PICTURE.left}
+              x={picture.left}
               y={rowY(ACTIVE_TOP)}
-              width={PICTURE.right - PICTURE.left}
+              width={picture.right - picture.left}
               height={rowY(ACTIVE_TOP + ACTIVE_HEIGHT) - rowY(ACTIVE_TOP)}
               className={own.tape}
             />
             <PlotHandle
-              x={PICTURE.left + amt * pictureWidth}
+              x={picture.left + amt * pictureWidth}
               y={rowY(pos * LINES)}
               label="tracking band"
               reading={`error ${amt.toFixed(2)}, ${Math.round(pos * 100)}% down`}
@@ -449,7 +455,7 @@ function VhsDrawing({
               onGrab={beginHand}
               onMove={at =>
                 setBand(
-                  (at.x - PICTURE.left) / pictureWidth,
+                  (at.x - picture.left) / pictureWidth,
                   (at.y - FOOT.top) / (FOOT.bottom - FOOT.top),
                 )
               }
@@ -459,23 +465,27 @@ function VhsDrawing({
               {clog > 0 ? 'head B clogged' : 'A and B azimuth'}
             </Label>
 
-            <TracePlot
-              {...PLOT}
-              title="band after a kick, lines"
-              values={kick}
-              scale={{ floor: 10 }}
-              ends={['kick', `${FRAMES / 60} s`]}
-              along={alongRange(0, FRAMES / 60, 's')}
-              look={rings(kick) ? 'alarm' : hunt > 0 ? 'on' : 'plain'}
-            />
-            {hunt === 0 && (
-              <Label
-                x={(PLOT.left + PLOT.right) / 2}
-                y={(PLOT.top + PLOT.bottom) / 2 - 4}
-                anchor="middle"
-              >
-                parked
-              </Label>
+            {withRows && (
+              <>
+                <TracePlot
+                  {...PLOT}
+                  title="band after a kick, lines"
+                  values={kick}
+                  scale={{ floor: 10 }}
+                  ends={['kick', `${FRAMES / 60} s`]}
+                  along={alongRange(0, FRAMES / 60, 's')}
+                  look={rings(kick) ? 'alarm' : hunt > 0 ? 'on' : 'plain'}
+                />
+                {hunt === 0 && (
+                  <Label
+                    x={(PLOT.left + PLOT.right) / 2}
+                    y={(PLOT.top + PLOT.bottom) / 2 - 4}
+                    anchor="middle"
+                  >
+                    parked
+                  </Label>
+                )}
+              </>
             )}
           </>
         )}

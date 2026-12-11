@@ -1,6 +1,7 @@
 import { RasterPanel } from './BandLane'
 import styles from './CableDiagram.module.css'
 import { cableLine, contactBands, humColumn } from './cableModel'
+import { sliderFor, snapToStep } from './controls'
 import { useControlsApi } from './ControlsContext'
 import {
   boxWidth,
@@ -41,6 +42,7 @@ const COL = {
 
 const PLOT = { top: 50, bottom: 98 }
 const LINE = { left: 24, right: 164, ...PLOT }
+const WIDE_LINE = { left: 24, right: 336, ...PLOT }
 const RASTER = { left: 200, right: 336, ...PLOT }
 const HEIGHT = PLOT.bottom + 14
 const LANES = {
@@ -92,6 +94,8 @@ function FeedCableDiagram({
 
   const box = stageBoxes(OPENS, H, r)
   const who = feed.toUpperCase()
+  const contact = `The plug at the mixer's ${who} jack making and breaking contact in bands of lines, re-rolled every frame. The centre pin opens the path; the shield loses its ground reference.`
+  const svideo = `An S-video lead with one pin out of the jack passes only the other wire: the chroma pin carries ${who}'s colour and burst, and the luma pin its picture and sync. A lead wired as the mirror image of its plug puts the luma through the adapter's capacitor, which passes its edges.`
   const boxes = [
     box(
       'snow',
@@ -112,7 +116,7 @@ function FeedCableDiagram({
       COL.plug,
       ROW_Y,
       'plug',
-      `The plug at the mixer's ${who} jack making and breaking contact in bands of lines, re-rolled every frame. The centre pin opens the path; the shield loses its ground reference. An S-video lead with one pin out of the jack passes only the other wire: the chroma pin carries ${who}'s colour and burst, and the luma pin its picture and sync. A lead wired as the mirror image of its plug puts the luma through the adapter's capacitor, which passes its edges.`,
+      rows ? `${contact} ${svideo}` : svideo,
     ),
     box(
       'flip',
@@ -157,7 +161,7 @@ function FeedCableDiagram({
             <Boxes boxes={boxes} pick={pick} />
 
             <TracePlot
-              {...LINE}
+              {...(rows ? LINE : WIDE_LINE)}
               title="one line, IRE"
               values={cableLine({
                 polarityFlip: flip,
@@ -179,38 +183,42 @@ function FeedCableDiagram({
               }
             />
 
-            <RasterPanel
-              {...RASTER}
-              title="one frame, example"
-              lanes={[
-                {
-                  name: 'pin',
-                  span: LANES.pin,
-                  on: amount > 0,
-                  layers: [{ bands: contacts.pin, className: styles.pin! }],
-                },
-                {
-                  name: 'shield',
-                  span: LANES.shield,
-                  on: amount > 0,
-                  layers: [
-                    { bands: contacts.shield, className: styles.shield! },
-                  ],
-                },
-                { name: 'hum', span: LANES.hum, on: hum !== 0, layers: [] },
-              ]}
-            >
-              {hum !== 0 && <path d={humPath} className={styles.trace} />}
-            </RasterPanel>
+            {rows && (
+              <RasterPanel
+                {...RASTER}
+                title="one frame, example"
+                lanes={[
+                  {
+                    name: 'pin',
+                    span: LANES.pin,
+                    on: amount > 0,
+                    layers: [{ bands: contacts.pin, className: styles.pin! }],
+                  },
+                  {
+                    name: 'shield',
+                    span: LANES.shield,
+                    on: amount > 0,
+                    layers: [
+                      { bands: contacts.shield, className: styles.shield! },
+                    ],
+                  },
+                  { name: 'hum', span: LANES.hum, on: hum !== 0, layers: [] },
+                ]}
+              >
+                {hum !== 0 && <path d={humPath} className={styles.trace} />}
+              </RasterPanel>
+            )}
           </>
         )}
       </Diagram>
-      {pick.selected === 'plug' ? (
+      {!rows || pick.selected === 'plug' ? (
         <PlugZoom
           pin={pin}
           mirrored={cap > 0}
           onGrab={beginHand}
-          onPin={v => writeControl(OPENS.plug[2], v)}
+          onPin={v =>
+            writeControl(OPENS.plug[2], snapToStep(sliderFor(OPENS.plug[2]), v))
+          }
           onMirror={() => {
             beginHand()
             writeControl(OPENS.plug[3], cap > 0 ? 0 : ADAPTER_MHZ)
@@ -229,8 +237,9 @@ export const FeedBCableDiagram = () => (
   <FeedCableDiagram feed="b" rows first={null} />
 )
 
-// Feed A's drawing with no rows under it, open on the plug, for a page outside
-// the panel to pull the pins by hand.
+// Feed A's drawing with no rows under it, for a page outside the panel to pull
+// the pins by hand. The plug's zoom stays drawn whichever box is open, and the
+// contact plot, which the zoom does not drive, gives its room to the line.
 export const FeedPlugBends = () => (
   <FeedCableDiagram feed="a" rows={false} first="plug" />
 )

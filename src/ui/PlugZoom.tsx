@@ -26,7 +26,8 @@ const tip = (inserted: number) => OUT + (IN - OUT) * inserted
 // part of the way out. `pin` is the engine's own reading: above 0 the luma pin
 // is the one backing out, below 0 the chroma pin. Dragging a pin's tip sets
 // how far it sits in its springs, and the node on the lead wires it as the
-// mirror image of its plug, luma onto the chroma pin.
+// mirror image of its plug, luma onto the chroma pin. One pin backs out at a
+// time, so pushing a seated pin further in leaves the other pin where it is.
 export function PlugZoom({
   pin,
   mirrored,
@@ -52,8 +53,11 @@ export function PlugZoom({
     const inserted = seated[name]
     const x = tip(inserted)
     const pulled = inserted < 1
-    const set = (at: number) =>
-      onPin(name === 'luma' ? 1 - clamp(at) : clamp(at) - 1)
+    const otherOut = seated[name === 'luma' ? 'chroma' : 'luma'] < 1
+    const set = (at: number) => {
+      if (at < 1 || !otherOut)
+        onPin(name === 'luma' ? 1 - clamp(at) : clamp(at) - 1)
+    }
     return (
       <>
         <Wire
@@ -135,16 +139,14 @@ export function PlugZoom({
               className={mirrored ? own.junction : own.node}
             />
           </g>
-          {mirrored ? (
-            <Label
-              x={(CROSS.from + CROSS.to) / 2}
-              y={HEIGHT - 2}
-              anchor="middle"
-              on
-            >
-              mirrored
-            </Label>
-          ) : null}
+          <Label
+            x={(CROSS.from + CROSS.to) / 2}
+            y={HEIGHT - 2}
+            anchor="middle"
+            on={mirrored}
+          >
+            {mirrored ? 'mirrored' : 'straight'}
+          </Label>
           {row('luma', Y_ROW)}
           {row('chroma', C_ROW)}
         </>

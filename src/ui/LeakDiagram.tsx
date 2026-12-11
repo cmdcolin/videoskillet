@@ -1,6 +1,8 @@
+import { use } from 'react'
+
 import { FSC, SAMPLE_RATE } from '../core/signal/constants'
 import { sliderFor, snapToStep } from './controls'
-import { useControlsApi } from './ControlsContext'
+import { ControlStoreContext, useControlsApi } from './ControlsContext'
 import {
   ire,
   lit,
@@ -54,7 +56,7 @@ const FSC_X = COMB.left + ((COMB.right - COMB.left) * FSC) / 1e6 / BAND_MHZ
 
 const signed = (v: number) => (v < 0 ? `−${(-v).toFixed(2)}` : v.toFixed(2))
 const times = (v: number) => (v === 0 ? '0' : `${v}×`)
-const ECHO_GAIN = { min: -0.6, max: 1 }
+const ECHO_GAIN = { min: IRE_FLOOR / 100, max: IRE_CEILING / 100 }
 // The height on the line plot of a bar's echo at `gain`: the bar is 100 IRE.
 const echoLevelY = (gain: number) =>
   LINE.bottom -
@@ -99,7 +101,8 @@ const combPoints = (delayUs: number) =>
 function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
   const r = useReadings(LEAK_KEYS)
   const pick = useSelectedBox(first)
-  const { beginHand, writeControl } = useControlsApi()
+  const store = use(ControlStoreContext)
+  const { beginHand, writeControls } = useControlsApi()
   const v = r.value
   const l: Leak = {
     ghostDelayUs: v('ghostDelayUs'),
@@ -121,10 +124,17 @@ function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
   const echoY = echoLevelY(l.ghostGain)
   const echoShown = ghostOn && l.ghostDelayUs * 1e-6 * SAMPLE_RATE >= 1
   const delay = sliderFor('ghostDelayUs')
-  const setDelay = (us: number) =>
-    writeControl('ghostDelayUs', snapToStep(delay, us))
-  const setGain = (gain: number) =>
-    writeControl('ghostGain', snapToStep(sliderFor('ghostGain'), gain))
+  const setEcho = (us: number, gain: number) =>
+    writeControls({
+      ...store.get(),
+      ghostDelayUs: snapToStep(delay, us),
+      ghostGain: snapToStep(sliderFor('ghostGain'), gain),
+    })
+  const nudgeGain = (dy: number) =>
+    Math.min(
+      Math.max(l.ghostGain + dy * 0.05, Math.min(l.ghostGain, ECHO_GAIN.min)),
+      Math.max(l.ghostGain, ECHO_GAIN.max),
+    )
 
   const box = stageBoxes(OPENS, H, r)
   const boxes = [
@@ -264,14 +274,12 @@ function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               value={l.ghostDelayUs}
               range={delay}
               onGrab={beginHand}
-              onMove={pointer => {
-                setDelay(delayAt(pointer.x, delay.max))
-                setGain(gainAt(pointer.y))
-              }}
-              onNudge={(dx, dy) => {
-                if (dx !== 0) setDelay(l.ghostDelayUs + dx * delay.step * 10)
-                if (dy !== 0) setGain(l.ghostGain + dy * 0.05)
-              }}
+              onMove={pointer =>
+                setEcho(delayAt(pointer.x, delay.max), gainAt(pointer.y))
+              }
+              onNudge={(dx, dy) =>
+                setEcho(l.ghostDelayUs + dx * delay.step, nudgeGain(dy))
+              }
             />
 
             <TracePlot

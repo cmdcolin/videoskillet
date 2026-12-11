@@ -1,4 +1,4 @@
-import { use } from 'react'
+import { use, useState } from 'react'
 
 import { BusZoom } from './BusZoom'
 import own from './ChyronDiagram.module.css'
@@ -154,6 +154,9 @@ const BUS_HELP: Record<string, string> = {
     'Eight data lines, one per dot across a row of the glyph. A held line stripes a column down every character.',
 }
 
+const isBus = (id: string | null): id is string =>
+  id !== null && Object.hasOwn(BUS_HELP, id)
+
 // The character generator's data path, from the page memory that holds the
 // text to the mixer that lays it on the picture, with each bend wired into the
 // bus or counter it cuts. The caption decoder in the set carries the same part,
@@ -171,6 +174,10 @@ function CharGen({
   const opens = cg ? CHYRON_OPENS : CAPTION_OPENS
   const r = useReadings(cg ? CHYRON_KEYS : CAPTION_READS)
   const pick = useSelectedBox(first)
+  const [lastBus, setLastBus] = useState(() =>
+    isBus(pick.selected) ? pick.selected : isBus(first) ? first : null,
+  )
+  const zoom = isBus(pick.selected) ? pick.selected : rows ? null : lastBus
   const off = r.value(cg ? 'cgMix' : 'cc') <= 0
   const box = stageBoxes(opens as Opens, TWO, r)
   const held = (key: ControlKey): Hold | null => {
@@ -274,7 +281,10 @@ function CharGen({
   const bus = (id: string) => ({
     id,
     selected: pick.selected === id,
-    onSelect: pick.toggle,
+    onSelect: (picked: string) => {
+      setLastBus(picked)
+      if (rows || pick.selected !== picked) pick.toggle(picked)
+    },
   })
   return (
     <>
@@ -424,7 +434,7 @@ function CharGen({
           </g>
         )}
       </Diagram>
-      {pick.selected === 'page bus' ? (
+      {zoom === 'page bus' ? (
         <BusZoom
           prefix="A"
           n={7}
@@ -432,7 +442,7 @@ function CharGen({
           toGround={false}
           onLine={bit => tie(b.pageAddr, bit)}
         />
-      ) : pick.selected === 'address bus' ? (
+      ) : zoom === 'address bus' ? (
         <BusZoom
           prefix="A"
           n={11}
@@ -442,16 +452,11 @@ function CharGen({
           onLine={bit => tie(b.romAddr, bit)}
           onCross={low => tie(b.romCross, low)}
         />
-      ) : pick.selected === 'data bus' ? (
+      ) : zoom === 'data bus' ? (
         <BusZoom prefix="D" n={8} hold={dataHold} toGround onLine={tieData} />
       ) : null}
       <BoxRows
-        keys={
-          open !== undefined &&
-          (!rows || Object.hasOwn(BUS_HELP, pick.selected ?? ''))
-            ? []
-            : open
-        }
+        keys={open !== undefined && (!rows || isBus(pick.selected)) ? [] : open}
         help={
           boxes.find(x => x.id === pick.selected)?.help ??
           BUS_HELP[pick.selected ?? '']
@@ -466,7 +471,9 @@ export function ChyronDiagram() {
 }
 
 // The same drawing with no rows under it: a box says what it does and a bus
-// still opens wide, so a page outside the panel can bend the box by hand.
+// still opens wide, so a page outside the panel can bend the box by hand. The
+// last bus opened stays open while other boxes are pressed, because its lines
+// are the only controls on the page.
 export function ChyronBends() {
   return <CharGen cg rows={false} first="address bus" />
 }

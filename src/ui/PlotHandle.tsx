@@ -24,10 +24,12 @@ const ANGLES = { x: [0, 180], y: [90, 270], xy: [0, 90, 180, 270], turn: [] }
 
 // A point on a plot that the pointer drags. A press alone changes nothing,
 // because a handle pinned at a plot's edge stands for a value beyond it.
-// `onMove` gets the pointer in the drawing's own units; the arrow keys call `onNudge` with the direction, and
-// the end of a drag calls `onDrop`. `value` and `range` are the control the
-// handle moves across the plot, which a screen reader announces. `axis` says
-// which ways it moves, and chevrons beside the knob show those ways.
+// `onMove` gets the pointer in the drawing's own units. The arrow keys call
+// `onNudge` with the direction, and on a one-axis handle every arrow moves it
+// along its axis, Up and Right as more. The end of a drag calls `onDrop`.
+// `value` and `range` are the control the handle moves across the plot, which a
+// screen reader announces. `axis` says which ways it moves, and chevrons beside
+// the knob show those ways.
 export function PlotHandle({
   x,
   y,
@@ -60,7 +62,10 @@ export function PlotHandle({
     if (dx === 0 && dy === 0) return
     e.preventDefault()
     onGrab()
-    onNudge(dx, dy)
+    onNudge(
+      axis === 'y' ? 0 : axis === 'x' ? dx + dy : dx,
+      axis === 'x' ? 0 : axis === 'y' ? dx + dy : dy,
+    )
   }
   return (
     <g className={styles.handle} data-axis={axis}>

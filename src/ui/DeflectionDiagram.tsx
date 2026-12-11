@@ -1,6 +1,4 @@
 import { ACTIVE_HEIGHT } from '../core/signal/constants'
-import { sliderFor, snapToStep } from './controls'
-import { useControlsApi } from './ControlsContext'
 import { openBox, useReadings, useSelectedBox, stageBoxes } from './diagram'
 import {
   BoxRows,
@@ -34,8 +32,8 @@ const MIDDLE_MID = COL.middle.x + COL.middle.w / 2
 const PLOT = { top: 76, bottom: 116 }
 const LEFT_PLOT = { left: 24, right: 164 }
 const RIGHT_PLOT = { left: 200, right: 336 }
-const RAIL_Y = PLOT.bottom + 22
-const HEIGHT = RAIL_Y + 8
+const RAIL_Y = PLOT.bottom + 20
+const HEIGHT = RAIL_Y + 20
 const SAG_RAIL_US = { lo: -30, hi: 30 }
 const ABL_RAIL = { lo: 0, hi: 1 }
 const DRIVE_FRAMES = 120
@@ -60,7 +58,6 @@ function DeflectionDrawing({
 }) {
   const r = useReadings(DEFLECTION_KEYS)
   const pick = useSelectedBox(first)
-  const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const sagOn = v('hvSagUs') !== 0
   const ablOn = v('abl') > 0
@@ -210,29 +207,19 @@ function DeflectionDrawing({
               {...LEFT_PLOT}
               y={RAIL_Y}
               range={SAG_RAIL_US}
-              slider={sliderFor('hvSagUs')}
-              value={v('hvSagUs')}
+              control="hvSagUs"
               label="HV sag"
               reading={`sag ${v('hvSagUs').toFixed(1)} µs`}
               nudge={1}
-              onGrab={beginHand}
-              onSet={us =>
-                writeControl('hvSagUs', snapToStep(sliderFor('hvSagUs'), us))
-              }
             />
             <TuningRail
               {...RIGHT_PLOT}
               y={RAIL_Y}
               range={ABL_RAIL}
-              slider={sliderFor('abl')}
-              value={v('abl')}
+              control="abl"
               label="beam limiter"
               reading={`limiter ${v('abl').toFixed(2)}`}
               nudge={0.05}
-              onGrab={beginHand}
-              onSet={abl =>
-                writeControl('abl', snapToStep(sliderFor('abl'), abl))
-              }
             />
           </>
         )}

@@ -69,8 +69,8 @@ const GAIN_HI = 32
 const GAIN_TICKS = [1, 4, 16]
 const MHZ_TICKS = [0, BAND_MHZ]
 const LINE = { left: 200, right: 336, ...PLOT }
-const RAIL_Y = PLOT.bottom + 30
-const HEIGHT = RAIL_Y + 8
+const RAIL_Y = PLOT.bottom + 24
+const HEIGHT = RAIL_Y + 20
 const REGEN_RAIL = { lo: 0, hi: 1 }
 const LOOP_RAIL = { lo: 0, hi: 1.5 }
 const HOWL_Q = 0.75
@@ -341,15 +341,10 @@ function EnhancerDrawing({
               right={FREQ.right}
               y={RAIL_Y}
               range={REGEN_RAIL}
-              slider={sliderFor('enhPeakQ')}
-              value={e.peakQ}
+              control="enhPeakQ"
               label="regeneration"
               reading={`regen ${e.peakQ.toFixed(2)}`}
               nudge={0.02}
-              onGrab={beginHand}
-              onSet={q =>
-                writeControl('enhPeakQ', snapToStep(sliderFor('enhPeakQ'), q))
-              }
             />
 
             <TracePlot
@@ -393,18 +388,10 @@ function EnhancerDrawing({
               right={LINE.right}
               y={RAIL_Y}
               range={LOOP_RAIL}
-              slider={sliderFor('enhLoopGain')}
-              value={e.loopGain}
+              control="enhLoopGain"
               label="feedback loop"
               reading={`loop ${e.loopGain.toFixed(2)}`}
               nudge={0.05}
-              onGrab={beginHand}
-              onSet={g =>
-                writeControl(
-                  'enhLoopGain',
-                  snapToStep(sliderFor('enhLoopGain'), g),
-                )
-              }
             />
           </>
         )}

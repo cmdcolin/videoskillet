@@ -1,6 +1,4 @@
 import { LINES } from '../core/signal/constants'
-import { sliderFor, snapToStep } from './controls'
-import { useControlsApi } from './ControlsContext'
 import { openBox, useReadings, useSelectedBox, stageBoxes } from './diagram'
 import {
   BoxRows,
@@ -44,8 +42,8 @@ const BACK_Y = 34
 const PLOT = { top: 76, bottom: 116 }
 const LEFT_PLOT = { left: 24, right: 164 }
 const RIGHT_PLOT = { left: 200, right: 336 }
-const RAIL_Y = PLOT.bottom + 22
-const HEIGHT = RAIL_Y + 8
+const RAIL_Y = PLOT.bottom + 20
+const HEIGHT = RAIL_Y + 20
 const H_RAIL_HZ = { lo: -400, hi: 400 }
 const V_RAIL_HZ = { lo: 55, hi: 65 }
 const FRAMES = 60
@@ -66,7 +64,6 @@ const ROLLING: TraceScale = {
 function SyncDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
   const r = useReadings(SYNC_KEYS)
   const pick = useSelectedBox(first)
-  const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const hold: Hold = {
     hHold: v('hHold'),
@@ -206,33 +203,20 @@ function SyncDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               y={RAIL_Y}
               range={H_RAIL_HZ}
               held={hPullHz(hold)}
-              slider={sliderFor('hDetuneHz')}
-              value={hold.hDetuneHz}
+              control="hDetuneHz"
               label="line oscillator"
               reading={`${hold.hDetuneHz > 0 ? '+' : ''}${hold.hDetuneHz} Hz`}
               nudge={10}
-              onGrab={beginHand}
-              onSet={hz =>
-                writeControl(
-                  'hDetuneHz',
-                  snapToStep(sliderFor('hDetuneHz'), hz),
-                )
-              }
             />
             <TuningRail
               {...RIGHT_PLOT}
               y={RAIL_Y}
               range={V_RAIL_HZ}
               held={vPullHz(hold)}
-              slider={sliderFor('vFreqHz')}
-              value={hold.vFreqHz}
+              control="vFreqHz"
               label="field oscillator"
               reading={`${hold.vFreqHz.toFixed(2)} Hz`}
               nudge={0.25}
-              onGrab={beginHand}
-              onSet={hz =>
-                writeControl('vFreqHz', snapToStep(sliderFor('vFreqHz'), hz))
-              }
             />
           </>
         )}

@@ -54,6 +54,23 @@ describe('the chyron drawing on a lab page', () => {
     expect(last()?.cgRomAddr).toBe(10)
     expect(last()?.cgMix).toBeGreaterThan(0)
   })
+
+  test('keeps a bus open while the other boxes are pressed', () => {
+    mount(<ChyronBends />)
+    const bus = screen.getByRole('button', { name: 'address bus controls' })
+    fireEvent.click(bus)
+    fireEvent.click(screen.getByRole('button', { name: 'keyer controls' }))
+    expect(screen.getByRole('button', { name: 'hold A9' })).toBeDefined()
+  })
+
+  test('keeps a bus pressed when it is pressed again', () => {
+    mount(<ChyronBends />)
+    const bus = screen.getByRole('button', { name: 'address bus controls' })
+    fireEvent.click(bus)
+    fireEvent.click(bus)
+    expect(bus.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'hold A9' })).toBeDefined()
+  })
 })
 
 describe('the feed plug drawing on a lab page', () => {
@@ -78,6 +95,21 @@ describe('the feed plug drawing on a lab page', () => {
     fireEvent.click(mirror)
     expect(last()?.aSeriesCapMHz).toBe(0)
   })
+
+  test('keeps the pins drawn while the other boxes are pressed', () => {
+    mount(<FeedPlugBends />)
+    fireEvent.click(screen.getByRole('button', { name: 'plug controls' }))
+    fireEvent.click(screen.getByRole('button', { name: 'flip controls' }))
+    expect(screen.getByRole('slider', { name: 'luma pin' })).toBeDefined()
+  })
+
+  test('leaves a pulled pin out when the seated one is pushed', () => {
+    const last = mount(<FeedPlugBends />, { aChromaPin: 0.5 })
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'chroma pin' }), {
+      key: 'ArrowRight',
+    })
+    expect(last()).toBeUndefined()
+  })
 })
 
 describe('the tuning drawing on a lab page', () => {
@@ -89,6 +121,13 @@ describe('the tuning drawing on a lab page', () => {
     fireEvent.keyDown(handle, { key: 'ArrowLeft' })
     fireEvent.keyDown(handle, { key: 'ArrowLeft' })
     expect(last()?.rfMistuneMHz).toBeCloseTo(-0.05)
+  })
+
+  test('slides the carrier with the up and down arrows too', () => {
+    const last = mount(<RfTuningBends />)
+    const handle = screen.getByRole('slider', { name: 'fine tuning' })
+    fireEvent.keyDown(handle, { key: 'ArrowUp' })
+    expect(last()?.rfMistuneMHz).toBeCloseTo(0.05)
   })
 
   test('says what a box does and draws no rows under it', () => {
@@ -167,6 +206,22 @@ describe('the sync drawing on a lab page', () => {
     fireEvent.keyDown(field, { key: 'ArrowLeft' })
     expect(last()?.vFreqHz).toBeCloseTo(59.75)
   })
+
+  test('stops the arrow keys at the end of a rail', () => {
+    const last = mount(<SyncBends />, { hDetuneHz: 400 })
+    const line = screen.getByRole('slider', { name: 'line oscillator' })
+    fireEvent.keyDown(line, { key: 'ArrowRight' })
+    expect(last()?.hDetuneHz).toBe(400)
+  })
+
+  test('brings a value set past a rail back toward it', () => {
+    const last = mount(<SyncBends />, { hDetuneHz: 1000 })
+    const line = screen.getByRole('slider', { name: 'line oscillator' })
+    fireEvent.keyDown(line, { key: 'ArrowRight' })
+    expect(last()?.hDetuneHz).toBe(1000)
+    fireEvent.keyDown(line, { key: 'ArrowLeft' })
+    expect(last()?.hDetuneHz).toBe(990)
+  })
 })
 
 describe('the ghost drawing on a lab page', () => {
@@ -174,9 +229,19 @@ describe('the ghost drawing on a lab page', () => {
     const last = mount(<GhostBends />, { ghostDelayUs: 4, ghostGain: 0.5 })
     const echo = screen.getByRole('slider', { name: 'ghost echo' })
     fireEvent.keyDown(echo, { key: 'ArrowRight' })
-    expect(last()?.ghostDelayUs).toBeCloseTo(4.5)
+    expect(last()?.ghostDelayUs).toBeCloseTo(4.05)
     fireEvent.keyDown(echo, { key: 'ArrowUp' })
     expect(last()?.ghostGain).toBeCloseTo(0.55)
+  })
+
+  test('raises the echo as far as the plot goes', () => {
+    const last = mount(<GhostBends />, { ghostGain: 1.4 })
+    const echo = screen.getByRole('slider', { name: 'ghost echo' })
+    fireEvent.keyDown(echo, { key: 'ArrowDown' })
+    expect(last()?.ghostGain).toBeCloseTo(1.35)
+    fireEvent.keyDown(echo, { key: 'ArrowUp' })
+    fireEvent.keyDown(echo, { key: 'ArrowUp' })
+    expect(last()?.ghostGain).toBeCloseTo(1.4)
   })
 })
 

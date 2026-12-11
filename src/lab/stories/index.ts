@@ -142,7 +142,7 @@ export const STORIES: readonly Story[] = [
     name: 'Rolling and tearing picture',
     group: 'Inside the TV',
     hint: 'Drag the knob under either plot to retune that oscillator. Inside the shaded range the set holds the picture.',
-    says: 'A cartoon on channel 2, on a set with both hold controls turned low. The receiver draws the picture with two oscillators of its own, one for the lines and one for the frames, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways. Tune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The frame oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
+    says: 'A cartoon on channel 2, on a set with both hold controls turned low. The receiver draws the picture with two oscillators of its own, one for the lines and one for the fields, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways. Tune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The field oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
     Panel: SlantrollPanel,
   },
   {

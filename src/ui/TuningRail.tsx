@@ -1,40 +1,49 @@
+import { sliderFor, snapToStep } from './controls'
+import { useControlReading, useControlsApi } from './ControlsContext'
 import { Label } from './DiagramParts'
 import { PlotHandle } from './PlotHandle'
 import own from './PlotHandle.module.css'
 import { pointerIn } from './svgPointer'
 
+import type { ControlKey } from '../core/controls'
+
 const TRACK = 6
 const REACH = 18
 
-// A horizontal tuning rail drawn into a Diagram. `held` shades the range the
-// receiver can lock to.
+// A horizontal tuning rail drawn into a Diagram that writes `control`. `held`
+// shades the range the receiver can lock to. The arrow keys move the value along
+// the rail and never past its ends, and a value the rows set beyond an end stays
+// put until it is moved back. The reading sits under the rail, clear of the
+// plot's axis labels above it.
 export function TuningRail({
   left,
   right,
   y,
   range,
   held,
-  slider,
-  value,
+  control,
   label,
   reading,
   nudge,
-  onGrab,
-  onSet,
 }: {
   left: number
   right: number
   y: number
   range: { lo: number; hi: number }
   held?: readonly [number, number]
-  slider: { min: number; max: number }
-  value: number
+  control: ControlKey
   label: string
   reading: string
   nudge: number
-  onGrab: () => void
-  onSet: (value: number) => void
 }) {
+  const { beginHand, writeControl } = useControlsApi()
+  const value = useControlReading(c => c[control])
+  const onSet = (v: number) =>
+    writeControl(control, snapToStep(sliderFor(control), v))
+  const ends = {
+    min: Math.min(value, range.lo),
+    max: Math.max(value, range.hi),
+  }
   const clamp = (v: number) => Math.min(Math.max(v, range.lo), range.hi)
   const x = (v: number) =>
     left + ((right - left) * (clamp(v) - range.lo)) / (range.hi - range.lo)
@@ -67,7 +76,7 @@ export function TuningRail({
         className={own.trackHit}
         onPointerDown={e => {
           e.currentTarget.setPointerCapture(e.pointerId)
-          onGrab()
+          beginHand()
           onSet(fromX(pointerIn(e).x))
         }}
         onPointerMove={e => {
@@ -75,7 +84,7 @@ export function TuningRail({
             onSet(fromX(pointerIn(e).x))
         }}
       />
-      <Label x={(left + right) / 2} y={y - 11} anchor="middle">
+      <Label x={(left + right) / 2} y={y + 18} anchor="middle">
         {reading}
       </Label>
       <PlotHandle
@@ -84,11 +93,13 @@ export function TuningRail({
         label={label}
         reading={reading}
         value={value}
-        range={slider}
+        range={ends}
         axis="x"
-        onGrab={onGrab}
+        onGrab={beginHand}
         onMove={at => onSet(fromX(at.x))}
-        onNudge={(dx, dy) => onSet(value + (dx + dy) * nudge)}
+        onNudge={dx =>
+          onSet(Math.min(Math.max(value + dx * nudge, ends.min), ends.max))
+        }
       />
     </>
   )

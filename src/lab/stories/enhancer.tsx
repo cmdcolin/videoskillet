@@ -18,7 +18,8 @@ const START = {
 }
 
 const RESETS: readonly LabReset[] = [
-  { label: 'peaking', keys: ['enhPeakMHz', 'enhPeakQ', 'enhPeakBoost'] },
+  { label: 'peaking', keys: ['enhPeakMHz', 'enhPeakBoost'] },
+  { label: 'regen', keys: ['enhPeakQ'] },
   { label: 'gate', keys: ['enhClampUs'] },
   { label: 'loop', keys: ['enhLoopGain'] },
 ]
