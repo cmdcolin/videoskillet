@@ -1,37 +1,50 @@
 import styles from '../lab.module.css'
 
-const BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0'
+const BY_SA_4 = {
+  name: 'CC BY-SA 4.0',
+  url: 'https://creativecommons.org/licenses/by-sa/4.0',
+}
+const BY_SA_3 = {
+  name: 'CC BY-SA 3.0',
+  url: 'https://creativecommons.org/licenses/by-sa/3.0',
+}
 
 const PHOTOS = [
   {
     what: 'Remote',
     author: 'Singh852',
     page: 'https://commons.wikimedia.org/wiki/File:BW5040_Bondwell.jpg',
+    licence: BY_SA_4,
   },
   {
     what: 'VCR',
     author: 'Dillan Payne',
     page: 'https://commons.wikimedia.org/wiki/File:Magnavox_CMWV-405_VCR.jpg',
+    licence: BY_SA_4,
   },
   {
     what: 'Decoder',
     author: 'OddityArchive',
     page: 'https://commons.wikimedia.org/wiki/File:ONTV_Box_-_front.jpg',
+    licence: BY_SA_4,
+  },
+  {
+    what: 'Dimmer',
+    author: 'BrokenSphere',
+    page: 'https://commons.wikimedia.org/wiki/File:Electric_residential_lighting_dimmer_switch.JPG',
+    licence: BY_SA_3,
   },
 ]
 
 export function PhotoCredits() {
   return (
     <p className={styles.credit}>
-      <span>
-        {PHOTOS.map(({ what, author, page }, i) => (
-          <span key={what}>
-            {i === 0 ? '' : ', '}
-            {what}: <a href={page}>{author}</a>
-          </span>
-        ))}
-        , <a href={BY_SA}>CC BY-SA 4.0</a>, cut out
-      </span>
+      {PHOTOS.map(({ what, author, page, licence }) => (
+        <span key={what}>
+          {what}: <a href={page}>{author}</a>,{' '}
+          <a href={licence.url}>{licence.name}</a>
+        </span>
+      ))}
     </p>
   )
 }

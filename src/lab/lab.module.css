@@ -543,14 +543,15 @@
     align-items: start;
   }
 
-  .body > .shelf {
-    grid-column: 1;
-    grid-row: 2;
+  .body:has(.clicker) {
+    grid-template-columns:
+      minmax(0, max(20rem, var(--set-w)))
+      minmax(18rem, 32rem);
   }
 
-  .body > .docs {
-    grid-column: 2;
-    grid-row: 1 / span 2;
+  .body:has(.clicker) > .set {
+    position: sticky;
+    top: var(--space-md);
   }
 
   .body:has(.drawing) {
@@ -657,54 +658,45 @@
 
 .clicker {
   display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
-  align-items: start;
   gap: var(--space-md);
   margin-bottom: var(--space-md);
 }
 
-.device {
+.handhelds {
   display: grid;
-  align-content: space-between;
-  gap: var(--space-sm);
-  padding: var(--space-sm);
-  border: 1px solid var(--border-faint);
-  border-radius: calc(var(--ctl-radius) * 2);
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-md);
 }
 
-.devices {
+.side {
   display: grid;
-  align-content: start;
-  gap: var(--space-sm);
+  justify-items: start;
+  gap: var(--space-md);
 }
 
-.lab .device button,
-.lab .devices > button {
-  min-height: 2rem;
-  padding-block: 0;
-  padding-inline: var(--space-xs);
-  touch-action: manipulation;
+.dimmerBox {
+  width: min(100%, 9rem);
 }
 
-.stepper {
+.whack {
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
 }
 
-.device h2 {
-  margin: 0;
-  font-size: var(--fs-md);
+.rack {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2xs);
 }
 
-.stepper span {
-  margin-right: auto;
-  color: var(--fg3);
-  font-size: var(--fs-sm);
+.decoderBox {
+  width: 72%;
 }
 
-.lab .stepper button {
-  width: 2.25rem;
+.vcrBox {
+  width: 100%;
 }
 
 .photoDevice {
@@ -780,28 +772,6 @@
   display: block;
   width: 100%;
   user-select: none;
-}
-
-.shelf {
-  order: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2xs);
-  width: 100%;
-  max-width: max(20rem, var(--set-w));
-}
-
-.shelf:empty {
-  display: none;
-}
-
-.decoderBox {
-  width: 64%;
-}
-
-.vcrBox {
-  width: 92%;
 }
 
 .listings {
@@ -981,4 +951,93 @@
   border-color: var(--border);
   background: var(--chosen-bg);
   color: var(--fg);
+}
+
+.photoHelp {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 3;
+}
+
+.help {
+  position: relative;
+  display: inline-flex;
+}
+
+.lab .helpButton {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: rgb(12 13 16 / 0.8);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.lab .helpButton[aria-expanded='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.helpTip {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  width: 15rem;
+  padding: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--ctl-radius);
+  background: #14151a;
+  box-shadow: var(--shadow-pop);
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  text-align: left;
+}
+
+.slide {
+  position: absolute;
+  aspect-ratio: 175 / 82;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.45));
+}
+
+.slide[data-held='true'] {
+  cursor: grabbing;
+}
+
+.slide img {
+  display: block;
+  width: 100%;
+  user-select: none;
+}
+
+.slide:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.lab .paddle {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  touch-action: manipulation;
+}
+
+.lab .paddle:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+.lab .paddle[aria-pressed='false'] {
+  background: rgb(0 0 0 / 0.25);
+  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.5);
 }

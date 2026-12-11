@@ -157,7 +157,7 @@ for (const [name, files, what] of labPhotos)
   use(
     name,
     `the lab’s clicker, ${what}`,
-    `src/lab/photos/${files}: cut out and resized`,
+    `src/lab/photos/${files}: cut out, straightened where needed and resized`,
   )
 use('Orion TV1326C.jpg', 'the lab’s TV set', 'src/lab/tv-plain.webp: cut out')
 use(

@@ -6,6 +6,9 @@ import remote from '../photos/remote.webp?url'
 import type { Transport } from '../deck'
 import type { Box, Hotspot } from '../PhotoDevice'
 
+const HELP =
+  'The remote. The digits, channel and volume keys work as labelled. F. BACK returns to the previous channel and MENU turns captions on and off. Play, pause, rewind and fast forward drive the VCR on channel 3.'
+
 const DIGITS: readonly (readonly [number, Box])[] = [
   [0, REMOTE_KEYS.d0],
   [1, REMOTE_KEYS.d1],
@@ -116,6 +119,7 @@ export function Remote({
       size={REMOTE_SIZE}
       hotspots={hotspots}
       className={styles.remoteBody}
+      help={HELP}
     />
   )
 }

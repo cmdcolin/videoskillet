@@ -55,16 +55,24 @@ const dimmerControls = (level: number): Partial<Controls> => ({
   impulseMains: 1,
 })
 
+export const DIMMER_LEVELS = DIMMER_STEPS
+
 export function useLamp(engine: Engine, listening: boolean) {
   const [level, setLevel] = useState(DIMMER_STEPS)
-  const controls = listening ? dimmerControls(level) : { impulseRate: 0 }
+  const [lit, setLit] = useState(true)
+  const hash = listening && lit
+  const controls = hash ? dimmerControls(level) : { impulseRate: 0 }
 
   useEffect(() => {
-    engine.applyControls(listening ? dimmerControls(level) : { impulseRate: 0 })
-  }, [engine, listening, level])
+    engine.applyControls(hash ? dimmerControls(level) : { impulseRate: 0 })
+  }, [engine, hash, level])
 
-  const turn = (step: number) =>
-    setLevel(l => Math.min(DIMMER_STEPS, Math.max(0, l + step)))
-
-  return { level: level / DIMMER_STEPS, controls, turn }
+  return {
+    level,
+    lit,
+    controls,
+    setLevel: (next: number) =>
+      setLevel(Math.min(DIMMER_STEPS, Math.max(0, Math.round(next)))),
+    toggle: () => setLit(l => !l),
+  }
 }

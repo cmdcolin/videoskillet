@@ -6,6 +6,9 @@ import vcr from '../photos/vcr.webp?url'
 import type { Transport } from '../deck'
 import type { Hotspot } from '../PhotoDevice'
 
+const HELP =
+  'A VCR playing a tape on channel 3. Rewind, play and fast forward are the keys at the right, and the channel keys trim the tracking. VCR/TV tunes the set to it.'
+
 export function Deck({
   transport,
   press,
@@ -61,6 +64,7 @@ export function Deck({
       size={VCR_SIZE}
       hotspots={hotspots}
       className={styles.vcrBox}
+      help={HELP}
     />
   )
 }

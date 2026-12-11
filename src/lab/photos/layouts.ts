@@ -7,31 +7,31 @@ const reaching = ([left, top, right, bottom]: Box, up: number): Box => [
   bottom,
 ]
 
-export const REMOTE_SIZE: PhotoSize = { width: 520, height: 1162 }
+export const REMOTE_SIZE: PhotoSize = { width: 520, height: 1182 }
 
 export const REMOTE_KEYS = {
-  power: reaching([113, 956, 191, 992], 26),
-  mute: reaching([95, 528, 180, 562], 22),
-  captions: reaching([219, 284, 308, 322], 22),
-  previous: reaching([89, 369, 176, 405], 22),
-  channelDown: [225, 446, 330, 482],
-  channelUp: [330, 446, 434, 482],
-  volumeDown: [225, 524, 330, 561],
-  volumeUp: [330, 524, 434, 561],
-  play: reaching([98, 605, 182, 641], 22),
-  rewind: [225, 599, 327, 635],
-  fastForward: [327, 599, 430, 635],
-  pause: reaching([225, 672, 307, 709], 22),
-  d1: reaching([106, 748, 185, 783], 26),
-  d2: reaching([229, 748, 307, 783], 26),
-  d3: reaching([348, 748, 427, 783], 26),
-  d4: reaching([106, 817, 185, 851], 26),
-  d5: reaching([229, 817, 307, 851], 26),
-  d6: reaching([348, 817, 427, 851], 26),
-  d7: reaching([106, 888, 185, 922], 26),
-  d8: reaching([229, 888, 307, 922], 26),
-  d9: reaching([348, 888, 427, 922], 26),
-  d0: reaching([233, 956, 310, 992], 26),
+  power: reaching([78, 939, 164, 982], 26),
+  mute: reaching([78, 496, 166, 530], 22),
+  captions: reaching([212, 261, 303, 297], 22),
+  previous: reaching([78, 341, 167, 377], 22),
+  channelDown: [214, 416, 323, 453],
+  channelUp: [322, 417, 432, 454],
+  volumeDown: [212, 493, 322, 531],
+  volumeUp: [321, 495, 432, 533],
+  play: reaching([77, 572, 165, 609], 22),
+  rewind: [210, 568, 318, 607],
+  fastForward: [317, 570, 427, 609],
+  pause: reaching([208, 642, 295, 682], 22),
+  d1: reaching([80, 718, 164, 757], 26),
+  d2: reaching([209, 721, 294, 760], 26),
+  d3: reaching([338, 725, 423, 763], 26),
+  d4: reaching([77, 790, 161, 828], 26),
+  d5: reaching([207, 794, 293, 832], 26),
+  d6: reaching([337, 797, 423, 836], 26),
+  d7: reaching([74, 865, 159, 904], 26),
+  d8: reaching([205, 869, 291, 909], 26),
+  d9: reaching([336, 873, 422, 913], 26),
+  d0: reaching([207, 943, 293, 987], 26),
 } satisfies Record<string, Box>
 
 export const VCR_SIZE: PhotoSize = { width: 1100, height: 474 }
@@ -52,3 +52,15 @@ export const DECODER_KNOB = {
   diameter: 162,
   restDegrees: 27,
 }
+
+export const DIMMER_SIZE: PhotoSize = { width: 420, height: 704 }
+
+export const DIMMER_HANDLE = {
+  left: 120.2,
+  topAtFull: 187.4,
+  topAtOff: 400,
+  width: 175,
+  height: 82,
+}
+
+export const DIMMER_PADDLE: Box = [119, 501, 295, 554]

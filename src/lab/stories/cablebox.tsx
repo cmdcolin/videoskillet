@@ -9,6 +9,9 @@ import { DECODER_KNOB, DECODER_SIZE } from '../photos/layouts'
 
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+const HELP =
+  'A decoder for the scrambled channel 13. Click the knob to switch it on, or drag it. Turning it further trims the gate timing.'
+
 const OFF_POINTER = -65
 const ON_POINTER = 58
 const OFF_ZONE = -55
@@ -81,6 +84,7 @@ export function CableBox({
       size={DECODER_SIZE}
       hotspots={[]}
       className={styles.decoderBox}
+      help={HELP}
     >
       <div
         className={styles.knob}

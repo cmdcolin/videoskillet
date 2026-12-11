@@ -1,3 +1,4 @@
+import { Help } from './Help'
 import styles from './lab.module.css'
 
 import type { ReactNode } from 'react'
@@ -33,12 +34,14 @@ export function PhotoDevice({
   size,
   hotspots,
   className,
+  help,
   children,
 }: {
   src: string
   size: PhotoSize
   hotspots: readonly Hotspot[]
   className: string | undefined
+  help: string
   children?: ReactNode
 }) {
   return (
@@ -47,6 +50,9 @@ export function PhotoDevice({
       style={{ aspectRatio: `${size.width} / ${size.height}` }}
     >
       <img src={src} alt="" draggable={false} />
+      <span className={styles.photoHelp}>
+        <Help>{help}</Help>
+      </span>
       {children}
       {hotspots.map(h => (
         <button

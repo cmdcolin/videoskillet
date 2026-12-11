@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
@@ -8,6 +7,7 @@ import { CUTS, NEXT_STORY_GRACE_MS, ROOM, SUFFIX, tvVideo } from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
+import { Help } from '../Help'
 import { useLamp, useTraffic } from '../interference'
 import styles from '../lab.module.css'
 import {
@@ -29,7 +29,7 @@ import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
 import { CableBox } from './cablebox'
-import { Lamp } from './lamp'
+import { Dimmer } from './dimmer'
 import { PhotoCredits } from './photoCredits'
 import { Remote } from './remote'
 import { Deck } from './vcr'
@@ -315,7 +315,6 @@ export function ClickerPanel({
   setOn,
   sound,
   setSound,
-  shelf,
 }: StoryProps) {
   const [number, setNumber] = useState<number>(FIRST)
   const [previous, setPrevious] = useState<number>(FIRST)
@@ -651,36 +650,38 @@ export function ClickerPanel({
 
   return (
     <div className={styles.clicker}>
-      <Remote
-        live={on && wired}
-        muted={muted}
-        captioned={captioned}
-        transport={deck.transport}
-        onPower={power}
-        onMute={toggleMute}
-        onCaptions={toggleCaptions}
-        onPrevious={() => tune(previous)}
-        onDigit={digit}
-        onChannel={step => tune(stepFrom(number, step))}
-        onVolume={changeVolume}
-        onTransport={deck.press}
-      />
-      <div className={styles.devices}>
-        <Lamp {...lamp} />
-        <button type="button" onClick={thump}>
-          Whack the set
-        </button>
+      <div className={styles.handhelds}>
+        <Remote
+          live={on && wired}
+          muted={muted}
+          captioned={captioned}
+          transport={deck.transport}
+          onPower={power}
+          onMute={toggleMute}
+          onCaptions={toggleCaptions}
+          onPrevious={() => tune(previous)}
+          onDigit={digit}
+          onChannel={step => tune(stepFrom(number, step))}
+          onVolume={changeVolume}
+          onTransport={deck.press}
+        />
+        <div className={styles.side}>
+          <Dimmer {...lamp} />
+          <span className={styles.whack}>
+            <button type="button" onClick={thump}>
+              Whack the set
+            </button>
+            <Help>
+              Knocks the set. The jolt can knock parts loose, which can fix the
+              picture or make it worse.
+            </Help>
+          </span>
+        </div>
       </div>
-      {shelf === null
-        ? null
-        : createPortal(
-            <>
-              <CableBox {...box} />
-              <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
-              <PhotoCredits />
-            </>,
-            shelf,
-          )}
+      <div className={styles.rack}>
+        <CableBox {...box} />
+        <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
+      </div>
       <ul className={styles.listings} aria-label="Listings">
         {[...STATIONS].map(([n, { name, about }]) => (
           <li key={n}>
@@ -694,6 +695,7 @@ export function ClickerPanel({
           </li>
         ))}
       </ul>
+      <PhotoCredits />
     </div>
   )
 }

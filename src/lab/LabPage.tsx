@@ -34,7 +34,6 @@ export function LabPage() {
     () => localStorage.getItem(CODE_KEY) === 'open',
   )
   const [source, setSource] = useState<SourceKind>('image')
-  const [shelf, setShelf] = useState<HTMLElement | null>(null)
   const drives = story.drivesSet === true
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
@@ -198,7 +197,6 @@ export function LabPage() {
                     setOn={setOn}
                     sound={sound}
                     setSound={setSound}
-                    shelf={shelf}
                   />
                 ) : null}
                 {rebuilding === null ? null : (
@@ -217,7 +215,6 @@ export function LabPage() {
                 )}
               </div>
             </TvSet>
-            <div ref={setShelf} className={styles.shelf} />
             <div className={styles.docs} inert={!drives && !on}>
               {engine !== null && story.Panel !== undefined ? (
                 <story.Panel
@@ -230,7 +227,6 @@ export function LabPage() {
                   setOn={setOn}
                   sound={sound}
                   setSound={setSound}
-                  shelf={shelf}
                 />
               ) : null}
               <details key={story.id} className={styles.about}>
