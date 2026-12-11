@@ -611,7 +611,7 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
         assertFails(asAnon().collection('takeReports').add(report(over)))
       await add({ extra: 1 })
       await add({ kind: 'other' })
-      await add({ message: 'x'.repeat(101) })
+      await add({ message: 'x'.repeat(301) })
       await add({ browser: 'x'.repeat(201) })
       await add({ frames: '210' })
       await add({ encoded: '170' })

@@ -52,8 +52,14 @@ describe('the Blob sink', () => {
     expect(before).toBeGreaterThan(3_000_000_000)
   })
 
-  // What every browser without `createWritable` gets, and `?takesink=blob`
-  // is the only way to reach it on one that has it.
+  it('stops a WebKit take at 1 GB', () => {
+    vi.stubGlobal('navigator', { vendor: 'Apple Computer, Inc.' })
+    expect(blobSink().room()).toBe(1_000_000_000)
+    vi.unstubAllGlobals()
+  })
+
+  // `?takesink=blob` reaches the Blob sink in a browser that would write the
+  // take to a file.
   it('is what the flag asks for', () => {
     expect(blobForced('?takesink=blob')).toBe(true)
     expect(blobForced('?takesink=file')).toBe(false)
@@ -83,6 +89,7 @@ class FakeWritable {
   constructor(
     private readonly onClose: (written: Uint8Array<ArrayBuffer>) => void,
     private readonly limit: number,
+    private readonly fault: DOMException,
   ) {}
 
   write(chunk: Chunk): Promise<void> {
@@ -93,10 +100,7 @@ class FakeWritable {
         ? { position: this.bytes.length, data: chunk }
         : chunk
     const end = Math.max(this.bytes.length, position + data.length)
-    if (end > this.limit)
-      return Promise.reject(
-        new DOMException('the disk is full', 'QuotaExceededError'),
-      )
+    if (end > this.limit) return Promise.reject(this.fault)
     const next = new Uint8Array(end)
     next.set(this.bytes)
     next.set(data, position)
@@ -121,6 +125,9 @@ class FakeDisk {
   files = new Map<string, Uint8Array<ArrayBuffer>>()
   streams: FakeWritable[] = []
   limit = Infinity
+  fault = new DOMException('the disk is full', 'QuotaExceededError')
+  vendor = 'Mozilla'
+  stored = new Map<string, string>()
   quota: number | undefined = 10 * 1024 * 1024 * 1024
   usage = 0
 
@@ -131,6 +138,7 @@ class FakeDisk {
     const streams = this.streams
     const locked = this.locked
     const limit = () => this.limit
+    const fault = () => this.fault
     return {
       entries: function* () {
         for (const name of files.keys()) {
@@ -154,6 +162,7 @@ class FakeDisk {
             const stream = new FakeWritable(
               written => files.set(name, written),
               limit(),
+              fault(),
             )
             streams.push(stream)
             return Promise.resolve(stream)
@@ -179,7 +188,12 @@ class FakeDisk {
   install() {
     const dir = this.directory()
     vi.stubGlobal('location', { search: '' })
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => this.stored.get(key) ?? null,
+      setItem: (key: string, value: string) => this.stored.set(key, value),
+    })
     vi.stubGlobal('navigator', {
+      vendor: this.vendor,
       storage: {
         getDirectory: () =>
           Promise.resolve({ getDirectoryHandle: () => Promise.resolve(dir) }),
@@ -295,6 +309,55 @@ describe('the file sink', () => {
     expect(sink?.failure()).toMatch(
       /after 4 MB written, 4096 KB in this write, \d+ MB of storage free at the start\)/,
     )
+  })
+
+  it('leaves Safari and iOS on the Blob sink', async () => {
+    disk.vendor = 'Apple Computer, Inc.'
+    disk.install()
+    expect(await fileSink()).toBeNull()
+  })
+
+  it('holds later takes in memory once a write fails for a reason other than room', async () => {
+    disk.limit = STREAM_HEAD
+    disk.fault = new DOMException(
+      'The operation failed for an unknown transient reason (e.g. out of memory).',
+      'UnknownError',
+    )
+    const sink = await fileSink()
+    sink?.write(picture(4 * 1024 * 1024, 1))
+    await settle()
+    expect(sink?.failure()).toMatch(/UnknownError after 0 MB written/)
+    expect(await fileSink()).toBeNull()
+  })
+
+  it('writes takes to a file again a week after one failed', async () => {
+    disk.stored.set(
+      'videoskillet_take_file_failed',
+      String(Date.now() - 8 * 24 * 60 * 60 * 1000),
+    )
+    expect(await fileSink()).not.toBeNull()
+  })
+
+  it('keeps writing later takes to a file after a full disk', async () => {
+    disk.limit = STREAM_HEAD
+    const sink = await fileSink()
+    sink?.write(picture(4 * 1024 * 1024, 1))
+    await settle()
+    expect(sink?.failure()).not.toBe('')
+    disk.limit = Infinity
+    expect(await fileSink()).not.toBeNull()
+  })
+
+  it('names the step and holds later takes in memory when the file will not close', async () => {
+    const sink = await fileSink()
+    sink?.write(picture(3, 1))
+    const stream = disk.streams[0]
+    if (stream !== undefined)
+      stream.close = () => Promise.reject(new DOMException('', 'UnknownError'))
+    await expect(sink?.close(streamedLayout())).rejects.toThrow(
+      /failed to close it after 0 MB written/,
+    )
+    expect(await fileSink()).toBeNull()
   })
 
   it('leaves no file behind when given up on', async () => {

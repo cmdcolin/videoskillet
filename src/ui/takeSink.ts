@@ -14,9 +14,12 @@
 // The file sink needs the origin-private file system and `createWritable`,
 // which `scripts/fsacheck.mjs` measures. Nightly 151 has both; the picker that
 // would let the user choose where the file lands is Chromium-only, and is not
-// what this needs.
+// what this needs. Safari 26 has both as well, but its writes fail partway
+// through a take with an UnknownError, so WebKit keeps the Blob sink it had
+// before.
 
 import { STREAM_HEAD } from './mp4'
+import { readStored, writeString } from './storage'
 
 import type { Mp4Layout } from './mp4'
 
@@ -49,6 +52,12 @@ const SPILL_BYTES = 64 * 1024 * 1024
 // take ends, so this is a limit on memory: the sample tables carry 64-bit
 // offsets now, and the format is no longer what caps a take.
 const BLOB_MAX = 3_900_000_000
+
+// Where a Blob take stops itself in WebKit, which keeps Blobs in its network
+// process rather than on disk. A MediaRecorder crash in WebKit bug 239635 came
+// at about 880 MB, and the network process takes every Safari tab's loading
+// down with it. 1 GB is about two and a half minutes at 1630x1320 and 60fps.
+const WEBKIT_BLOB_MAX = 1_000_000_000
 
 // What a file take leaves unspent of the storage it is granted, so that
 // finishing one — which writes the sound and the movie box — does not fail for
@@ -84,7 +93,14 @@ const DIR = 'takes'
 // have happened, and the next page load clears it.
 const KEEP_MS = 10 * 60 * 1000
 
-export function blobSink(): TakeSink {
+// WebKit runs every browser on iOS and Safari on the Mac. Its file stream
+// fails 17 MB to 141 MB into a take with "The operation failed for an unknown
+// transient reason", which loses the whole take.
+const webkit = (): boolean => navigator.vendor === 'Apple Computer, Inc.'
+
+export function blobSink(
+  max = webkit() ? WEBKIT_BLOB_MAX : BLOB_MAX,
+): TakeSink {
   const pieces: Blob[] = []
   let pending: Uint8Array<ArrayBuffer>[] = []
   let pendingBytes = 0
@@ -100,7 +116,7 @@ export function blobSink(): TakeSink {
   return {
     streamed: false,
     backlog: () => 0,
-    room: () => BLOB_MAX - written,
+    room: () => max - written,
     failure: () => '',
     write: data => {
       written += data.length
@@ -148,11 +164,27 @@ async function available(): Promise<number | null> {
 }
 
 // `?takesink=blob` holds a take in memory on a browser that has a file to
-// write it to. The fallback path is what every browser without
-// `createWritable` gets, and this is the only way to exercise it on one where
-// the streamed path works.
+// write it to. WebKit, a browser without `createWritable`, and a browser whose
+// file take failed in the last week all get the Blob sink, and this flag is the
+// way to exercise it in any other browser.
 export const blobForced = (search = location.search): boolean =>
   new URLSearchParams(search).get('takesink') === 'blob'
+
+// This key holds the time a file take last failed for a reason other than a
+// full disk. For a week after that, the browser holds its takes in memory.
+const FILE_FAILED_KEY = 'videoskillet_take_file_failed'
+
+const DISTRUST_MS = 7 * 24 * 60 * 60 * 1000
+
+const fileFailed = (now = Date.now()) =>
+  now - Number(readStored(FILE_FAILED_KEY) ?? 0) < DISTRUST_MS
+
+const full = (e: unknown) =>
+  e instanceof DOMException && e.name === 'QuotaExceededError'
+
+const distrust = (e: unknown) => {
+  if (!full(e)) writeString(FILE_FAILED_KEY, String(Date.now()))
+}
 
 // A sink that writes the take to a file as it is encoded, or null where this
 // browser has no file to write it to. Rejects when the browser grants too
@@ -164,7 +196,7 @@ export const blobForced = (search = location.search): boolean =>
 // just the origin-private file system.
 
 export async function fileSink(): Promise<TakeSink | null> {
-  if (blobForced()) return null
+  if (blobForced() || webkit() || fileFailed()) return null
   const base = await root()
   if (base === null) return null
   const room = await available()
@@ -182,8 +214,6 @@ export async function fileSink(): Promise<TakeSink | null> {
   try {
     dir = await base.getDirectoryHandle(DIR, { create: true })
     entry = await dir.getFileHandle(name, { create: true })
-    // Safari has had the origin-private file system since well before it had
-    // this, and without it the head cannot be patched in at the end.
     if (typeof entry.createWritable !== 'function') return null
     stream = await entry.createWritable()
     await stream.write(new Uint8Array(STREAM_HEAD))
@@ -211,6 +241,7 @@ export async function fileSink(): Promise<TakeSink | null> {
         landed += data.length
       } catch (e) {
         if (failure === '') {
+          distrust(e)
           const kind = e instanceof Error ? e.name : 'unknown error'
           const granted =
             room === null
@@ -236,6 +267,11 @@ export async function fileSink(): Promise<TakeSink | null> {
     pending = []
     pendingBytes = 0
     queue(batch)
+  }
+
+  const unfinished = (step: string, e: unknown) => {
+    distrust(e)
+    return `could not finish the take's file: ${messageOf(e)} (failed to ${step} after ${roundedMb(landed)} MB written)`
   }
 
   const gather = (data: Uint8Array<ArrayBuffer>) => {
@@ -267,14 +303,14 @@ export async function fileSink(): Promise<TakeSink | null> {
         try {
           await stream.write({ type: 'write', position: 0, data: head })
         } catch (e) {
-          failure = messageOf(e)
+          failure = unfinished('write its header', e)
         }
       }
       if (failure === '') {
         try {
           await stream.close()
         } catch (e) {
-          failure = messageOf(e)
+          failure = unfinished('close it', e)
         }
       }
       if (failure !== '') {

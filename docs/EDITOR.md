@@ -679,7 +679,9 @@ the take began — so `mp4.ts` splits into `mp4Layout`, which is the boxes eithe
 side of the payload, and `mp4Parts`, which is that with the payload in the
 middle. Where there is no file to write, the Blob sink rolls the picture into 64
 MB pieces and the browser holds it, capped at 3.9 GB because it is holding all
-of it.
+of it. WebKit gets the Blob sink capped at 1 GB, because its file stream fails
+partway through a take and it keeps Blobs in memory. A browser whose file take
+failed for a reason other than a full disk gets the Blob sink for a week.
 
 Two things measurement decided here. **A write per frame costs the engine a
 quarter of its frames** — 32.8 renders/s against 44.8 on the Blob path — so the

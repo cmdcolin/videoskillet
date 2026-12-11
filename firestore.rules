@@ -183,7 +183,7 @@ service cloud.firestore {
              && optString(d, 'codec', 32)
              && optString(d, 'hardware', 8)
              && optString(d, 'stage', 16)
-             && optString(d, 'message', 100)
+             && optString(d, 'message', 300)
              && optString(d, 'error', 32)
              && optString(d, 'coded', 16)
              && optString(d, 'canvas', 16)

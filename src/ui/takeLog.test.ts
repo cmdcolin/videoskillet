@@ -149,10 +149,10 @@ describe('takeLog', () => {
   })
 
   it('cuts a failure message to what the rule admits', async () => {
-    reportTakeFailed('x'.repeat(300), NOTE)
+    reportTakeFailed('x'.repeat(500), NOTE)
     await settle()
     expect(sent().kind).toBe('failed')
-    expect(sent().message).toHaveLength(100)
+    expect(sent().message).toHaveLength(300)
     expect(sent().stage).toBe('recording')
   })
 

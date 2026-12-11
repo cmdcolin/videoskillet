@@ -16,7 +16,7 @@ const STRINGS: Record<string, number> = {
   codec: 32,
   hardware: 8,
   stage: 16,
-  message: 100,
+  message: 300,
   error: 32,
   coded: 16,
   canvas: 16,
