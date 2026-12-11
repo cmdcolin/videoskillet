@@ -821,6 +821,13 @@
   background: var(--chosen-bg);
   color: var(--fg);
 }
+/* Under a finger the pill grows to 32px, still inside the 36px tab row. */
+@media (pointer: coarse) {
+  .viewSwitch button {
+    width: 36px;
+    height: 30px;
+  }
+}
 .tabs {
   flex: 1;
   min-width: 0;
