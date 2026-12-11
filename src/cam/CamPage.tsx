@@ -69,7 +69,6 @@ import type { PointerEvent } from 'react'
 
 const HINT_STORE = 'videoskillet_cam_hint_seen'
 const SIDEWAYS_STORE = 'videoskillet_cam_sideways'
-const BLEND_TIP_STORE = 'videoskillet_cam_blend_tip_seen'
 const NAMES_STORE = 'videoskillet_cam_looks_as_names'
 
 const scrollToChip = (name: string) =>
@@ -153,7 +152,6 @@ export function CamPage(props: { link: CamLink | null }) {
   const [part, setPart] = useState<Part>('look')
   const [help, setHelp] = useState(false)
   const [hintSeen, setHintSeen] = usePersistedFlag(HINT_STORE)
-  const [blendSeen, setBlendSeen] = usePersistedFlag(BLEND_TIP_STORE)
   const [names, setNames] = usePersistedFlag(NAMES_STORE)
   const [comparing, setComparing] = useState(false)
   const [firedOn, setFiredOn] = useState<string | null>(null)
@@ -515,8 +513,6 @@ export function CamPage(props: { link: CamLink | null }) {
               layers={scene.layers}
               tweaked={tweaked}
               names={names}
-              blendSeen={blendSeen}
-              onBlendSeen={() => setBlendSeen(true)}
               onNames={setNames}
               onShelf={name => {
                 setShelfName(name)
@@ -526,10 +522,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onRoll={() => sc.roll(rollPool(shelf))}
               onNormal={() => sc.land(null)}
               onPick={name => pick(name)}
-              onWeigh={(name, w) => {
-                sc.weigh(name, w)
-                if (!blendSeen) setBlendSeen(true)
-              }}
+              onWeigh={(name, w) => sc.weigh(name, w)}
             >
               <Deck onHit={hit} />
             </LookStrip>

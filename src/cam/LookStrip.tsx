@@ -26,8 +26,6 @@ export function LookStrip(props: {
   layers: Layers
   tweaked: boolean
   names: boolean
-  blendSeen: boolean
-  onBlendSeen: () => void
   onNames: (names: boolean) => void
   onShelf: (name: string) => void
   onFaults: () => void
@@ -96,21 +94,15 @@ export function LookStrip(props: {
         props.children
       ) : (
         <>
-          {props.blendSeen ? null : (
-            <button
-              className={styles.stripTip}
-              title="tap to hide this tip"
-              onClick={() => props.onBlendSeen()}
-            >
-              <BulbIcon />
-              <span>
-                tap a preset to switch, or drag it{' '}
-                <span className={styles.dragUp}>up</span>
-                <span className={styles.dragSideways}>sideways</span> to fade it
-                in
-              </span>
-            </button>
-          )}
+          <p className={styles.stripTip}>
+            <BulbIcon />
+            <span>
+              tap a preset to switch, or drag it{' '}
+              <span className={styles.dragUp}>up</span>
+              <span className={styles.dragSideways}>sideways</span> to fade it
+              in
+            </span>
+          </p>
           <nav
             key={shelf.name}
             className={cx(styles.strip, names && styles.names)}

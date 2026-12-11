@@ -20,8 +20,6 @@ const strip = (names: boolean, onNames = vi.fn()) =>
       layers={{}}
       tweaked={false}
       names={names}
-      blendSeen={false}
-      onBlendSeen={() => {}}
       onNames={onNames}
       onShelf={() => {}}
       onFaults={() => {}}
@@ -34,33 +32,9 @@ const strip = (names: boolean, onNames = vi.fn()) =>
     </LookStrip>,
   )
 
-it('offers a tip on mixing a look in, which a tap puts away', () => {
-  const onBlendSeen = vi.fn()
-  const { getByText } = render(
-    <LookStrip
-      shelves={SHELVES}
-      shelf={shelf}
-      faults={false}
-      normal
-      look={null}
-      layers={{}}
-      tweaked={false}
-      names={false}
-      blendSeen={false}
-      onBlendSeen={onBlendSeen}
-      onNames={() => {}}
-      onShelf={() => {}}
-      onFaults={() => {}}
-      onRoll={() => {}}
-      onNormal={() => {}}
-      onPick={() => {}}
-      onWeigh={() => {}}
-    >
-      {null}
-    </LookStrip>,
-  )
-  getByText(/to fade it in/).click()
-  expect(onBlendSeen).toHaveBeenCalled()
+it('says how to fade a preset in', () => {
+  const { getByText } = strip(false)
+  expect(getByText(/to fade it in/)).toBeTruthy()
 })
 
 it('shows a still for each look', () => {
