@@ -230,8 +230,10 @@ export class AudioState {
     }
     // Browsers hand back a suspended context unless creation is tied to a user
     // gesture; the enable button is one, but autoplay policies still vary, so
-    // ask explicitly rather than silently analysing digital silence.
-    void this.graph.ctx.resume()
+    // ask explicitly rather than silently analysing digital silence. Safari
+    // rejects when it cannot open the output device, and the next call asks
+    // again.
+    this.graph.ctx.resume().catch(() => {})
     return this.graph
   }
 

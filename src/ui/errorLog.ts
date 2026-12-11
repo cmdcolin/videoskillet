@@ -81,8 +81,14 @@ const describe = (e: unknown) =>
     : { message: String(e), stack: '' }
 
 // A script error from another origin reaches the page as "Script error." with
-// nothing else, and ResizeObserver's loop warning is not a fault.
-const NOISE = ['Script error.', 'ResizeObserver loop']
+// nothing else, and ResizeObserver's loop warning is not a fault. Firebase
+// Auth's popup-closed timer fires after the sign-in has already settled and
+// trips its own assertion, which the person never sees.
+const NOISE = [
+  'Script error.',
+  'ResizeObserver loop',
+  'INTERNAL ASSERTION FAILED: Pending promise was never set',
+]
 
 let watching = false
 
@@ -90,7 +96,7 @@ export function watchErrors() {
   if (!watching) {
     watching = true
     window.addEventListener('error', e => {
-      if (!NOISE.some(n => e.message.startsWith(n))) {
+      if (!NOISE.some(n => e.message.includes(n))) {
         const { stack } = describe(e.error)
         reportError('script', e.message, false, stack)
       }
