@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+
 import styles from './PlotHandle.module.css'
 import { pointerIn } from './svgPointer'
 
@@ -7,6 +9,7 @@ export type HandleAxis = 'x' | 'y' | 'xy' | 'turn'
 
 const REACH = 13
 const ARROW_AT = 11.5
+const DRAG_PX = 3
 
 const chevron = (x: number, y: number, angle: number) => (
   <path
@@ -19,8 +22,9 @@ const chevron = (x: number, y: number, angle: number) => (
 
 const ANGLES = { x: [0, 180], y: [90, 270], xy: [0, 90, 180, 270], turn: [] }
 
-// A point on a plot that the pointer drags. `onMove` gets the pointer in the
-// drawing's own units; the arrow keys call `onNudge` with the direction, and
+// A point on a plot that the pointer drags. A press alone changes nothing,
+// because a handle pinned at a plot's edge stands for a value beyond it.
+// `onMove` gets the pointer in the drawing's own units; the arrow keys call `onNudge` with the direction, and
 // the end of a drag calls `onDrop`. `value` and `range` are the control the
 // handle moves across the plot, which a screen reader announces. `axis` says
 // which ways it moves, and chevrons beside the knob show those ways.
@@ -49,6 +53,7 @@ export function PlotHandle({
   onNudge: (dx: number, dy: number) => void
   onDrop?: () => void
 }) {
+  const press = useRef({ fromX: 0, fromY: 0, dragging: false })
   const key = (e: KeyboardEvent<SVGCircleElement>) => {
     const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     const dy = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0
@@ -77,12 +82,24 @@ export function PlotHandle({
         aria-valuemax={range.max}
         onPointerDown={e => {
           e.currentTarget.setPointerCapture(e.pointerId)
+          press.current = {
+            fromX: e.clientX,
+            fromY: e.clientY,
+            dragging: false,
+          }
           onGrab()
-          onMove(pointerIn(e))
         }}
         onPointerMove={e => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId))
-            onMove(pointerIn(e))
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+            const { fromX, fromY, dragging } = press.current
+            if (
+              dragging ||
+              Math.hypot(e.clientX - fromX, e.clientY - fromY) >= DRAG_PX
+            ) {
+              press.current.dragging = true
+              onMove(pointerIn(e))
+            }
+          }
         }}
         onLostPointerCapture={onDrop}
         onKeyDown={key}
