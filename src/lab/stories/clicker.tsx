@@ -290,6 +290,10 @@ const stepFrom = (channel: number, step: number) =>
 
 const tunable = (n: number) => n >= FIRST && n <= LAST
 
+const setElementMuted = (el: HTMLMediaElement, muted: boolean) => {
+  el.muted = muted
+}
+
 function useFlash(ms: number) {
   const [stamp, setStamp] = useState(0)
   useEffect(() => {
@@ -454,7 +458,7 @@ export function ClickerPanel({
 
   useEffect(() => {
     if (sound) engine.audioState.routeMedia([video], ROOM)
-    video.muted = !sound || (wired && deck.transport !== 'play')
+    setElementMuted(video, !sound || (wired && deck.transport !== 'play'))
     engine.setSoundOut(sound && on)
   }, [engine, video, sound, on, wired, deck.transport])
 
@@ -497,7 +501,7 @@ export function ClickerPanel({
 
   const press = () => {
     engine.audioState.routeMedia([video], ROOM)
-    video.muted = false
+    setElementMuted(video, false)
     setSound(true)
   }
 

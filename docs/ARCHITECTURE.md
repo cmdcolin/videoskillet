@@ -464,22 +464,17 @@ custom hook that an unedited component calls can log "Expected a constant size
 argument for each invocation of useMemoCache" until a reload. Edited components
 reset their cache through React's own hot-reload path.
 
-`pnpm compiler` runs the Babel compiler (`babel-plugin-react-compiler`), because
-it is the reference and `KNOWN` below is a list of its bail-outs. It also runs
-the Oxc port over every file and fails on any diagnostic, since vite only warns
-about those. Two consequences worth knowing:
+`pnpm compiler` runs the Oxc port over every file in `src/` and fails on any
+diagnostic, since vite only warns about them. Two consequences worth knowing:
 
 - **The ref-during-render pattern above is exactly what the compiler refuses.**
   A bail-out leaves that code as written and costs the component its
-  memoization, so every one is recorded rather than tolerated: `KNOWN` in
-  `scripts/compilercheck.mjs` is the live list, a line per bail-out saying whose
-  fault it is, and `pnpm compiler` fails on any that is not on it. Read that
-  list rather than one written out here. `useEngine` itself compiles — it only
-  returns the refs, never reads one for render output in its own body — so a
-  bail-out lands on a caller that reads one. Destructuring a ref out of props is
-  what stops it spreading: read as `props.someRef`, the compiler marks the whole
-  props object ref-ish and refuses every other `props.x` read in the component.
-  oxlint's `react` plugin (`.oxlintrc.json`) has no equivalent of
+  memoization, so the check tolerates none. `useEngine` itself compiles — it
+  only returns the refs, never reads one for render output in its own body — so
+  a bail-out lands on a caller that reads one. Destructuring a ref out of props
+  is what stops it spreading: read as `props.someRef`, the compiler marks the
+  whole props object ref-ish and refuses every other `props.x` read in the
+  component. oxlint's `react` plugin (`.oxlintrc.json`) has no equivalent of
   eslint-plugin-react-hooks' `refs` rule, so there is nothing to suppress;
   `react/rules-of-hooks` and `react/exhaustive-deps` still report real
   bail-outs.
