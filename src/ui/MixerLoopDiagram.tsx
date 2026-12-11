@@ -145,7 +145,7 @@ function MixerLoopDrawing({
 
   const hz = sliderFor('cfbFilterMHz')
   const boost = sliderFor('cfbFilterBoost')
-  const peaked = !off && loop.filterMHz > 0 && loop.filterBoost !== 0
+  const peaked = !off && loop.filterMHz > 0
   const setPeak = (mhz: number, gain: number) => {
     const c = store.get()
     const centre = Math.max(snapToStep(hz, mhz), hz.step)

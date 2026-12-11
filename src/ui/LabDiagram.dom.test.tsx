@@ -131,6 +131,20 @@ describe('the mixer loop drawing on a lab page', () => {
     fireEvent.keyDown(peak, { key: 'ArrowUp' })
     expect(last()?.cfbFilterBoost).toBeGreaterThan(0.5)
   })
+
+  test('keeps the peak handle when the boost is dragged down to nothing', () => {
+    const last = mount(<MixerLoopBends />, {
+      cfbMix: 0.6,
+      cfbFilterMHz: 2.6,
+      cfbFilterBoost: 0.05,
+    })
+    const peak = () =>
+      screen.getByRole('slider', { name: 'loop resonance peak' })
+    fireEvent.keyDown(peak(), { key: 'ArrowDown' })
+    expect(last()?.cfbFilterBoost).toBe(0)
+    fireEvent.keyDown(peak(), { key: 'ArrowUp' })
+    expect(last()?.cfbFilterBoost).toBeGreaterThan(0)
+  })
 })
 
 describe('the sync drawing on a lab page', () => {
