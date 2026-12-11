@@ -39,30 +39,40 @@ export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
     [],
   )
 
+  const explain = (e: unknown) =>
+    setCameraError(e instanceof Error ? e.message : String(e))
+
   const startCamera = () => {
-    navigator.mediaDevices.getUserMedia({ video: true }).then(
-      media => {
-        stopCamera()
-        stream.current = media
-        const el = document.createElement('video')
-        el.muted = true
-        el.playsInline = true
-        el.srcObject = media
-        void el.play()
-        showPicture({ kind: 'video', el })
-        setCameraError('')
-      },
-      (e: unknown) =>
-        setCameraError(e instanceof Error ? e.message : String(e)),
-    )
+    if (!window.isSecureContext) {
+      setCameraError('This page needs a secure connection to use a camera.')
+    } else {
+      navigator.mediaDevices
+        .getUserMedia({ video: true })
+        .then(media => {
+          stopCamera()
+          stream.current = media
+          const el = document.createElement('video')
+          el.muted = true
+          el.playsInline = true
+          el.srcObject = media
+          showPicture({ kind: 'video', el })
+          setCameraError('')
+          return el.play()
+        })
+        .catch(explain)
+    }
   }
 
   const openFile = (file: File | undefined) => {
     if (file !== undefined) {
-      void createImageBitmap(file).then(bitmap =>
-        showPicture({ kind: 'image', bitmap }),
-      )
       stopCamera()
+      createImageBitmap(file).then(
+        bitmap => {
+          showPicture({ kind: 'image', bitmap })
+          setCameraError('')
+        },
+        () => setCameraError('That file could not be read as a picture.'),
+      )
     }
   }
 
@@ -91,6 +101,12 @@ export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
           onPointerUp={() => engine.preview(null)}
           onPointerCancel={() => engine.preview(null)}
           onPointerLeave={() => engine.preview(null)}
+          onKeyDown={e => {
+            if (e.key === ' ' || e.key === 'Enter')
+              engine.preview({ ...DEFAULT_CONTROLS })
+          }}
+          onKeyUp={() => engine.preview(null)}
+          onBlur={() => engine.preview(null)}
         >
           Hold for clean
         </button>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { PICTURE_FAILED, useNotice } from './notice'
 import { tuner } from './tuner'
 import guide from './tvGuide.json'
 
@@ -40,6 +41,7 @@ const playFromMiddle = (video: HTMLVideoElement) => {
 // A second picture on the engine's B input, for stories that mix two sources.
 export function useSecondPicture(engine: Engine, channel: number) {
   const [video] = useState(tvVideo)
+  const notice = useNotice()
 
   useEffect(() => {
     const tapes = tuner(CUTS)
@@ -47,7 +49,7 @@ export function useSecondPicture(engine: Engine, channel: number) {
     let live = true
     const start = () => playFromMiddle(video)
     video.addEventListener('loadedmetadata', start, { once: true })
-    tapes.take(channel)?.then(
+    tapes.once(channel)?.then(
       t => {
         if (live) {
           tape = t
@@ -56,7 +58,9 @@ export function useSecondPicture(engine: Engine, channel: number) {
           engine.setSourceBEnabled(true)
         }
       },
-      () => {},
+      () => {
+        if (live) notice(PICTURE_FAILED)
+      },
     )
     return () => {
       live = false
@@ -69,7 +73,7 @@ export function useSecondPicture(engine: Engine, channel: number) {
       if (tape !== null) tapes.release(tape)
       tapes.dispose()
     }
-  }, [engine, channel, video])
+  }, [engine, channel, video, notice])
 }
 
 export function useBroadcast(
@@ -79,7 +83,7 @@ export function useBroadcast(
   showPortrait: () => void,
 ) {
   const [video] = useState(tvVideo)
-  const [heard, setHeard] = useState(false)
+  const notice = useNotice()
 
   useEffect(() => {
     const tapes = tuner(CUTS)
@@ -87,7 +91,7 @@ export function useBroadcast(
     let live = true
     const start = () => playFromMiddle(video)
     video.addEventListener('loadedmetadata', start, { once: true })
-    tapes.take(channel)?.then(
+    tapes.once(channel)?.then(
       t => {
         if (live) {
           tape = t
@@ -95,7 +99,9 @@ export function useBroadcast(
           showPicture({ kind: 'video', el: video })
         }
       },
-      () => {},
+      () => {
+        if (live) notice(PICTURE_FAILED)
+      },
     )
     return () => {
       live = false
@@ -103,24 +109,10 @@ export function useBroadcast(
       video.pause()
       video.removeAttribute('src')
       video.load()
-      engine.audioState.routeMedia([], ROOM)
-      engine.audioState.releaseMedia(video)
-      engine.setSoundOut(false)
       if (tape !== null) tapes.release(tape)
       tapes.dispose()
       showPortrait()
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, channel, video])
-
-  const listen = () => {
-    if (!heard) {
-      engine.audioState.routeMedia([video], ROOM)
-      engine.setSoundOut(true)
-      video.muted = false
-      setHeard(true)
-    }
-  }
-
-  return { heard, listen }
 }

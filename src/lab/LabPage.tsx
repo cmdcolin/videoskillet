@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { EARS_AT_REST } from './aerial'
 import { CodePanel, CodeToggle } from './CodePanel'
 import styles from './lab.module.css'
+import { NoticeContext, PICTURE_FAILED } from './notice'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
 import { TvSet } from './TvSet'
@@ -28,6 +29,7 @@ export function LabPage() {
   const [on, setOn] = useState(true)
   const [sound, setSound] = useState(false)
   const [menu, setMenu] = useState(false)
+  const [warning, setWarning] = useState<string | null>(null)
   const [code, setCode] = useState(
     () => localStorage.getItem(CODE_KEY) === 'open',
   )
@@ -80,13 +82,19 @@ export function LabPage() {
         portrait.current = bitmap
         show({ kind: 'image', bitmap })
       })
+      .catch(() => setWarning(PICTURE_FAILED))
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
+
+  useEffect(() => {
+    document.title = `${story.name} · videoskillet lab`
+  }, [story.name])
 
   useEffect(() => {
     const onHash = () => {
       stopGlides()
       setStoryId(storyFromHash())
+      setWarning(null)
       setOn(true)
     }
     window.addEventListener('hashchange', onHash)
@@ -94,86 +102,117 @@ export function LabPage() {
   }, [])
 
   return (
-    <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
-      <nav className={styles.sidebar} aria-label="Experiments">
-        <div className={styles.sideHead}>
-          <p className={styles.title}>
-            <svg
-              className={styles.flask}
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+    <NoticeContext value={setWarning}>
+      <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
+        <nav className={styles.sidebar} aria-label="Experiments">
+          <div className={styles.sideHead}>
+            <p className={styles.title}>
+              <svg
+                className={styles.flask}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
+              </svg>
+              Lab
+            </p>
+            <button
+              type="button"
+              className={styles.menuToggle}
+              aria-expanded={menu}
+              aria-controls="lab-stories"
+              onClick={() => setMenu(m => !m)}
             >
-              <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
-            </svg>
-            Lab
-          </p>
-          <button
-            type="button"
-            className={styles.menuToggle}
-            aria-expanded={menu}
-            aria-controls="lab-stories"
-            onClick={() => setMenu(m => !m)}
-          >
-            Experiments
-          </button>
-        </div>
-        <p className={styles.lede}>
-          Standalone uses of the videoskillet engine.
-        </p>
-        <div id="lab-stories" className={styles.groups} data-open={menu}>
-          {GROUPS.map(group => (
-            <div key={group} className={styles.group}>
-              <h2 className={styles.groupTitle}>{group}</h2>
-              <ul className={styles.stories}>
-                {STORIES.filter(s => s.group === group).map(s => (
-                  <li key={s.id}>
-                    <a
-                      href={`#story=${s.id}`}
-                      aria-current={s.id === story.id ? 'page' : undefined}
-                      onClick={() => setMenu(false)}
-                    >
-                      <span className={styles.storyName}>{s.name}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </nav>
-      <main className={styles.main}>
-        <header className={styles.storyHead}>
-          <div>
-            <h1>{story.name}</h1>
-            <p>{story.hint}</p>
+              Experiments
+            </button>
           </div>
-          <CodeToggle open={code} onToggle={toggleCode} />
-        </header>
-        <div className={styles.body}>
-          <TvSet
-            antenna={drives ? { ears, onEars: setEars } : undefined}
-            power={{
-              on,
-              onPower: () => {
-                if (drives) {
-                  setOn(o => !o)
-                  setSound(true)
-                } else {
-                  flipSet()
-                }
-              },
-            }}
-          >
-            <div className={styles.stage}>
-              <canvas ref={canvasRef} className={styles.canvas} />
-              {engine !== null && story.Stage !== undefined ? (
-                <story.Stage
-                  key={story.id}
+          <p className={styles.lede}>
+            Standalone uses of the videoskillet engine.
+          </p>
+          <div id="lab-stories" className={styles.groups} data-open={menu}>
+            {GROUPS.map(group => (
+              <div key={group} className={styles.group}>
+                <h2 className={styles.groupTitle}>{group}</h2>
+                <ul className={styles.stories}>
+                  {STORIES.filter(s => s.group === group).map(s => (
+                    <li key={s.id}>
+                      <a
+                        href={`#story=${s.id}`}
+                        aria-current={s.id === story.id ? 'page' : undefined}
+                        onClick={() => setMenu(false)}
+                      >
+                        <span className={styles.storyName}>{s.name}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </nav>
+        <main className={styles.main}>
+          <header className={styles.storyHead}>
+            <div>
+              <h1>{story.name}</h1>
+              <p>{story.hint}</p>
+            </div>
+            <CodeToggle open={code} onToggle={toggleCode} />
+          </header>
+          <div className={styles.body}>
+            <TvSet
+              antenna={drives ? { ears, onEars: setEars } : undefined}
+              power={{
+                on,
+                onPower: () => {
+                  if (drives) {
+                    setOn(o => !o)
+                    setSound(true)
+                  } else {
+                    flipSet()
+                  }
+                },
+              }}
+            >
+              <div className={styles.stage}>
+                <canvas ref={canvasRef} className={styles.canvas} />
+                {engine !== null && story.Stage !== undefined ? (
+                  <story.Stage
+                    key={story.id}
+                    engine={engine}
+                    showPicture={show}
+                    showPortrait={showPortrait}
+                    ears={ears}
+                    on={on}
+                    setOn={setOn}
+                    sound={sound}
+                    setSound={setSound}
+                  />
+                ) : null}
+                {rebuilding === null ? null : (
+                  <p className={styles.notice}>Replacing the GPU device…</p>
+                )}
+                {warning === null ? null : (
+                  <p className={styles.notice} role="status">
+                    {warning}
+                  </p>
+                )}
+                {fatal === null ? null : (
+                  <div className={styles.fatal}>
+                    <h2>{fatal.title}</h2>
+                    <p>{fatal.body}</p>
+                  </div>
+                )}
+              </div>
+            </TvSet>
+            <div className={styles.docs} inert={!drives && !on}>
+              {engine !== null && story.Panel !== undefined ? (
+                <story.Panel
+                  key={`${story.id}-panel`}
                   engine={engine}
                   showPicture={show}
                   showPortrait={showPortrait}
@@ -184,63 +223,39 @@ export function LabPage() {
                   setSound={setSound}
                 />
               ) : null}
-              {rebuilding === null ? null : (
-                <p className={styles.notice}>Replacing the GPU device…</p>
-              )}
-              {fatal === null ? null : (
-                <div className={styles.fatal}>
-                  <h2>{fatal.title}</h2>
-                  <p>{fatal.body}</p>
-                </div>
-              )}
+              <details key={story.id} className={styles.about}>
+                <summary>How it works</summary>
+                {story.says.split('\n\n').map(paragraph => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                {story.reading === undefined ? null : (
+                  <>
+                    <h3 className={styles.readingTitle}>Read more</h3>
+                    <ul className={styles.reading}>
+                      {story.reading.map(r => (
+                        <li key={r.url}>
+                          <a href={r.url} target="_blank" rel="noreferrer">
+                            {r.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </details>
             </div>
-          </TvSet>
-          <div className={styles.docs} inert={!drives && !on}>
-            {engine !== null && story.Panel !== undefined ? (
-              <story.Panel
-                key={`${story.id}-panel`}
-                engine={engine}
-                showPicture={show}
-                showPortrait={showPortrait}
-                ears={ears}
-                on={on}
-                setOn={setOn}
-                sound={sound}
-                setSound={setSound}
-              />
-            ) : null}
-            <details key={story.id} className={styles.about}>
-              <summary>How it works</summary>
-              {story.says.split('\n\n').map(paragraph => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-              {story.reading === undefined ? null : (
-                <>
-                  <h3 className={styles.readingTitle}>Read more</h3>
-                  <ul className={styles.reading}>
-                    {story.reading.map(r => (
-                      <li key={r.url}>
-                        <a href={r.url} target="_blank" rel="noreferrer">
-                          {r.title}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </details>
           </div>
-        </div>
-      </main>
-      {code ? (
-        <CodePanel
-          engine={engine}
-          id={story.id}
-          file={story.file ?? story.id}
-          source={source}
-          onClose={toggleCode}
-        />
-      ) : null}
-    </div>
+        </main>
+        {code ? (
+          <CodePanel
+            engine={engine}
+            id={story.id}
+            file={story.file ?? story.id}
+            source={source}
+            onClose={toggleCode}
+          />
+        ) : null}
+      </div>
+    </NoticeContext>
   )
 }

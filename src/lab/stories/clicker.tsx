@@ -23,6 +23,7 @@ import {
   UHF_GHOSTS,
   wear,
 } from '../looks'
+import { PICTURE_FAILED, useNotice } from '../notice'
 import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
@@ -325,16 +326,14 @@ export function ClickerPanel({
   const aimed = useRef(ears)
   const steady = useRef<Partial<Controls>>({})
   const box = useCableBox(engine, on)
+  const notice = useNotice()
   const wired = STATIONS.get(number)?.wired === true
   const listening = on && STATIONS.has(number) && !wired
   usePlanes(engine, steady, listening)
   useTraffic(engine, listening)
   const lamp = useLamp(engine, listening)
 
-  useEffect(() => {
-    tapes.prime([...STATIONS.keys()])
-    return () => tapes.dispose()
-  }, [tapes])
+  useEffect(() => () => tapes.dispose(), [tapes])
 
   useEffect(() => {
     const station = STATIONS.get(number)
@@ -411,6 +410,7 @@ export function ClickerPanel({
         video.removeEventListener('timeupdate', caption)
       })
       const tape = station === undefined ? undefined : tapes.take(number)
+      tapes.prime([stepFrom(number, 1), stepFrom(number, -1)])
       tape?.then(
         t => {
           if (tuned) {
@@ -424,7 +424,9 @@ export function ClickerPanel({
             tapes.release(t)
           }
         },
-        () => {},
+        () => {
+          if (tuned) notice(PICTURE_FAILED)
+        },
       )
     } else {
       wasOff.current = true

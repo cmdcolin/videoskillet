@@ -89,10 +89,11 @@ export function DegaussPanel({
           max="0.9"
           step="0.01"
           value={x}
+          disabled={!magnetised}
           onChange={e => {
             const next = Number(e.currentTarget.value)
             setX(next)
-            if (magnetised) engine.applyControls({ crtPurityX: next })
+            engine.applyControls({ crtPurityX: next })
           }}
         />
       </label>

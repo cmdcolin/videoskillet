@@ -45,9 +45,14 @@ export function tuner(stations: ReadonlyMap<number, readonly string[]>) {
     }
   }
 
-  const take = (channel: number) => {
+  const once = (channel: number) => {
     const tape = fill(channel)
     ready.delete(channel)
+    return tape
+  }
+
+  const take = (channel: number) => {
+    const tape = once(channel)
     prime([channel])
     return tape
   }
@@ -63,5 +68,5 @@ export function tuner(stations: ReadonlyMap<number, readonly string[]>) {
     blobs.clear()
   }
 
-  return { take, prime, release, dispose }
+  return { once, take, prime, release, dispose }
 }
