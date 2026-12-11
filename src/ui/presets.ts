@@ -3276,6 +3276,26 @@ export const PRESETS: PresetDef[] = [
     },
   },
   {
+    name: 'crushedContours',
+    displayName: 'crushed contours',
+    group: 'Circuit bent',
+    blurb:
+      "Contour lines with a pulse oscillator's crushing added to the same cable. The oscillator that draws the contours turns input A's whole signal down along leaning diagonals, sync tips included, and inside them the set loses its place. The contour lines tear into huge diagonal bars, each slice shifted and landing on its own colour, and the oscillator's timing noise frays every edge.",
+    patch: {
+      synthOver: 0.6,
+      synthShape: 1,
+      synthAHz: 32066,
+      synthFm: 90000,
+      synthColor: 0.75,
+      synthLevel: 1.4,
+      synthVca: 0.85,
+      synthJitterUs: 8,
+      synthDriftPct: 2,
+      lumaPeak: 1.1,
+      chromaGain: 1.2,
+    },
+  },
+  {
     name: 'pouredColour',
     displayName: 'poured colour',
     group: 'Circuit bent',
