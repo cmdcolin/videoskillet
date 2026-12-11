@@ -2918,7 +2918,7 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [-1, 1],
         unit: 'MHz',
-        help: "The fine-tuning knob pulled off channel. Positive moves the 4.5 MHz sound carrier out of its trap, so the detector multiplies it against the video: chroma comes back at 920 kHz as a coarse beat, and 920 kHz detail comes back at 3.58 MHz as rainbow crawl. Negative slides the picture carrier down the IF's Nyquist slope, so detail softens until the colour killer cuts colour.",
+        help: "The fine-tuning knob pulled off channel. Positive moves the 4.5 MHz sound carrier out of its trap, so the detector multiplies it against the video: chroma comes back at 920 kHz as a coarse beat, and 920 kHz detail comes back at 3.58 MHz as rainbow crawl. Negative lifts the picture carrier off the IF's Nyquist slope while the upper sideband slides past the top edge of the passband, so detail softens until the colour killer cuts colour.",
       },
       {
         key: 'rfSnow',

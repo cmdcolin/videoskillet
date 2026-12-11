@@ -206,7 +206,7 @@ export const DEFAULT_CONTROLS = {
   buzzLevel: 0,
   // RF front end: the tuner between the cable and the detector
   rfAdjacent: 0, // adjacent-channel leak through the IF trap (carrier beats, not a picture)
-  rfMistuneMHz: 0, // fine tuning error: + frees the sound carrier, - slides down the Nyquist slope
+  rfMistuneMHz: 0, // fine tuning error: + frees the sound carrier, - lifts off the Nyquist slope
   rfSnow: 0, // weak signal into the envelope detector: Rician snow, whites boil first
   ingress: 0, // CB/ham through a cracked shield: a keyed carrier's sweeping herringbone
   agc: 0,

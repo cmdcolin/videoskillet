@@ -94,7 +94,7 @@ function RfDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
       COL.tuning,
       ROW_Y,
       'tuning',
-      "The fine-tuning knob pulled off channel. Positive moves the 4.5 MHz sound carrier out of its trap, so it beats against the video and colour comes back as rainbow crawl. Negative slides the picture carrier down the IF's Nyquist slope until the colour killer cuts colour.",
+      "The fine-tuning knob pulled off channel. Positive moves the 4.5 MHz sound carrier out of its trap, so it beats against the video and colour comes back as rainbow crawl. Negative lifts the picture carrier off the IF's Nyquist slope and pushes the upper sideband past the passband edge, so detail softens until the colour killer cuts colour.",
     ),
     box(
       'snow',

@@ -291,8 +291,8 @@ fn main(
     }
   }
 
-  // Tuner mistuned toward the low side: the picture carrier slides down the
-  // IF's Nyquist slope and the upper sideband goes first — fine luma detail
+  // Tuner mistuned toward the low side: the picture carrier lifts off the
+  // IF's Nyquist slope and the upper sideband slides past the passband edge first — fine luma detail
   // here, and the chroma sitting at 3.58 MHz where `chr` is scaled below. A
   // 1-4-6-4-1 smear on top of the channel FIR is the slope's high cut.
   if (P.rfSoften > 0.0) {
