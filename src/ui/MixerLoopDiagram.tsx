@@ -380,6 +380,7 @@ function MixerLoopDrawing({
                   x={WHEEL.cx + WHEEL.radius * Math.cos(tip)}
                   y={WHEEL.cy - WHEEL.radius * Math.sin(tip)}
                   label="hue turn per lap"
+                  readout={false}
                   reading={`${turnWords(turn)}, ${v('cfbDelayUs').toFixed(3)} µs`}
                   value={v('cfbDelayUs')}
                   range={delay}

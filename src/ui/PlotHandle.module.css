@@ -86,6 +86,24 @@
   }
 }
 
+/* The handle's reading, shown while it is pointed at, focused or dragged. */
+.readout {
+  opacity: 0;
+  font-size: var(--fs-2xs);
+  fill: var(--fg);
+  stroke: var(--bg);
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.handle:hover .readout,
+.handle:has(.hit:focus-visible) .readout,
+.handle:has(.hit:active) .readout {
+  opacity: 1;
+}
+
 .track {
   fill: var(--surface-raised);
   stroke: var(--border);

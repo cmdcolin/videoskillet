@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 import styles from './PlotHandle.module.css'
 import { pointerIn } from './svgPointer'
@@ -10,6 +10,30 @@ export type HandleAxis = 'x' | 'y' | 'xy' | 'turn'
 const REACH = 13
 const ARROW_AT = 11.5
 const DRAG_PX = 3
+const READOUT_GAP = 15
+const READOUT_DROP = 22
+
+interface Frame {
+  left: number
+  top: number
+  width: number
+}
+
+// Where a handle's readout sits: above the knob unless that runs off the top,
+// and anchored so it stays inside the drawing's left and right edges.
+const readoutAt = (x: number, y: number, frame: Frame) => {
+  const anchor: 'start' | 'middle' | 'end' =
+    x < frame.left + frame.width / 4
+      ? 'start'
+      : x > frame.left + (frame.width * 3) / 4
+        ? 'end'
+        : 'middle'
+  return {
+    x: anchor === 'start' ? x - 6 : anchor === 'end' ? x + 6 : x,
+    y: y - READOUT_GAP < frame.top + 8 ? y + READOUT_DROP : y - READOUT_GAP,
+    anchor,
+  }
+}
 
 const chevron = (x: number, y: number, angle: number) => (
   <path
@@ -42,6 +66,7 @@ export function PlotHandle({
   onMove,
   onNudge,
   onDrop,
+  readout = true,
 }: {
   x: number
   y: number
@@ -54,8 +79,17 @@ export function PlotHandle({
   onMove: (at: { x: number; y: number }) => void
   onNudge: (dx: number, dy: number) => void
   onDrop?: () => void
+  /** False where the drawing prints the reading itself. */
+  readout?: boolean
 }) {
   const press = useRef({ fromX: 0, fromY: 0, dragging: false })
+  const group = useRef<SVGGElement>(null)
+  const [frame, setFrame] = useState<Frame>({ left: 0, top: 0, width: 0 })
+  useLayoutEffect(() => {
+    const box = group.current?.ownerSVGElement?.viewBox.baseVal
+    if (box) setFrame({ left: box.x, top: box.y, width: box.width })
+  }, [])
+  const at = readoutAt(x, y, frame)
   const key = (e: KeyboardEvent<SVGCircleElement>) => {
     const dx = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     const dy = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0
@@ -68,7 +102,7 @@ export function PlotHandle({
     )
   }
   return (
-    <g className={styles.handle} data-axis={axis}>
+    <g ref={group} className={styles.handle} data-axis={axis}>
       <circle cx={x} cy={y} r={8} className={styles.ping} />
       <circle cx={x} cy={y} r={7} className={styles.halo} />
       {ANGLES[axis].map(angle => chevron(x, y, angle))}
@@ -111,6 +145,17 @@ export function PlotHandle({
       >
         <title>{`${label}: drag, or use the arrow keys`}</title>
       </circle>
+      {readout && (
+        <text
+          x={at.x}
+          y={at.y}
+          textAnchor={at.anchor}
+          className={styles.readout}
+          aria-hidden
+        >
+          {reading}
+        </text>
+      )}
     </g>
   )
 }

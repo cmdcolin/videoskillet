@@ -92,6 +92,7 @@ export function TuningRail({
         y={y}
         label={label}
         reading={reading}
+        readout={false}
         value={value}
         range={ends}
         axis="x"

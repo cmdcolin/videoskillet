@@ -270,6 +270,7 @@ function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               x={echoTo}
               y={echoY}
               label="ghost echo"
+              readout={false}
               reading={`${l.ghostDelayUs.toFixed(2)} µs, ×${signed(l.ghostGain)}`}
               value={l.ghostDelayUs}
               range={delay}

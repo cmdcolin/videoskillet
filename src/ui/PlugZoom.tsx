@@ -6,13 +6,13 @@ import { PlotHandle } from './PlotHandle'
 import type { KeyboardEvent } from 'react'
 
 const WIDTH = 340
-const HEIGHT = 72
-const Y_ROW = 30
-const C_ROW = 50
+const HEIGHT = 78
+const Y_ROW = 28
+const C_ROW = 54
 const PLUG = { x: 62, w: 56 }
 const JACK = { x: 196, w: 142 }
-const TOP = 16
-const BOTTOM = 64
+const TOP = 14
+const BOTTOM = 68
 // Where a pin's tip sits pulled clear of the springs, and seated on them.
 const OUT = JACK.x + 6
 const IN = JACK.x + 118
@@ -82,6 +82,7 @@ export function PlugZoom({
           y={y}
           label={`${name} pin`}
           reading={`${Math.round(inserted * 100)}% seated`}
+          readout={false}
           value={inserted}
           range={{ min: 0, max: 1 }}
           onGrab={onGrab}
