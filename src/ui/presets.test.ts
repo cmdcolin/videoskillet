@@ -719,6 +719,7 @@ describe('the presets that wait for a hit', () => {
       expect.arrayContaining([
         'degauss',
         'knockedSet',
+        'handOnTheEars',
         'lightning',
         'plugJiggle',
         'powerOn',
@@ -728,19 +729,22 @@ describe('the presets that wait for a hit', () => {
     expect(waitsForHit(PRESETS.find(p => p.name === 'vhs')!)).toBe(false)
   })
 
-  it.each(['degauss', 'knockedSet', 'lightning', 'plugJiggle'])(
-    '%s leaves everything it plays at its default until it is hit',
-    name => {
-      const def = PRESETS.find(p => p.name === name)!
-      const targets = (def.mod ?? []).flatMap(r =>
-        CONTROL_KEYS.filter(key => key === r.target),
+  it.each([
+    'degauss',
+    'knockedSet',
+    'handOnTheEars',
+    'lightning',
+    'plugJiggle',
+  ])('%s leaves everything it plays at its default until it is hit', name => {
+    const def = PRESETS.find(p => p.name === name)!
+    const targets = (def.mod ?? []).flatMap(r =>
+      CONTROL_KEYS.filter(key => key === r.target),
+    )
+    expect(targets.length).toBeGreaterThan(0)
+    for (const target of targets) {
+      expect(def.patch[target] ?? DEFAULT_CONTROLS[target]).toBe(
+        DEFAULT_CONTROLS[target],
       )
-      expect(targets.length).toBeGreaterThan(0)
-      for (const target of targets) {
-        expect(def.patch[target] ?? DEFAULT_CONTROLS[target]).toBe(
-          DEFAULT_CONTROLS[target],
-        )
-      }
-    },
-  )
+    }
+  })
 })

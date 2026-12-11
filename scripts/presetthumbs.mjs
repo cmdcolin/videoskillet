@@ -155,6 +155,7 @@ const RECIPES = {
   // Triggered by a pad, which a render never hits.
   degauss: { at: '0.5', set: 'crtPurity:3,bendUs:5' },
   knockedSet: { at: '0.5', set: 'bendUs:28,vSize:0.84' },
+  handOnTheEars: { at: '0.5', set: 'ghostGain:-0.36,rfMistuneMHz:0.5' },
   lightning: {
     set: 'impulseRate:12,strikeRate:10,rfSnow:0.3,hvSagUs:6,agc:0.6,hvRing:0.3',
   },

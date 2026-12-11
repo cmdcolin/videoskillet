@@ -4260,6 +4260,20 @@ export const PRESETS: PresetDef[] = [
     ],
   },
   {
+    name: 'handOnTheEars',
+    displayName: 'hand on the ears',
+    group: 'RF / Broadcast',
+    blurb:
+      'Someone touches the rabbit ears. The picture rests clean. Hit a pad and a body near the aerial detunes it and reflects the signal, so a ghost swings from a positive image to an inverted one and back while the tuning drifts, each swing smaller than the last, until the hand pulls away and the picture settles.',
+    patch: {
+      ghostDelayUs: 2.5,
+    },
+    mod: [
+      { target: 'ghostGain', source: 'ring', rateHz: 3, depth: 0.09 },
+      { target: 'rfMistuneMHz', source: 'ring', rateHz: 2, depth: 0.1 },
+    ],
+  },
+  {
     name: 'lightning',
     group: 'RF / Broadcast',
     blurb:
