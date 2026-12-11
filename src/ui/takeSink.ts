@@ -15,8 +15,8 @@
 // which `scripts/fsacheck.mjs` measures. Nightly 151 has both; the picker that
 // would let the user choose where the file lands is Chromium-only, and is not
 // what this needs. Safari 26 has both as well, but its writes fail partway
-// through a take with an UnknownError, so WebKit keeps the Blob sink it had
-// before.
+// through a take with an UnknownError, so WebKit before 27 keeps the Blob sink
+// it had before. Safari 27.3 wrote, patched and closed an 800 MB file.
 
 import { STREAM_HEAD } from './mp4'
 import { readStored, writeString } from './storage'
@@ -93,10 +93,19 @@ const DIR = 'takes'
 // have happened, and the next page load clears it.
 const KEEP_MS = 10 * 60 * 1000
 
-// WebKit runs every browser on iOS and Safari on the Mac. Its file stream
-// fails 17 MB to 141 MB into a take with "The operation failed for an unknown
-// transient reason", which loses the whole take.
+// WebKit runs every browser on iOS and Safari on the Mac.
 const webkit = (): boolean => navigator.vendor === 'Apple Computer, Inc.'
+
+// The WebKit release, read from Safari's `Version/27.3` or, in another iOS
+// browser, from the system's `OS 27_3`. Zero where the user agent says neither.
+export const webkitRelease = (agent = navigator.userAgent): number =>
+  Number(/Version\/(\d+)/.exec(agent)?.[1] ?? /OS (\d+)_/.exec(agent)?.[1] ?? 0)
+
+// WebKit before 27 fails 17 MB to 141 MB into a file take with "The operation
+// failed for an unknown transient reason", which loses the whole take. An iOS
+// browser whose user agent reports a frozen, older system version stays on the
+// Blob sink as well.
+export const brokenStream = () => webkit() && webkitRelease() < 27
 
 export function blobSink(
   max = webkit() ? WEBKIT_BLOB_MAX : BLOB_MAX,
@@ -196,7 +205,7 @@ const distrust = (e: unknown) => {
 // just the origin-private file system.
 
 export async function fileSink(): Promise<TakeSink | null> {
-  if (blobForced() || webkit() || fileFailed()) return null
+  if (blobForced() || brokenStream() || fileFailed()) return null
   const base = await root()
   if (base === null) return null
   const room = await available()

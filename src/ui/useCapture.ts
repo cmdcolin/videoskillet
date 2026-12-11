@@ -13,7 +13,7 @@ import {
   reportTakeRetried,
   takeLive,
 } from './takeLog'
-import { sweepTakes } from './takeSink'
+import { brokenStream, sweepTakes } from './takeSink'
 
 import type { FrameStats } from '../core/controls'
 import type { FrameSink } from '../core/gpu/frameread'
@@ -145,6 +145,9 @@ export const lowStorageMessage = (seconds: number) => {
   return `storage is low: about ${left} of recording left`
 }
 
+export const oldSafariMessage = (seconds: number) =>
+  `Safari before version 27 holds a take in memory, so this take stops after about ${Math.max(1, Math.round(seconds / 60))} minutes. Update Safari to record longer takes.`
+
 // Save the rendered canvas as a PNG still or an MP4.
 // Downstream of `present` — the same pixels the user sees — so nothing touches
 // the signal path. Recording holds the window visible (rAF at full rate) by
@@ -187,6 +190,7 @@ export function useCapture(
   // A take between the click and its recorder, which a second toggle or an
   // unmount calls off.
   const startingRef = useRef<{ off: boolean } | null>(null)
+  const warnedOldSafari = useRef(false)
   const rafRef = useRef(0)
   const noteRef = useRef<TakeNote | null>(null)
   // How a live take's frames are reaching it, for the take's note.
@@ -388,6 +392,14 @@ export function useCapture(
         setRecording(true)
         if (rec.secondsLeft() < LOW_STORAGE_SECONDS)
           opts.onLowStorage?.(lowStorageMessage(rec.secondsLeft()))
+        else if (
+          !rec.streamed() &&
+          brokenStream() &&
+          !warnedOldSafari.current
+        ) {
+          warnedOldSafari.current = true
+          opts.onLowStorage?.(oldSafariMessage(rec.secondsLeft()))
+        }
         const start = performance.now()
         startRef.current = start
         noteRef.current = {

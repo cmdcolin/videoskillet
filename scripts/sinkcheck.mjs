@@ -102,7 +102,7 @@ const got = await page.evaluate(async () => {
   out.sweptStale = await sweepTakes(Date.now() + 11 * 60 * 1000)
   out.heldAfterStaleSweep = await held()
 
-  // The fallback, which WebKit and every browser without `createWritable` get.
+  // The fallback, which WebKit before 27 and every browser without `createWritable` get.
   const blob = blobSink()
   const fell = await blob.close({ head, tail: [new Uint8Array(2).fill(9)] })
   out.blobStreamed = blob.streamed

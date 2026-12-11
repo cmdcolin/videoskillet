@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { STREAM_HEAD } from './mp4'
-import { blobForced, blobSink, fileSink, sweepTakes } from './takeSink'
+import {
+  blobForced,
+  blobSink,
+  fileSink,
+  sweepTakes,
+  webkitRelease,
+} from './takeSink'
 
 import type { Mp4Layout } from './mp4'
 
@@ -127,6 +133,8 @@ class FakeDisk {
   limit = Infinity
   fault = new DOMException('the disk is full', 'QuotaExceededError')
   vendor = 'Mozilla'
+  agent =
+    'Mozilla/5.0 (X11; Linux x86_64; rv:151.0) Gecko/20100101 Firefox/151.0'
   stored = new Map<string, string>()
   quota: number | undefined = 10 * 1024 * 1024 * 1024
   usage = 0
@@ -194,6 +202,7 @@ class FakeDisk {
     })
     vi.stubGlobal('navigator', {
       vendor: this.vendor,
+      userAgent: this.agent,
       storage: {
         getDirectory: () =>
           Promise.resolve({ getDirectoryHandle: () => Promise.resolve(dir) }),
@@ -210,6 +219,34 @@ const streamedLayout = (tail: Uint8Array<ArrayBuffer>[] = []): Mp4Layout => ({
 })
 
 const settle = () => new Promise(r => setTimeout(r, 0))
+
+const SAFARI_26 =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5.2 Safari/605.1.15'
+const SAFARI_27 =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.3 Safari/605.1.15'
+
+describe('the WebKit release', () => {
+  it("comes from Safari's version", () => {
+    expect(webkitRelease(SAFARI_26)).toBe(26)
+    expect(webkitRelease(SAFARI_27)).toBe(27)
+  })
+
+  it('comes from the system in another iOS browser', () => {
+    expect(
+      webkitRelease(
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0 Mobile/15E148 Safari/604.1',
+      ),
+    ).toBe(18)
+  })
+
+  it('is zero where the user agent names neither', () => {
+    expect(
+      webkitRelease(
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+      ),
+    ).toBe(0)
+  })
+})
 
 describe('the file sink', () => {
   let disk: FakeDisk
@@ -311,10 +348,18 @@ describe('the file sink', () => {
     )
   })
 
-  it('leaves Safari and iOS on the Blob sink', async () => {
+  it('leaves Safari before 27 on the Blob sink', async () => {
     disk.vendor = 'Apple Computer, Inc.'
+    disk.agent = SAFARI_26
     disk.install()
     expect(await fileSink()).toBeNull()
+  })
+
+  it('writes a Safari 27 take to a file', async () => {
+    disk.vendor = 'Apple Computer, Inc.'
+    disk.agent = SAFARI_27
+    disk.install()
+    expect(await fileSink()).not.toBeNull()
   })
 
   it('holds later takes in memory once a write fails for a reason other than room', async () => {

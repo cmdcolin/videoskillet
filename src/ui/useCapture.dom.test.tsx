@@ -16,7 +16,12 @@ const log = vi.hoisted(() => ({
   takeLive: vi.fn(() => Promise.resolve(false)),
 }))
 vi.mock('./takeLog', () => log)
-vi.mock('./takeSink', () => ({ sweepTakes: () => Promise.resolve(0) }))
+const oldSafari = vi.hoisted(() => ({ current: false }))
+
+vi.mock('./takeSink', () => ({
+  sweepTakes: () => Promise.resolve(0),
+  brokenStream: () => oldSafari.current,
+}))
 
 const recorder = vi.hoisted(() => ({
   current: null as Recorder | null,
@@ -371,8 +376,12 @@ describe('useCapture, a take short of storage', () => {
     vi.useRealTimers()
   })
 
-  const startWith = async (secondsLeft: number) => {
-    recorder.current = { ...fakeRecorder(), secondsLeft: () => secondsLeft }
+  const startWith = async (secondsLeft: number, streamed = true) => {
+    recorder.current = {
+      ...fakeRecorder(),
+      secondsLeft: () => secondsLeft,
+      streamed: () => streamed,
+    }
     const onLowStorage = vi.fn()
     const { result, unmount } = renderHook(() =>
       useCapture({ current: canvas() }, 'test', () => {}, undefined, {
@@ -389,6 +398,14 @@ describe('useCapture, a take short of storage', () => {
     expect(await startWith(42)).toHaveBeenCalledWith(
       'storage is low: about 40 seconds of recording left',
     )
+  })
+
+  it('tells Safari 26 how long its take can run and that an update lifts the limit', async () => {
+    oldSafari.current = true
+    expect(await startWith(150, false)).toHaveBeenCalledWith(
+      'Safari before version 27 holds a take in memory, so this take stops after about 3 minutes. Update Safari to record longer takes.',
+    )
+    oldSafari.current = false
   })
 
   it('says nothing when there is room', async () => {

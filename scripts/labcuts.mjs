@@ -9,12 +9,20 @@
 // and a longer one gives a cut at each of PLACES, clear of its titles and
 // credits. Every cut is encoded twice: AV1 for the browsers that decode it, and
 // H.264 for the ones that do not, such as a Mac without AV1 hardware.
+// `--download` fetches each original with curl first, for an ffmpeg build that
+// cannot read from the network.
 // `--upload` syncs the folder to the bucket's videoskillet/lab/ prefix.
 
 import { publishFolder } from './bucket.mjs'
 
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { join } from 'node:path'
 
 const CHANNELS = [
@@ -97,8 +105,8 @@ const CHANNELS = [
   },
 ]
 
-const CUT_S = 45
-const WHOLE_S = 75
+const CUT_S = 600
+const WHOLE_S = 630
 const PLACES = [0.3, 0.65]
 const HOSTED = 'https://myloveydove.com/videoskillet/lab/'
 const VIDEO_FORMATS = new Set([
@@ -114,10 +122,13 @@ const VIDEO_FORMATS = new Set([
 
 const [outDir, ...flags] = process.argv.slice(2)
 if (outDir === undefined) {
-  console.error('usage: node scripts/labcuts.mjs <outDir> [--upload]')
+  console.error(
+    'usage: node scripts/labcuts.mjs <outDir> [--download] [--upload]',
+  )
   process.exit(1)
 }
 const upload = flags.includes('--upload')
+const download = flags.includes('--download')
 mkdirSync(outDir, { recursive: true })
 
 const TRIES = 4
@@ -170,7 +181,7 @@ const encode = (source, start, length, base) => {
   const pictures =
     'bwdif=mode=send_frame:deint=interlaced,scale=iw*sar:ih,scale=-2:480,setsar=1,split=2[av1][avc]'
   const sound = ['-map', '0:a:0?', '-af', 'loudnorm=I=-18:TP=-2', '-ac', '1']
-  const audio = ['-c:a', 'aac', '-b:a', '64k', '-movflags', '+faststart']
+  const audio = ['-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart']
   execFileSync(
     'ffmpeg',
     [
@@ -198,7 +209,7 @@ const encode = (source, start, length, base) => {
       '-tiles',
       '2x2',
       '-crf',
-      '40',
+      '48',
       '-b:v',
       '0',
       '-g',
@@ -215,7 +226,7 @@ const encode = (source, start, length, base) => {
       '-preset',
       'medium',
       '-crf',
-      '25',
+      '30',
       '-g',
       '60',
       '-pix_fmt',
@@ -236,7 +247,8 @@ for (const channel of CHANNELS) {
   for (const id of channel.shows) {
     const m = await meta(id)
     const file = original(id, m.files)
-    const source = `https://archive.org/download/${id}/${encodeURIComponent(file.name)}`
+    const remote = `https://archive.org/download/${id}/${encodeURIComponent(file.name)}`
+    const fetched = join(outDir, `source-${slug(id)}`)
     const length =
       file.length === undefined
         ? Number(
@@ -247,7 +259,7 @@ for (const channel of CHANNELS) {
               'format=duration',
               '-of',
               'csv=p=0',
-              source,
+              remote,
             ]),
           )
         : seconds(file.length)
@@ -265,10 +277,15 @@ for (const channel of CHANNELS) {
       const cut = length <= WHOLE_S ? Math.max(1, length - 1) : CUT_S
       if (!existsSync(`${base}.h264.mp4`)) {
         console.log(`${name}: ${file.name} from ${start}s for ${cut}s`)
-        await retried(name, async () => encode(source, start, cut, base))
+        await retried(name, async () => {
+          if (download && !existsSync(fetched))
+            execFileSync('curl', ['-fsSL', '-o', fetched, remote])
+          encode(download ? fetched : remote, start, cut, base)
+        })
       }
       cuts.push({ show: id, base: `${HOSTED}${name}` })
     }
+    rmSync(fetched, { force: true })
   }
   channels.push({ number: channel.number, cuts })
 }
