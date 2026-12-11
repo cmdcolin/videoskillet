@@ -167,6 +167,7 @@ const INTERMITTENT = new Set([
   'ignitionStorm',
   'shadowLadder',
   'runaway',
+  'burnthrough',
   'powerOn',
   'channelChange',
   'degauss',

@@ -54,6 +54,7 @@ export const SHELVES: readonly Shelf[] = [
       'whereTheProductsLand',
       'subcarrierSiren',
       'syncInTheLoop',
+      'burnthrough',
       'runaway',
       'zoomBloom',
       'itOnlyEatsTheRed',
