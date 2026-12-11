@@ -162,6 +162,45 @@ describe('superviseEngine', () => {
     expect(live[0]!.audioState.close).toHaveBeenCalled()
   })
 
+  const loseWhileHidden = async () => {
+    vi.useFakeTimers()
+    const page = Object.assign(new EventTarget(), {
+      visibilityState: 'hidden',
+    })
+    vi.stubGlobal('document', page)
+    const fails = Array.from(
+      { length: CREATE_TRIES },
+      () => new Error('Not enough memory left'),
+    )
+    const h = harness([fake(), ...fails])
+    await vi.advanceTimersByTimeAsync(0)
+    h.live[0]!.onDeviceLost('Out of memory')
+    await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS * CREATE_TRIES)
+    const show = async () => {
+      page.visibilityState = 'visible'
+      page.dispatchEvent(new Event('visibilitychange'))
+      await vi.advanceTimersByTimeAsync(0)
+    }
+    return { ...h, show }
+  }
+
+  it('waits for a hidden tab to be shown before giving up', async () => {
+    const { s, live, show } = await loseWhileHidden()
+    expect(s.onFatal).not.toHaveBeenCalled()
+    expect(live[0]!.audioState.close).not.toHaveBeenCalled()
+    await show()
+    expect(s.adopt).toHaveBeenLastCalledWith(live[1], live[0])
+    expect(s.onRebuilding).toHaveBeenLastCalledWith(null)
+  })
+
+  it('stops waiting for the tab once torn down', async () => {
+    const { s, live, stop, show } = await loseWhileHidden()
+    stop()
+    await show()
+    expect(s.create).toHaveBeenCalledTimes(1 + CREATE_TRIES)
+    expect(live[0]!.audioState.close).toHaveBeenCalled()
+  })
+
   it('closes the kept audio graph when torn down mid-rebuild', async () => {
     vi.useFakeTimers()
     const { s, live, stop } = harness([fake(), new Error('no adapter')])

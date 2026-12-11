@@ -1,4 +1,5 @@
 import { SoftwareAdapterError, WebGpuUnavailableError } from './context'
+import { isVisible } from './env'
 import { Engine, EngineBuildError } from './pipeline'
 import { RebuildPolicy } from './rebuildPolicy'
 import { trace } from './trace'
@@ -102,6 +103,7 @@ export function superviseEngine(
   // user has been told is over, adopting an audio graph already closed.
   let gaveUp = false
   let retryId: ReturnType<typeof setTimeout> | undefined
+  const waiting = new AbortController()
 
   // While a rebuild is pending, `live` is the dead engine, already destroyed
   // with its audio graph kept for the replacement. Nothing owns that graph until
@@ -118,6 +120,7 @@ export function superviseEngine(
 
   const onPageHide = () => {
     disposed = true
+    waiting.abort()
     live?.destroy()
     closePendingAudio()
   }
@@ -191,6 +194,20 @@ export function superviseEngine(
     replace(dead, fault, CREATE_TRIES)
   }
 
+  // A browser short of GPU memory can refuse every device while the tab is in
+  // the background and grant one once the tab is back on screen.
+  const replaceWhenVisible = (dead: Engine, fault: GpuFault) => {
+    const onVisibility = () => {
+      if (isVisible()) {
+        document.removeEventListener('visibilitychange', onVisibility)
+        replace(dead, fault, CREATE_TRIES)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility, {
+      signal: waiting.signal,
+    })
+  }
+
   const replace = (dead: Engine, fault: GpuFault, tries: number): void => {
     create(canvas, dead.audioState).then(
       created => {
@@ -218,24 +235,31 @@ export function superviseEngine(
             () => replace(dead, fault, tries - 1),
             CREATE_RETRY_MS,
           )
-          return
+        } else if (!isVisible()) {
+          console.warn(
+            `rebuild failed (${reason(e)}); retrying when the tab is visible`,
+          )
+          trace.add('rebuildDeferred', reason(e).slice(0, 120))
+          trace.flush(true)
+          replaceWhenVisible(dead, fault)
+        } else {
+          busy = false
+          gaveUp = true
+          onRebuilding(null)
+          dead.audioState.close()
+          fatal(
+            e instanceof SoftwareAdapterError
+              ? softwareFatal(e)
+              : {
+                  title:
+                    fault === 'hung'
+                      ? 'The GPU stopped responding'
+                      : 'WebGPU device lost',
+                  body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced: ${reason(e)}`,
+                  kind: fault,
+                },
+          )
         }
-        busy = false
-        gaveUp = true
-        onRebuilding(null)
-        dead.audioState.close()
-        if (e instanceof SoftwareAdapterError) {
-          fatal(softwareFatal(e))
-          return
-        }
-        fatal({
-          title:
-            fault === 'hung'
-              ? 'The GPU stopped responding'
-              : 'WebGPU device lost',
-          body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced: ${reason(e)}`,
-          kind: fault,
-        })
       },
     )
   }
@@ -273,6 +297,7 @@ export function superviseEngine(
     disposed = true
     handOn = true
     clearTimeout(retryId)
+    waiting.abort()
     window.removeEventListener('pagehide', onPageHide)
     live?.destroy({ keepDevice: true })
     closePendingAudio()
