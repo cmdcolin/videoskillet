@@ -167,6 +167,51 @@ describe('ModState', () => {
       expect(step(m, TRIG, 1)[0]).toBeCloseTo(Math.exp(-1 / 60), 6)
     })
 
+    describe('ring', () => {
+      const RING = [{ id: 0, source: 'ring', rateHz: 4 } as const]
+
+      it('rests at zero until it is fired', () => {
+        expect(Math.abs(step(new ModState(), RING, 120)[0]!)).toBe(0)
+      })
+
+      it('swings to both sides of rest after a strike', () => {
+        const m = new ModState()
+        m.fire(0)
+        const values = Array.from({ length: 30 }, () => step(m, RING, 1)[0]!)
+        expect(Math.max(...values)).toBeGreaterThan(0.3)
+        expect(Math.min(...values)).toBeLessThan(-0.3)
+      })
+
+      it('swings smaller each cycle', () => {
+        const m = new ModState()
+        m.fire(0)
+        const peak = (frames: number) =>
+          Math.max(
+            ...Array.from({ length: frames }, () =>
+              Math.abs(step(m, RING, 1)[0]!),
+            ),
+          )
+        const first = peak(15)
+        const second = peak(15)
+        expect(second).toBeLessThan(first)
+      })
+
+      it('settles exactly on rest', () => {
+        const m = new ModState()
+        m.fire(0)
+        expect(Math.abs(step(m, RING, 1200)[0]!)).toBe(0)
+      })
+
+      it('restarts from the same phase on a re-strike', () => {
+        const m = new ModState()
+        m.fire(0)
+        const first = step(m, RING, 3)[0]
+        step(m, RING, 20)
+        m.fire(0)
+        expect(step(m, RING, 3)[0]).toBeCloseTo(first!, 6)
+      })
+    })
+
     it('fires every trigger in the bay at once and leaves the LFOs alone', () => {
       const m = new ModState()
       const waves = [

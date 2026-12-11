@@ -364,6 +364,7 @@ level
 hit
 trig
 pull
+ring
 
 # ?mod= beat divisions, by index
 0 1/1 beats=4

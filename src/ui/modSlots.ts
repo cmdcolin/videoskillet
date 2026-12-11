@@ -98,13 +98,15 @@ const SOURCES: Record<ModSource, { label: string; short: string }> = {
   hit: { label: 'audio hit', short: 'audio hit' },
   trig: { label: 'one-shot (fire)', short: 'one-shot' },
   pull: { label: 'one-shot (pull)', short: 'pull' },
+  ring: { label: 'one-shot (ring)', short: 'ring' },
 }
 
 // The order the picker offers them in. The two one-shots last: everything
 // above them answers "what is this knob doing" continuously, and they answer
 // "what did you just do" — a different kind of thing from the eight drifts
 // above them. `pull` is the same strike sent the other way, for the controls
-// whose fault is a drop: a scan collapsing, a hold letting go.
+// whose fault is a drop: a scan collapsing, a hold letting go. `ring` swings
+// both sides of rest and dies away, for a coil or a bell.
 const SOURCE_ORDER: ModSource[] = [
   'sine',
   'triangle',
@@ -116,6 +118,7 @@ const SOURCE_ORDER: ModSource[] = [
   'hit',
   'trig',
   'pull',
+  'ring',
 ]
 
 // Which way a routing's depth is sent to the engine.

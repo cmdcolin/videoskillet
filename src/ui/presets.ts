@@ -3660,7 +3660,7 @@ export const PRESETS: PresetDef[] = [
     name: 'degauss',
     group: 'Phosphor / CRT',
     blurb:
-      'The degaussing coil at switch-on. The mask is magnetised across most of the glass, so the three beams land on the wrong phosphors and the picture is a stain whose hue turns through it, and the coil shakes the raster as it fires. Hit a pad: the field collapses over a second and the colours settle back, the scan bouncing as it goes.',
+      'The degaussing coil at switch-on. The picture rests clean. Hit a pad and the coil drives an alternating field across most of the glass: the mask is magnetised first one way and then the other, so the three beams land on the wrong phosphors and a stain swings through the picture, turning hue as it goes, while the coil shakes the raster. Each swing is smaller than the last and the colours settle back within a second or two.',
     patch: {
       crtPurityX: 0.5,
       crtPurityY: 0.5,
@@ -3669,9 +3669,9 @@ export const PRESETS: PresetDef[] = [
       crtBloom: 0.3,
     },
     mod: [
-      { target: 'crtPurity', source: 'trig', rateHz: 1.2, depth: 0.5 },
-      { target: 'vSize', source: 'trig', rateHz: 2.5, depth: 0.03 },
-      { target: 'bendUs', source: 'trig', rateHz: 3, depth: 0.05 },
+      { target: 'crtPurity', source: 'ring', rateHz: 4, depth: 0.3 },
+      { target: 'vSize', source: 'ring', rateHz: 7, depth: 0.03 },
+      { target: 'bendUs', source: 'ring', rateHz: 9, depth: 0.05 },
     ],
   },
   {

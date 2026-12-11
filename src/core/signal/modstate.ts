@@ -20,6 +20,7 @@ export type ModSource =
   | 'hit'
   | 'trig'
   | 'pull'
+  | 'ring'
 
 // Sources with no oscillator behind them: the audio followers hand their
 // current value straight through, so `rateHz` addresses nothing and the UI
@@ -52,7 +53,13 @@ export const UNIPOLAR: ReadonlySet<ModSource> = new Set<ModSource>([
 export const PULLS: ReadonlySet<ModSource> = new Set<ModSource>(['pull'])
 
 export const isOneShot = (source: ModSource): boolean =>
-  source === 'trig' || source === 'pull'
+  source === 'trig' || source === 'pull' || source === 'ring'
+
+// The ring is a one-shot that swings both ways: a sine at rateHz that starts at
+// the strike and dies away, the way a degaussing coil's alternating field does.
+// The envelope loses this fraction of rateHz per second, so every rate rings
+// for the same number of cycles.
+const RING_DECAY_PER_CYCLE = 0.35
 
 export interface ModWave {
   // Stable identity of the routing this wave belongs to. The caller compacts
@@ -80,6 +87,8 @@ interface WaveState {
   // from there. Held per routing like every other running quantity, so arming
   // and disarming a slot does not lose an envelope in flight.
   env: number
+  // Cycles of the ring since its strike.
+  ringCycles: number
 }
 
 // Where a wire-on-wire drive is kept between frames: `slot * 2` for a depth,
@@ -191,6 +200,7 @@ export class ModState {
           held: rand() * 2 - 1,
           lorenz: new Lorenz(),
           env: 0,
+          ringCycles: 0,
         }
         this.waveState.set(w.id, s)
       }
@@ -241,16 +251,23 @@ export class ModState {
           // the tail is still ringing is a fresh hit at that strength, which is
           // how a drum answers and how the previous envelope stops mattering.
           s.env = struck
+          s.ringCycles = 0
         }
         // rateHz is the decay rate: 1 Hz falls to 1/e in a second, so the
         // existing rate slider (and its clock lock) reads as speed here the
         // same way it does everywhere else — faster is shorter.
-        s.env = s.env * Math.exp(-Math.max(w.rateHz, 0) * DT)
+        const decayHz =
+          w.source === 'ring' ? w.rateHz * RING_DECAY_PER_CYCLE : w.rateHz
+        s.env = s.env * Math.exp(-Math.max(decayHz, 0) * DT)
         // Below this it is inaudible and only costs float traffic; snapping to
         // rest also lets the routing settle exactly on the value the sliders
         // show rather than a hair off it forever.
         if (s.env < 1e-4) s.env = 0
-        v = s.env
+        s.ringCycles += w.rateHz * DT
+        v =
+          w.source === 'ring'
+            ? s.env * Math.sin(2 * Math.PI * s.ringCycles)
+            : s.env
       } else {
         v = w.source === 'level' ? level : hit
       }
