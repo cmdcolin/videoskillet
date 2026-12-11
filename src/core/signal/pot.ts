@@ -16,18 +16,9 @@ export const POT_OHMS = 10000
 // black, so this one is 1 kΩ.
 export const MIX_POT_OHMS = 1000
 
-const BUS_LOAD_OHMS = 75
-
-// How much of each source reaches the bus with the wiper a fraction of the way
-// from A to B, as the crossfader's resistor network divides them. A source at
-// its own end of the track passes at about unity, and through the middle each
-// loads the other, so both shares fall.
-export function potShares(travel: number) {
-  const a = 1 / (BUS_LOAD_OHMS + travel * MIX_POT_OHMS)
-  const b = 1 / (BUS_LOAD_OHMS + (1 - travel) * MIX_POT_OHMS)
-  const total = a + b + 1 / BUS_LOAD_OHMS
-  return { a: (2 * a) / total, b: (2 * b) / total }
-}
+// What a series pot sees across it: the 75 Ω terminator and the 75 Ω source,
+// which the shaders use to divide the signal as the pot turns up.
+export const POT_LOAD_OHMS = 150
 
 // How far a fiddling hand twists either side of where the knob is set, as a
 // fraction of the travel, and how fast the wiper catches up with a twist.

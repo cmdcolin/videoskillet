@@ -5,7 +5,7 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import { sliderFor } from './controls'
 import { DecoderDiagram } from './DecoderDiagram'
 import {
-  CrossfaderBends,
+  ClipLeadsBends,
   DeflectionBends,
   EnhancerBends,
   FeedPlugBends,
@@ -77,14 +77,10 @@ const CASES: Case[] = [
     keys: ['rfMistuneMHz'],
   },
   {
-    name: 'crossfader',
-    drawing: <CrossfaderBends />,
-    handles: [
-      'crossfader wiper',
-      'crossfader wiper rail',
-      'hand on the crossfader',
-    ],
-    keys: ['mixPotPos', 'mixPotHand'],
+    name: 'clip leads',
+    drawing: <ClipLeadsBends />,
+    handles: ['deck A clip', 'deck B clip', 'deck A pot', 'deck B pot'],
+    keys: ['aConnector', 'bConnector', 'aPotOhms', 'bPotOhms'],
   },
   {
     name: 'sync',

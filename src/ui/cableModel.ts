@@ -24,12 +24,13 @@ import {
   SIGMA_DATA_IRE,
   SIGMA_PORCH_BIAS_IRE,
 } from '../core/signal/datasync'
+import { POT_LOAD_OHMS } from '../core/signal/pot'
 import {
   SERIES_CAP_LOAD,
   SERIES_CAP_REACH,
   seriesCapHold,
 } from '../core/signal/seriescap'
-import { TEST_LINE } from './testLine'
+import { OTHER_BAR_US, TEST_LINE, testLine } from './testLine'
 
 const BAND_ROWS = 12
 const STRIPE_ROWS = 6
@@ -190,3 +191,19 @@ export const humColumn = (ire: number, points = 64): number[] =>
     { length: points },
     (_, i) => ire * Math.sin((2 * Math.PI * i) / (points - 1)),
   )
+
+export interface Lead {
+  swapped: boolean
+  potOhms: number
+}
+
+const throughLead = (v: number, { swapped, potOhms }: Lead) =>
+  ((swapped ? -v : v) * POT_LOAD_OHMS) / (POT_LOAD_OHMS + potOhms)
+
+// Two decks' lines added at the mixer's bus, as they would sit if the decks
+// were locked and each held a bar of its own. A swapped lead negates its whole line, sync included, and a pot
+// divides the line against the terminator.
+export const summedLines = (a: Lead, b: Lead): number[] => {
+  const other = testLine(OTHER_BAR_US)
+  return TEST_LINE.map((v, s) => throughLead(v, a) + throughLead(other[s]!, b))
+}

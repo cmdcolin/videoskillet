@@ -4,6 +4,7 @@ import {
   ACTIVE_START,
   BURST_LEN,
   BURST_START,
+  IRE_BLACK,
   IRE_BLANK,
   IRE_SYNC,
   IRE_WHITE,
@@ -14,6 +15,7 @@ import {
   cableLine,
   contactBands,
   humColumn,
+  summedLines,
   stripeBands,
   type Cable,
 } from './cableModel'
@@ -203,5 +205,33 @@ describe('humColumn', () => {
     expect(hum[0]).toBeCloseTo(0)
     expect(hum.at(-1)).toBeCloseTo(0)
     expect(Math.min(...hum)).toBeLessThan(0)
+  })
+})
+
+describe('summedLines', () => {
+  const STRAIGHT = { swapped: false, potOhms: 0 }
+
+  it('doubles the sync of two decks wired straight', () => {
+    expect(summedLines(STRAIGHT, STRAIGHT)[SYNC]).toBe(2 * IRE_SYNC)
+  })
+
+  it('cancels the sync of two decks when one lead is swapped', () => {
+    expect(
+      summedLines(STRAIGHT, { swapped: true, potOhms: 0 })[SYNC],
+    ).toBeCloseTo(0, 9)
+  })
+
+  it('turns the sync of two swapped decks into a pulse above blanking', () => {
+    expect(
+      summedLines({ swapped: true, potOhms: 0 }, { swapped: true, potOhms: 0 })[
+        SYNC
+      ],
+    ).toBe(-2 * IRE_SYNC)
+  })
+
+  it('divides one deck line by the pot', () => {
+    expect(
+      summedLines(STRAIGHT, { swapped: false, potOhms: 150 })[BAR],
+    ).toBeCloseTo(IRE_WHITE + (IRE_BLACK * 150) / 300, 9)
   })
 })

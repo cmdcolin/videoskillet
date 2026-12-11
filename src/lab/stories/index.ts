@@ -2,7 +2,7 @@ import { BellowsPanel } from './bellows'
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { CrawldialPanel } from './crawldial'
-import { CrossfaderPanel } from './crossfader'
+import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
 import { LatecomerPanel } from './latecomer'
@@ -66,12 +66,12 @@ export const STORIES: readonly Story[] = [
     Panel: BoothPanel,
   },
   {
-    id: 'crossfader',
-    name: 'Dirty crossfader',
+    id: 'dirtymixer',
+    name: 'Dirty video mixer',
     group: 'Studio equipment',
-    hint: 'Drag the wiper to fade from one cartoon to the other, then switch to a studio mixer and fade the same two again.',
-    says: 'Two cartoons through a crossfader that is one bare 1 kΩ pot, with the wiper going straight to the bus and nothing buffering either source. The wiper sends the bus a mixture of both whole signals, sync pulses and colour bursts included. Each station is a 75 Ω output into a 1 kΩ track, so near the ends the far one barely gets in, and through the middle each loads the other and the total level sags to about 40%. The two stations are not locked to each other, so the set follows whichever sync is stronger and the weaker picture tears and slides across it, and with the level down and the two bursts out of step the picture often goes grey. A carbon track crackles where the wiper moves, and a hand working it changes the mixture partway along a line, so part of a line gets the wrong burst and its hue goes wrong. Switch to the studio mixer and the same two cartoons fade as a straight dissolve at full level, because the mixer buffers each source, locks the second to the first and fades them in the picture instead of in a resistor.',
-    Panel: CrossfaderPanel,
+    hint: 'Press the cross on a lead to swap its signal and ground, drag a clip down off its jack, or turn the pot. Try them on both decks.',
+    says: "Two decks clipped straight onto a mixer bus with alligator leads and nothing to lock them together, the way a dirty mixer is wired. The decks free-run, so each has its own sync, and the set follows whichever sync is stronger on a line while the other picture tears and slides across it. Crossing a lead swaps the signal and ground wires at the clip. The whole waveform turns upside down, sync pulses included: the picture goes negative and its sync tip becomes a pulse the other deck's sync has to fight, so the set can lock onto the wrong one and the picture jumps. Pull the clip down off its jack and the contact makes and breaks in bands of lines, so bands of snow and wrong-coloured line starts tear through the picture. A pot clipped into a lead divides the signal against the terminator, which takes down the picture, the burst and the sync together. A hand on it sends it crackling. The plot at the right adds the two decks' lines as they would land if the decks were locked, which shows where the sync pulses cancel or stack when one lead is crossed.",
+    Panel: DirtymixerPanel,
   },
   {
     id: 'loop',

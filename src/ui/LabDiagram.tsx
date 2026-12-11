@@ -17,7 +17,7 @@ import type { ReactNode } from 'react'
 // ask of the app is inert.
 
 export { ChyronBends } from './ChyronDiagram'
-export { CrossfaderDrawing as CrossfaderBends } from './CrossfaderDiagram'
+export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
 export { DeflectionBends } from './DeflectionDiagram'
 export { EnhancerBends } from './EnhancerDiagram'
 export { FeedPlugBends } from './FeedCableDiagram'

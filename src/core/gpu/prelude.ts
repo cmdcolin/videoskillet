@@ -47,7 +47,7 @@ import {
 } from '../signal/filters'
 import { DOWN_PER_SAMPLE } from '../signal/linestate'
 import { OSD_TRACKING } from '../signal/osdstate'
-import { MIX_POT_OHMS, POT_OHMS } from '../signal/pot'
+import { MIX_POT_OHMS, POT_LOAD_OHMS, POT_OHMS } from '../signal/pot'
 import { SERIES_CAP_LOAD, SERIES_CAP_REACH } from '../signal/seriescap'
 import {
   CC_BLOCK,
@@ -1226,7 +1226,7 @@ fn terminate(v: f32, term: f32, echo: f32) -> f32 {
 //
 // Breaks are placed on a line clock that runs across frames, so a cluster that
 // starts at the bottom of one field carries on into the top of the next.
-const POT_LOAD = 150.0;
+const POT_LOAD = ${POT_LOAD_OHMS}.0;
 const POT_REACH = 4u;
 const POT_CLUSTER_LINES = 24u;
 const POT_BREAKS_PER_LINE = 0.15;

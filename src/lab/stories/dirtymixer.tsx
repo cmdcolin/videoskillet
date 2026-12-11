@@ -1,0 +1,46 @@
+import { DEFAULT_CONTROLS } from '../../core/controls'
+import { ClipLeadsBends } from '../../ui/LabDiagram'
+import { DrawingPanel } from './DrawingPanel'
+
+import type { Controls } from '../../core/controls'
+import type { LabReset } from '../../ui/LabDiagram'
+import type { StoryProps } from '../story'
+
+const SECOND_STATION = 7
+const HAND_ON_POT = 0.5
+const WIGGLED_CLIP = 2
+
+const START = {
+  ...DEFAULT_CONTROLS,
+  aGain: 1,
+  bGain: 1,
+  bGenlock: 0,
+  mixPot: 0,
+}
+
+const RESETS: readonly LabReset[] = [
+  { label: 'deck A', keys: ['aPolarity', 'aConnector', 'aPotOhms'] },
+  { label: 'deck B', keys: ['bPolarity', 'bConnector', 'bPotOhms'] },
+]
+
+// A pot with a hand on it, and a clip that is loose on both its contacts.
+const withHands = (controls: Controls) => ({
+  ...controls,
+  aPotFiddle: controls.aPotOhms > 0 ? HAND_ON_POT : 0,
+  bPotFiddle: controls.bPotOhms > 0 ? HAND_ON_POT : 0,
+  aConnectorMode: WIGGLED_CLIP,
+  bConnectorMode: WIGGLED_CLIP,
+})
+
+export const DirtymixerPanel = (props: StoryProps) => (
+  <DrawingPanel
+    {...props}
+    name="dirtymixer"
+    start={START}
+    resets={RESETS}
+    second={SECOND_STATION}
+    adapt={withHands}
+  >
+    <ClipLeadsBends />
+  </DrawingPanel>
+)
