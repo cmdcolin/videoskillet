@@ -6,7 +6,8 @@
 // after submit, so a buffer that has been copied into cannot be mapped, read
 // and reused within one frame — hence a pool. When every staging buffer is
 // still in flight the frame is *skipped*, which is the whole trick: the audio
-// side is a ring with a rate servo and glides over a missing frame, whereas a
+// side is a ring that reads at the measured arrival rate and glides over a
+// missing frame, whereas a
 // stall here would show up in the picture.
 //
 // A frame or two of latency is deliberate too. Buzz is a rasp; nobody can hear
