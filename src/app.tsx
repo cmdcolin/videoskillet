@@ -1492,6 +1492,9 @@ export function App() {
           onDry={eng.changeDry}
           onSelect={audio.select}
           onSeek={audio.seek}
+          mics={audio.mics}
+          micId={audio.micId}
+          onMic={audio.pickMic}
         />
         <AudioHint
           mode={audio.mode}

@@ -74,8 +74,9 @@ sound as well.
 
 Firefox and Safari share the picture without sound, so in those browsers you
 make the machine's output into a microphone and pick **Microphone** under **♪**
-instead. When the browser asks which microphone to use, choose the loopback
-device.
+instead. Choose the loopback device when the browser asks which microphone to
+use, or later from the **input device** menu that appears under **♪**. The app
+remembers the choice.
 
 - **Linux with PipeWire** — save this as
   `~/.config/pipewire/pipewire.conf.d/system-audio.conf`, then log out and back

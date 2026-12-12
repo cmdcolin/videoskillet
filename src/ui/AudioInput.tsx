@@ -60,6 +60,9 @@ export function AudioInput(props: {
   onDry: (v: number) => void
   onSelect: (mode: AudioMode) => void
   onSeek: (time: number) => void
+  mics: readonly { id: string; label: string }[]
+  micId: string
+  onMic: (id: string) => void
 }) {
   const live = props.mode === 'off' ? null : props.audioState
   return (
@@ -71,6 +74,15 @@ export function AudioInput(props: {
         options={OPTIONS}
         onChange={props.onSelect}
       />
+      {props.mode === 'mic' && props.mics.length > 1 ? (
+        <MenuRow
+          tag="◉"
+          title="input device"
+          value={props.micId}
+          options={props.mics.map(m => ({ value: m.id, label: m.label }))}
+          onChange={props.onMic}
+        />
+      ) : null}
       <FileName name={props.name} onReopen={() => props.onSelect('file')} />
       {props.duration === 0 ? (
         live === null ? null : (

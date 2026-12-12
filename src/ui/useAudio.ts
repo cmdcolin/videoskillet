@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { usePersistedString } from './storage'
+
 import type { EngineApi } from '../core/gpu/engineapi'
 
 export const AUDIO_MODES = ['off', 'mic', 'system', 'file', 'video'] as const
@@ -8,7 +10,7 @@ export type AudioMode = (typeof AUDIO_MODES)[number]
 export const AUDIO_DESC: Record<AudioMode, string> = {
   off: 'Off — no audio in',
   mic: 'Microphone — live room sound',
-  system: 'System audio — a tab or screen this machine is playing',
+  system: 'System audio — a shared tab or screen, in Chrome and Edge',
   file: 'File… — play a music or video file',
   video: 'Video — the clip on screen, its own sound',
 }
@@ -48,6 +50,9 @@ export function useAudio(
   const [error, setError] = useState<string | null>(null)
   // A file source's length; 0 until metadata lands.
   const [duration, setDuration] = useState(0)
+  const [chosenMic, setChosenMic] = usePersistedString('audioInputDevice')
+  const [micId, setMicId] = useState('')
+  const [mics, setMics] = useState<{ id: string; label: string }[]>([])
   const fileInputRef = useRef<HTMLInputElement>(null)
   // The playing file, held to pause it and free its blob URL on the next pick.
   const elRef = useRef<HTMLAudioElement | null>(null)
@@ -82,11 +87,23 @@ export function useAudio(
     setDuration(0)
   }
 
-  const enableMic = () => {
+  const enableMic = (deviceId: string | null) => {
     if (engine !== null) {
       stop()
-      engine.audioState.enableMic().then(
-        () => setMode('mic'),
+      engine.audioState.enableMic(deviceId).then(
+        async active => {
+          setMode('mic')
+          setMicId(active)
+          const devices = await navigator.mediaDevices.enumerateDevices()
+          setMics(
+            devices
+              .filter(d => d.kind === 'audioinput' && d.deviceId !== '')
+              .map((d, i) => ({
+                id: d.deviceId,
+                label: d.label === '' ? `Input ${i + 1}` : d.label,
+              })),
+          )
+        },
         (e: unknown) => setError(`microphone unavailable: ${String(e)}`),
       )
     }
@@ -170,6 +187,13 @@ export function useAudio(
     },
     duration,
     active: mode !== 'off',
+    mics,
+    micId,
+    pickMic: (id: string) => {
+      setError(null)
+      setChosenMic(id)
+      enableMic(id)
+    },
     fileInputRef,
     onFile: playFile,
     seek: (time: number) => {
@@ -183,7 +207,7 @@ export function useAudio(
       if (next === 'off') {
         stop()
       } else if (next === 'mic') {
-        enableMic()
+        enableMic(chosenMic)
       } else if (next === 'system') {
         enableSystem()
       } else if (next === 'video') {

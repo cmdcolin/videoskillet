@@ -252,7 +252,7 @@ export class AudioState {
     return src
   }
 
-  async enableMic(): Promise<void> {
+  async enableMic(deviceId: string | null = null): Promise<string> {
     // Processing off for the same reasons as enableSystem, and one more: Firefox
     // cancels its own playback out of the input, so a loopback of the machine's
     // output picked as the mic, which is how Firefox on Linux hears a YouTube
@@ -262,6 +262,7 @@ export class AudioState {
         echoCancellation: false,
         noiseSuppression: false,
         autoGainControl: false,
+        ...(deviceId === null ? {} : { deviceId: { ideal: deviceId } }),
       },
     })
     const g = this.ensureGraph()
@@ -271,6 +272,7 @@ export class AudioState {
     src.connect(g.analyser)
     this.input = src
     this.stream = stream
+    return stream.getAudioTracks()[0]?.getSettings().deviceId ?? ''
   }
 
   // What the machine itself is playing. A page can only hear that by asking for
