@@ -2922,10 +2922,11 @@ export const PRESETS: PresetDef[] = [
     displayName: 'difference key',
     group: 'A/B mixing',
     blurb:
-      'Source A inverted on its own bus fader and summed against B. Where the two pictures agree they cancel to flat grey, and where they differ the mix lights up, with a slow chroma beat passing through.',
+      "Source A's picture inverted in its encoder and summed with B. The inverter flips the picture and leaves sync upright, so both decks keep the line locked. Where the two pictures agree they cancel to flat grey, and where they differ the mix lights up, with a slow chroma beat passing through. A fader turned negative would invert A's sync too, cancelling B's, and the set would lose the line.",
     patch: {
-      aGain: -1,
-      bGain: 1,
+      invert: 1,
+      aGain: 0.65,
+      bGain: 0.5,
       bLineHz: 0,
       bDetuneHz: 30,
       bRollLps: 0,
