@@ -9,7 +9,6 @@ import { Dialog } from './Dialog'
 import { BulbIcon, GridIcon, MenuIcon } from './icons'
 import {
   PRESETS,
-  UNROLLED_GROUPS,
   presetControls,
   presetLabel,
   presetLabelFor,
@@ -31,14 +30,39 @@ import type { CSSProperties, ReactNode } from 'react'
 
 const LOOP_GROUP = 'Feedback loops'
 
-const groupRank = (name: string) =>
-  name === 'Clean'
-    ? 0
-    : name === LOOP_GROUP
-      ? 1
-      : UNROLLED_GROUPS.has(name)
-        ? 3
-        : 2
+const STARTERS = [
+  'heldGhostsInTheDark',
+  'diamondTearInTheDark',
+  'theLightIsALapBehind',
+  'burnthrough',
+  'rainbowStorm',
+  'violetTears',
+  'crushedContours',
+]
+
+const GROUP_ORDER = [
+  'Clean',
+  LOOP_GROUP,
+  'Circuit bent',
+  'Past the redline',
+  'A/B mixing',
+  'Cross-wired',
+  'Full board',
+  'Tape wear',
+  'RF / Broadcast',
+  'Sync / Deflection',
+  'Decoder',
+  'Bad cables',
+  'Phosphor / CRT',
+  'Switcher',
+]
+
+const groupRank = (name: string) => {
+  const i = GROUP_ORDER.indexOf(name)
+  return i === -1 ? GROUP_ORDER.length : i
+}
+
+const starterRank = (p: PresetDef) => (STARTERS.includes(p.name) ? 0 : 1)
 
 const bigGeometry = (p: PresetDef) =>
   subtleLoop(presetControls(p.patch)) ? 0 : 1
@@ -53,14 +77,14 @@ const PRESET_GROUPS = PRESETS.reduce<{ name: string; defs: PresetDef[] }[]>(
   [],
 )
   .toSorted((a, b) => groupRank(a.name) - groupRank(b.name))
-  .map(g =>
-    g.name === LOOP_GROUP
-      ? {
-          ...g,
-          defs: g.defs.toSorted((a, b) => bigGeometry(a) - bigGeometry(b)),
-        }
-      : g,
-  )
+  .map(g => ({
+    ...g,
+    defs: g.defs.toSorted(
+      (a, b) =>
+        starterRank(a) - starterRank(b) ||
+        (g.name === LOOP_GROUP ? bigGeometry(a) - bigGeometry(b) : 0),
+    ),
+  }))
 
 const DRAG_SLOP = 4
 const TAP_DRIFT = 12
@@ -70,15 +94,6 @@ const HINT_STORE = 'video_feedback_preset_hint_dismissed'
 const ALL_STORE = 'video_feedback_presets_expanded'
 const TEXT_STORE = 'video_feedback_presets_as_text'
 
-const STARTERS = [
-  'heldGhostsInTheDark',
-  'diamondTearInTheDark',
-  'theLightIsALapBehind',
-  'burnthrough',
-  'rainbowStorm',
-  'violetTears',
-  'crushedContours',
-]
 const SHORTLIST_MAX = 8
 
 function PresetsHelpDialog(props: { onClose: () => void }) {
