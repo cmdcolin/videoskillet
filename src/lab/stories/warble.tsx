@@ -31,6 +31,18 @@ const speaker = () => {
   return el
 }
 
+const setLoop = (el: HTMLAudioElement) => {
+  el.loop = true
+}
+
+const setSource = (el: HTMLAudioElement, url: string) => {
+  el.src = url
+}
+
+const rewind = (el: HTMLAudioElement) => {
+  el.currentTime = 0
+}
+
 export function WarblePanel({
   engine,
   showPicture,
@@ -46,11 +58,11 @@ export function WarblePanel({
 
   useEffect(() => {
     let live = true
-    track.loop = true
+    setLoop(track)
     void Promise.all([technoLoop(), bassHit()]).then(([loopUrl, hitUrl]) => {
       if (live) {
-        track.src = loopUrl
-        hit.src = hitUrl
+        setSource(track, loopUrl)
+        setSource(hit, hitUrl)
       } else {
         URL.revokeObjectURL(loopUrl)
         URL.revokeObjectURL(hitUrl)
@@ -89,7 +101,7 @@ export function WarblePanel({
 
   const thump = () => {
     wire()
-    hit.currentTime = 0
+    rewind(hit)
     void hit.play().catch(() => {})
   }
 
