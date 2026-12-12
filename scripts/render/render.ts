@@ -394,12 +394,14 @@ if (wantBuzz) {
     n = (n * 1664525 + 1013904223) >>> 0
     return n / 4294967296
   }
-  engine.audioState.setBuzzSink((tap, drive, crackle) => {
-    const out = new Float32Array(tap.length / TAP_STRIDE)
-    detect(tap, out, dc, drive, crackle, rand)
-    buzzChunks.push(out)
-    buzzTaps++
-  })
+  engine.audioState.setBuzzSink(
+    (tap: Float32Array, drive: number, crackle: number) => {
+      const out = new Float32Array(tap.length / TAP_STRIDE)
+      detect(tap, out, dc, drive, crackle, rand)
+      buzzChunks.push(out)
+      buzzTaps++
+    },
+  )
 }
 
 const source = rawIn
