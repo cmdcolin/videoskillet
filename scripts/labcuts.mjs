@@ -105,7 +105,7 @@ const CHANNELS = [
   },
 ]
 
-const CUT_S = 600
+const CUT_S = 300
 const WHOLE_S = 630
 const PLACES = [0.3, 0.65]
 const HOSTED = 'https://myloveydove.com/videoskillet/lab/'
