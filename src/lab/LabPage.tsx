@@ -28,6 +28,8 @@ export function LabPage() {
   const [ears, setEars] = useState(EARS_AT_REST)
   const [on, setOn] = useState(true)
   const [sound, setSound] = useState(false)
+  const [perch, setPerch] = useState<HTMLElement | null>(null)
+  const [note, setNote] = useState<HTMLElement | null>(null)
   const [menu, setMenu] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
   const [code, setCode] = useState(
@@ -172,6 +174,8 @@ export function LabPage() {
           <div className={styles.body}>
             <TvSet
               antenna={drives ? { ears, onEars: setEars } : undefined}
+              onPerch={setPerch}
+              onNote={setNote}
               power={{
                 on,
                 onPower: () => {
@@ -197,6 +201,8 @@ export function LabPage() {
                     setOn={setOn}
                     sound={sound}
                     setSound={setSound}
+                    perch={perch}
+                    note={note}
                   />
                 ) : null}
                 {rebuilding === null ? null : (
@@ -227,6 +233,8 @@ export function LabPage() {
                   setOn={setOn}
                   sound={sound}
                   setSound={setSound}
+                  perch={perch}
+                  note={note}
                 />
               ) : null}
               <details key={story.id} className={styles.about}>

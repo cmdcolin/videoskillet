@@ -115,6 +115,8 @@ function Antenna({
 interface TvSetProps {
   antenna?: { ears: Ears; onEars: (ears: Ears) => void }
   power?: { on: boolean; onPower: () => void }
+  onPerch: (perch: HTMLElement | null) => void
+  onNote: (note: HTMLElement | null) => void
   children: ReactNode
 }
 
@@ -145,7 +147,13 @@ const SETS = [
 const storedSet = (): SetName =>
   localStorage.getItem(SET_KEY) === 'walnut' ? 'walnut' : 'plain'
 
-export function TvSet({ antenna, power, children }: TvSetProps) {
+export function TvSet({
+  antenna,
+  power,
+  onPerch,
+  onNote,
+  children,
+}: TvSetProps) {
   const [set, setSet] = useState(storedSet)
   const credit = CREDITS[set]
   const choose = (next: SetName) => {
@@ -159,6 +167,7 @@ export function TvSet({ antenna, power, children }: TvSetProps) {
         <div className={styles.tube}>{children}</div>
         <span className={styles.shell} />
         <span className={styles.glint} />
+        <div ref={onPerch} className={styles.perch} />
         {power === undefined ? null : (
           <button
             type="button"
@@ -183,6 +192,7 @@ export function TvSet({ antenna, power, children }: TvSetProps) {
             </button>
           ))}
         </div>
+        <span ref={onNote} className={styles.nowShowing} />
         <span>
           Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
           {credit.licenceUrl === undefined ? (

@@ -4,6 +4,10 @@ const BY_SA_4 = {
   name: 'CC BY-SA 4.0',
   url: 'https://creativecommons.org/licenses/by-sa/4.0',
 }
+const BY_SA_2_5 = {
+  name: 'CC BY-SA 2.5',
+  url: 'https://creativecommons.org/licenses/by-sa/2.5',
+}
 const BY_SA_3 = {
   name: 'CC BY-SA 3.0',
   url: 'https://creativecommons.org/licenses/by-sa/3.0',
@@ -33,6 +37,12 @@ const PHOTOS = [
     author: 'BrokenSphere',
     page: 'https://commons.wikimedia.org/wiki/File:Electric_residential_lighting_dimmer_switch.JPG',
     licence: BY_SA_3,
+  },
+  {
+    what: 'Mallet',
+    author: 'Metoc',
+    page: 'https://commons.wikimedia.org/wiki/File:Gummihammer.png',
+    licence: BY_SA_2_5,
   },
 ]
 

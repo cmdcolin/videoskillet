@@ -664,7 +664,7 @@
 
 .handhelds {
   display: grid;
-  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-md);
 }
@@ -676,13 +676,7 @@
 }
 
 .dimmerBox {
-  width: min(100%, 9rem);
-}
-
-.whack {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2xs);
+  width: min(100%, 7.5rem);
 }
 
 .rack {
@@ -692,7 +686,7 @@
 }
 
 .decoderBox {
-  width: 72%;
+  width: 100%;
 }
 
 .vcrBox {
@@ -934,6 +928,62 @@
   margin: 4px 0 0;
   color: var(--fg3);
   font-size: var(--fs-xs);
+}
+
+.perch {
+  position: absolute;
+  top: -27.8%;
+  left: 65.8%;
+  z-index: 2;
+  width: 36%;
+}
+
+.mallet {
+  position: relative;
+}
+
+.lab .mallet > button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: rotate(-6deg);
+  transform-origin: 95% 55%;
+  transition: transform 180ms ease-out;
+}
+
+.lab .mallet > button:hover {
+  background: none;
+  transform: rotate(-3deg);
+}
+
+.lab .mallet > button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.mallet img {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.55));
+  user-select: none;
+}
+
+.mallet .help {
+  position: absolute;
+  top: 0;
+  right: -1.4rem;
+}
+
+.nowShowing {
+  order: -1;
+  flex-basis: 100%;
+  color: var(--fg2);
+}
+
+.nowShowing:empty {
+  display: none;
 }
 
 .setChoice {

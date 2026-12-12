@@ -152,6 +152,12 @@ const labPhotos = [
     'decoder.webp, decoder-knob.webp',
     'the decoder box',
   ],
+  [
+    'Electric residential lighting dimmer switch.JPG',
+    'dimmer.webp, dimmer-handle.webp',
+    'the lamp dimmer',
+  ],
+  ['Gummihammer.png', 'mallet.webp', 'the rubber mallet'],
 ]
 for (const [name, files, what] of labPhotos)
   use(

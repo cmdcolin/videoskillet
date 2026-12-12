@@ -12,6 +12,8 @@ export interface StoryProps {
   setOn: Dispatch<SetStateAction<boolean>>
   sound: boolean
   setSound: (sound: boolean) => void
+  perch: HTMLElement | null
+  note: HTMLElement | null
 }
 
 export interface Story {

@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
 import { pickup, usePlanes } from '../aerial'
-import { CUTS, NEXT_STORY_GRACE_MS, ROOM, SUFFIX, tvVideo } from '../broadcast'
+import {
+  CUTS,
+  NEXT_STORY_GRACE_MS,
+  ROOM,
+  SUFFIX,
+  showOfCut,
+  tvVideo,
+} from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
-import { Help } from '../Help'
 import { useLamp, useTraffic } from '../interference'
 import styles from '../lab.module.css'
 import {
@@ -30,6 +37,7 @@ import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
 import { CableBox } from './cablebox'
 import { Dimmer } from './dimmer'
+import { useMallet } from './mallet'
 import { PhotoCredits } from './photoCredits'
 import { Remote } from './remote'
 import { Deck } from './vcr'
@@ -315,6 +323,8 @@ export function ClickerPanel({
   setOn,
   sound,
   setSound,
+  perch,
+  note,
 }: StoryProps) {
   const [number, setNumber] = useState<number>(FIRST)
   const [previous, setPrevious] = useState<number>(FIRST)
@@ -330,6 +340,7 @@ export function ClickerPanel({
   const [video] = useState(tvVideo)
   const [tapes] = useState(() => tuner(CUTS))
   const playing = useRef<Tape | null>(null)
+  const [showing, setShowing] = useState<{ channel: number; url: string }>()
   const aimed = useRef(ears)
   const steady = useRef<Partial<Controls>>({})
   const box = useCableBox(engine, on)
@@ -423,6 +434,7 @@ export function ClickerPanel({
           if (tuned) {
             const was = playing.current
             playing.current = t
+            setShowing({ channel: number, url: t.url })
             cues = CAPTIONS.get(cutName(t.url)) ?? []
             video.src = t.blob
             showPicture({ kind: 'video', el: video })
@@ -582,6 +594,9 @@ export function ClickerPanel({
       )
     }
   }
+  const mallet = useMallet(perch, thump)
+  const show =
+    on && showing?.channel === number ? showOfCut(showing.url) : undefined
 
   const toggleCaptions = () => {
     press()
@@ -629,7 +644,7 @@ export function ClickerPanel({
         ArrowLeft: () => changeVolume(-1),
         m: toggleMute,
         c: toggleCaptions,
-        w: thump,
+        w: mallet.swing,
         p: power,
         Backspace: () => tune(previous),
       }
@@ -667,19 +682,10 @@ export function ClickerPanel({
         />
         <div className={styles.side}>
           <Dimmer {...lamp} />
-          <span className={styles.whack}>
-            <button type="button" onClick={thump}>
-              Whack the set
-            </button>
-            <Help>
-              Knocks the set. The jolt can knock parts loose, which can fix the
-              picture or make it worse.
-            </Help>
-          </span>
+          <CableBox {...box} />
         </div>
       </div>
       <div className={styles.rack}>
-        <CableBox {...box} />
         <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
       </div>
       <ul className={styles.listings} aria-label="Listings">
@@ -696,6 +702,15 @@ export function ClickerPanel({
         ))}
       </ul>
       <PhotoCredits />
+      {mallet.element}
+      {note === null || show === undefined
+        ? null
+        : createPortal(
+            <>
+              Now on {number}: <a href={show.url}>{show.title}</a>
+            </>,
+            note,
+          )}
     </div>
   )
 }
