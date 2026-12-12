@@ -71,13 +71,13 @@ const ALL_STORE = 'video_feedback_presets_expanded'
 const TEXT_STORE = 'video_feedback_presets_as_text'
 
 const STARTERS = [
-  'vhs',
-  'ringInTheHighlights',
-  'rainbowStorm',
-  'clockAndCrystal',
-  'verticalHoldGone',
+  'heldGhostsInTheDark',
+  'diamondTearInTheDark',
   'theLightIsALapBehind',
-  'overDeviatedWhite',
+  'burnthrough',
+  'rainbowStorm',
+  'violetTears',
+  'crushedContours',
 ]
 const SHORTLIST_MAX = 8
 
