@@ -16,7 +16,7 @@ const SHOTS = [
   { file: 'svideo-miswire', preset: 's-video miswire', frames: 150 },
   { file: 'dead-channel', preset: 'dead channel', frames: 150 },
   { file: 'mixer-loop', preset: 'mixer loop', frames: 900 },
-  { file: 'fb-bloom', preset: 'fb bloom', frames: 500 },
+  { file: 'fb-bloom', preset: 'tunnel in', frames: 500 },
   { file: 'dirty-mix', preset: 'dirty mix', frames: 150, srcb: 'sweep' },
 ]
 

@@ -180,7 +180,7 @@ const RECIPES = {
   // The bands are hard to see over a picture this bright.
   leakingFader: { at: '0.5', a: darkened(60) },
   slowSwim: { at: '1' },
-  // Apart from the split frame that vertical hold gone already shows.
+  // Apart from the split frame that vertical roll already shows.
   onlyTheChromaPin: { at: '3' },
   ringMix: { at: '3' },
   // Too fine to see across the whole frame.
