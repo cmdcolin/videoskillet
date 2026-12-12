@@ -231,7 +231,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'hueRidesTheLight',
-    displayName: 'tinted dub',
+    displayName: 'DG/DP dub',
     group: 'Tape wear',
     blurb:
       "The video amplifier's gain and delay both vary with the brightness they are working on, which every VTR spec sheet called DG and DP. This is the third copy through it, so each generation rotates the last one's hue again by the light it carries. Subcarrier on bright picture comes through smaller and later than the same colour on dark picture, so saturation drains out of the highlights while hue swings with the luma underneath. Three passes turn that from an error into a palette: a red chair lit from above turns gold at the top and stays brown underneath. Burst sits at blanking where the error is zero, so the decoder's reference never moves and no tint knob undoes any of it. The line amp it all passes through has a failing supply, which scales the brightness the errors depend on rather than adding to it, so the hum bar comes through as a band of different colour rolling up the picture and taking the palette with it.",
@@ -273,7 +273,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'oneLineBack',
-    displayName: 'sticky tape',
+    displayName: 'sticky shed',
     group: 'Tape wear',
     blurb:
       'Binder hydrolysis, and the circuit that is supposed to hide half of it. The same failure does two things at once. The oxide sheds, so the head reads nothing several times a line, and the tape grabs the drum until the tension breaks it free, a relaxation oscillator that shows as bands of shear leaning further line by line and then snapping back. Where the head read nothing the compensator patches the gap from a delay line holding the line above. A line of NTSC is 227.5 subcarrier cycles, so the patch arrives exactly half a cycle out of phase: invisible in brightness, and in the complementary hue. That is why a shedding tape on a cheap deck streaks in the complementary hue. The chroma AGC lags well behind, so colour blooms back through each scarred band instead of snapping, and where two dropouts stack the delay line holds a line that lost the same samples, so the raw dropout shows through.',
@@ -1142,7 +1142,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'fbBloom',
-    displayName: 'tunnel in',
+    displayName: 'camera bloom',
     group: 'Feedback loops',
     blurb:
       'Camera-style zoom + rotate feedback blooming outward into a tunnel.',
@@ -1222,7 +1222,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'subcarrierSiren',
-    displayName: 'colour siren',
+    displayName: 'subcarrier resonance',
     group: 'Feedback loops',
     blurb:
       'Resonance in the loop set on the colour subcarrier and driven past unity. The filter stops responding to the picture and starts generating its own, in bands of pure hue.',
@@ -1244,7 +1244,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'huntingServos',
-    displayName: 'breather',
+    displayName: 'hunting servos',
     group: 'Feedback loops',
     blurb:
       "Two underdamped gain servos, the beam limiter and the camera's auto-iris, each metering a loop it is inside. Neither can settle while the other moves, and their unequal rhythms beat: bloom, clamp, collapse, reopen, on a rhythm no content is writing.",
@@ -1311,7 +1311,7 @@ export const PRESETS: PresetDef[] = [
   // each lap would pile it onto the same spot here and wall out to white.
   {
     name: 'aimedAHairOff',
-    displayName: 'step echo',
+    displayName: 'offset echo',
     group: 'Feedback loops',
     blurb:
       'The feedback camera is squared up to its monitor and nudged a fraction off axis, so each lap lands a few pixels up and to one side. Anything that moves leaves a short stack of echoes stepping away in that one direction, and a still picture keeps its own exposure.',
@@ -1326,7 +1326,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'turnedAHair',
-    displayName: 'swing echo',
+    displayName: 'rotated echo',
     group: 'Feedback loops',
     blurb:
       "The feedback camera frames the monitor at exactly its size and sits turned under a degree on its mount. Each lap is the last one rotated about the centre, so a moving edge leaves echoes swung round in an arc, and the arcs widen towards the picture's edge.",
@@ -1340,7 +1340,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theIrisHoldsTheEdge',
-    displayName: 'iris leash',
+    displayName: 'auto-iris loop',
     group: 'Feedback loops',
     blurb:
       'This camera loop runs past unity, pushed in a percent and turned a third of a degree, with the auto-iris metering it. Unmetered, it would walk to white in a second. The iris closes as the picture brightens, which pulls the loop back to the edge and holds it there, breathing a little as the servo overshoots.',
@@ -1608,7 +1608,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'ringingInTheHighlights',
-    displayName: 'highlight howl',
+    displayName: 'highlight resonance',
     group: 'Feedback loops',
     blurb:
       "A resonant network across the loop instead of a multiplier, brought just far enough that the round trip passes unity inside its band and the loop starts generating a pattern from nothing. Unkeyed, that pattern is the whole frame and the picture is gone. Keyed, the oscillation can only stand where the picture is bright, so a fine mesh grows on a white shirt and a lit window and stops at their edges, and the mesh is at the network's own frequency rather than anything in the scene. The rest of the picture is unaffected by the oscillation.",
@@ -1634,7 +1634,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'chasingItsOwnColour',
-    displayName: 'colour chase',
+    displayName: 'chroma-keyed loop',
     group: 'Feedback loops',
     blurb:
       'A chroma keyer in the loop return where the luma one was. The box slices the phase of the signal instead of its level, so what decides whether a region may keep regenerating is the colour it came back as. That makes it self-limiting, because the loop delay is a hue rotation. A region regenerates, its own return turns a little further round the wheel every lap, and at some lap it leaves the wedge and stops. The territory then goes to whatever has turned into the wedge behind it. Nothing draws the boundary, nothing holds it still, and the frame ends up shredded along its own colour edges rather than its brightness ones.',
@@ -1699,7 +1699,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theHoleTheSubjectKeeps',
-    displayName: 'keyhole',
+    displayName: 'inverted live key',
     group: 'Feedback loops',
     blurb:
       'The live key inverted, so the loop is allowed everywhere the picture is not lit and the subject holds a clean hole in it. What fills the rest is generations of product beating against generations of product, which drains most of the colour out of itself and changes far faster than anything in the scene, fast enough that no two frames hold the same palette. The hole does not change. It is redrawn from live picture every frame, so it stays photographic and stays wherever the subject went, and the boundary between the two is the only still thing on the screen.',
@@ -1719,7 +1719,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'itOnlyEatsTheRed',
-    displayName: 'red eater',
+    displayName: 'red hue key',
     group: 'Feedback loops',
     blurb:
       "Both of the keyer's connectors at once: it slices hue rather than level, and it slices the live picture rather than the loop's own past. So the loop is confined to a colour (103 degrees is where red lands on the wheel the subcarrier carries) and confined to wherever that colour is right now. A red chair goes to rainbow striping and everything green or neutral beside it stays a photograph, with no mask anywhere and nothing tracking anything. Move the key hue and the loop switches to a different part of the room.",
@@ -1740,7 +1740,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theFaceStaysOutOfIt',
-    displayName: 'skin dodge',
+    displayName: 'skin key, chroma loop',
     group: 'Feedback loops',
     blurb:
       'A loop that returns only its colour, behind a hue keyer that slices the live picture and is turned inside out, so the loop tints everything except one wedge of hue. The wedge sits at 123 degrees, the I axis, which is where skin lands on the wheel the subcarrier carries and why NTSC gave the I channel the wider band. A face stays a photograph while the room around it feeds back, with no mask and nothing tracking it. On the camera page a tap moves the wedge to the colour under the finger.',
@@ -1765,7 +1765,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theWrongClock',
-    displayName: 'rainbow fan',
+    displayName: 'fast read clock',
     group: 'Feedback loops',
     blurb:
       "The loop's frame store read out three thousandths fast. Every line is stretched from where it started, which on its own is a small squeeze. But the subcarrier is in the samples being re-clocked, so the carrier comes back off the lattice the decoder measures against and hue turns further the further a sample sits from the line start. One pass is a rainbow fanning left to right across the picture. The next pass re-clocks the picture that came out of the first, so the fan opens again, and again, until the right-hand side has been round the wheel several times while the left edge is still the colour it started. Neither loop's geometry knobs do this and no lens could. A camera moves a picture, and a clock rewrites where its colour sits while it moves it.",
@@ -1833,7 +1833,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'greyUnderTheColour',
-    displayName: 'grey trails',
+    displayName: 'luma-only loop',
     group: 'Feedback loops',
     blurb:
       "The other wire off the same separator, with the live colour recombined over it. Brightness alone goes round, so the trails a moving subject leaves are grey rungs stacking four lines up a lap, and the colour laid over them is the picture's own, current and in the wrong place, because it belongs to where the subject is now rather than to the ladder of where it was. The sync tip is on the luma wire too, so this return still disturbs the receiver. The accumulation pulls at where each line starts, and the ladder tears along with the picture instead of sitting behind it.",
@@ -1855,7 +1855,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'noColourToTrade',
-    displayName: 'light wash',
+    displayName: 'luma ring mod',
     group: 'Feedback loops',
     blurb:
       "The separator's luma wire round the loop, into the ring modulator's own oscillator. That arrangement trades a picture's light for its hue and its hue for its light, and the trade needs both — this return carries one. Brightness and the sync tip go round; the separator took the colour off before the loop ever saw it. So every lap lifts brightness up into the chroma band and no lap has any colour to bring back down, and the invented hue accumulates because nothing is spending it. Over the top of it the recombiner lays the live picture's own colour, current and in the right place, on a wash the machine made out of where the light used to be.",
@@ -1875,7 +1875,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theLightIsALapBehind',
-    displayName: 'light swap',
+    displayName: 'chroma ring mod',
     group: 'Feedback loops',
     blurb:
       "The other wire off the same separator, so the loop carries the colour and the live picture supplies the brightness, and the modulator then trades the two. What it lifts into the chroma band is brightness that arrived this frame. What it drops down into brightness is the colour that has been round the loop, turning through the delay's rotation the whole way. So the frame's light is a record of hue that is seconds old and its hue is a record of light that is now, and a subject crossing the picture writes its shape into the colour and reads it back out as brightness a lap later.",
@@ -1895,7 +1895,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'lightBecomesHue',
-    displayName: 'alien colour',
+    displayName: 'modulator loop',
     group: 'Feedback loops',
     blurb:
       "The ring modulator's other input taken off the program and put on the box's own subcarrier oscillator, which turns the bridge into an encoder's chroma modulator. Against a carrier at 3.58 MHz the return's brightness is translated up into the chroma band, where the decoder can only read it as colour, and the return's own colour is translated down to where it is read as brightness. Each lap trades the two: a lit face comes back as a saturated field, that field comes back as light, and the light is translated again. What settles out is a picture drawn entirely in colours nothing in the room has, arranged exactly where the brightness was. Multiplied against the program instead, this same knob makes none of it. Both sides are on one crystal there, and their products land where the chroma filter discards them.",
@@ -1913,7 +1913,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theSecondCrystal',
-    displayName: 'barber pole',
+    displayName: 'detuned modulator',
     group: 'Feedback loops',
     blurb:
       'The same modulator with its oscillator pulled twelve kilohertz off the house crystal. On frequency the colour it makes out of brightness lands on one phase, so the loop comes back monochrome in a hue you picked. Off frequency the phase it writes with ramps continuously through the frame, so the invented colour turns along every line and further down every line after it, and the whole picture barber-poles through the wheel at a rate the detune sets. It is a crystal in another box, so nothing pulls it back into step. Because the loop re-modulates its own output, the hue a region arrives at is the hue it was given a lap ago turned again by however far the two crystals have drifted since. The detune wanders, so the pitch of the barber pole leans while it runs.',
@@ -1935,7 +1935,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'keyedOnWhatItMade',
-    displayName: 'turf war',
+    displayName: 'modulator hue key',
     group: 'Feedback loops',
     blurb:
       'The modulator paints a hue out of brightness and the keyer is set to that hue, so the only thing allowed to keep regenerating is colour the box invented a lap ago. It cannot hold on to any of it. The loop delay turns every return a little further round the wheel, so a region feeds itself until its own product leaves the acceptance wedge and stops there, and the territory goes to whatever has turned into the wedge behind it. Nothing in front of the camera decides where those boundaries fall. What decides is how long ago each patch of screen was manufactured.',
@@ -1958,7 +1958,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'layeredByBrightness',
-    displayName: 'layered trails',
+    displayName: 'DG/DP loop',
     group: 'Feedback loops',
     blurb:
       "The loop's frame store taps the bus after the tape, so the amplifier bent against brightness is inside the loop and every lap goes through it again. A delay at 3.58 MHz is a phase shift, so the hue rotation the loop delay applies stops being one number and becomes a function of the light each part of the trail carries. A lit edge turns further per generation than the shadow beside it, and after four or five laps one trail has separated into layers ordered by how bright each layer started. The differential gain alongside it drains the highlights' saturation as they go, so the layers differ in how much colour they have as well as which. The far end of a bright trail arrives pale and rotated where the dark end is still deep and near where it began.",
@@ -1986,7 +1986,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'intermodLoop',
-    displayName: 'herringbone',
+    displayName: 'intermod loop',
     group: 'Feedback loops',
     blurb:
       "A tuner off channel feeding a loop that taps the bus behind it. With the sound carrier out of its trap the video detector multiplies it against everything else on the wire, so chroma comes back at 920 kHz and 920 kHz picture detail comes back at 3.58 MHz, where the decoder reads it as colour. That much is a mistuned set. The loop makes the look: the manufactured colour is on the bus when the frame store captures, so next lap it is picture, and the detector multiplies it again. Each generation folds the last one's invented chroma back through the same arithmetic. Fine detail rainbows, the rainbow becomes detail, and the herringbone the loose carrier lays over everything goes round with it.",
@@ -2007,7 +2007,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'whereTheProductsLand',
-    displayName: 'day-glo',
+    displayName: 'skewed-axis ring',
     group: 'Feedback loops',
     blurb:
       'A ring loop read by a decoder whose colour reference has drifted. The multiplier fills the bus with products at phases neither frame was carrying, and the two demodulators that have to make colour out of them are no longer 90 degrees apart, so the plane those products land on is sheared rather than turned. Hues that were opposite stop being opposite. Some of what the loop makes arrives at full strength, its neighbour a few degrees round arrives as a colour nothing in the room has, and the pair that would have cancelled reinforce instead. The guns are left to hit their own rails, so whatever survives the shear arrives fluorescent. The axis drifts through quadrature and out the far side where the plane folds through itself, which is the same loop being read two incompatible ways while nothing about the loop changes.',
@@ -2079,7 +2079,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'bothLoops',
-    displayName: 'lens and wire',
+    displayName: 'camera and mixer loops',
     group: 'Feedback loops',
     blurb:
       "Camera and mixer running at once, each modest. The optical loop's own camera can only do what a lens can (zoom, rotate, cut a black level) and the electrical one carries the subcarrier round with it, so the two disagree about what the picture is and the disagreement is the look.",
@@ -2117,7 +2117,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'syncInTheLoop',
-    displayName: 'roll stack',
+    displayName: 'rolling loop',
     group: 'Feedback loops',
     blurb:
       'The picture already coming apart before the camera gets to it. The vertical hold is marginal, so what the loop photographs is a frame mid-roll, and it feeds the roll back in to be photographed again. The seam accumulates instead of passing through, and the loop ends up holding several rolls at once at different ages.',
@@ -2212,7 +2212,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'flagOnEveryLap',
-    displayName: 'flag arch',
+    displayName: 'flagging loop',
     group: 'Feedback loops',
     blurb:
       'The hook a set throws into the top few lines coming out of vertical retrace, inside the loop. Every generation lands with its top displaced further than its bottom, on a generation that was already displaced, so the skew adds where a zoom would only have multiplied. What builds is an arch: lines near the top have been bent five or six times over and lines near the bottom hardly at all, with a hard bright rim where the two meet that the loop redraws every lap.',
@@ -2232,7 +2232,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'colourKeepsWalking',
-    displayName: 'walking colour',
+    displayName: 'late chroma spin',
     group: 'Feedback loops',
     blurb:
       "Chroma running late against luma inside the loop, in a transport that is mostly rotation. One pass puts a subject's colour a fraction of a microsecond to the right of the shape it belongs to. The next pass turns that displaced colour six degrees and moves it the same distance right of where it now is, so the colour winds away from its own object into a spiral whose arms are ordered by age. The luma stays where the camera put it, which is what makes the separation legible.",
@@ -2251,10 +2251,10 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'shearedEveryGeneration',
-    displayName: 'sheared wheel',
+    displayName: 'skewed demod loop',
     group: 'Feedback loops',
     blurb:
-      'The two synchronous demodulators thirty-five degrees off quadrature, inside the loop. The plane the colour lands on is sheared instead of turned, so hues that were opposite stop being opposite and the pair that would have cancelled reinforce. Then the loop hands what that made back to be sheared again. Day-glo shears a mixer loop full of ring products; here the shear is the whole mechanism, applied once a lap to a picture that keeps coming back.',
+      'The two synchronous demodulators thirty-five degrees off quadrature, inside the loop. The plane the colour lands on is sheared instead of turned, so hues that were opposite stop being opposite and the pair that would have cancelled reinforce. Then the loop hands what that made back to be sheared again. Skewed-axis ring shears a mixer loop full of ring products; here the shear is the whole mechanism, applied once a lap to a picture that keeps coming back.',
     patch: {
       demodAxisDeg: 55,
       fbMix: 0.9,
@@ -2271,7 +2271,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'encoderWiredBackwards',
-    displayName: 'pinwheel',
+    displayName: 'inverted encoder',
     group: 'Feedback loops',
     blurb:
       'Active video inverted at the encoder, sync tip left alone, inside a rotating loop. Every lap is the negative of the lap under it, so what comes back is a stack of generations alternating polarity, and the transport turns each one a couple of degrees further than the last. It draws a pinwheel of hard light and dark wedges with the live picture at the hub. The raster is untouched throughout: the inversion is on the picture and not on the waveform the receiver locks to, which is what separates this from a polarity flip on the cable.',
@@ -2328,7 +2328,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'colourWalksOffTheEdges',
-    displayName: 'colour bleed',
+    displayName: 'late chroma loop',
     group: 'Feedback loops',
     blurb:
       'A camera loop a little under unity, pointed at a set whose chroma runs half a microsecond behind its luma, on colour-under tape. Every lap prints the colour another half microsecond to the right of the edge that cast it, so hue smears off whatever moves while the brightness stays sharp. The chroma delay wanders on a Lorenz attractor, and the smear stretches and shrinks with it.',
@@ -2371,7 +2371,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'shadowsHalfDecoded',
-    displayName: 'bruised shadows',
+    displayName: 'half-decoded shadows',
     group: 'Feedback loops',
     blurb:
       "A mixer loop keyed to the dark parts of the picture and stepped four lines a lap, on a scrambled channel the set is half managing to decode. The receiver's burst lock lags the scrambler, so the shadows come round blue, violet and green, climb the frame in rungs, and keep the wrong colour while the highlights stay as they were shot.",
@@ -2903,7 +2903,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'houseDeckHeld',
-    displayName: 'house pause',
+    displayName: 'paused reference deck',
     group: 'A/B mixing',
     blurb:
       "The pause button on the deck feeding input A, which is the house reference itself. Every line of the program scatters around the defeated servo's wander, a mistrack stripe creeps through the picture, and the clean B summed underneath starts winning sync contests it used to lose.",
@@ -3051,7 +3051,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'keyIntoTheLoop',
-    displayName: 'silhouette bloom',
+    displayName: 'keyed fill loop',
     group: 'A/B mixing',
     blurb:
       "The mixer's own output patched into the keyer's fill input, so the feedback only regenerates inside the shape the key cut. What grows is the silhouette of whatever was the backing colour. The loop is bounded by a matte the picture is making for itself, and every lap it comes back a little further round the hue the delay turns it.",
@@ -3499,7 +3499,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'litAtTheEdges',
-    displayName: 'edge glow',
+    displayName: 'modulator tint',
     group: 'Feedback loops',
     blurb:
       "The carrier making hue out of brightness, with the loop kept well under unity so it colours the picture instead of building structure out of it. Where the colour lands is the thing to know, and it is not where you would guess. Translating brightness onto the subcarrier puts the *fast* part of the brightness into the chroma band, so the flat areas of the picture come back nearly neutral and everything the light changes across arrives saturated. A subject is drawn in colour along its own edges (bones, a rim, the line where a shadow starts) with the fields between them left grey, and the loop's delay turns each of those edges a little further round the wheel than the one beside it. The beam is opened to a wide spot so it is laid down as light on glass rather than as pixels.",
@@ -4018,7 +4018,7 @@ export const PRESETS: PresetDef[] = [
   // spacing, arcs that cluster, a loop ringing against its own rails.
   {
     name: 'everyColourButOne',
-    displayName: 'skin shield',
+    displayName: 'inverted skin key',
     group: 'Past the redline',
     blurb:
       "The loop's chroma keyer inverted and fed from the live picture. A wedge forty degrees either side of skin tone holds the loop out, so skin, orange and red stay a photograph. Every other hue, and every grey and white, goes over to the loop and smears into bands of its own colour. The frame store rewrites sync and burst, so the set stays locked and the surviving hue keeps its true colour. The wedge drifts a little, so the edge of what is still a picture moves. Tap the picture on the camera page to choose the colour that survives.",
@@ -4167,7 +4167,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'soundAtTheRails',
-    displayName: 'loud picture',
+    displayName: 'audio on video',
     group: 'Past the redline',
     blurb:
       'The audio patched straight into the video input under output stages with no headroom left, so loud passages land on the burst and the whole frame snaps between primaries on the beat. The waveform is on the deflection and the demodulator reference as well, drawing itself into the geometry and the hue one sample per scan line. Enable the microphone under Audio.',
@@ -4187,7 +4187,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'lightThatStays',
-    displayName: 'phosphor smear',
+    displayName: 'inverted gamma',
     group: 'Past the redline',
     blurb:
       'A phosphor that gives almost nothing back, scattering sideways as it goes, under a gun with its gamma inverted. Everything the beam has touched is still on the glass, spreading.',
@@ -4426,7 +4426,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'threeServos',
-    displayName: 'liquid scan',
+    displayName: 'three servos',
     group: 'Feedback loops',
     blurb:
       'A camera loop with three servos inside it: the auto-iris metering the monitor it feeds, the beam limiter pulling drive down after bright content, and an underdamped HV tank ringing the geometry on every bright edge. Each has its own natural frequency, so they beat instead of settling, and the picture pours through the ringing scan like liquid.',
@@ -4527,7 +4527,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'colourAStepRight',
-    displayName: 'colour slip',
+    displayName: 'chroma delay',
     group: 'Tape wear',
     blurb:
       "The deck's chroma path mistrimmed against its luma path by a microsecond and a half. Every coloured area sits that far right of the edge it belongs to, bleeding out of one side of things and falling short of the other. The burst travels the same path, so hue stays correct, which tells a Y/C delay from a timebase error. More than half the delayed burst falls outside the set's burst gate, so the set reads a weak burst and roughly doubles the saturation.",
@@ -4667,7 +4667,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'thePictureInTheType',
-    displayName: 'type window',
+    displayName: 'inverted chyron key',
     group: 'Switcher',
     blurb:
       "The chyron's key cut the other way. The fill wire is black everywhere the characters are not, so an inverted key lays black over the whole raster and the picture shows only through the letters, six samples to the dot.",

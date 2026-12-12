@@ -218,10 +218,10 @@ export const beatSecs = beat =>
 // `magnetised`, a patch of mask bending all three beams, which reads on the
 // colorizer stack as a dark bulge pushing the bands aside. The rest of the
 // deeper catalog screened worse (`candidates.deep.mjs`, `deep2.mjs`, this
-// session): skin shield, neon tube, rail slam, strobed tube and arc
+// session): inverted skin key, neon tube, rail slam, strobed tube and arc
 // storm each took the frame to grey, black or noise on top of the colorizers;
 // misconverged, radar tube, round tube, contour lines and crystal
-// beat changed nothing the eye could find; phosphor smear whited it out.
+// beat changed nothing the eye could find; inverted gamma whited it out.
 //
 // **Slower than it was.** A mix ran 0.5s with a 0.5s hold and the whole slide
 // was 8.5s — "the settings for the presets are toggled too fast. they can be
