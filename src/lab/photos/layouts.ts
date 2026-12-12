@@ -23,6 +23,7 @@ export const REMOTE_KEYS = {
   play: reaching([77, 572, 165, 609], 22),
   rewind: [210, 568, 317, 607],
   fastForward: [317, 570, 427, 609],
+  stop: reaching([77, 642, 165, 682], 22),
   pause: reaching([208, 642, 295, 682], 22),
   d1: reaching([80, 718, 164, 757], 26),
   d2: reaching([209, 721, 294, 760], 26),
@@ -34,6 +35,7 @@ export const REMOTE_KEYS = {
   d8: reaching([205, 869, 291, 909], 26),
   d9: reaching([336, 873, 422, 913], 26),
   d0: reaching([207, 943, 293, 987], 26),
+  enter: reaching([336, 943, 423, 987], 26),
 } satisfies Record<string, Box>
 
 export const DECODER_SIZE: PhotoSize = { width: 1400, height: 538 }

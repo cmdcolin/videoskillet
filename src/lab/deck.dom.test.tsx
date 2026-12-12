@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { useDeck } from './deck'
 
@@ -19,7 +19,9 @@ const fakeVideo = (currentTime: number) => {
 describe('useDeck rewind', () => {
   test('pauses the video and seeks back once per finished seek', () => {
     const { video, pause } = fakeVideo(10)
-    const { result } = renderHook(() => useDeck(fakeEngine(), video, true))
+    const { result } = renderHook(() =>
+      useDeck(fakeEngine(), video, true, vi.fn()),
+    )
     act(() => result.current.press('rew'))
     expect(pause).toHaveBeenCalled()
     const afterFirst = video.currentTime
@@ -32,7 +34,9 @@ describe('useDeck rewind', () => {
 
   test('resumes playing when another key is pressed', () => {
     const { video, play } = fakeVideo(10)
-    const { result } = renderHook(() => useDeck(fakeEngine(), video, true))
+    const { result } = renderHook(() =>
+      useDeck(fakeEngine(), video, true, vi.fn()),
+    )
     act(() => result.current.press('rew'))
     act(() => result.current.press('play'))
     expect(play).toHaveBeenCalled()
@@ -40,9 +44,42 @@ describe('useDeck rewind', () => {
 
   test('returns to play at the start of the tape', () => {
     const { video } = fakeVideo(0.01)
-    const { result } = renderHook(() => useDeck(fakeEngine(), video, true))
+    const { result } = renderHook(() =>
+      useDeck(fakeEngine(), video, true, vi.fn()),
+    )
     act(() => result.current.press('rew'))
     expect(video.currentTime).toBe(0)
     expect(result.current.transport).toBe('play')
+  })
+})
+
+describe('useDeck stop', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  test('pauses the tape behind a blue screen and plays it again on play', async () => {
+    const bitmap = { width: 32, height: 24 }
+    vi.stubGlobal(
+      'ImageData',
+      class {
+        constructor(
+          readonly data: Uint8ClampedArray,
+          readonly width: number,
+        ) {}
+      },
+    )
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue(bitmap))
+    const { video, pause, play } = fakeVideo(10)
+    const showPicture = vi.fn()
+    const { result } = renderHook(() =>
+      useDeck(fakeEngine(), video, true, showPicture),
+    )
+    act(() => result.current.press('stop'))
+    expect(pause).toHaveBeenCalled()
+    await vi.waitFor(() =>
+      expect(showPicture).toHaveBeenLastCalledWith({ kind: 'image', bitmap }),
+    )
+    act(() => result.current.press('play'))
+    expect(showPicture).toHaveBeenLastCalledWith({ kind: 'video', el: video })
+    expect(play).toHaveBeenCalled()
   })
 })

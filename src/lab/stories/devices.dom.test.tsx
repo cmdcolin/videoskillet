@@ -18,6 +18,7 @@ describe('the photographed remote', () => {
       onCaptions: vi.fn(),
       onPrevious: vi.fn(),
       onDigit: vi.fn<(digit: number) => void>(),
+      onEnter: vi.fn(),
       onChannel: vi.fn(),
       onVolume: vi.fn(),
       onTransport: vi.fn(),
@@ -34,6 +35,12 @@ describe('the photographed remote', () => {
     )
     return handlers
   }
+
+  test('sends ENTER', () => {
+    const { onEnter } = mount()
+    press('Enter')
+    expect(onEnter).toHaveBeenCalledTimes(1)
+  })
 
   test('sends each digit', () => {
     const { onDigit } = mount()
@@ -55,11 +62,13 @@ describe('the photographed remote', () => {
 
   test('drives the VCR transport', () => {
     const { onTransport } = mount()
+    press('Stop')
     press('Play')
     press('Pause')
     press('Rewind')
     press('Fast forward')
     expect(onTransport.mock.calls).toEqual([
+      ['stop'],
       ['play'],
       ['pause'],
       ['rew'],
@@ -96,6 +105,7 @@ describe('the photographed remote', () => {
         onCaptions={vi.fn()}
         onPrevious={vi.fn()}
         onDigit={vi.fn()}
+        onEnter={vi.fn()}
         onChannel={vi.fn()}
         onVolume={vi.fn()}
         onTransport={vi.fn()}

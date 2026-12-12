@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
 import { CC_ROWS } from '../core/gpu/captionrom'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
+import type { Picture } from './useLabEngine'
 
-export type Transport = 'rew' | 'play' | 'pause' | 'ff'
+export type Transport = 'stop' | 'rew' | 'play' | 'pause' | 'ff'
 
 const SHUTTLE: Record<Transport, number> = {
+  stop: 1,
   rew: -5,
   play: 1,
   pause: 0,
@@ -15,6 +17,7 @@ const SHUTTLE: Record<Transport, number> = {
 }
 
 const WORDS: Record<Transport, string> = {
+  stop: 'STOP',
   rew: 'REW',
   play: 'PLAY',
   pause: 'PAUSE',
@@ -29,6 +32,25 @@ const TRACK_START = 0.4
 
 const OSD = { cgX: 0.1, cgSat: 0 }
 
+const BLUE_BACK = [20, 32, 180, 255]
+const BLUE_SIZE = { width: 32, height: 24 }
+
+let blue: Promise<ImageBitmap> | null = null
+
+const blueBack = () => {
+  blue ??= createImageBitmap(
+    new ImageData(
+      Uint8ClampedArray.from(
+        { length: BLUE_SIZE.width * BLUE_SIZE.height * 4 },
+        (_, i) => BLUE_BACK[i % 4] ?? 255,
+      ),
+      BLUE_SIZE.width,
+      BLUE_SIZE.height,
+    ),
+  )
+  return blue
+}
+
 const clamp = (v: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, v))
 
@@ -42,7 +64,7 @@ const deckControls = (
 ): Partial<Controls> => ({
   ...OSD,
   shuttleX: SHUTTLE[transport],
-  trackAmt: clamp(Math.abs(tracking) * 1.6, 0, 1),
+  trackAmt: transport === 'stop' ? 0 : clamp(Math.abs(tracking) * 1.6, 0, 1),
   trackPos: clamp(0.6 + tracking * 0.5, 0, 1),
 })
 
@@ -50,6 +72,7 @@ export function useDeck(
   engine: Engine,
   video: HTMLVideoElement,
   active: boolean,
+  showPicture: (picture: Picture) => void,
 ) {
   const [transport, setTransport] = useState<Transport>('play')
   const [tracking, setTracking] = useState(TRACK_START)
@@ -82,6 +105,26 @@ export function useDeck(
     return () => {
       if (rewinding) {
         video.removeEventListener('seeked', step)
+        void video.play().catch(() => {})
+      }
+    }
+  }, [active, transport, video])
+
+  const show = useEffectEvent(showPicture)
+
+  useEffect(() => {
+    const stopped = active && transport === 'stop'
+    let live = true
+    if (stopped) {
+      video.pause()
+      void blueBack().then(bitmap => {
+        if (live) show({ kind: 'image', bitmap })
+      })
+    }
+    return () => {
+      live = false
+      if (stopped) {
+        show({ kind: 'video', el: video })
         void video.play().catch(() => {})
       }
     }

@@ -458,7 +458,7 @@ export function ClickerPanel({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, number, video, tapes, on])
 
-  const deck = useDeck(engine, video, on && wired)
+  const deck = useDeck(engine, video, on && wired, showPicture)
   useGuide(engine, on && STATIONS.get(number)?.guide === true)
 
   useEffect(() => {
@@ -527,6 +527,7 @@ export function ClickerPanel({
     if (n !== number) {
       setPrevious(number)
       setNumber(n)
+      if (deck.transport === 'stop') deck.press('play')
     }
   }
 
@@ -611,6 +612,12 @@ export function ClickerPanel({
     if (on) setMuted(m => !m)
   }
 
+  const enter = () => {
+    press()
+    setEntry('')
+    if (entry !== '' && tunable(Number(entry))) tune(Number(entry))
+  }
+
   const digit = (d: number) => {
     const typed = `${entry}${d}`
     const n = Number(typed)
@@ -675,6 +682,7 @@ export function ClickerPanel({
           onCaptions={toggleCaptions}
           onPrevious={() => tune(previous)}
           onDigit={digit}
+          onEnter={enter}
           onChannel={step => tune(stepFrom(number, step))}
           onVolume={changeVolume}
           onTransport={deck.press}

@@ -7,7 +7,7 @@ import type { Transport } from '../deck'
 import type { Box, Hotspot } from '../PhotoDevice'
 
 const HELP =
-  'The remote. The digits, channel and volume keys work as labelled. F. BACK returns to the previous channel and MENU turns captions on and off. Play, pause, rewind and fast forward drive the VCR on channel 3, and ADJUST trims its tracking.'
+  'The remote. The digits, channel and volume keys work as labelled. F. BACK returns to the previous channel and MENU turns captions on and off. ENTER tunes a typed channel at once. Play, stop, pause, rewind and fast forward drive the VCR on channel 3, and ADJUST trims its tracking.'
 
 const DIGITS: readonly (readonly [number, Box])[] = [
   [0, REMOTE_KEYS.d0],
@@ -32,6 +32,7 @@ export function Remote({
   onCaptions,
   onPrevious,
   onDigit,
+  onEnter,
   onChannel,
   onVolume,
   onTransport,
@@ -46,6 +47,7 @@ export function Remote({
   onCaptions: () => void
   onPrevious: () => void
   onDigit: (digit: number) => void
+  onEnter: () => void
   onChannel: (step: number) => void
   onVolume: (step: number) => void
   onTransport: (next: Transport) => void
@@ -89,6 +91,17 @@ export function Remote({
       label: 'Volume up',
       box: REMOTE_KEYS.volumeUp,
       onPress: () => onVolume(1),
+    },
+    {
+      label: 'Enter',
+      box: REMOTE_KEYS.enter,
+      onPress: onEnter,
+    },
+    {
+      label: 'Stop',
+      box: REMOTE_KEYS.stop,
+      pressed: live && transport === 'stop',
+      onPress: () => onTransport('stop'),
     },
     {
       label: 'Play',
