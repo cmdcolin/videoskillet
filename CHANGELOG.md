@@ -2,6 +2,33 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.26.3](https://github.com/cmdcolin/videoskillet/compare/v2.26.2...v2.26.3) - 2026-12-12
+
+### Features
+- *(ui)* [`b1d408c`](https://github.com/cmdcolin/videoskillet/commit/b1d408c2c20072d495db9e33770feed271188fcc) name each deck's source in the source line and mix the two with a fader and a combine mode
+- *(ui)* [`7987196`](https://github.com/cmdcolin/videoskillet/commit/79871967463bd2808432bd9836f18561763dce67) put a video, photo or camera of your own on every lab story
+- *(ui)* [`c3dcfb2`](https://github.com/cmdcolin/videoskillet/commit/c3dcfb2d1ebcb7345a7ccecd5c40146b5ac14fe0) add a breakbeat to the warble story and tell people to press Techno
+- *(ui)* [`5c8b79f`](https://github.com/cmdcolin/videoskillet/commit/5c8b79f7527c8acb28fadeef6a278850e6710246) put a handwritten strip of masking tape under the lab decoder box
+- *(ui)* [`e47b7d4`](https://github.com/cmdcolin/videoskillet/commit/e47b7d44c6b4cb86f3724a9c1cf1c1228f57f1ca) set the lab's code panel and TV photo set from the URL hash
+- *(ui)* [`3981654`](https://github.com/cmdcolin/videoskillet/commit/398165414fd67b9fd35ab4f2b760f39e63a3cd66) merge the lab's feedback stories into one Video feedback story and fold two pairs of stories together
+- *(ui)* [`7995bad`](https://github.com/cmdcolin/videoskillet/commit/7995bad6c1a1429619b4796a97d8a02d1963290f) add a None TV set to the lab and a link that opens the look in the app
+- *(ui)* [`67dac3b`](https://github.com/cmdcolin/videoskillet/commit/67dac3b0dcaedd6768262e78725431d0d51c7361) keep the chosen Video feedback loop in the lab link
+- *(ui)* [`c6349df`](https://github.com/cmdcolin/videoskillet/commit/c6349df2cbe5dc6523e5fbf72ad612c7af3bb012) send old lab story links to the merged stories
+- *(ui)* [`6c5126a`](https://github.com/cmdcolin/videoskillet/commit/6c5126ac6dc53c3eb488d4119b894033e98a2835) fold the reflection ghost story into the TV with a remote
+- *(ui)* [`4ec4dfc`](https://github.com/cmdcolin/videoskillet/commit/4ec4dfc581dea95ead16adf3ec498e85112744b0) rebuild the circuit-bent enhancer as three bends and one fault fader
+
+### Fixes
+- *(ui)* [`8f37939`](https://github.com/cmdcolin/videoskillet/commit/8f379399d89d06bf2fbbf0f8c8d52f4605701219) retake the ring mix and scrambled channel tiles on frames where the face reads
+- *(ui)* [`f17c75e`](https://github.com/cmdcolin/videoskillet/commit/f17c75e7a5a34d8a83603c2ce0a3652f2ecfce25) invert A's picture rather than its fader in the difference key
+- *(ui)* [`265e9db`](https://github.com/cmdcolin/videoskillet/commit/265e9dbefdeebeb2f64da1cf930b18b5f685c690) switch lab stages out of the path and cut the lab's weakest stories
+- *(ui)* [`fe92dde`](https://github.com/cmdcolin/videoskillet/commit/fe92dde8757df47d7eed9644e38ef56ff5521fcb) let the lab decoder box restore the lock on channel 13 and label it
+
+### Refactor
+- *(ui)* [`62cafc6`](https://github.com/cmdcolin/videoskillet/commit/62cafc68957d4c3120f8c2fe147f6c842e30c902) render lab single-choice buttons as a radio group
+
+### Documentation
+- [`5cadb3f`](https://github.com/cmdcolin/videoskillet/commit/5cadb3f8f5ffed87c00bb829cd3b937056e969bf) retake the overview with the new source line and point its label at deck A's picker
+
 ## [2.26.2](https://github.com/cmdcolin/videoskillet/compare/v2.26.1...v2.26.2) - 2026-12-12
 
 ### Fixes
