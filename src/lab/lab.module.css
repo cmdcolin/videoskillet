@@ -235,6 +235,7 @@
   container-type: inline-size;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
   gap: var(--space-xl);
   padding: var(--space-2xl);
   border-left: 1px solid var(--border-faint);
@@ -351,6 +352,10 @@
   max-width: 44rem;
   color: var(--fg2);
   line-height: var(--prose-lh);
+}
+
+.docs:has(.clicker) {
+  align-self: stretch;
 }
 
 .padLede {
@@ -657,6 +662,7 @@
 }
 
 .clicker {
+  container: clicker / inline-size;
   display: grid;
   gap: var(--space-md);
   margin-bottom: var(--space-md);
@@ -679,18 +685,20 @@
   width: min(100%, 7.5rem);
 }
 
-.rack {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2xs);
-}
-
 .decoderBox {
   width: 100%;
 }
 
-.vcrBox {
-  width: 100%;
+@container clicker (max-width: 30rem) {
+  .side {
+    display: contents;
+  }
+
+  .decoderBox {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 80%;
+  }
 }
 
 .photoDevice {
@@ -972,8 +980,8 @@
 
 .mallet .help {
   position: absolute;
-  top: 0;
-  right: -1.4rem;
+  top: 100%;
+  right: 6%;
 }
 
 .nowShowing {

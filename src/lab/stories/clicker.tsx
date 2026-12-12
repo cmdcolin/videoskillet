@@ -40,7 +40,6 @@ import { Dimmer } from './dimmer'
 import { useMallet } from './mallet'
 import { PhotoCredits } from './photoCredits'
 import { Remote } from './remote'
-import { Deck } from './vcr'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Ears } from '../aerial'
@@ -679,14 +678,12 @@ export function ClickerPanel({
           onChannel={step => tune(stepFrom(number, step))}
           onVolume={changeVolume}
           onTransport={deck.press}
+          onTracking={deck.nudge}
         />
         <div className={styles.side}>
           <Dimmer {...lamp} />
           <CableBox {...box} />
         </div>
-      </div>
-      <div className={styles.rack}>
-        <Deck {...deck} live={on && wired} onTune={() => tune(3)} />
       </div>
       <ul className={styles.listings} aria-label="Listings">
         {[...STATIONS].map(([n, { name, about }]) => (

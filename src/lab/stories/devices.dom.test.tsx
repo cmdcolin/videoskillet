@@ -4,7 +4,6 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { CableBox } from './cablebox'
 import { Dimmer } from './dimmer'
 import { Remote } from './remote'
-import { Deck } from './vcr'
 
 afterEach(cleanup)
 
@@ -22,6 +21,7 @@ describe('the photographed remote', () => {
       onChannel: vi.fn(),
       onVolume: vi.fn(),
       onTransport: vi.fn(),
+      onTracking: vi.fn(),
     }
     render(
       <Remote
@@ -67,6 +67,13 @@ describe('the photographed remote', () => {
     ])
   })
 
+  test('trims the VCR tracking with the ADJUST keys', () => {
+    const { onTracking } = mount()
+    press('Tracking up')
+    press('Tracking down')
+    expect(onTracking.mock.calls).toEqual([[1], [-1]])
+  })
+
   test('reaches power, mute, captions and the previous channel', () => {
     const { onPower, onMute, onCaptions, onPrevious } = mount()
     press('Power')
@@ -92,37 +99,12 @@ describe('the photographed remote', () => {
         onChannel={vi.fn()}
         onVolume={vi.fn()}
         onTransport={vi.fn()}
+        onTracking={vi.fn()}
       />,
     )
     expect(
       screen.getByRole('button', { name: 'Play' }).getAttribute('aria-pressed'),
     ).toBe('false')
-  })
-})
-
-describe('the photographed VCR', () => {
-  test('presses its transport, tracking and VCR/TV keys', () => {
-    const pressed = vi.fn()
-    const nudge = vi.fn()
-    const onTune = vi.fn()
-    render(
-      <Deck
-        transport="pause"
-        press={pressed}
-        nudge={nudge}
-        live
-        onTune={onTune}
-      />,
-    )
-    press('Rewind')
-    press('Play')
-    press('Fast forward')
-    press('Tracking up')
-    press('Tracking down')
-    press('VCR/TV')
-    expect(pressed.mock.calls).toEqual([['rew'], ['play'], ['ff']])
-    expect(nudge.mock.calls).toEqual([[1], [-1]])
-    expect(onTune).toHaveBeenCalledTimes(1)
   })
 })
 
@@ -189,7 +171,15 @@ describe('the photographed dimmer', () => {
 
 describe('the help buttons', () => {
   test('open a note, and close it on Escape or a press elsewhere', () => {
-    mountDeck()
+    render(
+      <CableBox
+        powered={false}
+        trimUs={2}
+        setPowered={vi.fn()}
+        setTrim={vi.fn()}
+        toggle={vi.fn()}
+      />,
+    )
     const [first] = screen.getAllByRole('button', { name: 'What is this?' })
     fireEvent.click(first!)
     expect(screen.getAllByRole('note')).toHaveLength(1)
@@ -200,15 +190,3 @@ describe('the help buttons', () => {
     expect(screen.queryAllByRole('note')).toHaveLength(0)
   })
 })
-
-function mountDeck() {
-  render(
-    <Deck
-      transport="play"
-      press={vi.fn()}
-      nudge={vi.fn()}
-      live={false}
-      onTune={vi.fn()}
-    />,
-  )
-}

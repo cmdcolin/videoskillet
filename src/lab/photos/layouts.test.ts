@@ -8,8 +8,6 @@ import {
   DIMMER_SIZE,
   REMOTE_KEYS,
   REMOTE_SIZE,
-  VCR_KEYS,
-  VCR_SIZE,
 } from './layouts'
 
 import type { Box, PhotoSize } from '../PhotoDevice'
@@ -26,7 +24,6 @@ const inside = (
 const layouts: readonly (readonly [string, PhotoSize, Record<string, Box>])[] =
   [
     ['remote', REMOTE_SIZE, REMOTE_KEYS],
-    ['vcr', VCR_SIZE, VCR_KEYS],
     ['dimmer paddle', DIMMER_SIZE, { paddle: DIMMER_PADDLE }],
   ]
 

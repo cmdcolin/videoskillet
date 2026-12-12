@@ -14,6 +14,8 @@ export const REMOTE_KEYS = {
   mute: reaching([78, 496, 166, 530], 22),
   captions: reaching([212, 261, 303, 297], 22),
   previous: reaching([78, 341, 167, 377], 22),
+  trackingDown: [214, 339, 322, 376],
+  trackingUp: [322, 340, 432, 377],
   channelDown: [214, 416, 322, 453],
   channelUp: [322, 417, 432, 454],
   volumeDown: [212, 493, 321, 531],
@@ -32,17 +34,6 @@ export const REMOTE_KEYS = {
   d8: reaching([205, 869, 291, 909], 26),
   d9: reaching([336, 873, 422, 913], 26),
   d0: reaching([207, 943, 293, 987], 26),
-} satisfies Record<string, Box>
-
-export const VCR_SIZE: PhotoSize = { width: 1100, height: 474 }
-
-export const VCR_KEYS = {
-  rewind: [810, 324, 849, 378],
-  play: [849, 324, 888, 379],
-  fastForward: [888, 324, 938, 378],
-  trackingDown: [216, 278, 241, 314],
-  trackingUp: [245, 278, 272, 314],
-  watch: [411, 300, 458, 346],
 } satisfies Record<string, Box>
 
 export const DECODER_SIZE: PhotoSize = { width: 1400, height: 538 }

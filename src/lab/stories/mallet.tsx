@@ -11,6 +11,8 @@ const STRUCK = 'rotate(-26deg)'
 const DOWN_MS = 150
 const BACK_MS = 420
 
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
   const button = useRef<HTMLButtonElement>(null)
 
@@ -22,7 +24,7 @@ export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
         { transform: 'translate(2px, -1px)' },
         { transform: 'translate(0, 0)' },
       ],
-      { duration: 240, easing: 'ease-out' },
+      { duration: still() ? 0 : 240, easing: 'ease-out' },
     )
     smack()
     onStrike()
@@ -33,9 +35,8 @@ export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
     if (el === null) {
       knock()
     } else if (el.getAnimations().length === 0) {
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches
       el.animate([{ transform: RAISED }, { transform: STRUCK }], {
-        duration: still ? 0 : DOWN_MS,
+        duration: still() ? 0 : DOWN_MS,
         easing: 'cubic-bezier(0.5, 0, 1, 0.6)',
       }).onfinish = () => {
         knock()
@@ -45,7 +46,7 @@ export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
             { transform: 'rotate(-21deg)', offset: 0.25 },
             { transform: RAISED },
           ],
-          { duration: still ? 0 : BACK_MS, easing: 'ease-out' },
+          { duration: still() ? 0 : BACK_MS, easing: 'ease-out' },
         )
       }
     }

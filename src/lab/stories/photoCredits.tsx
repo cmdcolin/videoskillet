@@ -21,12 +21,6 @@ const PHOTOS = [
     licence: BY_SA_4,
   },
   {
-    what: 'VCR',
-    author: 'Dillan Payne',
-    page: 'https://commons.wikimedia.org/wiki/File:Magnavox_CMWV-405_VCR.jpg',
-    licence: BY_SA_4,
-  },
-  {
     what: 'Decoder',
     author: 'OddityArchive',
     page: 'https://commons.wikimedia.org/wiki/File:ONTV_Box_-_front.jpg',
