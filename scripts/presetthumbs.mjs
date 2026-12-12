@@ -32,7 +32,7 @@ const OTHER_MOMENTS = ['0.1', '0.25', '0.6', '1.2', '1.8', '2.9']
 const FIT = ['-resize', '160x120^', '-gravity', 'center', '-extent', '160x120']
 // The face's centre in the 754×480 raster. A zoomed still is cut around it,
 // so that a fault a line or two wide survives the shrink to a tile.
-const FACE = { x: 300, y: 165 }
+const FACE = { x: 400, y: 250 }
 const framed = zoom => {
   const w = Math.round(640 / zoom)
   const h = Math.round(480 / zoom)
@@ -80,7 +80,7 @@ const disc = (file, size, tone) => {
   const half = size / 2
   return magick(file, [
     SOURCE,
-    ...['-crop', '640x640+130+60', '+repage', '-resize', `${size}x${size}`],
+    ...['-crop', '640x640+283+120', '+repage', '-resize', `${size}x${size}`],
     ...tone,
     ...['(', '-size', `${size}x${size}`, 'xc:black', '-fill', 'white'],
     ...['-draw', `circle ${half},${half} ${half},2`, ')'],
@@ -88,7 +88,7 @@ const disc = (file, size, tone) => {
   ])
 }
 
-// The macaw, then bars: a held frame shows the one and a live frame the
+// The portrait, then bars: a held frame shows the one and a live frame the
 // other.
 const cutToBars = () =>
   ffmpeg('cut.mp4', [
@@ -171,7 +171,6 @@ const RECIPES = {
   // Washed out over a picture this bright.
   fringeReception: { at: '0.5', a: darkened(42) },
   noTerminator: { at: '0.5', a: darkened(62) },
-  // The macaw's black backdrop leaves no shadow to colour.
   colourInTheDark: { at: '1.5', a: liftedBlacks },
   paperclipChroma: { zoom: 2 },
   // These key a colour out of B, which needs to have it.
