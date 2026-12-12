@@ -842,15 +842,16 @@ export function App() {
   const activePreset = matched === '' ? undefined : PRESET_BY_NAME.get(matched)
   const lookName = activePreset ? activePreset.name : mix.lastPreset
   const [storageToast, setStorageToast] = useToast()
-  // A take records what the speakers play, and its frames come off the GPU
-  // without blocking the page.
+  // A take records what the speakers play and the mic or shared screen that
+  // drives the picture, and its frames come off the GPU without blocking the
+  // page.
   const capture = useCapture(
     eng.canvasRef,
     lookName ?? 'edit',
     eng.setError,
     undefined,
     {
-      audio: () => engineRef.current?.audioState.heard() ?? null,
+      audio: () => engineRef.current?.audioState.recorded() ?? null,
       channels: 2,
       engine: () => engineRef.current,
       onLowStorage: setStorageToast,

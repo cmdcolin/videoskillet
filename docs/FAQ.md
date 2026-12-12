@@ -113,7 +113,8 @@ remembers the choice.
 
 The app opens the microphone with echo cancellation, noise suppression and
 automatic gain turned off, so the loopback arrives at full level. The sound
-still plays from your speakers as usual.
+still plays from your speakers as usual, and a take you record carries it along
+with the picture.
 
 ## Can I install it on a phone or a desktop?
 

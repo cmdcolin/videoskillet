@@ -94,8 +94,11 @@ export function hallTail(
 // ever adds and how much direct sound sits under it is `dry`'s own question.
 interface Graph {
   ctx: AudioContext
-  // Everything audible, on its way to the speakers — what a take records.
+  // Everything audible, on its way to the speakers.
   bus: GainNode
+  // What a take records: the bus, plus a mic or shared screen that is analysed
+  // but kept off the speakers.
+  take: GainNode
   analyser: AnalyserNode
   dry: GainNode
   send: DelayNode
@@ -185,6 +188,10 @@ export class AudioState {
     return this.tapOf(this.graph?.bus ?? null)
   }
 
+  recorded(): InputTap | null {
+    return this.tapOf(this.graph?.take ?? null)
+  }
+
   private tapOf(src: AudioNode | null): InputTap | null {
     const g = this.graph
     if (src === null || g === null) return null
@@ -215,6 +222,8 @@ export class AudioState {
       const bus = ctx.createGain()
       bus.gain.value = this.volume
       bus.connect(ctx.destination)
+      const take = ctx.createGain()
+      bus.connect(take)
       const dry = ctx.createGain()
       dry.connect(bus)
       const send = ctx.createDelay()
@@ -228,7 +237,7 @@ export class AudioState {
       const wet = ctx.createGain()
       wet.gain.value = 0
       send.connect(damp).connect(convolver).connect(wet).connect(bus)
-      this.graph = { ctx, bus, analyser, dry, send, wet }
+      this.graph = { ctx, bus, take, analyser, dry, send, wet }
     }
     // Browsers hand back a suspended context unless creation is tied to a user
     // gesture; the enable button is one, but autoplay policies still vary, so
@@ -270,6 +279,7 @@ export class AudioState {
     // Analysed but not heard: routing a live mic to the speakers is a howl.
     const src = g.ctx.createMediaStreamSource(stream)
     src.connect(g.analyser)
+    src.connect(g.take)
     this.input = src
     this.stream = stream
     return stream.getAudioTracks()[0]?.getSettings().deviceId ?? ''
@@ -320,6 +330,7 @@ export class AudioState {
       // the share is a tab playing this page, a loop.
       const src = g.ctx.createMediaStreamSource(stream)
       src.connect(g.analyser)
+      src.connect(g.take)
       this.input = src
       this.stream = stream
       for (const t of stream.getAudioTracks()) {
