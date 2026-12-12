@@ -48,7 +48,12 @@ cpSync(
   join(OUT, 'dist/core/signal/buzz.worklet.js'),
 )
 cpSync(join(ROOT, 'LICENSE'), join(OUT, 'LICENSE'))
-cpSync(join(ROOT, 'jsr/README.md'), join(OUT, 'README.md'))
+writeFileSync(
+  join(OUT, 'README.md'),
+  readFileSync(join(ROOT, 'jsr/README.md'), 'utf8')
+    .replace('# @videoskillet/videoskillet', '# videoskillet')
+    .replaceAll("from '@videoskillet/videoskillet'", "from 'videoskillet'"),
+)
 
 writeFileSync(
   join(OUT, 'package.json'),

@@ -8,13 +8,29 @@ a composite waveform, the waveform is impaired, and a simulated receiver decodes
 what is left. The artifacts come out of the mechanism, so dot crawl, ringing,
 head switching noise and sync loss interact the way the analog ones do.
 
+## Install
+
+```sh
+npm install videoskillet
+```
+
+Deno users can add the same engine from JSR with
+`deno add jsr:@videoskillet/videoskillet`.
+
+## Quick start
+
 ```ts
 import { Engine } from '@videoskillet/videoskillet'
 
+const video = document.createElement('video')
+video.muted = true
+video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true })
+await video.play()
+
 const engine = await Engine.create(canvas)
+engine.setVideoSource(video)
 engine.setControl('noiseIre', 4)
 engine.setControl('rfSnow', 0.3)
-engine.step()
 ```
 
 ## Keeping an engine alive
