@@ -140,15 +140,15 @@ flares orange on every kick.
 ## Several at once
 
 The sound routings stack with everything else in the app, so we added them to
-looks we already liked. We put a worn VHS tape under HV sag and a waveform bend,
-and kicked its tracking on each hit, so a tracking bar rolls through on the
-beat. We added the HV tank to a camera loop over the carousel and pushed its
+looks we already liked. We played a worn VHS tape through HV sag and a waveform
+bend, so the woman's hair and the edge of the frame fold into waves on each
+kick. We added the HV tank to a camera loop over the carousel and pushed its
 colour up on each sub drop.
 
 <div class="postPair">
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
-<video controls playsinline preload="none" aria-label="The woman with the orb on a worn VHS tape. On each kick her hair and the frame edge bend and a tracking bar rolls through." poster="/blog/audio-layer-vhs-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-layer-vhs.mp4"></video>
+<video controls playsinline preload="none" aria-label="The woman with the orb on a worn VHS tape. On each kick her hair and the edge of the frame fold into waves." poster="/blog/audio-layer-vhs-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-layer-vhs.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
 <figcaption><a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film.webm&preset=vhs&set=audioSagUs:35,hvRing:0.6,audioBendUs:6&mod=trackAmt:hit:0:0.5">VHS preset, HV sag, waveform bend, kick → tracking</a></figcaption>
@@ -165,14 +165,14 @@ colour up on each sub drop.
 We gave the jellyfish from our gallery look
 [Zebrabell](/app/#preset=flipChain&set=cfbServoUs:4,cfbLines:2,cfbGain:-1.3,chromaGain:1.6,clipHz:1.8,clipPoint:2,clipBite:1,clipDwellMs:250,clipChatter:0.6&mod=cfbServoUs:triangle:0.75:0.035&vurl=https://myloveydove.com/videoskillet/sources/jellyfish-genoa.webm)
 a waveform bend and pulled the mixer loop's delay on each kick, so its striped
-copies break into static on the breakbeat. Our figure skater spins in a camera
-loop with HV sag, a hue wash and a zoom kick, and her copies jump outward in
-red, magenta and blue.
+copies swing sideways on the breakbeat. Our figure skater spins in a camera loop
+with HV sag, a hue wash and a zoom kick, and her copies jump outward in red,
+magenta and blue.
 
 <div class="postPair">
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
-<video controls playsinline preload="none" aria-label="Jellyfish in blue water, each lap of the mixer loop striped negative, bending sideways and breaking into static on the breakbeat." poster="/blog/audio-layer-zebra-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-layer-zebra.mp4"></video>
+<video controls playsinline preload="none" aria-label="Jellyfish in blue water, each lap of the mixer loop striped negative, swinging sideways on each breakbeat kick." poster="/blog/audio-layer-zebra-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-layer-zebra.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
 <figcaption><a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/jellyfish-genoa.webm&preset=flipChain&set=cfbServoUs:4,cfbLines:2,cfbGain:-1.3,chromaGain:1.6,audioBendUs:12&mod=cfbServoUs:hit:0:0.1">Zebrabell with waveform bend, kick → loop delay</a></figcaption>
@@ -195,7 +195,8 @@ no sound with a page, so in those browsers you make a loopback device that turns
 what your computer plays into a microphone.
 [Our FAQ shows how](/guide/faq/#how-do-i-drive-it-with-sound-from-youtube-or-another-tab)
 on Linux, macOS and Windows. Pick the loopback from the **input device** menu
-under **♪**, and YouTube in another tab drives the picture.
+under **♪**, and YouTube in another tab drives the picture. Whatever drives the
+picture goes into your recording too, so a take keeps its soundtrack.
 
 We also built a story in [the lab](/lab/#story=warble) about a cheap TV whose
 sound amplifier shares its power supply with the scan circuits. Turn up a techno
