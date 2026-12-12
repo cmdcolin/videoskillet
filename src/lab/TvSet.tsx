@@ -206,7 +206,6 @@ export function TvSet({
         </div>
         <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
         <a
-          className={styles.openInApp}
           href="../app/"
           target="_blank"
           rel="noreferrer"

@@ -75,7 +75,7 @@ export const STORIES: readonly Story[] = [
     id: 'enhancer',
     name: 'Circuit-bent enhancer',
     group: 'Between the station and the TV',
-    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Drag the peak across to retune it and up to mix in more. The regeneration rail feeds the resonator back on itself, so each edge rings longer. Past 0.75 the ring grows by itself, and the sync pulse at the start of every line sets off bars that build across the picture into the rails.\n\nThe clamp gate pins one point on each line to black. On the back porch that point is black anyway, and dragged into the picture it pins whatever the picture is there, so every line jumps up or down with the image and the frame breaks into slabs. The loop rail feeds the output back to the input. The two stages each invert, so the feedback is positive. Below 1 every edge drags a tail, and near 1 the picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go.',
+    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Each bend below is one jumper, and the Fault fader runs from the stock box at the bottom to the full bend at the top, so the bent picture sits next to the clean one.\n\nThe ringing bars come from the regeneration rail, the clamp slabs from the clamp gate and the snapping loop from the feedback rail.',
     Panel: EnhancerPanel,
   },
   {

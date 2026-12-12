@@ -1,31 +1,87 @@
-import { DEFAULT_CONTROLS } from '../../core/controls'
-import { EnhancerBends } from '../../ui/LabDiagram'
-import { DrawingPanel } from './DrawingPanel'
+import { useEffect, useState } from 'react'
 
-import type { LabReset } from '../../ui/LabDiagram'
+import { DEFAULT_CONTROLS } from '../../core/controls'
+import { useBroadcast } from '../broadcast'
+import { ChoiceGroup } from '../ChoiceGroup'
+import styles from '../lab.module.css'
+import { CARTOONS } from './DrawingPanel'
+
 import type { StoryProps } from '../story'
 
-const START = {
-  ...DEFAULT_CONTROLS,
-  enhPeakMHz: 2.2,
-  enhPeakQ: 0.7,
-  enhPeakBoost: 0.6,
-  enhDroopUs: 120,
-  enhLoopGain: 0.6,
-  enhLoopUs: 7,
-  chromaGain: 1.4,
-  noiseIre: 1.5,
-}
+const SET = { chromaGain: 1.4, noiseIre: 1.5 }
 
-const RESETS: readonly LabReset[] = [
-  { label: 'peaking', keys: ['enhPeakMHz', 'enhPeakBoost'] },
-  { label: 'regen', keys: ['enhPeakQ'] },
-  { label: 'gate', keys: ['enhClampUs'] },
-  { label: 'loop', keys: ['enhLoopGain'] },
+const toward = (stock: number, target: number, amount: number) =>
+  stock + (target - stock) * amount
+
+const BENDS = [
+  {
+    name: 'Ringing bars',
+    says: 'The detail resonator is fed back on itself, so every edge rings for longer. Past 0.75 the ring grows by itself, and the sync pulse at the start of each line sets off bars that build across the picture from the left.',
+    bend: (a: number) => ({
+      enhPeakMHz: toward(DEFAULT_CONTROLS.enhPeakMHz, 2.2, a),
+      enhPeakQ: toward(DEFAULT_CONTROLS.enhPeakQ, 0.78, a),
+      enhPeakBoost: toward(DEFAULT_CONTROLS.enhPeakBoost, 1, a),
+      enhDroopUs: toward(DEFAULT_CONTROLS.enhDroopUs, 120, a),
+    }),
+  },
+  {
+    name: 'Clamp in the picture',
+    says: 'The clamp gate pins one point on each line to black. On the back porch that point is black anyway. Dragged into the picture it pins whatever the picture is there, so every line jumps up or down with the image and the frame breaks into slabs.',
+    bend: (a: number) => ({
+      enhClampUs: toward(DEFAULT_CONTROLS.enhClampUs, 30, a),
+      enhDroopUs: toward(DEFAULT_CONTROLS.enhDroopUs, 120, a),
+    }),
+  },
+  {
+    name: 'Snapping loop',
+    says: 'The output is fed back to the input through two stages that each invert, so the feedback is positive. Near 1 the picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go.',
+    bend: (a: number) => ({
+      enhLoopGain: toward(DEFAULT_CONTROLS.enhLoopGain, 0.97, a),
+      enhLoopUs: toward(DEFAULT_CONTROLS.enhLoopUs, 7, a),
+      enhDroopUs: toward(DEFAULT_CONTROLS.enhDroopUs, 120, a),
+    }),
+  },
 ]
 
-export const EnhancerPanel = (props: StoryProps) => (
-  <DrawingPanel {...props} name="enhancer" start={START} resets={RESETS}>
-    <EnhancerBends />
-  </DrawingPanel>
-)
+export function EnhancerPanel({
+  engine,
+  showPicture,
+  showPortrait,
+}: StoryProps) {
+  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+  const [chosen, setChosen] = useState(0)
+  const [amount, setAmount] = useState(1)
+  const bend = BENDS[chosen]!
+
+  useEffect(() => {
+    engine.applyControls({
+      ...DEFAULT_CONTROLS,
+      ...SET,
+      ...bend.bend(amount),
+    })
+    engine.setModSlots([])
+  }, [engine, bend, amount])
+
+  return (
+    <div className={styles.booth}>
+      <ChoiceGroup
+        label="Bend"
+        options={BENDS.map(b => b.name)}
+        value={chosen}
+        onChange={setChosen}
+      />
+      <p className={styles.padReading}>{bend.says}</p>
+      <label className={styles.fader}>
+        Fault
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={amount}
+          onChange={e => setAmount(Number(e.currentTarget.value))}
+        />
+      </label>
+    </div>
+  )
+}
