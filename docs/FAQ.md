@@ -65,6 +65,55 @@ browser without WebGPU gets the "this browser cannot run it" screen.
 A phone GPU has much less headroom. The most expensive effects (feedback, the
 wide comb) run, at a lower resolution and frame rate than a laptop holds.
 
+## How do I drive it with sound from YouTube or another tab?
+
+Pick **System audio** under **♪** and share the tab that plays the sound. In
+Chrome and Edge, pick the tab in the share dialog and tick **Also share tab
+audio**. On Windows, sharing the entire screen can carry all of the machine's
+sound as well.
+
+Firefox and Safari share the picture without sound, so in those browsers you
+make the machine's output into a microphone and pick **Microphone** under **♪**
+instead. When the browser asks which microphone to use, choose the loopback
+device.
+
+- **Linux with PipeWire** — save this as
+  `~/.config/pipewire/pipewire.conf.d/system-audio.conf`, then log out and back
+  in, or run `systemctl --user restart pipewire`. A source called **System
+  audio** then carries everything the machine plays.
+
+  ```
+  context.modules = [
+    { name = libpipewire-module-loopback
+      args = {
+        node.description = "System audio"
+        capture.props = {
+          node.name = "system_audio.capture"
+          stream.capture.sink = true
+          node.passive = true
+        }
+        playback.props = {
+          node.name = "system_audio"
+          media.class = "Audio/Source/Virtual"
+          audio.position = [ FL FR ]
+        }
+      }
+    }
+  ]
+  ```
+
+- **Linux with PulseAudio** — run
+  `pactl load-module module-remap-source master=@DEFAULT_MONITOR@ source_name=system_audio`.
+- **macOS** — install [BlackHole](https://github.com/ExistentialAudio/BlackHole)
+  and make a multi-output device in Audio MIDI Setup that sends to both your
+  speakers and BlackHole.
+- **Windows** — turn on **Stereo Mix** under Sound › Recording, or install a
+  virtual cable such as VB-CABLE.
+
+The app opens the microphone with echo cancellation, noise suppression and
+automatic gain turned off, so the loopback arrives at full level. The sound
+still plays from your speakers as usual.
+
 ## Can I install it on a phone or a desktop?
 
 Yes. A manifest, an icon set and a service worker ship with the build, so the

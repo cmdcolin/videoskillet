@@ -1,6 +1,7 @@
 import { SCREEN_SHARE } from '../sources/modes'
 import { useControlReading } from './ControlsContext'
 import { FileName } from './FileName'
+import { AUDIO_HELP_URL } from './links'
 import { MenuRow } from './MenuRow'
 import { Meter } from './Meter'
 import { Scrub } from './Scrub'
@@ -126,7 +127,12 @@ export function AudioHint(props: {
   error: string | null
 }) {
   return props.error !== null ? (
-    <div className={ui.hint}>{props.error}</div>
+    <div className={ui.hint}>
+      {props.error}{' '}
+      <a href={AUDIO_HELP_URL} target="_blank" rel="noreferrer">
+        troubleshooting
+      </a>
+    </div>
   ) : props.mode === 'off' ? (
     <div className={ui.hint}>sound knocks sync out of lock.</div>
   ) : props.mode === 'video' && !props.hasClip ? (

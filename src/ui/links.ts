@@ -9,6 +9,7 @@ const SITE = 'https://videoskillet.com/'
 export const HOME_URL = SITE
 export const GUIDE_URL = `${SITE}guide/`
 export const AI_GUIDE_URL = `${SITE}guide/ai/`
+export const AUDIO_HELP_URL = `${SITE}guide/faq/#how-do-i-drive-it-with-sound-from-youtube-or-another-tab`
 // What GoatCounter and Firebase hold, linked from the why-sign-in card and
 // from the about card.
 export const PRIVACY_URL = `${SITE}privacy/`

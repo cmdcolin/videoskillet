@@ -17,7 +17,7 @@ export const AUDIO_DESC: Record<AudioMode, string> = {
 // for audio and be told in advance whether this surface can carry it, so the
 // picker is the only place the answer arrives, and by then the share is made.
 const NO_SHARE_AUDIO =
-  'no sound in that share — pick a tab and tick “Also share tab audio”. Not every browser can capture audio this way.'
+  'no sound in that share — pick a tab and tick “Also share tab audio”. Firefox and Safari share no sound, so pick a loopback device as the microphone there.'
 
 // Backing out of the share picker rejects exactly like a failure does. The
 // screen *source* draws the same distinction for the same reason (useEngine's
