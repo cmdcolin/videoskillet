@@ -138,7 +138,8 @@ export function CableBox({
         </div>
       </PhotoDevice>
       <figcaption className={styles.decoderLabel}>
-        Decodes channel 13 only
+        <b>CH 13 ONLY</b>
+        <i>it is trying its best</i>
       </figcaption>
     </figure>
   )

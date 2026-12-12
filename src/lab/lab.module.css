@@ -677,8 +677,51 @@
 }
 
 .decoderLabel {
-  font-size: var(--text-sm);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  width: 82%;
+  margin: -0.9rem auto 0;
+  padding: 0.35rem 0.9rem 0.4rem;
+  color: #1c2a63;
+  font-family:
+    'Marker Felt', 'Bradley Hand', 'Segoe Print', 'Comic Neue', 'Comic Sans MS',
+    cursive;
+  line-height: 1.1;
   text-align: center;
+  background: linear-gradient(rgb(236 220 170 / 0.94), rgb(222 203 148 / 0.94));
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.45);
+  clip-path: polygon(
+    0 8%,
+    2% 0,
+    4% 10%,
+    6% 0,
+    100% 0,
+    98% 18%,
+    100% 36%,
+    98% 54%,
+    100% 72%,
+    98% 100%,
+    6% 100%,
+    4% 88%,
+    2% 100%,
+    0 90%,
+    2% 70%,
+    0 50%,
+    2% 30%
+  );
+  transform: rotate(-2.5deg);
+}
+
+.decoderLabel b {
+  font-size: var(--text-lg, 1.15rem);
+  letter-spacing: 0.04em;
+}
+
+.decoderLabel i {
+  font-size: var(--text-sm);
+  transform: rotate(1.5deg);
 }
 
 .decoderBox {
