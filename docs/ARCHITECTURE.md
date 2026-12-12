@@ -234,9 +234,10 @@ fault through `timing[]` will spin hue that should have stayed put.
   AGC key's; with the AC-coupled separator the depth slot holds the level ahead
   of the IF gain under the set's flyback-keyed AGC gate.
 - **`audioBuf`** — one float per line, the audio waveform at line rate.
-- **`buzzBuf`** — one `vec2f` per line from `buzz_tap`: the line's mean
-  composite level and the RMS of its within-line deviation, both IRE. It runs
-  GPU→CPU, and it is the app's **only steady-state readback in that direction**
+- **`buzzBuf`** — one `vec4f` per line from `buzz_tap`: the line's mean
+  composite level, the RMS of its within-line deviation, and the load the
+  frame's impulse hits put on the line, all IRE, then padding. It runs GPU→CPU,
+  and it is the app's **only steady-state readback in that direction**
   (`gpu/buzzread.ts`; [`OPTIMIZATIONS.md`](OPTIMIZATIONS.md) › The one readback
   has why it never blocks).
 - **`persistBufs`** — phosphor state (the light still on the glass), two `u32`

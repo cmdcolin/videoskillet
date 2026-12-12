@@ -25,6 +25,7 @@ export {
 // instrument.
 export { AudioState } from '../../src/core/signal/audiostate'
 export { dcState, detect } from '../../src/core/signal/buzz'
+export { TAP_STRIDE } from '../../src/core/signal/constants'
 
 // The look, in the two spellings a link can carry it. Both are `src/ui/`, which
 // is a layer core may not import — but this entry is not core, and these two

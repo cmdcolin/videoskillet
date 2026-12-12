@@ -158,7 +158,9 @@ export class AudioState {
   // node in the page has to share, and because the rule keeping it off the
   // analyser is this object's to enforce. See `pushBuzz`.
   private buzz: BuzzOut | null = null
-  private buzzSink: ((tap: Float32Array, drive: number) => void) | null = null
+  private buzzSink:
+    | ((tap: Float32Array, drive: number, crackle: number) => void)
+    | null = null
   private analysis: AnalysisSource | null = null
   private closed = false
   private volume = 1
@@ -390,26 +392,28 @@ export class AudioState {
   // whenever it lands — so it is the one that can turn up after teardown, and
   // `ensureGraph` would answer by building a whole new AudioContext for an
   // engine that no longer exists.
-  pushBuzz(tap: Float32Array, drive: number): void {
-    if (drive > 0 && !this.closed) {
+  pushBuzz(tap: Float32Array, drive: number, crackle: number): void {
+    if ((drive > 0 || crackle > 0) && !this.closed) {
       // A sink takes the tap instead of the speakers, and takes it *before*
       // `ensureGraph` — an offline render has no AudioContext to build and no
       // speakers to build one for, and the whole point of the tap there is that
       // it ends up in a file. The rule the comment above states is unaffected:
       // a sink is further from the analyser than the speakers were.
       if (this.buzzSink !== null) {
-        this.buzzSink(tap, drive)
+        this.buzzSink(tap, drive, crackle)
         return
       }
       const g = this.ensureGraph()
       this.buzz ??= new BuzzOut(g.ctx, g.bus)
-      this.buzz.push(tap, drive)
+      this.buzz.push(tap, drive, crackle)
     }
   }
 
   // Take the buzz as numbers rather than as sound. Set by the offline renderer,
   // null everywhere else.
-  setBuzzSink(fn: ((tap: Float32Array, drive: number) => void) | null): void {
+  setBuzzSink(
+    fn: ((tap: Float32Array, drive: number, crackle: number) => void) | null,
+  ): void {
     this.buzzSink = fn
   }
 

@@ -1,7 +1,7 @@
 // The one steady-state GPU→CPU readback in the app, and the only reason it can
 // exist without costing the render loop anything is that it never waits.
 //
-// `buzz_tap.wgsl` leaves 525 measurement pairs on the GPU each frame and the
+// `buzz_tap.wgsl` leaves 525 line measurements on the GPU each frame and the
 // sound detector needs them on the CPU. `mapAsync` resolves a frame or two
 // after submit, so a buffer that has been copied into cannot be mapped, read
 // and reused within one frame — hence a pool. When every staging buffer is

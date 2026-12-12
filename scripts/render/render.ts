@@ -118,6 +118,7 @@ const {
   Engine,
   LINES,
   parseSessionParams,
+  TAP_STRIDE,
   PRESET_BY_NAME,
   presetControls,
   smpteBarsPixels,
@@ -394,9 +395,9 @@ if (wantBuzz) {
     n = (n * 1664525 + 1013904223) >>> 0
     return n / 4294967296
   }
-  engine.audioState.setBuzzSink((tap: Float32Array, drive: number) => {
-    const out = new Float32Array(tap.length / 2)
-    detect(tap, out, dc, drive, rand)
+  engine.audioState.setBuzzSink((tap, drive, crackle) => {
+    const out = new Float32Array(tap.length / TAP_STRIDE)
+    detect(tap, out, dc, drive, crackle, rand)
     buzzChunks.push(out)
     buzzTaps++
   })

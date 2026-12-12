@@ -411,10 +411,11 @@ recurrence should be a parallel prefix scan.
 
 ## The one readback
 
-`buzz_tap` leaves 525 measurement pairs on the GPU per frame and the sound
+`buzz_tap` leaves 525 line measurements on the GPU per frame and the sound
 detector needs them on the CPU. That is the app's only steady-state GPU→CPU
-readback. It never blocks, and it runs only while the buzz is audible, which
-takes the Sound stage's switch as well as a level.
+readback. It never blocks, and it runs only while the buzz or the impulse
+crackle is audible, which takes the Sound stage's switch as well as a level or
+an impulse rate.
 
 `mapAsync` resolves a frame or two after submit, so a buffer copied into cannot
 be mapped, read and reused within one frame — hence a pool of three. **When

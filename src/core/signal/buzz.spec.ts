@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { dcState, detect } from './buzz'
-import { LINES } from './constants'
+import { LINES, TAP_STRIDE } from './constants'
 
 // rand() at 0.5 is the midpoint, so the hiss term vanishes and the buzz is the
 // only thing under test.
@@ -10,10 +10,10 @@ const QUIET = () => 0.5
 // A field's worth of line measurements: `mean` IRE for the active lines,
 // blanking level for the vertical interval at the top, and `dev` throughout.
 const field = (mean: number, dev = 0, blankLines = 20): Float32Array => {
-  const tap = new Float32Array(LINES * 2)
+  const tap = new Float32Array(LINES * TAP_STRIDE)
   for (let row = 0; row < LINES; row++) {
-    tap[row * 2] = row < blankLines ? -8 : mean
-    tap[row * 2 + 1] = dev
+    tap[row * TAP_STRIDE] = row < blankLines ? -8 : mean
+    tap[row * TAP_STRIDE + 1] = dev
   }
   return tap
 }
@@ -24,10 +24,11 @@ const run = (
   fields: number,
   drive = 1,
   rand = QUIET,
+  crackle = 0,
 ): Float32Array => {
   const s = dcState()
   const out = new Float32Array(LINES)
-  for (let i = 0; i < fields; i++) detect(tap, out, s, drive, rand)
+  for (let i = 0; i < fields; i++) detect(tap, out, s, drive, crackle, rand)
   return out
 }
 
@@ -42,8 +43,8 @@ describe('the sound detector', () => {
     // A steady grey field is a large positive mean on every line. That offset
     // is inaudible and would only eat headroom, so what comes out is the
     // structure riding on it and not the level itself.
-    const flat = new Float32Array(LINES * 2).fill(0)
-    for (let row = 0; row < LINES; row++) flat[row * 2] = 50
+    const flat = new Float32Array(LINES * TAP_STRIDE).fill(0)
+    for (let row = 0; row < LINES; row++) flat[row * TAP_STRIDE] = 50
     expect(peak(run(flat, 20))).toBeLessThan(0.01)
   })
 
@@ -84,6 +85,20 @@ describe('the sound detector', () => {
     const snowy = rms(run(field(0, 40, 0), 4, 1, rand))
     expect(snowy).toBeGreaterThan(0.02)
     expect(snowy).toBeLessThan(0.06)
+  })
+
+  it('crackles on the lines impulse hits load, with the picture buzz off', () => {
+    let seed = 7
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648
+      return seed / 2147483648
+    }
+    const tap = field(60, 10)
+    for (let row = 200; row < 210; row++) tap[row * TAP_STRIDE + 2] = 80
+    const out = run(tap, 4, 0, rand, 1)
+    expect(rms(out.subarray(200, 210))).toBeGreaterThan(0.2)
+    expect(peak(out.subarray(0, 200))).toBe(0)
+    expect(peak(out.subarray(210))).toBe(0)
   })
 
   it('is silent at zero drive', () => {

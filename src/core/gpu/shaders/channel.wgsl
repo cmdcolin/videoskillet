@@ -428,7 +428,7 @@ fn main(
   // arrives storm-clustered from the CPU: flurries with real quiet between.
   if (P.impulseRate > 0.0) {
     let want = clamp(P.impulseRate, 0.0, 24.0);
-    let fh0 = pcg(P.frame * 2654435761u + P.gen * 2246822519u + 0x1ce4u);
+    let fh0 = impulseSeed(P.frame, P.gen);
     // Only the slots that can fire. A slot lands when f32(i) + rand01 < want,
     // so every i at or above `want` takes the continue below no matter what it
     // rolls, and stopping there is the same picture for strictly less work.
@@ -436,33 +436,13 @@ fn main(
     // sample, so a fixed count would have charged every patch for the loudest.
     let slots = u32(ceil(want));
     for (var i = 0u; i < slots; i = i + 1u) {
-      let eh = pcg(fh0 + i * 747796405u);
-      if (f32(i) + rand01(eh ^ 0xf00du) >= want) {
+      let hit = impulseHit(i, fh0, want, P.impulseMains, P.frame);
+      let d = f32(n) - hit.s0;
+      if (!hit.live || d < 0.0 || d >= hit.dur) {
         continue;
       }
-      let s0 = f32(eh % BUF_LEN);
-      // A triac dimmer fires twice per mains cycle at its set angle, so its
-      // hits bunch at two phases of the hum — bands that roll with the hum
-      // bar, because they are the same mains.
-      if (P.impulseMains > 0.0) {
-        // The same mains the hum bar rides, asked at the fractional line the
-        // event landed on — one definition, so the bands and the bar cannot
-        // creep at different rates and stop being the same building's supply.
-        let mph = humPhase(s0 / f32(SPL), P.frame);
-        let w = pow(0.5 + 0.5 * cos(2.0 * mph - 2.2), 6.0);
-        if (rand01(eh ^ 0x6fu) > mix(1.0, clamp(w * 5.0, 0.0, 1.0), P.impulseMains)) {
-          continue;
-        }
-      }
-      let d = f32(n) - s0;
-      // arc duration, log-uniform from a tick to a rip
-      let dur = exp(mix(log(60.0), log(22000.0), rand01(eh ^ 0x3du)));
-      if (d < 0.0 || d >= dur) {
-        continue;
-      }
-      let amp = P.impulseIre * (0.5 + rand01(eh ^ 0x1234u));
-      let towardSync = rand01(eh ^ 0x6eu) < P.impulseMains;
-      let pol = select(select(1.0, -0.4, rand01(eh ^ 0x9u) < 0.15), -1.0, towardSync);
+      let eh = hit.eh;
+      let dur = hit.dur;
       let cyc = 0.08 + 0.34 * rand01(eh ^ 0x51u);
       let rip = 0.3 + 0.6 * rand01(eh ^ 0x33u);
       let env = exp(-d / (0.35 * dur));
@@ -470,7 +450,7 @@ fn main(
       // hand back hash with a lift instead of a tone
       let ring = 0.7 + 0.5 * rip * cos(2.0 * PI * cyc * d);
       let hash = 0.5 + 1.1 * (rand01(pcg(n ^ eh)) - 0.5);
-      out = out + pol * amp * env * mix(ring, hash, smoothstep(400.0, 3000.0, dur));
+      out = out + impulsePeak(eh, P.impulseIre, P.impulseMains) * env * mix(ring, hash, smoothstep(400.0, 3000.0, dur));
     }
   }
 

@@ -16,6 +16,7 @@ import {
   LINES,
   SAMPLES_PER_LINE,
   SAMPLE_RATE,
+  TAP_STRIDE,
 } from '../signal/constants'
 import { advanceCrossings } from '../signal/crossings'
 import { Fault } from '../signal/fault'
@@ -785,10 +786,11 @@ export class Engine implements EngineApi {
     this.osdRomBuf = storage(osdRom.byteLength, GPUBufferUsage.COPY_DST)
     d.queue.writeBuffer(this.osdRomBuf, 0, osdRom)
     this.osdEdgeBuf = storage(LINES * 4)
-    // and the traffic in the other direction: one (mean, deviation) pair per
-    // line, read back to the sound detector (buzz_tap.wgsl, signal/buzz.ts)
-    this.buzzBuf = storage(LINES * 8, GPUBufferUsage.COPY_SRC)
-    this.buzzRead = new BuzzRead(d, LINES * 8)
+    // and the traffic in the other direction: one (mean, deviation, impulse
+    // load) measurement per line, read back to the sound detector
+    // (buzz_tap.wgsl, signal/buzz.ts)
+    this.buzzBuf = storage(LINES * TAP_STRIDE * 4, GPUBufferUsage.COPY_SRC)
+    this.buzzRead = new BuzzRead(d, LINES * TAP_STRIDE * 4)
     // Phosphor persistence state: the light still on the glass, as linear-light
     // half floats — two u32 per pixel, RG then B. Not the rgba8 this used to be;
     // see the store's note in decode.wgsl for why an 8-bit encoded tail freezes
@@ -1274,9 +1276,13 @@ export class Engine implements EngineApi {
       pass(
         'buzzTap',
         buzzTapPl,
-        [{ buffer: this.compA }, { buffer: this.buzzBuf }],
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compA },
+          { buffer: this.buzzBuf },
+        ],
         perRow,
-        () => this.buzzDrive() > 0,
+        () => this.listening(),
       ),
       pass(
         'syncMeasure',
@@ -1979,10 +1985,18 @@ export class Engine implements EngineApi {
       : 0
   }
 
-  // The master switch on that path. Zero drive gates the tap pass, the readback
-  // and the push alike, so a session with the sound off pays for none of it —
-  // and never builds an AudioContext, since `pushBuzz` is the only caller that
+  private crackle(): number {
+    return this.soundOut && this.controls.impulseRate > 0 ? 1 : 0
+  }
+
+  // The master switch on that path. It gates the tap pass, the readback and
+  // the push alike, so a session with the sound off pays for none of it, and
+  // never builds an AudioContext, since `pushBuzz` is the only caller that
   // would.
+  private listening(): boolean {
+    return this.buzzDrive() > 0 || this.crackle() > 0
+  }
+
   settleFreeze(): void {
     this.frameStore.settle()
   }
@@ -3101,8 +3115,8 @@ export class Engine implements EngineApi {
       }
       run(p)
     }
-    const buzz = this.buzzDrive()
-    if (buzz > 0) this.buzzRead.copy(enc, this.buzzBuf)
+    const buzz = this.listening()
+    if (buzz) this.buzzRead.copy(enc, this.buzzBuf)
 
     this.presentPass(enc)
     const grab =
@@ -3120,9 +3134,9 @@ export class Engine implements EngineApi {
     // gap. The drive is read again on arrival rather than captured above, so
     // letting go of the slider stops the sound on the next frame instead of
     // playing out whatever was already in flight.
-    if (buzz > 0)
+    if (buzz)
       this.buzzRead.flush(tap =>
-        this.audioState.pushBuzz(tap, this.buzzDrive()),
+        this.audioState.pushBuzz(tap, this.buzzDrive(), this.crackle()),
       )
     if (this.frame < 3) {
       const f = this.frame

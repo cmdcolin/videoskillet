@@ -1147,6 +1147,48 @@ fn humPhase(row: f32, frame: u32) -> f32 {
   return 2.0 * PI * (row / f32(NLINES) + f32(frame % 10000u) * 0.0037);
 }
 
+// One slot of a frame's random impulse events, drawn the same way wherever it
+// is asked: the channel pass draws the hit and the buzz tap hears it, so every
+// click on the speaker is a speck on the screen.
+struct ImpulseHit {
+  live: bool,
+  s0: f32,
+  dur: f32,
+  eh: u32,
+}
+
+fn impulseSeed(frame: u32, gen: u32) -> u32 {
+  return pcg(frame * 2654435761u + gen * 2246822519u + 0x1ce4u);
+}
+
+// A slot lands when f32(i) + rand01 < want. A triac dimmer fires twice per
+// mains cycle at its set angle, so with mains up its hits bunch at two phases
+// of the hum, asked at the fractional line the event landed on, so the bands
+// roll with the hum bar. Duration is log-uniform from a tick to a rip.
+fn impulseHit(i: u32, fh0: u32, want: f32, mains: f32, frame: u32) -> ImpulseHit {
+  let eh = pcg(fh0 + i * 747796405u);
+  var hit = ImpulseHit(f32(i) + rand01(eh ^ 0xf00du) < want, f32(eh % BUF_LEN), 0.0, eh);
+  if (hit.live) {
+    if (mains > 0.0) {
+      let w = pow(0.5 + 0.5 * cos(2.0 * humPhase(hit.s0 / f32(SPL), frame) - 2.2), 6.0);
+      hit.live = rand01(eh ^ 0x6fu) <= mix(1.0, clamp(w * 5.0, 0.0, 1.0), mains);
+    }
+    if (hit.live) {
+      hit.dur = exp(mix(log(60.0), log(22000.0), rand01(eh ^ 0x3du)));
+    }
+  }
+  return hit;
+}
+
+// Signed peak of a hit. Mostly bright, because an impulse saturates toward
+// peak carrier, except a dimmer's, which NTSC's negative modulation carries
+// toward the sync tip.
+fn impulsePeak(eh: u32, ire: f32, mains: f32) -> f32 {
+  let amp = ire * (0.5 + rand01(eh ^ 0x1234u));
+  let towardSync = rand01(eh ^ 0x6eu) < mains;
+  return amp * select(select(1.0, -0.4, rand01(eh ^ 0x9u) < 0.15), -1.0, towardSync);
+}
+
 // A loose plug at the input jack. This takes a mode rather than a depth alone
 // because an RCA connector has two contacts and they fail into two different
 // pictures:

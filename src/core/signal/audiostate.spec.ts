@@ -162,14 +162,25 @@ describe('analysis source', () => {
   it('hands the buzz to a sink instead of the speakers', () => {
     const a = new AudioState()
     const taps: number[] = []
-    a.setBuzzSink((tap, drive) => {
-      taps.push(tap.length, drive)
+    a.setBuzzSink((tap, drive, crackle) => {
+      taps.push(tap.length, drive, crackle)
     })
-    a.pushBuzz(new Float32Array(8), 0.5)
-    expect(taps).toEqual([8, 0.5])
-    // Zero drive is the master gate, and it comes before the sink: a session
-    // with the sound off must not compute a track nobody asked for.
-    a.pushBuzz(new Float32Array(8), 0)
-    expect(taps).toEqual([8, 0.5])
+    a.pushBuzz(new Float32Array(8), 0.5, 0)
+    expect(taps).toEqual([8, 0.5, 0])
+    // Zero drive and zero crackle together are the master gate, and it comes
+    // before the sink: a session with the sound off must not compute a track
+    // nobody asked for.
+    a.pushBuzz(new Float32Array(8), 0, 0)
+    expect(taps).toEqual([8, 0.5, 0])
+  })
+
+  it('passes impulse crackle on with the picture buzz off', () => {
+    const a = new AudioState()
+    const taps: number[] = []
+    a.setBuzzSink((_tap, drive, crackle) => {
+      taps.push(drive, crackle)
+    })
+    a.pushBuzz(new Float32Array(8), 0, 1)
+    expect(taps).toEqual([0, 1])
   })
 })

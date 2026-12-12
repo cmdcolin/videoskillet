@@ -7,7 +7,7 @@
 // onto it, so video crosstalk arrives on the audio line.
 //
 // One thread per line, and what it measures is a *sound* channel's view of that
-// line, which is why both numbers are scalars rather than a waveform:
+// line, which is why its numbers are scalars rather than a waveform:
 //
 // - `mean` is the whole line averaged, sync tip and blanking included, because
 //   the detector sees the composite and not just the active picture. Averaging
@@ -26,8 +26,38 @@
 // Reads compA where the receiver does — after the enhancer has had the signal,
 // so the sound hears the same waveform sync locks to.
 
-@group(0) @binding(0) var<storage, read> comp: array<f32>;
-@group(0) @binding(1) var<storage, read_write> buzz: array<vec2f>;
+@group(0) @binding(0) var<uniform> P: Params;
+@group(0) @binding(1) var<storage, read> comp: array<f32>;
+@group(0) @binding(2) var<storage, read_write> buzz: array<vec4f>;
+
+// The third number: how much of this line the frame's impulse hits occupy,
+// as the integral of each hit's decaying envelope over the line, in IRE
+// samples. A hit as big as the sound carrier captures the FM limiter and
+// clicks through on a set whose picture buzz is quiet, so the sound side plays
+// this on its own path. Read from the same draws the channel pass made, rather
+// than off comp, where the picture would bury it. Every dub generation's
+// channel pass adds its own hits, so the load sums them all.
+fn impulseLoad(a: f32) -> f32 {
+  var load = 0.0;
+  if (P.impulseRate > 0.0) {
+    let want = clamp(P.impulseRate, 0.0, 24.0);
+    let b = a + f32(SPL);
+    for (var g = 0u; g <= P.lastGen; g = g + 1u) {
+      let fh0 = impulseSeed(P.frame, g);
+      for (var i = 0u; i < u32(ceil(want)); i = i + 1u) {
+        let hit = impulseHit(i, fh0, want, P.impulseMains, P.frame);
+        let lo = max(a, hit.s0);
+        let hi = min(b, hit.s0 + hit.dur);
+        if (hit.live && hi > lo) {
+          let tau = 0.35 * hit.dur;
+          load = load + abs(impulsePeak(hit.eh, P.impulseIre, P.impulseMains))
+            * tau * (exp(-(lo - hit.s0) / tau) - exp(-(hi - hit.s0) / tau));
+        }
+      }
+    }
+  }
+  return load;
+}
 
 @compute @workgroup_size(64, 1, 1)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
@@ -48,5 +78,5 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // max() because the two-pass identity is only exact in exact arithmetic, and
   // a flat line lands a hair below zero here.
   let variance = max(0.0, sq / n - mean * mean);
-  buzz[row] = vec2f(mean, sqrt(variance));
+  buzz[row] = vec4f(mean, sqrt(variance), impulseLoad(f32(base)) / n, 0.0);
 }

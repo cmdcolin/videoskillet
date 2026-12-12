@@ -14,6 +14,15 @@
 //     buzz 0.9     1.10e-1   5.04e-1   1.70e-4    1.85e-5
 //     + snow       9.99e-2   5.15e-1   2.97e-4    3.71e-5
 //     + mistune    1.79e-1   7.40e-1   4.72e-4    7.04e-5
+//     dimmer       4.69e-2   8.35e-1   4.99e-4    8.13e-5
+//     dubbed x4    9.83e-2   8.56e-1   5.36e-4    8.58e-5
+//     lamp off     <1e-3     --        --         --
+//
+// The dimmer arms hold the buzz slider at zero, so all they hear is impulse
+// crackle, which arrives in bursts at twice the rendered frame rate.
+//
+// A run sometimes reads silence on every arm with no error on the page. Run it
+// again before suspecting the change.
 //
 // Read the bands as ratios and not as levels: 4-12 kHz on a clean picture sits
 // a hair over the analyser's own -100 dB floor, so what the snow arm shows is
@@ -149,6 +158,14 @@ const off = await arm('off', { buzzLevel: 0 })
 const on = await arm('buzz 0.9', { buzzLevel: 0.9 })
 const snow = await arm('+ snow', { buzzLevel: 0.9, rfSnow: 0.8 })
 const mistune = await arm('+ mistune', { rfSnow: 0, rfMistuneMHz: 2 })
+const dimmer = await arm('dimmer', {
+  rfMistuneMHz: 0,
+  buzzLevel: 0,
+  impulseRate: 24,
+  impulseMains: 1,
+})
+const dubbed = await arm('dubbed x4', { dubGens: 4 })
+const lampOff = await arm('lamp off', { impulseRate: 0, dubGens: 1 })
 
 const checks = [
   ['silent with the slider down', off && off.rms < 1e-3],
@@ -161,6 +178,12 @@ const checks = [
     'mistuning is louder than the slider alone',
     mistune && on && mistune.rms > on.rms,
   ],
+  ['a dimmer crackles with the buzz slider down', dimmer && dimmer.rms > 1e-2],
+  [
+    'every dub generation adds its hits to the crackle',
+    dubbed && dimmer && dubbed.rms > 1.3 * dimmer.rms,
+  ],
+  ['and stops when the lamp does', lampOff && lampOff.rms < 1e-3],
 ]
 let bad = 0
 for (const [what, ok] of checks) {

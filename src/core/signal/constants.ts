@@ -7,6 +7,8 @@ export const F_H = 4500000 / 286 // line rate, 15734.27 Hz
 export const SAMPLE_RATE = 4 * FSC // 14.31818 MHz
 export const SAMPLES_PER_LINE = 910 // = 227.5 subcarrier cycles per line
 export const LINES = 525
+// What the buzz tap leaves per line: mean, deviation, impulse load, padding.
+export const TAP_STRIDE = 4
 
 // Line structure, in samples from the h-sync leading edge (1 sample = 69.84 ns)
 export const SYNC_LEN = 67 // 4.7 us sync tip

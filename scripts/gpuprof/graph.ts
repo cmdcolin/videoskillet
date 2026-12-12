@@ -234,7 +234,7 @@ export class Graph {
     const osdRomBuf = storage(osdRom.byteLength)
     d.queue.writeBuffer(osdRomBuf, 0, osdRom)
     const osdEdgeBuf = storage(LINES * 4)
-    const buzzBuf = storage(LINES * 8, GPUBufferUsage.COPY_SRC)
+    const buzzBuf = storage(LINES * 16, GPUBufferUsage.COPY_SRC)
     const persist = [
       storage(ACTIVE_WIDTH * ACTIVE_HEIGHT * 8),
       storage(ACTIVE_WIDTH * ACTIVE_HEIGHT * 8),
@@ -526,9 +526,9 @@ export class Graph {
       {
         label: 'buzzTap',
         shader: 'buzz_tap',
-        variants: one({ comp: this.compA, buzz: buzzBuf }),
+        variants: one({ P, comp: this.compA, buzz: buzzBuf }),
         dispatch: perRow,
-        when: () => this.buzzDrive() > 0,
+        when: () => this.buzzDrive() > 0 || c.impulseRate > 0,
       },
       {
         label: 'syncMeasure',

@@ -2,7 +2,7 @@
 // analog chain; this is the return path — the picture arriving on the audio
 // line, which is what a set does when the sound detector's limiter cannot keep
 // video crosstalk off the 4.5 MHz beat. `gpu/shaders/buzz_tap.wgsl` measures it
-// off the composite the receiver locked to, one pair of numbers per line, and
+// off the composite the receiver locked to, one measurement per line, and
 // everything below turns that into something a speaker can play.
 //
 // The point of tapping the real waveform rather than synthesising a buzz is
@@ -27,7 +27,7 @@
 // video is a closed loop with gain, which squeals. Speakers only.
 
 import workletUrl from './buzz.worklet.js?url'
-import { LINES } from './constants'
+import { LINES, TAP_STRIDE } from './constants'
 
 // Blanking sits at 0 IRE and peak white at 100, so a line's mean is mostly a
 // large positive offset with the interesting part riding on it. Full scale is
@@ -47,6 +47,9 @@ const HISS = 0.15
 // half a dB.
 const DC_POLE = 0.996
 
+// How loud a line's impulse load plays, relative to the picture buzz.
+const CRACKLE = 1
+
 export interface DcState {
   x: number
   y: number
@@ -54,8 +57,10 @@ export interface DcState {
 
 export const dcState = (): DcState => ({ x: 0, y: 0 })
 
-// One audio sample per line from one line-measurement pair each, in place.
-// `tap` is interleaved (mean, deviation) in IRE, straight off the GPU; `out`
+// One audio sample per line from one line measurement each, in place. `tap` is
+// interleaved (mean, deviation, impulse load, padding) in IRE, straight off the
+// GPU. `drive` scales the picture's buzz and `crackle` the impulse hits that
+// capture the limiter, each zero when its source is quiet; `out`
 // comes back at ±1, soft-clipped, so no drive setting and no runaway upstream
 // can put a full-scale square wave through someone's speakers.
 export function detect(
@@ -63,13 +68,17 @@ export function detect(
   out: Float32Array,
   s: DcState,
   drive: number,
+  crackle: number,
   rand: () => number,
 ): Float32Array {
   for (let i = 0; i < out.length; i++) {
-    const x = tap[i * 2]! + HISS * tap[i * 2 + 1]! * (rand() * 2 - 1)
+    const at = i * TAP_STRIDE
+    const x = tap[at]! + HISS * tap[at + 1]! * (rand() * 2 - 1)
     s.y = DC_POLE * (s.y + x - s.x)
     s.x = x
-    out[i] = Math.tanh((drive * s.y) / FULL_SCALE_IRE)
+    const hits =
+      crackle > 0 ? CRACKLE * crackle * tap[at + 2]! * (rand() * 2 - 1) : 0
+    out[i] = Math.tanh((drive * s.y + hits) / FULL_SCALE_IRE)
   }
   return out
 }
@@ -103,9 +112,16 @@ export class BuzzOut {
 
   // Transferred rather than copied across, so the audio thread owns the samples
   // outright and neither side waits on the other.
-  push(tap: Float32Array, drive: number): void {
+  push(tap: Float32Array, drive: number, crackle: number): void {
     if (this.node !== null) {
-      const samples = detect(tap, this.out, this.dc, drive, Math.random).slice()
+      const samples = detect(
+        tap,
+        this.out,
+        this.dc,
+        drive,
+        crackle,
+        Math.random,
+      ).slice()
       this.node.port.postMessage({ samples }, [samples.buffer])
     }
   }
