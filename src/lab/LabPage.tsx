@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { EARS_AT_REST } from './aerial'
 import { CodePanel, CodeToggle } from './CodePanel'
+import { hashWith, readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
 import { NoticeContext, PICTURE_FAILED } from './notice'
 import { useOwnPicture } from './ownPicture'
@@ -19,8 +20,14 @@ const GROUPS = [...new Set(STORIES.map(s => s.group))]
 
 const CODE_KEY = 'lab-code'
 
-const storyFromHash = () =>
-  new URLSearchParams(location.hash.slice(1)).get('story') ?? STORIES[0]!.id
+const storyFromHash = () => readParam('story') ?? STORIES[0]!.id
+
+const codeOpenAtStart = () => {
+  const asked = readParam('code')
+  return asked === null
+    ? localStorage.getItem(CODE_KEY) === 'open'
+    : asked === 'open'
+}
 
 export function LabPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -34,9 +41,7 @@ export function LabPage() {
   const [note, setNote] = useState<HTMLElement | null>(null)
   const [menu, setMenu] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
-  const [code, setCode] = useState(
-    () => localStorage.getItem(CODE_KEY) === 'open',
-  )
+  const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
   const drives = story.drivesSet === true
   const kept = useRef<Controls | null>(null)
@@ -63,7 +68,9 @@ export function LabPage() {
   }
 
   const toggleCode = () => {
-    localStorage.setItem(CODE_KEY, code ? 'closed' : 'open')
+    const next = code ? 'closed' : 'open'
+    localStorage.setItem(CODE_KEY, next)
+    writeParam('code', next)
     setCode(!code)
   }
 
@@ -174,9 +181,13 @@ export function LabPage() {
                   {STORIES.filter(s => s.group === group).map(s => (
                     <li key={s.id}>
                       <a
-                        href={`#story=${s.id}`}
+                        href={hashWith('story', s.id)}
                         aria-current={s.id === story.id ? 'page' : undefined}
-                        onClick={() => setMenu(false)}
+                        onClick={e => {
+                          e.preventDefault()
+                          location.hash = hashWith('story', s.id)
+                          setMenu(false)
+                        }}
                       >
                         <span className={styles.storyName}>{s.name}</span>
                       </a>

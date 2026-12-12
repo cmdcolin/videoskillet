@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { EAR_LIMIT } from './aerial'
+import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
 
 import type { Ears } from './aerial'
@@ -146,8 +147,10 @@ const SETS = [
   { name: 'walnut', label: 'Walnut' },
 ] as const
 
-const storedSet = (): SetName =>
-  localStorage.getItem(SET_KEY) === 'walnut' ? 'walnut' : 'plain'
+const startingSet = (): SetName =>
+  (readParam('set') ?? localStorage.getItem(SET_KEY)) === 'walnut'
+    ? 'walnut'
+    : 'plain'
 
 export function TvSet({
   antenna,
@@ -158,10 +161,11 @@ export function TvSet({
   ownPicture,
   children,
 }: TvSetProps) {
-  const [set, setSet] = useState(storedSet)
+  const [set, setSet] = useState(startingSet)
   const credit = CREDITS[set]
   const choose = (next: SetName) => {
     localStorage.setItem(SET_KEY, next)
+    writeParam('set', next)
     setSet(next)
   }
   return (
