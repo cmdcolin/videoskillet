@@ -107,6 +107,7 @@
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
+    "@firebase/app": "0.16.8",
     "@firebase/rules-unit-testing": "^6.0.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
