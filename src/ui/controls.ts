@@ -762,6 +762,16 @@ export const GROUPS: Group[] = [
         help: "The pause button on input A's deck. The drum re-reads one track so the frame holds, but the capstan servo is defeated: lines scatter sideways and a mistrack stripe of snow creeps through.",
       },
       {
+        key: 'aHeadClog',
+        id: 370,
+        label: 'A head clog',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        unit: '',
+        help: "Oxide packed into one of A's two heads, on A's deck alone. Every other field of A's comes back as snow with no sync in it, so with B on the dirty bus the set holds A's timing on one field and B's on the next, and the picture flickers between the two geometries at 30 Hz.",
+      },
+      {
         key: 'aDropoutRate',
         id: 178,
         label: 'A dropouts',
@@ -1727,6 +1737,16 @@ export const GROUPS: Group[] = [
         redline: [-8, 8],
         unit: 'x',
         help: "The B deck's tape speed as a multiple of play, while A plays on. B's clip runs at this multiple of its own speed and stops on review. Off play speed B's head crosses several tracks a sweep, so noise bars sweep B's picture and each strip between them starts its lines at its own time. On the dirty sum the set locks to A on some strips and to B on others. On the clean path the time-base corrector lines the strips up and leaves only the bars.",
+      },
+      {
+        key: 'bHeadClog',
+        id: 371,
+        label: 'B head clog',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        unit: '',
+        help: "Oxide packed into one of B's two heads, on B's deck alone. Every other field of B's comes back as snow with no sync in it, so on the dirty bus the set holds B's timing on one field and A's on the next, and the picture flickers between the two geometries at 30 Hz.",
       },
       {
         key: 'bDropoutRate',

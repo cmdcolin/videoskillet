@@ -51,6 +51,8 @@ const KNOBS: Partial<Controls>[] = [
   { bDropoutRate: 10 },
   { bPause: 0.8 },
   { bShuttleX: 5 },
+  { bHeadClog: 0.8 },
+  { aHeadClog: 0.8 },
   { bShuttleX: 0 },
   { bChromaPin: 1 },
   { bChromaPin: -1 },
@@ -225,6 +227,7 @@ describe('feed gates', () => {
     ['potFiddle', [0.5]],
     ['chromaPin', [0.6, -1]],
     ['seriesCap', [1]],
+    ['headClog', [0.8]],
   ]
 
   it('classifies every field of the feed table', () => {

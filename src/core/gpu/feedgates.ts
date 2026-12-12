@@ -43,6 +43,7 @@ export const FEEDS = {
     pause: 'aPause',
     chromaPin: 'aChromaPin',
     seriesCap: 'aSeriesCapMHz',
+    headClog: 'aHeadClog',
   },
   b: {
     gen: 102,
@@ -61,6 +62,7 @@ export const FEEDS = {
     pause: 'bPause',
     chromaPin: 'bChromaPin',
     seriesCap: 'bSeriesCapMHz',
+    headClog: 'bHeadClog',
   },
 } as const satisfies Record<
   FeedSource,
@@ -79,7 +81,8 @@ export const FEEDS = {
     | 'dropoutLen'
     | 'pause'
     | 'chromaPin'
-    | 'seriesCap',
+    | 'seriesCap'
+    | 'headClog',
     ControlKey
   >
 >
@@ -106,7 +109,8 @@ export function feedFaults(c: Controls, src: FeedSource): boolean {
     c[f.potFiddle] > 0 ||
     c[f.dropoutRate] > 0 ||
     c[f.chromaPin] !== 0 ||
-    c[f.seriesCap] > 0
+    c[f.seriesCap] > 0 ||
+    c[f.headClog] > 0
   )
 }
 

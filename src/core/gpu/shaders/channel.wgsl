@@ -662,12 +662,7 @@ fn main(
   // because the drum spins whatever the tape is doing. Losing the sweep takes
   // its sync tips with it, so the separator tears through the snow field for
   // free.
-  if (P.headClog > 0.0) {
-    let cloggedSweep = select(row >= HEAD_SWITCH_LINE, row < HEAD_SWITCH_LINE, (P.frame & 1u) == 0u);
-    if (cloggedSweep) {
-      out = rfNull(out, P.headClog * 1.15, n ^ pcg(P.frame * 15013u + row * 5u + P.gen * 131u));
-    }
-  }
+  out = clogNull(out, row, n, P.headClog, P.frame, P.gen);
 
   // VHS tracking error: a mistracked head can't read a band of lines, which
   // collapse to demodulated snow. Strongest at the band center, tapering out.

@@ -121,14 +121,11 @@ that. Rough payoff order:
   bus has, and change every single-source look that uses `shuttleX`. B's strips
   have timing but no hue of their own for the same reason, and B freezes on
   review because a browser cannot play a video backwards.
-- **Head clog, per input.** Cheapest violent effect left, ~6 lines keyed on
-  `P.frame`. The heads alternate sweeps, so a clogged head on one input makes
-  the receiver alternate _which source it locks to_ at field rate.
 - **Multipath ghost, per input.** One input off-air, one on a line. Under the
   dirty sum the ghost is a third sync edge arriving late, so the PLL has three
   candidates per line. Same shape as `terminate`'s echo tap.
 - **Tracking error, per input.** A band parked on one deck that then rides that
-  source's roll. Cheap; less novel than the three above.
+  source's roll. Cheap; less novel than the two above.
 - **Macrovision is A-only.** `mvAgcIre`/`mvStripe` live in
   `encode_composite.wgsl` and `encode_composite_b.wgsl` has no equivalent, so B
   can never carry a protected tape. Narrow, but a real asymmetry, and a

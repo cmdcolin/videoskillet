@@ -180,6 +180,10 @@ aPause  (A pause (deck held))
   0..1 step 0.01  default 0
   The pause button on input A's deck. The drum re-reads one track so the frame holds, but the capstan servo is defeated: lines scatter sideways and a mistrack stripe of snow creeps through.
 
+aHeadClog  (A head clog)
+  0..1 step 0.01  default 0
+  Oxide packed into one of A's two heads, on A's deck alone. Every other field of A's comes back as snow with no sync in it, so with B on the dirty bus the set holds A's timing on one field and B's on the next, and the picture flickers between the two geometries at 30 Hz.
+
 aDropoutRate  (A dropouts)
   0..400 step 1 /frame  default 0
   Dropout events per frame on input A's tape alone. Shed oxide leaves the head reading nothing, with no compensator to hide the gap.
@@ -515,6 +519,10 @@ bPause  (B pause (deck held))
 bShuttleX  (B shuttle (1 = play))
   -32..32 step 0.05 x  default 1
   The B deck's tape speed as a multiple of play, while A plays on. B's clip runs at this multiple of its own speed and stops on review. Off play speed B's head crosses several tracks a sweep, so noise bars sweep B's picture and each strip between them starts its lines at its own time. On the dirty sum the set locks to A on some strips and to B on others. On the clean path the time-base corrector lines the strips up and leaves only the bars.
+
+bHeadClog  (B head clog)
+  0..1 step 0.01  default 0
+  Oxide packed into one of B's two heads, on B's deck alone. Every other field of B's comes back as snow with no sync in it, so on the dirty bus the set holds B's timing on one field and A's on the next, and the picture flickers between the two geometries at 30 Hz.
 
 bDropoutRate  (B dropouts)
   0..400 step 1 /frame  default 0

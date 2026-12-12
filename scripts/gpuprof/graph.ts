@@ -730,6 +730,7 @@ export class Graph {
         seriesCap: seriesCapHold(c[f.seriesCap]),
         dropoutRate: c[f.dropoutRate],
         dropoutLen: c[f.dropoutLen] * 1e-6 * SAMPLE_RATE,
+        headClog: c[f.headClog],
         bPause: deck.pause,
         bPauseBar: deck.bar,
         bShift0: deck.shift,

@@ -319,6 +319,7 @@ export const DEFAULT_CONTROLS = {
   aPotOhms: 0, // a dirty pot in series with A's cable, ohms
   aPotFiddle: 0, // a hand working that pot's knob
   aPause: 0, // A deck's pause button: held frame, defeated servo, mistrack stripe
+  aHeadClog: 0, // one of A's two video heads clogged: alternate sweeps of A alone collapse to snow
   aDropoutRate: 0, // dropout events per frame on A's own tape
   aDropoutLenUs: 5, // mean dropout length on A's feed
   bScramble: 0, // sync suppression on B's feed alone
@@ -359,6 +360,7 @@ export const DEFAULT_CONTROLS = {
   bInv: 0,
   deintB: 0, // bob-deinterlace source B, the same rebuild `deint` does for A
   bPause: 0, // B deck's pause button: held frame, defeated servo, mistrack stripe
+  bHeadClog: 0, // one of B's two video heads clogged: alternate sweeps of B alone collapse to snow
   bShuttleX: 1, // B deck's tape speed as a multiple of play: 0 still, <0 review, 1 play
   bGenlock: 0, // 0 dirty sum .. 1 clean genlocked crossfade (dissolve/wipe)
   wipeMode: 0,

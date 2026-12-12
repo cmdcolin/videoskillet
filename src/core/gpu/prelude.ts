@@ -1533,6 +1533,14 @@ fn dropoutNull(v: f32, amt: f32, seed: u32) -> f32 {
   return mix(v, 55.0 + 45.0 * gauss(seed), amt);
 }
 
+fn clogNull(v: f32, row: u32, n: u32, amt: f32, frame: u32, gen: u32) -> f32 {
+  let cloggedSweep = select(row >= HEAD_SWITCH_LINE, row < HEAD_SWITCH_LINE, (frame & 1u) == 0u);
+  if (amt <= 0.0 || !cloggedSweep) {
+    return v;
+  }
+  return rfNull(v, amt * 1.15, n ^ pcg(frame * 15013u + row * 5u + gen * 131u));
+}
+
 // Off play speed the spinning head no longer follows a single recorded track:
 // each sweep crosses |speed - 1| of them and the RF envelope nulls at every
 // crossing, so that many noise bars sweep the frame. One definition, in the

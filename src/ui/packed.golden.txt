@@ -353,6 +353,8 @@
 367 osdSize step=1 default=1
 368 osdCounter step=1 default=0 choices=off|on
 369 bShuttleX step=0.05 default=1
+370 aHeadClog step=0.01 default=0
+371 bHeadClog step=0.01 default=0
 
 # ?mod= sources, by name
 sine

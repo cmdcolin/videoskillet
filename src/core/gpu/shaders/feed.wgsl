@@ -217,6 +217,7 @@ fn deckAt(n: u32) -> f32 {
     out = tapeAt(i32(n));
   }
   let srcN = srcRow * SPL + srcS;
+  out = clogNull(out, row, n, P.headClog, P.frame, P.gen);
 
   // Dropouts on this deck's own tape: shed oxide, so for a moment the head
   // reads nothing and the detector hands back snow. Same event model as the
