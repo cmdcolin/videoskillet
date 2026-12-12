@@ -285,13 +285,13 @@ function CurrentSession(props: {
 // render rebuilds every row in it, and the answer only ever changes
 // when one of those two inputs does.
 const TRUNK_STAGES = PHASES.map(p => p.name)
-const stageSet = (b: boolean, sound: boolean): ReadonlySet<string> =>
+const stageSet = (b: boolean): ReadonlySet<string> =>
   new Set([
     // Mix needs a second signal for all but its `withoutB` groups, which
     // `groupOpens` lets through on their own.
     ...TRUNK_STAGES.filter(name => b || name !== MIX_STAGE),
     ...(b ? [SOURCE_B_STAGE] : []),
-    ...(sound ? [SOUND_STAGE] : []),
+    SOUND_STAGE,
     // Always: there is no input to patch into the view, so it never goes inert.
     VIEW_STAGE,
     // Nor into a loop — a loop *is* a patch, across a chain that is always
@@ -300,10 +300,7 @@ const stageSet = (b: boolean, sound: boolean): ReadonlySet<string> =>
     // back to the knob that made the look.
     ...LOOP_STAGE_NAMES,
   ])
-const OPEN_STAGES = [
-  [stageSet(false, false), stageSet(false, true)],
-  [stageSet(true, false), stageSet(true, true)],
-] as const
+const OPEN_STAGES = [stageSet(false), stageSet(true)] as const
 
 const toggleFullscreen = () => {
   if (document.fullscreenElement) {
@@ -1301,18 +1298,10 @@ export function App() {
   // input exists — and neither wears the amber that says "you changed something
   // in here": nothing in them is reaching the picture.
   const bOn = eng.b.mode !== 'none'
-  // The sound answers the same question one stage further down: with nothing
-  // coming down the wire, every routing in the group is patched to silence.
-  //
-  // One switch decides it, which is the point of the ♪ picker owning the clips'
-  // sound tracks too: while Vaporwave had a "play audio out loud" button of its
-  // own, a clip could be driving the receiver with the picker on 'off', and this
-  // branch would have called itself dead while it was working.
-  const soundOn = audio.active
   // Which stages something outside the map can jump to. Not read off the chain
   // below: a live filter drops stages from the map, and a caption in the look
   // menu is still a way back to the module it came from.
-  const openStages = OPEN_STAGES[bOn ? 1 : 0][soundOn ? 1 : 0]
+  const openStages = OPEN_STAGES[bOn ? 1 : 0]
   const { generators } = live
   const modBay = () => (
     <ModBay
@@ -1359,7 +1348,6 @@ export function App() {
     filter: query,
     isRouted,
     bOn,
-    soundOn,
     patched,
     // Which of the two bench generators is running, so neither one's group is
     // offered under a stage that is showing a webcam.

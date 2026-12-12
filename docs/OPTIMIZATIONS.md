@@ -414,7 +414,7 @@ recurrence should be a parallel prefix scan.
 `buzz_tap` leaves 525 line measurements on the GPU per frame and the sound
 detector needs them on the CPU. That is the app's only steady-state GPU→CPU
 readback. It never blocks, and it runs only while the buzz or the impulse
-crackle is audible, which takes the Sound stage's switch as well as a level or
+crackle is audible, which takes the Audio stage's switch as well as a level or
 an impulse rate.
 
 `mapAsync` resolves a frame or two after submit, so a buffer copied into cannot

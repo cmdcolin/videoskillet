@@ -135,7 +135,7 @@ const BRANCHES: readonly {
   // Which input decides whether anything is reaching it. The view has none:
   // there is nothing to patch into where you are watching from, so unlike the
   // other two it never goes inert.
-  fed?: 'b' | 'sound'
+  fed?: 'b'
 }[] = [
   {
     name: SOURCE_B_STAGE,
@@ -153,7 +153,6 @@ const BRANCHES: readonly {
     groups: AUDIO_GROUPS,
     join: SOUND_JOIN,
     under: 'join',
-    fed: 'sound',
   },
   {
     name: VIEW_STAGE,
@@ -173,9 +172,8 @@ export function panelChain(o: {
   // The live filter, as the panel is asking it: text, motion mode, or both.
   filter: Filter
   isRouted: IsRouted
-  // Whether anything is patched into each of the two things that can be.
+  // Whether source B is patched in.
   bOn: boolean
-  soundOn: boolean
   // What is standing in each box that has a picker, captioned under its name on
   // the map (patched.ts). Keyed by stage name, and empty for every stage that is
   // not one of the three — the caller builds it as a `Partial<Record<
@@ -286,7 +284,7 @@ export function panelChain(o: {
     return { ...(miss ? dimmed(n) : n), loop: l.loop }
   })
 
-  const fed = { b: o.bOn, sound: o.soundOn }
+  const fed = { b: o.bOn }
   const branches: BranchNode[] = [
     ...BRANCHES.map((b): BranchNode => {
       const all = listed(b.groups)

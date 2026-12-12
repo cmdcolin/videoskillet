@@ -946,7 +946,7 @@ soundIre  (sound carrier)
 
 buzzLevel  (sound buzz)
   0..1 step 0.01  default 0
-  The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Sound stage is switched to buzz out loud.
+  The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Audio stage is switched to buzz out loud.
 
 ## Dropouts & dubs
 

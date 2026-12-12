@@ -124,8 +124,7 @@ export type LoopPlace = (typeof LOOP_PLACES)[number]
 //   a Phase — in that stage of the browsable signal-path spine;
 //   'b'     — on the map's B branch (the Source B stage), openable only when
 //             source B is on;
-//   'audio' — on the map's Sound branch (SOUND_STAGE), openable only when an
-//             audio input is picked;
+//   'audio' — on the map's Audio branch (SOUND_STAGE);
 //   'view'  — on the map's View box (VIEW_STAGE), which is not in the signal
 //             path at all: it is where the picture is watched from;
 //   a LoopPlace — on one of the three returns drawn over the trunk, openable
@@ -2870,7 +2869,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: 'The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Sound stage is switched to buzz out loud.',
+        help: 'The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Audio stage is switched to buzz out loud.',
       },
     ],
   },
@@ -5139,7 +5138,7 @@ export const SOURCE_B_BLURB =
 // control group gets when the map has nowhere to put it: an entry you find by
 // scrolling rather than by following the signal. Nothing about the mechanism
 // asked for that — the map just had no vocabulary for a second thing joining.
-export const SOUND_STAGE = 'Sound'
+export const SOUND_STAGE = 'Audio'
 export const SOUND_JOIN: Phase = 'Receiver'
 export const SOUND_BLURB =
   'a mic, a track, a clip’s own audio, or whatever this machine is playing, patched into the receiver. It detunes both hold oscillators, loads the HV supply, drives the deflection and turns the colour reference, so the sound disturbs the set and the picture moves with it'
@@ -5256,14 +5255,12 @@ export const PICKER_STAGES: ReadonlySet<string> = new Set(PICKER_STAGE_NAMES)
 // describing it two different ways — one of them still pointing at an `Input`
 // section that no longer exists.
 //
-// Two of these are instructions and one is an explanation, which is the same
-// division `PICKER_STAGES` makes: you press SOURCE B or SOUND to fix the state
-// the hint describes, and there is nothing to press on Mix.
+// The first is an instruction and the second an explanation, which is the same
+// division `PICKER_STAGES` makes: you press SOURCE B to fix the state the hint
+// describes, and there is nothing to press on Mix.
 export const OFF_HINT: Readonly<Record<string, string>> = {
   [SOURCE_B_STAGE]:
     'no source B — click to pick one and mix a second signal into the chain',
-  [SOUND_STAGE]:
-    'no sound reaching it — click and pick a mic, a track, or the clip’s own audio, and it drives the receiver',
   [MIX_STAGE]:
     'nothing to mix — the mixer, the wipe and the inset all need a second signal, so pick a source B',
 }

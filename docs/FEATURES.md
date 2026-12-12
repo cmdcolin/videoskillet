@@ -119,7 +119,7 @@ at 60 Hz, line structure whines, snow hisses.
 
 The tap sits ahead of the receiver, so a rolling picture keeps a steady buzz —
 the roll happens in the receiver's vertical oscillator, downstream of the tap.
-Audio output stays _silent_ until you throw the Sound stage's switch, because a
+Audio output stays _silent_ until you throw the Audio stage's switch, because a
 preset or a shared link can raise either level control.
 
 ## The rig

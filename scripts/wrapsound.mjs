@@ -298,7 +298,7 @@ const PICK_VIDEO_AUDIO = () => {
       ...document.querySelectorAll(
         'svg[aria-label="signal chain"] g[role=button]',
       ),
-    ].find(g => (g.getAttribute('aria-label') ?? '').startsWith('Sound'))
+    ].find(g => (g.getAttribute('aria-label') ?? '').startsWith('Audio'))
     box?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     return false
   }

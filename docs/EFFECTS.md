@@ -258,7 +258,7 @@ What either deck can be fed:
 | **hum**            | 0–120 IRE | Mains hum riding on the video from a ground loop: 60 Hz on the signal, in IRE. It is not quite locked to the field rate, so the bar drifts up the picture.                                                                                                                                                                                                               |
 | **hum modulation** | 0–1       | The same mains ripple in the supply of an amplifier the signal passes through, so it moves that stage's gain instead of adding to its output. Sync is scaled too, so its depth varies and the receiver's AGC and hold chase the hum. The ripple is mostly at 120 Hz, from the rectified supply.                                                                          |
 | **sound carrier**  | 0–40 IRE  | The 4.5 MHz intercarrier sound leaking past the trap that should remove it, as a fine herringbone over the picture.                                                                                                                                                                                                                                                      |
-| **sound buzz**     | 0–1       | The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Sound stage is switched to buzz out loud. |
+| **sound buzz**     | 0–1       | The same leak, as audio out of your speakers. The sound detector recovers the 4.5 MHz beat between the picture and sound carriers, and a limiter that cannot keep the picture off it passes video through as audio: the vertical interval buzzes at 60 Hz, line structure whines, snow hisses. The buzz stays silent until the Audio stage is switched to buzz out loud. |
 
 ### Dropouts & dubs
 
@@ -585,9 +585,9 @@ generation.
 | **ring carrier**                     | `program` · `oscillator`        | Which connector the ring modulator's other input is on. Program is the live picture, so both sides carry the same crystal and chroma against chroma lands at DC and 7.16 MHz, outside the chroma band. Oscillator patches the box's own subcarrier generator there, making the bridge a chroma modulator: brightness translates onto 3.58 MHz and reads as colour, colour down to brightness.                                                                                                                                |
 | **ring carrier detune**              | -200–200 kHz                    | How far that oscillator sits off the house 3.579545 MHz. At zero it agrees with the encoder, so brightness comes back as a single hue. Detuned, the phase it writes ramps through the frame, so the manufactured colour turns along every line.                                                                                                                                                                                                                                                                              |
 
-## Sound
+## Audio
 
-The Sound stage branches off the Receiver. It takes a mic, a track, a clip’s own
+The Audio stage branches off the Receiver. It takes a mic, a track, a clip’s own
 audio, or whatever this machine is playing, patched into the receiver. It
 detunes both hold oscillators, loads the HV supply, drives the deflection and
 turns the colour reference, so the sound disturbs the set and the picture moves

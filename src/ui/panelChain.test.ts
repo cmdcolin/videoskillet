@@ -53,7 +53,6 @@ const chain = (
     query?: string
     moving?: boolean
     bOn?: boolean
-    soundOn?: boolean
     controls?: Controls
     patched?: Record<string, string | undefined>
     generators?: GeneratorsLive
@@ -72,7 +71,6 @@ const chain = (
     },
     isRouted: () => false,
     bOn: over.bOn ?? true,
-    soundOn: over.soundOn ?? true,
     onOpenGroup: () => {},
     patched: over.patched ?? {},
     generators: over.generators ?? { noise: true, synth: true },
@@ -232,8 +230,13 @@ describe('a stage with nothing patched into it', () => {
   })
 
   it('leaves the view alone — there is no input for it to be missing', () => {
-    const c = chain({ bOn: false, soundOn: false })
+    const c = chain({ bOn: false })
     expect(c.branches.find(n => n.name === VIEW_STAGE)?.off).toBeUndefined()
+  })
+
+  it('keeps the audio branch lit with no audio input picked', () => {
+    const c = chain({ bOn: false })
+    expect(c.branches.find(n => n.name === SOUND_STAGE)?.off).toBeUndefined()
   })
 })
 
@@ -257,18 +260,6 @@ describe('a query that reaches nothing on the trunk', () => {
     expect(c.anyStage).toBe(true)
   })
 
-  it('reports nothing when the branch it found cannot act', () => {
-    // The other half of the same answer: the stage is listed on the map so the
-    // dead box is visible, but its groups are suppressed (stageBody), so there
-    // is no result on screen and "nothing matches" is the honest line.
-    const c = chain({ query: 'bass', soundOn: false })
-    expect(lit(c.branches)).toEqual([SOUND_STAGE])
-    expect(c.anyStage).toBe(false)
-    // And says which box to press, rather than "nothing matches" over seven
-    // controls that exist.
-    expect(c.blocked).toEqual([SOUND_STAGE])
-  })
-
   it('reports nothing when the only trunk stage it found is inert', () => {
     const c = chain({ query: 'blended border along the wipe edge', bOn: false })
     expect(lit(c.nodes)).toEqual([MIX_STAGE])
@@ -290,7 +281,7 @@ describe('a query that reaches nothing on the trunk', () => {
   // must not be reported as one of them. B is unpatched here and 'vignette' is
   // in the camera loop, which has nothing to do with it.
   it('does not blame a dead box the query never reached', () => {
-    const c = chain({ query: 'zzzznothing', bOn: false, soundOn: false })
+    const c = chain({ query: 'zzzznothing', bOn: false })
     expect(names(c.nodes)).toEqual([...PHASE_ORDER])
     expect(c.blocked).toEqual([])
   })
