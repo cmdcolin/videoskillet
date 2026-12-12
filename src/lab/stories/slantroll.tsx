@@ -12,6 +12,8 @@ const START = {
   hHold: 0.15,
   vHold: 0.15,
   syncBendUs: 7,
+  hDetuneHz: 120,
+  vFreqHz: 60.35,
   noiseIre: 2,
 }
 

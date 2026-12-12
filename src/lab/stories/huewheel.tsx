@@ -7,15 +7,15 @@ import type { StoryProps } from '../story'
 
 const START = {
   ...DEFAULT_CONTROLS,
-  cfbMix: 0.65,
+  cfbMix: 0.7,
   cfbGain: 1,
-  cfbDelayUs: 0.085,
-  cfbLines: -2,
+  cfbDelayUs: 0.15,
+  cfbLines: -6,
   cfbFilterMHz: 2.6,
   cfbFilterQ: 0.55,
   cfbFilterBoost: 0.45,
   cfbGenlock: 1,
-  chromaGain: 1.8,
+  chromaGain: 2,
   noiseIre: 1.5,
 }
 

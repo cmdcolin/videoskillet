@@ -1,6 +1,8 @@
 import { useState, useSyncExternalStore } from 'react'
 
+import { atRest, DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
+import { BypassContext } from './bypass'
 import {
   ControlsContext,
   ControlStoreContext,
@@ -13,6 +15,7 @@ import own from './LabDiagram.module.css'
 import handles from './PlotHandle.module.css'
 
 import type { ControlKey, Controls } from '../core/controls'
+import type { Bypass } from './bypass'
 import type { ControlsApi, ControlStore } from './ControlsContext'
 import type { ReactNode } from 'react'
 
@@ -28,10 +31,7 @@ export { EnhancerBends } from './EnhancerDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
 export { GhostBends } from './LeakDiagram'
 export { MixerLoopBends } from './MixerLoopDiagram'
-export { RecordingBends } from './RecordingDiagram'
-export { RfTuningBends } from './RfDiagram'
 export { SyncBends } from './SyncDiagram'
-export { TrackingBends } from './VhsDiagram'
 
 const NONE = new Set<never>()
 const nothing = () => {}
@@ -168,6 +168,30 @@ export function LabDrawing({
   const [{ store, api }] = useState(() => bench(start, onChange))
   const board = useSyncExternalStore(store.subscribe, store.get)
   const [touched, setTouched] = useState(false)
+  const [held, setHeld] = useState<ReadonlyMap<string, Controls>>(
+    () => new Map(),
+  )
+  const atStock = (keys: readonly ControlKey[]) =>
+    keys.every(key => atRest(board[key], key))
+  const bypass: Bypass = {
+    state: (id, keys) =>
+      !atStock(keys) ? 'faulting' : held.has(id) ? 'bypassed' : 'stock',
+    toggle: (id, keys) => {
+      const now = store.get()
+      const saved = held.get(id)
+      const next = { ...now }
+      const rest = new Map(held)
+      if (saved && atStock(keys)) {
+        for (const key of keys) next[key] = saved[key]
+        rest.delete(id)
+      } else {
+        for (const key of keys) next[key] = DEFAULT_CONTROLS[key]
+        rest.set(id, now)
+      }
+      setHeld(rest)
+      api.writeControls(next)
+    },
+  }
   const restore = (keys: readonly ControlKey[]) => {
     const next = { ...store.get() }
     for (const key of keys) next[key] = start[key]
@@ -183,7 +207,9 @@ export function LabDrawing({
     >
       <ControlStoreContext value={store}>
         <ControlsContext value={api}>
-          <BoxScope value={name}>{children}</BoxScope>
+          <BypassContext value={bypass}>
+            <BoxScope value={name}>{children}</BoxScope>
+          </BypassContext>
         </ControlsContext>
       </ControlStoreContext>
       {resets.length === 0 ? null : (

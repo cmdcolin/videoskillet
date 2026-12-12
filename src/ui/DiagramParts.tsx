@@ -1,5 +1,6 @@
 import {
   Fragment,
+  use,
   useEffect,
   useId,
   useRef,
@@ -7,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { BypassContext, type Bypass } from './bypass'
 import { NEEDS, sliderFor, type SliderNeed } from './controls'
 import { useControlReading, useControlsApi } from './ControlsContext'
 import { ControlSlider } from './ControlSlider'
@@ -423,14 +425,73 @@ export function Boxes({
   boxes: readonly BoxSpec[]
   pick: BoxPick
 }) {
-  return boxes.map(b => (
-    <BoxView
-      key={b.id ?? b.name}
-      box={b}
-      selected={b.id === pick.selected}
-      onSelect={pick.toggle}
-    />
-  ))
+  const bypass = use(BypassContext)
+  return boxes.map(b =>
+    bypass && b.id !== undefined && b.keys?.length ? (
+      <StageSwitch key={b.id} box={b} id={b.id} keys={b.keys} by={bypass} />
+    ) : (
+      <BoxView
+        key={b.id ?? b.name}
+        box={bypass ? { ...b, help: '' } : b}
+        selected={!bypass && b.id === pick.selected}
+        onSelect={bypass ? undefined : pick.toggle}
+      />
+    ),
+  )
+}
+
+// A box whose stage the bench can take out of the path: its lamp is lit while
+// the stage acts on the picture. A stage at stock has nothing to take out, so
+// it draws as a plain box that a press leaves alone.
+function StageSwitch({
+  box,
+  id,
+  keys,
+  by,
+}: {
+  box: BoxSpec
+  id: string
+  keys: readonly ControlKey[]
+  by: Bypass
+}) {
+  const state = by.state(id, keys)
+  const drawn = { ...box, help: '', off: state === 'bypassed' }
+  const label = box.name.split('\n').join(' ')
+  const flip = () => by.toggle(id, keys)
+  return state === 'stock' ? (
+    <BoxView box={drawn} />
+  ) : (
+    <g
+      className={`${styles.pick} ${styles.stageSwitch}`}
+      role="switch"
+      tabIndex={0}
+      aria-checked={state === 'faulting'}
+      aria-label={label}
+      onClick={flip}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          if (!e.repeat) flip()
+        }
+      }}
+    >
+      <title>{state === 'faulting' ? `${label}: in` : `${label}: out`}</title>
+      <BoxView box={drawn} />
+      <rect
+        x={box.x}
+        y={box.y - 4}
+        width={box.w}
+        height={(box.h ?? boxHeight(box.name)) + 8}
+        style={REACH_STYLE}
+      />
+      <circle
+        cx={box.x + box.w - 5}
+        cy={box.y}
+        r={3.2}
+        className={state === 'faulting' ? styles.lampOn : styles.lampOff}
+      />
+    </g>
+  )
 }
 
 const NEED_OF = new Map<string, SliderNeed | undefined>(Object.entries(NEEDS))
@@ -454,6 +515,7 @@ export function BoxRows({
 }) {
   const fold = useControlReading(c => boxFold(keys ?? [], c)).split(',')
   const top = useRef<HTMLSpanElement>(null)
+  const bench = use(BypassContext) !== null
   const opened = keys?.join()
   const was = useRef(opened)
   useEffect(() => {
@@ -461,7 +523,7 @@ export function BoxRows({
     was.current = opened
     top.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [opened])
-  if (!keys) return null
+  if (!keys || bench) return null
   const shown = keys.filter(
     (_, i) => fold[i] === '' || fold[i]!.startsWith('>'),
   )

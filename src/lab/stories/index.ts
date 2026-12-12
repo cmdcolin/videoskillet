@@ -1,8 +1,6 @@
 import { BellowsPanel } from './bellows'
 import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
-import { CrawldialPanel } from './crawldial'
-import { DegaussPanel } from './degauss'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { HuewheelPanel } from './huewheel'
@@ -10,10 +8,8 @@ import { JiggleplugPanel } from './jiggleplug'
 import { LatecomerPanel } from './latecomer'
 import { LoopPadPanel } from './loopPad'
 import { LumaslipPanel } from './lumaslip'
-import { OverdrivePanel } from './overdrive'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
-import { SnowlinePanel } from './snowline'
 import { WarblePanel } from './warble'
 
 import type { Story } from '../story'
@@ -85,14 +81,14 @@ export const STORIES: readonly Story[] = [
     id: 'huewheel',
     name: 'Mixer looped into itself',
     group: 'Studio equipment',
-    says: 'A vision mixer with its frame store patched back into its own input, over a cartoon on channel 2. Each frame the fader mixes the program with the frame before it, so every moving shape leaves a trail of copies that fade a little on each lap. The store reads its frame back a fraction of a microsecond late, and on a composite loop that delay shifts the phase of the colour subcarrier: every 70 ns of delay turns the hue a quarter of the way round.\n\nThe dial beside the loop shows how far one lap turns the hue, and dragging its spoke sets the delay, so each copy in a trail comes back a step further round the colour wheel. The plot under the loop shows the gain of one lap at each frequency, and a resonance in the return lifts one band to just under 1×. Drag the peak above the line and that band gains more on each lap than it loses, so the loop builds a pattern of its own at that frequency and covers the picture with it.\n\nPull the peak back under the line and the pattern dies away. Slide the peak onto the colour subcarrier and the pattern becomes bands of colour over a picture that still holds.',
+    says: 'A vision mixer with its frame store patched back into its own input, over a cartoon on channel 2. Each frame the fader mixes the program with the frame before it, and the store reads that frame back six lines low, so every shape leaves a ladder of copies stepping down the screen that fade a little on each lap. The store reads its frame back a fraction of a microsecond late, and on a composite loop that delay shifts the phase of the colour subcarrier: every 70 ns of delay turns the hue a quarter of the way round.\n\nThe dial beside the loop shows how far one lap turns the hue, and dragging its spoke sets the delay, so each copy in a trail comes back a step further round the colour wheel. The plot under the loop shows the gain of one lap at each frequency, and a resonance in the return lifts one band to just under 1×. Drag the peak above the line and that band gains more on each lap than it loses, so the loop builds a pattern of its own at that frequency and covers the picture with it.\n\nPull the peak back under the line and the pattern dies away. Slide the peak onto the colour subcarrier and the pattern becomes bands of colour over a picture that still holds.',
     Panel: HuewheelPanel,
   },
   {
     id: 'pinchfont',
     name: 'Character generator faults',
     group: 'Studio equipment',
-    says: 'The character generator that keys the lower third, drawn as the app draws it. A counter walks the page memory that holds the words, the character codes address a 2 KiB font ROM, and the ROM hands one row of dots at a time to a shift register and on to the keyer. Holding a page line reads characters from the wrong cells, so the words repeat and walk.\n\nHolding a low address line puts a seam through every letter, and a high one swaps in another part of the font. A data line held high or low stripes one dot column down every character, and crossing two address lines shuffles the rows inside each letter. The text is keyed in at the station, so it rides the same ghost and bloom as the cartoon under it.',
+    says: 'The character generator that keys the lower third, drawn as the app draws it. A counter walks the page memory that holds the words, the character codes address a 2 KiB font ROM, and the ROM hands one row of dots at a time to a shift register and on to the keyer. Holding a page line reads characters from the wrong cells, so the words repeat and walk, and the generator here starts with page line A1 held high.\n\nHolding a low address line puts a seam through every letter, and a high one swaps in another part of the font. A data line held high or low stripes one dot column down every character, and crossing two address lines shuffles the rows inside each letter. The text is keyed in at the station, so it rides the same ghost and bloom as the cartoon under it.',
     Panel: PinchfontPanel,
   },
   {
@@ -101,20 +97,6 @@ export const STORIES: readonly Story[] = [
     group: 'Between the station and the TV',
     says: 'A cartoon off an aerial that hears the station twice, once directly and once bounced off a building a few microseconds later. The late copy adds into the picture to the right of the original, as far over as the beam has travelled in that time. It brings its colour subcarrier along, and every 70 ns of extra delay turns the copy’s colour a quarter of the way round the wheel, so the ghost changes colour as you drag it across.\n\nDrag it below the middle and the reflection arrives upside down, which draws a dark shadow with the complementary colour.',
     Panel: LatecomerPanel,
-  },
-  {
-    id: 'snowline',
-    name: 'VHS tracking error',
-    group: 'Between the station and the TV',
-    says: 'A cartoon on a tired VHS tape with the tracking set wrong. The tape holds the picture in thin slanted tracks, and the spinning head has to run along the middle of each one. Where it strays onto the neighbouring track the signal fades, so a band of lines turns to snow and tears sideways.\n\nThe tracking knob on the deck moves that band up and down the picture, and the further off the head is, the wider and worse the band gets. The drawing shows the head’s path across the tape next to the picture it plays back.',
-    Panel: SnowlinePanel,
-  },
-  {
-    id: 'overdrive',
-    name: 'VHS recording too hot',
-    group: 'Between the station and the TV',
-    says: 'A cartoon dubbed on a VCR whose white clip is set too hot. The deck records brightness as FM, and before it does it boosts every edge, so a step from black to white spikes to more than twice the height of white. The tape can carry only so much deviation. Drag the ceiling down into that spike and the playback discriminator folds back past it: more frequency comes out as less video, so every bright edge drags a black streak to the right while the deemphasis recovers.\n\nColour rides on its own carrier under the FM, so it passes through the fold and glows over the black. The playback filter comes after the discriminator, and dragging its corner up rings the edges of every streak into an outline.',
-    Panel: OverdrivePanel,
   },
   {
     id: 'enhancer',
@@ -138,17 +120,10 @@ export const STORIES: readonly Story[] = [
     Panel: JiggleplugPanel,
   },
   {
-    id: 'crawldial',
-    name: 'Fine-tuning knob',
-    group: 'Inside the TV',
-    says: 'A cartoon on channel 2, with the fine-tuning knob a little off. The drawing plots the IF passband the tuner shapes: the picture carrier sits halfway down its Nyquist slope and the sound carrier sits in its trap 4.5 MHz above. Drag the picture carrier right and the sound carrier climbs out of the trap. The detector then multiplies it against the picture, so fine detail turns to crawling rainbow, a beat pattern rides over everything and the buzz in the sound grows.\n\nDrag it left and the picture carrier climbs off the slope while the upper sideband slides past the top edge of the passband, so fine detail softens, and the colour holds while the burst shrinks, because the set turns its colour gain up to match. Then the colour killer trips and the colour drops out all at once.',
-    Panel: CrawldialPanel,
-  },
-  {
     id: 'slantroll',
     name: 'Rolling and tearing picture',
     group: 'Inside the TV',
-    says: 'A cartoon on channel 2, on a set with both hold controls turned low. The receiver draws the picture with two oscillators of its own, one for the lines and one for the fields, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways.\n\nTune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The field oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
+    says: 'A cartoon on channel 2, on a set with both hold controls turned low and both oscillators drifted past them, so the picture tears and rolls. The receiver draws the picture with two oscillators of its own, one for the lines and one for the fields, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways.\n\nTune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The field oscillator does the same thing down the screen: past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
     Panel: SlantrollPanel,
   },
   {
@@ -157,13 +132,6 @@ export const STORIES: readonly Story[] = [
     group: 'Inside the TV',
     says: 'A cartoon on a set whose high-voltage supply is too weak for the picture. Bright areas draw more current from the tube, the voltage sags, and the lines being drawn at that moment swing wider and slide sideways, so the picture bulges and bends with whatever is on it.\n\nThe supply also rings after each hit, which sends a ripple down the lines below. The beam limiter is the circuit that protects the supply by turning the brightness down, and because it reacts late, turning it up makes the picture breathe after every cut to a bright scene.',
     Panel: BellowsPanel,
-  },
-  {
-    id: 'degauss',
-    name: 'Degauss',
-    group: 'Inside the TV',
-    says: 'A speaker left against a colour set magnetises the steel shadow mask behind the glass. A triad is three phosphor dots 120° apart, and the field nudges all three beams the same way, so the dot they move toward is over-excited and the one opposite is starved. The picture gets a soft stain whose hue turns across it instead of a flat tint, and it stays put on the glass while the picture moves.\n\nThe degauss coil in the set is a loop of wire round the tube. Switched on, it carries an alternating current that fades away over a second or two, so it magnetises the mask first one way and then the other with a shrinking field and leaves it demagnetised.\n\nWhile it fires, the stain swings through the opposite hue and back, and the field shakes the raster too. Most colour sets fire the coil by themselves every time they are switched on from cold, which is why the picture shimmers for a moment.\n\nMove the speaker and the stain moves with it. Put the speaker back against the set and it is magnetised again.',
-    Panel: DegaussPanel,
   },
   {
     id: 'warble',

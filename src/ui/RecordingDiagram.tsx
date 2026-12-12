@@ -56,8 +56,6 @@ const POINTS = 121
 const LINE = barLine()
 const CEILING_HANDLE_X = BAR_PLOT.right - 14
 
-type Part = keyof typeof OPENS
-
 const barX = (n: number) =>
   BAR_PLOT.left +
   ((BAR_PLOT.right - BAR_PLOT.left) * n) / (BAR.us * 1e-6 * SAMPLE_RATE)
@@ -85,15 +83,9 @@ const signed = (v: number) => {
 // can overrun, and the playback luma filter. The chroma rides through an
 // amplifier whose gain and phase the luma keys. Underneath, a white bar
 // recorded and played back, and the luma filter's response.
-function RecordingDrawing({
-  rows,
-  first,
-}: {
-  rows: boolean
-  first: Part | null
-}) {
+export function RecordingDiagram() {
   const r = useReadings(RECORDING_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const store = use(ControlStoreContext)
   const { beginHand, writeControl, writeControls } = useControlsApi()
   const clip = useId()
@@ -438,13 +430,7 @@ function RecordingDrawing({
           </>
         )}
       </Diagram>
-      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const RecordingDiagram = () => <RecordingDrawing rows first={null} />
-
-// The drawing with no rows under it, opened on the FM modulator: the ceiling
-// drags up and down the white bar, and the luma corner drags on its response.
-export const RecordingBends = () => <RecordingDrawing rows={false} first="fm" />

@@ -63,9 +63,9 @@ function Marker({ at, name, on }: { at: number; name: string; on: boolean }) {
   )
 }
 
-function RfDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
+export function RfDiagram() {
   const r = useReadings(RF_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const { beginHand, writeControl } = useControlsApi()
   const v = r.value
   const snow = v('rfSnow')
@@ -187,13 +187,7 @@ function RfDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
           </>
         )}
       </Diagram>
-      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const RfDiagram = () => <RfDrawing rows first={null} />
-
-// The drawing with no rows under it: a box says what it does, and the picture
-// carrier drags along the IF curve by hand.
-export const RfTuningBends = () => <RfDrawing rows={false} first="tuning" />

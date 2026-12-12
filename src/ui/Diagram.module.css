@@ -255,3 +255,25 @@
   stroke-width: 1;
   stroke-dasharray: 2 2;
 }
+
+/* A stage the lab can switch out of the path. Its lamp is lit while the stage
+   acts on the picture and hollow while the signal goes round it. */
+.stageSwitch .inert {
+  stroke-dasharray: none;
+}
+
+.lampOn {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.lampOff {
+  fill: var(--bg);
+  stroke: var(--fg2);
+  stroke-width: 1.2;
+}
+
+.stageSwitch:hover .lampOff {
+  stroke: var(--fg);
+}

@@ -63,7 +63,6 @@ const ROW = {
 
 const FOOT = { left: 0, right: 118, top: 90, bottom: 130 }
 const PICTURE = { left: 128, right: 170 }
-const WIDE_PICTURE = { left: 128, right: 336 }
 const SLANT = 22
 const PATH_STEP = 3
 const SCAN_STEP = 24
@@ -81,17 +80,10 @@ const ACTIVE_US = (ACTIVE_WIDTH / SAMPLE_RATE) * 1e6
 // 629 kHz, onto the tape and back up, and crossfades with the direct chroma.
 // Along the bottom, the servo steers the capstan to keep the head on its track.
 // Under the drawing, the head's path across the helical tracks beside the
-// picture it plays, and where the servo puts the band after a kick. Without
-// rows nothing turns the servo, so the kick plot gives its room to the picture.
-function VhsDrawing({
-  rows: withRows,
-  first,
-}: {
-  rows: boolean
-  first: Part | null
-}) {
+// picture it plays, and where the servo puts the band after a kick.
+export function VhsDiagram() {
   const r = useReadings(VHS_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const store = use(ControlStoreContext)
   const { beginHand, writeControls } = useControlsApi()
   const clip = useId()
@@ -244,7 +236,7 @@ function VhsDrawing({
     FRAMES,
   )
 
-  const picture = withRows ? PICTURE : WIDE_PICTURE
+  const picture = PICTURE
   const pictureWidth = picture.right - picture.left
   const usWide = pictureWidth / ACTIVE_US
   const setBand = (amount: number, place: number) =>
@@ -465,38 +457,28 @@ function VhsDrawing({
               {clog > 0 ? 'head B clogged' : 'A and B azimuth'}
             </Label>
 
-            {withRows && (
-              <>
-                <TracePlot
-                  {...PLOT}
-                  title="band after a kick, lines"
-                  values={kick}
-                  scale={{ floor: 10 }}
-                  ends={['kick', `${FRAMES / 60} s`]}
-                  along={alongRange(0, FRAMES / 60, 's')}
-                  look={rings(kick) ? 'alarm' : hunt > 0 ? 'on' : 'plain'}
-                />
-                {hunt === 0 && (
-                  <Label
-                    x={(PLOT.left + PLOT.right) / 2}
-                    y={(PLOT.top + PLOT.bottom) / 2 - 4}
-                    anchor="middle"
-                  >
-                    parked
-                  </Label>
-                )}
-              </>
+            <TracePlot
+              {...PLOT}
+              title="band after a kick, lines"
+              values={kick}
+              scale={{ floor: 10 }}
+              ends={['kick', `${FRAMES / 60} s`]}
+              along={alongRange(0, FRAMES / 60, 's')}
+              look={rings(kick) ? 'alarm' : hunt > 0 ? 'on' : 'plain'}
+            />
+            {hunt === 0 && (
+              <Label
+                x={(PLOT.left + PLOT.right) / 2}
+                y={(PLOT.top + PLOT.bottom) / 2 - 4}
+                anchor="middle"
+              >
+                parked
+              </Label>
             )}
           </>
         )}
       </Diagram>
-      <BoxRows {...(withRows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const VhsDiagram = () => <VhsDrawing rows first={null} />
-
-// The drawing with no rows under it: the noise band drags on the little
-// picture, down for where it sits and across for how far off track the head is.
-export const TrackingBends = () => <VhsDrawing rows={false} first="tracking" />

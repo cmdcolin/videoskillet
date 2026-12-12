@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
+import { BypassContext } from './bypass'
 import { CableDiagram } from './CableDiagram'
 import { LabDrawing } from './LabDiagram'
 
@@ -18,7 +19,7 @@ function mount(drawing: ReactNode) {
       start={DEFAULT_CONTROLS}
       onChange={c => writes.push(c)}
     >
-      {drawing}
+      <BypassContext value={null}>{drawing}</BypassContext>
     </LabDrawing>,
   )
   return () => writes.at(-1)

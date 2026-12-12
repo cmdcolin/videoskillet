@@ -17,12 +17,13 @@ const START = {
   ...BROADCAST.patch,
   cgMix: 1,
   cgY: 0.5,
-  cgScale: 3,
+  cgScale: 4,
   cgEdgeX: 3,
   cgEdgeY: 2,
   cgSat: 0.45,
   cgHueDeg: 40,
   cgFill: 90,
+  cgPageAddr: 2,
 }
 
 const RESETS: readonly LabReset[] = [

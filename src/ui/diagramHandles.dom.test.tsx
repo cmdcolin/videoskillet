@@ -12,10 +12,7 @@ import {
   GhostBends,
   LabDrawing,
   MixerLoopBends,
-  RecordingBends,
-  RfTuningBends,
   SyncBends,
-  TrackingBends,
 } from './LabDiagram'
 
 import type { Controls } from '../core/controls'
@@ -65,18 +62,6 @@ const CASES: Case[] = [
     keys: ['ghostDelayUs', 'ghostGain'],
   },
   {
-    name: 'recording',
-    drawing: <RecordingBends />,
-    handles: ['FM ceiling', 'luma bandwidth and peaking'],
-    keys: ['fmOverdev', 'lumaMHz', 'lumaPeak'],
-  },
-  {
-    name: 'tuning',
-    drawing: <RfTuningBends />,
-    handles: ['fine tuning'],
-    keys: ['rfMistuneMHz'],
-  },
-  {
     name: 'clip leads',
     drawing: <ClipLeadsBends />,
     handles: ['deck A clip', 'deck B clip', 'deck A pot', 'deck B pot'],
@@ -93,12 +78,6 @@ const CASES: Case[] = [
     drawing: <DeflectionBends />,
     handles: ['HV sag', 'beam limiter'],
     keys: ['hvSagUs', 'abl'],
-  },
-  {
-    name: 'tracking',
-    drawing: <TrackingBends />,
-    handles: ['tracking band'],
-    keys: ['trackAmt', 'trackPos'],
   },
   {
     name: 'feed plug',
