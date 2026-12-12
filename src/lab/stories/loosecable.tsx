@@ -1,0 +1,64 @@
+import { useState } from 'react'
+
+import { DEFAULT_CONTROLS } from '../../core/controls'
+import { FeedContactBends, FeedPlugBends } from '../../ui/LabDiagram'
+import { useBroadcast } from '../broadcast'
+import { ChoiceGroup } from '../ChoiceGroup'
+import { CARTOONS, DrawingBench } from './DrawingPanel'
+
+import type { LabReset } from '../../ui/LabDiagram'
+import type { StoryProps } from '../story'
+
+const LEADS = [
+  {
+    name: 'RCA plug',
+    start: { ...DEFAULT_CONTROLS, aConnector: 0.5, aConnectorMode: 0 },
+    resets: [
+      { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
+    ] satisfies LabReset[],
+    Drawing: FeedContactBends,
+  },
+  {
+    name: 'S-video pin',
+    start: {
+      ...DEFAULT_CONTROLS,
+      aChromaPin: 0.5,
+      chromaGain: 2.6,
+      hHold: 0.15,
+      noiseIre: 2,
+    },
+    resets: [
+      { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz'] },
+    ] satisfies LabReset[],
+    Drawing: FeedPlugBends,
+  },
+]
+
+export function LoosecablePanel({
+  engine,
+  showPicture,
+  showPortrait,
+}: StoryProps) {
+  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+  const [pick, setPick] = useState(0)
+  const lead = LEADS[pick]!
+  return (
+    <>
+      <ChoiceGroup
+        label="Lead"
+        options={LEADS.map(l => l.name)}
+        value={pick}
+        onChange={setPick}
+      />
+      <DrawingBench
+        key={lead.name}
+        engine={engine}
+        name="loosecable"
+        start={lead.start}
+        resets={lead.resets}
+      >
+        <lead.Drawing />
+      </DrawingBench>
+    </>
+  )
+}

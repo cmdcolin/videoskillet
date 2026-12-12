@@ -10,7 +10,7 @@ import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { ReactNode } from 'react'
 
-const CARTOONS = 2
+export const CARTOONS = 2
 
 const same = (controls: Controls) => controls
 
@@ -25,28 +25,36 @@ function SecondPicture({
   return null
 }
 
-// A story that is one of the app's diagrams over a cartoon, and over a second
-// station on the B input when `second` names one.
-export function DrawingPanel({
-  engine,
-  showPicture,
-  showPortrait,
-  name,
-  start,
-  resets,
-  second,
-  adapt = same,
-  children,
-}: StoryProps & {
+type Bench = {
+  engine: Engine
   name: string
   start: Controls
   resets: readonly LabReset[]
   second?: number
   adapt?: (controls: Controls) => Controls
   children: ReactNode
-}) {
-  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+}
 
+// A story that is one of the app's diagrams over a cartoon, and over a second
+// station on the B input when `second` names one.
+export function DrawingPanel({
+  showPicture,
+  showPortrait,
+  ...bench
+}: StoryProps & Bench) {
+  useBroadcast(bench.engine, CARTOONS, showPicture, showPortrait)
+  return <DrawingBench {...bench} />
+}
+
+export function DrawingBench({
+  engine,
+  name,
+  start,
+  resets,
+  second,
+  adapt = same,
+  children,
+}: Bench) {
   useEffect(() => {
     engine.applyControls(adapt(start))
     engine.setModSlots([])

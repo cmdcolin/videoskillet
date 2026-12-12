@@ -22,9 +22,12 @@ const START = {
   hvRing: 0.6,
 }
 
+const BRIGHT_SAG_US = 7
+
 const drawn = (volume: number, regulated: boolean) => {
   const pull = regulated ? 0 : volume
   return {
+    hvSagUs: regulated ? 0 : BRIGHT_SAG_US,
     audioSagUs: 10 * pull,
     audioLoad: 1.9 * pull,
     audioBendUs: 10 * pull,

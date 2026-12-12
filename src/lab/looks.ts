@@ -23,19 +23,6 @@ export function wear(engine: Engine, look: Look) {
   engine.setModSlots([...(look.mod ?? [])])
 }
 
-export const COLOUR_WALKS: Look = {
-  patch: {
-    chromaGain: 1.4,
-    colorUnderMix: 1,
-    ycDelayNs: 490,
-    fbMix: 0.75,
-    fbZoom: 1.004,
-    fbGain: 1.05,
-    fbFocus: 0,
-  },
-  mod: [wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360])],
-}
-
 export const WARM_TORN_SHADOWS: Look = {
   patch: {
     chromaGain: 1.6,
@@ -60,6 +47,70 @@ export const WARM_TORN_SHADOWS: Look = {
     wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200]),
     wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360]),
   ],
+}
+
+const SCRAMBLED_LOOP = {
+  chromaGain: 1.4,
+  matrixClip: 0.5,
+  killThresh: 1,
+  accLagLines: 15,
+  afpcLagLines: 20,
+  hHold: 0.3,
+  hvSagUs: 7,
+  hvRing: 0.35,
+  noiseIre: 2.5,
+  agc: 0.3,
+  cfbMix: 0.9,
+  cfbGain: 1.05,
+  cfbDelayUs: 0.14,
+  cfbLines: 4,
+  cfbKey: -0.7,
+  cfbGenlock: 1,
+}
+
+export const BLINKING_ZEBRA: Look = {
+  patch: {
+    ...SCRAMBLED_LOOP,
+    hDetuneHz: 6,
+    scramble: 0.5,
+    scrambleMode: 6,
+  },
+}
+
+const COLOUR_LOOP = {
+  cfbMix: 0.88,
+  cfbLines: 2,
+  chromaGain: 2.2,
+  crtSat: 1.3,
+  noiseIre: 1.2,
+  cfbGenlock: 1,
+}
+
+const LOOP_DELAY_WALKS = wobble(2, 'cfbDelayUs', 'lorenz', 0.3, 0.0006, [0, 63])
+
+export const COLOUR_IN_THE_DARK: Look = {
+  patch: {
+    ...COLOUR_LOOP,
+    cfbGain: 1.02,
+    cfbDelayUs: 0.419,
+    cfbReturn: 1,
+  },
+  mod: [LOOP_DELAY_WALKS],
+}
+
+export const HELD_GHOSTS: Look = {
+  patch: {
+    ...COLOUR_LOOP,
+    cfbGain: 1,
+    cfbDelayUs: 0.559,
+    cfbHold: 29,
+    cfbFraming: 1,
+    cfbKey: -0.8,
+    cfbKeyLevel: 35,
+    cfbKeySoft: 10,
+    cfbKeyExt: 1,
+  },
+  mod: [LOOP_DELAY_WALKS],
 }
 
 export const TIRED_TAPE: Look = {
@@ -97,25 +148,10 @@ export const FRINGE: Look = {
 
 export const NEGATIVE_ZEBRA: Look = {
   patch: {
-    chromaGain: 1.4,
-    matrixClip: 0.5,
-    killThresh: 1,
-    accLagLines: 15,
-    afpcLagLines: 20,
-    hHold: 0.3,
-    hvSagUs: 7,
-    hvRing: 0.35,
+    ...SCRAMBLED_LOOP,
     hDetuneHz: 1,
     scramble: 0.43,
     scrambleMode: 2,
-    noiseIre: 2.5,
-    agc: 0.3,
-    cfbMix: 0.9,
-    cfbGain: 1.05,
-    cfbDelayUs: 0.14,
-    cfbLines: 4,
-    cfbKey: -0.7,
-    cfbGenlock: 1,
   },
 }
 

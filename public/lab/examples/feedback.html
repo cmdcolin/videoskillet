@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video feedback · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      select,
+      input[type='text'] {
+        min-width: 0;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Video feedback</h1>
+    <p>
+      A vision mixer with its output patched back into its own input, over a
+      cartoon. Every frame the mixer adds the frame before it to the live
+      picture, so whatever the loop does it does again on the next lap. Pick a
+      loop, and pull the Feedback fader down to open the loop and see the
+      picture that goes in.
+    </p>
+    <canvas id="screen"></canvas>
+    <div id="loops" class="row"></div>
+    <p id="says"></p>
+    <div class="controls">
+      <label for="feedback">Feedback</label>
+      <input
+        id="feedback"
+        type="range"
+        min="0"
+        max="100"
+        step="1"
+        value="100"
+      />
+      <output id="feedbackOut"></output>
+      <span></span>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-taxi-turvey-1.h264.mp4'
+
+      const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
+        id,
+        target,
+        source,
+        rateHz,
+        depth,
+        min,
+        max,
+      })
+
+      const SCRAMBLED_LOOP = {
+        chromaGain: 1.4,
+        matrixClip: 0.5,
+        killThresh: 1,
+        accLagLines: 15,
+        afpcLagLines: 20,
+        hHold: 0.3,
+        hvSagUs: 7,
+        hvRing: 0.35,
+        noiseIre: 2.5,
+        agc: 0.3,
+        cfbMix: 0.9,
+        cfbGain: 1.05,
+        cfbDelayUs: 0.14,
+        cfbLines: 4,
+        cfbKey: -0.7,
+        cfbGenlock: 1,
+      }
+
+      const COLOUR_LOOP = {
+        cfbMix: 0.88,
+        cfbLines: 2,
+        chromaGain: 2.2,
+        crtSat: 1.3,
+        noiseIre: 1.2,
+        cfbGenlock: 1,
+      }
+
+      const DELAY_WALKS = wobble(
+        2,
+        'cfbDelayUs',
+        'lorenz',
+        0.3,
+        0.0006,
+        [0, 63],
+      )
+
+      const LOOPS = [
+        {
+          name: 'Scrambler',
+          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop carries it four lines up, so the shadows fill with climbing stripes.',
+          patch: {
+            ...SCRAMBLED_LOOP,
+            hDetuneHz: 6,
+            scramble: 0.5,
+            scrambleMode: 6,
+          },
+          mod: [],
+        },
+        {
+          name: 'Colour wire',
+          says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap and drifts across a picture that stays sharp.',
+          patch: {
+            ...COLOUR_LOOP,
+            cfbGain: 1.02,
+            cfbDelayUs: 0.419,
+            cfbReturn: 1,
+          },
+          mod: [DELAY_WALKS],
+        },
+        {
+          name: 'Two loops',
+          says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes while the lit parts hold still.',
+          patch: {
+            chromaGain: 1.6,
+            ycDelayNs: 420,
+            fbMix: 0.6,
+            fbRotateDeg: 0.25,
+            fbGain: 1.04,
+            fbFocus: 0,
+            cfbMix: 0.92,
+            cfbGain: 1.14,
+            cfbDelayUs: 0.8,
+            cfbLines: 2,
+            cfbKey: -1,
+            cfbKeyLevel: 32,
+            cfbKeySoft: 14,
+            cfbRing: 1,
+            cfbRingSrc: 1,
+            cfbCarrierKHz: 6,
+            cfbGenlock: 1,
+          },
+          mod: [
+            wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200]),
+            wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360]),
+          ],
+        },
+        {
+          name: 'Held frame',
+          says: 'The frame store grabs a frame every half second and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost.',
+          patch: {
+            ...COLOUR_LOOP,
+            cfbGain: 1,
+            cfbDelayUs: 0.559,
+            cfbHold: 29,
+            cfbFraming: 1,
+            cfbKey: -0.8,
+            cfbKeyLevel: 35,
+            cfbKeySoft: 10,
+            cfbKeyExt: 1,
+          },
+          mod: [DELAY_WALKS],
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const says = document.getElementById('says')
+      const feedback = document.getElementById('feedback')
+      const loops = document.getElementById('loops')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      let chosen = LOOPS[0]
+
+      const feed = () => {
+        const amount = Number(feedback.value) / 100
+        engine.applyControls({
+          cfbMix: (chosen.patch.cfbMix ?? 0) * amount,
+          fbMix: (chosen.patch.fbMix ?? 0) * amount,
+        })
+        document.getElementById('feedbackOut').textContent =
+          amount === 0 ? 'loop open' : `${feedback.value}%`
+      }
+
+      const buttons = LOOPS.map(loop => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = loop.name
+        button.addEventListener('click', () => choose(loop))
+        loops.append(button)
+        return button
+      })
+
+      const choose = loop => {
+        chosen = loop
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(LOOPS[i] === loop)),
+        )
+        says.textContent = loop.says
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...loop.patch })
+        engine.setModSlots([...loop.mod])
+        feed()
+      }
+
+      feedback.addEventListener('input', feed)
+      choose(LOOPS[0])
+    </script>
+  </body>
+</html>

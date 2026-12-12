@@ -1,13 +1,9 @@
-import { BellowsPanel } from './bellows'
-import { BoothPanel } from './booth'
 import { ClickerPanel } from './clicker'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
-import { HuewheelPanel } from './huewheel'
-import { JiggleplugPanel } from './jiggleplug'
+import { FeedbackPanel } from './feedback'
 import { LatecomerPanel } from './latecomer'
-import { LoopPadPanel } from './loopPad'
-import { LumaslipPanel } from './lumaslip'
+import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
 import { WarblePanel } from './warble'
@@ -56,11 +52,11 @@ export const STORIES: readonly Story[] = [
     drivesSet: true,
   },
   {
-    id: 'booth',
-    name: 'Presets on your picture',
-    group: 'Watch TV',
-    says: 'Three presets from the app over your camera, a video or a photo. Camera and Your file under the set choose the picture, and it stays on screen in every story until you press Station. Holding the clean button shows the picture with every control at rest, and letting go brings the preset back.',
-    Panel: BoothPanel,
+    id: 'feedback',
+    name: 'Video feedback',
+    group: 'Studio equipment',
+    says: 'A vision mixer with its output patched back into its own input, over a cartoon on channel 2. Every frame the mixer adds the frame before it to the live picture, so whatever the loop does to the picture it does again on the next lap, and the result builds up across the screen. The Feedback fader sets how much of the last frame goes back in. At the bottom no frame returns, and the set shows only what arrives on the channel.\n\nEach lap has to come back on the right phase of the colour subcarrier, which flips on every line and every frame. Every patch here has its delay trimmed so the colour returns in step. A lap a quarter turn off would cancel the colour to grey within a few frames.\n\nThe scrambler is an SSAVI head-end that inverts some lines and switches the inversion on and off with its key. The loop is keyed to the shadows, so only the dark parts of the picture take the returning frame, and the inverted lines stack into stripes there. When the key switches off, the picture comes back positive and the stripes fade out of it.\n\nThe colour wire takes the separator\u2019s chroma output, so brightness never goes round and the edges stay as sharp as the source. Two loops adds a camera turned a quarter of a degree on its monitor. The held frame stops the store for 29 frames at a time, so each ghost jumps on the next grab and never smears.',
+    Panel: FeedbackPanel,
   },
   {
     id: 'dirtymixer',
@@ -68,21 +64,6 @@ export const STORIES: readonly Story[] = [
     group: 'Studio equipment',
     says: "Two decks clipped straight onto a mixer bus with alligator leads and nothing to lock them together, the way a dirty mixer is wired. The decks free-run, so each has its own sync, and the set follows whichever sync is stronger on a line while the other picture tears and slides across it. \n\nCrossing a lead swaps the signal and ground wires at the clip. The whole waveform turns upside down, sync pulses included, so the picture goes negative and its sync tip becomes a pulse that competes with the other deck's sync. The set can then lock onto the wrong pulse, and the picture jumps.\n\nPull the clip down off its jack and the contact makes and breaks in bands of lines, so bands of snow and wrong-coloured line starts tear through the picture.\n\nDeck B's tape keys run its tape while A plays on. Off play speed the head crosses several tracks on each sweep and the signal fades at every crossing, so bars of snow sweep down the picture. Each strip between two bars came off a different track and starts its lines at a different time, so the set locks to A on some strips and to B on others. A studio mixer's genlock would line the strips up again and leave only the bars.\n\nA pot clipped into a lead divides the signal against the terminator, which takes down the picture, the burst and the sync together, and a hand on the pot makes it crackle. The plot at the right adds the two decks' lines as they would land if the decks were locked, which shows where the sync pulses cancel or stack when one lead is crossed.",
     Panel: DirtymixerPanel,
-  },
-  {
-    id: 'loop',
-    file: 'loopPad',
-    name: 'Camera aimed at its monitor',
-    group: 'Studio equipment',
-    says: 'A camera pointed at the monitor it feeds, on a set whose colour runs half a microsecond late, so every lap prints the hue a little further right. Drag the pad sideways to turn the camera on its tripod or up and down to zoom it, and you steer where the trails go while each lap adds more colour.',
-    Panel: LoopPadPanel,
-  },
-  {
-    id: 'huewheel',
-    name: 'Mixer looped into itself',
-    group: 'Studio equipment',
-    says: 'A vision mixer with its frame store patched back into the mixer’s input, over a cartoon on channel 2. Each frame the fader mixes the program with the frame before it, and the store reads that frame back six lines low, so every shape leaves a trail of copies down the screen, each one six lines below the last and a little fainter.\n\nThe store reads its frame back a fraction of a microsecond late. On a composite loop that delay shifts the phase of the colour subcarrier, and every 70 ns of delay turns the hue a quarter of the way round.\n\nThe dial beside the loop shows how far one lap turns the hue, and you set the delay by dragging its spoke, so each copy in a trail comes back a step further round the colour wheel. The plot under the loop shows the gain of one lap at each frequency, and a resonance in the return lifts one band to just under 1×. Drag the peak above the line and that band gains more on each lap than it loses, so the loop builds up a pattern at that frequency until it covers the picture.\n\nPull the peak back under the line and the pattern dies away. Slide the peak onto the colour subcarrier and the pattern becomes bands of colour over a picture that still holds.',
-    Panel: HuewheelPanel,
   },
   {
     id: 'pinchfont',
@@ -106,18 +87,11 @@ export const STORIES: readonly Story[] = [
     Panel: EnhancerPanel,
   },
   {
-    id: 'lumaslip',
-    name: 'Loose S-video pin',
+    id: 'loosecable',
+    name: 'Loose cable',
     group: 'Between the station and the TV',
-    says: 'A cartoon arrives over an S-video lead plugged into a composite jack, with the luma pin half out of its springs. The set receives mostly the chroma wire, with colour and burst at full strength over a picture and sync scaled down by the contact that is left. The colour glows over a dark picture, and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back.\n\nPull the chroma pin instead and the colour fades, the set turns its colour gain up to find it, and with the pin all the way out the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the picture edges and turns the sync into a spike at each end of the pulse.',
-    Panel: LumaslipPanel,
-  },
-  {
-    id: 'jiggleplug',
-    name: 'Loose RCA plug',
-    group: 'Between the station and the TV',
-    says: 'A cartoon arrives over a composite cable whose plug hangs on its own weight, half out of the jack. Bands of lines lose contact and come back, a different set every frame. With the centre pin breaking, each band loses the signal and the sync with it, and goes black.\n\nPress the shield instead and the signal survives. The ground lifts, so mains hum appears on a band of those lines and the picture and its sync hold. Press both and the two faults wander over the picture in separate bands. Push the plug home and the picture settles.',
-    Panel: JiggleplugPanel,
+    says: 'A cartoon arrives over a lead whose plug is half out of the jack. Pick the lead above the drawing.\n\nThe RCA plug hangs on its own weight, so bands of lines lose contact and come back, a different set every frame. With the centre pin breaking, each band loses the signal and the sync with it, and goes black. Press the shield instead and the ground lifts, so mains hum appears on a band of lines while the picture and its sync hold. Push the plug home and the picture settles.\n\nThe S-video lead is plugged into a composite jack with its luma pin half out of its springs. The set receives mostly the chroma wire, with colour and burst at full strength over a picture and sync scaled down by the contact that is left. The colour glows over a dark picture, and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back.\n\nPull the chroma pin instead and the colour fades until the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the edges and turns the sync into a spike at each end of the pulse.',
+    Panel: LoosecablePanel,
   },
   {
     id: 'slantroll',
@@ -127,17 +101,10 @@ export const STORIES: readonly Story[] = [
     Panel: SlantrollPanel,
   },
   {
-    id: 'bellows',
-    name: 'Weak high-voltage supply',
-    group: 'Inside the TV',
-    says: 'A cartoon on a set whose high-voltage supply is too weak for the picture. Bright areas draw more current from the tube, the voltage sags, and the lines being drawn at that moment swing wider and slide sideways, so the picture bulges and bends with whatever is on it.\n\nThe supply also rings after each hit, which sends a ripple down the lines below. The beam limiter is the circuit that protects the supply by turning the brightness down, and because it reacts late, turning it up makes the picture breathe after every cut to a bright scene.',
-    Panel: BellowsPanel,
-  },
-  {
     id: 'warble',
     name: 'Picture warbling with the sound',
     group: 'Inside the TV',
-    says: 'Cheap sets ran the sound amplifier and the scan circuits off one unregulated supply. A bass hit is the loudest thing in most music, and the amplifier draws a gulp of current to push the speaker cone out for it, so the supply voltage dips on every kick drum.\n\nThe dip reaches the scan in two ways. The horizontal output stage sees the ripple line by line, so the picture bends with the waveform of the kick itself. The high-voltage supply sags, so the picture swells and springs back. Between kicks the supply recovers and the picture holds.\n\nThe volume knob sets how much current the amplifier draws, so turning it down makes the picture move less. A regulated supply holds its voltage whatever the amplifier draws, so the picture stays still at any volume, and better sets had one for this reason.\n\nThe browser synthesizes the Techno and Breakbeat loops. Techno puts a kick drum on every beat with quiet hi-hats between, and Breakbeat scatters its kicks between snares. The hats and snares are too quiet to draw much current, so the picture moves on the kicks and holds between them.',
+    says: 'Cheap sets ran the sound amplifier and the scan circuits off one unregulated supply. A bass hit is the loudest thing in most music, and the amplifier draws a gulp of current to push the speaker cone out for it, so the supply voltage dips on every kick drum.\n\nThe dip reaches the scan in two ways. The horizontal output stage sees the ripple line by line, so the picture bends with the waveform of the kick itself. The high-voltage supply sags, so the picture swells and springs back. Between kicks the supply recovers and the picture holds.\n\nThe same supply sags on a bright scene, because the tube draws more beam current to light it, so the picture bulges and bends wherever it is bright.\n\nThe volume knob sets how much current the amplifier draws, so turning it down makes the picture move less. A regulated supply holds its voltage whatever the amplifier draws, so the picture stays still at any volume and on any scene, and better sets had one for this reason.\n\nThe browser synthesizes the Techno and Breakbeat loops. Techno puts a kick drum on every beat with quiet hi-hats between, and Breakbeat scatters its kicks between snares. The hats and snares are too quiet to draw much current, so the picture moves on the kicks and holds between them.',
     reading: [
       {
         title: 'Voltage regulators and why a supply needs one',
