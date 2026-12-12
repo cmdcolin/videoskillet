@@ -3792,10 +3792,10 @@ export const PRESETS: PresetDef[] = [
       'The magnifier, turned up: close enough to see what the picture is made of. Grille triads, the gaps between scan lines, the granular deposit, and the beam spot bleeding one sample into the next. Drag the magnifier x/y sliders in Screen to move around the glass.',
     patch: {
       crtZoom: 5,
-      // parked on a colour-bar boundary, where the beam spot's ramp from one
-      // bar into the next is the thing to look at
-      crtZoomX: 0.285,
-      crtZoomY: 0.3,
+      // parked on the portrait's eye, where the beam spot's ramp across the
+      // iris and lashes is the thing to look at
+      crtZoomX: 0.44,
+      crtZoomY: 0.42,
       crtSpot: 1.4,
       crtGrain: 0.3,
       maskAmt: 0.55,

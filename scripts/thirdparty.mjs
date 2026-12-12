@@ -131,8 +131,8 @@ use(
   'public/blog/lab-flask.webp (cropped and widened, under our effects, CC BY-SA 4.0)',
 )
 use(
-  'Portrait of a Macaw.jpg',
-  'public/camthumbs/ (cropped, and under our effects, CC BY 3.0)',
+  'Nathalia Novaes modeling Chromat Spring-Summer 2018, headshot.jpg',
+  'public/camthumbs/ (cropped, and under our effects, CC BY-SA 3.0)',
 )
 use(
   'Nathalia Novaes modeling Chromat Spring-Summer 2018, headshot.jpg',
