@@ -57,6 +57,7 @@ function mount(props: Omit<Parameters<typeof Harness>[0], 'log'> = {}) {
 const row = (tag: string) =>
   within(screen.getByRole('group', { name: `source ${tag}` })).getAllByRole(
     'button',
+    { hidden: true },
   )
 
 const rows = () => ({ a: row('A'), b: row('B') })
@@ -64,8 +65,10 @@ const rows = () => ({ a: row('A'), b: row('B') })
 const cells = (buttons: HTMLElement[]) =>
   buttons.filter(el => el.textContent !== 'B')
 
-const cell = (buttons: HTMLElement[], text: string) => {
-  const found = buttons.find(el => el.textContent.startsWith(text))
+const cell = (buttons: HTMLElement[], text: string, exact = false) => {
+  const found = buttons.find(el =>
+    exact ? el.textContent === text : el.textContent.startsWith(text),
+  )
   if (found === undefined) throw new Error(`no cell starting “${text}”`)
   return found
 }
@@ -105,18 +108,15 @@ describe('the source line', () => {
     expect(cell(rows().a, 'holiday').getAttribute('aria-pressed')).toBe('true')
   })
 
-  test('opens the rest under its own row and closes on a pick', () => {
+  test('offers the rest in a popover and picks from it', () => {
     const log = mount()
-    fireEvent.click(cell(rows().a, 'more'))
-    fireEvent.click(cell(rows().a, 'text'))
+    fireEvent.click(cell(rows().a, 'text', true))
     expect(log).toEqual(['a:teletype'])
-    expect(rows().a).toHaveLength(5)
   })
 
   test('reaches every source from the line', () => {
     mount()
-    fireEvent.click(cell(rows().a, 'more'))
-    const extras = rows().a.map(el => el.title)
+    const titles = rows().a.map(el => el.title)
     const direct: SourceMode[] = [
       'bars',
       'sweep',
@@ -128,7 +128,7 @@ describe('the source line', () => {
       'ia-random',
     ]
     const missed = SOURCE_MODES.filter(
-      mode => !direct.includes(mode) && !extras.includes(SOURCE_DESC[mode]),
+      mode => !direct.includes(mode) && !titles.includes(SOURCE_DESC[mode]),
     )
     expect(missed).toEqual([])
   })

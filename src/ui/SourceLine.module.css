@@ -70,7 +70,9 @@
 .off:hover {
   opacity: 1;
 }
-.extra {
-  height: 20px;
-  border-style: dotted;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }

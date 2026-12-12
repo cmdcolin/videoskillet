@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef } from 'react'
 
 import { SOURCE_DESC, SOURCE_KIND } from '../sources/modes'
 import { cx } from './cx'
+import { MenuItem, Popover } from './Popover'
 import styles from './SourceLine.module.css'
 
 import type { SourceBMode, SourceKind, SourceMode } from '../sources/modes'
@@ -93,20 +94,24 @@ const edge = (i: number, n: number) =>
 function Line(props: {
   deck: LineDeck
   more: readonly Shared[]
-  open: boolean
-  onToggleMore: () => void
   onSwitch?: () => void
 }) {
   const { deck } = props
+  const listRef = useRef<HTMLDivElement>(null)
+  const fitList = () => {
+    const el = listRef.current
+    const win = el?.ownerDocument.defaultView
+    if (el && win)
+      el.style.maxHeight = `${Math.max(140, win.innerHeight - el.getBoundingClientRect().top - 12)}px`
+  }
   const off = deck.mode === 'none'
   const lit = cellOf(deck.mode)
-  const press = (cell: Cell) => {
+  const press = (cell: Exclude<Cell, 'more'>) => {
     if (cell === 'pattern')
       deck.select(lit === 'pattern' ? nextPattern(deck.mode) : 'bars')
     else if (cell === 'file') deck.select('file')
     else if (cell === 'camera') deck.select('webcam')
-    else if (cell === 'archive') deck.select('ia-random')
-    else props.onToggleMore()
+    else deck.select('ia-random')
   }
   return (
     <div className={styles.row} role="group" aria-label={`source ${deck.tag}`}>
@@ -123,46 +128,60 @@ function Line(props: {
           {deck.tag}
         </button>
       )}
-      {CELLS.map((cell, i) => (
-        <button
-          key={cell}
-          type="button"
-          className={cx(
-            styles.cell,
-            edge(i, CELLS.length),
-            off && styles.off,
-            (lit === cell || (cell === 'more' && props.open)) && styles.on,
-          )}
-          aria-pressed={lit === cell}
-          title={off ? `start ${deck.tag} on ${cell}` : TITLE[cell]}
-          onClick={() => press(cell)}
-        >
-          <span className={styles.label}>{cellLabel(deck, cell)}</span>
-        </button>
-      ))}
-      {props.open
-        ? props.more.map((m, i) => (
-            <button
-              key={m}
-              type="button"
-              className={cx(
-                styles.cell,
-                styles.extra,
-                edge(i, props.more.length),
-                deck.mode === m && styles.on,
-              )}
-              style={{ gridColumn: 2 + (i % 5) }}
-              aria-pressed={deck.mode === m}
-              title={SOURCE_DESC[m]}
-              onClick={() => {
-                props.onToggleMore()
-                deck.select(m)
-              }}
-            >
-              <span className={styles.label}>{SHORT[m]}</span>
-            </button>
-          ))
-        : null}
+      {CELLS.map((cell, i) => {
+        const className = cx(
+          styles.cell,
+          edge(i, CELLS.length),
+          off && styles.off,
+          lit === cell && styles.on,
+        )
+        const title = off ? `start ${deck.tag} on ${cell}` : TITLE[cell]
+        return cell === 'more' ? (
+          <Popover
+            key={cell}
+            onOpen={fitList}
+            trigger={attrs => (
+              <button
+                type="button"
+                className={className}
+                popoverTarget={attrs.popoverTarget}
+                style={attrs.style}
+                aria-pressed={lit === cell}
+                title={title}
+              >
+                <span className={styles.label}>{cellLabel(deck, cell)} ▾</span>
+              </button>
+            )}
+          >
+            {id => (
+              <div ref={listRef} className={styles.list}>
+                {props.more.map(m => (
+                  <MenuItem
+                    key={m}
+                    icon={deck.mode === m ? '✓' : ''}
+                    label={SHORT[m]}
+                    hint=""
+                    title={SOURCE_DESC[m]}
+                    closes={id}
+                    onClick={() => deck.select(m)}
+                  />
+                ))}
+              </div>
+            )}
+          </Popover>
+        ) : (
+          <button
+            key={cell}
+            type="button"
+            className={className}
+            aria-pressed={lit === cell}
+            title={title}
+            onClick={() => press(cell)}
+          >
+            <span className={styles.label}>{cellLabel(deck, cell)}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -172,27 +191,18 @@ export function SourceLine(props: {
   b: DeckB
   offered: readonly Mode[]
 }) {
-  const [open, setOpen] = useState<'a' | 'b' | null>(null)
   const more = props.offered
     .filter((m): m is Shared => m !== 'none' && cellOf(m) === 'more')
     .toSorted(
       (x, y) =>
         MORE_ORDER.indexOf(SOURCE_KIND[x]) - MORE_ORDER.indexOf(SOURCE_KIND[y]),
     )
-  const toggle = (key: 'a' | 'b') => () => setOpen(open === key ? null : key)
   return (
     <div className={styles.grid}>
-      <Line
-        deck={props.a}
-        more={more}
-        open={open === 'a'}
-        onToggleMore={toggle('a')}
-      />
+      <Line deck={props.a} more={more} />
       <Line
         deck={props.b}
         more={more}
-        open={open === 'b'}
-        onToggleMore={toggle('b')}
         onSwitch={() =>
           props.b.select(props.b.mode === 'none' ? 'bars' : 'none')
         }
