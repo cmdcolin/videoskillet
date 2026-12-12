@@ -701,7 +701,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'sixDbBox',
-    displayName: 'cheap box',
+    displayName: '6 dB box',
     group: 'RF / Broadcast',
     blurb:
       "A cheap descrambler built for 6 dB and clear, on a tri-mode channel. It reads the key, so the clear and 6 dB fields come back clean. On the 10 dB fields it restores 6 and leaves 4, and the set takes the picture's shadows for sync and tears dark until the next step.",
@@ -787,7 +787,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'oakSigma',
-    displayName: 'oak sigma',
+    displayName: 'Oak Sigma',
     group: 'RF / Broadcast',
     blurb:
       "Oak's Sigma system with no decoder. The head-end removes every sync pulse, line and field, and sends three bytes of data where each line's sync was: a clock byte and two of encrypted sound. The set's line oscillator drifts with nothing to lock to, so the data comes into the picture as a speckled ribbon beside a stripe of burst, and the ribbon's level swings fifteen times a second. The picture turns negative and back on a key that holds for at least three seconds. The vertical hold is trimmed until the frame nearly stands still, and it creeps as the oscillator warms.",
@@ -1019,7 +1019,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'lineNineteen',
-    displayName: 'auto colour',
+    displayName: 'VIR correction',
     group: 'Decoder',
     blurb:
       'A VIR set trimming itself against the reference on line 19, given a third-generation dub whose amplifier is bent against brightness. The reference sits at burst phase on a 70 IRE pedestal, so the set rotates and re-gains the whole picture until that one level decodes right. A correction that is exact at 70 IRE is wrong everywhere else. What was already near the pedestal comes back true while everything under it leans the other way: the window returns to green as the red chair goes electric magenta, which shows where the reference sat. The saturation half is why none of it is subtle. Three generations of colour-under have eaten the reference as well as the picture, and a weak reference reads to the corrector as a set that needs more colour, so a worn dub arrives garish rather than washed out, the opposite of what the tape did to it.',
@@ -1654,7 +1654,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'carvedByTheLivePicture',
-    displayName: 'carved trails',
+    displayName: 'live-keyed trails',
     group: 'Feedback loops',
     blurb:
       "The keyer's key input moved off the loop return and onto program, so the boundary is drawn by what is in front of the camera now rather than by what the loop was doing a generation ago. The trails still grow and still come back through the spectrum, but they are cut off cleanly at the live subject's edge instead of smearing across it. The accumulation cannot follow a subject that moves, so a hand crossing the frame carves its own shape out of everything the loop has built. Compare it against the self-keyed version: same product, same delay, and the only difference is which cable the key is on.",
@@ -1740,7 +1740,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'theFaceStaysOutOfIt',
-    displayName: 'skin key, chroma loop',
+    displayName: 'skin-keyed chroma loop',
     group: 'Feedback loops',
     blurb:
       'A loop that returns only its colour, behind a hue keyer that slices the live picture and is turned inside out, so the loop tints everything except one wedge of hue. The wedge sits at 123 degrees, the I axis, which is where skin lands on the wheel the subcarrier carries and why NTSC gave the I channel the wider band. A face stays a photograph while the room around it feeds back, with no mask and nothing tracking it. On the camera page a tap moves the wedge to the colour under the finger.',
@@ -2079,7 +2079,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'bothLoops',
-    displayName: 'camera and mixer loops',
+    displayName: 'dual loop',
     group: 'Feedback loops',
     blurb:
       "Camera and mixer running at once, each modest. The optical loop's own camera can only do what a lens can (zoom, rotate, cut a black level) and the electrical one carries the subcarrier round with it, so the two disagree about what the picture is and the disagreement is the look.",
@@ -2136,7 +2136,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'lorenzLoop',
-    displayName: 'lorenz loop',
+    displayName: 'Lorenz loop',
     group: 'Feedback loops',
     blurb:
       "The mixer loop's delay driven by a Lorenz attractor over a fraction of a sample. Each lap lands within a few tens of degrees of in phase, so the two-microsecond echoes keep their colour, and the attractor walks that colour round the wheel on a path that never repeats and never settles.",
@@ -2528,7 +2528,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'warmTornShadows',
-    displayName: 'warm tears',
+    displayName: 'warm torn shadows',
     group: 'Feedback loops',
     blurb:
       "Two loops. The mixer loop, keyed to the shadows, multiplies its return by its own oscillator running 6 kHz off the house crystal, which turns the shadows' brightness into hue that slides along each line. A camera loop turning a quarter of a degree a lap sits over it, and the set's chroma runs late. The shadows tear sideways in rainbow fringes while the lit parts of the picture stay hot and hold still.",
@@ -3122,7 +3122,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'signalAndGroundSwapped',
-    displayName: 'upside-down signal',
+    displayName: 'swapped shield',
     group: 'Cross-wired',
     blurb:
       "The centre pin and the shell swapped at a connector, so the whole line arrives upside down: sync pointing up, picture below blanking. The set's separator charges to the deepest thing it can find, which is now the peak whites, and slices there, so the flywheel follows the bright content and the raster tears round it. Nothing in the vertical interval reads as a broad pulse any more, so the frame rolls. With no pulses keying its clamp, the coupling floats until the picture's mean sits at mid-grey, and what comes out around that is a ghostly negative.",
@@ -3133,7 +3133,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'sVideoMiswire',
-    displayName: 's-video miswire',
+    displayName: 'S-video miswire',
     group: 'Cross-wired',
     blurb:
       'An S-video lead jammed into a composite jack, with the chroma pin making the best contact and the luma pin a poor one. A little under half the luma and the sync arrive, so the picture is dark and the colour, turned up at the set, glows hot over it. The sync tips are shallow enough that the deepest colour in the picture nearly reaches the slicer, and the set holds lock only until a saturated patch or a burst of noise pulls the line start away, then rolls.',
@@ -3146,7 +3146,7 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'onlyTheChromaPin',
-    displayName: 'only the chroma pin',
+    displayName: 'chroma pin only',
     group: 'Cross-wired',
     blurb:
       "An S-video lead in a composite jack with its luma pin barely touching, so what reaches the set is the source's colour and burst with less than half its luma and sync. That sync is too shallow to hold the line oscillator, which runs on its own, so the burst gate lands on the burst on some lines and on picture colour on others, and the hue swings across the wheel from one field to the next, dropping to grey when the colour killer finds no burst at all. The colour still carries every outline, so the face reads through it.",

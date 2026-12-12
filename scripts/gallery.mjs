@@ -13,7 +13,7 @@ const base = process.argv[3] ?? 'http://localhost:5199/app/'
 const SHOTS = [
   { file: 'hero', preset: 'mixer loop', frames: 360, fullPage: true },
   { file: 'vhs', preset: 'vhs', frames: 150 },
-  { file: 'svideo-miswire', preset: 's-video miswire', frames: 150 },
+  { file: 'svideo-miswire', preset: 'S-video miswire', frames: 150 },
   { file: 'dead-channel', preset: 'dead channel', frames: 150 },
   { file: 'mixer-loop', preset: 'mixer loop', frames: 900 },
   { file: 'fb-bloom', preset: 'camera bloom', frames: 500 },
