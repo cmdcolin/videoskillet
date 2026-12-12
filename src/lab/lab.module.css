@@ -234,6 +234,10 @@
   --set-w: calc((100svh - 11rem) / 1.09);
 }
 
+.main:has([data-set='none']) {
+  --set-w: calc((100svh - 11rem) * 4 / 3);
+}
+
 .main:has([data-set='walnut']) {
   --set-w: calc((100svh - 11rem) / 0.81);
 }
@@ -796,6 +800,21 @@
   top: 10.1%;
   width: 84.4%;
   background: #000;
+}
+
+[data-set='none'] .tv {
+  aspect-ratio: 4 / 3;
+  filter: none;
+}
+
+[data-set='none'] .tube {
+  inset: 0;
+  width: auto;
+}
+
+[data-set='none'] .shell,
+[data-set='none'] .glint {
+  display: none;
 }
 
 [data-set='walnut'] .tube {

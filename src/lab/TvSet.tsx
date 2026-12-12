@@ -119,6 +119,7 @@ interface TvSetProps {
   onPerch: (perch: HTMLElement | null) => void
   onNote: (note: HTMLElement | null) => void
   picker: ReactNode
+  appHref: () => string | null
   ownPicture: boolean
   children: ReactNode
 }
@@ -140,17 +141,18 @@ const CREDITS = {
   },
 } as const
 
-type SetName = keyof typeof CREDITS
+type SetName = keyof typeof CREDITS | 'none'
 
 const SETS = [
   { name: 'plain', label: 'Plain' },
   { name: 'walnut', label: 'Walnut' },
+  { name: 'none', label: 'None' },
 ] as const
 
-const startingSet = (): SetName =>
-  (readParam('set') ?? localStorage.getItem(SET_KEY)) === 'walnut'
-    ? 'walnut'
-    : 'plain'
+const startingSet = (): SetName => {
+  const saved = readParam('set') ?? localStorage.getItem(SET_KEY)
+  return saved === 'walnut' || saved === 'none' ? saved : 'plain'
+}
 
 export function TvSet({
   antenna,
@@ -158,11 +160,12 @@ export function TvSet({
   onPerch,
   onNote,
   picker,
+  appHref,
   ownPicture,
   children,
 }: TvSetProps) {
   const [set, setSet] = useState(startingSet)
-  const credit = CREDITS[set]
+  const credit = set === 'none' ? null : CREDITS[set]
   const choose = (next: SetName) => {
     localStorage.setItem(SET_KEY, next)
     writeParam('set', next)
@@ -176,7 +179,7 @@ export function TvSet({
         <span className={styles.shell} />
         <span className={styles.glint} />
         <div ref={onPerch} className={styles.perch} />
-        {power === undefined ? null : (
+        {power === undefined || set === 'none' ? null : (
           <button
             type="button"
             className={styles.setPower}
@@ -202,14 +205,28 @@ export function TvSet({
           ))}
         </div>
         <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
-        <span>
-          Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
-          {credit.licenceUrl === undefined ? (
-            credit.licence
-          ) : (
-            <a href={credit.licenceUrl}>{credit.licence}</a>
-          )}
-        </span>
+        <a
+          className={styles.openInApp}
+          href="../app/"
+          target="_blank"
+          rel="noreferrer"
+          onClick={e => {
+            const href = appHref()
+            if (href !== null) e.currentTarget.href = href
+          }}
+        >
+          Open in the app
+        </a>
+        {credit === null ? null : (
+          <span>
+            Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
+            {credit.licenceUrl === undefined ? (
+              credit.licence
+            ) : (
+              <a href={credit.licenceUrl}>{credit.licence}</a>
+            )}
+          </span>
+        )}
       </div>
     </div>
   )

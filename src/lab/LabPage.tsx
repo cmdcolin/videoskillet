@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { EARS_AT_REST } from './aerial'
+import { appLink } from './appLink'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { hashWith, readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
@@ -219,6 +220,11 @@ export function LabPage() {
               onPerch={setPerch}
               onNote={setNote}
               picker={<PictureChoice own={own} />}
+              appHref={() =>
+                engine === null
+                  ? null
+                  : appLink(engine.getControls(), document.baseURI)
+              }
               ownPicture={own.from !== 'station'}
               power={{
                 on,
