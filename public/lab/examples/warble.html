@@ -48,7 +48,7 @@
     <p>
       A cheap set runs its sound amplifier and its scan circuits off one
       unregulated supply. Every kick drum pulls the voltage down, so the picture
-      bends, swells and slides on the beat. A regulated supply holds it still.
+      bends and swells on the beat. A regulated supply holds it still.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -97,10 +97,9 @@
         const v = Number(volume.value)
         const pull = regulated.checked ? 0 : v
         engine.applyControls({
-          audioSagUs: 30 * pull,
-          audioLoad: 1 * pull,
-          audioBendUs: 3 * pull,
-          audioTear: 15 * pull,
+          audioSagUs: 10 * pull,
+          audioLoad: 1.9 * pull,
+          audioBendUs: 10 * pull,
         })
         engine.audioState.setVolume(1.5 * v * v)
       }
@@ -121,15 +120,6 @@
           kick.connect(kickAmp).connect(ctx.destination)
           kick.start(at)
           kick.stop(at + 0.5)
-          const bass = ctx.createOscillator()
-          const bassAmp = ctx.createGain()
-          bass.type = 'sawtooth'
-          bass.frequency.value = 43.65
-          bassAmp.gain.setValueAtTime(0.3, at + BEAT / 2)
-          bassAmp.gain.exponentialRampToValueAtTime(0.001, at + BEAT)
-          bass.connect(bassAmp).connect(ctx.destination)
-          bass.start(at + BEAT / 2)
-          bass.stop(at + BEAT)
         }
         const samples = (await ctx.startRendering()).getChannelData(0)
         const bytes = new DataView(new ArrayBuffer(44 + samples.length * 2))

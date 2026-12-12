@@ -19,10 +19,9 @@ const START = {
 const drawn = (volume: number, regulated: boolean) => {
   const pull = regulated ? 0 : volume
   return {
-    audioSagUs: 30 * pull,
-    audioLoad: 1 * pull,
-    audioBendUs: 3 * pull,
-    audioTear: 15 * pull,
+    audioSagUs: 10 * pull,
+    audioLoad: 1.9 * pull,
+    audioBendUs: 10 * pull,
   }
 }
 

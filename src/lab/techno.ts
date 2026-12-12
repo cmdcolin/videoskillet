@@ -2,7 +2,6 @@ const RATE = 44100
 const BPM = 128
 const BEAT = 60 / BPM
 const BARS = 4
-const BASS_NOTES = [43.65, 43.65, 51.91, 38.89]
 
 function kick(ctx: BaseAudioContext, at: number) {
   const osc = ctx.createOscillator()
@@ -23,27 +22,11 @@ function hat(ctx: BaseAudioContext, noise: AudioBuffer, at: number) {
   src.buffer = noise
   filter.type = 'highpass'
   filter.frequency.value = 7000
-  amp.gain.setValueAtTime(0.18, at)
+  amp.gain.setValueAtTime(0.05, at)
   amp.gain.exponentialRampToValueAtTime(0.001, at + 0.06)
   src.connect(filter).connect(amp).connect(ctx.destination)
   src.start(at)
   src.stop(at + 0.08)
-}
-
-function bass(ctx: BaseAudioContext, hz: number, at: number) {
-  const osc = ctx.createOscillator()
-  const filter = ctx.createBiquadFilter()
-  const amp = ctx.createGain()
-  osc.type = 'sawtooth'
-  osc.frequency.value = hz
-  filter.type = 'lowpass'
-  filter.frequency.setValueAtTime(600, at)
-  filter.frequency.exponentialRampToValueAtTime(120, at + BEAT / 2)
-  amp.gain.setValueAtTime(0.35, at)
-  amp.gain.exponentialRampToValueAtTime(0.001, at + BEAT / 2)
-  osc.connect(filter).connect(amp).connect(ctx.destination)
-  osc.start(at)
-  osc.stop(at + BEAT / 2)
 }
 
 function wav(buffer: AudioBuffer) {
@@ -86,7 +69,6 @@ export const technoLoop = () =>
       const at = beat * BEAT
       kick(ctx, at)
       hat(ctx, noise, at + BEAT / 2)
-      bass(ctx, BASS_NOTES[Math.floor(beat / 4)] ?? 43.65, at + BEAT / 2)
     }
   })
 
