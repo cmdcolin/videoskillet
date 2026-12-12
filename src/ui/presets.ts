@@ -42,9 +42,12 @@ export interface PresetDef {
 // identifier when a preset has words that didn't fit in it.
 export const presetLabel = (p: PresetDef): string => p.displayName ?? p.name
 
-// A preset that rests clean and plays its look when a pad is hit.
+// A preset that is a hit rather than a look: every routing in it is a one-shot,
+// so a click plays it over the board and the board keeps nothing.
 export const waitsForHit = (p: PresetDef): boolean =>
-  p.mod?.some(routing => isOneShot(routing.source)) ?? false
+  p.mod !== undefined &&
+  p.mod.length > 0 &&
+  p.mod.every(routing => isOneShot(routing.source))
 
 // The presets whose name holds a panel filter's text, for the chips that head
 // its results.
@@ -3603,7 +3606,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'punch in',
     group: 'Circuit bent',
     blurb:
-      'A preset that sits still until you hit it. The board rests just short of trouble, with two one-shot envelopes patched to the horizontal hold and the deflection bend. Press ⚡ fire in the Modulation section (or the ⚡ on either slot) and the picture is knocked out of lock and recovers on its own, fast one and slow one together. Everything else in the bay says what a knob is doing. This says what you just did.',
+      'A punch to the horizontal hold and the deflection bend. Click it and the picture is knocked out of lock and recovers on its own, a fast envelope and a slow one together.',
     patch: {
       hHold: 0.5,
       bendPeriod: 40,
@@ -3711,7 +3714,7 @@ export const PRESETS: PresetDef[] = [
     name: 'degauss',
     group: 'Phosphor / CRT',
     blurb:
-      'The degaussing coil at switch-on. The picture rests clean. Hit a pad and the coil drives an alternating field across most of the glass: the mask is magnetised first one way and then the other, so the three beams land on the wrong phosphors and a stain swings through the picture, turning hue as it goes, while the coil shakes the raster. Each swing is smaller than the last and the colours settle back within a second or two.',
+      'The degaussing coil at switch-on. Click it and the coil drives an alternating field across most of the glass: the mask is magnetised first one way and then the other, so the three beams land on the wrong phosphors and a stain swings through the picture, turning hue as it goes, while the coil shakes the raster. Each swing is smaller than the last and the colours settle back within a second or two.',
     patch: {
       crtPurityX: 0.5,
       crtPurityY: 0.5,
@@ -4258,9 +4261,8 @@ export const PRESETS: PresetDef[] = [
     displayName: 'power off',
     group: 'Sync / Deflection',
     blurb:
-      'A set whose vertical stage has died: the whole frame lands on one line, and the beam current that used to light a screen lights that. Hit a pad and the supply comes back for a moment. The scan opens to a full picture, the HV sags under it, and it collapses again into the line with the afterglow of the picture still on the glass. Each hit is the set switching off.',
+      'Click it and the mains drops out for a moment. The vertical stage dies first, so the picture folds into one bright line carrying the whole beam current while its afterglow fades on the glass. When the supply comes back the scan opens out again over a couple of seconds.',
     patch: {
-      vSize: 0.01,
       phosphor: 0.9,
       phosphorBleed: 0.25,
       crtBloom: 0.8,
@@ -4268,8 +4270,8 @@ export const PRESETS: PresetDef[] = [
       scanBeam: 0.8,
     },
     mod: [
-      { target: 'vSize', source: 'trig', rateHz: 3.5, depth: 0.248 },
-      { target: 'hvSagUs', source: 'trig', rateHz: 2.5, depth: 0.06 },
+      { target: 'vSize', source: 'pull', rateHz: 1.2, depth: 0.5 },
+      { target: 'hvSagUs', source: 'trig', rateHz: 1.2, depth: 0.06 },
     ],
   },
   {
@@ -4277,7 +4279,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'power on',
     group: 'Sync / Deflection',
     blurb:
-      'Hit a pad and the set is switched on cold. The scan starts as one line carrying the whole beam current, the beam limiter reads the surge and throttles the gun, and over half a second the vertical stage comes up and the picture opens out of the line, the HV sagging under it as it fills.',
+      'Click it and the set is switched on cold. The scan starts as one line carrying the whole beam current, the beam limiter reads the surge and throttles the gun, and over half a second the vertical stage comes up and the picture opens out of the line, the HV sagging under it as it fills.',
     patch: {
       phosphor: 0.9,
       phosphorBleed: 0.25,
@@ -4296,7 +4298,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'knocked set',
     group: 'Sync / Deflection',
     blurb:
-      'Someone slaps the cabinet. The picture rests clean. Hit a pad and the yoke jolts on its mount and rings: the raster swings in size and bends sideways, each swing smaller than the last, until the set settles.',
+      'Someone slaps the cabinet. Click it and the yoke jolts on its mount and rings: the raster swings in size and bends sideways, each swing smaller than the last, until the set settles.',
     patch: {
       bendShape: 1,
     },
@@ -4310,7 +4312,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'rabbit ears',
     group: 'RF / Broadcast',
     blurb:
-      'Someone touches the rabbit ears. The picture rests clean. Hit a pad and a body near the aerial detunes it and reflects the signal, so a ghost swings from a positive image to an inverted one and back while the tuning drifts, each swing smaller than the last, until the hand pulls away and the picture settles.',
+      'Someone touches the rabbit ears. Click it and a body near the aerial detunes it and reflects the signal, so a ghost swings from a positive image to an inverted one and back while the tuning drifts, each swing smaller than the last, until the hand pulls away and the picture settles.',
     patch: {
       ghostDelayUs: 2.5,
     },
@@ -4323,7 +4325,7 @@ export const PRESETS: PresetDef[] = [
     name: 'lightning',
     group: 'RF / Broadcast',
     blurb:
-      'A storm cell passes over the aerial. The picture rests on a clean signal. Hit a pad and a flurry of lightning strikes crosses the carrier, each a run of whole lines of hash that lands on sync and the beam load, so the raster tears and the supply sags. The storm also weakens the signal while it lasts. The strikes thin out over a couple of seconds and the AGC pumps the picture back to level.',
+      'A storm cell passes over the aerial. Click it and a flurry of lightning strikes crosses the carrier, each a run of whole lines of hash that lands on sync and the beam load, so the raster tears and the supply sags. The storm also weakens the signal while it lasts. The strikes thin out over a couple of seconds and the AGC pumps the picture back to level.',
     patch: {
       agc: 0.6,
       hvRing: 0.3,
@@ -4340,7 +4342,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'plug jiggle',
     group: 'Bad cables',
     blurb:
-      'A plug hangs on its own cable weight. The connection rests solid. Hit a pad and the plug gets knocked: bands of lines lose contact and make it again, re-rolled every frame, until the contacts seat and the picture comes back clean.',
+      'A plug hangs on its own cable weight. Click it and the plug gets knocked: bands of lines lose contact and make it again, re-rolled every frame, until the contacts seat and the picture comes back clean.',
     patch: {
       connectorMode: 2,
       noiseIre: 1,
@@ -4354,7 +4356,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'channel change',
     group: 'Sync / Deflection',
     blurb:
-      'Hit a pad and the tuner changes channel. The new carrier arrives off-tune in a burst of snow, both holds let go, so the picture rolls and tears while the oscillators hunt for the new sync, and over a second the AFC pulls the carrier in and the holds tighten until it locks clean.',
+      'Click it and the tuner changes channel. The new carrier arrives off-tune in a burst of snow, both holds let go, so the picture rolls and tears while the oscillators hunt for the new sync, and over a second the AFC pulls the carrier in and the holds tighten until it locks clean.',
     patch: {
       vFreqHz: 58,
     },
@@ -4899,6 +4901,7 @@ export function matchPreset(values: Controls): PresetDef | undefined {
     const full = fullControls(p)
     return (
       moved !== undefined &&
+      !waitsForHit(p) &&
       moved.size === off.length &&
       off.every(k => values[k] === full[k])
     )
@@ -4953,6 +4956,7 @@ const rollable = (sourceBOn: boolean, avoid: string | null) =>
       p.group !== 'Clean' &&
       !UNROLLED_GROUPS.has(p.group) &&
       p.name !== avoid &&
+      !waitsForHit(p) &&
       (sourceBOn || !needsSourceB(p)),
   )
 

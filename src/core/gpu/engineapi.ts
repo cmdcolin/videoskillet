@@ -40,6 +40,7 @@ import type {
 import type { AudioState } from '../signal/audiostate'
 import type { FaultPlan } from '../signal/fault'
 import type { GlidePlan } from '../signal/glide'
+import type { ShotPlan } from '../signal/shot'
 import type { StabPlan } from '../signal/stab'
 import type { TvDisplay } from './captionrom'
 import type { FrameSink } from './frameread'
@@ -208,6 +209,9 @@ export interface EngineApi {
   // next one runs, and a flag on a slot list that presets and undo rewrite
   // wholesale could not.
   fireMod: (id?: number, level?: number) => void
+  // A one-shot preset played over the board as it is: its settings and
+  // envelopes last until the envelopes settle, and the board keeps nothing.
+  playShot: (plan: ShotPlan) => void
   // The bay as the last frame ran it, for a readout: each routing with wires
   // already folded into its rate and depth, beside its wave's value.
   readModLive: () => ModLive

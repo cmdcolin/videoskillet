@@ -40,7 +40,9 @@ describe('the empty patch', () => {
 // to the definition it replaced rather than to a handful of examples.
 describe('matchPreset', () => {
   const byDefinition = (values: Controls) =>
-    PRESETS.find(p => controlsEqual(presetControls(p.patch), values))
+    PRESETS.find(
+      p => !waitsForHit(p) && controlsEqual(presetControls(p.patch), values),
+    )
 
   const agree = (values: Controls, what: string) =>
     expect(matchPreset(values)?.name ?? null, what).toBe(
@@ -99,7 +101,7 @@ describe('blendPresets', () => {
     for (const p of PRESETS) {
       const blended = blendPresets(DEFAULT_CONTROLS, new Map([[p.name, 1]]))
       expect(blended, p.name).toEqual(presetControls(p.patch))
-      expect(matchPreset(blended)?.name).toBe(p.name)
+      if (!waitsForHit(p)) expect(matchPreset(blended)?.name).toBe(p.name)
     }
   })
 
@@ -714,7 +716,7 @@ describe('the camera loop round trip', () => {
 describe('the presets that wait for a hit', () => {
   const names = PRESETS.filter(waitsForHit).map(p => p.name)
 
-  it('are the ones with a one-shot routing', () => {
+  it('are the ones whose every routing is a one-shot', () => {
     expect(names).toEqual(
       expect.arrayContaining([
         'degauss',
@@ -722,29 +724,26 @@ describe('the presets that wait for a hit', () => {
         'handOnTheEars',
         'lightning',
         'plugJiggle',
+        'powerOff',
         'powerOn',
+        'punchIn',
         'channelChange',
       ]),
     )
     expect(waitsForHit(PRESETS.find(p => p.name === 'vhs')!)).toBe(false)
+    expect(waitsForHit(PRESETS.find(p => p.name === 'foldover')!)).toBe(false)
   })
 
-  it.each([
-    'degauss',
-    'knockedSet',
-    'handOnTheEars',
-    'lightning',
-    'plugJiggle',
-  ])('%s leaves everything it plays at its default until it is hit', name => {
-    const def = PRESETS.find(p => p.name === name)!
-    const targets = (def.mod ?? []).flatMap(r =>
-      CONTROL_KEYS.filter(key => key === r.target),
-    )
-    expect(targets.length).toBeGreaterThan(0)
-    for (const target of targets) {
-      expect(def.patch[target] ?? DEFAULT_CONTROLS[target]).toBe(
-        DEFAULT_CONTROLS[target],
-      )
+  it('never turn up in a roll', () => {
+    let seed = 1
+    const rand = () => {
+      seed = (seed * 16807) % 2147483647
+      return seed / 2147483647
+    }
+    for (let i = 0; i < 400; i++) {
+      for (const name of randomPresetMix(true, rand).keys()) {
+        expect(names).not.toContain(name)
+      }
     }
   })
 })

@@ -31,6 +31,7 @@ import { MIX_POT_HAND_REACH, POT_OHMS, PotHand } from '../signal/pot'
 import { RfState } from '../signal/rfstate'
 import { seriesCapHold } from '../signal/seriescap'
 import { TrackingServo } from '../signal/servo'
+import { Shot } from '../signal/shot'
 import { StabGate } from '../signal/stab'
 import { StrobeGate } from '../signal/strobe'
 import { SynthState } from '../signal/synthstate'
@@ -131,6 +132,7 @@ import type { GlidePlan } from '../signal/glide'
 import type { LineStateControls } from '../signal/linestate'
 import type { DeckPause } from '../signal/mixstate'
 import type { OsdStep } from '../signal/osdstate'
+import type { ShotPlan } from '../signal/shot'
 import type { StabPlan } from '../signal/stab'
 import type { TvDisplay } from './captionrom'
 import type { Gpu, RenderTarget } from './context'
@@ -520,6 +522,10 @@ export class Engine implements EngineApi {
     this.filtersDirty = true
   })
   private readonly faultLayer = new Overlay(this.controls, FILTER_SET, () => {
+    this.filtersDirty = true
+  })
+  private shot = new Shot()
+  private readonly shotLayer = new Overlay(this.controls, FILTER_SET, () => {
     this.filtersDirty = true
   })
   // bent-crystal demod LO phase error, accumulated per frame (radians)
@@ -2424,6 +2430,7 @@ export class Engine implements EngineApi {
     this.captionState.setText(caption)
     this.clip = new ClipContact()
     this.modState = new ModState()
+    this.shot = new Shot()
     this.bayDrive.clear()
     this.rfState = new RfState()
     this.synthState = new SynthState()
@@ -2526,6 +2533,10 @@ export class Engine implements EngineApi {
   fireMod(id?: number, level = 1): void {
     if (id === undefined) this.modState.fireAll(this.modSlots, level)
     else this.modState.fire(id, level)
+  }
+
+  playShot(plan: ShotPlan): void {
+    this.shot.start(plan)
   }
 
   readModLive(): ModLive {
@@ -2682,6 +2693,26 @@ export class Engine implements EngineApi {
       this.modLayer.write(s.target, clamp(v, s.min, s.max))
     }
     return this.modLayer.seal()
+  }
+
+  // One frame of a one-shot preset (signal/shot.ts): its settings held, and its
+  // envelopes swinging the controls they name from wherever those now rest.
+  private applyShot(): () => void {
+    const step = this.shot.step(this.rand)
+    this.shotLayer.begin()
+    if (step === null) return NOOP
+    for (const k of CONTROL_KEYS) {
+      const to = step.setup[k]
+      if (to !== undefined) this.shotLayer.write(k, to)
+    }
+    step.slots.forEach((s, i) => {
+      if (s.bay === undefined) {
+        const swing = s.depth * (s.max - s.min) * (step.values[i] ?? 0)
+        const v = this.controls[s.target] + swing
+        this.shotLayer.write(s.target, clamp(v, s.min, s.max))
+      }
+    })
+    return this.shotLayer.seal()
   }
 
   // One frame of the transition in flight (signal/fault.ts): the few controls
@@ -2860,6 +2891,7 @@ export class Engine implements EngineApi {
     // covers — including the clean ones a stab gate is holding at stock, which
     // is the one layer that would otherwise swallow it.
     // Under the fault, over the stab — see applyClip.
+    const restoreShot = this.applyShot()
     const restoreClip = this.applyClip()
     const restoreFault = this.applyFault()
     try {
@@ -2873,6 +2905,7 @@ export class Engine implements EngineApi {
     } finally {
       restoreFault()
       restoreClip()
+      restoreShot()
       restoreStab()
       restoreMod()
     }

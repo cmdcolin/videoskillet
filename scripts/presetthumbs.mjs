@@ -160,6 +160,7 @@ const RECIPES = {
     set: 'impulseRate:12,strikeRate:10,rfSnow:0.3,hvSagUs:6,agc:0.6,hvRing:0.3',
   },
   plugJiggle: { at: '0.5', set: 'connectorGlitch:0.7' },
+  powerOff: { at: '0.5', set: 'vSize:0.01' },
   powerOn: { at: '0.5', set: 'vSize:0.35,hvSagUs:8' },
   punchIn: { at: '0.5', set: 'hHold:1.6,bendUs:70' },
   // Driven by sound.

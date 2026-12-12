@@ -165,6 +165,11 @@ export class ModState {
     for (const w of waves) if (isOneShot(w.source)) this.fire(w.id, level)
   }
 
+  get ringing(): boolean {
+    for (const s of this.waveState.values()) if (s.env > 0) return true
+    return false
+  }
+
   // One value per wave: LFOs are bipolar [-1, 1] (a hand wiggling around the
   // resting setting), audio followers and the one-shot unipolar [0, 1] (a push
   // off it that comes back).

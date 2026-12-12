@@ -119,7 +119,11 @@ describe('lookBoard', () => {
 })
 
 it('never rolls a look that rests on one line', () => {
-  for (const shelf of SHELVES) expect(rollPool(shelf)).not.toContain('powerOff')
+  for (const shelf of SHELVES)
+    for (const name of rollPool(shelf)) {
+      const def = PRESET_BY_NAME.get(name)
+      expect(def && presetControls(def.patch).vSize, name).toBeGreaterThan(0.1)
+    }
 })
 
 it('never rolls the phosphor looks', () => {

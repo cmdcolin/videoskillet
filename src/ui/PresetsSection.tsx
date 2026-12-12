@@ -69,23 +69,6 @@ function SynthOffer(props: { onUseSynth: (() => void) | undefined }) {
   )
 }
 
-function FireOffer(props: { def: PresetDef | undefined; onFire: () => void }) {
-  return props.def !== undefined && waitsForHit(props.def) ? (
-    <div className={styles.offer}>
-      <span>
-        This preset rests clean and plays when it is hit. Press t, or:
-      </span>
-      <button
-        className={cx(ui.btn, ui.btnFlush)}
-        title="strike every one-shot envelope on the board"
-        onClick={props.onFire}
-      >
-        ⚡ fire
-      </button>
-    </div>
-  ) : null
-}
-
 function TileFace(props: { def: PresetDef }) {
   return (
     <>
@@ -127,7 +110,7 @@ function PresetButton(props: {
     '--w': `${Math.round(props.weight * 100)}%`,
   }
   const touches = Object.keys(props.def.patch).length
-  const mixable = touches > 0
+  const mixable = touches > 0 && !waitsForHit(props.def)
   const apply = () => props.onApply(props.def.name, props.def.patch)
   return (
     <button
@@ -307,7 +290,6 @@ function PresetCatalog(props: {
   showAll: boolean
   tiles: boolean
   onUseSynth: (() => void) | undefined
-  onFire: () => void
   onShowMore: () => void
   onShowLess: () => void
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
@@ -439,7 +421,6 @@ function PresetCatalog(props: {
       ) : null}
       <div className={props.showAll ? styles.pinned : undefined}>
         <SynthOffer onUseSynth={props.onUseSynth} />
-        <FireOffer def={props.active} onFire={props.onFire} />
         <div className={styles.caption} title={presetCaption}>
           {captionTouches === 0 ? null : (
             <span className={styles.captionCount}>
@@ -502,7 +483,6 @@ export function PresetsSection(props: {
   lastPreset: string | null
   weights: PresetWeights
   onUseSynth: (() => void) | undefined
-  onFire: () => void
   openStage: string | null
   onApplyPreset: (name: string, patch: Partial<Controls>) => void
   onMixStart: () => void
@@ -575,7 +555,6 @@ export function PresetsSection(props: {
             showAll={showAll}
             tiles={!asText}
             onUseSynth={props.onUseSynth}
-            onFire={props.onFire}
             onShowMore={() => setShowAll(true)}
             onShowLess={() => {
               flushSync(() => setShowAll(false))

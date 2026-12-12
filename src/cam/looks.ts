@@ -298,8 +298,8 @@ export const ROLL_POOL: readonly string[] = PRESETS.filter(
     subtleLoop(presetControls(p.patch)),
 ).map(p => p.name)
 
-// Whether a look leaves the subject in the picture at rest. Power off folds
-// the raster to one line until a hit opens it.
+// Whether a look leaves the subject in the picture at rest, rather than a
+// raster folded down to a line.
 const showsPicture = (p: PresetDef): boolean =>
   presetControls(p.patch).vSize >= 0.1
 

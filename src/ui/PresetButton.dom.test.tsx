@@ -149,6 +149,17 @@ describe('a one-shot preset button', () => {
     expect(screen.getByText('⚡ one-shot')).toBeTruthy()
   })
 
+  test('fires on a click, even after a sideways drag, and never mixes', () => {
+    const { button, onApplyPreset, onMix, onMixStart } = mount('powerOff')
+    fireEvent.pointerDown(button, { ...mouse, button: 0, clientX: 50 })
+    fireEvent.pointerMove(button, { ...mouse, buttons: 1, clientX: 120 })
+    fireEvent.pointerUp(button, { ...mouse, clientX: 120 })
+    fireEvent.click(button, { detail: 1 })
+    expect(onApplyPreset).toHaveBeenCalledOnce()
+    expect(onMixStart).not.toHaveBeenCalled()
+    expect(onMix).not.toHaveBeenCalled()
+  })
+
   test('is unmarked on a steady preset', () => {
     mount('vhs')
     expect(screen.queryByText('⚡ one-shot')).toBeNull()

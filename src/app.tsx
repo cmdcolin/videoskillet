@@ -72,9 +72,11 @@ import { ModSection } from './ui/ModSection'
 import {
   bayLoad,
   modDetail,
+  routingsToSlots,
   slotsToRoutings,
   STAB_ON_HZ,
   targetLabel,
+  toEngineSlots,
 } from './ui/modSlots'
 import { ModSlotsContext } from './ui/ModSlotsContext'
 import { parseMorph } from './ui/morph'
@@ -89,6 +91,7 @@ import {
   presetControls,
   presetLabelFor,
   presetsMatching,
+  waitsForHit,
 } from './ui/presets'
 import { PresetMatches, PresetsSection } from './ui/PresetsSection'
 import { profileAtSlot, suggestProfileName } from './ui/profileModel'
@@ -640,13 +643,21 @@ export function App() {
 
   const { bringWords } = eng
   const applyPreset = (name: string, patch: Partial<Controls>) => {
-    applyMixPreset(name, patch)
-    bringWords(patch)
-    const source = PRESET_BY_NAME.get(name)?.sourceB
-    // A file waiting to be reopened is dropped by any pick, so it counts as
-    // something to lose, whatever B is showing meanwhile.
-    const free = easyToRestore(eng.b.mode) && eng.b.pendingFile === ''
-    if (source !== undefined && free) eng.b.select(source)
+    const def = PRESET_BY_NAME.get(name)
+    if (def !== undefined && waitsForHit(def)) {
+      engineRef.current?.playShot({
+        slots: toEngineSlots(routingsToSlots(def.mod ?? [])),
+        setup: patch,
+        level: 1,
+      })
+    } else {
+      applyMixPreset(name, patch)
+      bringWords(patch)
+      // A file waiting to be reopened is dropped by any pick, so it counts as
+      // something to lose, whatever B is showing meanwhile.
+      const free = easyToRestore(eng.b.mode) && eng.b.pendingFile === ''
+      if (def?.sourceB !== undefined && free) eng.b.select(def.sourceB)
+    }
   }
   // Offered rather than taken when B holds something the switch would lose, for
   // as long as the preset is still part of the look.
@@ -1694,7 +1705,6 @@ export function App() {
         <PresetsSection
           active={activePreset}
           onUseSynth={useSynth}
-          onFire={() => modApi.fire()}
           lastPreset={mix.lastPreset}
           weights={mix.weights}
           openStage={nav.openPhase}
