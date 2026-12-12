@@ -95,13 +95,13 @@ describe('runEffect', () => {
     expect(f.sessions[0]!.params.controls.vSize).toBe(0.5)
   })
 
-  // It is the real reader, not a lookalike, and that is worth pinning: `bars`
-  // is deliberately not a linkable `?src=` (urlParams.ts — it is the default,
-  // so it never appears in a link), and a row inherits that rule for free by
+  // It is the real reader, not a lookalike, and that is worth pinning: deck A's
+  // home source is deliberately not a linkable `?src=` (urlParams.ts — it is
+  // the default, so it never appears in a link), and a row inherits that rule for free by
   // going through the same parse a link does.
   it('inherits the link contract, including what it refuses', () => {
     const f = fakeSink()
-    runEffect({ kind: 'session', session: 'src=bars', seconds: 0 }, f.sink)
+    runEffect({ kind: 'session', session: 'src=portrait', seconds: 0 }, f.sink)
     expect(f.sessions[0]!.params.src).toBeNull()
   })
 

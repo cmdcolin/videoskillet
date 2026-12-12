@@ -101,8 +101,8 @@ export function ShareDialog(props: {
       </label>
       <p className={ui.helpText}>
         Both open the same board. Neither carries a picked file: a source off
-        your own disk lives in this browser, so a link naming one lands on bars
-        for whoever opens it.
+        your own disk lives in this browser, so a link naming one lands on the
+        portrait for whoever opens it.
       </p>
     </Dialog>
   )

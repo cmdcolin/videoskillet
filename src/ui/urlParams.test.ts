@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS, LANDING_LOOK } from '../core/controls'
-import { SOURCE_B_MODES, SOURCE_MODES } from '../sources/modes'
+import { HOME_SOURCE, SOURCE_B_MODES, SOURCE_MODES } from '../sources/modes'
 import { TELETYPE_DEFAULT, TELETYPE_MAX } from '../sources/teletype'
 import { ALL_SLIDERS, sliderFor } from './controls'
 import { mutate } from './mutate'
@@ -139,8 +139,11 @@ describe('session params', () => {
     expect(parseSessionParams('?src=tv static').src).toBe('tv static')
     expect(parseSessionParams('?src=webcam').src).toBe('webcam')
     expect(parseSessionParams('?srcb=none').srcb).toBe('none')
-    // bars is the default and file/youtube carry their own url params
-    expect(parseSessionParams('?src=bars').src).toBe(null)
+    // each deck's home source is what no param means, so a link never names it;
+    // file/youtube carry their own url params
+    expect(parseSessionParams('?src=portrait').src).toBe(null)
+    expect(parseSessionParams('?srcb=bars').srcb).toBe(null)
+    expect(parseSessionParams('?src=bars').src).toBe('bars')
     expect(parseSessionParams('?src=file').src).toBe(null)
     // a share grant dies with the page, so a link cannot ask for one back
     expect(parseSessionParams('?src=screen').src).toBe(null)
@@ -260,8 +263,8 @@ describe('session params', () => {
 const state = (over: Partial<SessionState> = {}): SessionState => ({
   controls: DEFAULT_CONTROLS,
   mod: [],
-  sourceMode: 'bars',
-  sourceBMode: 'bars',
+  sourceMode: HOME_SOURCE.a,
+  sourceBMode: HOME_SOURCE.b,
   ytUrlA: '',
   ytUrlB: '',
   urlA: '',
@@ -309,7 +312,7 @@ describe('session round trip', () => {
       // are that same local list, a screen share cannot be re-granted from a
       // link, and youtube travels as its url instead
       if (
-        sourceMode === 'bars' ||
+        sourceMode === HOME_SOURCE.a ||
         sourceMode === 'file' ||
         sourceMode === 'library' ||
         sourceMode === 'browse' ||
@@ -331,7 +334,7 @@ describe('session round trip', () => {
     for (const sourceBMode of SOURCE_B_MODES) {
       const back = roundTrip(state({ sourceBMode, ytUrlB: 'https://y/?v=2' }))
       if (
-        sourceBMode === 'bars' ||
+        sourceBMode === HOME_SOURCE.b ||
         sourceBMode === 'file' ||
         sourceBMode === 'library' ||
         sourceBMode === 'browse' ||

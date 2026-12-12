@@ -8,6 +8,7 @@ export const SOURCE_MODES = [
   'tv static',
   'vhs static',
   'synth',
+  'portrait',
   'cat',
   ...CLIP_IDS,
   ...POOL_MODES,
@@ -27,6 +28,7 @@ export const SOURCE_B_MODES = [
   'tv static',
   'vhs static',
   'synth',
+  'portrait',
   'cat',
   ...CLIP_IDS,
   ...POOL_MODES,
@@ -53,6 +55,11 @@ export type SourceBMode = (typeof SOURCE_B_MODES)[number]
 // that can be off.
 export type SharedMode = SourceMode & SourceBMode
 
+export const HOME_SOURCE: { a: SourceMode; b: SourceBMode } = {
+  a: 'portrait',
+  b: 'bars',
+}
+
 // Full labels shown inside the dropdowns so each option explains what it is.
 export const SOURCE_DESC: Record<SourceMode | SourceBMode, string> = {
   none: 'Off — no second source',
@@ -61,6 +68,7 @@ export const SOURCE_DESC: Record<SourceMode | SourceBMode, string> = {
   'tv static': 'TV static — no-signal broadcast snow',
   'vhs static': 'VHS static — blank-tape noise',
   synth: 'Video synth — oscillators patched into the input',
+  portrait: 'Runway portrait — the photo on the preset tiles',
   cat: 'Tama station master — bundled photo, no file to pick',
   'clip-test': CLIPS['clip-test'].label,
   'wiki-random':
@@ -100,6 +108,7 @@ export const SOURCE_KIND: Record<SourceMode | SourceBMode, SourceKind> = {
   'tv static': 'pattern',
   'vhs static': 'pattern',
   synth: 'pattern',
+  portrait: 'bundled',
   cat: 'bundled',
   'clip-test': 'bundled',
   'wiki-random': 'pool',
@@ -148,7 +157,7 @@ export const SOURCE_KIND_DOC: Record<SourceKind, string | null> = {
   pattern:
     'colour bars, a frequency sweep, broadcast snow, blank-tape noise, a video synth',
   bundled:
-    'a still photo, a test pattern and two public-domain cartoon excerpts',
+    'two still photos, a test pattern and two public-domain cartoon excerpts. Deck A opens on the runway portrait that the preset tiles show',
   pool: 'a random file from Wikimedia Commons or archive.org, or a search across both',
   yours:
     'an image or video file, a typed text card, a video URL, your own clip shelf',

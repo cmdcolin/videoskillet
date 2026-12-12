@@ -8,7 +8,7 @@
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS, LANDING_LOOK } from '../core/controls'
 import { clamp, clamp01 } from '../core/math'
-import { SOURCE_B_MODES, SOURCE_MODES } from '../sources/modes'
+import { HOME_SOURCE, SOURCE_B_MODES, SOURCE_MODES } from '../sources/modes'
 import { isPoolMode } from '../sources/pools'
 import { TELETYPE_DEFAULT, clampCardText } from '../sources/teletype'
 import { SLIDER_BY_KEY } from './controls'
@@ -75,10 +75,10 @@ export const VAPORWAVE_DRY = 0.7
 // The two random archives do round-trip as modes, and a deck showing a Commons
 // roll sends the address instead: `?src=wiki-random` means *roll one*, which is
 // the wrong thing to say about the picture on screen (see `pinsAddress`).
-const LINKABLE = <T extends string>(modes: readonly T[]) =>
+const LINKABLE = <T extends string>(modes: readonly T[], home: T) =>
   modes.filter(
     m =>
-      m !== 'bars' &&
+      m !== home &&
       m !== 'file' &&
       m !== 'library' &&
       m !== 'browse' &&
@@ -86,8 +86,8 @@ const LINKABLE = <T extends string>(modes: readonly T[]) =>
       m !== 'youtube' &&
       m !== 'screen',
   )
-const SRC_MODES = LINKABLE(SOURCE_MODES)
-const SRCB_MODES = LINKABLE(SOURCE_B_MODES)
+const SRC_MODES = LINKABLE(SOURCE_MODES, HOME_SOURCE.a)
+const SRCB_MODES = LINKABLE(SOURCE_B_MODES, HOME_SOURCE.b)
 
 // The look, in two params that say the same thing.
 //
@@ -589,7 +589,7 @@ export function writeSessionParams(
 //
 // What survives is the addresses: a still, a clip or a YouTube url is the one
 // thing about a source that a string can carry, and dropping them would make a
-// saved look's link open on bars. None of them is carried off the live query any
+// saved look's link open on the home source. None of them is carried off the live query any
 // more — every address is written from the deck that is showing it, so `existing`
 // is read for nothing here and the base starts empty.
 export function writeProfileParams(state: SessionState): URLSearchParams {

@@ -14,6 +14,7 @@ import { reportPreviousTrace, trace } from '../core/gpu/trace'
 import { publicUrl } from '../publicUrl'
 import { clipUrl, isClipId } from '../sources/clips'
 import { clipLabel } from '../sources/clipUrl'
+import { HOME_SOURCE } from '../sources/modes'
 import { smpteBars, sweep } from '../sources/pattern'
 import {
   ANY_TOPIC,
@@ -133,6 +134,7 @@ const decodeImage = (src: Blob | File): Promise<ImageBitmap> =>
 // the patterns show what a mechanism does to a known signal, a real picture
 // shows what the look does to a face-sized subject — and it needs no file pick.
 const CAT_URL = publicUrl('sample.jpg')
+const PORTRAIT_URL = publicUrl('presetthumbs/source.jpg')
 
 // Load an image source from a URL, for the ?iurl / ?iurlb query params and the
 // bundled cat.
@@ -427,7 +429,7 @@ export function useEngine(args: { rand: Rand }) {
   const [sourceMode, setSourceMode] = useState<{
     a: SourceMode
     b: SourceBMode
-  }>({ a: 'bars', b: 'bars' })
+  }>(HOME_SOURCE)
   // Picked/loaded filename, shown while the source is 'file'; '' otherwise.
   const [sourceName, setSourceName] = useState({ a: '', b: '' })
   // Which shelf clip each deck is on, or null for a source the shelf does not
@@ -1212,8 +1214,8 @@ export function useEngine(args: { rand: Rand }) {
     else if (mode === 'vhs static') slot.setNoise(2)
     else if (mode === 'synth') slot.setNoise(3)
     else if (mode === 'teletype') printCard(slot, slot.card())
-    else if (mode === 'cat')
-      loadImage(CAT_URL).then(
+    else if (mode === 'cat' || mode === 'portrait')
+      loadImage(mode === 'cat' ? CAT_URL : PORTRAIT_URL).then(
         bmp => {
           if (fresh()) slot.setImage(bmp, bmp.width / bmp.height)
         },
@@ -2460,11 +2462,11 @@ export function useEngine(args: { rand: Rand }) {
         // says which tap a link arrived on rather than claiming the picture.
         setTap(created.getDbgView())
         // Through the slots rather than straight at the engine, so the
-        // landing bars are recorded like every other source and a device
+        // landing sources are recorded like every other source and a device
         // lost before the user has touched anything still comes back on
         // them.
-        showGenerated(slotA, 'bars', beginLoad('a'))
-        showGenerated(slotB, 'bars', beginLoad('b'))
+        showGenerated(slotA, HOME_SOURCE.a, beginLoad('a'))
+        showGenerated(slotB, HOME_SOURCE.b, beginLoad('b'))
         created.setSourceBEnabled(true) // B defaults to bars; ?srcb=none to opt out
         // The stored answer, which is what this render read the flag as:
         // the effect is mount-once, so nothing has moved it yet.
