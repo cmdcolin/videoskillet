@@ -127,4 +127,6 @@ export function useBroadcast(
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, channel, video])
+
+  return video
 }

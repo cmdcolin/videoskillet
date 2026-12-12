@@ -13,6 +13,7 @@ const CONTROLS = new Set<string>(CONTROL_KEYS)
 
 const NOT_CONTROLS = new Set([
   'depth',
+  'dry',
   'duration',
   'h',
   'id',
@@ -21,6 +22,7 @@ const NOT_CONTROLS = new Set([
   'min',
   'mistune',
   'rateHz',
+  'reverb',
   'right',
   'snow',
   'start',

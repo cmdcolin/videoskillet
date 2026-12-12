@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Picture warbling with the sound · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Picture warbling with the sound</h1>
+    <p>
+      A cheap set runs its sound amplifier and its scan circuits off one
+      unregulated supply. Every kick drum pulls the voltage down, so the picture
+      bends, swells and slides on the beat. A regulated supply holds it still.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <button id="play" type="button">Play techno</button>
+      <label><input id="regulated" type="checkbox" /> Regulated supply</label>
+      <label for="volume">Volume</label>
+      <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" />
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const volume = document.getElementById('volume')
+      const regulated = document.getElementById('regulated')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ hvRing: 0.6 })
+
+      const apply = () => {
+        const v = Number(volume.value)
+        const pull = regulated.checked ? 0 : v
+        engine.applyControls({
+          audioSagUs: 30 * pull,
+          audioLoad: 1 * pull,
+          audioBendUs: 3 * pull,
+          audioTear: 15 * pull,
+        })
+        engine.audioState.setVolume(1.5 * v * v)
+      }
+      apply()
+
+      const BEAT = 60 / 128
+      const loop = async () => {
+        const rate = 44100
+        const ctx = new OfflineAudioContext(1, rate * BEAT * 16, rate)
+        for (let beat = 0; beat < 16; beat++) {
+          const at = beat * BEAT
+          const kick = ctx.createOscillator()
+          const kickAmp = ctx.createGain()
+          kick.frequency.setValueAtTime(150, at)
+          kick.frequency.exponentialRampToValueAtTime(42, at + 0.12)
+          kickAmp.gain.setValueAtTime(1, at)
+          kickAmp.gain.exponentialRampToValueAtTime(0.001, at + 0.45)
+          kick.connect(kickAmp).connect(ctx.destination)
+          kick.start(at)
+          kick.stop(at + 0.5)
+          const bass = ctx.createOscillator()
+          const bassAmp = ctx.createGain()
+          bass.type = 'sawtooth'
+          bass.frequency.value = 43.65
+          bassAmp.gain.setValueAtTime(0.3, at + BEAT / 2)
+          bassAmp.gain.exponentialRampToValueAtTime(0.001, at + BEAT)
+          bass.connect(bassAmp).connect(ctx.destination)
+          bass.start(at + BEAT / 2)
+          bass.stop(at + BEAT)
+        }
+        const samples = (await ctx.startRendering()).getChannelData(0)
+        const bytes = new DataView(new ArrayBuffer(44 + samples.length * 2))
+        const text = (at, word) =>
+          [...word].forEach((c, i) => bytes.setUint8(at + i, c.charCodeAt(0)))
+        text(0, 'RIFF')
+        bytes.setUint32(4, 36 + samples.length * 2, true)
+        text(8, 'WAVEfmt ')
+        bytes.setUint32(16, 16, true)
+        bytes.setUint16(20, 1, true)
+        bytes.setUint16(22, 1, true)
+        bytes.setUint32(24, rate, true)
+        bytes.setUint32(28, rate * 2, true)
+        bytes.setUint16(32, 2, true)
+        bytes.setUint16(34, 16, true)
+        text(36, 'data')
+        bytes.setUint32(40, samples.length * 2, true)
+        samples.forEach((v, i) =>
+          bytes.setInt16(
+            44 + i * 2,
+            Math.max(-1, Math.min(1, v)) * 0x7fff,
+            true,
+          ),
+        )
+        const el = new Audio(
+          URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' })),
+        )
+        el.loop = true
+        return el
+      }
+
+      document.getElementById('play').addEventListener('click', async () => {
+        const track = await loop()
+        engine.audioState.routeMedia([track], { dry: 1, reverb: 0 })
+        void track.play()
+      })
+      volume.addEventListener('input', apply)
+      regulated.addEventListener('change', apply)
+    </script>
+  </body>
+</html>

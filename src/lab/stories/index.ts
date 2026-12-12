@@ -14,6 +14,7 @@ import { OverdrivePanel } from './overdrive'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
 import { SnowlinePanel } from './snowline'
+import { WarblePanel } from './warble'
 
 import type { Story } from '../story'
 
@@ -163,5 +164,22 @@ export const STORIES: readonly Story[] = [
     group: 'Inside the TV',
     says: 'A speaker left against a colour set magnetises the steel shadow mask behind the glass. A triad is three phosphor dots 120° apart, and the field nudges all three beams the same way, so the dot they move toward is over-excited and the one opposite is starved. The picture gets a soft stain whose hue turns across it instead of a flat tint, and it stays put on the glass while the picture moves.\n\nThe degauss coil in the set is a loop of wire round the tube. Switched on, it carries an alternating current that fades away over a second or two, so it magnetises the mask first one way and then the other with a shrinking field and leaves it demagnetised.\n\nWhile it fires, the stain swings through the opposite hue and back, and the field shakes the raster too. Most colour sets fire the coil by themselves every time they are switched on from cold, which is why the picture shimmers for a moment.\n\nMove the speaker and the stain moves with it. Put the speaker back against the set and it is magnetised again.',
     Panel: DegaussPanel,
+  },
+  {
+    id: 'warble',
+    name: 'Picture warbling with the sound',
+    group: 'Inside the TV',
+    says: 'Cheap sets ran the sound amplifier and the scan circuits off one unregulated supply. A bass hit is the loudest thing in most music, and the amplifier draws a gulp of current to push the speaker cone out for it, so the supply voltage dips on every kick drum.\n\nThe dip reaches the scan in three ways. The horizontal output stage sees the ripple line by line, so the picture bends with the waveform of the kick itself. The high-voltage supply sags, so the picture swells and springs back. The horizontal oscillator runs slower on the lower voltage, so a hard hit pulls the picture sideways until it locks again. Between kicks the supply recovers and the picture holds.\n\nThe volume knob sets how much current the amplifier draws, so turning it down calms the picture. A regulated supply holds its voltage whatever the amplifier draws, so the picture stays still at any volume. Better sets carried one for this reason.\n\nThe techno loop and the bass hit are made in the browser, so the only thing moving the picture is the sound you hear.',
+    reading: [
+      {
+        title: 'Voltage regulators and why a supply needs one',
+        url: 'https://en.wikipedia.org/wiki/Voltage_regulator',
+      },
+      {
+        title: 'Sam’s television repair FAQ',
+        url: 'https://www.repairfaq.org/sam/tvfaq.htm',
+      },
+    ],
+    Panel: WarblePanel,
   },
 ]
