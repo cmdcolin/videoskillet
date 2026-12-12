@@ -10,6 +10,7 @@ import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
+import { resolveStory } from './storyAliases'
 import { TvSet } from './TvSet'
 import { useLabEngine } from './useLabEngine'
 
@@ -21,7 +22,16 @@ const GROUPS = [...new Set(STORIES.map(s => s.group))]
 
 const CODE_KEY = 'lab-code'
 
-const storyFromHash = () => readParam('story') ?? STORIES[0]!.id
+const storyFromHash = () => {
+  const asked = readParam('story')
+  const { id, params } = resolveStory(asked ?? STORIES[0]!.id)
+  if (asked !== null && asked !== id) {
+    writeParam('story', id)
+    for (const [name, value] of Object.entries(params ?? {}))
+      writeParam(name, value)
+  }
+  return id
+}
 
 const codeOpenAtStart = () => {
   const asked = readParam('code')

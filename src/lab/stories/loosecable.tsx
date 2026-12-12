@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { FeedContactBends, FeedPlugBends } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
+import { readParam } from '../hashParams'
 import { CARTOONS, DrawingBench } from './DrawingPanel'
 
 import type { LabReset } from '../../ui/LabDiagram'
@@ -11,6 +12,7 @@ import type { StoryProps } from '../story'
 
 const LEADS = [
   {
+    slug: 'rca',
     name: 'RCA plug',
     start: { ...DEFAULT_CONTROLS, aConnector: 0.5, aConnectorMode: 0 },
     resets: [
@@ -19,6 +21,7 @@ const LEADS = [
     Drawing: FeedContactBends,
   },
   {
+    slug: 'svideo',
     name: 'S-video pin',
     start: {
       ...DEFAULT_CONTROLS,
@@ -40,7 +43,12 @@ export function LoosecablePanel({
   showPortrait,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
-  const [pick, setPick] = useState(0)
+  const [pick, setPick] = useState(() =>
+    Math.max(
+      0,
+      LEADS.findIndex(l => l.slug === readParam('lead')),
+    ),
+  )
   const lead = LEADS[pick]!
   return (
     <>
