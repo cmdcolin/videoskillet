@@ -2,7 +2,6 @@ import { ClickerPanel } from './clicker'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
-import { LatecomerPanel } from './latecomer'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
@@ -71,13 +70,6 @@ export const STORIES: readonly Story[] = [
     group: 'Studio equipment',
     says: 'The character generator that keys the lower third, drawn as the app draws it. A counter walks the page memory that holds the words, the character codes address a 2 KiB font ROM, and the ROM hands one row of dots at a time to a shift register and on to the keyer. Holding a page line reads characters from the wrong cells, so the words repeat and walk, and the generator here starts with page line A1 held high.\n\nHolding a low address line puts a seam through every letter, and a high one swaps in another part of the font. A data line held high or low stripes one dot column down every character, and crossing two address lines shuffles the rows inside each letter. The text is keyed in at the station, so the same ghost and bloom appear on it as on the cartoon under it.',
     Panel: PinchfontPanel,
-  },
-  {
-    id: 'latecomer',
-    name: 'Ghost from a reflection',
-    group: 'Between the station and the TV',
-    says: 'A cartoon off an aerial that hears the station twice, once directly and once bounced off a building a few microseconds later. The late copy adds into the picture to the right of the original, as far over as the beam has travelled in that time. It brings its colour subcarrier along, and every 70 ns of extra delay turns the copy’s colour a quarter of the way round the wheel, so the ghost changes colour as you drag it across.\n\nDrag it below the middle and the reflection arrives upside down, which draws a dark shadow with the complementary colour.',
-    Panel: LatecomerPanel,
   },
   {
     id: 'enhancer',
