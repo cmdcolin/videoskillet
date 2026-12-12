@@ -7,17 +7,11 @@ import { cx } from './cx'
 import { DemoDialog } from './DemoDialog'
 import { Dialog } from './Dialog'
 import { BulbIcon, GridIcon, MenuIcon } from './icons'
-import {
-  PRESETS,
-  presetControls,
-  presetLabel,
-  presetLabelFor,
-  waitsForHit,
-} from './presets'
+import { groupPresets, STARTERS } from './presetOrder'
+import { PRESETS, presetLabel, presetLabelFor, waitsForHit } from './presets'
 import styles from './PresetsSection.module.css'
 import { Section } from './Section'
 import { usePersistedFlag } from './storage'
-import { subtleLoop } from './subtleLoop'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 import ui from './ui.module.css'
 import { useFavouritePresets } from './useFavouritePresets'
@@ -28,63 +22,7 @@ import type { Controls } from '../core/controls'
 import type { PresetDef, PresetWeights } from './presets'
 import type { CSSProperties, ReactNode } from 'react'
 
-const LOOP_GROUP = 'Feedback loops'
-
-const STARTERS = [
-  'heldGhostsInTheDark',
-  'diamondTearInTheDark',
-  'theLightIsALapBehind',
-  'burnthrough',
-  'rainbowStorm',
-  'violetTears',
-  'crushedContours',
-]
-
-const GROUP_ORDER = [
-  'Clean',
-  LOOP_GROUP,
-  'Circuit bent',
-  'Past the redline',
-  'A/B mixing',
-  'Cross-wired',
-  'Full board',
-  'Tape wear',
-  'RF / Broadcast',
-  'Sync / Deflection',
-  'Decoder',
-  'Bad cables',
-  'Phosphor / CRT',
-  'Switcher',
-]
-
-const groupRank = (name: string) => {
-  const i = GROUP_ORDER.indexOf(name)
-  return i === -1 ? GROUP_ORDER.length : i
-}
-
-const starterRank = (p: PresetDef) => (STARTERS.includes(p.name) ? 0 : 1)
-
-const bigGeometry = (p: PresetDef) =>
-  subtleLoop(presetControls(p.patch)) ? 0 : 1
-
-const PRESET_GROUPS = PRESETS.reduce<{ name: string; defs: PresetDef[] }[]>(
-  (acc, p) => {
-    const g = acc.find(x => x.name === p.group)
-    if (g === undefined) acc.push({ name: p.group, defs: [p] })
-    else g.defs.push(p)
-    return acc
-  },
-  [],
-)
-  .toSorted((a, b) => groupRank(a.name) - groupRank(b.name))
-  .map(g => ({
-    ...g,
-    defs: g.defs.toSorted(
-      (a, b) =>
-        starterRank(a) - starterRank(b) ||
-        (g.name === LOOP_GROUP ? bigGeometry(a) - bigGeometry(b) : 0),
-    ),
-  }))
+const PRESET_GROUPS = groupPresets(PRESETS)
 
 const DRAG_SLOP = 4
 const TAP_DRIFT = 12
