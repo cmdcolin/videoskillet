@@ -2133,7 +2133,7 @@ export function useEngine(args: { rand: Rand }) {
     //
     // The view controls come back out of the roll, the same rule `useMix.
     // surprise` follows and for the same reason: a preset may be a *view*
-    // preset — 'nose against the glass' winds the magnifier to 5 — so a roll
+    // preset — 'magnifier' winds the magnifier control to 5 — so a roll
     // that drew one opened the app on a wall of phosphor grain rather than on a
     // picture. Clicking that chip yourself is a deliberate move and stays
     // untouched; landing on it because a link said `?surprise` reads as the app

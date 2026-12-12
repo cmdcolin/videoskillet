@@ -530,7 +530,7 @@ describe('what the random rolls lead with', () => {
 
 describe('rollControls', () => {
   // The bug this exists to make impossible: a roll that draws a view preset
-  // ('nose against the glass' winds the magnifier to 5) moving your eye. Both
+  // ('magnifier' winds the magnifier control to 5) moving your eye. Both
   // roll paths go through here, so one test covers both.
   it('never lets a roll move a view control', () => {
     const framed = { ...DEFAULT_CONTROLS, crtZoom: 3.5, crtZoomX: 0.2 }

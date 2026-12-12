@@ -218,10 +218,10 @@ export const beatSecs = beat =>
 // `magnetised`, a patch of mask bending all three beams, which reads on the
 // colorizer stack as a dark bulge pushing the bands aside. The rest of the
 // deeper catalog screened worse (`candidates.deep.mjs`, `deep2.mjs`, this
-// session): every colour but one, neon tube, rail slam, strobed tube and arc
+// session): skin shield, neon tube, rail slam, strobed tube and arc
 // storm each took the frame to grey, black or noise on top of the colorizers;
-// misconverged, radar tube, round tube, contour lines and a hair off the
-// crystal changed nothing the eye could find; light that stays whited it out.
+// misconverged, radar tube, round tube, contour lines and crystal
+// beat changed nothing the eye could find; phosphor smear whited it out.
 //
 // **Slower than it was.** A mix ran 0.5s with a 0.5s hold and the whole slide
 // was 8.5s — "the settings for the presets are toggled too fast. they can be
@@ -231,9 +231,9 @@ export const beatSecs = beat =>
 const PRESET_RUN = [
   { moveTo: { text: 'more…' }, secs: 0.4 },
   { press: 0.6, on: '+' },
-  { scrollTo: { text: 'ring in the highlights' }, secs: 0.8 },
-  { moveTo: { chip: 'ring in the highlights' }, secs: 0.35 },
-  { mix: { chip: 'ring in the highlights', to: 0.5 }, secs: 0.8 },
+  { scrollTo: { text: 'highlight ring' }, secs: 0.8 },
+  { moveTo: { chip: 'highlight ring' }, secs: 0.35 },
+  { mix: { chip: 'highlight ring', to: 0.5 }, secs: 0.8 },
   { hold: 1.0 },
   { scrollTo: { text: 'false colour' }, secs: 0.8 },
   { moveTo: { chip: 'false colour' }, secs: 0.35 },

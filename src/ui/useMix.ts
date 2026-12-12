@@ -258,7 +258,7 @@ export function useMix(args: {
   // Where you are looking is yours, not part of the roll (`rollControls`) —
   // same rule mutate follows, and the same one the `?surprise` boot path
   // follows in useEngine. A roll that drew a view preset otherwise moved the
-  // magnifier: 'nose against the glass' puts you up against the grain, and
+  // magnifier: the 'magnifier' preset puts you up against the grain, and
   // 'across the room' (since removed) pulled the picture back into a little set
   // in a dark room. Either reads as the app having done something wrong rather
   // than as a new look.

@@ -270,7 +270,7 @@ try {
     if (from === null) {
       console.warn('  (skipped: no empty spot in the chip row to press on)')
     } else {
-      const c = await chipNamed(/ring in the highlights/i)
+      const c = await chipNamed(/highlight ring/i)
       await page.mouse.move(from.x, from.y)
       const before = await T('look')
       await page.mouse.down()
