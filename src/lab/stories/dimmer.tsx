@@ -10,7 +10,7 @@ import { DIMMER_HANDLE, DIMMER_PADDLE, DIMMER_SIZE } from '../photos/layouts'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 const HELP =
-  'The dimmer for the lamp beside the set. Drag the slider or flip the paddle. A triac dimmer switches on part way through each half-cycle of the mains, so a half-dimmed lamp sprays interference over the off-air channels.'
+  'The dimmer for the lamp beside the set. Drag the slider or flip the paddle. A triac dimmer switches on part way through each half-cycle of the mains, so a half-dimmed lamp sprays dark interference over the off-air channels. At full brightness or switched off, the lamp makes none.'
 
 const TRAVEL = DIMMER_HANDLE.topAtOff - DIMMER_HANDLE.topAtFull
 

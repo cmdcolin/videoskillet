@@ -461,7 +461,8 @@ fn main(
         continue;
       }
       let amp = P.impulseIre * (0.5 + rand01(eh ^ 0x1234u));
-      let pol = select(1.0, -0.4, rand01(eh ^ 0x9u) < 0.15);
+      let towardSync = rand01(eh ^ 0x6eu) < P.impulseMains;
+      let pol = select(select(1.0, -0.4, rand01(eh ^ 0x9u) < 0.15), -1.0, towardSync);
       let cyc = 0.08 + 0.34 * rand01(eh ^ 0x51u);
       let rip = 0.3 + 0.6 * rand01(eh ^ 0x33u);
       let env = exp(-d / (0.35 * dur));
