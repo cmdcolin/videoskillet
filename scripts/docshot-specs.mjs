@@ -146,7 +146,7 @@ export const SPECS = [
         dy: 14,
       },
       {
-        target: { selector: '[role="group"][aria-label="source A"]' },
+        target: { selector: 'button[aria-label="source A"]' },
         text: 'sources',
         at: 'tl',
         dx: -100,
