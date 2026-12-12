@@ -165,10 +165,7 @@ export function LabPage() {
         </nav>
         <main className={styles.main}>
           <header className={styles.storyHead}>
-            <div>
-              <h1>{story.name}</h1>
-              <p>{story.hint}</p>
-            </div>
+            <h1>{story.name}</h1>
             <CodeToggle open={code} onToggle={toggleCode} />
           </header>
           <div className={styles.body}>

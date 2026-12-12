@@ -104,13 +104,9 @@
 
 .storyHead {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-xl);
-}
-
-.storyHead > div {
-  max-width: 48rem;
 }
 
 .body {
@@ -217,20 +213,13 @@
 }
 
 .storyHead h1 {
-  margin: 0 0 var(--space-xs);
+  margin: 0;
   font-size: 1.6rem;
   line-height: 1.2;
 }
 
-.storyHead p {
-  margin: 0;
-  color: var(--fg3);
-  font-size: var(--fs-lg);
-  line-height: var(--prose-lh);
-}
-
 .main {
-  --set-w: calc((100svh - 14rem) / 0.89);
+  --set-w: calc((100svh - 11rem) / 0.89);
 
   container-type: inline-size;
   display: flex;
@@ -242,15 +231,15 @@
 }
 
 .main:has(.ears) {
-  --set-w: calc((100svh - 14rem) / 1.09);
+  --set-w: calc((100svh - 11rem) / 1.09);
 }
 
 .main:has([data-set='walnut']) {
-  --set-w: calc((100svh - 14rem) / 0.81);
+  --set-w: calc((100svh - 11rem) / 0.81);
 }
 
 .main:has([data-set='walnut'] .ears) {
-  --set-w: calc((100svh - 14rem) / 1.01);
+  --set-w: calc((100svh - 11rem) / 1.01);
 }
 
 .set {
@@ -640,10 +629,6 @@
 
   .storyHead h1 {
     font-size: var(--fs-xl);
-  }
-
-  .storyHead p {
-    font-size: var(--fs-md);
   }
 }
 
