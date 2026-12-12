@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { hashWith, readParam, writeParam } from './hashParams'
+import { loopFromHash } from './stories/feedback'
 
 afterEach(() => {
   location.hash = ''
@@ -24,5 +25,14 @@ describe('lab hash params', () => {
     writeParam('code', 'open')
     expect(location.hash).toBe('#story=warble&code=open')
     expect(history.length).toBe(before)
+  })
+
+  test('the feedback loop comes from the hash and falls back to the first', () => {
+    location.hash = '#story=feedback&loop=held'
+    expect(loopFromHash()).toBe(3)
+    location.hash = '#story=feedback&loop=nonsense'
+    expect(loopFromHash()).toBe(0)
+    location.hash = '#story=feedback'
+    expect(loopFromHash()).toBe(0)
   })
 })
