@@ -113,19 +113,14 @@ machine. Adding one is a `FEEDS` entry, a `packFeed` override, a shader block
 and a `feedFaults` line; see `ARCHITECTURE.md` for the trap in the middle of
 that. Rough payoff order:
 
-- **Transport (shuttle / rewind / still), per input.** The biggest one.
-  `shuttleX` sits on the summed bus (`channel.wgsl`), but shuttle bars are _one
-  deck's head_ crossing tracks. Per input it gives B rewinding under a playing
-  A, with B's bars sweeping B's raster and rolling with B's picture through the
-  dirty sum, each strip between bars a different recorded track with its own
-  timing and colour-under phase. The strips that lose sync hand the fight to A
-  and the ones that don't fight back, so the picture flickers between two
-  geometries at bar rate. Most of the machinery is there: `feed.wgsl`'s pause
-  path computes a per-row offset and `catmull`-resamples, and shuttle is that
-  path with a per-strip offset instead of a random scatter. `decode`'s
-  row-uniform constraint does not bind — a feed is 1-D on the composite. It also
-  makes `aPause`/`bPause` the _zero_ of a transport continuum rather than a
-  separate button.
+- **A's transport, per input.** B's deck has its own (`bShuttleX`, in
+  `feed.wgsl`): its strips take their own timing, so on the dirty sum the set
+  flips between the two decks' geometry at bar rate. A's shuttle still sits on
+  the summed bus (`channel.wgsl`), so its bars land on B's picture as well.
+  Moving it into feedA would lose the per-strip colour-under hue, which only the
+  bus has, and change every single-source look that uses `shuttleX`. B's strips
+  have timing but no hue of their own for the same reason, and B freezes on
+  review because a browser cannot play a video backwards.
 - **Head clog, per input.** Cheapest violent effect left, ~6 lines keyed on
   `P.frame`. The heads alternate sweeps, so a clogged head on one input makes
   the receiver alternate _which source it locks to_ at field rate.

@@ -1,7 +1,12 @@
 import { useState, useSyncExternalStore } from 'react'
 
 import { Listeners } from '../core/listeners'
-import { ControlsContext, ControlStoreContext } from './ControlsContext'
+import {
+  ControlsContext,
+  ControlStoreContext,
+  useControlValue,
+  useControlsApi,
+} from './ControlsContext'
 import { BoxScope } from './diagram'
 import styles from './Diagram.module.css'
 import own from './LabDiagram.module.css'
@@ -89,6 +94,43 @@ const ResetIcon = () => (
     <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
   </svg>
 )
+
+export interface TapeKey {
+  label: string
+  speed: number
+}
+
+export function TapeKeys({
+  name,
+  control,
+  keys,
+}: {
+  name: string
+  control: ControlKey
+  keys: readonly TapeKey[]
+}) {
+  const speed = useControlValue(control)
+  const { beginHand, writeControl } = useControlsApi()
+  return (
+    <div className={own.resets} role="group" aria-label={name}>
+      <span className={own.keysName}>{name}</span>
+      {keys.map(key => (
+        <button
+          key={key.label}
+          type="button"
+          className={own.reset}
+          aria-pressed={speed === key.speed}
+          onClick={() => {
+            beginHand()
+            writeControl(control, key.speed)
+          }}
+        >
+          {key.label}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export const ResetButton = ({
   label,

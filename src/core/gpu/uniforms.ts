@@ -404,6 +404,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     trackPos: env.trackPos,
     shuttleBars: c.shuttleX - 1,
     shuttlePhase: env.shuttlePhase,
+    stripSkew: 0,
     cfbMix: c.cfbMix,
     cfbGain: c.cfbGain,
     cfbDelay: c.cfbDelayUs * 1e-6 * SAMPLE_RATE,

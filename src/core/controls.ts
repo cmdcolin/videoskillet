@@ -359,6 +359,7 @@ export const DEFAULT_CONTROLS = {
   bInv: 0,
   deintB: 0, // bob-deinterlace source B, the same rebuild `deint` does for A
   bPause: 0, // B deck's pause button: held frame, defeated servo, mistrack stripe
+  bShuttleX: 1, // B deck's tape speed as a multiple of play: 0 still, <0 review, 1 play
   bGenlock: 0, // 0 dirty sum .. 1 clean genlocked crossfade (dissolve/wipe)
   wipeMode: 0,
   wipePos: 0.5,

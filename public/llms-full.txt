@@ -512,6 +512,10 @@ bPause  (B pause (deck held))
   0..1 step 0.01  default 0
   The pause button on the B deck, at how badly the deck copes. The drum re-reads one track so the frame holds, but the capstan servo is defeated: B's timebase scatters line to line, a mistrack stripe of snow creeps down, and B's hue flickers at frame rate. On the clean path, which implies a time-base corrector, it just freezes the frame.
 
+bShuttleX  (B shuttle (1 = play))
+  -32..32 step 0.05 x  default 1
+  The B deck's tape speed as a multiple of play, while A plays on. B's clip runs at this multiple of its own speed and stops on review. Off play speed B's head crosses several tracks a sweep, so noise bars sweep B's picture and each strip between them starts its lines at its own time. On the dirty sum the set locks to A on some strips and to B on others. On the clean path the time-base corrector lines the strips up and leaves only the bars.
+
 bDropoutRate  (B dropouts)
   0..400 step 1 /frame  default 0
   Dropout events per frame on B's own tape. The streaks land on B's raster, so they slip and roll with B's picture.
@@ -1064,7 +1068,7 @@ headClog  (head clog)
 
 shuttleX  (shuttle (1 = play))
   -32..32 step 0.05 x  default 1
-  Tape speed as a multiple of play: cue past 1, pause at 0, review negative. A clip runs at this multiple of its own speed, up to 16x, and stops on review because a browser cannot play a video backwards. Off play speed the head no longer follows one recorded track — each sweep crosses several, the RF nulls at every crossing, and that many noise bars sweep the frame. Each strip between bars carries its own timing and colour-under phase.
+  Tape speed as a multiple of play: cue past 1, pause at 0, review negative. Source A's clip runs at this multiple of its own speed, up to 16x, and stops on review because a browser cannot play a video backwards. Off play speed the head no longer follows one recorded track — each sweep crosses several, the RF nulls at every crossing, and that many noise bars sweep the frame. Each strip between bars carries its own timing and colour-under phase.
 
 ## Timebase
 

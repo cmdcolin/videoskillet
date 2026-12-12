@@ -12,16 +12,12 @@ import {
   SAMPLE_RATE,
   usToSamples,
 } from './constants'
+import { BAR_HOOK, STRIP_OFFSET } from './crossings'
 import { StickSlip, Wow } from './noise'
 
 const F_UNDER = (40 * FSC) / 227.5 // 629.37 kHz color-under carrier
 const F_DOWN = FSC - F_UNDER // heterodyne frequency
 const DOWN_PER_SAMPLE = F_DOWN / SAMPLE_RATE
-
-// Picture search: what one recorded track's timing differs from its neighbour's,
-// and how far a line hooks into a crossing bar as the RF fades out.
-const STRIP_OFFSET = usToSamples(2.5)
-const BAR_HOOK = usToSamples(4)
 
 export interface LineStateControls {
   tbJitterNs: number // flutter: the walk settles at about twice this rms, over ~200 lines

@@ -11,6 +11,8 @@
 // Engine holds the same predicates as bound methods so the pass `when()`
 // callbacks, the bind-group swap and the uniform packing all read one answer.
 
+import { STRIP_OFFSET } from '../signal/crossings'
+
 import type { ControlKey, Controls } from '../controls'
 
 export type FeedSource = 'a' | 'b'
@@ -151,8 +153,23 @@ export function bWaveOn(c: Controls, bEnabled: boolean): boolean {
 export function bFeedOn(c: Controls, bEnabled: boolean): boolean {
   return (
     bWaveOn(c, bEnabled) &&
-    (feedFaults(c, 'b') || (c.bGenlock < 0.5 && c[FEEDS.b.pause] > 0))
+    (feedFaults(c, 'b') ||
+      c.bShuttleX !== 1 ||
+      (c.bGenlock < 0.5 && c[FEEDS.b.pause] > 0))
   )
+}
+
+// The picture-search fields of one feed's uniforms. A's transport is the
+// program deck's and stays on the bus, so feedA packs a deck at play speed over
+// the bus's own `shuttleBars`. Genlocked, the TBC lines B's strips up again.
+export function feedShuttle(c: Controls, src: FeedSource, phaseB: number) {
+  return src === 'b'
+    ? {
+        shuttleBars: c.bShuttleX - 1,
+        shuttlePhase: phaseB,
+        stripSkew: c.bGenlock < 0.5 ? STRIP_OFFSET : 0,
+      }
+    : { shuttleBars: 0, shuttlePhase: 0, stripSkew: 0 }
 }
 
 // What mix_b can actually change, and so when mix_b is dispatched.

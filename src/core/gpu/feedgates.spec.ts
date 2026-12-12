@@ -10,6 +10,7 @@ import {
   bWaveOn,
   FEEDS,
   feedFaults,
+  feedShuttle,
 } from './feedgates'
 
 import type { Controls } from '../controls'
@@ -49,6 +50,8 @@ const KNOBS: Partial<Controls>[] = [
   { bConnector: 0.5 },
   { bDropoutRate: 10 },
   { bPause: 0.8 },
+  { bShuttleX: 5 },
+  { bShuttleX: 0 },
   { bChromaPin: 1 },
   { bChromaPin: -1 },
   { bSeriesCapMHz: 1 },
@@ -63,6 +66,7 @@ const KNOBS: Partial<Controls>[] = [
   { bGenlock: 1, bGain: 0.5 },
   { bGenlock: 1, bGain: -0.5 },
   { bGenlock: 1, bPause: 0.8 },
+  { bGenlock: 1, bGain: 0.5, bShuttleX: -3 },
   { bGenlock: 1, bRing: 0.5 },
   { bGenlock: 1, bNoiseIre: 5 },
   { bGenlock: 1, busCut: 0.3 },
@@ -138,6 +142,26 @@ describe('feed gates', () => {
     expect(bFeedOn(at(held), true)).toBe(true)
     expect(bFeedOn(at({ ...held, bGenlock: 1 }), true)).toBe(false)
     expect(bFeedOn(at({ ...held, bGenlock: 1, bNoiseIre: 5 }), true)).toBe(true)
+  })
+
+  it('runs B’s feed off play speed on both paths, with the strips lined up behind the TBC', () => {
+    const search = { bGain: 0.5, bShuttleX: 5 }
+    expect(bFeedOn(at(search), true)).toBe(true)
+    expect(bFeedOn(at({ ...search, bGenlock: 1 }), true)).toBe(true)
+    expect(feedShuttle(at(search), 'b', 2).stripSkew).toBeGreaterThan(0)
+    expect(feedShuttle(at({ ...search, bGenlock: 1 }), 'b', 2)).toEqual({
+      shuttleBars: 4,
+      shuttlePhase: 2,
+      stripSkew: 0,
+    })
+  })
+
+  it('packs A’s feed at play speed whatever the bus shuttle says', () => {
+    expect(feedShuttle(at({ shuttleX: 8, bShuttleX: 3 }), 'a', 2)).toEqual({
+      shuttleBars: 0,
+      shuttlePhase: 0,
+      stripSkew: 0,
+    })
   })
 
   // The fader is clamped to [0,1] by the genlocked branch, so a negative bGain

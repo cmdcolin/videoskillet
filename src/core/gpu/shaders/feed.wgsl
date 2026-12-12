@@ -14,8 +14,8 @@
 // source, and it will look like it works.
 //
 // Only per-sample damage, three resamples and one filter live here. The
-// resamples are the paused deck's, Discret's line delay and the synth's delay
-// line. The filter is the chroma bandpass a chroma pin takes its C from, and it
+// resamples are the held or searching deck's, Discret's line delay and the
+// synth's delay line. The filter is the chroma bandpass a chroma pin takes its C from, and it
 // runs only while the pin is in. Anything needing the rest of the FIR bank or
 // the color-under path (luma bandwidth, rainbow instability) stays on the
 // program bus, because duplicating that per source would triple the expensive
@@ -106,6 +106,27 @@ fn pictureCv(n: u32, fromB: bool) -> f32 {
   return clamp((lvl / 16.0 - IRE_BLACK) / VIDEO_RANGE, 0.0, 1.0);
 }
 
+// This deck off play speed: the head crosses |bars| tracks a sweep, so each
+// strip between the bars was recorded on a different track and starts its
+// lines at a timing of its own, and the lines nearest a crossing hook into the
+// bar as the RF fades. On the dirty sum the strips that land off A's timing
+// lose the sync fight and the ones near it win, so the picture flips between
+// the two decks' geometry at bar rate.
+const HOOK_PER_SKEW = 1.6;
+const HOOK_LINES = 8.0;
+
+fn stripOffset(row: u32) -> f32 {
+  let ab = abs(P.shuttleBars);
+  let x = f32(row) / f32(NLINES) * ab + P.shuttlePhase;
+  let k = floor(x);
+  let f = x - k;
+  let dLines = min(f, 1.0 - f) / ab * f32(NLINES);
+  let strip = P.stripSkew * (rand01(pcg(bitcast<u32>(i32(k)) * 2654435761u + P.gen)) - 0.5);
+  let hook = HOOK_PER_SKEW * P.stripSkew * max(1.0 - dLines / HOOK_LINES, 0.0)
+    * (0.5 + rand01(pcg(row * 7919u + P.frame * 104729u + P.gen)));
+  return strip + hook;
+}
+
 // deckAt gives one sample of the feed's deck half: the head-end, the deck and
 // the synth's boxes, which all sit ahead of the lead into the mixer.
 fn deckAt(n: u32) -> f32 {
@@ -152,12 +173,16 @@ fn deckAt(n: u32) -> f32 {
   // wherever the delay moves. The deck's output enters the delay line, so the
   // tape is read that much earlier, and a paused deck's resample adds to it.
   let lag = P.synthDelay * cv;
-  if (P.bPause > 0.0) {
+  let searching = P.shuttleBars != 0.0;
+  if (P.bPause > 0.0 || searching) {
     let dr = abs(f32(row) - P.bPauseBar);
     let dBar = min(dr, f32(NLINES) - dr);
-    let off = P.bShift0
+    var off = P.bShift0
       + P.bPause * 7.0 * (rand01(pcg(row * 613u + P.frame * 40961u)) - 0.5)
       + P.bPause * 28.0 * exp(-dBar / 9.0);
+    if (searching) {
+      off = off + stripOffset(row);
+    }
     let spl = f32(SPL);
     var su = f32(s) + off - lag;
     su = su - floor(su / spl) * spl;
@@ -172,8 +197,10 @@ fn deckAt(n: u32) -> f32 {
     // The mistrack stripe itself: where the parked head sweeps off the
     // recorded track the RF nulls and the deck's detector hands back snow —
     // sync, burst and all, since the null does not care what it lands on.
+    out = shuttleNull(out, row, P.shuttleBars, P.shuttlePhase,
+      n ^ pcg(P.frame * 24593u + row * 3u + P.gen * 389u));
     let half = 5.0 + 13.0 * P.bPause;
-    if (dBar < half) {
+    if (P.bPause > 0.0 && dBar < half) {
       let edge = 1.0 - dBar / half;
       // the deck's RF detector, which keeps running: this snow is live even
       // while the tape is parked, unlike the dropouts below

@@ -85,6 +85,7 @@ const SHORT: Partial<Record<ControlKey, string>> = {
   bKeySoft: 'edge',
   aPause: 'A pause',
   bPause: 'B pause',
+  bShuttleX: 'B shuttle',
   bScramble: 'B scramble',
   connectorGlitch: 'connector',
   aConnector: 'A connector',

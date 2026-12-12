@@ -288,9 +288,9 @@ export class VideoPump {
   private takeFps: number | null = null
   private takeFrame = 0
   private opener: PullOpener | null = null
-  // The deck's tape speed as a multiple of play (`shuttleX`), applied over each
-  // clip's own speed. See `tapeRate`.
-  private transport = 1
+  // Each deck's tape speed as a multiple of play (`shuttleX` for A,
+  // `bShuttleX` for B), applied over each clip's own speed. See `tapeRate`.
+  private transport = { a: 1, b: 1 }
 
   // Direct mode: the device can sample the decoder's own frame
   // (importExternalTexture), so the pump never makes a bitmap — it just says
@@ -335,8 +335,8 @@ export class VideoPump {
     this.b.relay = relay
   }
 
-  setTransport(shuttleX: number): void {
-    this.transport = shuttleX
+  setTransport(a: number, b: number): void {
+    this.transport = { a, b }
   }
 
   // Where a take's frames are opened from. Set once at engine creation, like
@@ -377,8 +377,8 @@ export class VideoPump {
     if (this.takeFps === null) return
     this.takeFrame = frame
     await Promise.all([
-      this.pullSlot(this.a, frame, false),
-      this.pullSlot(this.b, frame, true),
+      this.pullSlot(this.a, frame, false, this.transport.a),
+      this.pullSlot(this.b, frame, true, this.transport.b),
     ])
   }
 
@@ -449,6 +449,7 @@ export class VideoPump {
     slot: Slot,
     frame: number,
     crop: boolean,
+    transport: number,
   ): Promise<void> {
     // An open still in flight is waited for here, which is the only place a
     // render blocks on a load. A row that names a clip therefore arrives on the
@@ -460,7 +461,7 @@ export class VideoPump {
     // The slot's own speed is `defaultPlaybackRate`, a setting rather than a
     // position, so reading it off the element keeps a slowed clip slowed
     // without putting the element's playhead back in the loop.
-    const rate = tapeRate(slot.el?.defaultPlaybackRate ?? 1, this.transport)
+    const rate = tapeRate(slot.el?.defaultPlaybackRate ?? 1, transport)
     slot.tapeAt += ((frame - slot.tapeFrame) / fps) * rate
     slot.tapeFrame = frame
     const elapsed = slot.tapeAt
@@ -549,8 +550,8 @@ export class VideoPump {
     // loop that stopped wrapping while the button was down would come back off it
     // somewhere else entirely — and the region is a property of playback, which
     // is exactly what freezing a deck does not touch.
-    this.drive(this.a)
-    this.drive(this.b)
+    this.drive(this.a, this.transport.a)
+    this.drive(this.b, this.transport.b)
     this.wrap(this.a)
     this.wrap(this.b)
     // **A pulling slot takes the bitmap path even in direct mode.** Direct means
@@ -677,10 +678,10 @@ export class VideoPump {
   // The transport moving the tape under the head. Only a clip has a tape: a
   // webcam or a share reports an infinite duration and ignores the rate, and a
   // pulling slot's position is arithmetic in `pullSlot`.
-  private drive(slot: Slot): void {
+  private drive(slot: Slot, transport: number): void {
     const el = slot.el
     if (el !== null && !this.pulling(slot) && Number.isFinite(el.duration)) {
-      const rate = tapeRate(el.defaultPlaybackRate, this.transport)
+      const rate = tapeRate(el.defaultPlaybackRate, transport)
       if (el.playbackRate !== rate) el.playbackRate = rate
     }
   }

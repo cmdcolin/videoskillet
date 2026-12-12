@@ -52,7 +52,15 @@ import {
   underErrorScopes,
 } from './context'
 import { debugOn, directVideoPath, pageSearch, userAgent } from './env'
-import { aFeedOn, bChainOn, bFeedOn, bOn, bWaveOn, FEEDS } from './feedgates'
+import {
+  aFeedOn,
+  bChainOn,
+  bFeedOn,
+  bOn,
+  bWaveOn,
+  FEEDS,
+  feedShuttle,
+} from './feedgates'
 import { designFilterBank, FILTER_KEYS } from './filterbank'
 import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
@@ -520,6 +528,7 @@ export class Engine implements EngineApi {
   private cfbCarrierPhase = 0
   // picture-search crossing pattern phase, accumulated per frame (crossings)
   private shuttlePhase = 0
+  private shuttlePhaseB = 0
   // The auto-tracking servo (signal/servo.ts), and what it settled on this
   // frame: both the line-state tear and the channel's noise band read the
   // servo's position rather than the slider's, so the two stay one band.
@@ -2155,6 +2164,7 @@ export class Engine implements EngineApi {
       bPauseBar: deck.bar,
       bShift0: deck.shift,
       bRowOff: deck.row,
+      ...feedShuttle(c, src, this.shuttlePhaseB),
       synthDelay: src === 'a' ? c.synthDelayUs * 1e-6 * SAMPLE_RATE : 0,
       synthVca: src === 'a' ? c.synthVca : 0,
       synthSync: src === 'a' ? c.synthSyncIre : 0,
@@ -2428,6 +2438,7 @@ export class Engine implements EngineApi {
     this.scPhase = 0
     this.cfbCarrierPhase = 0
     this.shuttlePhase = 0
+    this.shuttlePhaseB = 0
     this.servo = new TrackingServo(this.rand)
     this.track = {
       pos: this.controls.trackPos,
@@ -2778,8 +2789,9 @@ export class Engine implements EngineApi {
   // constants live in signal/crossings.ts, and what is this deck's own is only
   // that its speed arrives as a multiple of play, so the crossing count is one
   // less.
-  private advanceShuttle(shuttleX: number): void {
-    this.shuttlePhase = advanceCrossings(this.shuttlePhase, shuttleX - 1)
+  private advanceShuttle(c: Controls): void {
+    this.shuttlePhase = advanceCrossings(this.shuttlePhase, c.shuttleX - 1)
+    this.shuttlePhaseB = advanceCrossings(this.shuttlePhaseB, c.bShuttleX - 1)
   }
 
   // Ignition train phase: events every SAMPLE_RATE/f samples, continuous
@@ -2898,7 +2910,7 @@ export class Engine implements EngineApi {
 
   private renderFrame(): void {
     const d = this.gpu.device
-    this.pump.setTransport(this.controls.shuttleX)
+    this.pump.setTransport(this.controls.shuttleX, this.controls.bShuttleX)
     this.pump.pump(
       this.sources,
       this.controls.aPause > 0,
@@ -2919,7 +2931,7 @@ export class Engine implements EngineApi {
       this.sources.pending || this.pump.seeking(),
     )
     this.advancePhases(c)
-    this.advanceShuttle(c.shuttleX)
+    this.advanceShuttle(c)
     if (c.aPause === 0) this.tapeFrame.a += 1
     if (c.bPause === 0) this.tapeFrame.b += 1
     this.advanceImpulseTrain(c.impulseHz)

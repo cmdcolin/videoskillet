@@ -1,5 +1,5 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ClipLeadsBends } from '../../ui/LabDiagram'
+import { ClipLeadsBends, TapeKeys } from '../../ui/LabDiagram'
 import { DrawingPanel } from './DrawingPanel'
 
 import type { Controls } from '../../core/controls'
@@ -18,9 +18,19 @@ const START = {
   mixPot: 0,
 }
 
+const DECK_B_KEYS = [
+  { label: '❚❚ still', speed: 0 },
+  { label: '▶ play', speed: 1 },
+  { label: '▶▶ 3×', speed: 3 },
+  { label: '▶▶ 9×', speed: 9 },
+]
+
 const RESETS: readonly LabReset[] = [
   { label: 'deck A', keys: ['aPolarity', 'aConnector', 'aPotOhms'] },
-  { label: 'deck B', keys: ['bPolarity', 'bConnector', 'bPotOhms'] },
+  {
+    label: 'deck B',
+    keys: ['bPolarity', 'bConnector', 'bPotOhms', 'bShuttleX'],
+  },
 ]
 
 // A pot with a hand on it, and a clip that is loose on both its contacts.
@@ -42,5 +52,6 @@ export const DirtymixerPanel = (props: StoryProps) => (
     adapt={withHands}
   >
     <ClipLeadsBends />
+    <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
   </DrawingPanel>
 )

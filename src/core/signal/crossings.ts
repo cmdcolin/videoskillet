@@ -21,9 +21,14 @@
 // crossing, where wrapping here buys one invisible reroll under the bar noise.
 // The small constant term is the servo hunt: a transport never sits on an exact
 // multiple of play speed, so the bars sweep rather than hold still.
+import { usToSamples } from './constants'
+
 const PER_CROSSING = 0.0035
 const SERVO_HUNT = 0.0008
 const WRAP = 1024
+
+export const STRIP_OFFSET = usToSamples(2.5)
+export const BAR_HOOK = usToSamples(4)
 
 // Advance one deck's pattern by a frame. `bars` is the crossing count for that
 // frame — the transport's speed as a multiple of play, less one — and zero is a

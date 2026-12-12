@@ -352,6 +352,7 @@
 366 cfbFraming step=1 default=0 choices=off|on
 367 osdSize step=1 default=1
 368 osdCounter step=1 default=0 choices=off|on
+369 bShuttleX step=0.05 default=1
 
 # ?mod= sources, by name
 sine

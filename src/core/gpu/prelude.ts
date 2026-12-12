@@ -244,6 +244,7 @@ export const PARAM_DEFS = [
   // recorded tracks; the RF envelope nulls at every crossing.
   ['shuttleBars', 'f32'], // track crossings per field, signed (shuttle speed - 1)
   ['shuttlePhase', 'f32'], // crossing pattern phase, in crossings
+  ['stripSkew', 'f32'], // a feed deck's timing spread between search strips, samples; 0 behind a TBC
   // decoder
   ['combMode', 'f32'], // 0 chroma trap, 1 two-line comb, 2 three-line comb
   ['hHold', 'f32'], // sync PLL gain (horizontal hold)

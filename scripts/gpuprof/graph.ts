@@ -14,6 +14,7 @@ import {
   bOn,
   bWaveOn,
   FEEDS,
+  feedShuttle,
 } from '../../src/core/gpu/feedgates'
 import { designFilterBank } from '../../src/core/gpu/filterbank'
 import { buildOsdRom } from '../../src/core/gpu/osdfont'
@@ -155,6 +156,7 @@ export class Graph {
   // measurement is taken over.
   private readonly captionState = new CaptionState()
   private shuttlePhase = 0
+  private shuttlePhaseB = 0
   private tapeFrame = { a: 0, b: 0 }
   private impulseTrainPos = 0
   private impulseTrainStep = 0
@@ -732,6 +734,7 @@ export class Graph {
         bPauseBar: deck.bar,
         bShift0: deck.shift,
         bRowOff: deck.row,
+        ...feedShuttle(c, src, this.shuttlePhaseB),
       },
       this.feedScratch,
     )
@@ -752,6 +755,7 @@ export class Graph {
       (this.cfbCarrierPhase + loRadPerSample(c.cfbCarrierKHz) * N) %
       (2 * Math.PI)
     this.shuttlePhase = advanceCrossings(this.shuttlePhase, c.shuttleX - 1)
+    this.shuttlePhaseB = advanceCrossings(this.shuttlePhaseB, c.bShuttleX - 1)
     if (c.aPause === 0) this.tapeFrame.a += 1
     if (c.bPause === 0) this.tapeFrame.b += 1
     if (c.impulseHz <= 0) {

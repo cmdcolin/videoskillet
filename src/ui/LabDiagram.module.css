@@ -33,3 +33,14 @@
   width: 1.05em;
   height: 1.05em;
 }
+
+.reset[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.keysName {
+  align-self: center;
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+}

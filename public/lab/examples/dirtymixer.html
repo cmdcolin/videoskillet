@@ -113,6 +113,15 @@
       />
       <output id="bPotOhmsOut"></output>
       <button id="bPotOhmsReset" type="button">Reset</button>
+      <label for="bShuttleX">Deck B tape</label>
+      <select id="bShuttleX">
+        <option value="0">Still</option>
+        <option value="1" selected>Play</option>
+        <option value="3">Cue 3×</option>
+        <option value="9">Cue 9×</option>
+      </select>
+      <span></span>
+      <span></span>
     </div>
     <p id="status"></p>
 
@@ -195,6 +204,7 @@
           ...values,
           aPolarity: crossed('aPolarity') ? 1 : 0,
           bPolarity: crossed('bPolarity') ? 1 : 0,
+          bShuttleX: Number(document.getElementById('bShuttleX').value),
           aConnectorMode: 2,
           bConnectorMode: 2,
           aPotFiddle: values.aPotOhms > 0 ? 0.5 : 0,
@@ -222,7 +232,7 @@
         engine.applyControls(tuning())
       }
 
-      for (const key of ['aPolarity', 'bPolarity']) {
+      for (const key of ['aPolarity', 'bPolarity', 'bShuttleX']) {
         document.getElementById(key).addEventListener('change', retune)
       }
 
