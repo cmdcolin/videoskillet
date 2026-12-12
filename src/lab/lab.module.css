@@ -1137,3 +1137,25 @@
   border-color: var(--accent);
   outline: none;
 }
+
+.cue {
+  margin: 0;
+  color: var(--fg);
+}
+
+.lab .calling {
+  border-color: var(--accent);
+  animation: calling 1.6s ease-in-out infinite;
+}
+
+@keyframes calling {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab .calling {
+    animation: none;
+  }
+}

@@ -1,7 +1,7 @@
 const RATE = 44100
-const BPM = 128
-const BEAT = 60 / BPM
 const BARS = 4
+const BREAKS = [0, 6, 10]
+const SNARES = [4, 12]
 
 function kick(ctx: BaseAudioContext, at: number) {
   const osc = ctx.createOscillator()
@@ -27,6 +27,20 @@ function hat(ctx: BaseAudioContext, noise: AudioBuffer, at: number) {
   src.connect(filter).connect(amp).connect(ctx.destination)
   src.start(at)
   src.stop(at + 0.08)
+}
+
+function snare(ctx: BaseAudioContext, noise: AudioBuffer, at: number) {
+  const src = ctx.createBufferSource()
+  const filter = ctx.createBiquadFilter()
+  const amp = ctx.createGain()
+  src.buffer = noise
+  filter.type = 'bandpass'
+  filter.frequency.value = 1800
+  amp.gain.setValueAtTime(0.25, at)
+  amp.gain.exponentialRampToValueAtTime(0.001, at + 0.16)
+  src.connect(filter).connect(amp).connect(ctx.destination)
+  src.start(at)
+  src.stop(at + 0.18)
 }
 
 function wav(buffer: AudioBuffer) {
@@ -59,17 +73,36 @@ async function render(seconds: number, draw: (ctx: BaseAudioContext) => void) {
   return wav(await ctx.startRendering())
 }
 
-export const technoLoop = () =>
-  render(BARS * 4 * BEAT, ctx => {
-    const noise = ctx.createBuffer(1, RATE / 10, RATE)
-    noise.getChannelData(0).forEach((_, i, d) => {
-      d[i] = Math.random() * 2 - 1
-    })
-    for (let beat = 0; beat < BARS * 4; beat++) {
-      const at = beat * BEAT
-      kick(ctx, at)
-      hat(ctx, noise, at + BEAT / 2)
+function whiteNoise(ctx: BaseAudioContext) {
+  const noise = ctx.createBuffer(1, RATE / 5, RATE)
+  noise.getChannelData(0).forEach((_, i, d) => {
+    d[i] = Math.random() * 2 - 1
+  })
+  return noise
+}
+
+export const technoLoop = () => {
+  const beat = 60 / 128
+  return render(BARS * 4 * beat, ctx => {
+    const noise = whiteNoise(ctx)
+    for (let n = 0; n < BARS * 4; n++) {
+      kick(ctx, n * beat)
+      hat(ctx, noise, n * beat + beat / 2)
     }
   })
+}
+
+export const breakbeatLoop = () => {
+  const step = 60 / 136 / 4
+  return render(BARS * 16 * step, ctx => {
+    const noise = whiteNoise(ctx)
+    for (let bar = 0; bar < BARS; bar++) {
+      const at = (n: number) => (bar * 16 + n) * step
+      for (const n of BREAKS) kick(ctx, at(n))
+      for (const n of SNARES) snare(ctx, noise, at(n))
+      for (let n = 2; n < 16; n += 4) hat(ctx, noise, at(n))
+    }
+  })
+}
 
 export const bassHit = () => render(0.6, ctx => kick(ctx, 0))

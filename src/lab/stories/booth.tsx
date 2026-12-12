@@ -23,7 +23,7 @@ export function BoothPanel({ engine }: StoryProps) {
   return (
     <div className={styles.booth}>
       <ChoiceGroup
-        label="Look"
+        label="Preset"
         options={LOOKS.map(l => l.name)}
         value={chosen}
         onChange={setChosen}
