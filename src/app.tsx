@@ -12,7 +12,7 @@ import { createPortal } from 'react-dom'
 import styles from './app.module.css'
 import { DEFAULT_CONTROLS } from './core/controls'
 import { publicUrl } from './publicUrl'
-import { A_OPTIONS, B_OPTIONS, easyToRestore } from './sources/modes'
+import { A_MODES, easyToRestore } from './sources/modes'
 import { poolCaption } from './sources/pools'
 import { AboutDialog } from './ui/AboutDialog'
 import { Account } from './ui/Account'
@@ -103,6 +103,8 @@ import { toggleSignalDiagrams, useSignalDiagrams } from './ui/signalDiagrams'
 import { SignalPath } from './ui/SignalPath'
 import { SignalTapContext } from './ui/SignalTapContext'
 import { Rack } from './ui/Slider'
+import { SourceDrop } from './ui/SourceDrop'
+import { SourceLine } from './ui/SourceLine'
 import { HiddenFilePicker, SourceSlot } from './ui/SourceSlot'
 import { Stage } from './ui/Stage'
 import { stockIn } from './ui/stageStock'
@@ -1459,8 +1461,6 @@ export function App() {
     [SOURCE_A_STAGE]: () => (
       <SourceSlot
         slot={eng.a}
-        title="main source"
-        options={A_OPTIONS}
         clipPicker={clipPicker(eng.a)}
         pick={pickCaption(eng.a)}
       >
@@ -1470,8 +1470,6 @@ export function App() {
     [SOURCE_B_STAGE]: () => (
       <SourceSlot
         slot={eng.b}
-        title="second source, mixed in dirty"
-        options={B_OPTIONS}
         clipPicker={clipPicker(eng.b)}
         pick={pickCaption(eng.b)}
       >
@@ -1638,6 +1636,7 @@ export function App() {
         </div>
       </div>
 
+      <SourceLine a={eng.a} b={eng.b} offered={A_MODES} />
       {/* Acts on the whole board, so it sits above the sections rather than
           inside any one of them — and stays reachable with Presets folded. */}
       <LookBar
@@ -2126,6 +2125,10 @@ export function App() {
   // document while there is one, so a pick made there opens from that window.
   const filePickers = (
     <>
+      <SourceDrop
+        onFile={(slot, file) => (slot === 'a' ? eng.a : eng.b).onFile(file)}
+        onUrl={(slot, url) => (slot === 'a' ? eng.a : eng.b).loadUrl(url)}
+      />
       <HiddenFilePicker
         inputRef={eng.fileInputRef}
         accept="video/*,image/*"

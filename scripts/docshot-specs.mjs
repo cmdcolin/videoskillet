@@ -145,9 +145,13 @@ export const SPECS = [
         dx: -100,
         dy: 14,
       },
-      // One label, not two: "Input" was its own section until the pickers moved
-      // into the stages they feed, so the map is the way to a source as well —
-      // a source is reached by opening its box like any other stage.
+      {
+        target: { selector: '[role="group"][aria-label="source A"]' },
+        text: 'sources',
+        at: 'tl',
+        dx: -100,
+        dy: 10,
+      },
       {
         target: MAP,
         text: 'signal path — click a stage',

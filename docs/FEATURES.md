@@ -19,7 +19,9 @@ Two decks take the same list: a still image, a video file, a webcam, a shared
 screen, colour bars, TV or VHS static, a video synth, a teletype card you type
 or draw on in teletext colours, your own clip shelf, or a random pick from
 Wikimedia Commons or archive.org. A capture dongle appears as a webcam on either
-deck.
+deck. The source line at the top of the sidebar has a row for each deck. You can
+also drop a video or image anywhere on the window, or paste a video address; a
+drop with Shift held goes to deck B.
 
 Each input has its own deck and cable ahead of the mixer. Remove sync from one
 and the receiver locks to the other, and the geometry changes between the two

@@ -2,7 +2,6 @@ import { MODE_ORIGIN, isPoolMode } from '../sources/pools'
 import { cueLooping } from './cue'
 import { FeedRow } from './FeedRow'
 import { FileName, PickCaption, ReopenFile } from './FileName'
-import { MenuRow } from './MenuRow'
 import { CueRow, LoopScrub, PlayRow, Scrub } from './Scrub'
 import { Slider } from './Slider'
 import { TeletypeRow } from './TeletypeRow'
@@ -89,15 +88,10 @@ export function HiddenFilePicker(props: {
   )
 }
 
-// One input slot: its picker, and whatever that choice brings with it — the card
-// editor for teletype, the name of a loaded file or share, a click to reopen last
-// session's file, a seek bar for anything with a timeline.
-//
-// It sits at the head of that slot's own stage on the chain map, above the groups
-// that shape what it brings in. It used to sit in a section called "Input", 60px
-// above a map that was already drawing boxes named SOURCE A and SOURCE B — two
-// surfaces for the same three things, where the box carrying the name opened the
-// *signal* groups rather than the picker that decides what the signal is.
+// What one input slot brings with it once a source is chosen in the source line
+// (SourceLine.tsx): the card editor for teletype, the name of a loaded file or
+// share, a click to reopen last session's file, a seek bar for anything with a
+// timeline. It sits at the head of that slot's own stage on the chain map.
 //
 // A and B are the same rig twice, so they are one component twice rather than two
 // near-identical blocks of markup. They had drifted into thirty-five mirrored
@@ -107,16 +101,13 @@ export function HiddenFilePicker(props: {
 // It takes the slot *whole* (ui/slotView.ts) rather than as eighteen unpacked
 // props. The unpacked version put the pairing in the caller — eighteen chances to
 // hand B's picker A's cue, each of which typechecks — and this component is the
-// only reason those pairs existed. What is left beside `slot` is the two things
-// the engine genuinely does not own: the option list for this slot's mode union,
-// and the shelf menu, which is the app's state.
+// only reason those pairs existed. What is left beside `slot` is the shelf menu,
+// which is the app's state.
 //
 // Generic over the mode type so each slot keeps its own union: B can be 'none',
 // and A cannot be handed it.
 export function SourceSlot<T extends SourceMode | SourceBMode>(props: {
   slot: SlotView<T>
-  title: string
-  options: readonly { value: T; label: string; group?: string | null }[]
   // This slot's clip menu, built by the app because the shelf's state is the
   // app's — the same arrangement the sound's picker is passed in under. A
   // function rather than a node because it has to be handed the caption's
@@ -150,13 +141,6 @@ export function SourceSlot<T extends SourceMode | SourceBMode>(props: {
   const cueKeys = CUE_KEYS[slot.key]
   return (
     <>
-      <MenuRow
-        tag={slot.tag}
-        title={props.title}
-        value={slot.mode}
-        options={props.options}
-        onChange={slot.select}
-      />
       {slot.mode === 'teletype' ? (
         <TeletypeRow
           text={slot.teletype.text}
@@ -164,10 +148,6 @@ export function SourceSlot<T extends SourceMode | SourceBMode>(props: {
           onOpenDialog={() => slot.select(slot.mode)}
         />
       ) : null}
-      {/* The shelf gets a caption that is also a menu, so changing clip does not
-          go through the dialog (ClipPicker.tsx). Everything else re-fires the
-          source handler — the shorter way back to the picker it names, now that
-          re-picking the option itself opens it too (MenuRow.tsx). */}
       {slot.mode === 'library' ? (
         props.clipPicker(extra)
       ) : namedMode(slot.mode) ? (

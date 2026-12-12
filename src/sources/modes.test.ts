@@ -12,7 +12,6 @@ import {
   SOURCE_MODES,
   canShareScreen,
   offeredModes,
-  sourceOptions,
 } from './modes'
 import {
   MODE_ORIGIN,
@@ -48,49 +47,6 @@ describe('source pickers', () => {
     }
   })
 
-  // Banding reorders the list, so this is the check that it only reorders: every
-  // mode offered still reaches the picker, exactly once, with the label it had.
-  it.each([
-    ['A', SOURCE_MODES],
-    ['B', SOURCE_B_MODES],
-  ])(
-    'keeps every %s mode exactly once, relabelled by nobody',
-    (_slot, modes) => {
-      const options = sourceOptions(modes)
-      expect(options.map(o => o.value).toSorted()).toEqual(
-        [...modes].toSorted(),
-      )
-      for (const o of options) expect(o.label).toBe(SOURCE_DESC[o.value])
-    },
-  )
-
-  // A band is a run of consecutive options: SelectRow builds its <optgroup>s by
-  // walking the array and starting a new one whenever the heading changes, so a
-  // kind whose options were split across the list would render as two headings
-  // with the same name.
-  it('keeps each band contiguous', () => {
-    for (const modes of [SOURCE_MODES, SOURCE_B_MODES]) {
-      const groups = sourceOptions(modes).map(o => o.group)
-      const runs = groups.filter((g, i) => i === 0 || g !== groups[i - 1])
-      expect(new Set(runs).size).toBe(runs.length)
-    }
-  })
-
-  // The production build drops YouTube, and B has no webcam. Neither may leave a
-  // heading standing over nothing — an empty <optgroup> is a dead row in the list.
-  it('drops a band the caller has nothing left in', () => {
-    // No cast: `sourceOptions` is generic over `readonly T[]`, so the filtered
-    // array satisfies it as it stands. The cast that used to be here asserted a
-    // 14-element tuple from a filter that returns fewer by construction, which
-    // is what the test is about — TypeScript called it "may be a mistake" and
-    // nothing was listening, because test files were excluded from the build.
-    const noLive = SOURCE_MODES.filter(m => SOURCE_KIND[m] !== 'live')
-    const groups = sourceOptions(noLive).map(o => o.group)
-    expect(groups).not.toContain(SOURCE_KIND_LABEL.live)
-    // ...and the bands that survive are unaffected.
-    expect(groups).toContain(SOURCE_KIND_LABEL.pattern)
-  })
-
   // Both decks offer both live inputs. B's live band used to hold the screen
   // share alone, and nothing about the signal path was making it so — the camera
   // was A's from the first commit and stayed that way because the picker, the
@@ -99,18 +55,9 @@ describe('source pickers', () => {
   // deck-specific path added later would take back without anything noticing.
   it('offers both decks the same live band', () => {
     const live = (modes: readonly (SourceMode | SourceBMode)[]) =>
-      sourceOptions(modes)
-        .filter(o => o.group === SOURCE_KIND_LABEL.live)
-        .map(o => o.value)
+      modes.filter(m => SOURCE_KIND[m] === 'live')
     expect(live(SOURCE_B_MODES)).toEqual(['webcam', 'screen'])
     expect(live(SOURCE_MODES)).toEqual(live(SOURCE_B_MODES))
-  })
-
-  it('puts B’s off switch above every band, unheaded', () => {
-    const options = sourceOptions(SOURCE_B_MODES)
-    expect(options[0]!.value).toBe('none')
-    expect(options[0]!.group).toBe(null)
-    expect(options.filter(o => o.group === null)).toHaveLength(1)
   })
 })
 

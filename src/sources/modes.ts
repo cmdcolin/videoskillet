@@ -173,23 +173,6 @@ export const SOURCE_KIND_ORDER: readonly SourceKind[] = [
   'live',
 ]
 
-// Options for a picker, banded by kind. Built from the mode list the caller is
-// allowed to offer (B adds "Off", and the production build drops YouTube), so a
-// band with nothing left in it simply does not appear.
-export function sourceOptions<T extends SourceMode | SourceBMode>(
-  modes: readonly T[],
-): { value: T; label: string; group: string | null }[] {
-  return SOURCE_KIND_ORDER.flatMap(kind =>
-    modes
-      .filter(m => SOURCE_KIND[m] === kind)
-      .map(m => ({
-        value: m,
-        label: SOURCE_DESC[m],
-        group: SOURCE_KIND_LABEL[kind],
-      })),
-  )
-}
-
 // The two lists minus the one source that needs a program on the machine: the
 // video-URL option is fetched by yt-dlp behind a `/yt` endpoint, and a page on
 // a CDN has nothing behind it to run. Named and exported because two things
@@ -216,19 +199,11 @@ export const SCREEN_SHARE = canShareScreen(
   typeof navigator === 'undefined' ? undefined : navigator.mediaDevices,
 )
 
-// The two pickers' option lists, built once. Here rather than beside the
-// component that draws them because they are a fact about the mode lists above
-// — including the subtractions. The server decides the first: `videoskillet
-// serve` and the dev server both mount the bridge and both say so in the
-// document, so the video-URL option appears under either and nowhere else
-// (`bridge.ts`). The browser decides the second, through `canShareScreen`.
-const A_MODES = offeredModes(
+// The modes the source line offers. The server decides whether the video-URL
+// option is there: `videoskillet serve` and the dev server both mount the bridge
+// and say so in the document (`bridge.ts`). The browser decides the screen share,
+// through `canShareScreen`.
+export const A_MODES = offeredModes(
   hasBridge('ytdlp') ? SOURCE_MODES : SHIPPED_MODES,
   SCREEN_SHARE,
 )
-const B_MODES = offeredModes(
-  hasBridge('ytdlp') ? SOURCE_B_MODES : SHIPPED_B_MODES,
-  SCREEN_SHARE,
-)
-export const A_OPTIONS = sourceOptions(A_MODES)
-export const B_OPTIONS = sourceOptions(B_MODES)

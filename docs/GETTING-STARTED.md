@@ -8,16 +8,24 @@ Visit https://videoskillet.com/app/
 
 ## The window
 
-![The videoskillet window with four labels: the picture on the left, and down the right-hand panel the menu, the presets and the signal path map](img/overview.jpg)
+![The videoskillet window with five labels: the picture on the left, and down the right-hand panel the menu, the source line, the presets and the signal path map](img/overview.jpg)
 
 **The picture** is on the left. Shift-drag a box across it to zoom in,
 double-click to pull back. **The ☰ menu**, top right, holds stills, recording,
-fullscreen and settings. **Presets**, below it, is a shortlist of whole presets:
-click one and every control it names moves at once.
+fullscreen and settings.
 
-**Signal path** is the map at the top of the sidebar, and the main thing to
-click. Each box is a stage of the chain. Click one and its controls open
-underneath. Every control is in there, sources included.
+**The source line**, at the top of the sidebar, has one row for each deck: A,
+and B, which mixes in a second picture. Each row offers pattern, file, camera,
+archive and more, and the lit choice names what is playing. Press pattern again
+for the next test pattern, or archive again for another clip. Press the B tag to
+turn B on or off. To play your own video, drop it on the window, or paste its
+address. Hold Shift while dropping to send it to B.
+
+**Presets**, below the source line, is a shortlist of whole presets: click one
+and every control it names moves at once.
+
+**Signal path**, below the presets, is the map of the chain and the main thing
+to click. Each box is a stage. Click one and its controls open underneath.
 
 ## Three presets to try
 

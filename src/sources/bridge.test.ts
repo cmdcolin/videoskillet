@@ -72,9 +72,8 @@ describe('the source lists behind it', () => {
   it('offer the video-URL source when the server has yt-dlp', async () => {
     servedWith('ytdlp')
     vi.resetModules()
-    const { A_OPTIONS, B_OPTIONS } = await import('./modes')
-    expect(A_OPTIONS.map(o => o.value)).toContain('youtube')
-    expect(B_OPTIONS.map(o => o.value)).toContain('youtube')
+    const { A_MODES } = await import('./modes')
+    expect(A_MODES).toContain('youtube')
   })
 
   it('drop it when nothing behind the page can run one', async () => {
@@ -83,19 +82,17 @@ describe('the source lists behind it', () => {
       mediaDevices: { getDisplayMedia: () => Promise.reject(new Error()) },
     })
     vi.resetModules()
-    const { A_OPTIONS, B_OPTIONS, SHIPPED_MODES } = await import('./modes')
-    expect(A_OPTIONS.map(o => o.value)).not.toContain('youtube')
-    expect(B_OPTIONS.map(o => o.value)).not.toContain('youtube')
-    expect(A_OPTIONS.map(o => o.value)).toEqual([...SHIPPED_MODES])
+    const { A_MODES, SHIPPED_MODES } = await import('./modes')
+    expect(A_MODES).not.toContain('youtube')
+    expect(A_MODES).toEqual([...SHIPPED_MODES])
   })
 
   it('leave out screen sharing where the browser has none', async () => {
     servedWithout()
     vi.stubGlobal('navigator', { mediaDevices: {} })
     vi.resetModules()
-    const { A_OPTIONS, B_OPTIONS } = await import('./modes')
-    expect(A_OPTIONS.map(o => o.value)).not.toContain('screen')
-    expect(B_OPTIONS.map(o => o.value)).not.toContain('screen')
-    expect(A_OPTIONS.map(o => o.value)).toContain('webcam')
+    const { A_MODES } = await import('./modes')
+    expect(A_MODES).not.toContain('screen')
+    expect(A_MODES).toContain('webcam')
   })
 })
