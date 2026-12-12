@@ -10,7 +10,7 @@ const REV_HZ = 800
 const QUIET_IRE = 90
 const LOUD_IRE = 400
 const DIMMER_STEPS = 10
-const DIMMER_HITS = 20
+const DIMMER_HITS = 24
 
 const between = ([lo, hi]: readonly [number, number]) =>
   lo + Math.random() * (hi - lo)

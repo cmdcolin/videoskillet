@@ -206,7 +206,9 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     noiseSigma: c.noiseIre,
     noiseLoW,
     noiseHiW,
-    impulseRate: c.impulseRate * impulseStorm(env.frame / 60),
+    impulseRate:
+      c.impulseRate *
+      (c.impulseMains + (1 - c.impulseMains) * impulseStorm(env.frame / 60)),
     impulseIre: c.impulseIre,
     impulseTrainPos: env.impulseTrainPos,
     impulseTrainStep: env.impulseTrainStep,
