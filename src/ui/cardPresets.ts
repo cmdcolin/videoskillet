@@ -296,7 +296,7 @@ export const CARD_PRESETS: CardPreset[] = [
   },
   {
     group: 'Pot crossfader',
-    name: 'thrown by hand',
+    name: 'hand-thrown pot',
     blurb:
       'A and B on the two ends of one dirty pot, thrown back and forth: the weight of the two syncs swings with the wiper, so the picture tears between them, with crackle as the wiper moves',
     patch: { mixPot: 1, mixPotPos: 0.4, mixPotHand: 1 },
@@ -317,7 +317,7 @@ export const CARD_PRESETS: CardPreset[] = [
   },
   {
     group: 'Character generator (chyron)',
-    name: 'letters are holes',
+    name: 'inverted key',
     blurb:
       'the key cut the other way: a black raster with the picture showing only through the type',
     patch: { cgMix: 1, cgInvert: 1, cgScale: 6, cgX: 0.02, cgY: 0.2 },
@@ -367,14 +367,14 @@ export const CARD_PRESETS: CardPreset[] = [
   },
   {
     group: 'Character generator (chyron)',
-    name: 'held in the letters',
+    name: 'loop-bus fill',
     blurb:
       'the fill patched to the loop bus: the letters hold the frame before, so on a moving picture they show a still',
     patch: { cgMix: 1, cgScale: 6, cgFillFrom: 1, cgEdgeX: 4, cgEdgeY: 3 },
   },
   {
     group: 'Character generator (chyron)',
-    name: 'live through the letters',
+    name: 'inverted loop-bus fill',
     blurb:
       'the loop bus fill with the key inverted: the raster holds a frame and the moving picture shows only through the type',
     patch: { cgMix: 1, cgScale: 6, cgFillFrom: 1, cgInvert: 1 },
@@ -530,7 +530,7 @@ export const CARD_PRESETS: CardPreset[] = [
   },
   {
     group: 'Captions',
-    name: 'counter adrift',
+    name: 'counter slip',
     blurb:
       'the decoder’s address counter missing its line reset: the font shears further out on every scan line, so the top row still reads and the rows under it come off different parts of the chip',
     patch: { cc: 1, ccRomLineSlip: 0.012 },

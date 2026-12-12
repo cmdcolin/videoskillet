@@ -14,7 +14,7 @@ imageAlt:
 ---
 
 We turned the preset list into a gallery! Every preset now has a tile with a
-still of its look, so you can see what "vertical hold gone" or "rainbow smear"
+still of its look, so you can see what "vertical roll" or "rainbow smear"
 does before you click it, and the tiles work on a phone too.
 [Open the app](/app/) and look under Presets.
 
