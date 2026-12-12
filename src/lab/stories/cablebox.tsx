@@ -10,7 +10,7 @@ import { DECODER_KNOB, DECODER_SIZE } from '../photos/layouts'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 const HELP =
-  'A decoder for the scrambled channel 13. Click the knob to switch it on, or drag it. Turning it further trims the gate timing.'
+  'A decoder for the carrier-gate scrambler on channel 13 only. Channels 14 to 16 use other scrambling systems that this box cannot undo. Click the knob to switch it on, or drag it. Turning it further trims the gate timing.'
 
 const OFF_POINTER = -65
 const ON_POINTER = 58
@@ -79,62 +79,67 @@ export function CableBox({
   }
 
   return (
-    <PhotoDevice
-      src={decoder}
-      size={DECODER_SIZE}
-      hotspots={[]}
-      className={styles.decoderBox}
-      help={HELP}
-    >
-      <div
-        className={styles.knob}
-        data-turning={turning}
-        style={{
-          ...knobStyle,
-          transform: `rotate(${pointer - DECODER_KNOB.restDegrees}deg)`,
-        }}
-        role="slider"
-        tabIndex={0}
-        aria-label="Decoder"
-        aria-valuemin={0}
-        aria-valuemax={1}
-        aria-valuenow={powered ? 1 : 0}
-        aria-valuetext={
-          powered ? `On, gate ${trimUs.toFixed(1)} microseconds` : 'Off'
-        }
-        onKeyDown={onKeyDown}
-        onPointerDown={e => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          grab.current = { x: e.clientX, y: e.clientY, moved: false }
-          setTurning(true)
-        }}
-        onPointerMove={e => {
-          const g = grab.current
-          if (g !== null) {
-            if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > DRAG_PX)
-              g.moved = true
-            if (g.moved) {
-              const p = pointerAt(e)
-              if (p < OFF_ZONE) setPowered(false)
-              else {
-                setPowered(true)
-                setTrim(trimFromPointer(p))
+    <figure className={styles.decoderFigure}>
+      <PhotoDevice
+        src={decoder}
+        size={DECODER_SIZE}
+        hotspots={[]}
+        className={styles.decoderBox}
+        help={HELP}
+      >
+        <div
+          className={styles.knob}
+          data-turning={turning}
+          style={{
+            ...knobStyle,
+            transform: `rotate(${pointer - DECODER_KNOB.restDegrees}deg)`,
+          }}
+          role="slider"
+          tabIndex={0}
+          aria-label="Decoder"
+          aria-valuemin={0}
+          aria-valuemax={1}
+          aria-valuenow={powered ? 1 : 0}
+          aria-valuetext={
+            powered ? `On, gate ${trimUs.toFixed(1)} microseconds` : 'Off'
+          }
+          onKeyDown={onKeyDown}
+          onPointerDown={e => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            grab.current = { x: e.clientX, y: e.clientY, moved: false }
+            setTurning(true)
+          }}
+          onPointerMove={e => {
+            const g = grab.current
+            if (g !== null) {
+              if (Math.hypot(e.clientX - g.x, e.clientY - g.y) > DRAG_PX)
+                g.moved = true
+              if (g.moved) {
+                const p = pointerAt(e)
+                if (p < OFF_ZONE) setPowered(false)
+                else {
+                  setPowered(true)
+                  setTrim(trimFromPointer(p))
+                }
               }
             }
-          }
-        }}
-        onPointerUp={() => {
-          if (grab.current?.moved === false) toggle()
-          grab.current = null
-          setTurning(false)
-        }}
-        onPointerCancel={() => {
-          grab.current = null
-          setTurning(false)
-        }}
-      >
-        <img src={knob} alt="" draggable={false} />
-      </div>
-    </PhotoDevice>
+          }}
+          onPointerUp={() => {
+            if (grab.current?.moved === false) toggle()
+            grab.current = null
+            setTurning(false)
+          }}
+          onPointerCancel={() => {
+            grab.current = null
+            setTurning(false)
+          }}
+        >
+          <img src={knob} alt="" draggable={false} />
+        </div>
+      </PhotoDevice>
+      <figcaption className={styles.decoderLabel}>
+        Decodes channel 13 only
+      </figcaption>
+    </figure>
   )
 }

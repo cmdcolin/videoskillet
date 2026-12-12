@@ -58,6 +58,8 @@ interface Station {
   guide?: boolean
 }
 
+const NO_PATCH: Partial<Controls> = {}
+
 const STATIONS: ReadonlyMap<number, Station> = new Map([
   [
     2,
@@ -342,9 +344,13 @@ export function ClickerPanel({
   const [showing, setShowing] = useState<{ channel: number; url: string }>()
   const aimed = useRef(ears)
   const steady = useRef<Partial<Controls>>({})
-  const box = useCableBox(engine, on)
   const notice = useNotice()
   const wired = STATIONS.get(number)?.wired === true
+  const box = useCableBox(
+    engine,
+    on,
+    STATIONS.get(number)?.look.patch ?? NO_PATCH,
+  )
   const listening = on && STATIONS.has(number) && !wired
   usePlanes(engine, steady, listening)
   useTraffic(engine, listening)

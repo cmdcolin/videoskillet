@@ -669,6 +669,18 @@
   width: min(100%, 7.5rem);
 }
 
+.decoderFigure {
+  display: grid;
+  gap: var(--space-xs);
+  width: 100%;
+  margin: 0;
+}
+
+.decoderLabel {
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
 .decoderBox {
   width: 100%;
 }
@@ -678,7 +690,7 @@
     display: contents;
   }
 
-  .decoderBox {
+  .decoderFigure {
     grid-column: 1 / -1;
     justify-self: center;
     width: 80%;

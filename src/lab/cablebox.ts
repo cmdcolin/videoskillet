@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { DEFAULT_CONTROLS } from '../core/controls'
+
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 
@@ -19,20 +21,40 @@ const clamp = (v: number, lo: number, hi: number) =>
 const between = ([lo, hi]: readonly [number, number]) =>
   lo + Math.random() * (hi - lo)
 
-const boxControls = (powered: boolean, skewUs: number): Partial<Controls> => ({
-  decoderDb: powered ? RATING_DB : 0,
-  decoderSkewUs: clamp(skewUs, -SKEW_LIMIT_US, SKEW_LIMIT_US),
+export const decodesLook = (patch: Partial<Controls>) =>
+  patch.scrambleMode === 3 || patch.scrambleMode === 4
+
+const lockFaults = (from: Partial<Controls>) => ({
+  hHold: from.hHold ?? DEFAULT_CONTROLS.hHold,
+  hvSagUs: from.hvSagUs ?? DEFAULT_CONTROLS.hvSagUs,
+  hvRing: from.hvRing ?? DEFAULT_CONTROLS.hvRing,
+  syncSlicer: from.syncSlicer ?? DEFAULT_CONTROLS.syncSlicer,
+  killThresh: from.killThresh ?? DEFAULT_CONTROLS.killThresh,
 })
 
-export function useCableBox(engine: Engine, active: boolean) {
+export const boxControls = (
+  powered: boolean,
+  skewUs: number,
+  look: Partial<Controls>,
+): Partial<Controls> => ({
+  decoderDb: powered ? RATING_DB : 0,
+  decoderSkewUs: clamp(skewUs, -SKEW_LIMIT_US, SKEW_LIMIT_US),
+  ...(decodesLook(look) ? lockFaults(powered ? {} : look) : {}),
+})
+
+export function useCableBox(
+  engine: Engine,
+  active: boolean,
+  look: Partial<Controls>,
+) {
   const [powered, setPowered] = useState(false)
   const [trimUs, setTrimUs] = useState(SKEW_START_US)
   const drift = useRef(0)
 
   useEffect(() => {
     if (active)
-      engine.applyControls(boxControls(powered, trimUs + drift.current))
-  }, [engine, active, powered, trimUs])
+      engine.applyControls(boxControls(powered, trimUs + drift.current, look))
+  }, [engine, active, powered, trimUs, look])
 
   useEffect(() => {
     let jointAt = performance.now() + between(JOINT_GAP_MS)
@@ -72,7 +94,7 @@ export function useCableBox(engine: Engine, active: boolean) {
   return {
     powered,
     trimUs,
-    controls: boxControls(powered, trimUs),
+    controls: boxControls(powered, trimUs, look),
     setPowered,
     toggle,
     trim,
