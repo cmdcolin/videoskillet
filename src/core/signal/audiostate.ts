@@ -253,7 +253,17 @@ export class AudioState {
   }
 
   async enableMic(): Promise<void> {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    // Processing off for the same reasons as enableSystem, and one more: Firefox
+    // cancels its own playback out of the input, so a loopback of the machine's
+    // output picked as the mic, which is how Firefox on Linux hears a YouTube
+    // tab, would arrive as near silence.
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        echoCancellation: false,
+        noiseSuppression: false,
+        autoGainControl: false,
+      },
+    })
     const g = this.ensureGraph()
     this.releaseInput()
     // Analysed but not heard: routing a live mic to the speakers is a howl.
