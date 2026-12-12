@@ -2,6 +2,11 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.26.2](https://github.com/cmdcolin/videoskillet/compare/v2.26.1...v2.26.2) - 2026-12-12
+
+### Fixes
+- *(render)* [`cc686ff`](https://github.com/cmdcolin/videoskillet/commit/cc686ff73f1ea21fc9bdb52b89e5f56697ddf230) type the buzz sink's parameters so the Deno compile passes
+
 ## [2.26.1](https://github.com/cmdcolin/videoskillet/compare/v2.26.0...v2.26.1) - 2026-12-12
 
 ### Features
