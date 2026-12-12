@@ -16,7 +16,7 @@ import {
   targetLabel,
 } from './midi'
 import styles from './MidiPanel.module.css'
-import { PRESETS, presetLabel } from './presets'
+import { PRESETS, presetLabel, waitsForHit } from './presets'
 
 import type { ActionTarget, BindTarget, MidiStatus } from './midi'
 import type { useMidi } from './useMidi'
@@ -26,7 +26,9 @@ type Midi = ReturnType<typeof useMidi>
 
 // "clean" is the reset, an empty patch that blendPresets never mixes in, so a
 // knob on its weight would do nothing.
-const MIXABLE = PRESETS.filter(p => Object.keys(p.patch).length > 0)
+const MIXABLE = PRESETS.filter(
+  p => Object.keys(p.patch).length > 0 && !waitsForHit(p),
+)
 
 function Wired({ midi }: { midi: Midi }) {
   const { armed, armedNote, learn, bpm, bindings, notes, pickups } = midi

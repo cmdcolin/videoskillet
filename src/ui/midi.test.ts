@@ -22,6 +22,7 @@ import {
   presetOf,
   presetTarget,
   readNote,
+  shotOf,
   spanFor,
   targetLabel,
 } from './midi'
@@ -161,6 +162,17 @@ describe('note actions', () => {
     })
     expect(slots).toEqual(Array.from({ length: N_SLOTS }, (_, i) => i + 1))
     expect(fireSlotOf(fireTarget(N_SLOTS + 1))).toBe(null)
+  })
+
+  it('offers a pad for every one-shot preset and for nothing else', () => {
+    const shots = ACTIONS.flatMap(a => {
+      const name = shotOf(a.target)
+      return name === null ? [] : [name]
+    })
+    expect(shots).toEqual(expect.arrayContaining(['degauss', 'powerOff']))
+    expect(shots).not.toContain('vhs')
+    expect(parseAction('shot:vhs')).toBe(null)
+    expect(shotOf('cue:a')).toBe(null)
   })
 
   it('names every action for the picker', () => {

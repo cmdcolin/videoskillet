@@ -4,6 +4,7 @@ import { subtleLoop } from './subtleLoop'
 import type { PresetDef } from './presets'
 
 export const LOOP_GROUP = 'Feedback loops'
+export const SHOT_GROUP = 'One-shots'
 
 export const STARTERS = [
   'heldGhostsInTheDark',
@@ -18,6 +19,7 @@ export const STARTERS = [
 export const GROUP_ORDER = [
   'Clean',
   LOOP_GROUP,
+  SHOT_GROUP,
   'Circuit bent',
   'Past the redline',
   'RF / Broadcast',
@@ -97,8 +99,9 @@ const rankIn = (list: readonly string[], name: string) => {
 
 const groupRank = (name: string) => rankIn(GROUP_ORDER, name)
 
-const presetRank = (p: PresetDef) =>
-  rankIn(LEADS, p.name) + (waitsForHit(p) ? 1 : 0)
+const presetRank = (p: PresetDef) => rankIn(LEADS, p.name)
+
+const groupOf = (p: PresetDef) => (waitsForHit(p) ? SHOT_GROUP : p.group)
 
 const bigGeometry = (p: PresetDef) =>
   subtleLoop(presetControls(p.patch)) ? 0 : 1
@@ -106,8 +109,9 @@ const bigGeometry = (p: PresetDef) =>
 export const groupPresets = (presets: readonly PresetDef[]) =>
   presets
     .reduce<{ name: string; defs: PresetDef[] }[]>((acc, p) => {
-      const g = acc.find(x => x.name === p.group)
-      if (g === undefined) acc.push({ name: p.group, defs: [p] })
+      const name = groupOf(p)
+      const g = acc.find(x => x.name === name)
+      if (g === undefined) acc.push({ name, defs: [p] })
       else g.defs.push(p)
       return acc
     }, [])

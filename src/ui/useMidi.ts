@@ -6,6 +6,7 @@ import {
   createMidi,
   cueDeckOf,
   faultOf,
+  shotOf,
   fireSlotOf,
   jumpDeckOf,
   presetOf,
@@ -54,6 +55,8 @@ interface MidiSinks {
   // a shallower fault is a different feature — half a fault does not hide a
   // cut, which is the one thing a transition has to do.
   runFault: (name: TransitionName) => (() => void) | undefined
+  // Play a one-shot preset over the board, as hard as the pad was struck.
+  playShot: (name: string, velocity: number) => void
 }
 
 const NO_SINKS: MidiSinks = {
@@ -64,6 +67,7 @@ const NO_SINKS: MidiSinks = {
   tapCue: () => {},
   retrigger: () => {},
   runFault: () => undefined,
+  playShot: () => {},
 }
 
 // Owns the MIDI manager (an imperative Web MIDI subsystem living outside React)
@@ -139,6 +143,11 @@ export function useMidi(
           const release = sinks.runFault(fault)
           if (release === undefined) held.delete(target)
           else held.set(target, release)
+          return
+        }
+        const shot = shotOf(target)
+        if (shot !== null) {
+          sinks.playShot(shot, velocity)
           return
         }
         // Everything left is the whole bay: `fire` is the only action that

@@ -639,14 +639,20 @@ export function App() {
   }
 
   const { bringWords } = eng
+  const playShot = (name: string, level: number) => {
+    const def = PRESET_BY_NAME.get(name)
+    if (def !== undefined) {
+      engineRef.current?.playShot({
+        slots: toEngineSlots(routingsToSlots(def.mod ?? [])),
+        setup: def.patch,
+        level,
+      })
+    }
+  }
   const applyPreset = (name: string, patch: Partial<Controls>) => {
     const def = PRESET_BY_NAME.get(name)
     if (def !== undefined && waitsForHit(def)) {
-      engineRef.current?.playShot({
-        slots: toEngineSlots(routingsToSlots(def.mod ?? [])),
-        setup: patch,
-        level: 1,
-      })
+      playShot(name, 1)
     } else {
       applyMixPreset(name, patch)
       bringWords(patch)
@@ -789,6 +795,7 @@ export function App() {
       // and the cut — the entry carries both, so a pad and a click cannot mean
       // two different things.
       runFault: name => holdFault(name, true),
+      playShot,
     })
   })
 

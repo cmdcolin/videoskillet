@@ -2,7 +2,7 @@ import { CONTROL_KEYS } from '../core/controls'
 import { clamp } from '../core/math'
 import { STAB_HZ_MAX } from '../core/signal/stab'
 import { AUTOMAP_KEYS, SLIDER_BY_KEY, sliderFor, snapToStep } from './controls'
-import { PRESET_BY_NAME, presetLabel } from './presets'
+import { PRESETS, PRESET_BY_NAME, presetLabel, waitsForHit } from './presets'
 import {
   readRecord,
   readStored,
@@ -93,11 +93,13 @@ export type ActionTarget =
   | `cue:${DeckTag}`
   | `jump:${DeckTag}`
   | `fault:${TransitionName}`
+  | `shot:${string}`
 
 const FIRE_PREFIX = 'fire:'
 const CUE_PREFIX = 'cue:'
 const JUMP_PREFIX = 'jump:'
 const FAULT_PREFIX = 'fault:'
+const SHOT_PREFIX = 'shot:'
 
 // The bay's slot count, written here rather than imported: `modSlots.ts` sits
 // *above* this module — it reads SYNC_DIVISIONS out of it — so the number is
@@ -162,7 +164,15 @@ export const ACTIONS: { target: ActionTarget; label: string }[] = [
     target: `${FAULT_PREFIX}${t.name}` as ActionTarget,
     label: `⌁ ${t.label} transition`,
   })),
+  ...PRESETS.filter(waitsForHit).map(p => ({
+    target: `${SHOT_PREFIX}${p.name}` as const,
+    label: `⚡ ${presetLabel(p)}`,
+  })),
 ]
+
+// The one-shot preset a pad plays, or null.
+export const shotOf = (t: ActionTarget): string | null =>
+  t.startsWith(SHOT_PREFIX) ? t.slice(SHOT_PREFIX.length) : null
 
 export const actionLabel = (t: ActionTarget): string =>
   ACTIONS.find(a => a.target === t)?.label ?? t

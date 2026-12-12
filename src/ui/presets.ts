@@ -3714,18 +3714,21 @@ export const PRESETS: PresetDef[] = [
     name: 'degauss',
     group: 'Phosphor / CRT',
     blurb:
-      'The degaussing coil at switch-on. Click it and the coil drives an alternating field across most of the glass: the mask is magnetised first one way and then the other, so the three beams land on the wrong phosphors and a stain swings through the picture, turning hue as it goes, while the coil shakes the raster. Each swing is smaller than the last and the colours settle back within a second or two.',
+      'The degaussing coil at switch-on. Click it and the coil drives an alternating field across most of the glass: the mask is magnetised first one way and then the other, so the three beams land on the wrong phosphors and pull apart, and a stain sweeps across the glass, turning hue as it goes, while the coil shakes the raster. Each swing is smaller than the last and the colours settle back within a second or two.',
     patch: {
       crtPurityX: 0.5,
       crtPurityY: 0.5,
-      crtPuritySize: 1.8,
+      crtPuritySize: 1.2,
       bendShape: 2,
       crtBloom: 0.3,
     },
     mod: [
-      { target: 'crtPurity', source: 'ring', rateHz: 4, depth: 0.3 },
-      { target: 'vSize', source: 'ring', rateHz: 7, depth: 0.03 },
-      { target: 'bendUs', source: 'ring', rateHz: 9, depth: 0.015 },
+      { target: 'crtPurity', source: 'ring', rateHz: 4, depth: 0.5 },
+      { target: 'crtPurityX', source: 'ring', rateHz: 2.5, depth: 0.35 },
+      { target: 'crtPurityY', source: 'ring', rateHz: 1.7, depth: 0.3 },
+      { target: 'crtConverge', source: 'ring', rateHz: 5, depth: 0.3 },
+      { target: 'vSize', source: 'ring', rateHz: 7, depth: 0.04 },
+      { target: 'bendUs', source: 'ring', rateHz: 9, depth: 0.02 },
     ],
   },
   {
