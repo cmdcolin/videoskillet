@@ -94,7 +94,7 @@ device.
         }
         playback.props = {
           node.name = "system_audio"
-          media.class = "Audio/Source/Virtual"
+          media.class = "Audio/Source"
           audio.position = [ FL FR ]
         }
       }
