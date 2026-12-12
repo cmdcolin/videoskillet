@@ -14,12 +14,13 @@ Visit https://videoskillet.com/app/
 double-click to pull back. **The ☰ menu**, top right, holds stills, recording,
 fullscreen and settings.
 
-**The source line**, at the top of the sidebar, has one row for each deck: A,
-and B, which mixes in a second picture. Each row offers pattern, file, camera,
-archive and more, and the lit choice names what is playing. Press pattern again
-for the next test pattern, or archive again for another clip. Press the B tag to
-turn B on or off. To play your own video, drop it on the window, or paste its
-address. Hold Shift while dropping to send it to B.
+**The source line**, at the top of the sidebar, names what each deck is playing:
+A on the left, and B, which mixes in a second picture, on the right. Click
+either name for the list of sources; B's list also turns B off. The fader
+between them sets how much of B you see, and the row of words underneath sets
+how the two combine: an unlocked sum, a dissolve, a wipe (click it again for the
+next shape), a key or an inset. To play your own video, drop it on the window,
+or paste its address. Hold Shift while dropping to send it to B.
 
 **Presets**, below the source line, is a shortlist of whole presets: click one
 and every control it names moves at once.

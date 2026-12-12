@@ -8,27 +8,38 @@ import {
 import { useState } from 'react'
 import { afterEach, describe, expect, test } from 'vitest'
 
+import { DEFAULT_CONTROLS } from '../core/controls'
+import { Listeners } from '../core/listeners'
 import { SOURCE_DESC, SOURCE_MODES } from '../sources/modes'
+import { ControlsContext, ControlStoreContext } from './ControlsContext'
+import { mixLevel, mixModeOf } from './mixModel'
 import { SourceLine } from './SourceLine'
 
+import type { Controls } from '../core/controls'
 import type { SourceBMode, SourceMode } from '../sources/modes'
+import type { ControlsApi } from './ControlsContext'
 
 afterEach(cleanup)
 
-function Harness(props: {
-  a?: SourceMode
-  b?: SourceBMode
-  aName?: string
+const stub = <T,>(fields: Partial<T>): T =>
+  new Proxy(fields, {
+    get: (t, k) => (k in t ? t[k as keyof typeof t] : () => {}),
+  }) as T
+
+function Decks(props: {
+  a: SourceMode
+  b: SourceBMode
+  aName: string
   log: string[]
 }) {
-  const [a, setA] = useState<SourceMode>(props.a ?? 'bars')
-  const [b, setB] = useState<SourceBMode>(props.b ?? 'none')
+  const [a, setA] = useState<SourceMode>(props.a)
+  const [b, setB] = useState<SourceBMode>(props.b)
   return (
     <SourceLine
       a={{
         tag: 'A',
         mode: a,
-        name: props.aName ?? '',
+        name: props.aName,
         select: m => {
           props.log.push(`a:${m}`)
           setA(m)
@@ -48,115 +59,112 @@ function Harness(props: {
   )
 }
 
-function mount(props: Omit<Parameters<typeof Harness>[0], 'log'> = {}) {
+function mount(
+  o: { a?: SourceMode; b?: SourceBMode; aName?: string; board?: Controls } = {},
+) {
   const log: string[] = []
-  render(<Harness {...props} log={log} />)
-  return log
+  const listeners = new Listeners()
+  let board = o.board ?? DEFAULT_CONTROLS
+  const store = { subscribe: listeners.subscribe, get: () => board }
+  const api = stub<ControlsApi>({
+    writeControls: next => {
+      board = next
+      listeners.emit()
+    },
+  })
+  render(
+    <ControlStoreContext value={store}>
+      <ControlsContext value={api}>
+        <Decks
+          a={o.a ?? 'bars'}
+          b={o.b ?? 'bars'}
+          aName={o.aName ?? ''}
+          log={log}
+        />
+      </ControlsContext>
+    </ControlStoreContext>,
+  )
+  return { log, board: () => board }
 }
 
-const row = (tag: string) =>
-  within(screen.getByRole('group', { name: `source ${tag}` })).getAllByRole(
-    'button',
-    { hidden: true },
+const deck = (tag: string) =>
+  screen.getByRole('button', { name: `source ${tag}` })
+
+const menuOf = (tag: string) => {
+  const id = deck(tag).getAttribute('popovertarget') ?? ''
+  const menu = document.getElementById(id)
+  if (menu === null) throw new Error(`no menu for ${tag}`)
+  return within(menu)
+}
+
+const mode = (name: string) => {
+  const found = within(
+    screen.getByRole('radiogroup', { name: 'how A and B combine' }),
   )
-
-const rows = () => ({ a: row('A'), b: row('B') })
-
-const cells = (buttons: HTMLElement[]) =>
-  buttons.filter(el => el.textContent !== 'B')
-
-const cell = (buttons: HTMLElement[], text: string, exact = false) => {
-  const found = buttons.find(el =>
-    exact ? el.textContent === text : el.textContent.startsWith(text),
-  )
-  if (found === undefined) throw new Error(`no cell starting “${text}”`)
+    .getAllByRole('radio')
+    .find(el => el.textContent.startsWith(name))
+  if (found === undefined) throw new Error(`no mode ${name}`)
   return found
 }
 
 describe('the source line', () => {
-  test('lights the pattern that is playing, with a hint that it steps', () => {
-    mount()
-    const lit = rows().a.filter(
-      el => el.getAttribute('aria-pressed') === 'true',
-    )
-    expect(lit.map(el => el.textContent)).toEqual(['bars ›'])
+  test('shows what each deck is playing', () => {
+    mount({ a: 'webcam' })
+    expect(deck('A').textContent).toBe('Acamera▾')
+    expect(deck('B').textContent).toBe('Bbars▾')
   })
 
-  test('steps to the next pattern when the lit one is pressed again', () => {
-    const log = mount()
-    fireEvent.click(cell(rows().a, 'bars'))
-    fireEvent.click(cell(rows().a, 'sweep'))
-    expect(log).toEqual(['a:sweep', 'a:tv static'])
-  })
-
-  test('starts on bars when pattern is pressed from another source', () => {
-    const log = mount({ a: 'webcam' })
-    fireEvent.click(cell(rows().a, 'pattern'))
-    expect(log).toEqual(['a:bars'])
-  })
-
-  test('opens the file picker, the camera and an archive roll in one press each', () => {
-    const log = mount()
-    fireEvent.click(cell(rows().a, 'file'))
-    fireEvent.click(cell(rows().a, 'camera'))
-    fireEvent.click(cell(rows().a, 'archive'))
-    expect(log).toEqual(['a:file', 'a:webcam', 'a:ia-random'])
-  })
-
-  test('names a loaded file in its cell', () => {
+  test('names a loaded file on its deck', () => {
     mount({ a: 'file', aName: 'holiday.mp4' })
-    expect(cell(rows().a, 'holiday').getAttribute('aria-pressed')).toBe('true')
+    expect(deck('A').textContent).toContain('holiday.mp4')
   })
 
-  test('offers the rest in a popover and picks from it', () => {
-    const log = mount()
-    fireEvent.click(cell(rows().a, 'text', true))
+  test('offers every source in the menu and picks from it', () => {
+    const { log } = mount()
+    const titles = menuOf('A')
+      .getAllByRole('button', { hidden: true })
+      .map(el => el.title)
+    expect(SOURCE_MODES.filter(m => !titles.includes(SOURCE_DESC[m]))).toEqual(
+      [],
+    )
+    fireEvent.click(menuOf('A').getByTitle(SOURCE_DESC.teletype))
     expect(log).toEqual(['a:teletype'])
   })
 
-  test('reaches every source from the line', () => {
-    mount()
-    const titles = rows().a.map(el => el.title)
-    const direct: SourceMode[] = [
-      'bars',
-      'sweep',
-      'tv static',
-      'vhs static',
-      'synth',
-      'file',
-      'webcam',
-      'ia-random',
-    ]
-    const missed = SOURCE_MODES.filter(
-      mode => !direct.includes(mode) && !titles.includes(SOURCE_DESC[mode]),
-    )
-    expect(missed).toEqual([])
+  test('offers off on B alone', () => {
+    const { log } = mount()
+    expect(menuOf('A').queryByTitle(SOURCE_DESC.none)).toBeNull()
+    fireEvent.click(menuOf('B').getByTitle(SOURCE_DESC.none))
+    expect(log).toEqual(['b:none'])
   })
 
-  test('draws B the same shape as A while B is off', () => {
-    mount()
-    const { a, b } = rows()
-    expect(cells(b).length).toBe(a.length)
-    expect(
-      b.some(
-        el =>
-          el.getAttribute('aria-pressed') === 'true' && el.textContent !== 'B',
-      ),
-    ).toBe(false)
+  test('moves B in with the fader', () => {
+    const { board } = mount()
+    fireEvent.change(screen.getByRole('slider', { name: 'how much of B' }), {
+      target: { value: '0.4' },
+    })
+    expect(mixLevel(board())).toBeCloseTo(0.4)
   })
 
-  test('turns B on and off from its tag', () => {
-    const log = mount()
-    const tag = () => cell(rows().b, 'B')
-    fireEvent.click(tag())
-    expect(tag().getAttribute('aria-pressed')).toBe('true')
-    fireEvent.click(tag())
-    expect(log).toEqual(['b:bars', 'b:none'])
+  test('lights the way A and B combine and switches it', () => {
+    const { board } = mount()
+    expect(mode('sum').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(mode('key'))
+    expect(mixModeOf(board())).toBe('key')
+    expect(mode('key').getAttribute('aria-checked')).toBe('true')
   })
 
-  test('starts B on whatever is pressed in its row', () => {
-    const log = mount()
-    fireEvent.click(cell(rows().b, 'camera'))
-    expect(log).toEqual(['b:webcam'])
+  test('steps the wipe shape when wipe is pressed again', () => {
+    const { board } = mount()
+    fireEvent.click(mode('wipe'))
+    fireEvent.click(mode('wipe'))
+    expect(board().wipeMode).toBe(2)
+    expect(mode('wipe').textContent).toBe('wipe ↕')
+  })
+
+  test('turns B back on when the mixer is touched with B off', () => {
+    const { log } = mount({ b: 'none' })
+    fireEvent.click(mode('dissolve'))
+    expect(log).toEqual(['b:bars'])
   })
 })

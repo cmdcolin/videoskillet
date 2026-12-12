@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { cx } from './cx'
 import styles from './Popover.module.css'
 
 import type { CSSProperties, ReactNode } from 'react'
@@ -75,6 +76,7 @@ export function Popover(props: {
   // knows the menu just appeared. React's `autoFocus` cannot do it — the field is
   // mounted once, while hidden, and never mounts again.
   onOpen?: () => void
+  align?: 'start' | 'end'
 }) {
   const id = useId()
   const anchorName = `--pop-${id.replaceAll(/\W/g, '')}`
@@ -85,7 +87,7 @@ export function Popover(props: {
       <div
         id={id}
         popover="auto"
-        className={styles.menu}
+        className={cx(styles.menu, props.align === 'start' && styles.start)}
         style={{ positionAnchor: anchorName }}
         onToggle={e => {
           if (e.newState === 'open') onOpen?.()

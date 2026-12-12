@@ -38,6 +38,10 @@
    — and any author declaration beats the UA sheet no matter how specific the UA
    selector is, so a plain `display: flex` here pins the menu open from the
    moment the page loads. */
+.start {
+  left: anchor(left);
+  translate: none;
+}
 .menu:popover-open {
   display: flex;
 }
