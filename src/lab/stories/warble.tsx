@@ -103,7 +103,7 @@ export function WarblePanel({
           Bass hit
         </button>
       </div>
-      <div className={styles.row}>
+      <div className={`${styles.row} ${styles.choice}`}>
         <button
           type="button"
           aria-pressed={!regulated}

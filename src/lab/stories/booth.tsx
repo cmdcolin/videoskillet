@@ -111,7 +111,7 @@ export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
           Hold for clean
         </button>
       </div>
-      <div className={styles.row}>
+      <div className={`${styles.row} ${styles.choice}`}>
         {LOOKS.map((l, i) => (
           <button
             key={l.name}

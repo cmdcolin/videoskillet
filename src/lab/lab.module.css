@@ -503,6 +503,23 @@
   color: var(--ctl-on-fg);
 }
 
+.lab .choice button {
+  border-color: var(--border-quiet);
+  background: none;
+  color: var(--fg3);
+}
+
+.lab .choice button:hover {
+  border-color: var(--border-hover);
+  color: var(--fg);
+}
+
+.lab .choice button[aria-pressed='true'] {
+  border-color: var(--border);
+  background: var(--chosen-bg);
+  color: var(--fg);
+}
+
 .fileButton {
   display: inline-flex;
   align-items: center;
