@@ -1,5 +1,9 @@
 ---
 import Island from '../../../src/main.tsx'
+
+const bridge =
+  import.meta.env.DEV &&
+  (await import('../../../scripts/serve/ytdlp.ts')).hasYtdlp()
 ---
 
 <!doctype html>
@@ -7,6 +11,7 @@ import Island from '../../../src/main.tsx'
   <head>
     <meta charset="UTF-8" />
     <meta name="darkreader-lock" />
+    {(await bridge) && <meta name="videoskillet-bridge" content="ytdlp" />}
     <!-- viewport-fit=cover so env(safe-area-inset-*) reports the notch/home-bar
          insets the panel pads itself away from -->
     <meta
