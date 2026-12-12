@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { Help } from '../Help'
 import styles from '../lab.module.css'
 import mallet from '../photos/mallet.webp?url'
-import { smack } from '../smack'
+import { primeSmack, smack } from '../smack'
 
 const RAISED = 'rotate(-6deg)'
 const STRUCK = 'rotate(-26deg)'
@@ -31,6 +31,7 @@ export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
   }
 
   const swing = () => {
+    primeSmack()
     const el = button.current
     if (el === null) {
       knock()
