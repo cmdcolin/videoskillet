@@ -14,9 +14,9 @@ imageAlt:
 ---
 
 We turned the preset list into a gallery! Every preset now has a tile with a
-still of its look, so you can see what "vertical roll" or "rainbow smear"
-does before you click it, and the tiles work on a phone too.
-[Open the app](/app/) and look under Presets.
+still of its look, so you can see what "vertical roll" or "rainbow smear" does
+before you click it, and the tiles work on a phone too. [Open the app](/app/)
+and look under Presets.
 
 ## Browsing
 
@@ -49,8 +49,12 @@ When you pick one of the presets we built around the video synth, we now put the
 synth on B, as its tile shows. If B already holds your own file, camera or
 screen share, we ask before we replace it.
 
-The macaw in the tiles is by Bjørn Christian Tørrissen, from
+The tiles first showed a macaw by Bjørn Christian Tørrissen, from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Portrait_of_a_Macaw.jpg)
-under CC BY 3.0. The screenshot in this post shows our first photo, by
+under CC BY 3.0. They now show Nathalia Novaes on the Chromat Spring-Summer 2018
+runway, from
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nathalia_Novaes_modeling_Chromat_Spring-Summer_2018,_headshot.jpg)
+under CC BY-SA 3.0, credited to Chromat. The screenshot in this post shows our
+first photo, by
 [Stephon Joseph](<https://commons.wikimedia.org/wiki/File:500px_photo_(42740396).jpeg>),
-also under CC BY 3.0.
+under CC BY 3.0.
