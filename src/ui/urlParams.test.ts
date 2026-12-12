@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { CONTROL_KEYS, DEFAULT_CONTROLS, LANDING_LOOK } from '../core/controls'
+import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { HOME_SOURCE, SOURCE_B_MODES, SOURCE_MODES } from '../sources/modes'
 import { TELETYPE_DEFAULT, TELETYPE_MAX } from '../sources/teletype'
 import { ALL_SLIDERS, sliderFor } from './controls'
@@ -27,9 +27,9 @@ import type { SessionState } from './urlParams'
 const vhs = PRESETS.find(p => p.name === 'vhs')
 
 describe('session params', () => {
-  it('lands a bare load on the landing look', () => {
+  it('lands a bare load on stock', () => {
     const p = parseSessionParams('')
-    expect(p.controls).toEqual(LANDING_LOOK)
+    expect(p.controls).toEqual({})
     expect(p.src).toBe(null)
     expect(p.vapor).toEqual({
       speedA: SPEED_DEFAULT,
@@ -37,17 +37,6 @@ describe('session params', () => {
       reverb: REVERB_DEFAULT,
       dry: DRY_DEFAULT,
     })
-  })
-
-  it('keeps a shared link clean of the landing look', () => {
-    // ?set omits controls sitting at their default, so folding B in here would
-    // dirty the very look the link was made to reproduce.
-    expect(parseSessionParams('?set=noiseIre:9').controls).toEqual({
-      noiseIre: 9,
-    })
-    expect(parseSessionParams('?preset=vhs').controls.bGain).toBe(
-      DEFAULT_CONTROLS.bGain,
-    )
   })
 
   it('reads the burst a link opens on', () => {
@@ -105,14 +94,10 @@ describe('session params', () => {
   })
 
   it('asks for nothing when the named preset is gone', () => {
-    // A link outliving a retired preset asked for that preset. Falling back to
-    // the landing look would silently hand it a different picture instead.
     expect(parseSessionParams('?preset=no-such-preset').controls).toEqual({})
   })
 
-  it('asks for a roll, and keeps the landing look out of it', () => {
-    // The roll itself is applied by the caller; a link asking for one is not a
-    // bare load, so the landing look must not land underneath it.
+  it('asks for a roll and leaves the roll to the caller', () => {
     const p = parseSessionParams('?surprise')
     expect(p.surprise).toBe(true)
     expect(p.controls).toEqual({})
@@ -120,9 +105,7 @@ describe('session params', () => {
   })
 
   it('takes a seed for the session\u2019s rolls, and nothing else from it', () => {
-    // A seed says where the numbers come from, not what is on the board: a link
-    // carrying one alone is still a bare load and still opens on the landing
-    // look, which is what every other link that names no controls does.
+    // A seed says where the numbers come from, not what is on the board.
     const p = parseSessionParams('?seed=1234')
     expect(p.seed).toBe(1234)
     expect(p.controls).toEqual(parseSessionParams('').controls)
@@ -620,7 +603,7 @@ describe('session round trip', () => {
     ).toBe('')
     expect(parseSessionParams('?set=').controls).toEqual({})
     expect(parseSessionParams('?p=').controls).toEqual({})
-    expect(parseSessionParams('').controls).toEqual(LANDING_LOOK)
+    expect(parseSessionParams('').controls).toEqual({})
   })
 })
 

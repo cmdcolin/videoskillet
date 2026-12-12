@@ -338,7 +338,7 @@ export const DEFAULT_CONTROLS = {
   bDropoutLenUs: 5, // mean dropout length on B's feed
   // dirty mixer (source B, non-genlocked)
   aGain: 1, // A level on the summing bus, signed (negative inverts A)
-  bGain: 0, // defaults are the clean baseline; the landing look adds B on top
+  bGain: 0,
   bRing: 0,
   mixPot: 0, // dirty sum through a passive pot crossfader instead of the bus faders
   mixPotPos: 0.5, // that crossfader's wiper: 0 all A, 1 all B
@@ -507,33 +507,9 @@ export function checkControls(
   return { values, write }
 }
 
-// What a bare load lands on, layered over the defaults: a whisper of source B
-// summed into the composite, so the mixer is visibly doing something on
-// arrival. Deliberately *not* folded into DEFAULT_CONTROLS — `clean` and
-// hold-to-compare both mean stock, and neither should carry it.
-//
-// It lives beside the schema rather than in urlParams (which is what applies
-// it) because the panel has to know it too: see atRest below.
-export const LANDING_LOOK: Partial<Controls> = { bGain: 0.16 }
-
-// Whether a control is sitting where nobody put it — on stock, or on the
-// landing look's value for it.
-//
-// Two resting values rather than one, because the app has two states it can
-// arrive in without anyone having touched anything, and the panel's "you have
-// changed something" signals are all derived by comparison: the "This look"
-// section, a stage's `• N` on the chain map, a group's amber dot. Against
-// DEFAULT_CONTROLS alone, every bare load opened with the mixer stage lit amber
-// and a one-row "This look" listing a B gain the visitor had never seen, under
-// a caption inviting them to pick a preset and start.
-//
-// The seam this leaves is deliberate: a *row's* ↺ still means "off stock" and
-// still puts the control back to DEFAULT_CONTROLS, because that is the question
-// a single row is answering — where is this knob against the clean signal. This
-// is the other question, the one the summaries ask: has anything been done
-// here. Only the summaries use it.
+// Whether a control is sitting where nobody put it.
 export const atRest = (value: number, key: ControlKey) =>
-  value === DEFAULT_CONTROLS[key] || value === LANDING_LOOK[key]
+  value === DEFAULT_CONTROLS[key]
 
 // What a whole-board replacement by stock must leave alone: where you are
 // looking, and how fast time is running there. The stab gate (signal/stab.ts)

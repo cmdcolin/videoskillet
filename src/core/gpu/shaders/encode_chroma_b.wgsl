@@ -1,7 +1,7 @@
 // Source B's encoder chroma bandlimit, precomputed over B's active raster.
 // mix_b's three consumers (dirty sum, genlocked dissolve, PiP inset) each ran
 // this FIR per output sample with unstaged storage reads — 33 vec4f loads per
-// picture sample, the most bandwidth-hungry thing the landing look does. Here
+// picture sample, the most bandwidth-hungry thing a B mix does. Here
 // it runs once per B sample with workgroup tiling, and the consumers read one
 // vec2f. The fold below matches bChroma's old summation order exactly, so the
 // consumers see bit-identical values.

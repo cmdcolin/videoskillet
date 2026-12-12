@@ -129,7 +129,7 @@ const {
 //
 // `--look` takes a whole address bar, and giving it to `parseSessionParams`
 // rather than picking `p=` out with a regex is what makes the two agree: the
-// same layering (landing look, then preset, then `p=`, then `set=`), the same
+// same layering (preset, then `p=`, then `set=`), the same
 // checksum on the packed form, and — the part a regex was never going to reach
 // — the same `mod=`, `src=`, `seed=` and caption. A link whose motion lives in
 // the bay used to render at its resting frame, which is the same shape of bug
@@ -155,9 +155,8 @@ function session() {
     console.error(`no preset named ${preset}`)
     Deno.exit(2)
   }
-  // The preset rides in the query as well, so the parse does not take a
-  // `--preset` with no `--look` for a bare load and lay the landing look's
-  // whisper of B over it. A `?preset=` link carries none.
+  // The preset rides in the query as well, so the parse reads it the way it
+  // reads a `?preset=` link.
   const parsed = parseSessionParams(
     preset === undefined
       ? search

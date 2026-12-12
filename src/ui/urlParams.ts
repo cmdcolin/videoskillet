@@ -6,7 +6,7 @@
 // It is also what `scripts/shot.mjs` and every verification harness drive the
 // app with, so a silent change here breaks them with no test to say so.
 
-import { CONTROL_KEYS, DEFAULT_CONTROLS, LANDING_LOOK } from '../core/controls'
+import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { clamp, clamp01 } from '../core/math'
 import { HOME_SOURCE, SOURCE_B_MODES, SOURCE_MODES } from '../sources/modes'
 import { isPoolMode } from '../sources/pools'
@@ -124,8 +124,8 @@ const NAMED = 'set'
 export type LookForm = 'named' | 'packed'
 
 export interface SessionParams {
-  // Every control the link asks for, already layered: the landing look or the
-  // named preset, then the link's own look on top. One patch, so the caller
+  // Every control the link asks for, already layered: the named preset, then
+  // the link's own look on top. One patch, so the caller
   // makes one write.
   controls: Partial<Controls>
   src: SourceMode | null
@@ -309,20 +309,11 @@ export function parseSessionParams(search: string): SessionParams {
   const modParam = q.get('mod')
   const snowParam = q.get('snow')
   const presetName = q.get('preset')
-  // Gated on the *params*, not on the lookup: a link naming a preset that has
-  // since been retired asked for that preset and got nothing, which is not the
-  // same as asking for nothing and getting the landing look.
-  const bare =
-    setParam === null &&
-    packedParam === null &&
-    presetName === null &&
-    !q.has('surprise')
   const preset =
     presetName === null ? undefined : PRESET_BY_NAME.get(presetName)
   const packed = packedParam === null ? {} : unpackControls(packedParam)
   return {
     controls: {
-      ...(bare ? LANDING_LOOK : {}),
       // A preset is a full control set, not a patch — it resets what it does
       // not name — so the look has to layer on top of it, in that order.
       ...(preset === undefined ? {} : presetControls(preset.patch)),
@@ -477,10 +468,8 @@ export function writeSessionParams(
     k => state.controls[k] !== DEFAULT_CONTROLS[k],
   ).map(k => `${k}:${short(state.controls[k])}`)
   // Always emitted, even empty. A link is a statement about a session, so "this
-  // look is stock" has to stay distinguishable from no query at all, which is
-  // someone arriving for the first time and getting the landing look. Without
-  // the marker, copying a link while on `clean` handed the reader source B
-  // mixed in rather than the clean picture on screen.
+  // look is stock" stays distinguishable from no query at all, which is someone
+  // arriving for the first time.
   //
   // Under one name at a time, so no staler copy of the look rides along beside
   // the live one.

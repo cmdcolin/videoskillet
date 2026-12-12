@@ -73,9 +73,7 @@ export interface Board {
 }
 
 // Every control the look moves, in signal-path order, against the value it
-// would rest at. Off `atRest` rather than off `DEFAULT_CONTROLS` so a bare load
-// reports an empty board — the same question the look menu and the chain map's
-// counts ask, answered the same way.
+// would rest at.
 export const boardControls = (controls: Controls): BoardControl[] =>
   ALL_SLIDERS.filter(s => !atRest(controls[s.key], s.key)).map(s => ({
     group: groupOf(s.key)?.name ?? '',

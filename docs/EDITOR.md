@@ -886,9 +886,9 @@ than writing a track that drifts.
 
 **`--look` takes the link whole and reads it with the app's own parser.**
 `parseSessionParams` is what the app boots from, so the CLI gets the same
-layering (landing look, then preset, then `p=`, then `set=`), the same checksum
-on the packed form, and the three things a regex was never going to reach: the
-modulation bay, the source mode and the seed.
+layering (preset, then `p=`, then `set=`), the same checksum on the packed form,
+and the three things a regex was never going to reach: the modulation bay, the
+source mode and the seed.
 
 The bay is the one that was a bug rather than a gap. Every demo in the README
 carries a `?mod=`, and a routing that never reached the engine rendered the look

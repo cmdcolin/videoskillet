@@ -748,21 +748,11 @@ await phase('reset', {}, async page => {
     `the reset moved the magnifier from ${aimed} to ${after.controls.crtZoom} — where you are looking is not part of the look`,
   )
   const off = Object.keys(after.controls).filter(
-    k => k !== 'crtZoom' && k !== 'bGain' && after.controls[k] !== stock[k],
+    k => k !== 'crtZoom' && after.controls[k] !== stock[k],
   )
   check(
     off.length === 0,
     `the reset left controls off stock: ${off.slice(0, 6).join(', ')}`,
-  )
-  // The one control a bare load is deliberately off stock on: it arrives with B
-  // summed into the composite so the mixer is visibly doing something
-  // (controls.ts › LANDING_LOOK), and that is kept out of DEFAULT_CONTROLS
-  // precisely because clean and hold-to-compare both mean stock. So the board
-  // the app booted on is not the board a reset lands on, and the difference is
-  // this control going *to* stock rather than back to where it started.
-  check(
-    after.controls.bGain === 0,
-    `the reset left the landing look's B gain at ${after.controls.bGain} rather than taking it to stock`,
   )
 
   // One step, not three: everything the button wiped comes back together, which

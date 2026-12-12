@@ -84,7 +84,7 @@ const CYCLE_PERIOD_MS = 60_000
 // A clip on slot A and a look that actually costs something. Feedback, phosphor
 // and extra dub generations are the passes that make a frame expensive, and an
 // expensive frame is the precondition for the queue growth this is looking for —
-// a soak on the landing look would exercise the cheap path and prove little.
+// a soak on a bare load would exercise the cheap path and prove little.
 const LOOK = 'fbMix:0.45,cfbMix:0.3,phosphor:0.6,crtGlow:0.7,dubGens:3'
 const target = `${url}?src=${src}&set=${LOOK}`
 

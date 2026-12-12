@@ -43,13 +43,6 @@ describe('boardControls', () => {
     const rows = boardControls({ ...DEFAULT_CONTROLS, frameLock: 1 })
     expect(rows[0]!.value).toBe(def.choices?.[1])
   })
-
-  // atRest, not DEFAULT_CONTROLS: the landing look moves bGain before anyone
-  // has touched anything, and a dump that opened by reporting it would be
-  // describing a board the visitor did not build.
-  it('leaves the landing look off an untouched board', () => {
-    expect(boardControls({ ...DEFAULT_CONTROLS, bGain: 0.16 })).toEqual([])
-  })
 })
 
 describe('boardText', () => {
