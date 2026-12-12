@@ -4,10 +4,10 @@ date: 2026-12-12
 summary:
   We wired sound into our simulated TV. Play a track, talk into the mic or share
   a tab, and the picture swells, bends, rolls and tears on the beat.
-image: /blog/audio-layer-vhs-poster.webp
+image: /blog/audio-youtube-hero.webp
 imageAlt:
-  A woman holding a glass orb on a worn VHS tape, her hair and the edge of the
-  frame bent into a wave by a kick drum.
+  A YouTube tab playing a night portrait in Paris, with the sound of its kick
+  drums crossing to a videoskillet tab, where the same portrait bends inward.
 look: '#vurl=https://myloveydove.com/videoskillet/sources/paris-night-portrait.webm&set=audioSagUs:40,hvRing:0.6'
 ---
 
