@@ -804,6 +804,29 @@
   text-align: right;
 }
 
+@container clicker (min-width: 28rem) {
+  .listings {
+    grid-template-rows: repeat(6, auto);
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    column-gap: var(--space-xs);
+  }
+
+  .lab .listings button {
+    display: grid;
+    grid-template-columns: 1.6em 1fr;
+    gap: 0 0.4em;
+    padding-block: 3px;
+    line-height: 1.2;
+  }
+
+  .listings span {
+    grid-column: 2;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
 .about summary {
   color: var(--muted);
   cursor: pointer;

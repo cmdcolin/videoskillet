@@ -595,8 +595,8 @@ export function ClickerPanel({
     }
   }
   const mallet = useMallet(perch, thump)
-  const show =
-    on && showing?.channel === number ? showOfCut(showing.url) : undefined
+  const onAir = on ? STATIONS.get(number) : undefined
+  const show = showing?.channel === number ? showOfCut(showing.url) : undefined
 
   const toggleCaptions = () => {
     press()
@@ -708,11 +708,16 @@ export function ClickerPanel({
       </ul>
       <PhotoCredits />
       {mallet.element}
-      {note === null || show === undefined
+      {note === null || onAir === undefined
         ? null
         : createPortal(
             <>
-              Now on {number}: <a href={show.url}>{show.title}</a>
+              Now on {number}, {onAir.name}
+              {show === undefined ? null : (
+                <>
+                  : <a href={show.url}>{show.title}</a>
+                </>
+              )}
             </>,
             note,
           )}
