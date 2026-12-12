@@ -158,3 +158,21 @@ jobs:
       - run: node scripts/jsrpack.mjs
       - run: deno publish
         working-directory: jsr
+
+  # The same staged engine, compiled to JavaScript. It publishes through the
+  # trusted publisher registered for this workflow file with `npm trust github`,
+  # so no token is stored. It waits on `bundle` like the JSR job.
+  npm:
+    needs: bundle
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: node scripts/npmpack.mjs
+      - run: npm publish --access public
+        working-directory: npm

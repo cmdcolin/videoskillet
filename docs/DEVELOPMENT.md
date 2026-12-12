@@ -1343,7 +1343,8 @@ until both repos have landed it.
   `main`, a checkout behind origin, and a version at or below origin's highest
   tag.
 - It then runs lint, `sync:check --strict`, format, the compiler check,
-  typecheck, the tests, the build and, for a release, `jsr:check`. A
+  typecheck, the tests, the build and, for a release, `jsr:check` and
+  `npm:pack`. A
   `docshots:check` failure only warns.
 - A release pushes the work and waits for CI's `check` and `render` jobs before
   it bumps the version. After the final push, the script waits for every
