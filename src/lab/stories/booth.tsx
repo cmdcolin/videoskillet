@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { ChoiceGroup } from '../ChoiceGroup'
 import styles from '../lab.module.css'
 import { COLOUR_WALKS, NEGATIVE_ZEBRA, WARM_TORN_SHADOWS, wear } from '../looks'
 
@@ -111,18 +112,12 @@ export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
           Hold for clean
         </button>
       </div>
-      <div className={`${styles.row} ${styles.choice}`}>
-        {LOOKS.map((l, i) => (
-          <button
-            key={l.name}
-            type="button"
-            aria-pressed={i === chosen}
-            onClick={() => setChosen(i)}
-          >
-            {l.name}
-          </button>
-        ))}
-      </div>
+      <ChoiceGroup
+        label="Look"
+        options={LOOKS.map(l => l.name)}
+        value={chosen}
+        onChange={setChosen}
+      />
       {cameraError === '' ? null : (
         <p className={styles.error}>{cameraError}</p>
       )}

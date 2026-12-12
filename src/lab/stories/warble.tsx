@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ROOM, useBroadcast } from '../broadcast'
+import { ChoiceGroup } from '../ChoiceGroup'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
 import { bassHit, technoLoop } from '../techno'
@@ -115,22 +116,12 @@ export function WarblePanel({
           Bass hit
         </button>
       </div>
-      <div className={`${styles.row} ${styles.choice}`}>
-        <button
-          type="button"
-          aria-pressed={!regulated}
-          onClick={() => setRegulated(false)}
-        >
-          Shared supply
-        </button>
-        <button
-          type="button"
-          aria-pressed={regulated}
-          onClick={() => setRegulated(true)}
-        >
-          Regulated supply
-        </button>
-      </div>
+      <ChoiceGroup
+        label="Power supply"
+        options={['Shared supply', 'Regulated supply']}
+        value={regulated ? 1 : 0}
+        onChange={v => setRegulated(v === 1)}
+      />
       <label>
         Volume
         <input
