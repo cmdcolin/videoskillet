@@ -550,13 +550,13 @@ Four smaller items sit next to this:
   ghost and the snow. The cable itself now runs after the OSD and the enhancer
   (`cable.wgsl`). Moving the rest means splitting the channel's last generation.
 - **A fractional Y/C delay.** `ycDelayNs` rounds to whole samples, about 70 ns,
-  so the LFO on `late chroma spin` moves the colour a pixel at a time.
-  Rotating the carrier by the fraction does not help: the burst rotates with it
-  and the set cancels the rotation, and the envelope, which moves in
-  whole-sample steps, stays where it was. The fix that works demodulates against
-  `carrier(n)`, interpolates the baseband by the fraction and remodulates.
-  Catmull-Rom on the modulated carrier loses about 12% of its amplitude at a
-  half-sample, which would pump saturation with the LFO.
+  so the LFO on `late chroma spin` moves the colour a pixel at a time. Rotating
+  the carrier by the fraction does not help: the burst rotates with it and the
+  set cancels the rotation, and the envelope, which moves in whole-sample steps,
+  stays where it was. The fix that works demodulates against `carrier(n)`,
+  interpolates the baseband by the fraction and remodulates. Catmull-Rom on the
+  modulated carrier loses about 12% of its amplitude at a half-sample, which
+  would pump saturation with the LFO.
 - **The RF faults on dubs.** The cable faults act once, on the generation the
   set plays back (`lastGen`). The tuner, ghost and ingress still run once per
   generation. They should act once as well, but the shader runs them ahead of
