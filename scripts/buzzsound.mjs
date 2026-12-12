@@ -46,9 +46,14 @@ await page.setViewport({ width: 1000, height: 700 })
 page.on('console', m => console.log('[page]', m.text().slice(0, 300)))
 page.on('pageerror', e => console.log('[pageerror]', String(e).slice(0, 300)))
 
+await page.goto(`${base}?set=buzzLevel:0.9`, { waitUntil: 'networkidle0' })
+
 // Catch the node on construction — it is the only handle to a graph that is
-// deliberately not reachable from the app's own analyser.
-await page.evaluateOnNewDocument(() => {
+// deliberately not reachable from the app's own analyser. The hook goes in
+// after load, in the page's own realm. Installed before load, it ran in
+// Firefox's sandbox, threw "Permission denied to access property length", and
+// the node came up silent. Sound starts below, so the node is built after this.
+await page.evaluate(() => {
   const Real = window.AudioWorkletNode
   window.AudioWorkletNode = class extends Real {
     constructor(ctx, name, opts) {
@@ -62,8 +67,6 @@ await page.evaluateOnNewDocument(() => {
     }
   }
 })
-
-await page.goto(`${base}?set=buzzLevel:0.9`, { waitUntil: 'networkidle0' })
 
 // The app comes up silent whatever `?set=` asks for — a page that makes noise on
 // its own is one people close — so the switch the Sound stage owns is thrown
