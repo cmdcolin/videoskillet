@@ -1,6 +1,7 @@
 # Build on the engine
 
-The engine that runs the app is a package on JSR,
+The engine that runs the app is a package on npm,
+[`videoskillet`](https://www.npmjs.com/package/videoskillet), and on JSR,
 [`@videoskillet/videoskillet`](https://jsr.io/@videoskillet/videoskillet). It
 runs the whole signal path on a canvas you give it, so you can build a page with
 your own controls around the same simulated TV.
@@ -31,11 +32,14 @@ file of the app the rule lets the lab import.
 ## Installing
 
 ```
+npm install videoskillet
 deno add jsr:@videoskillet/videoskillet
 npx jsr add @videoskillet/videoskillet
 ```
 
-The engine needs a browser with WebGPU.
+The engine needs a browser with WebGPU. The examples below import from
+`@videoskillet/videoskillet`, the JSR name; on npm, import from `videoskillet`
+instead.
 
 ## Starting an engine
 

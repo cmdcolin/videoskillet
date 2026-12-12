@@ -11,13 +11,13 @@ imageAlt:
   yellow-green leaves behind it.
 ---
 
-We publish our engine as a package! Here is your webcam on a TV with smeary
-colour trails:
+We publish our engine on npm as `videoskillet`! Here is your webcam on a TV with
+smeary colour trails:
 
 ```html
 <canvas width="960" height="720"></canvas>
 <script type="module">
-  import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+  import { Engine } from 'https://esm.sh/videoskillet@2'
 
   const video = document.createElement('video')
   video.muted = true
@@ -37,6 +37,10 @@ colour trails:
   })
 </script>
 ```
+
+Run `npm install videoskillet` to use it with your own bundler, or import it
+from esm.sh as above. Deno users can add the same engine from JSR with
+`deno add jsr:@videoskillet/videoskillet`.
 
 See what else it can do in [the lab](/lab/), where every experiment has a Code
 button, or read [Build on the engine](/guide/engine/).
