@@ -75,6 +75,8 @@
     "jsr": "node scripts/jsrpack.mjs",
     "jsr:check": "node scripts/jsrpack.mjs && cd jsr && deno publish --dry-run --allow-dirty",
     "jsr:publish": "node scripts/jsrpack.mjs && cd jsr && deno publish --allow-dirty",
+    "npm:pack": "node scripts/npmpack.mjs",
+    "npm:publish": "node scripts/npmpack.mjs && cd npm && npm publish",
     "firebase-deploy": "firebase deploy --only firestore:rules",
     "firebase-deploy:functions": "firebase deploy --only functions",
     "test:rules": "firebase emulators:exec --only firestore --project ntscjs-rules-test \"vitest run firestoreRules && vitest run --root functions\"",
