@@ -289,7 +289,7 @@ function MixerLoopDrawing({
               right={right}
               title={
                 pick.selected === 'ring'
-                  ? 'gain per lap and ring products'
+                  ? 'gain and ring products'
                   : 'loop gain per lap'
               }
               grid={[0]}

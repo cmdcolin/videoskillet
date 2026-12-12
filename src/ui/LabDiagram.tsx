@@ -156,12 +156,14 @@ export function LabDrawing({
   name,
   start,
   resets = [],
+  setup = [],
   onChange,
   children,
 }: {
   name: string
   start: Controls
   resets?: readonly LabReset[]
+  setup?: readonly ControlKey[]
   onChange: (controls: Controls) => void
   children: ReactNode
 }) {
@@ -171,12 +173,15 @@ export function LabDrawing({
   const [held, setHeld] = useState<ReadonlyMap<string, Controls>>(
     () => new Map(),
   )
+  const faults = (keys: readonly ControlKey[]) =>
+    keys.filter(key => !setup.includes(key))
   const atStock = (keys: readonly ControlKey[]) =>
-    keys.every(key => atRest(board[key], key))
+    faults(keys).every(key => atRest(board[key], key))
   const bypass: Bypass = {
     state: (id, keys) =>
       !atStock(keys) ? 'faulting' : held.has(id) ? 'bypassed' : 'stock',
-    toggle: (id, keys) => {
+    toggle: (id, all) => {
+      const keys = faults(all)
       const now = store.get()
       const saved = held.get(id)
       const next = { ...now }

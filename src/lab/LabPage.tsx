@@ -4,6 +4,8 @@ import { EARS_AT_REST } from './aerial'
 import { CodePanel, CodeToggle } from './CodePanel'
 import styles from './lab.module.css'
 import { NoticeContext, PICTURE_FAILED } from './notice'
+import { useOwnPicture } from './ownPicture'
+import { PictureChoice } from './PictureChoice'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
 import { TvSet } from './TvSet'
@@ -67,12 +69,34 @@ export function LabPage() {
 
   const portrait = useRef<ImageBitmap | null>(null)
   const portraitTimer = useRef(0)
+  const offered = useRef<Picture | null>(null)
+  const mine = useRef<Picture | null>(null)
 
-  const show = (picture: Picture) => {
-    clearTimeout(portraitTimer.current)
+  const put = (picture: Picture) => {
     setSource(picture.kind)
     showPicture(picture)
   }
+
+  const show = (picture: Picture) => {
+    clearTimeout(portraitTimer.current)
+    offered.current = picture
+    if (mine.current === null) put(picture)
+  }
+
+  const own = useOwnPicture(picture => {
+    mine.current = picture
+    const next = picture ?? offered.current
+    if (next !== null) put(next)
+  }, setWarning)
+
+  useEffect(() => {
+    const paste = (e: ClipboardEvent) => {
+      const file = e.clipboardData?.files[0]
+      if (file !== undefined) own.openFile(file)
+    }
+    window.addEventListener('paste', paste)
+    return () => window.removeEventListener('paste', paste)
+  })
 
   const showPortrait = (graceMs = 0) => {
     clearTimeout(portraitTimer.current)
@@ -168,11 +192,23 @@ export function LabPage() {
             <h1>{story.name}</h1>
             <CodeToggle open={code} onToggle={toggleCode} />
           </header>
-          <div className={styles.body}>
+          <div
+            className={styles.body}
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => {
+              const file = e.dataTransfer.files[0]
+              if (file !== undefined) {
+                e.preventDefault()
+                own.openFile(file)
+              }
+            }}
+          >
             <TvSet
               antenna={drives ? { ears, onEars: setEars } : undefined}
               onPerch={setPerch}
               onNote={setNote}
+              picker={<PictureChoice own={own} />}
+              ownPicture={own.from !== 'station'}
               power={{
                 on,
                 onPower: () => {

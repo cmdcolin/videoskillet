@@ -117,6 +117,8 @@ interface TvSetProps {
   power?: { on: boolean; onPower: () => void }
   onPerch: (perch: HTMLElement | null) => void
   onNote: (note: HTMLElement | null) => void
+  picker: ReactNode
+  ownPicture: boolean
   children: ReactNode
 }
 
@@ -152,6 +154,8 @@ export function TvSet({
   power,
   onPerch,
   onNote,
+  picker,
+  ownPicture,
   children,
 }: TvSetProps) {
   const [set, setSet] = useState(storedSet)
@@ -179,6 +183,7 @@ export function TvSet({
         )}
       </div>
       <div className={styles.credit}>
+        {picker}
         <div className={styles.setChoice} role="radiogroup" aria-label="TV set">
           {SETS.map(({ name, label }) => (
             <button
@@ -192,7 +197,7 @@ export function TvSet({
             </button>
           ))}
         </div>
-        <span ref={onNote} className={styles.nowShowing} />
+        <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
         <span>
           Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
           {credit.licenceUrl === undefined ? (

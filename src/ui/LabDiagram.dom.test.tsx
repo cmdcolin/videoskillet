@@ -173,6 +173,21 @@ describe('the stage boxes on a lab drawing', () => {
     expect(screen.getByRole('button', { name: 'hold A9' })).toBeDefined()
   })
 
+  test('leave the story setup out of the stage lamps', () => {
+    render(
+      <LabDrawing
+        name={String(Math.random())}
+        start={{ ...DEFAULT_CONTROLS, cgMix: 1, cgScale: 4 }}
+        setup={['cgMix', 'cgFill', 'cgScale']}
+        onChange={() => {}}
+      >
+        <ChyronBends />
+      </LabDrawing>,
+    )
+    expect(screen.queryByRole('switch', { name: 'raster' })).toBeNull()
+    expect(screen.queryByRole('switch', { name: 'mix' })).toBeNull()
+  })
+
   test('draw no help line under the drawing', () => {
     mount(<MixerLoopBends />, { cfbMix: 0.6 })
     fireEvent.click(screen.getByRole('switch', { name: 'fader' }))

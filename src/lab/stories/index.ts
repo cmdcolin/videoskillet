@@ -59,7 +59,7 @@ export const STORIES: readonly Story[] = [
     id: 'booth',
     name: 'Your camera on a TV',
     group: 'Watch TV',
-    says: 'Your camera or a photo of your own goes in as the source. Holding the clean button previews the picture with every control at rest, without losing the effect.',
+    says: 'Three looks over a picture of your own. Camera and Your file under the set put your camera, a video or a photo on the screen, and the picture stays there on every other story too. Holding the clean button previews the picture with every control at rest, without losing the effect.',
     Panel: BoothPanel,
   },
   {

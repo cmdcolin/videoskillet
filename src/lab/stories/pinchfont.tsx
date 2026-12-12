@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ChyronBends, LabDrawing } from '../../ui/LabDiagram'
@@ -6,11 +6,13 @@ import { useBroadcast } from '../broadcast'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
 
+import type { ControlKey } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 const STATION = 2
 const WORDS = 'SATURDAY MORNING'
+const MAX_WORDS = 20
 
 const START = {
   ...DEFAULT_CONTROLS,
@@ -26,6 +28,16 @@ const START = {
   cgPageAddr: 2,
 }
 
+const SETUP: readonly ControlKey[] = [
+  'cgMix',
+  'cgFill',
+  'cgX',
+  'cgY',
+  'cgScale',
+  'cgEdgeX',
+  'cgEdgeY',
+]
+
 const RESETS: readonly LabReset[] = [
   {
     label: 'all lines',
@@ -40,19 +52,35 @@ export function PinchfontPanel({
 }: StoryProps) {
   useBroadcast(engine, STATION, showPicture, showPortrait)
 
+  const [words, setWords] = useState(WORDS)
+
   useEffect(() => {
     engine.applyControls(START)
     engine.setModSlots([])
-    engine.setCaption(WORDS)
-    return () => engine.setCaption('')
   }, [engine])
+
+  useEffect(() => {
+    engine.setCaption(words)
+    return () => engine.setCaption('')
+  }, [engine, words])
 
   return (
     <div className={styles.drawing}>
+      <label className={styles.caption}>
+        Caption
+        <input
+          type="text"
+          value={words}
+          maxLength={MAX_WORDS}
+          spellCheck={false}
+          onChange={e => setWords(e.currentTarget.value)}
+        />
+      </label>
       <LabDrawing
         name="pinchfont"
         start={START}
         resets={RESETS}
+        setup={SETUP}
         onChange={controls => engine.applyControls(controls)}
       >
         <ChyronBends />

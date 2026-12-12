@@ -402,7 +402,7 @@ function CharGen({
                 />
                 <Label
                   x={(KEYER.x + MIX.x + MIX.w) / 2}
-                  y={KEY_R - 4}
+                  y={KEY_R + 12}
                   anchor="middle"
                 >
                   key and fill

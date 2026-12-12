@@ -520,28 +520,10 @@
   color: var(--fg);
 }
 
-.fileButton {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--btn-pad-y) var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--ctl-radius);
-  background: var(--ctl-bg);
-  cursor: pointer;
-}
-
 .hold {
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
-}
-
-.fileButton input {
-  display: none;
-}
-
-.error {
-  color: var(--danger);
 }
 
 @container (min-width: 46rem) {
@@ -1129,4 +1111,29 @@
 .lab .paddle[aria-pressed='false'] {
   background: rgb(0 0 0 / 0.25);
   box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.5);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+}
+
+.caption input {
+  flex: 0 1 16rem;
+  min-width: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--ctl-radius);
+  background: var(--surface);
+  color: var(--fg);
+  font: inherit;
+  font-family: var(--mono);
+}
+
+.caption input:focus-visible {
+  border-color: var(--accent);
+  outline: none;
 }

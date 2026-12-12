@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ChoiceGroup } from '../ChoiceGroup'
@@ -13,87 +13,22 @@ const LOOKS = [
   { name: 'negative zebra', look: NEGATIVE_ZEBRA },
 ] as const
 
-export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
+export function BoothPanel({ engine }: StoryProps) {
   const [chosen, setChosen] = useState(0)
-  const [cameraError, setCameraError] = useState('')
-  const stream = useRef<MediaStream | null>(null)
 
   useEffect(() => {
     wear(engine, LOOKS[chosen]!.look)
   }, [engine, chosen])
 
-  const stopCamera = () => {
-    stream.current?.getTracks().forEach(t => t.stop())
-    stream.current = null
-  }
-
-  const backToPortrait = () => {
-    stopCamera()
-    showPortrait()
-  }
-
-  useEffect(
-    () => () => {
-      if (stream.current !== null) backToPortrait()
-    },
-    // oxlint-disable-next-line react/exhaustive-deps
-    [],
-  )
-
-  const explain = (e: unknown) =>
-    setCameraError(e instanceof Error ? e.message : String(e))
-
-  const startCamera = () => {
-    if (!window.isSecureContext) {
-      setCameraError('This page needs a secure connection to use a camera.')
-    } else {
-      navigator.mediaDevices
-        .getUserMedia({ video: true })
-        .then(media => {
-          stopCamera()
-          stream.current = media
-          const el = document.createElement('video')
-          el.muted = true
-          el.playsInline = true
-          el.srcObject = media
-          showPicture({ kind: 'video', el })
-          setCameraError('')
-          return el.play()
-        })
-        .catch(explain)
-    }
-  }
-
-  const openFile = (file: File | undefined) => {
-    if (file !== undefined) {
-      stopCamera()
-      createImageBitmap(file).then(
-        bitmap => {
-          showPicture({ kind: 'image', bitmap })
-          setCameraError('')
-        },
-        () => setCameraError('That file could not be read as a picture.'),
-      )
-    }
-  }
-
   return (
     <div className={styles.booth}>
+      <ChoiceGroup
+        label="Look"
+        options={LOOKS.map(l => l.name)}
+        value={chosen}
+        onChange={setChosen}
+      />
       <div className={styles.row}>
-        <button type="button" onClick={startCamera}>
-          Use camera
-        </button>
-        <label className={styles.fileButton}>
-          Open a photo
-          <input
-            type="file"
-            accept="image/*"
-            onChange={e => openFile(e.currentTarget.files?.[0])}
-          />
-        </label>
-        <button type="button" onClick={backToPortrait}>
-          Portrait
-        </button>
         <button
           type="button"
           className={styles.hold}
@@ -112,15 +47,6 @@ export function BoothPanel({ engine, showPicture, showPortrait }: StoryProps) {
           Hold for clean
         </button>
       </div>
-      <ChoiceGroup
-        label="Look"
-        options={LOOKS.map(l => l.name)}
-        value={chosen}
-        onChange={setChosen}
-      />
-      {cameraError === '' ? null : (
-        <p className={styles.error}>{cameraError}</p>
-      )}
     </div>
   )
 }
