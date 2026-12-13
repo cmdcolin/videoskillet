@@ -2699,7 +2699,7 @@ export class Engine implements EngineApi {
   // One frame of a one-shot preset (signal/shot.ts): its settings held, and its
   // envelopes swinging the controls they name from wherever those now rest.
   private applyShot(): () => void {
-    const step = this.shot.step(this.rand)
+    const step = this.shot.step(this.controls, this.rand)
     this.shotLayer.begin()
     if (step === null) return NOOP
     for (const k of CONTROL_KEYS) {

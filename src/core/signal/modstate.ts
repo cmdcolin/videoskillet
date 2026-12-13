@@ -170,6 +170,12 @@ export class ModState {
     return false
   }
 
+  get loudest(): number {
+    let env = 0
+    for (const s of this.waveState.values()) env = Math.max(env, s.env)
+    return env
+  }
+
   // One value per wave: LFOs are bipolar [-1, 1] (a hand wiggling around the
   // resting setting), audio followers and the one-shot unipolar [0, 1] (a push
   // off it that comes back).

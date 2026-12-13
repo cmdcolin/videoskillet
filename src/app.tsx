@@ -86,6 +86,7 @@ import { PanelResizer } from './ui/PanelResizer'
 import { BENCH_W, PANEL_W } from './ui/panelWidth'
 import { slotPatched, soundPatched } from './ui/patched'
 import {
+  ENUM_KEYS,
   matchPreset,
   PRESET_BY_NAME,
   presetControls,
@@ -648,6 +649,7 @@ export function App() {
         slots: toEngineSlots(routingsToSlots(def.mod ?? [])),
         setup: def.patch,
         level,
+        switchKeys: ENUM_KEYS,
       })
     }
   }
