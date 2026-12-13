@@ -160,13 +160,14 @@ try {
     page.evaluate(new Function('a', `return window.T.${fn}(...a)`), a)
 
   const chipNamed = async re => {
-    const row = await T('row')
-    return row.find(c => re.test(c.name)) ?? row[1]
+    const chip = (await T('row')).find(c => re.test(c.name))
+    if (chip === undefined) throw new Error(`no preset chip matches ${re}`)
+    return chip
   }
 
   // A right-click is not a gesture on the fader.
   {
-    const c = await chipNamed(/vhs/i)
+    const c = await chipNamed(/ghosts in the dark/i)
     await page.mouse.move(c.cx, c.cy)
     await settle(300)
     const before = await T('look')
@@ -196,7 +197,7 @@ try {
 
   // A sideways drag is still a partial mix rather than a press.
   {
-    const c = await chipNamed(/tunnel out/i)
+    const c = await chipNamed(/diamond in the dark/i)
     await page.mouse.move(c.cx, c.cy)
     await page.mouse.down()
     for (let i = 1; i <= 4; i++) await page.mouse.move(c.cx + i * 10, c.cy)
@@ -220,7 +221,7 @@ try {
   // viewport, and a sweep that starts at zero has nowhere to go but back to
   // zero — which would pass whether or not the drag tracked at all.
   {
-    const c = await chipNamed(/vertical hold/i)
+    const c = await chipNamed(/violet tears/i)
     await page.mouse.move(c.cx, c.cy)
     await page.mouse.down()
     await page.mouse.up()
@@ -243,7 +244,7 @@ try {
   // A press whose release goes missing must not leave the chip scrubbing on
   // hover for the rest of the session.
   {
-    const c = await chipNamed(/spiral/i)
+    const c = await chipNamed(/crushed contours/i)
     await page.mouse.move(c.cx, c.cy)
     await settle(300)
     await page.mouse.down()
@@ -270,7 +271,7 @@ try {
     if (from === null) {
       console.warn('  (skipped: no empty spot in the chip row to press on)')
     } else {
-      const c = await chipNamed(/highlight ring/i)
+      const c = await chipNamed(/burnthrough/i)
       await page.mouse.move(from.x, from.y)
       const before = await T('look')
       await page.mouse.down()
