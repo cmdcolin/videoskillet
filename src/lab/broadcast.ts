@@ -103,12 +103,12 @@ export function useBroadcast(
     let live = true
     const start = () => playFromMiddle(video)
     video.addEventListener('loadedmetadata', start, { once: true })
+    showPicture({ kind: 'video', el: video })
     tapes.once(channel)?.then(
       t => {
         if (live) {
           tape = t
           video.src = t.blob
-          showPicture({ kind: 'video', el: video })
         }
       },
       () => {

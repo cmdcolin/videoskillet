@@ -130,7 +130,7 @@ export function LabPage() {
       .then(blob => createImageBitmap(blob))
       .then(bitmap => {
         portrait.current = bitmap
-        show({ kind: 'image', bitmap })
+        if (offered.current === null) show({ kind: 'image', bitmap })
       })
       .catch(() => setWarning(PICTURE_FAILED))
     // oxlint-disable-next-line react/exhaustive-deps
