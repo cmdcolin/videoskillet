@@ -91,6 +91,12 @@ export default defineConfig({
   // collapses the newline to the one space that was written; the bytes it
   // costs are nothing against a handful of static pages.
   compressHTML: false,
+  redirects: {
+    '/blog/descrambler-loses-its-key':
+      '/blog/better-scramble-channel/#the-box-on-a-weak-signal',
+    '/blog/preset-tiles': '/blog/',
+    '/blog/music-moves-the-picture': '/blog/audio-reactive-glitches/',
+  },
   integrations: [
     figures(),
     serviceWorker(),

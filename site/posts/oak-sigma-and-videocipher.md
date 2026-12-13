@@ -129,7 +129,7 @@ and the inversion level ourselves.
 
 We made the descrambler box for the Jerrold and General Instrument channels miss
 its timing pulses on a weak signal, so some lines reach the TV still scrambled:
-[the weak signal](/blog/descrambler-loses-its-key/).
+[the weak signal](/blog/better-scramble-channel/#the-box-on-a-weak-signal).
 
 _The catalogue cover is LIZ fashion's
 [1984 catalogue cover](https://commons.wikimedia.org/wiki/File:%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg),
