@@ -1,8 +1,13 @@
-// Sync separator, measurement half: one thread per line hunts the falling
+// Sync separator, measurement half: one workgroup per line hunts the falling
 // sync edge near the expected line start and samples the gated sync depth
 // (tip vs back porch) and the mid-line level (broad-pulse detection for
 // vertical lock). The flywheel PLL in sync.wgsl consumes these per-line
 // measurements; only that tiny recurrence stays serial.
+//
+// The 64 lanes of a line's workgroup share its two long scans, the edge hunt
+// and the deepest excursion, and lane 0 reduces what they found and takes the
+// few short measurements. One lane walking a whole line costs about 300 ns a
+// step on a GCN card, however little the step does.
 //
 // Two vec4 per line:
 // measure[2*row]     = (edge sample or -1000 if not found, porch - tip depth
@@ -72,12 +77,18 @@ fn levelAt(n: i32) -> f32 {
   return acc / 5.0 * separatorGain();
 }
 
-@compute @workgroup_size(64, 1, 1)
-fn main(@builtin(global_invocation_id) gid: vec3u) {
-  let row = gid.x;
-  if (row >= NLINES) {
-    return;
-  }
+const LANES = 64u;
+const NO_EDGE = 100000;
+var<workgroup> laneEdge: array<i32, LANES>;
+var<workgroup> laneMin: array<f32, LANES>;
+var<workgroup> laneSeparated: array<vec3f, LANES>;
+
+@compute @workgroup_size(LANES, 1, 1)
+fn main(
+  @builtin(workgroup_id) wid: vec3u,
+  @builtin(local_invocation_id) lid: vec3u,
+) {
+  let row = wid.y;
   let base = i32(row * SPL);
 
   // The peak detector's reference: the tip level the separator has been
@@ -95,17 +106,61 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let slice = select(select(min(0.5 * tipRef, SLICE), 0.5 * tipRef, peak), tipRef + AC_SLICE_ABOVE_PEAK, acCoupled);
   let gateEnd = select(GATE_NARROW, i32(SPL) - 40, timing[GATE_WIDE] >= GATE_OPEN_FRAMES);
 
-  // hunt for the falling edge through the slice, from just ahead of the
-  // expected line start to wherever the gate closes
-  var edge = -1000.0;
-  var prev = levelAt(base - 30);
-  for (var s = -29; s < gateEnd; s = s + 1) {
+  // Hunt for the falling edge through the slice, from just ahead of the
+  // expected line start to wherever the gate closes. Each lane hunts its own
+  // stretch of the gate and the earliest edge any of them found is the line's.
+  let chunk = (gateEnd + 29 + i32(LANES) - 1) / i32(LANES);
+  let huntFrom = -29 + i32(lid.x) * chunk;
+  let huntTo = min(huntFrom + chunk, gateEnd);
+  var first = NO_EDGE;
+  var prev = levelAt(base + huntFrom - 1);
+  for (var s = huntFrom; s < huntTo; s = s + 1) {
     let cur = levelAt(base + s);
     if (prev >= slice && cur < slice) {
-      edge = f32(s);
+      first = s;
       break;
     }
     prev = cur;
+  }
+  laneEdge[lid.x] = first;
+
+  // The deepest excursion the peak detector charges to: inside active video for
+  // the fixed slicer, whose floor stands in for the tip, and the whole line for
+  // the peak slicer, which has to see the tip itself. Coarse stride: the
+  // separator's RC filter is already five samples wide.
+  // Lane l takes every 64th tap from the l-th, and the AC-coupled separator's
+  // harmonic is summed per lane and then across lanes.
+  let lineFrom = select(i32(ACTIVE_START), 0, peak);
+  let span = select(i32(ACTIVE_W), i32(SPL), peak);
+  var lowest = 1000.0;
+  var laneSum = vec3f(0.0);
+  for (var i = i32(lid.x); i * 4 < span; i = i + i32(LANES)) {
+    let level = levelAt(base + lineFrom + i * 4);
+    lowest = min(lowest, level);
+    if (acCoupled) {
+      let separated = clamp(0.5 + (slice - level) / (2.0 * AC_SLICE_SOFT), 0.0, 1.0);
+      let theta = 2.0 * PI * f32(lineFrom + i * 4) / f32(SPL);
+      laneSum = laneSum + vec3f(4.0 * separated * vec2f(cos(theta), sin(theta)), 4.0 * separated);
+    }
+  }
+  laneMin[lid.x] = lowest;
+  laneSeparated[lid.x] = laneSum;
+  workgroupBarrier();
+  if (lid.x != 0u) {
+    return;
+  }
+
+  var firstEdge = NO_EDGE;
+  var activeMin = 1000.0;
+  var separatedSum = vec3f(0.0);
+  for (var l = 0u; l < LANES; l = l + 1u) {
+    firstEdge = min(firstEdge, laneEdge[l]);
+    activeMin = min(activeMin, laneMin[l]);
+    separatedSum = separatedSum + laneSeparated[l];
+  }
+  var edge = -1000.0;
+  if (firstEdge != NO_EDGE) {
+    edge = f32(firstEdge);
   }
 
   // gated depth: sample mid-tip and back porch relative to the found edge
@@ -122,26 +177,6 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // carrier and sets its gain from that.
   if (acCoupled) {
     depth = levelAt(base + i32(round(timing[row])) + 20) / separatorGain();
-  }
-
-  // The deepest excursion the peak detector charges to: inside active video for
-  // the fixed slicer, whose floor stands in for the tip, and the whole line for
-  // the peak slicer, which has to see the tip itself. Coarse stride: the
-  // separator's RC filter is already five samples wide.
-  let lineFrom = select(i32(ACTIVE_START), 0, peak);
-  let span = select(i32(ACTIVE_W), i32(SPL), peak);
-  var activeMin = 1000.0;
-  var harmonic = vec2f(0.0);
-  var separatedWidth = 0.0;
-  for (var k = 0; k < span; k = k + 4) {
-    let level = levelAt(base + lineFrom + k);
-    activeMin = min(activeMin, level);
-    if (acCoupled) {
-      let separated = clamp(0.5 + (slice - level) / (2.0 * AC_SLICE_SOFT), 0.0, 1.0);
-      let theta = 2.0 * PI * f32(lineFrom + k) / f32(SPL);
-      harmonic = harmonic + 4.0 * separated * vec2f(cos(theta), sin(theta));
-      separatedWidth = separatedWidth + 4.0 * separated;
-    }
   }
 
   // Beam load: mean active-picture level on this line, i.e. how much current
@@ -172,5 +207,5 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // broad pulse at 13, so 9 leaves four taps of margin either side.
   let broad = select(0.0, 1.0, below > 8.0);
   measure[row * 2u] = vec4f(edge, depth, load / 24.0, broad);
-  measure[row * 2u + 1u] = vec4f(activeMin, harmonic, separatedWidth);
+  measure[row * 2u + 1u] = vec4f(activeMin, separatedSum);
 }

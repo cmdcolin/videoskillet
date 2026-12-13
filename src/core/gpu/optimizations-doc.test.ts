@@ -49,6 +49,8 @@ const WORDS = [
   'eight',
   'nine',
   'ten',
+  'eleven',
+  'twelve',
 ]
 const TENS = ['', '', 'twenty', 'thirty']
 const word = (n: number): string => {

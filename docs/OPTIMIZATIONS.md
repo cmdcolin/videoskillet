@@ -149,7 +149,9 @@ Three arms were reverted.
 - **Spreading the per-line serial passes one lane to a workgroup**, so the
   scheduler could interleave 525 of them across every SIMD, was **twice as
   slow** — the wave64 lockstep had been issuing those loads efficiently and
-  workgroup launch dominated.
+  workgroup launch dominated. `sync_measure` has since taken a workgroup per
+  line with all 64 lanes sharing the line's scans, which is faster
+  ([Splitting one line's scan](#workgroup-memory-does-five-different-jobs-here)).
 - **Tabling the FM fold's per-source threshold noise** alongside its decay cost
   0.2 ms at stock, where none of it runs; a padding array of the same size cost
   nothing, so it is not shared memory. The compiler does something with that
@@ -176,6 +178,18 @@ look with bloom up and halation down skips the sixteen-tap gather over the
 the same shape with the feedback camera: the seven-tap lens gather, the vignette
 and the sensor curve ran for every pixel and were mixed in at `fbMix` 0 — gated,
 0.124 → 0.071 ms at stock.
+
+`compose` also wrote zeros to the pickup tube's target for every pixel of every
+frame the tube controls sat at zero, 2.9 MB a frame, so that raising a control
+later read no stale charge. By December 2026 the pass had grown to 0.217 ms at
+stock, and 0.13 ms of that was the write. `renderFrame` now issues one
+`clearBuffer` on the frame the tube goes idle, and the pass measures 0.088 ms.
+
+That change and the two to the sync passes below
+([Splitting one line's scan](#workgroup-memory-does-five-different-jobs-here),
+[The one serial pass](#the-one-serial-pass)) took stock 2.18 → 1.79 ms in
+gpuprof. Confirmed in Firefox with `perf.mjs`, two interleaved rounds: 2.517 →
+2.292 and 2.517 → 2.283 ms/frame.
 
 The largest single saving was deleting a pass that only handed a buffer on.
 `encodeComposite` and B's three consumers read the source texel, a quarter the
@@ -215,11 +229,11 @@ subcarrier, so at 4x fsc every odd tap is zero, and the loop reads eleven
 samples against six coefficients. It adds 0.02 ms to `decode` in either comb
 mode (0.39 to 0.41 ms on the WX 3200) and nothing on the trap.
 
-## Workgroup memory does four different jobs here
+## Workgroup memory does five different jobs here
 
-Ten shaders stage something in `var<workgroup>` before they barrier, and it is
-worth knowing which of four things each one is doing, because the reason decides
-what may change.
+Eleven shaders stage something in `var<workgroup>` before they barrier, and it
+is worth knowing which of five things each one is doing, because the reason
+decides what may change.
 
 **Halo tiling, so a FIR reads storage once per sample rather than once per
 tap.** Seven passes filter the waveform (`encode_composite`, `encode_chroma_b`,
@@ -296,6 +310,26 @@ reads max 0 here too.
 `line_analyze` is also the one place here where the win is **latency on an idle
 GPU** rather than throughput: 525 threads in 9 workgroups is a narrow dispatch,
 so the redundancy was never competing for occupancy.
+
+**Splitting one line's scan across the lanes.** `sync_measure` used to give each
+line one lane, which walked 189 five-tap windows for the line's deepest
+excursion and up to 870 more hunting the sync edge once the gate had opened. A
+lane on this card takes about 300 ns a loop step whatever the step does, so the
+pass cost what its longest lane cost. It now dispatches one workgroup per line.
+Each of the 64 lanes takes every 64th window of the excursion scan and its own
+stretch of the edge hunt, stages what it found, and lane 0 reduces the 64
+results. Both reductions are a minimum, so the result is exact. At stock the
+pass went 0.229 → 0.092 ms in gpuprof (December 2026), pixel-exact. On
+`scrambledChannel`, whose gate opens to the whole line, the median went 0.72 →
+0.21 ms.
+
+The AC-coupled separator's first harmonic is a sum, and each lane now adds its
+own taps before lane 0 adds the lanes, so the rounding differs from the serial
+sum. With `syncSlicer` 2 the pass went 0.274 → 0.101 ms. A stock picture under
+that separator came out pixel-exact, and `scrambledChannel`, which never locks,
+differed by a mean of 0.12/255 after 120 frames. Staging every tap and summing
+them on lane 0 in the old order was exact and measured 0.28 ms, because the
+228-step sum is itself one lane's walk.
 
 The random fields underneath all of this are hashed from the global sample index
 rather than carried as state, which is what lets overlapping halos, Y/C-delayed
@@ -394,20 +428,30 @@ makes it.
 
 ## The one serial pass
 
-`sync.wgsl` runs two 525-iteration loops, the PLL flywheel and the HV sag, each
-on a single lane. They have to be serial — each line's value depends on the
-previous line's — and `sync_measure` already scanned the waveform in parallel,
-so these lanes only run the recurrences over those measurements. The two are
-independent of each other, so a workgroup of 128 puts them in different waves
-and the scheduler runs them side by side: 0.31 → 0.14 ms on a look with the sag
-up, stock unchanged.
+`sync.wgsl` runs three 525-iteration loops, the PLL flywheel, the HV sag and the
+frame's sums, each on a single lane. The first two have to be serial — each
+line's value depends on the previous line's — and `sync_measure` already scanned
+the waveform in parallel, so these lanes only run the recurrences over those
+measurements. The loops are independent of each other, so a workgroup of 192
+puts them in different waves and the scheduler runs them side by side. Splitting
+the sag from the flywheel took a look with the sag up 0.31 → 0.14 ms.
+
+The sums are the beam load, the sync depth, the deepest excursion and the
+found-edge counts that the AGC, the DC restorer, the beam limiter and the iris
+read once a frame. None of them reads the oscillator, but they had accumulated
+inside the flywheel's loop, where seven running totals and a second load a line
+doubled its cost. On a lane of their own, in the same order, they took stock
+0.308 → 0.174 ms and the AC-coupled separator 0.373 → 0.202 ms in gpuprof
+(December 2026), pixel-exact.
 
 It measures fine at 60 fps, but it is the one pass in the app that cannot scale.
 Staging the measurements into workgroup memory and prefetching the next line
 both measured within 5% of the plain loop (0.17 ms at stock), so the cost is a
-single lane issuing a dependent recurrence at roughly 300 ns a line. Shortening
-the serial path is the only way to make it cheaper, and a third per-line
-recurrence should be a parallel prefix scan.
+single lane issuing a dependent recurrence at roughly 300 ns a line. A loop that
+only loads a measurement, clamps and stores still measured 0.162 ms, so 0.17 ms
+is the floor for 525 steps on one lane. Shortening the serial path is the only
+way to make it cheaper: a sum that does not read the recurrence belongs on
+another lane, and a fourth per-line recurrence should be a parallel prefix scan.
 
 ## The one readback
 

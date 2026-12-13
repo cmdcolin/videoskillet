@@ -623,6 +623,7 @@ export class Engine implements EngineApi {
   // Which of `decodeBgs` the next decode runs, turned over at each submitted
   // decode. Kept apart from `frame`, which a take rewinds on the way out.
   private phosphorSide: 0 | 1 = 0
+  private tubeCharged = false
   private targetBuf: GPUBuffer
   // The two encoders carry a bind-group pair like decode's: the second targets
   // the compB scratch so an engaged feed pass can damage the waveform into its
@@ -1309,7 +1310,7 @@ export class Engine implements EngineApi {
           { buffer: this.timingBuf },
           { buffer: this.syncMeasureBuf },
         ],
-        perRow,
+        [1, LINES],
       ),
       pass(
         'sync',
@@ -3099,6 +3100,9 @@ export class Engine implements EngineApi {
       this.encodeCompositeBgs[this.aFeedOn() ? 1 : 0]
     this.encodeCompositeBPass.bg =
       this.encodeCompositeBBgs[this.bFeedOn() ? 1 : 0]
+    const tubeOn = vals.fbLag > 0 || vals.fbComet > 0
+    if (this.tubeCharged && !tubeOn) enc.clearBuffer(this.targetBuf)
+    this.tubeCharged = tubeOn
     for (const p of this.prePasses) {
       // Program as the mixer had it — after the switcher's own boxes, before
       // the loop crossfades over the top of them. Two things in the loop read

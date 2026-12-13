@@ -318,15 +318,13 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   }
   // The tube between the lens and the sensor nonlinearities below. It runs
   // wherever the camera is pointed, inside the glass or off it, because the
-  // target holds charge wherever it was lit a field ago. Idle, it is drained
-  // each frame so that raising the control later reads no stale picture.
+  // target holds charge wherever it was lit a field ago. The engine clears the
+  // target on the frame the tube goes idle, so raising the control later reads
+  // no stale picture.
   let pi = gid.y * ACTIVE_W + gid.x;
   let tubeOn = P.fbLag > 0.0 || P.fbComet > 0.0;
   if (tubeOn) {
     fb = pow(tubeRead(pi, pow(fb, vec3f(2.2))), vec3f(1.0 / 2.2));
-  } else {
-    tube[pi * 2u] = 0u;
-    tube[pi * 2u + 1u] = 0u;
   }
   if (inside || tubeOn) {
     // sensor black cut, then full-well saturation

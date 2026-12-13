@@ -542,7 +542,7 @@ export class Graph {
           timing: timingBuf,
           measure: syncMeasureBuf,
         }),
-        dispatch: perRow,
+        dispatch: [1, LINES] as const,
       },
       {
         label: 'sync',

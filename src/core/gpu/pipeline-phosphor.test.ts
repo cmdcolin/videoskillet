@@ -29,3 +29,12 @@ test('the flip turns over once per submitted frame, right after the submit', () 
     /d\.queue\.submit\(\[enc\.finish\(\)\]\)\n\s*this\.phosphorSide = this\.phosphorSide === 0 \? 1 : 0\n/,
   )
 })
+
+test('the pickup tube is cleared once as it goes idle, and compose writes it only while it is on', () => {
+  const compose = readFileSync('src/core/gpu/shaders/compose.wgsl', 'utf8')
+  expect([...compose.matchAll(/tube\[[^\]]+\] = /g)]).toHaveLength(2)
+  expect(compose).not.toMatch(/tube\[[^\]]+\] = 0u/)
+  expect(source).toMatch(
+    /const tubeOn = vals\.fbLag > 0 \|\| vals\.fbComet > 0\n\s*if \(this\.tubeCharged && !tubeOn\) enc\.clearBuffer\(this\.targetBuf\)\n\s*this\.tubeCharged = tubeOn\n/,
+  )
+})

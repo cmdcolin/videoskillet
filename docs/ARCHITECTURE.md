@@ -250,8 +250,9 @@ fault through `timing[]` will spin hue that should have stayed put.
   burn controls sit at zero.
 - **`targetBuf`** — the feedback camera's pickup-tube target, same packing: the
   charge the reading beam left behind last field. `compose` reads and writes it
-  at the same pixel, so one buffer serves, and drains it each frame while the
-  tube controls are off.
+  at the same pixel, so one buffer serves. `renderFrame` clears it on the frame
+  the tube controls go to zero, and the shader leaves it alone while they stay
+  there.
 
 ## Params are generated
 
@@ -367,9 +368,9 @@ and packed the way it is, the rule to ablate before optimizing, and how live
 frame rate differs from batch GPU throughput. Almost every pass is parallel,
 with two exceptions:
 
-- **`sync.wgsl` is two serial 525-iteration loops**, the PLL flywheel and the HV
-  sag, each on one lane. It is the one pass that cannot scale, so another
-  per-line recurrence should be a parallel prefix scan
+- **`sync.wgsl` is three serial 525-iteration loops**, the PLL flywheel, the HV
+  sag and the frame's sums, each on one lane. It is the one pass that cannot
+  scale, so another per-line recurrence should be a parallel prefix scan
   ([The one serial pass](OPTIMIZATIONS.md#the-one-serial-pass)).
 - **`decode` stages a shared tile per row.** A workgroup covers 64 pixels of one
   raster row and stages a contiguous span with a halo as wide as the demod

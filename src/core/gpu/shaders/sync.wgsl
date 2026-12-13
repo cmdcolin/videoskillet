@@ -4,17 +4,17 @@
 // waveform. The waveform itself is scanned in parallel by sync_measure; this
 // pass only runs the line-to-line recurrences over those measurements.
 //
-// Two lanes, in two waves. The horizontal flywheel and the deflection sag are
-// both serial walks down the raster, and they are independent of each other:
-// the sag reads what the oscillator settled on this frame and last frame's
-// beam-limiter drive, neither of which the flywheel walk touches. A workgroup
-// of 128 puts lane 0 and lane 64 in different waves, which the scheduler runs
-// side by side — one lane walking both loops in turn is latency on a single
-// lane, and this halves it whenever the sag is on. Both lanes read the
-// carried state before the barrier, because lane 0 rewrites it on its way
-// out and lane 64 must never see that. The state is in storage, and only
-// storageBarrier orders storage memory. Same arithmetic in the same order, so
-// the output is bit-identical.
+// Three lanes, in three waves. The horizontal flywheel, the deflection sag and
+// the frame's sums are serial walks down the raster, and they are independent
+// of each other. The sag reads what the oscillator settled on this frame and
+// last frame's beam-limiter drive. The sums, and the AGC, restorer, beam-limiter
+// and iris updates they feed, read the measurements alone. A workgroup of 192
+// puts lanes 0, 64 and 128 in different waves, which the scheduler runs side by
+// side, so the pass takes as long as its slowest walk. Every lane reads the
+// carried state before the barrier, because the lanes rewrite it on their way
+// out. The state is in storage, and only storageBarrier orders storage memory.
+// Each walk keeps its arithmetic in the same order, so the output is
+// bit-identical to one lane running all three.
 //
 // timing[0..524]      per-line horizontal offset the deflection actually used
 // timing[V_PHASE]     vertical oscillator phase error, lines (persistent, signed)
@@ -92,10 +92,11 @@ const AFC_LEAK = 0.98;
 const COMPARATOR_FLOOR = 0.33 * f32(SYNC_LEN);
 
 const SAG_LANE = 64u;
+const SERVO_LANE = 128u;
 // lines per field an untriggered vertical oscillator gains: about 58.6 Hz
 const V_FREE_RUN_LINES = 12.0;
 
-@compute @workgroup_size(128, 1, 1)
+@compute @workgroup_size(192, 1, 1)
 fn main(@builtin(local_invocation_id) lid: vec3u) {
   var vroll = timing[V_PHASE];
 
@@ -204,21 +205,152 @@ fn main(@builtin(local_invocation_id) lid: vec3u) {
     }
     return;
   }
+  let acCoupled = P.syncSlicer > 1.5;
+  if (lid.x == SERVO_LANE) {
+    var depthSum = 0.0;
+    var depthCount = 0.0;
+    var loadSum = 0.0;
+    var loadCount = 0.0;
+    var foundCount = 0.0;
+    var nearCount = 0.0;
+    var minSum = 0.0;
+    for (var row = FIRST_BURST_LINE; row < NLINES; row = row + 1u) {
+      let m = measure[row * 2u];
+      let aux = measure[row * 2u + 1u];
+      // beam current is drawn whether or not this line's sync was findable
+      loadSum = loadSum + m.z;
+      loadCount = loadCount + 1.0;
+      minSum = minSum + select(min(IRE_SYNC, aux.x), aux.x, P.syncSlicer > 0.5);
+      if (m.x > -999.0) {
+        foundCount = foundCount + 1.0;
+        if (m.x <= f32(GATE_NARROW)) {
+          nearCount = nearCount + 1.0;
+        }
+      }
+      // gated AGC depth on picture lines, keyed by a found edge, or the
+      // AC-coupled set's keyed carrier on every line whether it is locked or not
+      if (m.x > -999.0 || acCoupled) {
+        depthSum = depthSum + select(m.y, carrierOf(m.y), acCoupled);
+        depthCount = depthCount + 1.0;
+      }
+    }
+
+    if (depthCount > 0.0) {
+      // sync_measure reports depth post-IF-gain (the separator sits inside the
+      // AGC loop), so divide out the gain that was actually applied before
+      // recomputing the wanted one — otherwise the servo squares its own
+      // correction. ifGain is the same expression sync_measure applied, so at
+      // agc = 0 this degenerates to exactly the open-loop update.
+      // The AC-coupled set's keyed AGC averages the carrier inside its key and
+      // wants that at full carrier, where a sync tip sits. On a clean line it
+      // reads the tip and holds unity; on picture it reads less carrier and
+      // turns the gain up by however much less, so it moves with what passes
+      // under the flyback.
+      let applied = ifGain(agc, P.agc);
+      let tipWant = applied * 40.0 / clamp(depthSum / depthCount, 5.0, 160.0);
+      let carrierWant = 1.0 / clamp(depthSum / depthCount, 0.25, 1.0);
+      agc = agc + 0.25 * (select(tipWant, carrierWant, acCoupled) - agc);
+    }
+
+    // The separator's peak detector and the DC restorer behind it. The detector
+    // charges to the deepest thing on each line, with nominal sync as its floor,
+    // so on a line whose picture stays above blanking it reads the tip and
+    // nothing changes. While pulses are being found where the line start
+    // belongs the restorer holds black at nominal: the clamp's capacitor is far
+    // too big to follow anything at line or field rate, so a hum bar rides
+    // through it untouched. With no pulses there to key it, the coupling floats
+    // until the picture's mean sits at mid-grey, which is what an AC-coupled
+    // stage with no key does. Keyed and unkeyed are the gate's two states, with
+    // the gate's hysteresis: a marginal signal whose pulses come and go with a
+    // hum bar or a pumping AGC stays keyed, and only a separator that has found
+    // nothing at all lets the coupling float. A negated line lands in that second state: its
+    // deepest excursions are the old peak whites, so the set slices there, tears
+    // wherever the picture is bright, and decodes a negative around a black
+    // level it took from the picture's own average.
+    var tipRef = timing[TIP_LEVEL];
+    if (tipRef == 0.0) {
+      tipRef = IRE_SYNC;
+    }
+    var blackShift = timing[BLACK_SHIFT];
+    var starved = timing[GATE_WIDE];
+    let lines = max(loadCount, 1.0);
+    let foundFrac = foundCount / lines;
+    let nearFrac = nearCount / lines;
+    if (nearFrac > 0.5) {
+      starved = 0.0;
+    } else if (foundFrac < 0.15) {
+      starved = min(starved + 1.0, 4.0 * GATE_OPEN_FRAMES);
+    }
+    let gateWide = starved >= GATE_OPEN_FRAMES;
+    tipRef = tipRef + 0.3 * (minSum / lines - tipRef);
+    let shiftWant = select(0.0, loadSum / lines - 45.0, gateWide);
+    blackShift = clamp(blackShift + 0.12 * (shiftWant - blackShift), -110.0, 60.0);
+
+    // Mean beam current over the picture, in IRE — the sense input for both gain
+    // servos below. Post-IF, because the guns are driven by the gain-corrected
+    // video: a pumping AGC feeds its pumping straight into both loops.
+    let beamIre = clamp(loadSum / lines, 0.0, 160.0);
+
+    // Automatic beam limiter. The flyback can only source so much average beam
+    // current; past that the set pulls video drive down to protect it. The sense
+    // point is the current the picture asks for and the loop has a real time
+    // constant, so the correction always lands after the content that provoked
+    // it — and because the target is one-sided (a limiter only ever pulls down,
+    // it never boosts past full drive) a marginal picture is answered with a
+    // relaxation pump rather than a settled dim one. The knob undersizes the
+    // flyback and strips the servo's damping: wound up, the loop gain outruns
+    // its phase margin and the whole picture hunts at the servo's own couple of
+    // Hz — a rhythm set by nothing on screen. Feed either feedback loop and the
+    // drive term is inside the loop, so the servo and the loop beat against
+    // each other instead of settling.
+    if (P.abl > 0.0) {
+      // what the supply can sustain: the knob shrinks the flyback
+      let ceilIre = mix(85.0, 28.0, P.abl);
+      let want = min(1.0, ceilIre / max(beamIre, 6.0));
+      let wn = 0.16; // servo natural frequency, rad/frame (~1.5 Hz)
+      let zeta = mix(0.9, 0.1, P.abl); // damping the knob takes away
+      ablV = clamp(ablV + wn * wn * (want - ablG) - 2.0 * zeta * wn * ablV, -0.25, 0.25);
+      // headroom past 1: the AC-coupled drive overshoots on release, which is
+      // the rebound flash after a clamp-down
+      ablG = clamp(ablG + ablV, 0.06, 1.15);
+    } else {
+      ablG = 1.0;
+      ablV = 0.0;
+    }
+
+    // Camera auto-iris on the feedback loop. The camera meters the screen it is
+    // pointed at — beam current times the drive the limiter just granted — and
+    // servos its aperture toward mid-grey through a mechanical lag. The exposure
+    // it settles on multiplies the loop gain (compose reads it next frame), so
+    // the iris is metering a loop it is part of: brighten the loop and the iris
+    // clamps, the loop starves, the iris reopens, and round again. Its natural
+    // frequency is deliberately unequal to the beam limiter's, so when both hunt
+    // the two rhythms beat.
+    if (P.fbIris > 0.0) {
+      let light = max(beamIre, 4.0) / 50.0 * ablG;
+      let want = clamp(1.0 / light, 0.08, 4.0);
+      let wn = 0.34; // rad/frame (~3 Hz): a faster servo than the ABL
+      let zeta = mix(0.85, 0.07, P.fbIris);
+      irisV = clamp(irisV + wn * wn * (want - irisG) - 2.0 * zeta * wn * irisV, -0.5, 0.5);
+      irisG = clamp(irisG + irisV, 0.05, 4.0);
+    } else {
+      irisG = 1.0;
+      irisV = 0.0;
+    }
+    timing[AGC_GAIN] = clamp(agc, 0.25, 4.0);
+    timing[ABL_GAIN] = ablG;
+    timing[ABL_VEL] = ablV;
+    timing[IRIS_GAIN] = irisG;
+    timing[IRIS_VEL] = irisV;
+    timing[TIP_LEVEL] = clamp(tipRef, -150.0, select(-1.0, 90.0, acCoupled));
+    timing[BLACK_SHIFT] = blackShift;
+    timing[GATE_WIDE] = starved;
+    return;
+  }
   if (lid.x != 0u) {
     return;
   }
 
-  var depthSum = 0.0;
-  var depthCount = 0.0;
-  var loadSum = 0.0;
-  var loadCount = 0.0;
-  var foundCount = 0.0;
-  var nearCount = 0.0;
-  var minSum = 0.0;
-  let acCoupled = P.syncSlicer > 1.5;
-  // How long the separator has gone without a real edge, carried across
-  // frames: a flywheel keeps an unlocked oscillator honest for a while, but
-  // not forever, and the decay below is scaled by this.
   for (var row = 0u; row < NLINES; row = row + 1u) {
     // Vertical retrace hammers the sync separator: serrations and equalizing
     // pulses run at twice line rate right through the blanking interval, so the
@@ -239,18 +371,6 @@ fn main(@builtin(local_invocation_id) lid: vec3u) {
     pll = pll + P.hRate;
     let m = measure[row * 2u];
     let aux = measure[row * 2u + 1u];
-    // beam current is drawn whether or not this line's sync was findable
-    if (row >= FIRST_BURST_LINE) {
-      loadSum = loadSum + m.z;
-      loadCount = loadCount + 1.0;
-      minSum = minSum + select(min(IRE_SYNC, aux.x), aux.x, P.syncSlicer > 0.5);
-      if (m.x > -999.0) {
-        foundCount = foundCount + 1.0;
-        if (m.x <= f32(GATE_NARROW)) {
-          nearCount = nearCount + 1.0;
-        }
-      }
-    }
     let pulled = select(m.x > -999.0, length(aux.yz) > COMPARATOR_FLOOR, acCoupled);
     let auth = P.hHold * H_PULL_MAX;
     if (acCoupled) {
@@ -285,135 +405,11 @@ fn main(@builtin(local_invocation_id) lid: vec3u) {
         pll = pll + (rand01(h ^ 0x2545f491u) - 0.5) * 30.0 * P.hHold;
       }
     }
-    // gated AGC depth on picture lines, keyed by a found edge, or the
-    // AC-coupled set's keyed carrier on every line whether it is locked or not
-    if (row >= FIRST_BURST_LINE && (m.x > -999.0 || acCoupled)) {
-      depthSum = depthSum + select(m.y, carrierOf(m.y), acCoupled);
-      depthCount = depthCount + 1.0;
-    }
     timing[row] = pll;
   }
-
-  if (depthCount > 0.0) {
-    // sync_measure reports depth post-IF-gain (the separator sits inside the
-    // AGC loop), so divide out the gain that was actually applied before
-    // recomputing the wanted one — otherwise the servo squares its own
-    // correction. ifGain is the same expression sync_measure applied, so at
-    // agc = 0 this degenerates to exactly the open-loop update.
-    // The AC-coupled set's keyed AGC averages the carrier inside its key and
-    // wants that at full carrier, where a sync tip sits. On a clean line it
-    // reads the tip and holds unity; on picture it reads less carrier and
-    // turns the gain up by however much less, so it moves with what passes
-    // under the flyback.
-    let applied = ifGain(agc, P.agc);
-    let tipWant = applied * 40.0 / clamp(depthSum / depthCount, 5.0, 160.0);
-    let carrierWant = 1.0 / clamp(depthSum / depthCount, 0.25, 1.0);
-    agc = agc + 0.25 * (select(tipWant, carrierWant, acCoupled) - agc);
-  }
-
-  // The separator's peak detector and the DC restorer behind it. The detector
-  // charges to the deepest thing on each line, with nominal sync as its floor,
-  // so on a line whose picture stays above blanking it reads the tip and
-  // nothing changes. While pulses are being found where the line start
-  // belongs the restorer holds black at nominal: the clamp's capacitor is far
-  // too big to follow anything at line or field rate, so a hum bar rides
-  // through it untouched. With no pulses there to key it, the coupling floats
-  // until the picture's mean sits at mid-grey, which is what an AC-coupled
-  // stage with no key does. Keyed and unkeyed are the gate's two states, with
-  // the gate's hysteresis: a marginal signal whose pulses come and go with a
-  // hum bar or a pumping AGC stays keyed, and only a separator that has found
-  // nothing at all lets the coupling float. A negated line lands in that second state: its
-  // deepest excursions are the old peak whites, so the set slices there, tears
-  // wherever the picture is bright, and decodes a negative around a black
-  // level it took from the picture's own average.
-  var tipRef = timing[TIP_LEVEL];
-  if (tipRef == 0.0) {
-    tipRef = IRE_SYNC;
-  }
-  var blackShift = timing[BLACK_SHIFT];
-  var starved = timing[GATE_WIDE];
-  let lines = max(loadCount, 1.0);
-  let foundFrac = foundCount / lines;
-  let nearFrac = nearCount / lines;
-  if (nearFrac > 0.5) {
-    starved = 0.0;
-  } else if (foundFrac < 0.15) {
-    starved = min(starved + 1.0, 4.0 * GATE_OPEN_FRAMES);
-  }
-  let gateWide = starved >= GATE_OPEN_FRAMES;
-  tipRef = tipRef + 0.3 * (minSum / lines - tipRef);
-  let shiftWant = select(0.0, loadSum / lines - 45.0, gateWide);
-  blackShift = clamp(blackShift + 0.12 * (shiftWant - blackShift), -110.0, 60.0);
-
-  // Mean beam current over the picture, in IRE — the sense input for both gain
-  // servos below. Post-IF, because the guns are driven by the gain-corrected
-  // video: a pumping AGC feeds its pumping straight into both loops.
-  let beamIre = clamp(loadSum / lines, 0.0, 160.0);
-
-  // Automatic beam limiter. The flyback can only source so much average beam
-  // current; past that the set pulls video drive down to protect it. The sense
-  // point is the current the picture asks for and the loop has a real time
-  // constant, so the correction always lands after the content that provoked
-  // it — and because the target is one-sided (a limiter only ever pulls down,
-  // it never boosts past full drive) a marginal picture is answered with a
-  // relaxation pump rather than a settled dim one. The knob undersizes the
-  // flyback and strips the servo's damping: wound up, the loop gain outruns
-  // its phase margin and the whole picture hunts at the servo's own couple of
-  // Hz — a rhythm set by nothing on screen. Feed either feedback loop and the
-  // drive term is inside the loop, so the servo and the loop beat against
-  // each other instead of settling.
-  if (P.abl > 0.0) {
-    // what the supply can sustain: the knob shrinks the flyback
-    let ceilIre = mix(85.0, 28.0, P.abl);
-    let want = min(1.0, ceilIre / max(beamIre, 6.0));
-    let wn = 0.16; // servo natural frequency, rad/frame (~1.5 Hz)
-    let zeta = mix(0.9, 0.1, P.abl); // damping the knob takes away
-    ablV = clamp(ablV + wn * wn * (want - ablG) - 2.0 * zeta * wn * ablV, -0.25, 0.25);
-    // headroom past 1: the AC-coupled drive overshoots on release, which is
-    // the rebound flash after a clamp-down
-    ablG = clamp(ablG + ablV, 0.06, 1.15);
-  } else {
-    ablG = 1.0;
-    ablV = 0.0;
-  }
-
-  // Camera auto-iris on the feedback loop. The camera meters the screen it is
-  // pointed at — beam current times the drive the limiter just granted — and
-  // servos its aperture toward mid-grey through a mechanical lag. The exposure
-  // it settles on multiplies the loop gain (compose reads it next frame), so
-  // the iris is metering a loop it is part of: brighten the loop and the iris
-  // clamps, the loop starves, the iris reopens, and round again. Its natural
-  // frequency is deliberately unequal to the beam limiter's, so when both hunt
-  // the two rhythms beat.
-  if (P.fbIris > 0.0) {
-    let light = max(beamIre, 4.0) / 50.0 * ablG;
-    let want = clamp(1.0 / light, 0.08, 4.0);
-    let wn = 0.34; // rad/frame (~3 Hz): a faster servo than the ABL
-    let zeta = mix(0.85, 0.07, P.fbIris);
-    irisV = clamp(irisV + wn * wn * (want - irisG) - 2.0 * zeta * wn * irisV, -0.5, 0.5);
-    irisG = clamp(irisG + irisV, 0.05, 4.0);
-  } else {
-    irisG = 1.0;
-    irisV = 0.0;
-  }
-
   timing[V_PHASE] = vroll;
-  // A detuned H-osc ramps the phase every line without ever relocking, so the
-  // carried-over state has to wrap or it grows without bound. One full line of
-  // offset reads the next line's content, which is where a diagonal tear wraps
-  // anyway — so the wrap is invisible.
   let spl = f32(SPL);
   timing[PLL_STATE] = pll - spl * floor(pll / spl + 0.5);
-  timing[AGC_GAIN] = clamp(agc, 0.25, 4.0);
-  timing[ABL_GAIN] = ablG;
-  timing[ABL_VEL] = ablV;
-  timing[IRIS_GAIN] = irisG;
-  timing[IRIS_VEL] = irisV;
   timing[LOCK_AGE] = lockAge;
   timing[AFC_VEL] = select(0.0, afcVel, acCoupled);
-  // An AC-coupled separator's capacitor charges to whatever is deepest, so its
-  // reference follows a lifted tip or dark picture above blanking.
-  timing[TIP_LEVEL] = clamp(tipRef, -150.0, select(-1.0, 90.0, acCoupled));
-  timing[BLACK_SHIFT] = blackShift;
-  timing[GATE_WIDE] = starved;
 }
