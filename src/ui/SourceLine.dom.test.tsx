@@ -65,8 +65,12 @@ function mount(
   const log: string[] = []
   const listeners = new Listeners()
   let board = o.board ?? DEFAULT_CONTROLS
+  let hands = 0
   const store = { subscribe: listeners.subscribe, get: () => board }
   const api = stub<ControlsApi>({
+    beginHand: () => {
+      hands += 1
+    },
     writeControls: next => {
       board = next
       listeners.emit()
@@ -84,7 +88,7 @@ function mount(
       </ControlsContext>
     </ControlStoreContext>,
   )
-  return { log, board: () => board }
+  return { log, board: () => board, hands: () => hands }
 }
 
 const deck = (tag: string) =>
@@ -166,5 +170,15 @@ describe('the source line', () => {
     const { log } = mount({ b: 'none' })
     fireEvent.click(mode('dissolve'))
     expect(log).toEqual(['b:bars'])
+  })
+
+  test('leaves B off and the undo history alone when a key passes over the fader', () => {
+    const { log, hands } = mount({ b: 'none' })
+    const fader = screen.getByRole('slider', { name: 'how much of B' })
+    fireEvent.keyDown(fader, { key: 'Tab' })
+    fireEvent.keyDown(fader, { key: 'Shift' })
+    expect([log, hands()]).toEqual([[], 0])
+    fireEvent.keyDown(fader, { key: 'ArrowRight' })
+    expect([log, hands()]).toEqual([['b:bars'], 1])
   })
 })

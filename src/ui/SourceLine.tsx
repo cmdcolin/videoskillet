@@ -128,6 +128,17 @@ function SourceMenu<T extends Mode>(props: {
   )
 }
 
+const FADER_KEYS: ReadonlySet<string> = new Set([
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Home',
+  'End',
+  'PageUp',
+  'PageDown',
+])
+
 function MixFader(props: { dim: boolean; wake: () => void }) {
   const store = use(ControlStoreContext)
   const { writeControls, beginHand } = useControlsApi()
@@ -160,7 +171,9 @@ function MixFader(props: { dim: boolean; wake: () => void }) {
       step={0.01}
       value={p}
       onPointerDown={hold}
-      onKeyDown={hold}
+      onKeyDown={e => {
+        if (FADER_KEYS.has(e.key)) hold()
+      }}
       onChange={e =>
         writeControls(mixThrow(store.get(), clamp01(Number(e.target.value))))
       }
