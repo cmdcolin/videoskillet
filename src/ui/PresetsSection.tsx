@@ -8,7 +8,13 @@ import { DemoDialog } from './DemoDialog'
 import { Dialog } from './Dialog'
 import { BulbIcon, GridIcon, MenuIcon } from './icons'
 import { groupPresets, STARTERS } from './presetOrder'
-import { PRESETS, presetLabel, presetLabelFor, waitsForHit } from './presets'
+import {
+  PRESET_BY_NAME,
+  PRESETS,
+  presetLabel,
+  presetLabelFor,
+  waitsForHit,
+} from './presets'
 import styles from './PresetsSection.module.css'
 import { Section } from './Section'
 import { usePersistedFlag } from './storage'
@@ -33,6 +39,7 @@ const ALL_STORE = 'video_feedback_presets_expanded'
 const TEXT_STORE = 'video_feedback_presets_as_text'
 
 const SHORTLIST_MAX = 8
+const STARTER_SET: ReadonlySet<string> = new Set(STARTERS)
 
 function PresetsHelpDialog(props: { onClose: () => void }) {
   return (
@@ -313,19 +320,23 @@ function PresetCatalog(props: {
   }
   const [pinned, setPinned] = useState<Set<string> | null>(null)
   const picked = pinned ?? live
-  const shortlist = PRESETS.filter(
-    p => picked.has(p.name) && !favourites.has(p.name),
-  )
+  const shortlist = [
+    ...[...picked].filter(name => !STARTER_SET.has(name)),
+    ...STARTERS.filter(name => picked.has(name)),
+  ]
+    .filter(name => !favourites.has(name))
+    .map(name => PRESET_BY_NAME.get(name))
+    .filter(p => p !== undefined)
   const starred = PRESETS.filter(p => favourites.has(p.name))
-  const chosen = PRESETS.find(
-    p => p.name === (props.active?.name ?? props.lastPreset),
-  )
+  const chosenName = props.active?.name ?? props.lastPreset
+  const chosen =
+    chosenName === null ? undefined : PRESET_BY_NAME.get(chosenName)
 
-  const hoveredDef = PRESETS.find(
-    p =>
-      p.name === hovered &&
-      (props.showAll || picked.has(p.name) || favourites.has(p.name)),
-  )
+  const hoveredDef =
+    hovered !== null &&
+    (props.showAll || picked.has(hovered) || favourites.has(hovered))
+      ? PRESET_BY_NAME.get(hovered)
+      : undefined
   const presetCaption = hoveredDef
     ? hoveredDef.blurb
     : props.active
