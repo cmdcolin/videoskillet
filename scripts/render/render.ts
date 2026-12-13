@@ -72,6 +72,7 @@ if (has('help') || positional.length === 0) {
   --seed=<n>                    the dice; same seed, same file
   --motion=<0..1>               the bay's master amount (default 1)
   --bpm=<n>                     tempo, for routings locked to a clock
+  --fire=<seconds,…>            strike every one-shot routing at these times
   --pattern=<bars|sweep|none>   a generated source, over what the link says
   --codec=<${Object.keys(CODECS).join('|')}>
   --audio=<auto|buzz|source|none>
@@ -441,6 +442,12 @@ const sink = rawOut
   ? rawSink()
   : ffmpegEncode(videoPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, codec)
 
+const fireFrames = new Set(
+  (flag('fire') ?? '')
+    .split(',')
+    .filter(t => t !== '')
+    .map(t => Math.round(Number(t) * fps)),
+)
 const started = performance.now()
 let wrote = 0
 try {
@@ -473,6 +480,7 @@ try {
     // analyser hands over ends at this frame's position in the track, so the
     // bass that lands on frame N bends frame N.
     analysis?.seek(i)
+    if (fireFrames.has(i)) engine.fireMod()
     engine.step()
     await sink.write(await engine.readFrame())
     wrote++

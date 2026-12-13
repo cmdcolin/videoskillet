@@ -71,7 +71,10 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
 
   const showPicture = (picture: Picture) => {
     pictureRef.current = picture
-    if (engineRef.current !== null) show(engineRef.current, picture)
+    if (engineRef.current !== null) {
+      engineRef.current.retakeFreeze()
+      show(engineRef.current, picture)
+    }
   }
 
   return { engine, fatal, rebuilding, showPicture }

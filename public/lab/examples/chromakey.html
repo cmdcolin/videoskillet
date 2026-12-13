@@ -75,6 +75,19 @@
         value="40"
       />
       <output id="bKeyAcceptDegOut"></output>
+      <label for="cfbHold">Store records every</label>
+      <input id="cfbHold" type="range" min="3" max="29" step="2" value="3" />
+      <output id="cfbHoldOut"></output>
+      <label for="bKeyFillHueDeg">Store turns each recording</label>
+      <input
+        id="bKeyFillHueDeg"
+        type="range"
+        min="0"
+        max="60"
+        step="1"
+        value="30"
+      />
+      <output id="bKeyFillHueDegOut"></output>
     </div>
     <div class="controls" id="choices"></div>
     <p id="status"></p>
@@ -86,14 +99,6 @@
         'https://myloveydove.com/videoskillet/lab/cosmic-cliffs.jpg'
       const GREEN_SCREEN =
         'https://myloveydove.com/videoskillet/lab/dervish-green-screen.h264.mp4'
-
-      const STROBE = {
-        bKeyFill: 2,
-        cfbHold: 6,
-        bKeyFillHueDeg: 0,
-        bKeyFillMixA: 0.03,
-        bKeyFillFraming: 1,
-      }
 
       const RAINBOW = {
         bKeyFill: 2,
@@ -113,7 +118,6 @@
         killThresh: 1,
         chromaGain: 1.4,
         crtSat: 1.3,
-        noiseIre: 0.8,
       }
 
       const IN_THE_CLEAR = {
@@ -124,7 +128,6 @@
         killThresh: 2,
         chromaGain: 1,
         crtSat: 1,
-        noiseIre: 0,
       }
 
       const START = {
@@ -172,11 +175,10 @@
                 ...STORE_AT_REST,
               },
             ],
-            ['Strobe', STROBE],
-            ['Rainbow', RAINBOW],
+            ['Frame store', RAINBOW],
             ['Freeze', { bKeyFill: 3, ...STORE_AT_REST, bKeyFillFraming: 1 }],
           ],
-          start: 3,
+          start: 2,
         },
         {
           name: 'Edge',
@@ -260,18 +262,27 @@
       engine.setVideoSourceB(clip(GREEN_SCREEN))
       engine.setSourceBEnabled(true)
       engine.applyControls(START)
+      engine.settleFreeze()
 
-      for (const key of ['bKeyHueDeg', 'bKeyAcceptDeg']) {
-        const input = document.getElementById(key)
-        const output = document.getElementById(`${key}Out`)
-        const show = () => {
-          output.textContent = `${input.value}°`
-        }
+      const SLIDERS = [
+        ['bKeyHueDeg', '°'],
+        ['bKeyAcceptDeg', '°'],
+        ['cfbHold', ' frames'],
+        ['bKeyFillHueDeg', '°'],
+      ]
+
+      const showSlider = ([key, unit]) => {
+        document.getElementById(`${key}Out`).textContent =
+          `${document.getElementById(key).value}${unit}`
+      }
+
+      for (const slider of SLIDERS) {
+        const input = document.getElementById(slider[0])
         input.addEventListener('input', () => {
-          show()
-          engine.applyControls({ [key]: Number(input.value) })
+          showSlider(slider)
+          engine.applyControls({ [slider[0]]: Number(input.value) })
         })
-        show()
+        showSlider(slider)
       }
 
       const rows = document.getElementById('choices')
@@ -285,7 +296,16 @@
           select.add(new Option(name, String(i), false, i === choice.start))
         }
         select.addEventListener('change', () => {
-          engine.applyControls(choice.options[Number(select.value)][1])
+          const patch = choice.options[Number(select.value)][1]
+          engine.applyControls(patch)
+          for (const slider of SLIDERS) {
+            const input = document.getElementById(slider[0])
+            const value = patch[slider[0]]
+            if (value >= Number(input.min)) {
+              input.value = value
+              showSlider(slider)
+            }
+          }
         })
         rows.append(label, select, document.createElement('span'))
       }

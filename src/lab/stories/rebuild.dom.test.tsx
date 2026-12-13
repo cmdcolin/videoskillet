@@ -123,7 +123,9 @@ describe('a GPU device rebuild under a story', () => {
     const first = fakeEngine()
     const view = render(<FeedbackPanel {...storyProps(first)} />)
     location.hash = ''
-    expect(first.getModSlots()).toEqual(COLOUR_IN_THE_DARK.mod)
+    expect(first.getModSlots()).toEqual(
+      expect.arrayContaining([...(COLOUR_IN_THE_DARK.mod ?? [])]),
+    )
     const second = rebuilt(first)
     view.rerender(<FeedbackPanel {...storyProps(second)} />)
     expect(second.getModSlots()).toEqual(first.getModSlots())

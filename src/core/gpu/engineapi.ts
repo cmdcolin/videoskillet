@@ -80,6 +80,10 @@ export interface EngineApi {
   // picked by hand leaves a held freeze alone (gpu/framestore.ts).
   settleFreeze: () => void
 
+  // The page is replacing the program itself after that. Freeze and the loop
+  // bus track the new picture and hold again once it has arrived.
+  retakeFreeze: () => void
+
   // How an engine reports its own health. Four failures the app answers
   // differently, which is why they are four callbacks and not one: a lost device
   // rebuilds, a hang is fatal, a frozen tab is a banner that clears itself, and

@@ -12,10 +12,11 @@ import {
   HELD_GHOSTS,
   WARM_TORN_SHADOWS,
   wear,
+  wobble,
 } from '../looks'
 import { XYPad } from '../XYPad'
 
-import type { Controls } from '../../core/controls'
+import type { Controls, ModSlot } from '../../core/controls'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { PadAxis } from '../XYPad'
@@ -24,6 +25,18 @@ const CARTOONS = 2
 
 const SHADOW_KEY = { key: 'cfbKeyLevel', step: 1 } as const
 
+interface Hit {
+  name: string
+  slot: ModSlot
+}
+
+const LINES = [-240, 240] as const
+
+const knockTheDelay = (rateHz: number, depth: number): Hit => ({
+  name: 'Knock the delay',
+  slot: wobble(5, 'cfbLines', 'trig', rateHz, depth, LINES),
+})
+
 const PATCHES: readonly {
   slug: string
   name: string
@@ -31,6 +44,7 @@ const PATCHES: readonly {
   says: string
   x: PadAxis
   y: PadAxis
+  hits: readonly Hit[]
 }[] = [
   {
     slug: 'scrambler',
@@ -53,6 +67,13 @@ const PATCHES: readonly {
       max: 0.9,
       step: 0.01,
     },
+    hits: [
+      knockTheDelay(2.5, 0.02),
+      {
+        name: 'Smack the set',
+        slot: wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
+      },
+    ],
   },
   {
     slug: 'colour',
@@ -75,6 +96,13 @@ const PATCHES: readonly {
       max: 1.4,
       step: 0.01,
     },
+    hits: [
+      knockTheDelay(1.5, 0.04),
+      {
+        name: 'Slam the gain',
+        slot: wobble(6, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
+      },
+    ],
   },
   {
     slug: 'two-loops',
@@ -96,6 +124,16 @@ const PATCHES: readonly {
       min: 15,
       max: 45,
     },
+    hits: [
+      {
+        name: 'Bump the camera',
+        slot: wobble(5, 'fbRotateDeg', 'ring', 2, 0.02, [-180, 180]),
+      },
+      {
+        name: 'Shove it sideways',
+        slot: wobble(6, 'fbShiftX', 'ring', 2, 0.04, [-1, 1]),
+      },
+    ],
   },
   {
     slug: 'held',
@@ -117,6 +155,13 @@ const PATCHES: readonly {
       min: 30,
       max: 80,
     },
+    hits: [
+      knockTheDelay(1.5, 0.06),
+      {
+        name: 'Slip the clock',
+        slot: wobble(6, 'cfbClockPct', 'ring', 2, 0.15, [-2, 2]),
+      },
+    ],
   },
 ]
 
@@ -133,6 +178,11 @@ const fed = ({ patch }: Look, amount: number) => ({
 const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
   x: look.patch[x.key] ?? DEFAULT_CONTROLS[x.key],
   y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
+})
+
+const withHits = ({ look, hits }: (typeof PATCHES)[number]): Look => ({
+  patch: look.patch,
+  mod: [...(look.mod ?? []), ...hits.map(hit => hit.slot)],
 })
 
 const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
@@ -157,7 +207,7 @@ export function FeedbackPanel({
   useJolt({ engine, onWhack }, loopKnockedOpen)
 
   useEffect(() => {
-    wear(engine, patch.look)
+    wear(engine, withHits(patch))
     // oxlint-disable-next-line react/exhaustive-deps
   }, [patch])
 
@@ -198,6 +248,17 @@ export function FeedbackPanel({
         >
           Reset pad
         </button>
+      </div>
+      <div className={styles.row} role="group" aria-label="Hit the loop">
+        {patch.hits.map(hit => (
+          <button
+            key={hit.name}
+            type="button"
+            onClick={() => engine.fireMod(hit.slot.id)}
+          >
+            {hit.name}
+          </button>
+        ))}
       </div>
       <label className={styles.fader}>
         Feedback

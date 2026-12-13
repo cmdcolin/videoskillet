@@ -156,6 +156,17 @@ describe('FrameStore', () => {
     expect(store.step(c, true, 1)).toMatchObject({ fill: 2 })
   })
 
+  it('tracks a retaken program and holds again once it is quiet', () => {
+    const store = settled()
+    const c = keyed({ bKeyFill: 2, cfbHold: 5 })
+    expect(store.step(c, true, 1)).toMatchObject({ records: false, fill: 2 })
+    store.retake()
+    expect(store.step(c, true, 6)).toMatchObject({ records: true, fill: 0 })
+    run(store, c, 60, 7)
+    expect(store.loading).toBe(false)
+    expect(store.step(c, true, 67)).toMatchObject({ fill: 2 })
+  })
+
   it('keeps a pending settle through a reset', () => {
     const store = new FrameStore()
     store.settle()

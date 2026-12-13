@@ -12,11 +12,13 @@ import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { useNotice } from '../notice'
+import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingPanel'
 
 import type { Controls } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
+import type { PadAxis } from '../XYPad'
 
 const LAB = 'https://myloveydove.com/videoskillet/lab'
 const NEBULA = `${LAB}/cosmic-cliffs.jpg`
@@ -31,14 +33,6 @@ const NEARLY_GREY = 0.03
 const CAMERA_FAILED =
   'The camera did not open. Allow this page to use a camera and pick Your camera again.'
 const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
-
-const STROBE = {
-  bKeyFill: 2,
-  cfbHold: 6,
-  bKeyFillHueDeg: 0,
-  bKeyFillMixA: 0.03,
-  bKeyFillFraming: 1,
-}
 
 const RAINBOW = {
   bKeyFill: 2,
@@ -58,7 +52,6 @@ const SCRAMBLED = {
   killThresh: 1,
   chromaGain: 1.4,
   crtSat: 1.3,
-  noiseIre: 0.8,
 }
 
 const IN_THE_CLEAR = {
@@ -69,7 +62,6 @@ const IN_THE_CLEAR = {
   killThresh: DEFAULT_CONTROLS.killThresh,
   chromaGain: DEFAULT_CONTROLS.chromaGain,
   crtSat: DEFAULT_CONTROLS.crtSat,
-  noiseIre: DEFAULT_CONTROLS.noiseIre,
 }
 
 const START = {
@@ -112,13 +104,33 @@ const FILL: readonly LabOption[] = [
       ...STORE_AT_REST,
     },
   },
-  { label: 'strobe', patch: STROBE },
-  { label: 'rainbow', patch: RAINBOW },
+  { label: 'frame store', patch: RAINBOW },
   {
     label: 'freeze',
     patch: { bKeyFill: 3, ...STORE_AT_REST, bKeyFillFraming: 1 },
   },
 ]
+
+const FILL_IS = ['bKeyFill'] as const
+const FRAME_STORE = 2
+
+const RECORDS: PadAxis = {
+  key: 'cfbHold',
+  low: 'records often',
+  high: 'records seldom',
+  min: 3,
+  max: 29,
+  step: 2,
+}
+
+const TURNS: PadAxis = {
+  key: 'bKeyFillHueDeg',
+  low: 'plain copies',
+  high: 'rainbow copies',
+  min: 0,
+  max: 60,
+  step: 1,
+}
 
 const EDGE: readonly LabOption[] = [
   { label: 'none', patch: { bKeyEdge: 0 } },
@@ -285,10 +297,37 @@ export function ChromakeyPanel({
         </PatchBench>
         <ChromaKeyBends />
         <LabSwitch name="Keyer" options={KEYER} />
-        <LabSwitch name="Fill" options={FILL} />
+        <LabSwitch
+          name="Fill"
+          options={FILL}
+          by={FILL_IS}
+          onPick={index => {
+            if (FILL[index]!.patch.bKeyFill === FRAME_STORE)
+              engine.retakeFreeze()
+          }}
+        />
+        <PatchBench>
+          {(patchBench, board) =>
+            board.bKeyFill === FRAME_STORE && (
+              <XYPad
+                label="Frame store"
+                x={RECORDS}
+                y={TURNS}
+                at={{ x: board.cfbHold, y: board.bKeyFillHueDeg }}
+                onMove={at =>
+                  patchBench({ cfbHold: at.x, bKeyFillHueDeg: at.y })
+                }
+              />
+            )
+          }
+        </PatchBench>
         <LabSwitch name="Edge" options={EDGE} />
         <LabSwitch name="Key path" options={KEY_PATH} />
-        <LabSwitch name="Channel" options={CHANNEL} />
+        <LabSwitch
+          name="Channel"
+          options={CHANNEL}
+          onPick={() => engine.retakeFreeze()}
+        />
       </DrawingBench>
       <p className={styles.credit}>
         <span>

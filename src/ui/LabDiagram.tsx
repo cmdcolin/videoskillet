@@ -147,14 +147,17 @@ const usePatchBench = () => {
     writeControls({ ...store.get(), ...patch })
 }
 
-// Hands lab code mounted inside a drawing's bench a way to write a patch over
-// it.
+// Hands lab code mounted inside a drawing's bench the board and a way to write
+// a patch over it.
 export function PatchBench({
   children,
 }: {
-  children: (patch: (patch: Partial<Controls>) => void) => ReactNode
+  children: (
+    patch: (patch: Partial<Controls>) => void,
+    board: Controls,
+  ) => ReactNode
 }) {
-  return children(usePatchBench())
+  return children(usePatchBench(), useControls())
 }
 
 // A row of equal choices in the drawings' pill style, for lab code to drive.
@@ -185,9 +188,13 @@ export function LabChoice({
 export function LabSwitch({
   name,
   options,
+  by = CONTROL_KEYS,
+  onPick,
 }: {
   name: string
   options: readonly LabOption[]
+  by?: readonly ControlKey[]
+  onPick?: (index: number) => void
 }) {
   const board = useControls()
   const patchBench = usePatchBench()
@@ -196,12 +203,15 @@ export function LabSwitch({
       name={name}
       options={options.map(o => o.label)}
       pressed={i =>
-        CONTROL_KEYS.every(key => {
+        by.every(key => {
           const want = options[i]!.patch[key]
           return want === undefined || want === board[key]
         })
       }
-      onPick={i => patchBench(options[i]!.patch)}
+      onPick={i => {
+        patchBench(options[i]!.patch)
+        onPick?.(i)
+      }}
     />
   )
 }

@@ -23,7 +23,7 @@ const along = ({ min, max }: PadAxis, value: number) =>
   (value - min) / (max - min)
 
 const valueAt = ({ min, max, step }: PadAxis, t: number) =>
-  Math.round((min + (max - min) * Math.min(1, Math.max(0, t))) / step) * step
+  min + Math.round(((max - min) * Math.min(1, Math.max(0, t))) / step) * step
 
 export function XYPad({
   label,
