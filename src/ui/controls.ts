@@ -4753,6 +4753,18 @@ const shaped: SliderNeed = {
 // …, zoom > 1.0)`) — pulled back the whole picture is in view, so there is
 // nothing to aim. Enough magnification to see the structure, not so much that
 // the fix lands you in the grille.
+const bent: SliderNeed = {
+  key: 'bendUs',
+  ok: nonzero,
+  fix: 24,
+  hint: 'bend amount off 0',
+}
+const plugLoose: SliderNeed = {
+  key: 'connectorGlitch',
+  ok: above0,
+  fix: 0.45,
+  hint: 'loose connector above 0',
+}
 const magnified: SliderNeed = {
   key: 'crtZoom',
   ok: (v: number) => v > 1,
@@ -5023,6 +5035,21 @@ export const NEEDS: Partial<Record<ControlKey, SliderNeed>> = {
     ok: nonzero,
     fix: 0.6,
     hint: 'purity off 0',
+  },
+  bendShape: bent,
+  bendPeriod: bent,
+  connectorMode: plugLoose,
+  aConnectorMode: {
+    key: 'aConnector',
+    ok: above0,
+    fix: 0.35,
+    hint: "A's loose connector above 0",
+  },
+  bConnectorMode: {
+    key: 'bConnector',
+    ok: above0,
+    fix: 0.3,
+    hint: "B's loose connector above 0",
   },
   underJitterDeg: {
     key: 'colorUnderMix',
