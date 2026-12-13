@@ -25,11 +25,11 @@ const BENDS = [
     }),
   },
   {
-    name: 'Clamp in the picture',
-    says: 'The clamp gate pins one point on each line to black. On the back porch that point is black anyway. Dragged into the picture it pins whatever the picture is there, so every line jumps up or down with the image and the frame breaks into slabs.',
+    name: 'Sync from the picture',
+    says: 'The stabilizer half of the box slices the signal for sync and stamps a fresh pulse wherever it finds one. With the slice level bent up into the picture, every dark shape counts as sync, so the box stamps black pulses through the picture and the dark shapes tear off to the right.',
     bend: (a: number) => ({
-      enhClampUs: toward(DEFAULT_CONTROLS.enhClampUs, 30, a),
-      enhDroopUs: toward(DEFAULT_CONTROLS.enhDroopUs, 120, a),
+      enhSync: toward(DEFAULT_CONTROLS.enhSync, 1, a),
+      enhSliceIre: toward(DEFAULT_CONTROLS.enhSliceIre, 40, a),
     }),
   },
   {

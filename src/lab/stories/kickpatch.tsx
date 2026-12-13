@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react'
+
+import { useBroadcast } from '../broadcast'
+import { ChoiceGroup } from '../ChoiceGroup'
+import { DrumKeys } from '../DrumKeys'
+import { useDrumMachine } from '../drumMachine'
+import { readParam, writeParam } from '../hashParams'
+import styles from '../lab.module.css'
+import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
+
+import type { Look } from '../looks'
+import type { StoryProps } from '../story'
+
+const CARTOONS = 2
+const SUPPRESSED_SYNC = 3
+
+const PATCHES: readonly {
+  slug: string
+  name: string
+  says: string
+  look: Look
+}[] = [
+  {
+    slug: 'deflection',
+    name: 'Deflection and tint',
+    says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture into the shape of its own waveform and turns the colours with it.',
+    look: {
+      patch: {
+        audioBendUs: 25,
+        audioHueDeg: 90,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+    },
+  },
+  {
+    slug: 'video-in',
+    name: 'Video input',
+    says: 'The audio lead is plugged into the video input. Each kick lands on the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
+    look: { patch: { audioIre: 100, chromaGain: 1.6 } },
+  },
+  {
+    slug: 'scrambler',
+    name: 'Scrambler',
+    says: 'An envelope follower turns a cable scrambler up on every kick. The sync pulses drop out for a moment, so the picture tears and its colours flip, and the set locks again as the kick dies away.',
+    look: {
+      patch: {
+        chromaGain: 1.6,
+        hHold: 0.3,
+        scrambleMode: SUPPRESSED_SYNC,
+      },
+      mod: [wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+    },
+  },
+  {
+    slug: 'colour-loop',
+    name: 'Colour loop',
+    says: 'The envelope follower opens a feedback loop on the colour wire. Each kick lets the last frame’s colour back in, so the colours jump round the wheel on the beat and settle between kicks.',
+    look: {
+      patch: { ...COLOUR_IN_THE_DARK.patch, cfbMix: 0.3 },
+      mod: [
+        ...(COLOUR_IN_THE_DARK.mod ?? []),
+        wobble(3, 'cfbMix', 'hit', 1, 0.6, [0, 1]),
+      ],
+    },
+  },
+]
+
+const patchFromHash = () =>
+  Math.max(
+    0,
+    PATCHES.findIndex(p => p.slug === readParam('patch')),
+  )
+
+export function KickpatchPanel({
+  engine,
+  showPicture,
+  showPortrait,
+  on,
+  setSound,
+}: StoryProps) {
+  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+  const [chosen, setChosen] = useState(patchFromHash)
+  const drums = useDrumMachine(engine, on ? 1 : 0, setSound)
+  const patch = PATCHES[chosen]!
+
+  useEffect(() => {
+    wear(engine, patch.look)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [patch])
+
+  return (
+    <div className={styles.booth}>
+      <DrumKeys
+        drums={drums}
+        cue="Press ▶ Techno with the sound on. Every kick drum hits the picture."
+      />
+      <ChoiceGroup
+        label="The sound goes to"
+        options={PATCHES.map(p => p.name)}
+        value={chosen}
+        onChange={index => {
+          writeParam('patch', PATCHES[index]!.slug)
+          setChosen(index)
+        }}
+      />
+      <p className={styles.padReading}>{patch.says}</p>
+    </div>
+  )
+}

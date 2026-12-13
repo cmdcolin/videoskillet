@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sound patched into the picture · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      #tracks {
+        display: flex;
+        gap: 0.5rem;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Sound patched into the picture</h1>
+    <p>
+      A drum loop on a patch cable, plugged into one part of the video chain at
+      a time. The picture holds between kicks and takes the hit on each one.
+      Play a loop, then pick where the sound goes.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <span id="tracks"></span>
+      <button id="hit" type="button">Bass hit</button>
+    </div>
+    <div id="patches" class="controls"></div>
+    <p id="says"></p>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+
+      const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
+        id,
+        target,
+        source,
+        rateHz,
+        depth,
+        min,
+        max,
+      })
+
+      const COLOUR_LOOP = {
+        cfbMix: 0.88,
+        cfbLines: 2,
+        chromaGain: 2.2,
+        crtSat: 1.3,
+        noiseIre: 1.2,
+        cfbGenlock: 1,
+        cfbGain: 1.2,
+        cfbDelayUs: 0.419,
+        cfbReturn: 1,
+      }
+
+      const SUPPRESSED_SYNC = 3
+
+      const PATCHES = [
+        {
+          name: 'Deflection and tint',
+          says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture into the shape of its own waveform and turns the colours with it.',
+          patch: {
+            audioBendUs: 25,
+            audioHueDeg: 90,
+            chromaGain: 1.8,
+            crtSat: 1.3,
+          },
+          mod: [],
+        },
+        {
+          name: 'Video input',
+          says: 'The audio lead is plugged into the video input. Each kick lands on the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
+          patch: { audioIre: 100, chromaGain: 1.6 },
+          mod: [],
+        },
+        {
+          name: 'Scrambler',
+          says: 'An envelope follower turns a cable scrambler up on every kick. The sync pulses drop out for a moment, so the picture tears and its colours flip, and the set locks again as the kick dies away.',
+          patch: {
+            chromaGain: 1.6,
+            hHold: 0.3,
+            scrambleMode: SUPPRESSED_SYNC,
+          },
+          mod: [wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+        },
+        {
+          name: 'Colour loop',
+          says: 'The envelope follower opens a feedback loop on the colour wire. Each kick lets the last frame’s colour back in, so the colours jump round the wheel on the beat and settle between kicks.',
+          patch: { ...COLOUR_LOOP, cfbMix: 0.3 },
+          mod: [
+            wobble(2, 'cfbDelayUs', 'lorenz', 0.3, 0.0006, [0, 63]),
+            wobble(3, 'cfbMix', 'hit', 1, 0.6, [0, 1]),
+          ],
+        },
+      ]
+
+      const ROOM = { dry: 1, reverb: 0 }
+      const RATE = 44100
+      const BARS = 4
+      const BREAKS = [0, 6, 10]
+      const SNARES = [4, 12]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const says = document.getElementById('says')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = CARTOON
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const patches = PATCHES.map(patch => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = patch.name
+        button.addEventListener('click', () => choose(patch))
+        document.getElementById('patches').append(button)
+        return button
+      })
+
+      const choose = patch => {
+        patches.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(PATCHES[i] === patch)),
+        )
+        says.textContent = patch.says
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...patch.patch })
+        engine.setModSlots([...patch.mod])
+      }
+      choose(PATCHES[0])
+
+      const kick = (ctx, at) => {
+        const osc = ctx.createOscillator()
+        const amp = ctx.createGain()
+        osc.frequency.setValueAtTime(150, at)
+        osc.frequency.exponentialRampToValueAtTime(42, at + 0.12)
+        amp.gain.setValueAtTime(1, at)
+        amp.gain.exponentialRampToValueAtTime(0.001, at + 0.45)
+        osc.connect(amp).connect(ctx.destination)
+        osc.start(at)
+        osc.stop(at + 0.5)
+      }
+
+      const burst = (ctx, noise, at, type, hz, level, length) => {
+        const src = ctx.createBufferSource()
+        const filter = ctx.createBiquadFilter()
+        const amp = ctx.createGain()
+        src.buffer = noise
+        filter.type = type
+        filter.frequency.value = hz
+        amp.gain.setValueAtTime(level, at)
+        amp.gain.exponentialRampToValueAtTime(0.001, at + length)
+        src.connect(filter).connect(amp).connect(ctx.destination)
+        src.start(at)
+        src.stop(at + length + 0.02)
+      }
+
+      const hat = (ctx, noise, at) =>
+        burst(ctx, noise, at, 'highpass', 7000, 0.05, 0.06)
+      const snare = (ctx, noise, at) =>
+        burst(ctx, noise, at, 'bandpass', 1800, 0.25, 0.16)
+
+      const whiteNoise = ctx => {
+        const noise = ctx.createBuffer(1, RATE / 5, RATE)
+        noise.getChannelData(0).forEach((_, i, d) => {
+          d[i] = Math.random() * 2 - 1
+        })
+        return noise
+      }
+
+      const wav = buffer => {
+        const samples = buffer.getChannelData(0)
+        const bytes = new DataView(new ArrayBuffer(44 + samples.length * 2))
+        const text = (at, word) =>
+          [...word].forEach((c, i) => bytes.setUint8(at + i, c.charCodeAt(0)))
+        text(0, 'RIFF')
+        bytes.setUint32(4, 36 + samples.length * 2, true)
+        text(8, 'WAVEfmt ')
+        bytes.setUint32(16, 16, true)
+        bytes.setUint16(20, 1, true)
+        bytes.setUint16(22, 1, true)
+        bytes.setUint32(24, RATE, true)
+        bytes.setUint32(28, RATE * 2, true)
+        bytes.setUint16(32, 2, true)
+        bytes.setUint16(34, 16, true)
+        text(36, 'data')
+        bytes.setUint32(40, samples.length * 2, true)
+        samples.forEach((v, i) =>
+          bytes.setInt16(
+            44 + i * 2,
+            Math.max(-1, Math.min(1, v)) * 0x7fff,
+            true,
+          ),
+        )
+        return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+      }
+
+      const render = async (seconds, draw) => {
+        const ctx = new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE)
+        draw(ctx)
+        const el = new Audio(wav(await ctx.startRendering()))
+        el.preload = 'auto'
+        return el
+      }
+
+      const techno = () => {
+        const beat = 60 / 128
+        return render(BARS * 4 * beat, ctx => {
+          const noise = whiteNoise(ctx)
+          for (let n = 0; n < BARS * 4; n++) {
+            kick(ctx, n * beat)
+            hat(ctx, noise, n * beat + beat / 2)
+          }
+        })
+      }
+
+      const breakbeat = () => {
+        const step = 60 / 136 / 4
+        return render(BARS * 16 * step, ctx => {
+          const noise = whiteNoise(ctx)
+          for (let bar = 0; bar < BARS; bar++) {
+            const at = n => (bar * 16 + n) * step
+            for (const n of BREAKS) kick(ctx, at(n))
+            for (const n of SNARES) snare(ctx, noise, at(n))
+            for (let n = 2; n < 16; n += 4) hat(ctx, noise, at(n))
+          }
+        })
+      }
+
+      const [tracks, hit] = await Promise.all([
+        Promise.all([techno(), breakbeat()]),
+        render(0.6, ctx => kick(ctx, 0)),
+      ])
+      for (const track of tracks) track.loop = true
+
+      const wire = () => engine.audioState.routeMedia([...tracks, hit], ROOM)
+
+      let playing = null
+      const buttons = ['Techno', 'Breakbeat'].map((name, i) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        const label = () => {
+          button.textContent = `${playing === i ? '⏸' : '▶'} ${name}`
+          button.setAttribute('aria-pressed', String(playing === i))
+        }
+        button.addEventListener('click', () => {
+          wire()
+          tracks.forEach(track => track.pause())
+          if (playing === i) {
+            playing = null
+          } else {
+            tracks[i].currentTime = 0
+            void tracks[i].play()
+            playing = i
+          }
+          buttons.forEach(b => b.label())
+        })
+        document.getElementById('tracks').append(button)
+        label()
+        return { label }
+      })
+
+      document.getElementById('hit').addEventListener('click', () => {
+        wire()
+        hit.currentTime = 0
+        void hit.play()
+      })
+    </script>
+  </body>
+</html>

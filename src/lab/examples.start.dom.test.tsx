@@ -55,11 +55,18 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: LOOPS[${i}].patch, mod: LOOPS[${i}].mod }`,
     },
   },
-  loosecable: {
-    opens: '{ controls: RCA }',
+  kickpatch: {
+    opens: '{ controls: PATCHES[0].patch, mod: PATCHES[0].mod }',
     choices: {
-      names: "['RCA plug', 'S-video pin']",
-      state: i => `{ controls: [RCA, SVIDEO][${i}] }`,
+      names: 'PATCHES.map(p => p.name)',
+      state: i => `{ controls: PATCHES[${i}].patch, mod: PATCHES[${i}].mod }`,
+    },
+  },
+  loosecable: {
+    opens: '{ controls: SVIDEO }',
+    choices: {
+      names: "['S-video pin', 'RCA plug']",
+      state: i => `{ controls: [SVIDEO, RCA][${i}] }`,
     },
   },
   pinchfont: { opens: '{ controls: START }' },

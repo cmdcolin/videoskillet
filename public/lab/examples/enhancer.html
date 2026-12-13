@@ -95,9 +95,9 @@
           },
         },
         {
-          name: 'Clamp in the picture',
-          says: 'The clamp gate pins one point on each line to black. On the back porch that point is black anyway. Dragged into the picture it pins whatever the picture is there, so every line jumps up or down with the image and the frame breaks into slabs.',
-          patch: { enhClampUs: 30, enhDroopUs: 120 },
+          name: 'Sync from the picture',
+          says: 'The stabilizer half of the box slices the signal for sync and stamps a fresh pulse wherever it finds one. With the slice level bent up into the picture, every dark shape counts as sync, so the box stamps black pulses through the picture and the dark shapes tear off to the right.',
+          patch: { enhSync: 1, enhSliceIre: 40 },
         },
         {
           name: 'Snapping loop',

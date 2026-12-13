@@ -91,21 +91,11 @@ const LOOP_DELAY_WALKS = wobble(2, 'cfbDelayUs', 'lorenz', 0.3, 0.0006, [0, 63])
 export const COLOUR_IN_THE_DARK: Look = {
   patch: {
     ...COLOUR_LOOP,
-    cfbGain: 1.06,
+    cfbGain: 1.2,
     cfbDelayUs: 0.419,
     cfbReturn: 1,
-    cfbCarrierKHz: 6,
-    cfbRing: 1,
-    cfbRingSrc: 1,
-    cfbFilterMHz: 3.58,
-    cfbFilterQ: 2,
-    cfbFilterBoost: 2.5,
   },
-  mod: [
-    LOOP_DELAY_WALKS,
-    wobble(3, 'cfbCarrierKHz', 'lorenz', 0.15, 0.05, [-120, 120]),
-    wobble(4, 'ycDelayNs', 'lorenz', 0.2, 0.08, [-1500, 1500]),
-  ],
+  mod: [LOOP_DELAY_WALKS],
 }
 
 export const HELD_GHOSTS: Look = {

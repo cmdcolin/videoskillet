@@ -1,0 +1,93 @@
+import { useEffect, useState } from 'react'
+
+import { ROOM } from './broadcast'
+import { bassHit, breakbeatLoop, technoLoop } from './techno'
+
+import type { Engine } from '../core/gpu/pipeline'
+
+export const TRACKS = [
+  { name: 'Techno', make: technoLoop },
+  { name: 'Breakbeat', make: breakbeatLoop },
+] as const
+
+const speaker = () => {
+  const el = new Audio()
+  el.preload = 'auto'
+  return el
+}
+
+const setLoop = (el: HTMLAudioElement) => {
+  el.loop = true
+}
+
+const setSource = (el: HTMLAudioElement, url: string) => {
+  el.src = url
+}
+
+const rewind = (el: HTMLAudioElement) => {
+  el.currentTime = 0
+}
+
+export function useDrumMachine(
+  engine: Engine,
+  level: number,
+  setSound: (sound: boolean) => void,
+) {
+  const [tracks] = useState(() => TRACKS.map(speaker))
+  const [hit] = useState(speaker)
+  const [playing, setPlaying] = useState<number | null>(null)
+  const [started, setStarted] = useState(false)
+
+  useEffect(() => {
+    let live = true
+    for (const el of tracks) setLoop(el)
+    void Promise.all([...TRACKS.map(t => t.make()), bassHit()]).then(urls => {
+      const els = [...tracks, hit]
+      urls.forEach((url, i) => {
+        if (live) setSource(els[i]!, url)
+        else URL.revokeObjectURL(url)
+      })
+    })
+    return () => {
+      live = false
+      for (const el of [...tracks, hit]) {
+        el.pause()
+        URL.revokeObjectURL(el.src)
+        engine.audioState.releaseMedia(el)
+      }
+      engine.audioState.routeMedia([], ROOM)
+      engine.audioState.setVolume(1)
+    }
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [tracks, hit])
+
+  useEffect(() => {
+    engine.audioState.setVolume(level)
+  }, [engine, level])
+
+  const wire = () => {
+    engine.audioState.routeMedia([...tracks, hit], ROOM)
+    setSound(true)
+  }
+
+  return {
+    playing,
+    started,
+    toggleTrack: (i: number) => {
+      wire()
+      setStarted(true)
+      tracks.forEach(el => el.pause())
+      if (playing === i) setPlaying(null)
+      else {
+        rewind(tracks[i]!)
+        void tracks[i]!.play().catch(() => {})
+        setPlaying(i)
+      }
+    },
+    thump: () => {
+      wire()
+      rewind(hit)
+      void hit.play().catch(() => {})
+    },
+  }
+}

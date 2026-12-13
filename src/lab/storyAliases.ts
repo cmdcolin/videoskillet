@@ -8,7 +8,7 @@ export const ALIASES: ReadonlyMap<string, Alias> = new Map([
   ['huewheel', { id: 'feedback' }],
   ['booth', { id: 'feedback' }],
   ['lumaslip', { id: 'loosecable', params: { lead: 'svideo' } }],
-  ['jiggleplug', { id: 'loosecable' }],
+  ['jiggleplug', { id: 'loosecable', params: { lead: 'rca' } }],
   ['bellows', { id: 'warble' }],
   ['latecomer', { id: 'clicker' }],
 ])

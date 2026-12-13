@@ -3,6 +3,7 @@ import { ClickerPanel } from './clicker'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
+import { KickpatchPanel } from './kickpatch'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
@@ -73,6 +74,13 @@ export const STORIES: readonly Story[] = [
     Panel: ChromakeyPanel,
   },
   {
+    id: 'kickpatch',
+    name: 'Sound patched into the picture',
+    group: 'Studio equipment',
+    says: 'A drum loop on a patch cable, plugged into one part of the video chain at a time, over a cartoon on channel 2. The picture holds between kicks and takes the hit on each one. Pause the loop and the picture is clean.\n\nTwo of the patches carry the waveform itself. Into the deflection and the tint oscillator, the set draws one audio sample per scan line, so a kick shows as a bend down the picture and a band of turned colour. Into the video input, the audio adds to the signal, so it reaches the sync tips and the burst as well as the picture.\n\nThe other two use an envelope follower, a circuit that turns loudness into a control voltage. The voltage jumps on each kick and decays with it. On the scrambler it sets how much sync is suppressed, and on the colour loop it sets how much of the last frame returns.\n\nThe browser synthesizes the Techno and Breakbeat loops, and Bass hit plays one kick.',
+    Panel: KickpatchPanel,
+  },
+  {
     id: 'pinchfont',
     name: 'Character generator faults',
     group: 'Studio equipment',
@@ -83,14 +91,14 @@ export const STORIES: readonly Story[] = [
     id: 'enhancer',
     name: 'Circuit-bent enhancer',
     group: 'Between the station and the TV',
-    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Each bend below is one jumper, and the Fault fader runs from the stock box at the bottom to the full bend at the top, so the bent picture sits next to the clean one.\n\nThe ringing bars come from the regeneration rail, the clamp slabs from the clamp gate and the snapping loop from the feedback rail.',
+    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Each bend below is one jumper, and the Fault fader runs from the stock box at the bottom to the full bend at the top, so the bent picture sits next to the clean one.\n\nThe ringing bars come from the regeneration rail, the black tears from the stabilizer\u2019s slice level and the snapping loop from the feedback rail.',
     Panel: EnhancerPanel,
   },
   {
     id: 'loosecable',
     name: 'Loose cable',
     group: 'Between the station and the TV',
-    says: 'A cartoon arrives over a lead whose plug is half out of the jack. Pick the lead above the drawing.\n\nThe RCA plug hangs on its own weight, so bands of lines lose contact and come back, a different set every frame. With the centre pin breaking, each band loses the signal and the sync with it, and goes black. Press the shield instead and the ground lifts, so mains hum appears on a band of lines while the picture and its sync hold. Push the plug home and the picture settles.\n\nThe S-video lead is plugged into a composite jack with its luma pin half out of its springs. The set receives mostly the chroma wire, with colour and burst at full strength over a picture and sync scaled down by the contact that is left. The colour glows over a dark picture, and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back.\n\nPull the chroma pin instead and the colour fades until the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the edges and turns the sync into a spike at each end of the pulse.',
+    says: 'A cartoon arrives over a lead whose plug is half out of the jack. Pick the lead above the drawing.\n\nThe S-video lead is plugged into a composite jack with its luma pin half out of its springs. The set receives mostly the chroma wire, with colour and burst at full strength over a picture and sync scaled down by the contact that is left. The colour glows over a dark picture, and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back.\n\nPull the chroma pin instead and the colour fades until the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the edges and turns the sync into a spike at each end of the pulse.\n\nThe RCA plug hangs on its own weight, so bands of lines lose contact and come back, a different set every frame. With the centre pin breaking, each band loses the signal and the sync with it, and goes black. Press the shield instead and the ground lifts, so mains hum appears on a band of lines while the picture and its sync hold. Push the plug home and the picture settles.',
     Panel: LoosecablePanel,
   },
   {

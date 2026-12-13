@@ -12,15 +12,6 @@ import type { StoryProps } from '../story'
 
 const LEADS = [
   {
-    slug: 'rca',
-    name: 'RCA plug',
-    start: { ...DEFAULT_CONTROLS, aConnector: 0.5, aConnectorMode: 0 },
-    resets: [
-      { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
-    ] satisfies LabReset[],
-    Drawing: FeedContactBends,
-  },
-  {
     slug: 'svideo',
     name: 'S-video pin',
     start: {
@@ -34,6 +25,15 @@ const LEADS = [
       { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz'] },
     ] satisfies LabReset[],
     Drawing: FeedPlugBends,
+  },
+  {
+    slug: 'rca',
+    name: 'RCA plug',
+    start: { ...DEFAULT_CONTROLS, aConnector: 0.5, aConnectorMode: 0 },
+    resets: [
+      { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
+    ] satisfies LabReset[],
+    Drawing: FeedContactBends,
   },
 ]
 

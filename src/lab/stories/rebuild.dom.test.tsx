@@ -10,6 +10,7 @@ import { handOver } from '../useLabEngine'
 import { DrawingBench } from './DrawingPanel'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
+import { KickpatchPanel } from './kickpatch'
 import { PinchfontPanel } from './pinchfont'
 import { WarblePanel } from './warble'
 
@@ -100,6 +101,7 @@ describe('a GPU device rebuild under a story', () => {
     ['the character generator', e => <PinchfontPanel {...storyProps(e)} />],
     ['the enhancer', e => <EnhancerPanel {...storyProps(e)} />],
     ['the feedback loop', e => <FeedbackPanel {...storyProps(e)} />],
+    ['the sound patch', e => <KickpatchPanel {...storyProps(e)} />],
     ['the warble', e => <WarblePanel {...storyProps(e)} />],
   ]
 

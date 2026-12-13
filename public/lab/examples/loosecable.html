@@ -64,13 +64,13 @@
     <div class="controls">
       <label for="lead">Lead</label>
       <select id="lead">
-        <option value="rca">RCA plug</option>
         <option value="svideo">S-video pin</option>
+        <option value="rca">RCA plug</option>
       </select>
       <span></span>
       <span></span>
     </div>
-    <div id="rca" class="controls">
+    <div id="rca" class="controls" hidden>
       <label for="loose">Plug looseness</label>
       <input id="loose" type="range" min="0" max="100" step="1" value="50" />
       <output id="looseOut"></output>
@@ -84,7 +84,7 @@
       <output id="contactOut"></output>
       <button id="contactReset" type="button">Reset</button>
     </div>
-    <div id="svideo" class="controls" hidden>
+    <div id="svideo" class="controls">
       <label for="luma">Luma pin</label>
       <input id="luma" type="range" min="0" max="100" step="1" value="50" />
       <output id="lumaOut"></output>
