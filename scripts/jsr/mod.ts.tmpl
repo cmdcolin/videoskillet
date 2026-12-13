@@ -6,9 +6,8 @@
  * decodes what is left. Artifacts come out of the mechanism, so they interact
  * the way the analog ones do.
  *
- * The signal-domain modules are exported alongside it. They are plain
- * TypeScript with no GPU dependency, so a host can drive the fault, glide and
- * stability planners itself.
+ * `superviseEngine` keeps an engine running across a lost or hung GPU device,
+ * and the control schema names every setting `applyControls` accepts.
  */
 
 export { Engine } from './core/gpu/pipeline.ts'
