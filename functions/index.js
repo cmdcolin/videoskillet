@@ -68,7 +68,7 @@ export const takeDigest = onSchedule(
     await mailer().sendMail({
       from: GMAIL,
       to: GMAIL,
-      ...digest(takes.reports, takes.total, errors.reports, errors.total),
+      ...digest(takes, errors),
     })
   },
 )

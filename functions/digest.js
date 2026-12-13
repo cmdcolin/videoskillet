@@ -3,28 +3,47 @@ import { Timestamp } from 'firebase-admin/firestore'
 const HOUR = 60 * 60 * 1000
 const SHOWN = 50
 
-const SCANNED = 500
+const PAGE = 500
+const CEILING = 5000
 
-// The reports in `collection` from the hour before `end`, oldest first, the
-// first SHOWN of them, and how many there were in all. With `keep`, only the
-// reports it accepts count, out of the first SCANNED of the hour.
-export async function gather(
-  db,
-  end,
-  collection = 'takeReports',
-  keep = () => true,
-) {
+const toReport = d => ({ ...d.data(), sat: d.data().sat.toDate() })
+
+const scan = async (ordered, keep, after, scanned, kept) => {
+  const page = await (after === undefined ? ordered : ordered.startAfter(after))
+    .limit(PAGE)
+    .get()
+  const seen = scanned + page.docs.length
+  const more = [...kept, ...page.docs.map(toReport).filter(keep)]
+  return page.docs.length < PAGE || seen >= CEILING
+    ? { kept: more, scanned: seen }
+    : scan(ordered, keep, page.docs.at(-1), seen, more)
+}
+
+// The reports in `collection` from the hour before `end`, oldest first: the
+// first SHOWN of them, how many there were in all, how many the hour held and
+// how many of those were read. With `keep`, the whole hour is read a page at a
+// time, up to CEILING reports, so that a report it accepts late in a busy hour
+// still counts.
+export async function gather(db, end, collection = 'takeReports', keep) {
   const hour = db
     .collection(collection)
     .where('sat', '>=', Timestamp.fromMillis(end.getTime() - HOUR))
     .where('sat', '<', Timestamp.fromDate(end))
-  const total = (await hour.count().get()).data().count
-  if (total === 0) return { reports: [], total }
-  const scanned = await hour.orderBy('sat').limit(SCANNED).get()
-  const kept = scanned.docs
-    .map(d => ({ ...d.data(), sat: d.data().sat.toDate() }))
-    .filter(keep)
-  return { reports: kept.slice(0, SHOWN), total: kept.length }
+  const inHour = (await hour.count().get()).data().count
+  const ordered = hour.orderBy('sat')
+  if (inHour === 0 || keep === undefined) {
+    const shown =
+      inHour === 0 ? [] : (await ordered.limit(SHOWN).get()).docs.map(toReport)
+    return { reports: shown, total: inHour, scanned: inHour, inHour }
+  } else {
+    const { kept, scanned } = await scan(ordered, keep, undefined, 0, [])
+    return {
+      reports: kept.slice(0, SHOWN),
+      total: kept.length,
+      scanned,
+      inHour,
+    }
+  }
 }
 
 // A device loss or hang the engine replaced on its own is the app working as
@@ -119,25 +138,33 @@ const errorBlock = r =>
     `  ${r.browser} (v${r.version})`,
   ].join('\n')
 
-const rest = (shown, total, collection) =>
-  total > shown
-    ? [`…and ${total - shown} more in the ${collection} collection.`]
-    : []
+const rest = ({ reports, total, scanned, inHour }, collection) => [
+  ...(total > reports.length
+    ? [`…and ${total - reports.length} more in the ${collection} collection.`]
+    : []),
+  ...(scanned < inHour
+    ? [
+        `Only the first ${scanned} of the hour's ${inHour} reports in the ${collection} collection were read, so the count above leaves out the rest.`,
+      ]
+    : []),
+]
 
-export function digest(reports, total, errors = [], errorTotal = 0) {
+const NONE = { reports: [], total: 0, scanned: 0, inHour: 0 }
+
+export function digest(takes, errors = NONE) {
   const counts = [
-    ...(total > 0
-      ? [`${plural(total, 'recording')} failed, crashed or fell back`]
+    ...(takes.total > 0
+      ? [`${plural(takes.total, 'recording')} failed, crashed or fell back`]
       : []),
-    ...(errorTotal > 0 ? [plural(errorTotal, 'error')] : []),
+    ...(errors.total > 0 ? [plural(errors.total, 'error')] : []),
   ]
   return {
     subject: `videoskillet: ${counts.join(', ')}`,
     text: [
-      ...errors.map(errorBlock),
-      ...rest(errors.length, errorTotal, 'errorReports'),
-      ...reports.map(block),
-      ...rest(reports.length, total, 'takeReports'),
+      ...errors.reports.map(errorBlock),
+      ...rest(errors, 'errorReports'),
+      ...takes.reports.map(block),
+      ...rest(takes, 'takeReports'),
     ].join('\n\n'),
   }
 }

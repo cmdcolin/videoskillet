@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { gather } from './digest.js'
+import { gather, worthMailing } from './digest.js'
 import { takeDigest } from './index.js'
 
 const sendMail = vi.hoisted(() => vi.fn())
@@ -43,12 +43,14 @@ describe('takeDigest', () => {
     expect(ends).toEqual(Array(4).fill(Date.parse(RUN.scheduleTime)))
   })
 
-  it('reads the take and the error reports, and mails nothing for an empty hour', async () => {
+  it('filters only the error reports, and mails nothing for an empty hour', async () => {
     vi.mocked(gather).mockResolvedValue({ reports: [], total: 0 })
     await takeDigest.run(RUN)
-    expect(vi.mocked(gather).mock.calls.map(([, , c]) => c)).toEqual([
-      undefined,
-      'errorReports',
+    expect(
+      vi.mocked(gather).mock.calls.map(([, , c, keep]) => [c, keep]),
+    ).toEqual([
+      [undefined, undefined],
+      ['errorReports', worthMailing],
     ])
     expect(sendMail).not.toHaveBeenCalled()
   })
