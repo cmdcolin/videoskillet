@@ -344,6 +344,7 @@ export function ClickerPanel({
   const [showing, setShowing] = useState<{ channel: number; url: string }>()
   const aimed = useRef(ears)
   const steady = useRef<Partial<Controls>>({})
+  const jolt = useRef(() => {})
   const notice = useNotice()
   const wired = STATIONS.get(number)?.wired === true
   const box = useCableBox(
@@ -455,6 +456,7 @@ export function ClickerPanel({
       )
     } else {
       wasOff.current = true
+      jolt.current()
       engine.setModSlots([])
       stops.push(...switchOff(engine))
     }
@@ -505,6 +507,7 @@ export function ClickerPanel({
 
   useEffect(
     () => () => {
+      jolt.current()
       video.pause()
       video.removeAttribute('src')
       video.load()
@@ -557,6 +560,7 @@ export function ClickerPanel({
   }
 
   const thump = () => {
+    jolt.current()
     const next = thumped()
     const station = STATIONS.get(number)
     const settled = {
@@ -585,7 +589,7 @@ export function ClickerPanel({
         ),
         ...next,
       })
-      glide(
+      jolt.current = glide(
         engine,
         {
           bendUs: either() * 40,

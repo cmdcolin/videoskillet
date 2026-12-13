@@ -1,8 +1,10 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { DEFAULT_CONTROLS } from '../../core/controls'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { NoticeContext, PICTURE_FAILED } from '../notice'
+import { DARK } from '../power'
 import { ClickerPanel } from './clicker'
 
 const tapes = vi.hoisted(() => ({
@@ -29,6 +31,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   tapes.take = () => new Promise(() => {})
   cleanup()
   vi.restoreAllMocks()
@@ -85,5 +88,35 @@ describe('the notice over the picture', () => {
     press({ key: 'ArrowUp' })
     await act(() => Promise.resolve())
     expect(notice).toHaveBeenLastCalledWith(null)
+  })
+})
+
+describe('the mallet', () => {
+  const frames = () =>
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+    })
+
+  test('stops jolting the set once the story closes', () => {
+    frames()
+    const engine = fakeEngine()
+    const view = render(<ClickerPanel {...storyProps(engine)} />)
+    press({ key: 'w' })
+    view.unmount()
+    engine.applyControls({ ...DEFAULT_CONTROLS })
+    vi.advanceTimersByTime(32)
+    expect(engine.getControls().hDetuneHz).toBe(DEFAULT_CONTROLS.hDetuneHz)
+    expect(engine.getControls().bendUs).toBe(DEFAULT_CONTROLS.bendUs)
+  })
+
+  test('lets a set switched off mid-jolt collapse', () => {
+    frames()
+    const engine = fakeEngine()
+    const view = render(<ClickerPanel {...storyProps(engine)} />)
+    press({ key: 'w' })
+    vi.advanceTimersByTime(50)
+    view.rerender(<ClickerPanel {...storyProps(engine, { on: false })} />)
+    vi.advanceTimersByTime(3000)
+    expect(engine.getControls().vSize).toBeCloseTo(DARK.vSize)
   })
 })
