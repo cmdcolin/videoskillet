@@ -113,6 +113,12 @@ jobs:
           pattern: binary-*
           merge-multiple: true
           path: dist-bin
+      - name: Require a binary
+        run: |
+          if ! compgen -G 'dist-bin/videoskillet-*' > /dev/null; then
+            echo '::error::No target built a binary, so there is nothing to release.'
+            exit 1
+          fi
       - name: Checksums
         run: cd dist-bin && sha256sum * > SHA256SUMS
       # Draft, so a release goes out when someone has looked at it. The tag is
@@ -136,10 +142,11 @@ jobs:
 
   # src/core, restaged so it resolves without Vite. The version comes from
   # package.json, which the same commit as this tag bumped, so the published
-  # version and the tag always agree. It waits on `bundle` so that a tag whose
-  # build fails publishes nothing.
+  # version and the tag always agree. It waits on `bundle` and on every
+  # `binaries` target so that a tag whose build fails publishes nothing. One
+  # failed target fails the whole matrix, which skips this job.
   jsr:
-    needs: bundle
+    needs: [bundle, binaries]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
@@ -161,9 +168,9 @@ jobs:
 
   # The same staged engine, compiled to JavaScript. It publishes through the
   # trusted publisher registered for this workflow file with `npm trust github`,
-  # so no token is stored. It waits on `bundle` like the JSR job.
+  # so no token is stored. It waits on `bundle` and `binaries` like the JSR job.
   npm:
-    needs: bundle
+    needs: [bundle, binaries]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
