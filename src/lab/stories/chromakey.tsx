@@ -11,11 +11,12 @@ import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
+import { COLOUR_IN_THE_DARK, WARM_TORN_SHADOWS, wobble } from '../looks'
 import { useNotice } from '../notice'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingPanel'
 
-import type { Controls } from '../../core/controls'
+import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { PadAxis } from '../XYPad'
@@ -36,30 +37,106 @@ const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
 
 const SUBCARRIER_CYCLE_US = 1 / 3.579545
 
-const ECHO_LOOP = {
+const MIXER_AT_REST = {
+  aGain: DEFAULT_CONTROLS.aGain,
+  bGain: 1,
+  bGenlock: 1,
+  bDetuneHz: DEFAULT_CONTROLS.bDetuneHz,
+  bLineHz: DEFAULT_CONTROLS.bLineHz,
+  chromaGain: DEFAULT_CONTROLS.chromaGain,
+  crtSat: DEFAULT_CONTROLS.crtSat,
+  noiseIre: DEFAULT_CONTROLS.noiseIre,
+  ycDelayNs: DEFAULT_CONTROLS.ycDelayNs,
+  fbMix: DEFAULT_CONTROLS.fbMix,
+  fbRotateDeg: DEFAULT_CONTROLS.fbRotateDeg,
+  fbGain: DEFAULT_CONTROLS.fbGain,
+  fbFocus: DEFAULT_CONTROLS.fbFocus,
+  cfbMix: DEFAULT_CONTROLS.cfbMix,
+  cfbGain: DEFAULT_CONTROLS.cfbGain,
+  cfbDelayUs: DEFAULT_CONTROLS.cfbDelayUs,
+  cfbLines: DEFAULT_CONTROLS.cfbLines,
+  cfbKey: DEFAULT_CONTROLS.cfbKey,
+  cfbKeyLevel: DEFAULT_CONTROLS.cfbKeyLevel,
+  cfbKeySoft: DEFAULT_CONTROLS.cfbKeySoft,
+  cfbRing: DEFAULT_CONTROLS.cfbRing,
+  cfbRingSrc: DEFAULT_CONTROLS.cfbRingSrc,
+  cfbCarrierKHz: DEFAULT_CONTROLS.cfbCarrierKHz,
+  cfbGenlock: DEFAULT_CONTROLS.cfbGenlock,
+  cfbFraming: DEFAULT_CONTROLS.cfbFraming,
+  cfbReturn: DEFAULT_CONTROLS.cfbReturn,
+}
+
+const ECHOES = {
+  cfbMix: 0.97,
   cfbGain: 1,
   cfbKey: 0.8,
   cfbKeyLevel: 62,
   cfbKeySoft: 4,
   cfbGenlock: 1,
   cfbFraming: 1,
+  cfbLines: -6,
+  cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
   chromaGain: 1.4,
   crtSat: 1.2,
 }
 
-const TRAIL = {
-  cfbMix: 0.97,
-  cfbHold: 0,
-  cfbLines: -6,
-  cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
-}
+const CARRIER_WANDERS = wobble(
+  3,
+  'cfbCarrierKHz',
+  'lorenz',
+  0.2,
+  0.04,
+  [-200, 200],
+)
 
-const STEPS = {
-  cfbMix: 0.97,
-  cfbHold: 5,
-  cfbLines: 0,
-  cfbDelayUs: 16 * SUBCARRIER_CYCLE_US,
-}
+const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
+  { label: 'clean', patch: MIXER_AT_REST, mod: [] },
+  {
+    label: 'colour loop',
+    patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
+    mod: COLOUR_IN_THE_DARK.mod ?? [],
+  },
+  {
+    label: 'ring echoes',
+    patch: {
+      ...MIXER_AT_REST,
+      ...ECHOES,
+      cfbRing: 1,
+      cfbRingSrc: 1,
+      cfbCarrierKHz: 6,
+    },
+    mod: [CARRIER_WANDERS],
+  },
+  {
+    label: 'two loops',
+    patch: { ...MIXER_AT_REST, ...WARM_TORN_SHADOWS.patch },
+    mod: WARM_TORN_SHADOWS.mod ?? [],
+  },
+  {
+    label: 'unlocked deck',
+    patch: {
+      ...MIXER_AT_REST,
+      bGenlock: 0,
+      bGain: 0.6,
+      aGain: 0.7,
+      bDetuneHz: 8,
+      bLineHz: 0.4,
+      chromaGain: 1.5,
+    },
+    mod: [],
+  },
+  { label: 'white echoes', patch: { ...MIXER_AT_REST, ...ECHOES }, mod: [] },
+]
+
+const OPENS_ON = MIXER[1]!
+
+const MIXER_IS = [
+  'cfbMix',
+  'cfbReturn',
+  'cfbRing',
+  'fbMix',
+  'bGenlock',
+] as const
 
 const START = {
   ...DEFAULT_CONTROLS,
@@ -71,8 +148,7 @@ const START = {
   bKeySpill: 0.8,
   bKeyLevel: 0.27,
   bKeyBackY: 0.4,
-  ...ECHO_LOOP,
-  ...TRAIL,
+  ...OPENS_ON.patch,
 }
 
 const KEYER: readonly LabOption[] = [
@@ -96,14 +172,6 @@ const FILL: readonly LabOption[] = [
   },
   { label: 'freeze', patch: { bKeyFill: 3, bKeyFillFraming: 1 } },
 ]
-
-const ECHOES: readonly LabOption[] = [
-  { label: 'off', patch: { cfbMix: 0, cfbHold: 0 } },
-  { label: 'trail', patch: TRAIL },
-  { label: 'steps', patch: STEPS },
-]
-
-const ECHOES_ARE = ['cfbMix', 'cfbHold'] as const
 
 const SIDEWAYS: PadAxis = {
   key: 'cfbDelayUs',
@@ -275,6 +343,7 @@ export function ChromakeyPanel({
         name="chromakey"
         start={START}
         resets={RESETS}
+        mod={OPENS_ON.mod}
       >
         <PatchBench>
           {patchBench => (
@@ -283,10 +352,16 @@ export function ChromakeyPanel({
         </PatchBench>
         <ChromaKeyBends />
         <LabSwitch name="Keyer" options={KEYER} />
-        <LabSwitch name="Echoes" options={ECHOES} by={ECHOES_ARE} />
+        <LabSwitch
+          name="Mixer"
+          options={MIXER}
+          by={MIXER_IS}
+          onPick={index => engine.setModSlots([...MIXER[index]!.mod])}
+        />
         <PatchBench>
           {(patchBench, board) =>
-            board.cfbMix > 0 && (
+            board.cfbMix > 0 &&
+            board.cfbKey > 0 && (
               <XYPad
                 label="Echoes"
                 x={SIDEWAYS}

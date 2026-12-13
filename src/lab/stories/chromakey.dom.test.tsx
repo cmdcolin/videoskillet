@@ -36,26 +36,31 @@ const pickIn = (row: string, name: string) =>
 const echoPad = () => screen.queryByRole('group', { name: 'Echoes' })
 
 describe('the chroma key story', () => {
-  test('opens in the clear with the echo loop running', () => {
-    const { scramble, cfbMix } = opened().getControls()
+  test('opens in the clear on the colour loop with its wobble', () => {
+    const engine = opened()
+    const { scramble, cfbMix, cfbReturn } = engine.getControls()
     expect(scramble).toBe(0)
     expect(cfbMix).toBeGreaterThan(0)
+    expect(cfbReturn).toBe(1)
+    expect(engine.getModSlots().length).toBeGreaterThan(0)
   })
 
-  test('shows the echo pad only while the loop is running', () => {
+  test('shows the echo pad only on the echo patches', () => {
     opened()
-    expect(echoPad()).not.toBeNull()
-    pickIn('Echoes', 'off')
     expect(echoPad()).toBeNull()
-    pickIn('Echoes', 'steps')
+    pickIn('Mixer', 'ring echoes')
+    expect(echoPad()).not.toBeNull()
+    pickIn('Mixer', 'unlocked deck')
+    expect(echoPad()).toBeNull()
+    pickIn('Mixer', 'white echoes')
     expect(echoPad()).not.toBeNull()
   })
 
-  test.each(['trail', 'steps'])(
-    'delays the %s echoes by pairs of lines and whole subcarrier cycles',
+  test.each(['ring echoes', 'white echoes'])(
+    'delays the %s by pairs of lines and whole subcarrier cycles',
     name => {
       const engine = opened()
-      pickIn('Echoes', name)
+      pickIn('Mixer', name)
       const { cfbLines, cfbDelayUs } = engine.getControls()
       expect(Math.abs(cfbLines) % 2).toBe(0)
       const cycles = cfbDelayUs / SUBCARRIER_CYCLE_US
@@ -63,10 +68,19 @@ describe('the chroma key story', () => {
     },
   )
 
-  test('keeps the fill when the echoes change', () => {
+  test('a clean mixer leaves no loop, no wobble and deck B locked', () => {
+    const engine = opened()
+    pickIn('Mixer', 'unlocked deck')
+    pickIn('Mixer', 'clean')
+    const { cfbMix, fbMix, bGenlock, bGain } = engine.getControls()
+    expect([cfbMix, fbMix, bGenlock, bGain]).toEqual([0, 0, 1, 1])
+    expect(engine.getModSlots()).toEqual([])
+  })
+
+  test('keeps the fill when the mixer patch changes', () => {
     const engine = opened()
     pickIn('Fill', 'freeze')
-    pickIn('Echoes', 'steps')
+    pickIn('Mixer', 'two loops')
     expect(engine.getControls().bKeyFill).toBe(3)
   })
 })

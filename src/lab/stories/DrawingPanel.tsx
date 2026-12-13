@@ -4,7 +4,7 @@ import { LabDrawing } from '../../ui/LabDiagram'
 import { useBroadcast, useSecondPicture } from '../broadcast'
 import styles from '../lab.module.css'
 
-import type { Controls } from '../../core/controls'
+import type { Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
@@ -30,6 +30,7 @@ type Bench = {
   name: string
   start: Controls
   resets: readonly LabReset[]
+  mod?: readonly ModSlot[]
   second?: number
   adapt?: (controls: Controls) => Controls
   children: ReactNode
@@ -51,13 +52,14 @@ export function DrawingBench({
   name,
   start,
   resets,
+  mod = [],
   second,
   adapt = same,
   children,
 }: Bench) {
   useEffect(() => {
     engine.applyControls(adapt(start))
-    engine.setModSlots([])
+    engine.setModSlots([...mod])
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 

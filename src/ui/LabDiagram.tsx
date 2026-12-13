@@ -189,10 +189,12 @@ export function LabSwitch({
   name,
   options,
   by = CONTROL_KEYS,
+  onPick,
 }: {
   name: string
   options: readonly LabOption[]
   by?: readonly ControlKey[]
+  onPick?: (index: number) => void
 }) {
   const board = useControls()
   const patchBench = usePatchBench()
@@ -206,7 +208,10 @@ export function LabSwitch({
           return want === undefined || want === board[key]
         })
       }
-      onPick={i => patchBench(options[i]!.patch)}
+      onPick={i => {
+        patchBench(options[i]!.patch)
+        onPick?.(i)
+      }}
     />
   )
 }
