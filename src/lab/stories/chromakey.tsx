@@ -21,7 +21,59 @@ import type { StoryProps } from '../story'
 
 const LAB = 'https://myloveydove.com/videoskillet/lab'
 const NEBULA = `${LAB}/cosmic-cliffs.jpg`
-const GREEN_SCREEN = `${LAB}/dervish-green-screen${SUFFIX}`
+
+const CLIPS = [
+  {
+    label: 'ribbon',
+    file: 'ribbon-green-screen',
+    credit: {
+      what: 'Ribbon gymnast from',
+      title: 'Varvara Filiou (GRE) ribbon, 2016 Thiais trainings',
+      href: 'https://commons.wikimedia.org/wiki/File:Varvara_FILIOU_(GRE)_ribbon_-_2016_Thiais_trainings.webm',
+      by: 'thelegendofNeshka',
+      licence: 'CC BY 3.0',
+      licenceHref: 'https://creativecommons.org/licenses/by/3.0',
+    },
+  },
+  {
+    label: 'flamenco',
+    file: 'flamenco-green-screen',
+    credit: {
+      what: 'Flamenco dancer from',
+      title: 'Theatre Flamenco Work Sample',
+      href: 'https://commons.wikimedia.org/wiki/File:Theatre_Flamenco_Work_Sample.webm',
+      by: 'Theatre Flamenco of San Francisco',
+      licence: 'CC BY 3.0',
+      licenceHref: 'https://creativecommons.org/licenses/by/3.0',
+    },
+  },
+  {
+    label: 'ice dance',
+    file: 'ice-dance-green-screen',
+    credit: {
+      what: 'Ice dancers from',
+      title: 'Hannah Lim & Ye Quan 2025 Worlds Free Dance lift',
+      href: 'https://commons.wikimedia.org/wiki/File:Hannah_Lim_%26_Ye_Quan_2025_Worlds_Free_Dance_lift.webm',
+      by: 'FloweringDagwood',
+      licence: 'CC BY 4.0',
+      licenceHref: 'https://creativecommons.org/licenses/by/4.0',
+    },
+  },
+  {
+    label: 'dervish',
+    file: 'dervish-green-screen',
+    credit: {
+      what: 'Whirling dervish from',
+      title: 'Drehender Derwisch',
+      href: 'https://commons.wikimedia.org/wiki/File:02018_0934_Drehender_Derwisch.webm',
+      by: 'Silar',
+      licence: 'CC BY-SA 4.0',
+      licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0',
+    },
+  },
+] as const
+
+type Clip = (typeof CLIPS)[number]
 
 const BACKING_HUE = 252
 const CAMERA_WEDGE = 25
@@ -203,14 +255,18 @@ const reading = ({ hueDeg, saturation }: Backing) =>
 
 // Deck B's picture, and the keyer's setup to go with it. The camera gets the
 // colour round the edges of its first frames as the backing, the way a
-// keyer's auto setup samples a backing, and the dervish gets his green back.
+// keyer's auto setup samples a backing, and a clip gets its green back.
 function DeckB({
   video,
   camera,
+  clip,
+  onClip,
   patchBench,
 }: {
   video: HTMLVideoElement
   camera: ReturnType<typeof useCamera>
+  clip: Clip
+  onClip: (clip: Clip) => void
   patchBench: (patch: Partial<Controls>) => void
 }) {
   const [backing, setBacking] = useState<Backing | null>(null)
@@ -239,11 +295,15 @@ function DeckB({
     <>
       <LabChoice
         name="Deck B"
-        options={['dervish', 'your camera']}
-        pressed={index => (index === 1) === live}
+        options={[...CLIPS.map(c => c.label), 'your camera']}
+        pressed={index =>
+          live ? index === CLIPS.length : CLIPS[index] === clip
+        }
         onPick={index => {
-          if (index === 1) camera.open()
+          const picked = CLIPS[index]
+          if (picked === undefined) camera.open()
           else {
+            onClip(picked)
             camera.close()
             setBacking(null)
             patchBench({
@@ -313,7 +373,11 @@ export function ChromakeyPanel({
   useBackdrop(NEBULA, showPicture, showPortrait)
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
-  const video = useForeground(engine, camera.stream ?? GREEN_SCREEN)
+  const [clip, setClip] = useState<Clip>(CLIPS[0])
+  const video = useForeground(
+    engine,
+    camera.stream ?? `${LAB}/${clip.file}${SUFFIX}`,
+  )
   return (
     <>
       <DrawingBench
@@ -324,7 +388,13 @@ export function ChromakeyPanel({
       >
         <PatchBench>
           {patchBench => (
-            <DeckB video={video} camera={camera} patchBench={patchBench} />
+            <DeckB
+              video={video}
+              camera={camera}
+              clip={clip}
+              onClip={setClip}
+              patchBench={patchBench}
+            />
           )}
         </PatchBench>
         <ChromaKeyBends />
@@ -358,17 +428,15 @@ export function ChromakeyPanel({
         </PatchBench>
       </DrawingBench>
       <p className={styles.credit}>
-        <span>
-          Whirling dervish from{' '}
-          <a href="https://commons.wikimedia.org/wiki/File:02018_0934_Drehender_Derwisch.webm">
-            Drehender Derwisch
-          </a>{' '}
-          by Silar,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0">
-            CC BY-SA 4.0
-          </a>
-          , cut out with a matting model and set against a lit green backing.
-        </span>
+        {camera.stream === null && (
+          <span>
+            {clip.credit.what}{' '}
+            <a href={clip.credit.href}>{clip.credit.title}</a> by{' '}
+            {clip.credit.by},{' '}
+            <a href={clip.credit.licenceHref}>{clip.credit.licence}</a>, cut out
+            with a matting model and set against a lit green backing.
+          </span>
+        )}
         <span>
           Cosmic Cliffs in the Carina Nebula:{' '}
           <a href="https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/">

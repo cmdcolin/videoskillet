@@ -11,10 +11,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { ChromakeyPanel } from './chromakey'
 
+const playing = vi.hoisted(() => ({ from: '' as unknown }))
+
 vi.mock('../broadcast', () => ({
   SUFFIX: '.h264.mp4',
   useBackdrop: () => {},
-  useForeground: () => document.createElement('video'),
+  useForeground: (_engine: unknown, from: unknown) => {
+    playing.from = from
+    return document.createElement('video')
+  },
 }))
 
 beforeEach(() => {
@@ -145,5 +150,24 @@ describe('the chroma key story', () => {
     pickIn('Patch', 'clean')
     frames(4)
     expect(engine.getControls().bKeyFill).toBe(0)
+  })
+
+  test('deck B opens on the ribbon gymnast and credits her clip', () => {
+    opened()
+    expect(chosenIn('Deck B')).toEqual(['ribbon'])
+    expect(playing.from).toMatch(/ribbon-green-screen\.h264\.mp4$/)
+    expect(screen.getByText(/Ribbon gymnast from/)).toBeTruthy()
+  })
+
+  test.each([
+    ['flamenco', /flamenco-green-screen/, /Flamenco dancer from/],
+    ['ice dance', /ice-dance-green-screen/, /Ice dancers from/],
+    ['dervish', /dervish-green-screen/, /Whirling dervish from/],
+  ])('picking %s plays and credits that clip', (name, file, credit) => {
+    opened()
+    pickIn('Deck B', name)
+    expect(chosenIn('Deck B')).toEqual([name])
+    expect(playing.from).toMatch(file)
+    expect(screen.getByText(credit)).toBeTruthy()
   })
 })
