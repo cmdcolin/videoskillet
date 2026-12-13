@@ -5,6 +5,8 @@ import type { Picture } from './useLabEngine'
 export type PictureFrom = 'station' | 'file' | 'camera'
 
 const FILE_FAILED = 'That file could not be played as a video or a picture.'
+const CAMERA_FAILED =
+  'The camera did not open. Allow this page to use a camera and pick Camera again.'
 
 const loopingVideo = () => {
   const el = document.createElement('video')
@@ -16,7 +18,7 @@ const loopingVideo = () => {
 
 export function useOwnPicture(
   put: (picture: Picture | null) => void,
-  warn: (message: string) => void,
+  warn: (message: string | null) => void,
 ) {
   const [from, setFrom] = useState<PictureFrom>('station')
   const release = useRef(() => {})
@@ -30,6 +32,7 @@ export function useOwnPicture(
     release.current = free
     setFrom(next)
     put(picture)
+    if (picture !== null) warn(null)
   }
 
   const station = () => take('station', null, () => {})
@@ -71,7 +74,7 @@ export function useOwnPicture(
             media.getTracks().forEach(t => t.stop()),
           )
         },
-        (e: unknown) => warn(e instanceof Error ? e.message : String(e)),
+        () => warn(CAMERA_FAILED),
       )
     }
   }

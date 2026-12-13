@@ -2,11 +2,17 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
+import { NoticeContext, PICTURE_FAILED } from '../notice'
 import { ClickerPanel } from './clicker'
+
+const tapes = vi.hoisted(() => ({
+  take: (_channel: number): Promise<{ url: string; blob: string }> =>
+    new Promise(() => {}),
+}))
 
 vi.mock('../tuner', () => ({
   tuner: () => ({
-    take: () => new Promise(() => {}),
+    take: (channel: number) => tapes.take(channel),
     once: () => new Promise(() => {}),
     prime: () => {},
     release: () => {},
@@ -23,6 +29,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  tapes.take = () => new Promise(() => {})
   cleanup()
   vi.restoreAllMocks()
 })
@@ -59,5 +66,24 @@ describe('the remote keyboard', () => {
     render(<ClickerPanel {...storyProps(fakeEngine())} />)
     for (const key of ['x', 'X', 'Tab', 'F5'])
       expect(press({ key })).toBe(false)
+  })
+})
+
+describe('the notice over the picture', () => {
+  test('clears when a channel comes in after one that failed', async () => {
+    const notice = vi.fn<(message: string | null) => void>()
+    tapes.take = () => Promise.reject(new Error('offline'))
+    render(
+      <NoticeContext value={notice}>
+        <ClickerPanel {...storyProps(fakeEngine())} />
+      </NoticeContext>,
+    )
+    await act(() => Promise.resolve())
+    expect(notice).toHaveBeenLastCalledWith(PICTURE_FAILED)
+    tapes.take = () =>
+      Promise.resolve({ url: 'cartoon.mp4', blob: 'blob:cartoon' })
+    press({ key: 'ArrowUp' })
+    await act(() => Promise.resolve())
+    expect(notice).toHaveBeenLastCalledWith(null)
   })
 })

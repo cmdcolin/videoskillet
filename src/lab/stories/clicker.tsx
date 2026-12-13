@@ -443,6 +443,7 @@ export function ClickerPanel({
             cues = CAPTIONS.get(cutName(t.url)) ?? []
             video.src = t.blob
             showPicture({ kind: 'video', el: video })
+            notice(null)
             if (was !== null) tapes.release(was)
           } else {
             tapes.release(t)
