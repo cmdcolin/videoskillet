@@ -58,8 +58,10 @@ export function parseTarget(s: string): BindTarget | null {
   if (s === STAB) return STAB
   if (!s.startsWith(PRESET_PREFIX))
     return CONTROL_KEYS.find(k => k === s) ?? null
-  const name = s.slice(PRESET_PREFIX.length)
-  return PRESET_BY_NAME.has(name) ? presetTarget(name) : null
+  const preset = PRESET_BY_NAME.get(s.slice(PRESET_PREFIX.length))
+  return preset !== undefined && !waitsForHit(preset)
+    ? presetTarget(preset.name)
+    : null
 }
 
 export type BindingMap = Partial<Record<BindTarget, MidiBinding>>

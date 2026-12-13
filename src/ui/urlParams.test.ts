@@ -57,6 +57,12 @@ describe('session params', () => {
     expect(p.controls.crtBloom).toBe(DEFAULT_CONTROLS.crtBloom)
   })
 
+  it('opens the stock board for a link that names a one-shot preset', () => {
+    const p = parseSessionParams('?preset=powerOff&set=noiseIre:9')
+    expect(p.controls).toEqual({ ...DEFAULT_CONTROLS, noiseIre: 9 })
+    expect(p.mod).toBe(null)
+  })
+
   it('clamps a hand-edited ?set to the control it names', () => {
     // Not tidiness: `frameLock:-1` reaches the render loop as a divisor of 0,
     // `lockPhase % 0` is NaN, and the picture freezes on frame 0 — which is the

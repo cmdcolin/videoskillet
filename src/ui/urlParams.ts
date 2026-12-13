@@ -22,7 +22,7 @@ import {
   syncDivision,
 } from './modSlots'
 import { packControls, unpackControls } from './packed'
-import { PRESET_BY_NAME, presetControls } from './presets'
+import { PRESET_BY_NAME, presetControls, waitsForHit } from './presets'
 import { snowSeconds } from './snow'
 
 import type { Controls } from '../core/controls'
@@ -311,12 +311,13 @@ export function parseSessionParams(search: string): SessionParams {
   const presetName = q.get('preset')
   const preset =
     presetName === null ? undefined : PRESET_BY_NAME.get(presetName)
+  const hit = preset !== undefined && waitsForHit(preset)
   const packed = packedParam === null ? {} : unpackControls(packedParam)
   return {
     controls: {
       // A preset is a full control set, not a patch — it resets what it does
       // not name — so the look has to layer on top of it, in that order.
-      ...(preset === undefined ? {} : presetControls(preset.patch)),
+      ...(preset === undefined ? {} : presetControls(hit ? {} : preset.patch)),
       // Both forms of the look, packed first, so a hand-edited `?set=` still
       // wins on a bar that is carrying both. That is the same order
       // `writeSessionParams` picks the sticky form in: what a mangled query
@@ -356,7 +357,9 @@ export function parseSessionParams(search: string): SessionParams {
     mod:
       modParam !== null
         ? parseMod(modParam)
-        : (preset?.mod?.map(m => ({ ...m })) ?? null),
+        : hit
+          ? null
+          : (preset?.mod?.map(m => ({ ...m })) ?? null),
   }
 }
 

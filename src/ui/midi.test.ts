@@ -90,6 +90,11 @@ describe('bind targets', () => {
     expect(parseTarget(presetTarget('a look nobody shipped'))).toBe(null)
   })
 
+  it('drops a knob bound to a one-shot preset, which plays from a pad', () => {
+    expect(parseTarget(presetTarget('powerOff'))).toBe(null)
+    expect(parseTarget(presetTarget('degauss'))).toBe(null)
+  })
+
   it('keeps a preset name whatever is in it', () => {
     // Names come from the table, not from a parser, so a space (or a colon, if
     // one ever landed in a name) survives rather than being read as structure.
