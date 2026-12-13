@@ -44,7 +44,7 @@ const PATCHES = [
   },
 ]
 
-export const loopFromHash = () => {
+const loopFromHash = () => {
   const found = PATCHES.findIndex(p => p.slug === readParam('loop'))
   return found < 0 ? 0 : found
 }

@@ -26,11 +26,7 @@ import type { ReactNode } from 'react'
 
 export { ChyronBends } from './ChyronDiagram'
 export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
-export { DeflectionBends } from './DeflectionDiagram'
-export { EnhancerBends } from './EnhancerDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
-export { GhostBends } from './LeakDiagram'
-export { MixerLoopBends } from './MixerLoopDiagram'
 export { SyncBends } from './SyncDiagram'
 
 const NONE = new Set<never>()

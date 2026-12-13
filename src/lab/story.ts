@@ -18,7 +18,6 @@ export interface StoryProps {
 
 export interface Story {
   id: string
-  file?: string
   name: string
   group: string
   says: string

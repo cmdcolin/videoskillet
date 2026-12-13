@@ -84,17 +84,9 @@ const plotY = (g: number) =>
 // to brightness. On the program, the bridge moves chroma down to DC.
 const TURN_NUDGE_DEG = 15
 
-type Part = keyof typeof OPENS
-
-function MixerLoopDrawing({
-  rows,
-  first,
-}: {
-  rows: boolean
-  first: Part | null
-}) {
+export function MixerLoopDiagram() {
   const r = useReadings(MIXER_LOOP_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const store = use(ControlStoreContext)
   const { beginHand, writeControl, writeControls } = useControlsApi()
   const v = r.value
@@ -115,7 +107,7 @@ function MixerLoopDrawing({
   const keyLook: WireLook = keyOn ? 'on' : 'dash'
   const byHue = v('cfbKeyAcceptDeg') > 0
   const inset =
-    pick.selected === 'store' || !rows
+    pick.selected === 'store'
       ? 'turn'
       : key !== 0 || pick.selected === 'keyer'
         ? 'slice'
@@ -463,16 +455,7 @@ function MixerLoopDrawing({
           </>
         )}
       </Diagram>
-      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const MixerLoopDiagram = () => <MixerLoopDrawing rows first={null} />
-
-// The drawing with no rows under it, open on the frame store: the dial beside
-// the loop turns each lap's hue whichever box is open, and the resonance peak
-// drags on the plot.
-export const MixerLoopBends = () => (
-  <MixerLoopDrawing rows={false} first="store" />
-)

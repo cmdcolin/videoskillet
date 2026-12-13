@@ -6,12 +6,8 @@ import { sliderFor } from './controls'
 import { DecoderDiagram } from './DecoderDiagram'
 import {
   ClipLeadsBends,
-  DeflectionBends,
-  EnhancerBends,
   FeedPlugBends,
-  GhostBends,
   LabDrawing,
-  MixerLoopBends,
   SyncBends,
 } from './LabDiagram'
 
@@ -36,32 +32,6 @@ const CASES: Case[] = [
     keys: ['demodMHz', 'chromaTail', 'lumaMHz', 'lumaPeak'],
   },
   {
-    name: 'mixer loop',
-    drawing: <MixerLoopBends />,
-    start: { cfbMix: 0.6, cfbFilterMHz: 2.6, cfbFilterBoost: 0.5 },
-    handles: ['hue turn per lap', 'loop resonance peak'],
-    keys: ['cfbGain', 'cfbDelayUs', 'cfbFilterQ', 'cfbFilterBoost'],
-  },
-  {
-    name: 'enhancer',
-    drawing: <EnhancerBends />,
-    start: { enhPeakMHz: 2.2, enhPeakQ: 0.6, enhPeakBoost: 2 },
-    handles: ['detail peak', 'clamp gate', 'regeneration', 'feedback loop'],
-    keys: [
-      'enhPeakMHz',
-      'enhPeakQ',
-      'enhPeakBoost',
-      'enhClampUs',
-      'enhLoopGain',
-    ],
-  },
-  {
-    name: 'ghost',
-    drawing: <GhostBends />,
-    handles: ['ghost echo'],
-    keys: ['ghostDelayUs', 'ghostGain'],
-  },
-  {
     name: 'clip leads',
     drawing: <ClipLeadsBends />,
     handles: ['deck A clip', 'deck B clip', 'deck A pot', 'deck B pot'],
@@ -72,12 +42,6 @@ const CASES: Case[] = [
     drawing: <SyncBends />,
     handles: ['line oscillator', 'field oscillator'],
     keys: ['hDetuneHz', 'vFreqHz', 'hHold', 'vHold'],
-  },
-  {
-    name: 'deflection',
-    drawing: <DeflectionBends />,
-    handles: ['HV sag', 'beam limiter'],
-    keys: ['hvSagUs', 'abl'],
   },
   {
     name: 'feed plug',

@@ -14,8 +14,6 @@ import { DEFLECTION_KEYS, DEFLECTION_OPENS as OPENS } from './schematicKeys'
 import { TracePlot } from './TracePlot'
 import { TuningRail } from './TuningRail'
 
-type Part = keyof typeof OPENS
-
 const WIDTH = 340
 const TOP_Y = 14
 const BOT_Y = 50
@@ -49,15 +47,9 @@ const BAR_BAND = [
 // while its EHT sets the height. The vertical output stage draws the sweep and
 // the flyback returns it. Under the drawing, where the left edge lands with a
 // white bar on screen, and the drive the limiter allows after a cut to white.
-function DeflectionDrawing({
-  rows,
-  first,
-}: {
-  rows: boolean
-  first: Part | null
-}) {
+export function DeflectionDiagram() {
   const r = useReadings(DEFLECTION_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const v = r.value
   const sagOn = v('hvSagUs') !== 0
   const ablOn = v('abl') > 0
@@ -224,15 +216,7 @@ function DeflectionDrawing({
           </>
         )}
       </Diagram>
-      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const DeflectionDiagram = () => <DeflectionDrawing rows first={null} />
-
-// The drawing with no rows under it: the supply's sag and the beam limiter set
-// on the rails under their plots.
-export const DeflectionBends = () => (
-  <DeflectionDrawing rows={false} first="tank" />
-)

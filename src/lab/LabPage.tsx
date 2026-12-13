@@ -343,7 +343,6 @@ export function LabPage() {
           <CodePanel
             engine={engine}
             id={story.id}
-            file={story.file ?? story.id}
             source={source}
             onClose={toggleCode}
           />

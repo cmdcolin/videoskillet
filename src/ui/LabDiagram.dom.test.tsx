@@ -5,13 +5,9 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import { DecoderDiagram } from './DecoderDiagram'
 import {
   ChyronBends,
-  DeflectionBends,
-  EnhancerBends,
   FeedContactBends,
   FeedPlugBends,
-  GhostBends,
   LabDrawing,
-  MixerLoopBends,
   SyncBends,
 } from './LabDiagram'
 import { RecordingDiagram } from './RecordingDiagram'
@@ -134,34 +130,30 @@ describe('the RCA plug drawing on a lab page', () => {
 
 describe('the stage boxes on a lab drawing', () => {
   test('take a stage out of the path and put it back as it was', () => {
-    const last = mount(<MixerLoopBends />, { cfbMix: 0.6, cfbGain: 1.02 })
-    const fader = screen.getByRole('switch', { name: 'fader' })
-    expect(fader.getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(fader)
-    expect(last()?.cfbMix).toBe(DEFAULT_CONTROLS.cfbMix)
-    expect(last()?.cfbGain).toBe(DEFAULT_CONTROLS.cfbGain)
-    expect(fader.getAttribute('aria-checked')).toBe('false')
-    fireEvent.click(fader)
-    expect(last()?.cfbMix).toBe(0.6)
-    expect(last()?.cfbGain).toBe(1.02)
+    const last = mount(<SyncBends />, { hDetuneHz: 40 })
+    const osc = screen.getByRole('switch', { name: 'H osc' })
+    expect(osc.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(osc)
+    expect(last()?.hDetuneHz).toBe(DEFAULT_CONTROLS.hDetuneHz)
+    expect(osc.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(osc)
+    expect(last()?.hDetuneHz).toBe(40)
   })
 
   test('leave a stage at stock as a plain box that does nothing', () => {
-    mount(<MixerLoopBends />, { cfbMix: 0.6 })
-    expect(screen.queryByRole('switch', { name: 'keyer' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'keyer controls' })).toBeNull()
+    mount(<SyncBends />, { hDetuneHz: 40 })
+    expect(screen.queryByRole('switch', { name: 'V osc' })).toBeNull()
   })
 
   test('light a switched-out stage again when its handle is dragged', () => {
-    mount(<MixerLoopBends />, { cfbMix: 0.6, cfbDelayUs: 0.1 })
-    const store = screen.getByRole('switch', { name: 'store' })
-    fireEvent.click(store)
-    expect(store.getAttribute('aria-checked')).toBe('false')
-    fireEvent.keyDown(
-      screen.getByRole('slider', { name: 'hue turn per lap' }),
-      { key: 'ArrowRight' },
-    )
-    expect(store.getAttribute('aria-checked')).toBe('true')
+    mount(<SyncBends />, { hDetuneHz: 40 })
+    const osc = screen.getByRole('switch', { name: 'H osc' })
+    fireEvent.click(osc)
+    expect(osc.getAttribute('aria-checked')).toBe('false')
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'line oscillator' }), {
+      key: 'ArrowRight',
+    })
+    expect(osc.getAttribute('aria-checked')).toBe('true')
   })
 
   test('keep a bus zoom open while a stage is switched out', () => {
@@ -189,52 +181,9 @@ describe('the stage boxes on a lab drawing', () => {
   })
 
   test('draw no help line under the drawing', () => {
-    mount(<MixerLoopBends />, { cfbMix: 0.6 })
-    fireEvent.click(screen.getByRole('switch', { name: 'fader' }))
+    mount(<SyncBends />, { hDetuneHz: 40 })
+    fireEvent.click(screen.getByRole('switch', { name: 'H osc' }))
     expect(document.querySelector('[aria-expanded]')).toBeNull()
-  })
-})
-
-describe('the mixer loop drawing on a lab page', () => {
-  test('turns the hue of each lap with the dial', () => {
-    const last = mount(<MixerLoopBends />, { cfbMix: 0.6 })
-    const dial = screen.getByRole('slider', { name: 'hue turn per lap' })
-    const degrees = () =>
-      Number(
-        /turns (\d+)°/.exec(dial.getAttribute('aria-valuetext') ?? '')?.[1],
-      )
-    expect(degrees()).toBe(13)
-    fireEvent.keyDown(dial, { key: 'ArrowRight' })
-    expect(last()?.cfbDelayUs).toBeGreaterThan(DEFAULT_CONTROLS.cfbDelayUs)
-    expect(Math.abs(degrees() - 28)).toBeLessThanOrEqual(1)
-    fireEvent.keyDown(dial, { key: 'ArrowUp' })
-    fireEvent.keyDown(dial, { key: 'ArrowUp' })
-    expect(degrees()).toBeLessThanOrEqual(3)
-  })
-
-  test('drags the resonance peak once the return has one', () => {
-    const last = mount(<MixerLoopBends />, {
-      cfbMix: 0.6,
-      cfbFilterMHz: 2.6,
-      cfbFilterBoost: 0.5,
-    })
-    const peak = screen.getByRole('slider', { name: 'loop resonance peak' })
-    fireEvent.keyDown(peak, { key: 'ArrowUp' })
-    expect(last()?.cfbFilterBoost).toBeGreaterThan(0.5)
-  })
-
-  test('keeps the peak handle when the boost is dragged down to nothing', () => {
-    const last = mount(<MixerLoopBends />, {
-      cfbMix: 0.6,
-      cfbFilterMHz: 2.6,
-      cfbFilterBoost: 0.05,
-    })
-    const peak = () =>
-      screen.getByRole('slider', { name: 'loop resonance peak' })
-    fireEvent.keyDown(peak(), { key: 'ArrowDown' })
-    expect(last()?.cfbFilterBoost).toBe(0)
-    fireEvent.keyDown(peak(), { key: 'ArrowUp' })
-    expect(last()?.cfbFilterBoost).toBeGreaterThan(0)
   })
 })
 
@@ -275,74 +224,6 @@ describe('the sync drawing on a lab page', () => {
   })
 })
 
-describe('the ghost drawing on a lab page', () => {
-  test('moves the echo later with one arrow and stronger with another', () => {
-    const last = mount(<GhostBends />, { ghostDelayUs: 4, ghostGain: 0.5 })
-    const echo = screen.getByRole('slider', { name: 'ghost echo' })
-    fireEvent.keyDown(echo, { key: 'ArrowRight' })
-    expect(last()?.ghostDelayUs).toBeCloseTo(4.05)
-    fireEvent.keyDown(echo, { key: 'ArrowUp' })
-    expect(last()?.ghostGain).toBeCloseTo(0.55)
-  })
-
-  test('raises the echo as far as the plot goes', () => {
-    const last = mount(<GhostBends />, { ghostGain: 1.4 })
-    const echo = screen.getByRole('slider', { name: 'ghost echo' })
-    fireEvent.keyDown(echo, { key: 'ArrowDown' })
-    expect(last()?.ghostGain).toBeCloseTo(1.35)
-    fireEvent.keyDown(echo, { key: 'ArrowUp' })
-    fireEvent.keyDown(echo, { key: 'ArrowUp' })
-    expect(last()?.ghostGain).toBeCloseTo(1.4)
-  })
-})
-
-describe('the deflection drawing on a lab page', () => {
-  test('sets the sag and the limiter from their rails', () => {
-    const last = mount(<DeflectionBends />)
-    fireEvent.keyDown(screen.getByRole('slider', { name: 'HV sag' }), {
-      key: 'ArrowRight',
-    })
-    expect(last()?.hvSagUs).toBeCloseTo(1)
-    fireEvent.keyDown(screen.getByRole('slider', { name: 'beam limiter' }), {
-      key: 'ArrowRight',
-    })
-    expect(last()?.abl).toBeCloseTo(0.05)
-  })
-})
-
-describe('the enhancer drawing on a lab page', () => {
-  const BENT = { enhPeakMHz: 2.2, enhPeakQ: 0.6, enhPeakBoost: 2 }
-
-  test('retunes the detail peak across and boosts it up', () => {
-    const last = mount(<EnhancerBends />, BENT)
-    const peak = screen.getByRole('slider', { name: 'detail peak' })
-    fireEvent.keyDown(peak, { key: 'ArrowRight' })
-    expect(last()?.enhPeakMHz).toBeCloseTo(2.3)
-    expect(last()?.enhPeakBoost).toBeCloseTo(2, 1)
-    fireEvent.keyDown(peak, { key: 'ArrowUp' })
-    expect(last()?.enhPeakBoost).toBeGreaterThan(2.1)
-  })
-
-  test('slides the clamp gate into the picture', () => {
-    const last = mount(<EnhancerBends />, BENT)
-    const gate = screen.getByRole('slider', { name: 'clamp gate' })
-    fireEvent.keyDown(gate, { key: 'ArrowRight' })
-    expect(last()?.enhClampUs).toBeCloseTo(0.5, 0)
-  })
-
-  test('sets the regeneration and the outer loop from their rails', () => {
-    const last = mount(<EnhancerBends />, BENT)
-    fireEvent.keyDown(screen.getByRole('slider', { name: 'regeneration' }), {
-      key: 'ArrowRight',
-    })
-    expect(last()?.enhPeakQ).toBeCloseTo(0.62)
-    fireEvent.keyDown(screen.getByRole('slider', { name: 'feedback loop' }), {
-      key: 'ArrowRight',
-    })
-    expect(last()?.enhLoopGain).toBeCloseTo(0.05)
-  })
-})
-
 describe('the plot probes under a lab drawing', () => {
   const inside = (handle: Element, probe: Element) => {
     const at = (el: Element, name: string) => Number(el.getAttribute(name))
@@ -356,23 +237,23 @@ describe('the plot probes under a lab drawing', () => {
     )
   }
 
-  test.each([
-    ['recording', <RecordingDiagram key="recording" />],
-    ['mixer loop', <MixerLoopBends key="mixer" />],
-  ])('lie under every handle on their plot in the %s drawing', (_, drawing) => {
-    mount(drawing)
-    const probes = [...document.querySelectorAll('rect[class*="catch"]')]
-    expect(probes.length).toBeGreaterThan(0)
-    for (const handle of screen.getAllByRole('slider'))
-      for (const probe of probes)
-        expect(
-          inside(handle, probe) &&
-            Boolean(
-              handle.compareDocumentPosition(probe) &
-              Node.DOCUMENT_POSITION_FOLLOWING,
-            ),
-        ).toBe(false)
-  })
+  test.each([['recording', <RecordingDiagram key="recording" />]])(
+    'lie under every handle on their plot in the %s drawing',
+    (_, drawing) => {
+      mount(drawing)
+      const probes = [...document.querySelectorAll('rect[class*="catch"]')]
+      expect(probes.length).toBeGreaterThan(0)
+      for (const handle of screen.getAllByRole('slider'))
+        for (const probe of probes)
+          expect(
+            inside(handle, probe) &&
+              Boolean(
+                handle.compareDocumentPosition(probe) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+              ),
+          ).toBe(false)
+    },
+  )
 })
 
 describe('the reset buttons under a lab drawing', () => {

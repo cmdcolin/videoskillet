@@ -121,15 +121,9 @@ const OUTER_R = rightOf(ROW.peaking) + 11
 // and one line of a black picture with a white bar as it leaves the box. The
 // peak drags across for its frequency and up for its boost, the gate drags
 // along the line, and the rails set the regeneration and the outer loop.
-function EnhancerDrawing({
-  rows,
-  first,
-}: {
-  rows: boolean
-  first: Part | null
-}) {
+export function EnhancerDiagram() {
   const r = useReadings(ENHANCER_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const store = use(ControlStoreContext)
   const { beginHand, writeControl, writeControls } = useControlsApi()
   const v = r.value
@@ -396,14 +390,7 @@ function EnhancerDrawing({
           </>
         )}
       </Diagram>
-      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const EnhancerDiagram = () => <EnhancerDrawing rows first={null} />
-
-// The drawing with no rows under it, opened on the peaking stage.
-export const EnhancerBends = () => (
-  <EnhancerDrawing rows={false} first="peaking" />
-)

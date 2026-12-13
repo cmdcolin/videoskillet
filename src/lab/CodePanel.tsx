@@ -11,10 +11,13 @@ const REPO =
   'https://github.com/cmdcolin/videoskillet/blob/main/src/lab/stories/'
 const PACKAGE = 'https://jsr.io/@videoskillet/videoskillet'
 
-const SOURCES = import.meta.glob<string>('./stories/*.tsx', {
-  query: '?raw',
-  import: 'default',
-})
+const SOURCES = import.meta.glob<string>(
+  ['./stories/*.tsx', '!./stories/*.test.tsx'],
+  {
+    query: '?raw',
+    import: 'default',
+  },
+)
 
 type Tab = 'example' | 'calls' | 'source'
 
@@ -64,20 +67,18 @@ export function CodeToggle({
 export function CodePanel({
   engine,
   id,
-  file,
   source,
   onClose,
 }: {
   engine: Engine | null
   id: string
-  file: string
   source: SourceKind
   onClose: () => void
 }) {
   const [tab, setTab] = useState<Tab>('example')
   const [calls, setCalls] = useState({ text: '', changed: new Set<number>() })
   const [raw, setRaw] = useState<{ key: string; text: string } | null>(null)
-  const rawKey = `${tab}:${tab === 'example' ? id : file}`
+  const rawKey = `${tab}:${id}`
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -111,12 +112,12 @@ export function CodePanel({
       tab === 'example'
         ? () => fetch(exampleUrl(id)).then(r => r.text())
         : tab === 'source'
-          ? SOURCES[`./stories/${file}.tsx`]
+          ? SOURCES[`./stories/${id}.tsx`]
           : undefined
     if (raw?.key !== rawKey && load !== undefined) {
       void load().then(text => setRaw({ key: rawKey, text }))
     }
-  }, [tab, id, file, raw, rawKey])
+  }, [tab, id, raw, rawKey])
 
   const text =
     tab === 'calls' ? calls.text : raw?.key === rawKey ? raw.text : 'Loading…'
@@ -158,7 +159,7 @@ export function CodePanel({
             aria-selected={tab === 'source'}
             onClick={() => setTab('source')}
           >
-            {file}.tsx
+            {id}.tsx
           </button>
         </div>
         <button
@@ -199,7 +200,7 @@ export function CodePanel({
         ) : (
           <>
             The experiment's own source,{' '}
-            <a href={`${REPO}${file}.tsx`}>on GitHub</a>.
+            <a href={`${REPO}${id}.tsx`}>on GitHub</a>.
           </>
         )}
       </p>

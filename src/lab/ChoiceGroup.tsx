@@ -18,7 +18,6 @@ export function ChoiceGroup(props: {
           type="button"
           role="radio"
           aria-checked={props.value === i}
-          aria-pressed={props.value === i}
           onClick={() => props.onChange(i)}
         >
           {option}

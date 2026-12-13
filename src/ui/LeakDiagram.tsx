@@ -98,9 +98,9 @@ const combPoints = (delayUs: number) =>
 // same carrier, and with it the picture, as buzz. Under the drawing, one line
 // of a black picture with a white bar as it leaves, and what the ghost does at
 // each frequency.
-function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
+export function LeakDiagram() {
   const r = useReadings(LEAK_KEYS)
-  const pick = useSelectedBox(first)
+  const pick = useSelectedBox()
   const store = use(ControlStoreContext)
   const { beginHand, writeControls } = useControlsApi()
   const v = r.value
@@ -311,13 +311,7 @@ function LeakDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
           </>
         )}
       </Diagram>
-      <BoxRows {...(rows ? open : { ...open, keys: open.keys && [] })} />
+      <BoxRows {...open} />
     </>
   )
 }
-
-export const LeakDiagram = () => <LeakDrawing rows first={null} />
-
-// The drawing with no rows under it: the echo drags on the line plot, across
-// for how late it arrives and up or down for how strong it is.
-export const GhostBends = () => <LeakDrawing rows={false} first="ghost" />
