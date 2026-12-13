@@ -72,7 +72,8 @@ if (has('help') || positional.length === 0) {
   --seed=<n>                    the dice; same seed, same file
   --motion=<0..1>               the bay's master amount (default 1)
   --bpm=<n>                     tempo, for routings locked to a clock
-  --fire=<seconds,…>            strike every one-shot routing at these times
+  --fire=<seconds,…>            fire every one-shot routing at each of these
+                                times, in seconds
   --pattern=<bars|sweep|none>   a generated source, over what the link says
   --codec=<${Object.keys(CODECS).join('|')}>
   --audio=<auto|buzz|source|none>
@@ -442,12 +443,13 @@ const sink = rawOut
   ? rawSink()
   : ffmpegEncode(videoPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, codec)
 
-const fireFrames = new Set(
-  (flag('fire') ?? '')
-    .split(',')
-    .filter(t => t !== '')
-    .map(t => Math.round(Number(t) * fps)),
-)
+const fireTimes = (flag('fire') ?? '')
+  .split(',')
+  .filter(t => t !== '')
+  .map(Number)
+if (fireTimes.some(t => !Number.isFinite(t) || t < 0))
+  fail(new Error(`--fire takes seconds, as in --fire=2,4.5: ${flag('fire')}`))
+const fireFrames = new Set(fireTimes.map(t => Math.round(t * fps)))
 const started = performance.now()
 let wrote = 0
 try {

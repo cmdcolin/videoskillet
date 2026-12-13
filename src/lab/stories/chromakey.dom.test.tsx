@@ -6,7 +6,7 @@ import {
   screen,
   within,
 } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { ChromakeyPanel } from './chromakey'
@@ -17,7 +17,14 @@ vi.mock('../broadcast', () => ({
   useForeground: () => document.createElement('video'),
 }))
 
-afterEach(cleanup)
+beforeEach(() => {
+  vi.useFakeTimers()
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
 const opened = () => {
   const engine = fakeEngine()
@@ -25,12 +32,26 @@ const opened = () => {
   return engine
 }
 
-const pickIn = (row: string, name: string) =>
-  fireEvent.click(
-    within(screen.getByRole('radiogroup', { name: row })).getByRole('radio', {
-      name,
-    }),
-  )
+const row = (name: string) => screen.getByRole('radiogroup', { name })
+
+const pickIn = (name: string, option: string) =>
+  fireEvent.click(within(row(name)).getByRole('radio', { name: option }))
+
+const chosenIn = (name: string) =>
+  within(row(name))
+    .getAllByRole('radio')
+    .filter(radio => radio.getAttribute('aria-checked') === 'true')
+    .map(radio => radio.textContent)
+
+const stamp = () =>
+  fireEvent.click(screen.getByRole('button', { name: 'Stamp' }))
+
+const frames = (count: number) =>
+  act(() => {
+    vi.advanceTimersByTime(count * 17)
+  })
+
+const PATCHES = ['ghosts', 'freeze', 'colour loop', 'slipping genlock', 'clean']
 
 describe('the chroma key story', () => {
   test('opens on ghosts: the store as the fill, a long odd hold and a border', () => {
@@ -40,75 +61,89 @@ describe('the chroma key story', () => {
     expect([scramble, bKeyFill, bKeyEdge, cfbMix]).toEqual([0, 2, 1, 0])
     expect(cfbHold).toBeGreaterThan(20)
     expect((cfbHold + 1) % 2).toBe(0)
+    expect(chosenIn('Patch')).toEqual(['ghosts'])
   })
 
-  test('the colour loop brings its wobble and takes the ghosts away', () => {
+  test.each(PATCHES)('marks %s, and only it, as the chosen patch', name => {
+    opened()
+    pickIn('Patch', name)
+    expect(chosenIn('Patch')).toEqual([name])
+  })
+
+  test('every patch replaces the one before it', () => {
     const engine = opened()
-    pickIn('Mixer', 'colour loop')
-    expect(engine.getControls().cfbReturn).toBe(1)
-    expect(engine.getControls().bKeyFill).toBe(0)
+    pickIn('Patch', 'colour loop')
     expect(engine.getModSlots().length).toBeGreaterThan(0)
-  })
-
-  test('a clean mixer leaves no loop, no wobble and deck B locked', () => {
-    const engine = opened()
-    pickIn('Mixer', 'ring mod loop')
-    pickIn('Mixer', 'clean')
-    const { cfbMix, cfbRing, bGain } = engine.getControls()
-    expect([cfbMix, cfbRing, bGain]).toEqual([0, 0, 1])
+    pickIn('Patch', 'slipping genlock')
+    const slipping = engine.getControls()
+    expect([slipping.cfbMix, slipping.cfbReturn]).toEqual([0, 0])
     expect(engine.getModSlots()).toEqual([])
+    pickIn('Patch', 'clean')
+    const clean = engine.getControls()
+    expect([clean.bWanderUs, clean.bKeyFill, clean.bKeyEdge]).toEqual([0, 0, 0])
   })
 
-  test('slipping genlock fills the hole from the store and retakes the backdrop', () => {
+  test('no patch runs a loop over the store while the store is the fill', () => {
     const engine = opened()
-    engine.retakeFreeze.mockClear()
-    pickIn('Mixer', 'slipping genlock')
-    const { bKeyFill, cfbHold, bGenlock } = engine.getControls()
-    expect([bKeyFill, bGenlock]).toEqual([2, 1])
-    expect((cfbHold + 1) % 2).toBe(0)
-    expect(engine.retakeFreeze).toHaveBeenCalled()
-  })
-
-  test('every mixer patch keeps the keyer cutting', () => {
-    const engine = opened()
-    for (const name of [
-      'clean',
-      'colour loop',
-      'ring mod loop',
-      'slipping genlock',
-    ]) {
-      pickIn('Mixer', name)
-      expect(engine.getControls().bKey, name).toBe(1)
+    for (const name of PATCHES) {
+      pickIn('Patch', name)
+      const { bKeyFill, cfbMix } = engine.getControls()
+      expect(bKeyFill >= 2 && cfbMix !== 0, name).toBe(false)
     }
   })
 
-  test('stamps the live picture into a frozen fill and freezes again', () => {
-    vi.useFakeTimers()
+  test('a patch that fills from the store puts the keyer back on hue slice', () => {
     const engine = opened()
-    expect(screen.queryByRole('button', { name: 'Stamp him in' })).toBeNull()
-    pickIn('Fill', 'freeze')
-    fireEvent.click(screen.getByRole('button', { name: 'Stamp him in' }))
-    expect(engine.getControls().bKeyFill).toBe(2)
-    act(() => {
-      vi.advanceTimersByTime(100)
-    })
-    expect(engine.getControls().bKeyFill).toBe(3)
-    vi.useRealTimers()
+    pickIn('Patch', 'clean')
+    pickIn('Keyer', 'inverted')
+    pickIn('Patch', 'ghosts')
+    expect(engine.getControls().bKey).toBe(1)
   })
 
-  test('picking ghosts under a loop patch takes the loop and its wobble out', () => {
+  test('inverting the keyer over a store fill moves to the colour loop', () => {
     const engine = opened()
-    pickIn('Mixer', 'colour loop')
-    pickIn('Fill', 'ghosts')
-    const { cfbMix, cfbGain, cfbReturn, bKeyFill } = engine.getControls()
-    expect([cfbMix, cfbGain, cfbReturn, bKeyFill]).toEqual([0, 1, 0, 2])
+    pickIn('Keyer', 'inverted')
+    const { bKey, bKeyFill, cfbReturn } = engine.getControls()
+    expect([bKey, bKeyFill, cfbReturn]).toEqual([-1, 0, 1])
+    expect(chosenIn('Patch')).toEqual(['colour loop'])
+    expect(engine.getModSlots().length).toBeGreaterThan(0)
+  })
+
+  test('a patch retakes the backdrop, and freeze keeps what it holds', () => {
+    const engine = opened()
+    engine.retakeFreeze.mockClear()
+    pickIn('Patch', 'slipping genlock')
+    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+    pickIn('Patch', 'freeze')
+    pickIn('Keyer', 'off')
+    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+  })
+
+  test('Stamp records for a few frames and freezes again', () => {
+    const engine = opened()
+    stamp()
+    expect(engine.getControls().bKeyFill).toBe(2)
+    expect(engine.getControls().cfbHold).toBe(0)
+    frames(4)
+    expect(engine.getControls().bKeyFill).toBe(3)
+    expect(chosenIn('Patch')).toEqual(['freeze'])
+    expect(screen.getByRole('button', { name: 'Stamp' })).toBeTruthy()
+  })
+
+  test('Stamp from a patch with no store freezes the picture as it stands', () => {
+    const engine = opened()
+    pickIn('Patch', 'colour loop')
+    stamp()
+    const { bKeyFill, cfbMix } = engine.getControls()
+    expect([bKeyFill, cfbMix]).toEqual([3, 0])
     expect(engine.getModSlots()).toEqual([])
   })
 
-  test('a change of keyer mode retakes the backdrop', () => {
+  test('a patch picked straight after a stamp is not frozen over', () => {
     const engine = opened()
-    engine.retakeFreeze.mockClear()
-    pickIn('Keyer', 'inverted')
-    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+    stamp()
+    pickIn('Patch', 'clean')
+    frames(4)
+    expect(engine.getControls().bKeyFill).toBe(0)
   })
 })

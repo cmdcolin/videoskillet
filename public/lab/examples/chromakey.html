@@ -50,11 +50,12 @@
       A whirling dervish filmed against a green backing on input B, keyed over
       Webb's Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B
       wherever its colour falls inside a wedge of hue round the backing, and the
-      fill shows through the hole. It opens with the mixer's frame store as the
-      fill: twice a second the store records the keyed picture, border and all,
-      and turns the colour of everything it already holds, so outlined ghosts of
-      him pile up behind the live dancer. The Mixer choice patches other
-      circuits round the key.
+      fill shows through the hole. The page opens with the mixer's frame store
+      as the fill. Twice a second the store records the keyed picture, border
+      and all, and turns the colour of everything it already holds, so outlined
+      ghosts of him pile up behind the live dancer. The Patch choice swaps in a
+      frozen frame, a feedback loop on the colour path, or a deck B that slips
+      its genlock.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -162,28 +163,41 @@
         cfbReturn: 0,
         bWanderUs: 0,
         bCaptureUs: 2,
+        bKeyEdge: 0,
         ...FILLS.backdrop,
       }
 
-      const RING_LOOP = {
-        cfbMix: 0.97,
-        cfbGain: 1.15,
-        cfbKey: -0.8,
-        cfbKeyLevel: 45,
-        cfbKeySoft: 4,
-        cfbGenlock: 1,
-        cfbFraming: 1,
-        cfbLines: -6,
-        cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
-        cfbRing: 1,
-        cfbRingSrc: 1,
-        cfbCarrierKHz: 6,
-        chromaGain: 1.4,
-        crtSat: 1.2,
+      const BORDER = {
+        bKeyEdge: 1,
+        bKeyEdgeUs: 0.5,
+        bKeyEdgeY: 0.7,
+        bKeyEdgeHueDeg: 167,
+        bKeyEdgeSat: 0.6,
       }
 
-      const MIXER = [
-        { name: 'clean', patch: MIXER_AT_REST, mod: [] },
+      const HUE_SLICE = { bKey: 1, bKeyAdditive: 0 }
+
+      const PATCHES = [
+        {
+          name: 'ghosts',
+          patch: {
+            ...MIXER_AT_REST,
+            ...FILLS.ghosts,
+            ...BORDER,
+            ...HUE_SLICE,
+          },
+          mod: [],
+        },
+        {
+          name: 'freeze',
+          patch: {
+            ...MIXER_AT_REST,
+            ...FILLS.freeze,
+            ...BORDER,
+            ...HUE_SLICE,
+          },
+          mod: [],
+        },
         {
           name: 'colour loop',
           patch: {
@@ -206,40 +220,23 @@
           patch: {
             ...MIXER_AT_REST,
             ...FILLS.store,
+            ...HUE_SLICE,
             bWanderUs: 6,
             bCaptureUs: 0.5,
             chromaGain: 1.5,
-            crtSat: 1.2,
           },
           mod: [],
         },
-        {
-          name: 'ring mod loop',
-          patch: { ...MIXER_AT_REST, ...RING_LOOP },
-          mod: [wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200])],
-        },
+        { name: 'clean', patch: MIXER_AT_REST, mod: [] },
       ]
 
-      const BORDER = {
-        bKeyEdge: 1,
-        bKeyEdgeUs: 0.5,
-        bKeyEdgeY: 0.7,
-        bKeyEdgeHueDeg: 167,
-        bKeyEdgeSat: 0.6,
-      }
-
       const START = {
-        bGain: 1,
-        bGenlock: 1,
-        bKey: 1,
         bKeyHueDeg: 252,
         bKeyAcceptDeg: 40,
         bKeySpill: 0.8,
         bKeyLevel: 0.27,
         bKeyBackY: 0.4,
-        ...MIXER_AT_REST,
-        ...FILLS.ghosts,
-        ...BORDER,
+        ...PATCHES[0].patch,
       }
 
       const CHOICES = [
@@ -247,65 +244,15 @@
           name: 'Keyer',
           options: [
             ['Off', { bKey: 0 }],
-            ['Hue slice', { bKey: 1, bKeyAdditive: 0 }],
+            ['Hue slice', HUE_SLICE],
             ['Inverted', { bKey: -1, bKeyAdditive: 0 }],
-            ['Additive', { bKey: 1, bKeyAdditive: 1 }],
           ],
           start: 1,
         },
         {
-          name: 'Mixer',
-          options: MIXER.map(m => [m.name, m.patch]),
-          mods: MIXER.map(m => m.mod),
-          start: 0,
-        },
-        {
-          name: 'Fill',
-          options: [
-            ['Backdrop', FILLS.backdrop],
-            [
-              'Matte',
-              {
-                ...FILLS.backdrop,
-                bKeyFill: 1,
-                bKeyMatteY: 0.3,
-                bKeyMatteHueDeg: 20,
-                bKeyMatteSat: 0.4,
-              },
-            ],
-            ['Ghosts', { ...MIXER_AT_REST, ...FILLS.ghosts }],
-            ['Freeze', { ...MIXER_AT_REST, ...FILLS.freeze }],
-          ],
-          start: 2,
-        },
-        {
-          name: 'Edge',
-          options: [
-            ['None', { bKeyEdge: 0 }],
-            ['Border', BORDER],
-            [
-              'Drop shadow',
-              { bKeyEdge: 2, bKeyEdgeUs: 1.2, bKeyEdgeY: 0, bKeyEdgeSat: 0 },
-            ],
-            [
-              'Extrude',
-              {
-                bKeyEdge: 3,
-                bKeyEdgeUs: 2.5,
-                bKeyEdgeY: 0.45,
-                bKeyEdgeHueDeg: 104,
-                bKeyEdgeSat: 0.4,
-              },
-            ],
-          ],
-          start: 1,
-        },
-        {
-          name: 'Key path',
-          options: [
-            ['Trimmed', { bKeyDelayUs: 0 }],
-            ['Late', { bKeyDelayUs: 0.8 }],
-          ],
+          name: 'Patch',
+          options: PATCHES.map(p => [p.name, p.patch]),
+          mods: PATCHES.map(p => p.mod),
           start: 0,
         },
       ]
@@ -379,6 +326,7 @@
           engine.applyControls(patch)
           if (choice.mods !== undefined)
             engine.setModSlots([...choice.mods[Number(select.value)]])
+          if (patch.bKey === 1) document.getElementById('Keyer').value = '1'
           for (const slider of SLIDERS) {
             const input = document.getElementById(slider[0])
             const value = patch[slider[0]]

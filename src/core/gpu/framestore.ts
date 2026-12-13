@@ -109,10 +109,7 @@ export class FrameStore {
     this.quiet = QUIET_FRAMES - 2
   }
 
-  // A new picture is replacing the program on purpose, as when a page puts
-  // its own backdrop up after the link has settled. Freeze and the loop bus
-  // track the program again and hold once it has been quiet.
-  retake(): void {
+  retake() {
     this.loading = true
     this.settling = true
     this.quiet = 0

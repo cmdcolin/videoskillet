@@ -147,8 +147,6 @@ const usePatchBench = () => {
     writeControls({ ...store.get(), ...patch })
 }
 
-// Hands lab code mounted inside a drawing's bench the board and a way to write
-// a patch over it.
 export function PatchBench({
   children,
 }: {

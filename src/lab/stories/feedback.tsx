@@ -32,9 +32,9 @@ interface Hit {
 
 const LINES = [-240, 240] as const
 
-const knockTheDelay = (rateHz: number, depth: number): Hit => ({
+const knockTheDelay = (id: number, rateHz: number, depth: number) => ({
   name: 'Knock the delay',
-  slot: wobble(5, 'cfbLines', 'trig', rateHz, depth, LINES),
+  slot: wobble(id, 'cfbLines', 'trig', rateHz, depth, LINES),
 })
 
 const PATCHES: readonly {
@@ -50,7 +50,7 @@ const PATCHES: readonly {
     slug: 'colour',
     name: 'Colour wire',
     look: COLOUR_IN_THE_DARK,
-    says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp. Drag the pad to turn the loop gain up and to send the colour up or down the screen.',
+    says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp.',
     x: {
       key: 'cfbLines',
       low: 'colour falls',
@@ -68,47 +68,39 @@ const PATCHES: readonly {
       step: 0.01,
     },
     hits: [
-      knockTheDelay(1.5, 0.04),
       {
         name: 'Slam the gain',
-        slot: wobble(6, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
+        slot: wobble(5, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
       },
     ],
   },
   {
-    slug: 'scrambler',
-    name: 'Scrambler',
-    look: BLINKING_ZEBRA,
-    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. Drag the pad to send the stripes up or down and to scramble harder.',
+    slug: 'held',
+    name: 'Held frame',
+    look: HELD_GHOSTS,
+    says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost.',
     x: {
-      key: 'cfbLines',
-      low: 'stripes fall',
-      high: 'stripes climb',
-      min: -8,
-      max: 8,
+      key: 'cfbHold',
+      low: 'short hold',
+      high: 'long hold',
+      min: 3,
+      max: 60,
       step: 1,
     },
     y: {
-      key: 'scramble',
-      low: 'light scrambling',
-      high: 'heavy scrambling',
-      min: 0.3,
-      max: 0.9,
-      step: 0.01,
+      ...SHADOW_KEY,
+      low: 'shadows only',
+      high: 'whole picture',
+      min: 30,
+      max: 80,
     },
-    hits: [
-      knockTheDelay(2.5, 0.02),
-      {
-        name: 'Smack the set',
-        slot: wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
-      },
-    ],
+    hits: [knockTheDelay(1, 1.5, 0.06)],
   },
   {
     slug: 'two-loops',
     name: 'Two loops',
     look: WARM_TORN_SHADOWS,
-    says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes. Drag the pad to tune the oscillator and to let the loop into more of the picture.',
+    says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes.',
     x: {
       key: 'cfbCarrierKHz',
       low: 'oscillator flat',
@@ -127,41 +119,32 @@ const PATCHES: readonly {
     hits: [
       {
         name: 'Bump the camera',
-        slot: wobble(5, 'fbRotateDeg', 'ring', 2, 0.02, [-180, 180]),
-      },
-      {
-        name: 'Shove it sideways',
-        slot: wobble(6, 'fbShiftX', 'ring', 2, 0.04, [-1, 1]),
+        slot: wobble(7, 'fbRotateDeg', 'ring', 2, 0.02, [-180, 180]),
       },
     ],
   },
   {
-    slug: 'held',
-    name: 'Held frame',
-    look: HELD_GHOSTS,
-    says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. Drag the pad to hold each frame longer and to let the ghosts into brighter parts.',
+    slug: 'scrambler',
+    name: 'Scrambler',
+    look: BLINKING_ZEBRA,
+    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes.',
     x: {
-      key: 'cfbHold',
-      low: 'short hold',
-      high: 'long hold',
-      min: 3,
-      max: 60,
+      key: 'cfbLines',
+      low: 'stripes fall',
+      high: 'stripes climb',
+      min: -8,
+      max: 8,
       step: 1,
     },
     y: {
-      ...SHADOW_KEY,
-      low: 'shadows only',
-      high: 'whole picture',
-      min: 30,
-      max: 80,
+      key: 'scramble',
+      low: 'light scrambling',
+      high: 'heavy scrambling',
+      min: 0.3,
+      max: 0.9,
+      step: 0.01,
     },
-    hits: [
-      knockTheDelay(1.5, 0.06),
-      {
-        name: 'Slip the clock',
-        slot: wobble(6, 'cfbClockPct', 'ring', 2, 0.15, [-2, 2]),
-      },
-    ],
+    hits: [knockTheDelay(6, 2.5, 0.02)],
   },
 ]
 
@@ -180,7 +163,7 @@ const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
   y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
 })
 
-const withHits = ({ look, hits }: (typeof PATCHES)[number]): Look => ({
+const withHits = ({ look, hits }: (typeof PATCHES)[number]) => ({
   patch: look.patch,
   mod: [...(look.mod ?? []), ...hits.map(hit => hit.slot)],
 })

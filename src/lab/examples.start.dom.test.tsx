@@ -42,9 +42,9 @@ const CHECKS: Readonly<Record<string, Check>> = {
   chromakey: {
     opens: '{ controls: START, mod: [] }',
     choices: {
-      names: 'MIXER.map(m => m.name)',
+      names: 'PATCHES.map(p => p.name)',
       state: i =>
-        `{ controls: { ...START, ...MIXER[${i}].patch }, mod: MIXER[${i}].mod }`,
+        `{ controls: { ...START, ...PATCHES[${i}].patch }, mod: PATCHES[${i}].mod }`,
     },
   },
   dirtymixer: { opens: '{ controls: START }' },

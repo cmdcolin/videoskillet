@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
@@ -11,7 +11,7 @@ import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK, wobble } from '../looks'
+import { COLOUR_IN_THE_DARK } from '../looks'
 import { useNotice } from '../notice'
 import { DrawingBench } from './DrawingPanel'
 
@@ -32,8 +32,6 @@ const NEARLY_GREY = 0.03
 const CAMERA_FAILED =
   'The camera did not open. Allow this page to use a camera and pick Your camera again.'
 const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
-
-const SUBCARRIER_CYCLE_US = 1 / 3.579545
 
 const FILLS = {
   backdrop: {
@@ -95,68 +93,9 @@ const MIXER_AT_REST = {
   cfbReturn: DEFAULT_CONTROLS.cfbReturn,
   bWanderUs: DEFAULT_CONTROLS.bWanderUs,
   bCaptureUs: DEFAULT_CONTROLS.bCaptureUs,
+  bKeyEdge: 0,
   ...FILLS.backdrop,
 }
-
-const RING_LOOP = {
-  cfbMix: 0.97,
-  cfbGain: 1.15,
-  cfbKey: -0.8,
-  cfbKeyLevel: 45,
-  cfbKeySoft: 4,
-  cfbGenlock: 1,
-  cfbFraming: 1,
-  cfbLines: -6,
-  cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
-  cfbRing: 1,
-  cfbRingSrc: 1,
-  cfbCarrierKHz: 6,
-  chromaGain: 1.4,
-  crtSat: 1.2,
-}
-
-const CARRIER_WANDERS = wobble(
-  3,
-  'cfbCarrierKHz',
-  'lorenz',
-  0.2,
-  0.04,
-  [-200, 200],
-)
-
-const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
-  { label: 'clean', patch: MIXER_AT_REST, mod: [] },
-  {
-    label: 'colour loop',
-    patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
-    mod: COLOUR_IN_THE_DARK.mod ?? [],
-  },
-  {
-    label: 'slipping genlock',
-    patch: {
-      ...MIXER_AT_REST,
-      ...FILLS.store,
-      bWanderUs: 6,
-      bCaptureUs: 0.5,
-      chromaGain: 1.5,
-      crtSat: 1.2,
-    },
-    mod: [],
-  },
-  {
-    label: 'ring mod loop',
-    patch: { ...MIXER_AT_REST, ...RING_LOOP },
-    mod: [CARRIER_WANDERS],
-  },
-]
-
-const MIXER_IS = [
-  'cfbMix',
-  'cfbReturn',
-  'cfbRing',
-  'fbMix',
-  'bGenlock',
-] as const
 
 const BORDER = {
   bKeyEdge: 1,
@@ -166,70 +105,59 @@ const BORDER = {
   bKeyEdgeSat: 0.6,
 }
 
+const HUE_SLICE = { bKey: 1, bKeyAdditive: 0 }
+
+const GHOSTS = { ...MIXER_AT_REST, ...FILLS.ghosts, ...BORDER, ...HUE_SLICE }
+const FROZEN = { ...MIXER_AT_REST, ...FILLS.freeze, ...BORDER, ...HUE_SLICE }
+
+const COLOUR_LOOP = {
+  label: 'colour loop',
+  patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
+  mod: COLOUR_IN_THE_DARK.mod ?? [],
+}
+
+const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
+  { label: 'ghosts', patch: GHOSTS, mod: [] },
+  { label: 'freeze', patch: FROZEN, mod: [] },
+  COLOUR_LOOP,
+  {
+    label: 'slipping genlock',
+    patch: {
+      ...MIXER_AT_REST,
+      ...FILLS.store,
+      ...HUE_SLICE,
+      bWanderUs: 6,
+      bCaptureUs: 0.5,
+      chromaGain: 1.5,
+    },
+    mod: [],
+  },
+  { label: 'clean', patch: MIXER_AT_REST, mod: [] },
+]
+
+const PATCH_IS = ['bKeyFill', 'cfbHold', 'cfbReturn'] as const
+
 const START = {
   ...DEFAULT_CONTROLS,
-  bKey: 1,
   bKeyHueDeg: BACKING_HUE,
   bKeyAcceptDeg: 40,
   bKeySpill: 0.8,
   bKeyLevel: 0.27,
   bKeyBackY: 0.4,
-  ...MIXER_AT_REST,
-  ...FILLS.ghosts,
-  ...BORDER,
+  ...GHOSTS,
 }
+
+const INVERTED = 2
 
 const KEYER: readonly LabOption[] = [
   { label: 'off', patch: { bKey: 0 } },
-  { label: 'hue slice', patch: { bKey: 1, bKeyAdditive: 0 } },
+  { label: 'hue slice', patch: HUE_SLICE },
   { label: 'inverted', patch: { bKey: -1, bKeyAdditive: 0 } },
-  { label: 'additive', patch: { bKey: 1, bKeyAdditive: 1 } },
 ]
 
-const FILL: readonly LabOption[] = [
-  { label: 'backdrop', patch: FILLS.backdrop },
-  {
-    label: 'matte',
-    patch: {
-      ...FILLS.backdrop,
-      bKeyFill: 1,
-      bKeyMatteY: 0.3,
-      bKeyMatteHueDeg: 20,
-      bKeyMatteSat: 0.4,
-    },
-  },
-  { label: 'ghosts', patch: { ...MIXER_AT_REST, ...FILLS.ghosts } },
-  { label: 'freeze', patch: { ...MIXER_AT_REST, ...FILLS.freeze } },
-]
-
-const FILL_IS = ['bKeyFill', 'cfbHold'] as const
 const FRAME_STORE = 2
 const FREEZE = 3
-const STAMP_MS = 50
-
-const EDGE: readonly LabOption[] = [
-  { label: 'none', patch: { bKeyEdge: 0 } },
-  { label: 'border', patch: BORDER },
-  {
-    label: 'drop shadow',
-    patch: { bKeyEdge: 2, bKeyEdgeUs: 1.2, bKeyEdgeY: 0, bKeyEdgeSat: 0 },
-  },
-  {
-    label: 'extrude',
-    patch: {
-      bKeyEdge: 3,
-      bKeyEdgeUs: 2.5,
-      bKeyEdgeY: 0.45,
-      bKeyEdgeHueDeg: 104,
-      bKeyEdgeSat: 0.4,
-    },
-  },
-]
-
-const KEY_PATH: readonly LabOption[] = [
-  { label: 'trimmed', patch: { bKeyDelayUs: 0 } },
-  { label: 'late', patch: { bKeyDelayUs: 0.8 } },
-]
+const STAMP_FRAMES = 3
 
 const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
@@ -333,6 +261,49 @@ function DeckB({
   )
 }
 
+const stamping = ({ bKeyFill, cfbHold }: Controls) =>
+  bKeyFill === FRAME_STORE && cfbHold === FILLS.freeze.cfbHold
+
+function Stamp({
+  engine,
+  patchBench,
+}: {
+  engine: StoryProps['engine']
+  patchBench: (patch: Partial<Controls>) => void
+}) {
+  const pending = useRef(0)
+
+  useEffect(() => () => cancelAnimationFrame(pending.current), [])
+
+  const after = (frames: number, then: () => void) => {
+    pending.current = requestAnimationFrame(() =>
+      frames > 1 ? after(frames - 1, then) : then(),
+    )
+  }
+
+  return (
+    <div className={styles.row}>
+      <button
+        type="button"
+        onClick={() => {
+          cancelAnimationFrame(pending.current)
+          engine.setModSlots([])
+          if (engine.getControls().bKeyFill < FRAME_STORE) patchBench(FROZEN)
+          else {
+            patchBench({ ...FROZEN, bKeyFill: FRAME_STORE })
+            after(STAMP_FRAMES, () => {
+              if (stamping(engine.getControls()))
+                patchBench({ bKeyFill: FREEZE })
+            })
+          }
+        }}
+      >
+        Stamp
+      </button>
+    </div>
+  )
+}
+
 export function ChromakeyPanel({
   engine,
   showPicture,
@@ -357,52 +328,34 @@ export function ChromakeyPanel({
           )}
         </PatchBench>
         <ChromaKeyBends />
-        <LabSwitch
-          name="Keyer"
-          options={KEYER}
-          onPick={() => engine.retakeFreeze()}
-        />
-        <LabSwitch
-          name="Mixer"
-          options={MIXER}
-          by={MIXER_IS}
-          onPick={index => {
-            engine.setModSlots([...MIXER[index]!.mod])
-            engine.retakeFreeze()
-          }}
-        />
-        <LabSwitch
-          name="Fill"
-          options={FILL}
-          by={FILL_IS}
-          onPick={index => {
-            const fill = FILL[index]!.patch.bKeyFill ?? 0
-            if (fill >= FRAME_STORE) engine.setModSlots([])
-            if (fill === FRAME_STORE) engine.retakeFreeze()
-          }}
-        />
         <PatchBench>
-          {(patchBench, board) =>
-            board.bKeyFill === FREEZE && (
-              <div className={styles.row}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    patchBench({ bKeyFill: FRAME_STORE })
-                    window.setTimeout(
-                      () => patchBench({ bKeyFill: FREEZE }),
-                      STAMP_MS,
-                    )
-                  }}
-                >
-                  Stamp him in
-                </button>
-              </div>
-            )
-          }
+          {patchBench => (
+            <>
+              <LabSwitch
+                name="Keyer"
+                options={KEYER}
+                onPick={index => {
+                  const { bKeyFill } = engine.getControls()
+                  if (index === INVERTED && bKeyFill >= FRAME_STORE) {
+                    patchBench(COLOUR_LOOP.patch)
+                    engine.setModSlots([...COLOUR_LOOP.mod])
+                  }
+                  if (bKeyFill !== FREEZE) engine.retakeFreeze()
+                }}
+              />
+              <LabSwitch
+                name="Patch"
+                options={PATCHES}
+                by={PATCH_IS}
+                onPick={index => {
+                  engine.setModSlots([...PATCHES[index]!.mod])
+                  if (PATCHES[index]!.patch !== FROZEN) engine.retakeFreeze()
+                }}
+              />
+              <Stamp engine={engine} patchBench={patchBench} />
+            </>
+          )}
         </PatchBench>
-        <LabSwitch name="Edge" options={EDGE} />
-        <LabSwitch name="Key path" options={KEY_PATH} />
       </DrawingBench>
       <p className={styles.credit}>
         <span>

@@ -66,8 +66,8 @@
       cartoon. Every frame the mixer adds the frame before it to the live
       picture, so whatever the loop does it does again on the next lap. Pick a
       loop, and pull the Feedback fader down to open the loop and see the
-      picture that goes in. The buttons under the sliders strike the rig once,
-      and the loop repeats the jolt on every lap until it fades.
+      picture that goes in. The button under the sliders strikes the rig once,
+      and the strike comes round again on every lap until it fades.
     </p>
     <canvas id="screen"></canvas>
     <div id="loops" class="row"></div>
@@ -145,8 +145,8 @@
         [0, 63],
       )
 
-      const knockTheDelay = (rateHz, depth) =>
-        wobble(5, 'cfbLines', 'trig', rateHz, depth, [-240, 240])
+      const knockTheDelay = (id, rateHz, depth) =>
+        wobble(id, 'cfbLines', 'trig', rateHz, depth, [-240, 240])
 
       const LOOPS = [
         {
@@ -162,37 +162,29 @@
             cfbDelayUs: 0.419,
             cfbReturn: 1,
           },
-          hits: [
-            ['Knock the delay', 5],
-            ['Slam the gain', 6],
-          ],
-          mod: [
-            DELAY_WALKS,
-            knockTheDelay(1.5, 0.04),
-            wobble(6, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
-          ],
+          hits: [['Slam the gain', 5]],
+          mod: [DELAY_WALKS, wobble(5, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3])],
         },
         {
-          name: 'Scrambler',
-          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. The two sliders send the stripes up or down and scramble harder.',
+          name: 'Held frame',
+          says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. The two sliders hold each frame longer and let the ghosts into brighter parts.',
           pad: [
-            ['cfbLines', 'Stripes fall or climb', -8, 8, 1],
-            ['scramble', 'Scrambling', 0.3, 0.9, 0.01],
+            ['cfbHold', 'Hold, frames', 3, 60, 1],
+            ['cfbKeyLevel', 'Key level', 30, 80, 1],
           ],
           patch: {
-            ...SCRAMBLED_LOOP,
-            hDetuneHz: 6,
-            scramble: 0.5,
-            scrambleMode: 6,
+            ...COLOUR_LOOP,
+            cfbGain: 1,
+            cfbDelayUs: 0.559,
+            cfbHold: 29,
+            cfbFraming: 1,
+            cfbKey: -0.8,
+            cfbKeyLevel: 50,
+            cfbKeySoft: 10,
+            cfbKeyExt: 1,
           },
-          hits: [
-            ['Knock the delay', 5],
-            ['Smack the set', 6],
-          ],
-          mod: [
-            knockTheDelay(2.5, 0.02),
-            wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
-          ],
+          hits: [['Knock the delay', 1]],
+          mod: [DELAY_WALKS, knockTheDelay(1, 1.5, 0.06)],
         },
         {
           name: 'Two loops',
@@ -220,44 +212,28 @@
             cfbCarrierKHz: 6,
             cfbGenlock: 1,
           },
-          hits: [
-            ['Bump the camera', 5],
-            ['Shove it sideways', 6],
-          ],
+          hits: [['Bump the camera', 7]],
           mod: [
             wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200]),
             wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360]),
-            wobble(5, 'fbRotateDeg', 'ring', 2, 0.02, [-180, 180]),
-            wobble(6, 'fbShiftX', 'ring', 2, 0.04, [-1, 1]),
+            wobble(7, 'fbRotateDeg', 'ring', 2, 0.02, [-180, 180]),
           ],
         },
         {
-          name: 'Held frame',
-          says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. The two sliders hold each frame longer and let the ghosts into brighter parts.',
+          name: 'Scrambler',
+          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. The two sliders send the stripes up or down and scramble harder.',
           pad: [
-            ['cfbHold', 'Hold, frames', 3, 60, 1],
-            ['cfbKeyLevel', 'Key level', 30, 80, 1],
+            ['cfbLines', 'Stripes fall or climb', -8, 8, 1],
+            ['scramble', 'Scrambling', 0.3, 0.9, 0.01],
           ],
           patch: {
-            ...COLOUR_LOOP,
-            cfbGain: 1,
-            cfbDelayUs: 0.559,
-            cfbHold: 29,
-            cfbFraming: 1,
-            cfbKey: -0.8,
-            cfbKeyLevel: 50,
-            cfbKeySoft: 10,
-            cfbKeyExt: 1,
+            ...SCRAMBLED_LOOP,
+            hDetuneHz: 6,
+            scramble: 0.5,
+            scrambleMode: 6,
           },
-          hits: [
-            ['Knock the delay', 5],
-            ['Slip the clock', 6],
-          ],
-          mod: [
-            DELAY_WALKS,
-            knockTheDelay(1.5, 0.06),
-            wobble(6, 'cfbClockPct', 'ring', 2, 0.15, [-2, 2]),
-          ],
+          hits: [['Knock the delay', 6]],
+          mod: [knockTheDelay(6, 2.5, 0.02)],
         },
       ]
 

@@ -53,8 +53,6 @@ const anyCut = (channel: number) => {
   return cuts[Math.floor(Math.random() * cuts.length)]
 }
 
-// Plays one of a station's cuts straight off the bucket, so the picture starts
-// as soon as the first seconds have arrived.
 const tuneIn = (
   video: HTMLVideoElement,
   channel: number,
@@ -81,9 +79,13 @@ export function useSecondPicture(engine: Engine, channel: number) {
 
   useEffect(() => {
     const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED))
-    engine.setVideoSourceB(video)
-    engine.setSourceBEnabled(true)
+    const patchIn = () => {
+      engine.setVideoSourceB(video)
+      engine.setSourceBEnabled(true)
+    }
+    video.addEventListener('loadeddata', patchIn, { once: true })
     return () => {
+      video.removeEventListener('loadeddata', patchIn)
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
       tuneOut()

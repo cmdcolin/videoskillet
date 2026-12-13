@@ -38,7 +38,7 @@ describe('the feedback loop’s hits', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const before = engine.getControls()
-    fireEvent.click(screen.getByRole('button', { name: 'Knock the delay' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Slam the gain' }))
     expect(engine.getControls()).toEqual(before)
   })
 })

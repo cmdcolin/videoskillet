@@ -3104,7 +3104,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'outlined ghosts',
     group: 'A/B mixing',
     blurb:
-      "A cutout on B keyed over A by its own alpha, with the keyer's border on and the mixer's frame store filling the hole. Twice a second the store records the keyed picture, border and all, and holds it. Each recording passes the store's hue trim again, so every frozen copy of the subject and its outline come back twenty degrees further round the wheel, and the picture behind them changes colour with them. A subject that moves leaves a stack of outlined ghosts in different colours. It needs a source with transparency on B: a PNG, WebP or WebM with an alpha channel.",
+      "A cutout on B keyed over A by its own alpha, with the keyer's border on and the mixer's frame store filling the hole. Twice a second the store records the keyed picture, border and all, and holds it. Each recording passes the store's hue trim again, so every frozen copy of the subject and its outline come back twenty degrees further round the wheel, and the picture behind them changes colour with them. A subject that moves leaves a stack of outlined ghosts in different colours. The preset needs a source with transparency on B, such as a PNG, WebP or WebM with an alpha channel.",
     patch: {
       bGain: 1,
       bGenlock: 1,

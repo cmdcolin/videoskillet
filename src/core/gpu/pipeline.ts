@@ -2018,7 +2018,7 @@ export class Engine implements EngineApi {
     this.frameStore.settle()
   }
 
-  retakeFreeze(): void {
+  retakeFreeze() {
     this.frameStore.retake()
   }
 

@@ -175,7 +175,7 @@ bandwidth.
 | `--seed=<n>`       | random seed; the same seed gives the same file      |
 | `--motion=<0..1>`  | the modulation bay's master amount                  |
 | `--bpm=<n>`        | tempo, for routings locked to a clock               |
-| `--fire=<s,…>`     | strike every one-shot routing at these times        |
+| `--fire=<s,…>`     | fire every one-shot routing at these times, seconds |
 | `--pattern=<name>` | `bars`, `sweep` or `none`, overriding the link      |
 | `--codec=<name>`   | `prores`, `dnxhr`, `ffv1`, `h264` or `preview`      |
 | `--audio=<mode>`   | `auto`, `buzz`, `source` or `none`                  |
