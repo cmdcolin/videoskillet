@@ -14,6 +14,7 @@ import { BoxScope } from './diagram'
 import styles from './Diagram.module.css'
 import own from './LabDiagram.module.css'
 import handles from './PlotHandle.module.css'
+import { ToggleButtonGroup } from './ToggleButtonGroup'
 
 import type { ControlKey, Controls } from '../core/controls'
 import type { Bypass } from './bypass'
@@ -169,19 +170,14 @@ export function LabChoice({
   onPick: (index: number) => void
 }) {
   return (
-    <div className={own.resets} role="group" aria-label={name}>
+    <div className={own.choice}>
       <span className={own.keysName}>{name}</span>
-      {options.map((option, i) => (
-        <button
-          key={option}
-          type="button"
-          className={own.reset}
-          aria-pressed={pressed(i)}
-          onClick={() => onPick(i)}
-        >
-          {option}
-        </button>
-      ))}
+      <ToggleButtonGroup
+        label={name}
+        options={[...options]}
+        value={options.findIndex((_, i) => pressed(i))}
+        onChange={onPick}
+      />
     </div>
   )
 }

@@ -10,6 +10,7 @@ import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
+import { useMallet } from './stories/mallet'
 import { resolveStory } from './storyAliases'
 import { TvSet } from './TvSet'
 import { useLabEngine } from './useLabEngine'
@@ -58,6 +59,21 @@ export function LabPage() {
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
   const drives = story.drivesSet === true
+  const mallet = useMallet(drives ? null : perch, () => {})
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing =
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      const chord = e.metaKey || e.ctrlKey || e.altKey
+      if (!drives && !typing && !chord && e.key.toLowerCase() === 'w') {
+        mallet.swing()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
 
@@ -269,6 +285,7 @@ export function LabPage() {
             >
               <div className={styles.stage}>
                 <canvas ref={canvasRef} className={styles.canvas} />
+                {mallet.element}
                 {engine !== null && story.Stage !== undefined ? (
                   <story.Stage
                     key={`${story.id}-${visit}`}

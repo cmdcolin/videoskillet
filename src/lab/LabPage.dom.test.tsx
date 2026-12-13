@@ -50,8 +50,23 @@ const navigate = (hash: string) =>
     )
   })
 
+vi.mock('./smack', () => ({ primeSmack: () => {}, smack: () => {} }))
+
 const lead = (name: string) =>
   screen.getByRole('radio', { name }).getAttribute('aria-checked')
+
+describe('the mallet', () => {
+  test.each(['loosecable', 'chromakey', 'feedback'])(
+    'sits on the set in the %s story',
+    story => {
+      location.hash = `#story=${story}`
+      render(<LabPage />)
+      expect(
+        screen.getAllByRole('button', { name: 'Whack the set' }),
+      ).toHaveLength(1)
+    },
+  )
+})
 
 describe('the lab address', () => {
   test('drops one story’s settings when another story opens', () => {

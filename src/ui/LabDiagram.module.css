@@ -5,6 +5,17 @@
   margin: var(--space-sm) 0;
 }
 
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+
+.choice > :last-child {
+  flex: 1;
+}
+
 .reset {
   display: inline-flex;
   align-items: center;
