@@ -5,7 +5,12 @@ import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
 
 import type { Ears } from './aerial'
-import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
+import type {
+  KeyboardEvent,
+  PointerEvent,
+  ReactNode,
+  SyntheticEvent,
+} from 'react'
 
 const ROD = 94
 const BASE = { x: 100, y: 96 }
@@ -171,6 +176,10 @@ export function TvSet({
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
+  const follow = (e: SyntheticEvent<HTMLAnchorElement>) => {
+    const href = appHref()
+    if (href !== null) e.currentTarget.href = href
+  }
   const choose = (next: SetName) => {
     localStorage.setItem(SET_KEY, next)
     writeParam('set', next)
@@ -214,10 +223,10 @@ export function TvSet({
           href="../app/"
           target="_blank"
           rel="noreferrer"
-          onClick={e => {
-            const href = appHref()
-            if (href !== null) e.currentTarget.href = href
-          }}
+          onPointerDown={follow}
+          onFocus={follow}
+          onContextMenu={follow}
+          onClick={follow}
         >
           Open in the app
         </a>

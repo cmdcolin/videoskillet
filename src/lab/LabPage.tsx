@@ -17,6 +17,7 @@ import { useLabEngine } from './useLabEngine'
 import type { Controls } from '../core/controls'
 import type { SourceKind } from './engineCode'
 import type { Picture } from './useLabEngine'
+import type { SetStateAction } from 'react'
 
 const GROUPS = [...new Set(STORIES.map(s => s.group))]
 
@@ -78,6 +79,12 @@ export function LabPage() {
       }
     }
     setOn(o => !o)
+  }
+
+  const power = (next: SetStateAction<boolean>) => {
+    const turning = typeof next === 'function' ? next(on) : next
+    if (on && !turning && engine !== null) kept.current = engine.getControls()
+    setOn(next)
   }
 
   const toggleCode = () => {
@@ -240,14 +247,19 @@ export function LabPage() {
               appHref={() =>
                 engine === null
                   ? null
-                  : appLink(engine.getControls(), document.baseURI)
+                  : appLink(
+                      on || kept.current === null
+                        ? engine.getControls()
+                        : kept.current,
+                      document.baseURI,
+                    )
               }
               ownPicture={own.from !== 'station'}
               power={{
                 on,
                 onPower: () => {
                   if (drives) {
-                    setOn(o => !o)
+                    power(o => !o)
                     setSound(true)
                   } else {
                     flipSet()
@@ -265,7 +277,7 @@ export function LabPage() {
                     showPortrait={showPortrait}
                     ears={ears}
                     on={on}
-                    setOn={setOn}
+                    setOn={power}
                     sound={sound}
                     setSound={setSound}
                     perch={perch}
@@ -297,7 +309,7 @@ export function LabPage() {
                   showPortrait={showPortrait}
                   ears={ears}
                   on={on}
-                  setOn={setOn}
+                  setOn={power}
                   sound={sound}
                   setSound={setSound}
                   perch={perch}

@@ -107,4 +107,38 @@ describe('the lab address', () => {
       )
     },
   )
+
+  const appHref = () => {
+    const link = screen.getByRole('link', { name: 'Open in the app' })
+    fireEvent.pointerDown(link)
+    return link.getAttribute('href') ?? ''
+  }
+
+  test.each([
+    [
+      'the loose cable',
+      '#story=loosecable',
+      () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Power' }))
+      },
+    ],
+    [
+      'the remote',
+      '#story=clicker',
+      () => {
+        fireEvent.keyDown(window, { key: 'p' })
+      },
+    ],
+  ])(
+    'opens %s in the app as it was before the set went off',
+    (_, hash, off) => {
+      location.hash = hash
+      render(<LabPage />)
+      const lit = appHref()
+      off()
+      expect(appHref()).toBe(lit)
+      expect(lit).toMatch(/\/app\/#set=/)
+      expect(lit).not.toMatch(/phosphor|vSize|crtCutoff/)
+    },
+  )
 })
