@@ -49,7 +49,8 @@ export const errorReport = (
 })
 
 // Each distinct error once a page load, and a few in all, so an error a
-// render loop repeats every frame sends one report.
+// render loop repeats every frame sends one report. A fatal error is sent
+// however many came before it.
 type Report = (
   kind: ErrorKind,
   message: string,
@@ -61,7 +62,7 @@ export const reporter = (send: Report): Report => {
   const seen = new Set<string>()
   return (kind, message, fatal, stack) => {
     const key = `${kind}|${message}`
-    if (!seen.has(key) && seen.size < PER_PAGE) {
+    if (!seen.has(key) && (fatal || seen.size < PER_PAGE)) {
       seen.add(key)
       send(kind, message, fatal, stack)
     }

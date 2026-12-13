@@ -41,4 +41,14 @@ describe('reporter', () => {
       'script error 3',
     ])
   })
+
+  it('sends a fatal error after the five, once', () => {
+    const sent: string[] = []
+    const report = reporter((kind, message) => sent.push(`${kind} ${message}`))
+    for (const n of [1, 2, 3, 4, 5, 6]) report('script', `error ${n}`, false)
+    report('lost', 'device lost', true)
+    report('lost', 'device lost', true)
+    expect(sent).toHaveLength(6)
+    expect(sent.at(-1)).toBe('lost device lost')
+  })
 })
