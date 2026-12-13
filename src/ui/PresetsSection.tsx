@@ -308,6 +308,9 @@ function PresetCatalog(props: {
   const { recent, noteUse } = useRecentPresets()
   const { favourites, toggleFavourite } = useFavouritePresets()
   const [hovered, setHovered] = useState<string | null>(null)
+  const [shot, setShot] = useState<{ name: string; over: string } | null>(null)
+  const board = `${props.active?.name ?? ''}|${props.lastPreset ?? ''}`
+  const fired = shot?.over === board ? PRESET_BY_NAME.get(shot.name) : undefined
 
   const live = new Set<string>()
   for (const name of [
@@ -330,7 +333,7 @@ function PresetCatalog(props: {
   const starred = PRESETS.filter(p => favourites.has(p.name))
   const chosenName = props.active?.name ?? props.lastPreset
   const chosen =
-    chosenName === null ? undefined : PRESET_BY_NAME.get(chosenName)
+    fired ?? (chosenName === null ? undefined : PRESET_BY_NAME.get(chosenName))
 
   const hoveredDef =
     hovered !== null &&
@@ -339,14 +342,16 @@ function PresetCatalog(props: {
       : undefined
   const presetCaption = hoveredDef
     ? hoveredDef.blurb
-    : props.active
-      ? props.active.blurb
-      : props.lastPreset === null
-        ? hintDismissed
-          ? `a bank of controls at once — ${click} one`
-          : ''
-        : `modified from "${presetLabelFor(props.lastPreset)}"`
-  const captionDef = hoveredDef ?? props.active
+    : fired
+      ? fired.blurb
+      : props.active
+        ? props.active.blurb
+        : props.lastPreset === null
+          ? hintDismissed
+            ? `a bank of controls at once — ${click} one`
+            : ''
+          : `modified from "${presetLabelFor(props.lastPreset)}"`
+  const captionDef = hoveredDef ?? fired ?? props.active
   const captionTouches =
     captionDef === undefined ? 0 : Object.keys(captionDef.patch).length
 
@@ -355,6 +360,13 @@ function PresetCatalog(props: {
     favourites,
     noteUse,
     onHover: setHovered,
+    onApplyPreset: (name, patch) => {
+      const def = PRESET_BY_NAME.get(name)
+      setShot(
+        def !== undefined && waitsForHit(def) ? { name, over: board } : null,
+      )
+      props.onApplyPreset(name, patch)
+    },
   })
 
   return (

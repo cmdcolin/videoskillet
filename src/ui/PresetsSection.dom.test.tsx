@@ -13,6 +13,8 @@ afterEach(() => {
 })
 
 const LABELS = new Map(PRESETS.map(p => [presetLabel(p), p.name]))
+const presetOn = (b: HTMLElement) =>
+  LABELS.get(b.textContent.replace('⚡ one-shot', ''))
 
 const noop = () => {}
 
@@ -48,7 +50,7 @@ function mount(hits: readonly PresetDef[] = []) {
 const shown = () =>
   screen
     .getAllByRole('button')
-    .map(b => LABELS.get(b.getAttribute('aria-label') ?? b.textContent))
+    .map(presetOn)
     .filter(name => name !== undefined)
 
 describe('the preset shortlist', () => {
@@ -84,9 +86,7 @@ describe('the preset shortlist', () => {
 })
 
 const press = (name: string) => {
-  const button = screen
-    .getAllByRole('button')
-    .find(b => LABELS.get(b.textContent) === name)
+  const button = screen.getAllByRole('button').find(b => presetOn(b) === name)
   if (button === undefined) throw new Error(`no button for ${name}`)
   fireEvent.click(button, { detail: 0 })
 }
@@ -102,5 +102,31 @@ describe('recent presets', () => {
     expect(
       JSON.parse(localStorage.getItem('video_feedback_recent_presets') ?? ''),
     ).toEqual([STARTERS[0], 'vhs'])
+  })
+})
+
+describe('a fired one-shot', () => {
+  test('is captioned and can be favourited after it fires', () => {
+    const shot = PRESET_BY_NAME.get('powerOff')
+    if (shot === undefined) throw new Error('no powerOff preset')
+    localStorage.setItem(
+      'video_feedback_recent_presets',
+      JSON.stringify(['powerOff']),
+    )
+    mount()
+    press('powerOff')
+    expect(screen.getByText(shot.blurb, { exact: false })).toBeDefined()
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: `☆ favourite “${presetLabel(shot)}”`,
+      }),
+    )
+    expect(
+      JSON.parse(
+        localStorage.getItem('video_feedback_favourite_presets') ?? '',
+      ),
+    ).toEqual(['powerOff'])
+    press(STARTERS[0] ?? '')
+    expect(screen.queryByText(shot.blurb, { exact: false })).toBeNull()
   })
 })
