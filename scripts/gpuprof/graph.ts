@@ -14,6 +14,7 @@ import {
   bOn,
   bWaveOn,
   FEEDS,
+  feedDeck,
   feedShuttle,
 } from '../../src/core/gpu/feedgates'
 import { designFilterBank } from '../../src/core/gpu/filterbank'
@@ -836,10 +837,7 @@ export class Graph {
     d.queue.writeBuffer(this.paramsBuf, 0, this.paramScratch)
     if (aFeedOn(c)) this.packFeed('a', vals, this.feedParamsA, mixU.decks.a)
     if (bFeedOn(c, this.bEnabled))
-      this.packFeed('b', vals, this.feedParamsB, {
-        ...mixU.decks.b,
-        pause: c.bGenlock < 0.5 ? mixU.decks.b.pause : 0,
-      })
+      this.packFeed('b', vals, this.feedParamsB, feedDeck(c, 'b', mixU.decks.b))
     const lineControls: LineStateControls = {
       tbJitterNs: c.tbJitterNs,
       tbWowNs: c.tbWowNs,

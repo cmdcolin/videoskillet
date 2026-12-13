@@ -9,6 +9,7 @@ import {
   bOn,
   bWaveOn,
   FEEDS,
+  feedDeck,
   feedFaults,
   feedShuttle,
 } from './feedgates'
@@ -156,6 +157,19 @@ describe('feed gates', () => {
       shuttlePhase: 2,
       stripSkew: 0,
     })
+  })
+
+  it('strips a genlocked paused B’s capstan wander and vertical hunt', () => {
+    const held = { pause: 0.8, shift: 12.5, bar: 140, row: 2 }
+    const search = { bPause: 0.8, bShuttleX: 0 }
+    expect(feedDeck(at({ ...search, bGenlock: 1 }), 'b', held)).toEqual({
+      pause: 0,
+      shift: 0,
+      bar: 140,
+      row: 0,
+    })
+    expect(feedDeck(at(search), 'b', held)).toEqual(held)
+    expect(feedDeck(at({ ...search, bGenlock: 1 }), 'a', held)).toEqual(held)
   })
 
   it('packs A’s feed at play speed whatever the bus shuttle says', () => {

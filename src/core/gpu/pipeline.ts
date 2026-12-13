@@ -60,6 +60,7 @@ import {
   bOn,
   bWaveOn,
   FEEDS,
+  feedDeck,
   feedShuttle,
 } from './feedgates'
 import { designFilterBank, FILTER_KEYS } from './filterbank'
@@ -3018,13 +3019,7 @@ export class Engine implements EngineApi {
     d.queue.writeBuffer(this.paramsBuf, 0, this.paramScratch)
     if (this.aFeedOn()) this.packFeed('a', vals, this.feedParamsA, mixU.decks.a)
     if (this.bFeedOn())
-      this.packFeed('b', vals, this.feedParamsB, {
-        ...mixU.decks.b,
-        // Genlocked, the TBC the genlock implies strips B's timing damage, so
-        // the pause fields stay zero on that path and feedB carries B's
-        // amplitude damage alone through the clean dissolve.
-        pause: c.bGenlock < 0.5 ? mixU.decks.b.pause : 0,
-      })
+      this.packFeed('b', vals, this.feedParamsB, feedDeck(c, 'b', mixU.decks.b))
     const lineControls: LineStateControls = {
       tbJitterNs: c.tbJitterNs,
       tbWowNs: c.tbWowNs,

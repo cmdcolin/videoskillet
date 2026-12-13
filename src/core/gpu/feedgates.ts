@@ -15,6 +15,7 @@ import { insetShown } from '../controls'
 import { STRIP_OFFSET } from '../signal/crossings'
 
 import type { ControlKey, Controls } from '../controls'
+import type { DeckPause } from '../signal/mixstate'
 
 export type FeedSource = 'a' | 'b'
 
@@ -175,6 +176,12 @@ export function feedShuttle(c: Controls, src: FeedSource, phaseB: number) {
         stripSkew: c.bGenlock < 0.5 ? STRIP_OFFSET : 0,
       }
     : { shuttleBars: 0, shuttlePhase: 0, stripSkew: 0 }
+}
+
+export function feedDeck(c: Controls, src: FeedSource, deck: DeckPause) {
+  return src === 'b' && c.bGenlock >= 0.5
+    ? { ...deck, pause: 0, shift: 0, row: 0 }
+    : deck
 }
 
 // What mix_b can actually change, and so when mix_b is dispatched.
