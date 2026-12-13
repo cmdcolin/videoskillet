@@ -37,10 +37,13 @@ fresh frames a second to 19.2.
 A live take places each frame the engine renders by when it was rendered, on the
 take's clock, snapped to the 1/60 s grid. With sound, the clock is the audio
 context's, averaged against `currentTime`, which the main thread sees refreshed
-74 times a second and up to 56 ms stale, and moved back by the output latency
-(`ui/takeClock.ts`). Without sound it is `performance.now()`. A frame whose
-period is taken, or that finds the encoder three behind, is dropped, and the
-frame before it stays up as a longer sample.
+74 times a second and up to 56 ms stale (`ui/takeClock.ts`). It gives the time a
+sample is processed. The speakers' bus reaches the take through a delay of the
+output latency, so it is recorded as the room heard it, and the mic and a shared
+screen are recorded as processed, which is when the picture reacts to them.
+Without sound it is `performance.now()`. A frame whose period is taken, or that
+finds the encoder three behind, is dropped, and the frame before it stays up as
+a longer sample.
 
 The engine copies each rendered frame into a pool of mappable buffers inside the
 frame's own submit (`core/gpu/frameread.ts`). The map lands 10-25 ms later, and

@@ -10,9 +10,10 @@
 // the audio clock if it drifts against the wall.
 //
 // The average sits half a refresh behind the audio thread, about 7 ms, which is
-// well inside lip sync. Subtracting the output latency moves the clock from
-// when a sample is processed to when it is heard, which is when the frame
-// rendered alongside it is seen.
+// well inside lip sync. The clock tells when a sample is processed, which is
+// when the picture reacts to it. What the speakers play reaches a take through
+// a delay of the output latency (AudioState's `outputLag`), so it lands where
+// it was heard.
 
 export interface TakeClock {
   // Take a reading. A wall clock needs none.
@@ -31,8 +32,6 @@ const WINDOW = 512
 
 export interface ClockSource {
   currentTime: number
-  outputLatency?: number
-  baseLatency?: number
 }
 
 export function audioClock(
@@ -55,9 +54,7 @@ export function audioClock(
     at: now => {
       if (n === 0) sample()
       const lead = sum / Math.min(n, WINDOW)
-      return (
-        (now + lead) / 1000 - (ctx.outputLatency ?? 0) - (ctx.baseLatency ?? 0)
-      )
+      return (now + lead) / 1000
     },
   }
 }

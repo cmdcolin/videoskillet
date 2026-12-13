@@ -61,6 +61,18 @@ const TAIL_DAMP_HZ = 5000
 // event, and stepped gain on a live signal zippers.
 const LEVEL_RAMP = 0.02
 
+// The longest output latency a take makes up for. Bluetooth output reports a
+// few hundred milliseconds.
+const MAX_OUTPUT_LAG = 1
+
+const seconds = (v: number) => (Number.isFinite(v) ? v : 0)
+
+const outputLatencyOf = (ctx: AudioContext) =>
+  Math.min(
+    Math.max(seconds(ctx.outputLatency) + seconds(ctx.baseLatency), 0),
+    MAX_OUTPUT_LAG,
+  )
+
 const ramp = (g: GainNode, value: number, at: number): void => {
   g.gain.setTargetAtTime(value, at, LEVEL_RAMP)
 }
@@ -99,6 +111,11 @@ interface Graph {
   // What a take records: the bus, plus a mic or shared screen that is analysed
   // but kept off the speakers.
   take: GainNode
+  // The bus on its way into `take`, held back by the output latency. The
+  // picture reacts to every source as the graph processes it, and the room
+  // hears the bus that much later, so the bus is recorded as heard and the
+  // unheard inputs are recorded as the picture saw them.
+  outputLag: DelayNode
   analyser: AnalyserNode
   dry: GainNode
   send: DelayNode
@@ -127,6 +144,17 @@ export const ANALYSIS_FFT = 2048
 export interface InputTap {
   context: AudioContext
   listen: (node: AudioNode) => () => void
+}
+
+const wire = (src: AudioNode, node: AudioNode) => {
+  src.connect(node)
+  return () => {
+    try {
+      src.disconnect(node)
+    } catch {
+      // Already gone with the source it hung off.
+    }
+  }
 }
 
 export class AudioState {
@@ -188,26 +216,27 @@ export class AudioState {
     return this.tapOf(this.graph?.bus ?? null)
   }
 
+  // What a take records. The output latency is read as the take starts and
+  // held for its length: the browser may change it mid-session, when the
+  // output device changes, and a delay that moved mid-take would warp the
+  // sound.
   recorded(): InputTap | null {
-    return this.tapOf(this.graph?.take ?? null)
+    const g = this.graph
+    return g === null
+      ? null
+      : {
+          context: g.ctx,
+          listen: node => {
+            g.outputLag.delayTime.value = outputLatencyOf(g.ctx)
+            return wire(g.take, node)
+          },
+        }
   }
 
   private tapOf(src: AudioNode | null): InputTap | null {
     const g = this.graph
     if (src === null || g === null) return null
-    return {
-      context: g.ctx,
-      listen: node => {
-        src.connect(node)
-        return () => {
-          try {
-            src.disconnect(node)
-          } catch {
-            // Already gone with the source it hung off.
-          }
-        }
-      },
-    }
+    return { context: g.ctx, listen: node => wire(src, node) }
   }
 
   // Build the graph on first use and size the analysis buffers to it, shared by
@@ -223,7 +252,8 @@ export class AudioState {
       bus.gain.value = this.volume
       bus.connect(ctx.destination)
       const take = ctx.createGain()
-      bus.connect(take)
+      const outputLag = ctx.createDelay(MAX_OUTPUT_LAG)
+      bus.connect(outputLag).connect(take)
       const dry = ctx.createGain()
       dry.connect(bus)
       const send = ctx.createDelay()
@@ -237,7 +267,7 @@ export class AudioState {
       const wet = ctx.createGain()
       wet.gain.value = 0
       send.connect(damp).connect(convolver).connect(wet).connect(bus)
-      this.graph = { ctx, bus, take, analyser, dry, send, wet }
+      this.graph = { ctx, bus, take, outputLag, analyser, dry, send, wet }
     }
     // Browsers hand back a suspended context unless creation is tied to a user
     // gesture; the enable button is one, but autoplay policies still vary, so

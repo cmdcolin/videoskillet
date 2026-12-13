@@ -43,8 +43,9 @@ In the order they matter:
 4. **The camera page** still reads its canvas per frame: `cam/useShutter.ts`
    passes no `engine` to `useCapture`. ADR 0013 names moving it onto the
    engine's frame sink.
-5. **Bluetooth output.** A large `outputLatency` should subtract cleanly.
-   `rectakecheck.mjs`'s sync clip measures it.
+5. **Bluetooth output.** A large `outputLatency` should delay the speakers' bus
+   into the take by the same amount, and leave the mic on the frame that reacts
+   to it. `rectakecheck.mjs`'s sync clip measures the bus side.
 
 ## Measurements
 
