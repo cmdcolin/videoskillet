@@ -91,6 +91,39 @@ start after the compile. Run a startup measurement from the session trace in
 both browsers, because a main-thread timer cannot see what the GPU process is
 doing.
 
+### A cold compile is seconds in Firefox too
+
+Firefox's 0.24 s in the table is Mesa's on-disk shader cache answering. With
+`MESA_SHADER_CACHE_DISABLE=true` in the browser's environment, the same gap in
+Firefox Nightly is about 2.0 s (December 2026, headless, a fresh profile for
+each run), which is what a first visit, a driver update or a release that edits
+a shader costs. Under Deno's wgpu with the cache off, the compute pipelines take
+about 2.9 s compiled one after another: `feed` 0.85 s, `decode` 0.55 s, `mix_b`
+0.25 s, `channel` 0.24 s, and the passes stock never dispatches about 1.6 s
+between them.
+
+**Compiling the gated passes after the first frame does not help in Firefox.**
+`createComputePipelineAsync` on a running engine stopped rendering for the whole
+compile: a `feed` variant the driver had not seen took 1.8 s, and the longest
+gap between two animation frames in that window was 1.8 s. The synchronous call
+measured the same. A deferred compile therefore moves the wait from before the
+first frame to a freeze during the session. Chrome was not measured, because
+headless Chrome returns no WebGPU adapter on the dev box.
+
+**A function compiles once per call site, so a staged loop compiles faster than
+its unrolled form.** `feed` staged its deck tile with three guarded calls to
+`deckAt`, and each inlined nine copies of the tape read with the scrambler
+inside it. One loop over the same indices compiles `deckAt` once. Cold, `feed`
+went 0.88 → 0.28 s under wgpu, and Firefox's start went about 2.05 → 1.65 s (two
+interleaved rounds of three: 2373, 1986, 1971, 2064, 2013, 2113 ms against 1664,
+1650, 1684, 1562, 1787, 1642 ms). The picture is pixel-exact on five feed
+presets. The pass runs 2-4% slower while a feed is engaged (0.336 → 0.350 ms on
+`sVideoMiswire`, 0.820 → 0.834 ms on `tornCircle`). Folding `deckAt`'s two
+resamples into one call site as well compiled slower than the loop alone, 0.56 s
+against 0.28 s, and ran slower too, so it was left out. The same move on
+`decode`'s demodulator call sites cost that pass 10% of its run time and was
+reverted.
+
 ## What per-pass timestamps found
 
 `scripts/gpuprof` times each pass on the GPU's own counter, headless. Its first

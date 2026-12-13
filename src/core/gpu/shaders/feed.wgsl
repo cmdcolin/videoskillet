@@ -402,17 +402,10 @@ fn main(
   let back = select(select(0u, BP_REACH + 1u, pinned), CAP_PAD, P.seriesCap > 0.0);
   let lo = DECK_PAD - select(0u, ECHO_LAG, open) - back;
   let hi = DECK_PAD + TILE_WG + select(0u, BP_REACH, pinned);
-  let first = lo + lid.x;
-  let second = first + TILE_WG;
-  let third = second + TILE_WG;
-  if (first < hi) {
-    tileDeck[first] = deckAt(clampIdx(i32(n0 + first) - i32(DECK_PAD)));
-  }
-  if (second < hi) {
-    tileDeck[second] = deckAt(clampIdx(i32(n0 + second) - i32(DECK_PAD)));
-  }
-  if (third < hi) {
-    tileDeck[third] = deckAt(clampIdx(i32(n0 + third) - i32(DECK_PAD)));
+  // A loop, so deckAt and the scrambler inside it compile once: three guarded
+  // calls tripled the pass's cold compile (docs/OPTIMIZATIONS.md).
+  for (var i = lo + lid.x; i < hi; i = i + TILE_WG) {
+    tileDeck[i] = deckAt(clampIdx(i32(n0 + i) - i32(DECK_PAD)));
   }
   workgroupBarrier();
 
