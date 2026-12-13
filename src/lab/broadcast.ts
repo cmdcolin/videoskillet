@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 
 import { PICTURE_FAILED, useNotice } from './notice'
-import { tuner } from './tuner'
 import guide from './tvGuide.json'
 
 import type { Engine } from '../core/gpu/pipeline'
-import type { Tape } from './tuner'
 import type { Picture } from './useLabEngine'
 
 export const NEXT_STORY_GRACE_MS = 1500
@@ -50,40 +48,45 @@ const playFromMiddle = (video: HTMLVideoElement) => {
   void video.play().catch(() => {})
 }
 
+const anyCut = (channel: number) => {
+  const cuts = CUTS.get(channel) ?? []
+  return cuts[Math.floor(Math.random() * cuts.length)]
+}
+
+// Plays one of a station's cuts straight off the bucket, so the picture starts
+// as soon as the first seconds have arrived.
+const tuneIn = (
+  video: HTMLVideoElement,
+  channel: number,
+  failed: () => void,
+) => {
+  const cut = anyCut(channel)
+  const start = () => playFromMiddle(video)
+  video.addEventListener('loadedmetadata', start, { once: true })
+  video.addEventListener('error', failed)
+  if (cut !== undefined) video.src = cut
+  return () => {
+    video.removeEventListener('loadedmetadata', start)
+    video.removeEventListener('error', failed)
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
+}
+
 // A second picture on the engine's B input, for stories that mix two sources.
 export function useSecondPicture(engine: Engine, channel: number) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
 
   useEffect(() => {
-    const tapes = tuner(CUTS)
-    let tape: Tape | null = null
-    let live = true
-    const start = () => playFromMiddle(video)
-    video.addEventListener('loadedmetadata', start, { once: true })
-    tapes.once(channel)?.then(
-      t => {
-        if (live) {
-          tape = t
-          video.src = t.blob
-          engine.setVideoSourceB(video)
-          engine.setSourceBEnabled(true)
-        }
-      },
-      () => {
-        if (live) notice(PICTURE_FAILED)
-      },
-    )
+    const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED))
+    engine.setVideoSourceB(video)
+    engine.setSourceBEnabled(true)
     return () => {
-      live = false
-      video.removeEventListener('loadedmetadata', start)
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
-      video.pause()
-      video.removeAttribute('src')
-      video.load()
-      if (tape !== null) tapes.release(tape)
-      tapes.dispose()
+      tuneOut()
     }
   }, [engine, channel, video, notice])
 }
@@ -156,31 +159,10 @@ export function useBroadcast(
   const notice = useNotice()
 
   useEffect(() => {
-    const tapes = tuner(CUTS)
-    let tape: Tape | null = null
-    let live = true
-    const start = () => playFromMiddle(video)
-    video.addEventListener('loadedmetadata', start, { once: true })
+    const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED))
     showPicture({ kind: 'video', el: video })
-    tapes.once(channel)?.then(
-      t => {
-        if (live) {
-          tape = t
-          video.src = t.blob
-        }
-      },
-      () => {
-        if (live) notice(PICTURE_FAILED)
-      },
-    )
     return () => {
-      live = false
-      video.removeEventListener('loadedmetadata', start)
-      video.pause()
-      video.removeAttribute('src')
-      video.load()
-      if (tape !== null) tapes.release(tape)
-      tapes.dispose()
+      tuneOut()
       showPortrait(NEXT_STORY_GRACE_MS)
     }
     // oxlint-disable-next-line react/exhaustive-deps
