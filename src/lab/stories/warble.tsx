@@ -16,13 +16,14 @@ const TRACKS = [
   { name: 'Breakbeat', make: breakbeatLoop },
 ] as const
 
+const BRIGHT_SAG_US = 7
+
 const START = {
   ...DEFAULT_CONTROLS,
   ...BROADCAST.patch,
   hvRing: 0.6,
+  hvSagUs: BRIGHT_SAG_US,
 }
-
-const BRIGHT_SAG_US = 7
 
 const drawn = (volume: number, regulated: boolean) => {
   const pull = regulated ? 0 : volume

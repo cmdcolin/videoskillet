@@ -1,0 +1,178 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { DEFAULT_CONTROLS } from '../core/controls'
+import { fakeEngine, storyProps } from './fakeEngine'
+import { STORIES } from './stories'
+
+import type * as Broadcast from './broadcast'
+import type { FakeEngine } from './fakeEngine'
+
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { runInNewContext } from 'node:vm'
+
+vi.mock('./broadcast', async importOriginal => ({
+  ...(await importOriginal<typeof Broadcast>()),
+  useBroadcast: () => {},
+  useSecondPicture: () => {},
+}))
+
+vi.mock('./techno', () => ({
+  technoLoop: () => Promise.resolve('blob:techno'),
+  breakbeatLoop: () => Promise.resolve('blob:break'),
+  bassHit: () => Promise.resolve('blob:hit'),
+}))
+
+const UNCHECKED: ReadonlyMap<string, string> = new Map([
+  [
+    'clicker',
+    'the example predates channels 3, 6 and 14 to 16 and the newer devices',
+  ],
+])
+
+interface Check {
+  opens: string
+  choices?: { names: string; state: (index: number) => string }
+}
+
+const CHECKS: Readonly<Record<string, Check>> = {
+  dirtymixer: { opens: '{ controls: START }' },
+  enhancer: {
+    opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
+    choices: {
+      names: 'BENDS.map(b => b.name)',
+      state: i => `{ controls: { ...SET, ...BENDS[${i}].patch } }`,
+    },
+  },
+  feedback: {
+    opens: '{ controls: LOOPS[0].patch, mod: LOOPS[0].mod }',
+    choices: {
+      names: 'LOOPS.map(l => l.name)',
+      state: i => `{ controls: LOOPS[${i}].patch, mod: LOOPS[${i}].mod }`,
+    },
+  },
+  loosecable: {
+    opens: '{ controls: RCA }',
+    choices: {
+      names: "['RCA plug', 'S-video pin']",
+      state: i => `{ controls: [RCA, SVIDEO][${i}] }`,
+    },
+  },
+  pinchfont: { opens: '{ controls: START }' },
+  slantroll: { opens: '{ controls: START }' },
+  warble: {
+    opens: '{ controls: { ...START, ...drawn(START_VOLUME, false) } }',
+  },
+}
+
+const OPEN = '<script type="module">'
+const FIRST_DOM_LINE = "const canvas = document.getElementById('screen')"
+
+const tidy = (json: string): unknown =>
+  JSON.parse(json, (_, value: unknown) =>
+    typeof value === 'number' ? Number(value.toFixed(9)) : value,
+  )
+
+const declared = (id: string, expression: string) => {
+  const html = readFileSync(
+    join(process.cwd(), 'public/lab/examples', `${id}.html`),
+    'utf8',
+  )
+  const script = html.slice(html.indexOf(OPEN) + OPEN.length)
+  const data = script.slice(
+    script.indexOf('\n', script.search(/from\s+'/)),
+    script.indexOf(FIRST_DOM_LINE),
+  )
+  const json: unknown = runInNewContext(
+    `${data}\nJSON.stringify(${expression})`,
+    {},
+  )
+  return typeof json === 'string' ? tidy(json) : json
+}
+
+const example = (id: string, expression: string) => {
+  const state = declared(id, expression)
+  const controls =
+    typeof state === 'object' && state !== null && 'controls' in state
+      ? state.controls
+      : {}
+  return {
+    controls: tidy(
+      JSON.stringify({
+        ...DEFAULT_CONTROLS,
+        ...(typeof controls === 'object' && controls !== null ? controls : {}),
+      }),
+    ),
+    mod:
+      typeof state === 'object' && state !== null && 'mod' in state
+        ? state.mod
+        : null,
+  }
+}
+
+const names = (id: string, expression: string) => {
+  const list = declared(id, expression)
+  return Array.isArray(list) ? list.map(String) : []
+}
+
+const shown = (engine: FakeEngine, withMod: boolean) => ({
+  controls: tidy(JSON.stringify(engine.getControls())),
+  mod: withMod ? tidy(JSON.stringify(engine.getModSlots())) : null,
+})
+
+const settle = () => act(() => Promise.resolve())
+
+const open = async (id: string) => {
+  const story = STORIES.find(s => s.id === id)
+  const engine = fakeEngine()
+  const props = storyProps(engine)
+  render(
+    <>
+      {story?.Stage === undefined ? null : <story.Stage {...props} />}
+      {story?.Panel === undefined ? null : <story.Panel {...props} />}
+    </>,
+  )
+  await settle()
+  return engine
+}
+
+beforeEach(() => {
+  location.hash = ''
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  URL.revokeObjectURL = vi.fn()
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+describe('the standalone example for each lab story', () => {
+  test('is checked against its story unless it is named as unchecked', () => {
+    for (const { id } of STORIES)
+      expect(id in CHECKS || UNCHECKED.has(id), id).toBe(true)
+  })
+
+  for (const [id, { opens, choices }] of Object.entries(CHECKS)) {
+    test(`${id} opens where its story opens`, async () => {
+      const engine = await open(id)
+      const wanted = example(id, opens)
+      expect(shown(engine, wanted.mod !== null)).toEqual(wanted)
+    })
+
+    if (choices !== undefined)
+      test(`${id} sets each choice as its story does`, async () => {
+        const engine = await open(id)
+        const options = names(id, choices.names)
+        expect(options.length).toBeGreaterThan(1)
+        for (const [i, name] of options.entries()) {
+          fireEvent.click(screen.getByRole('radio', { name }))
+          await settle()
+          const wanted = example(id, choices.state(i))
+          expect(shown(engine, wanted.mod !== null), name).toEqual(wanted)
+        }
+      })
+  }
+})

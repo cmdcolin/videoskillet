@@ -159,11 +159,21 @@
           says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap and drifts across a picture that stays sharp.',
           patch: {
             ...COLOUR_LOOP,
-            cfbGain: 1.02,
+            cfbGain: 1.06,
             cfbDelayUs: 0.419,
             cfbReturn: 1,
+            cfbCarrierKHz: 6,
+            cfbRing: 1,
+            cfbRingSrc: 1,
+            cfbFilterMHz: 3.58,
+            cfbFilterQ: 2,
+            cfbFilterBoost: 2.5,
           },
-          mod: [DELAY_WALKS],
+          mod: [
+            DELAY_WALKS,
+            wobble(3, 'cfbCarrierKHz', 'lorenz', 0.15, 0.05, [-120, 120]),
+            wobble(4, 'ycDelayNs', 'lorenz', 0.2, 0.08, [-1500, 1500]),
+          ],
         },
         {
           name: 'Two loops',

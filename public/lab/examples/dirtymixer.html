@@ -133,7 +133,16 @@
       const SECOND_CARTOON =
         'https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-1.h264.mp4'
 
-      const START = { aGain: 1, bGain: 1, bGenlock: 0, mixPot: 0 }
+      const WIGGLED_CLIP = 2
+
+      const START = {
+        aGain: 1,
+        bGain: 1,
+        bGenlock: 0,
+        mixPot: 0,
+        aConnectorMode: WIGGLED_CLIP,
+        bConnectorMode: WIGGLED_CLIP,
+      }
 
       const TUNING = [
         [
@@ -205,8 +214,6 @@
           aPolarity: crossed('aPolarity') ? 1 : 0,
           bPolarity: crossed('bPolarity') ? 1 : 0,
           bShuttleX: Number(document.getElementById('bShuttleX').value),
-          aConnectorMode: 2,
-          bConnectorMode: 2,
           aPotFiddle: values.aPotOhms > 0 ? 0.5 : 0,
           bPotFiddle: values.bPotOhms > 0 ? 0.5 : 0,
         }
