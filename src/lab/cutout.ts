@@ -19,6 +19,7 @@ async function openSegmenter(delegate: 'GPU' | 'CPU') {
 }
 
 const MAX_WIDTH = 960
+const MIN_GAP_MS = 30
 
 let delegate: 'GPU' | 'CPU' = 'GPU'
 let opened: Promise<ImageSegmenter> | null = null
@@ -69,7 +70,11 @@ export type Cutter = (
 // The person in each frame of `video`, on a canvas whose alpha is the
 // segmenter's confidence that a point is part of them. A keyer on its external
 // key input cuts by that alpha, so the person needs no backing behind them.
-// Some browsers open the model on the GPU and fail on the first frame, and the
+// It segments at most once per NTSC frame, about 30 times a second, because
+// that is all the set shows; a phone's display may run at 120 Hz.
+// requestVideoFrameCallback would match the video's own frames, but Firefox
+// fires it for a video outside the page at a fraction of the clip's rate. Some
+// browsers open the model on the GPU and fail on the first frame, and the
 // cutter then moves to the CPU.
 export const cutOutPerson: Cutter = async (video, onFrame, onFail) => {
   let seg: ImageSegmenter | null = await segmenter()
@@ -101,11 +106,19 @@ export const cutOutPerson: Cutter = async (video, onFrame, onFail) => {
       }
     })
   }
-  const frame = () => {
-    if (seg !== null && video.videoWidth > 0 && video.readyState >= 2) {
+  let ran = -Infinity
+  const frame = (now: number) => {
+    if (
+      seg !== null &&
+      now - ran >= MIN_GAP_MS &&
+      video.videoWidth > 0 &&
+      video.readyState >= 2
+    ) {
+      ran = now
       try {
         segment(seg)
       } catch {
+        seg.close()
         seg = null
         if (delegate === 'GPU')
           void reopened('CPU').then(next => {

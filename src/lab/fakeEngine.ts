@@ -58,7 +58,8 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     setSourceBEnabled: () => {},
     setSoundOut: () => {},
     setVideoSource: vi.fn(),
-    setVideoSourceB: () => {},
+    setVideoSourceB: vi.fn<(el: HTMLVideoElement | null) => void>(),
+    setImageSourceB: vi.fn<(source: OffscreenCanvas) => void>(),
     setImageSource: vi.fn(),
     destroy: vi.fn(),
   }

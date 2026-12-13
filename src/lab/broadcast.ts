@@ -124,12 +124,10 @@ export function useBackdrop(
   }, [url])
 }
 
-export const CUTOUT_FAILED =
-  'The person cutout did not load, so deck B shows the picture whole.'
-
 // A clip from the bucket or a camera's stream on the engine's B input, for a
 // story that keys it over input A. A cutter takes the frames on their way to
-// B, and until its first frame arrives B shows the picture whole.
+// B, and until its first frame arrives B shows the picture whole. Changing the
+// cutter leaves the clip playing where it was.
 export function useForeground(
   engine: Engine,
   from: string | MediaStream,
@@ -139,20 +137,10 @@ export function useForeground(
   const notice = useNotice()
 
   useEffect(() => {
-    const failed = () => notice(PICTURE_FAILED)
-    video.addEventListener('error', failed)
-    if (typeof from === 'string') video.src = from
-    else video.srcObject = from
-    void video.play().catch(() => {})
-    engine.setVideoSourceB(video)
-    engine.setSourceBEnabled(true)
     let live = true
     let stop = () => {}
     const whole = () => {
-      if (live) {
-        notice(CUTOUT_FAILED)
-        engine.setVideoSourceB(video)
-      }
+      if (live) engine.setVideoSourceB(video)
     }
     if (cutter !== null)
       void cutter(
@@ -168,6 +156,19 @@ export function useForeground(
     return () => {
       live = false
       stop()
+      engine.setVideoSourceB(video)
+    }
+  }, [engine, video, cutter])
+
+  useEffect(() => {
+    const failed = () => notice(PICTURE_FAILED)
+    video.addEventListener('error', failed)
+    if (typeof from === 'string') video.src = from
+    else video.srcObject = from
+    void video.play().catch(() => {})
+    engine.setVideoSourceB(video)
+    engine.setSourceBEnabled(true)
+    return () => {
       video.removeEventListener('error', failed)
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
@@ -176,7 +177,7 @@ export function useForeground(
       video.removeAttribute('src')
       video.load()
     }
-  }, [engine, from, video, notice, cutter])
+  }, [engine, from, video, notice])
 
   return video
 }
