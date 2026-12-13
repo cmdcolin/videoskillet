@@ -7,10 +7,10 @@ summary:
 image: /blog/preset-tiles.webp
 imageAlt:
   The Presets section of the panel. A tiles and names toggle sits above two rows
-  of four tiles, each a still of the same woman on a staircase under a different
-  look, named clean, vhs, over-deviated white, vertical hold gone, ring in the
-  highlights, rainbow smear, the light is a lap behind and rainbow storm. A show
-  all 210 link sits under them.
+  of four tiles, each a still of the same woman with braided hair under a
+  different preset, named clean, ghosts in the dark, diamond in the dark, chroma
+  ring mod, burnthrough, rainbow storm, violet tears and crushed contours. A
+  show all 231 link sits under them.
 ---
 
 We turned the preset list into a gallery! Every preset now has a tile with a
@@ -54,7 +54,5 @@ The tiles first showed a macaw by Bjørn Christian Tørrissen, from
 under CC BY 3.0. They now show Nathalia Novaes on the Chromat Spring-Summer 2018
 runway, from
 [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nathalia_Novaes_modeling_Chromat_Spring-Summer_2018,_headshot.jpg)
-under CC BY-SA 3.0, credited to Chromat. The screenshot in this post shows our
-first photo, by
-[Stephon Joseph](<https://commons.wikimedia.org/wiki/File:500px_photo_(42740396).jpeg>),
-under CC BY 3.0.
+under CC BY-SA 3.0, credited to Chromat, and the screenshot in this post shows
+her photo too.

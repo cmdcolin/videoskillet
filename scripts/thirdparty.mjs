@@ -139,8 +139,8 @@ use(
   'public/presetthumbs/ (cropped, and under our effects, CC BY-SA 3.0)',
 )
 use(
-  '500px photo (42740396).jpeg',
-  'public/blog/preset-tiles.webp (cropped, and under our effects, CC BY 3.0)',
+  'Nathalia Novaes modeling Chromat Spring-Summer 2018, headshot.jpg',
+  'public/blog/preset-tiles.webp (cropped, and under our effects, CC BY-SA 3.0)',
 )
 use('Station-Master Tama.JPG', 'public/demo-v2.mp4 (our effects, CC BY-SA 3.0)')
 
