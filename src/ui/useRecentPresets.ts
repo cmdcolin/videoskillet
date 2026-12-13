@@ -1,22 +1,31 @@
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
-import { readJSON, writeJSON } from './storage'
+import { Listeners } from '../core/listeners'
+import { readArray, readStored, writeJSON } from './storage'
 
 const STORE = 'video_feedback_recent_presets'
 const MAX = 8
 
+const listeners = new Listeners()
+let read: { raw: string | null; recent: string[] } = { raw: null, recent: [] }
+
+const snapshot = () => {
+  const raw = readStored(STORE)
+  if (raw !== read.raw) read = { raw, recent: readArray<string>(STORE, []) }
+  return read.recent
+}
+
+const noteUse = (name: string) => {
+  const prev = snapshot()
+  if (prev[0] !== name) {
+    const recent = [name, ...prev.filter(n => n !== name)].slice(0, MAX)
+    writeJSON(STORE, recent)
+    read = { raw: readStored(STORE), recent }
+    listeners.emit()
+  }
+}
+
 export function useRecentPresets() {
-  const [recent, setRecent] = useState<string[]>(() =>
-    readJSON<string[]>(STORE, []),
-  )
-  const noteUse = (name: string) =>
-    setRecent(prev => {
-      if (prev[0] === name) {
-        return prev
-      }
-      const next = [name, ...prev.filter(n => n !== name)].slice(0, MAX)
-      writeJSON(STORE, next)
-      return next
-    })
+  const recent = useSyncExternalStore(listeners.subscribe, snapshot)
   return { recent, noteUse }
 }

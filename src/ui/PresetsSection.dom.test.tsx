@@ -2,8 +2,10 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { STARTERS } from './presetOrder'
-import { PRESETS, presetLabel } from './presets'
-import { PresetsSection } from './PresetsSection'
+import { PRESET_BY_NAME, PRESETS, presetLabel } from './presets'
+import { PresetMatches, PresetsSection } from './PresetsSection'
+
+import type { PresetDef } from './presets'
 
 afterEach(() => {
   cleanup()
@@ -12,20 +14,34 @@ afterEach(() => {
 
 const LABELS = new Map(PRESETS.map(p => [presetLabel(p), p.name]))
 
-function mount() {
+const noop = () => {}
+
+function mount(hits: readonly PresetDef[] = []) {
   render(
-    <PresetsSection
-      active={undefined}
-      lastPreset={null}
-      weights={new Map()}
-      onUseSynth={undefined}
-      openStage={null}
-      onApplyPreset={() => {}}
-      onMixStart={() => {}}
-      onMix={() => {}}
-      onOpenDemo={() => {}}
-      saved={null}
-    />,
+    <>
+      <PresetMatches
+        hits={hits}
+        active={undefined}
+        lastPreset={null}
+        weights={new Map()}
+        onUseSynth={undefined}
+        onApplyPreset={noop}
+        onMixStart={noop}
+        onMix={noop}
+      />
+      <PresetsSection
+        active={undefined}
+        lastPreset={null}
+        weights={new Map()}
+        onUseSynth={undefined}
+        openStage={null}
+        onApplyPreset={noop}
+        onMixStart={noop}
+        onMix={noop}
+        onOpenDemo={noop}
+        saved={null}
+      />
+    </>,
   )
 }
 
@@ -64,5 +80,27 @@ describe('the preset shortlist', () => {
     if (starter === undefined) throw new Error('no starter tile')
     fireEvent.click(starter, { detail: 0 })
     expect(shown()).toEqual(before)
+  })
+})
+
+const press = (name: string) => {
+  const button = screen
+    .getAllByRole('button')
+    .find(b => LABELS.get(b.textContent) === name)
+  if (button === undefined) throw new Error(`no button for ${name}`)
+  fireEvent.click(button, { detail: 0 })
+}
+
+describe('recent presets', () => {
+  test('keeps a pick from search results when the catalog notes its next pick', () => {
+    const vhs = PRESET_BY_NAME.get('vhs')
+    if (vhs === undefined) throw new Error('no vhs preset')
+    mount([vhs])
+    press('vhs')
+    expect(shown().slice(0, 3)).toEqual(['vhs', 'clean', 'vhs'])
+    press(STARTERS[0] ?? '')
+    expect(
+      JSON.parse(localStorage.getItem('video_feedback_recent_presets') ?? ''),
+    ).toEqual([STARTERS[0], 'vhs'])
   })
 })
