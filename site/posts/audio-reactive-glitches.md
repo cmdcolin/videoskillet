@@ -28,10 +28,10 @@ own soundtrack or
 </figure>
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
-<video controls playsinline preload="none" aria-label="A woman laughing in a red phone box. Each breakbeat hit bends the box into curves and rolls the frame, and she snaps back between hits." poster="/blog/audio-smack-phonebox-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-smack-phonebox.mp4"></video>
+<video controls playsinline preload="none" aria-label="A woman on the phone in a phone box, steady between kicks. On each kick the picture tears into bright zigzags and snaps back." poster="/blog/audio-iris-hard-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-iris-hard.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
-<figcaption><a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&preset=bassSmack&set=chromaGain:1.6,crtSat:1.3">Bass smack on a breakbeat</a></figcaption>
+<figcaption><a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&set=synthAHz:0.4,synthDriftPct:6,synthJitterUs:3,synthBSrc:2,synthShapeSize:1.4,synthDirt:1,synthSyncIre:4,synthShape:0,synthMix:3,chromaGain:2.2,syncSlicer:2,noiseIre:1.2,crtSat:1.3,cfbMix:0.88,cfbGain:1.02,cfbDelayUs:0.419,cfbLines:2,cfbReturn:1,cfbGenlock:1&mod=cfbDelayUs:lorenz:0.3:0.0006,synthSyncIre:hit:1:0.9">Kick → video synth into sync</a></figcaption>
 </figure>
 </div>
 
@@ -51,14 +51,6 @@ own soundtrack or
 <figcaption><a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/paris-carousel.webm&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,bKeyFillMixA:0.05,bKeyFillHueDeg:30,cfbHold:3,chromaGain:1.5,crtSat:1.3,noiseIre:2,audioSagUs:30,hvRing:0.6&mod=bKeyFillHueDeg:hit:1:0.8">Kick → keyer store hue</a></figcaption>
 </figure>
 </div>
-
-<figure>
-<div class="video-frame" style="--video-aspect: 754 / 480">
-<video controls playsinline preload="none" aria-label="A woman on the phone in a phone box, steady between kicks. On each kick the picture tears into bright zigzags and snaps back." poster="/blog/audio-iris-hard-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-iris-hard.mp4"></video>
-<button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
-</div>
-<figcaption><a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&set=synthAHz:0.4,synthDriftPct:6,synthJitterUs:3,synthBSrc:2,synthShapeSize:1.4,synthDirt:1,synthSyncIre:4,synthShape:0,synthMix:3,chromaGain:2.2,syncSlicer:2,noiseIre:1.2,crtSat:1.3,cfbMix:0.88,cfbGain:1.02,cfbDelayUs:0.419,cfbLines:2,cfbReturn:1,cfbGenlock:1&mod=cfbDelayUs:lorenz:0.3:0.0006,synthSyncIre:hit:1:0.9">Kick → video synth into sync</a></figcaption>
-</figure>
 
 Our loops, to play in with **File…**:
 [techno](https://myloveydove.com/videoskillet/blog/audio-track-techno.mp3),

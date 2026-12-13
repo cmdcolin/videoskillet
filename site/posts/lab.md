@@ -38,9 +38,8 @@ smeary colour trails:
 </script>
 ```
 
-Run `npm install videoskillet` to use it with your own bundler, or import it
-from esm.sh as above. Deno users can add the same engine from JSR with
-`deno add jsr:@videoskillet/videoskillet`.
+Run `npm install videoskillet` for your own bundler, or
+`deno add jsr:@videoskillet/videoskillet` in Deno.
 
 See what else it can do in [the lab](/lab/), where every experiment has a Code
 button, or read [Build on the engine](/guide/engine/).

@@ -13,10 +13,7 @@ look: '#preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8&i
 
 We rebuilt the scrambled channel so it looks like a real 1980s premium channel
 with no decoder!
-[Try it on a phone box](/app/#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8,humMod:0.3),
-or
-[turbo sync loss](/app/#preset=turboSyncLoss&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-for a harder slide.
+[Try it on a phone box](/app/#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8,humMod:0.3).
 
 <figure>
 <a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/fashion-film-phone-box.webm&preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8,humMod:0.3"><video autoplay muted loop playsinline aria-label="A woman laughing in a red phone box, the picture torn into wavy slabs that flood green, magenta and blue." poster="/blog/scramble-phonebox-poster.webp" src="https://myloveydove.com/videoskillet/blog/scramble-phonebox.mp4"></video></a>
@@ -26,8 +23,6 @@ for a harder slide.
 We weakened the sync pulses the way
 [Jerrold](https://en.wikipedia.org/wiki/Jerrold_Electronics) head-ends did, and
 the TV loses its place and floods the colour in bands.
-
-![The same model with the cape torn into wavy slabs, the cape pink, the wall behind her bright green and a band of red across her legs.](/blog/scramble-colour-loops.webp)
 
 ## The box on a weak signal
 
