@@ -4,6 +4,7 @@ import { PICTURE_FAILED, useNotice } from './notice'
 import guide from './tvGuide.json'
 
 import type { Engine } from '../core/gpu/pipeline'
+import type { Cutter } from './cutout'
 import type { Picture } from './useLabEngine'
 
 export const NEXT_STORY_GRACE_MS = 1500
@@ -123,9 +124,17 @@ export function useBackdrop(
   }, [url])
 }
 
+export const CUTOUT_FAILED =
+  'The person cutout did not load, so the camera is on deck B whole.'
+
 // A clip from the bucket or a camera's stream on the engine's B input, for a
-// story that keys it over input A.
-export function useForeground(engine: Engine, from: string | MediaStream) {
+// story that keys it over input A. A cutter takes the frames on their way to
+// B, and until its first frame arrives B shows the picture whole.
+export function useForeground(
+  engine: Engine,
+  from: string | MediaStream,
+  cutter: Cutter | null = null,
+) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
 
@@ -137,7 +146,28 @@ export function useForeground(engine: Engine, from: string | MediaStream) {
     void video.play().catch(() => {})
     engine.setVideoSourceB(video)
     engine.setSourceBEnabled(true)
+    let live = true
+    let stop = () => {}
+    const whole = () => {
+      if (live) {
+        notice(CUTOUT_FAILED)
+        engine.setVideoSourceB(video)
+      }
+    }
+    if (cutter !== null)
+      void cutter(
+        video,
+        canvas => {
+          if (live) engine.setImageSourceB(canvas)
+        },
+        whole,
+      ).then(halt => {
+        if (live) stop = halt
+        else halt()
+      }, whole)
     return () => {
+      live = false
+      stop()
       video.removeEventListener('error', failed)
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
@@ -146,7 +176,7 @@ export function useForeground(engine: Engine, from: string | MediaStream) {
       video.removeAttribute('src')
       video.load()
     }
-  }, [engine, from, video, notice])
+  }, [engine, from, video, notice, cutter])
 
   return video
 }

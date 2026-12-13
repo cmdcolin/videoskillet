@@ -22,13 +22,22 @@ vi.mock('../broadcast', () => ({
   },
 }))
 
+vi.mock('../cutout', () => ({ cutOutPerson: () => Promise.resolve(() => {}) }))
+
+const stream = { getTracks: () => [] }
+
 beforeEach(() => {
   vi.useFakeTimers()
+  vi.stubGlobal('isSecureContext', true)
+  vi.stubGlobal('navigator', {
+    mediaDevices: { getUserMedia: () => Promise.resolve(stream) },
+  })
 })
 
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
+  vi.unstubAllGlobals()
 })
 
 const opened = () => {
@@ -124,6 +133,34 @@ describe('the chroma key story', () => {
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
   })
 
+  test('your camera is cut by the person in it, on the external key input', async () => {
+    const engine = opened()
+    pickIn('Deck B', 'your camera')
+    await act(() => Promise.resolve())
+    expect(chosenIn('Cut by')).toEqual(['person'])
+    expect(engine.getControls().bKeySource).toBe(1)
+    pickIn('Cut by', 'colour')
+    expect(engine.getControls().bKeySource).toBe(0)
+    pickIn('Cut by', 'person')
+    pickIn('Deck B', 'dervish')
+    expect(chosenIn('Deck B')).toEqual(['dervish'])
+    const { bKeySource, bKeyHueDeg } = engine.getControls()
+    expect([bKeySource, bKeyHueDeg]).toEqual([0, 252])
+    expect(screen.queryByRole('radiogroup', { name: 'Cut by' })).toBeNull()
+  })
+
+  test('a new picture on deck B clears the ghosts of the last one', async () => {
+    const engine = opened()
+    expect(chosenIn('Deck B')).toEqual(['ribbon'])
+    engine.retakeFreeze.mockClear()
+    pickIn('Deck B', 'dervish')
+    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+    engine.retakeFreeze.mockClear()
+    pickIn('Deck B', 'your camera')
+    await act(() => Promise.resolve())
+    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+  })
+
   test('Stamp records for a few frames and freezes again', () => {
     const engine = opened()
     stamp()
@@ -155,7 +192,7 @@ describe('the chroma key story', () => {
   test('deck B opens on the ribbon gymnast and credits her clip', () => {
     opened()
     expect(chosenIn('Deck B')).toEqual(['ribbon'])
-    expect(playing.from).toMatch(/ribbon-green-screen\.h264\.mp4$/)
+    expect(playing.from).toMatch(/gymnast-green-screen\.h264\.mp4$/)
     expect(screen.getByText(/Ribbon gymnast from/)).toBeTruthy()
   })
 

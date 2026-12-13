@@ -9,6 +9,7 @@ import {
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
+import { cutOutPerson } from '../cutout'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK } from '../looks'
@@ -25,7 +26,7 @@ const NEBULA = `${LAB}/cosmic-cliffs.jpg`
 const CLIPS = [
   {
     label: 'ribbon',
-    file: 'ribbon-green-screen',
+    file: 'gymnast-green-screen',
     credit: {
       what: 'Ribbon gymnast from',
       title: 'Varvara Filiou (GRE) ribbon, 2016 Thiais trainings',
@@ -157,10 +158,10 @@ const BORDER = {
   bKeyEdgeSat: 0.6,
 }
 
-const HUE_SLICE = { bKey: 1, bKeyAdditive: 0 }
+const KEY_ON = { bKey: 1 }
 
-const GHOSTS = { ...MIXER_AT_REST, ...FILLS.ghosts, ...BORDER, ...HUE_SLICE }
-const FROZEN = { ...MIXER_AT_REST, ...FILLS.freeze, ...BORDER, ...HUE_SLICE }
+const GHOSTS = { ...MIXER_AT_REST, ...FILLS.ghosts, ...BORDER, ...KEY_ON }
+const FROZEN = { ...MIXER_AT_REST, ...FILLS.freeze, ...BORDER, ...KEY_ON }
 
 const COLOUR_LOOP = {
   label: 'colour loop',
@@ -177,7 +178,7 @@ const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
     patch: {
       ...MIXER_AT_REST,
       ...FILLS.store,
-      ...HUE_SLICE,
+      ...KEY_ON,
       bWanderUs: 6,
       bCaptureUs: 0.5,
       chromaGain: 1.5,
@@ -194,8 +195,6 @@ const START = {
   bKeyHueDeg: BACKING_HUE,
   bKeyAcceptDeg: 40,
   bKeySpill: 0.8,
-  bKeyLevel: 0.27,
-  bKeyBackY: 0.4,
   ...GHOSTS,
 }
 
@@ -203,8 +202,8 @@ const INVERTED = 2
 
 const KEYER: readonly LabOption[] = [
   { label: 'off', patch: { bKey: 0 } },
-  { label: 'hue slice', patch: HUE_SLICE },
-  { label: 'inverted', patch: { bKey: -1, bKeyAdditive: 0 } },
+  { label: 'on', patch: KEY_ON },
+  { label: 'inverted', patch: { bKey: -1 } },
 ]
 
 const FRAME_STORE = 2
@@ -241,6 +240,9 @@ function useCamera() {
 
 type Backing = ReturnType<typeof backingOf>
 
+type CutBy = 'person' | 'colour'
+const CUT_BY: readonly CutBy[] = ['person', 'colour']
+
 const sampled = (video: HTMLVideoElement) => {
   const canvas = new OffscreenCanvas(SAMPLE.width, SAMPLE.height)
   const g = canvas.getContext('2d', { willReadFrequently: true })
@@ -250,26 +252,48 @@ const sampled = (video: HTMLVideoElement) => {
   return backingOf(data, SAMPLE.width, SAMPLE.height)
 }
 
-const reading = ({ hueDeg, saturation }: Backing) =>
-  `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the camera’s noise flickers in and out of the key.' : ''}`
+const keyedTo = ({ hueDeg, clip }: Backing) => ({
+  bKeyHueDeg: hueDeg,
+  bKeyClip: clip,
+  bKeyAcceptDeg: CAMERA_WEDGE,
+})
 
-// Deck B's picture, and the keyer's setup to go with it. The camera gets the
-// colour round the edges of its first frames as the backing, the way a
-// keyer's auto setup samples a backing, and a clip gets its green back.
+const CLIP_KEY = {
+  bKeySource: 0,
+  bKeyHueDeg: START.bKeyHueDeg,
+  bKeyClip: START.bKeyClip,
+  bKeyAcceptDeg: START.bKeyAcceptDeg,
+}
+
+const PERSON_READING =
+  'A segmenter finds you in each frame and hands the keyer your outline on its external key input. The wheel does nothing to this key.'
+
+const reading = ({ hueDeg, saturation }: Backing) =>
+  `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the camera’s noise flickers in and out of the key. Cut by person needs no backing.' : ''}`
+
+interface Cut {
+  by: CutBy
+  backing: Backing | null
+}
+
 function DeckB({
   video,
   camera,
   clip,
   onClip,
+  cut,
+  onCut,
   patchBench,
 }: {
   video: HTMLVideoElement
   camera: ReturnType<typeof useCamera>
   clip: Clip
   onClip: (clip: Clip) => void
+  cut: Cut
+  onCut: (cut: Cut) => void
   patchBench: (patch: Partial<Controls>) => void
 }) {
-  const [backing, setBacking] = useState<Backing | null>(null)
+  const [sampling, setSampling] = useState(0)
   const live = camera.stream !== null
 
   useEffect(() => {
@@ -278,18 +302,18 @@ function DeckB({
       const found = video.videoWidth > 0 ? sampled(video) : null
       if (found === null) timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
       else {
-        patchBench({
-          bKeyHueDeg: found.hueDeg,
-          bKeyClip: found.clip,
-          bKeyAcceptDeg: CAMERA_WEDGE,
-        })
-        setBacking(found)
+        patchBench(keyedTo(found))
+        onCut({ by: 'colour', backing: found })
       }
     }
-    if (live) timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
+    if (live) {
+      patchBench({ bKeySource: cut.by === 'person' ? 1 : 0 })
+      if (cut.by === 'colour')
+        timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
+    }
     return () => clearTimeout(timer)
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [camera.stream])
+  }, [camera.stream, cut.by, sampling])
 
   return (
     <>
@@ -303,19 +327,37 @@ function DeckB({
           const picked = CLIPS[index]
           if (picked === undefined) camera.open()
           else {
-            onClip(picked)
             camera.close()
-            setBacking(null)
-            patchBench({
-              bKeyHueDeg: START.bKeyHueDeg,
-              bKeyClip: START.bKeyClip,
-              bKeyAcceptDeg: START.bKeyAcceptDeg,
-            })
+            onClip(picked)
+            onCut({ by: cut.by, backing: null })
+            patchBench(CLIP_KEY)
           }
         }}
       />
-      {live && backing !== null && (
-        <p className={styles.padReading}>{reading(backing)}</p>
+      {live && (
+        <>
+          <LabChoice
+            name="Cut by"
+            options={CUT_BY}
+            pressed={index => CUT_BY[index] === cut.by}
+            onPick={index => onCut({ by: CUT_BY[index]!, backing: null })}
+          />
+          <p className={styles.padReading}>
+            {cut.by === 'person'
+              ? PERSON_READING
+              : cut.backing !== null && (
+                  <>
+                    {reading(cut.backing)}{' '}
+                    <button
+                      type="button"
+                      onClick={() => setSampling(count => count + 1)}
+                    >
+                      Sample again
+                    </button>
+                  </>
+                )}
+          </p>
+        </>
       )}
     </>
   )
@@ -374,16 +416,23 @@ export function ChromakeyPanel({
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
   const [clip, setClip] = useState<Clip>(CLIPS[0])
+  const [cut, setCut] = useState<Cut>({ by: 'person', backing: null })
   const video = useForeground(
     engine,
     camera.stream ?? `${LAB}/${clip.file}${SUFFIX}`,
+    camera.stream !== null && cut.by === 'person' ? cutOutPerson : null,
   )
+  useEffect(() => {
+    engine.retakeFreeze()
+  }, [engine, camera.stream, clip])
   return (
     <>
       <DrawingBench
         engine={engine}
         name="chromakey"
-        start={START}
+        start={
+          cut.backing === null ? START : { ...START, ...keyedTo(cut.backing) }
+        }
         resets={RESETS}
       >
         <PatchBench>
@@ -393,6 +442,8 @@ export function ChromakeyPanel({
               camera={camera}
               clip={clip}
               onClip={setClip}
+              cut={cut}
+              onCut={setCut}
               patchBench={patchBench}
             />
           )}

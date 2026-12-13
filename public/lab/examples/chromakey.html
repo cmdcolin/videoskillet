@@ -47,15 +47,16 @@
   <body>
     <h1>Chroma key</h1>
     <p>
-      A whirling dervish filmed against a green backing on input B, keyed over
-      Webb's Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B
-      wherever its colour falls inside a wedge of hue round the backing, and the
-      fill shows through the hole. The page opens with the mixer's frame store
-      as the fill. Twice a second the store records the keyed picture, border
-      and all, and turns the colour of everything it already holds, so outlined
-      ghosts of him pile up behind the live dancer. The Patch choice swaps in a
-      frozen frame, a feedback loop on the colour path, or a deck B that slips
-      its genlock.
+      A ribbon gymnast against a green backing on input B, keyed over Webb's
+      Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B wherever
+      its colour falls inside a wedge of hue round the backing, and the fill
+      shows through the hole. The page opens with the mixer's frame store as the
+      fill. Twice a second the store records the keyed picture, border and all,
+      and turns the colour of everything it already holds, so outlined ghosts of
+      her and her ribbon pile up behind the live gymnast. The Patch choice swaps
+      in a frozen frame, a feedback loop on the colour path, or a deck B that
+      slips its genlock. Stamp records the live picture into the frozen frame,
+      so each press leaves another copy of her behind the live one.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -81,6 +82,7 @@
       <output id="bKeyAcceptDegOut"></output>
     </div>
     <div class="controls" id="choices"></div>
+    <p><button id="stamp" type="button">Stamp</button></p>
     <p id="status"></p>
 
     <script type="module">
@@ -89,7 +91,7 @@
       const NEBULA =
         'https://myloveydove.com/videoskillet/lab/cosmic-cliffs.jpg'
       const GREEN_SCREEN =
-        'https://myloveydove.com/videoskillet/lab/dervish-green-screen.h264.mp4'
+        'https://myloveydove.com/videoskillet/lab/gymnast-green-screen.h264.mp4'
 
       const SUBCARRIER_CYCLE_US = 1 / 3.579545
 
@@ -175,7 +177,7 @@
         bKeyEdgeSat: 0.6,
       }
 
-      const HUE_SLICE = { bKey: 1, bKeyAdditive: 0 }
+      const KEY_ON = { bKey: 1 }
 
       const PATCHES = [
         {
@@ -184,7 +186,7 @@
             ...MIXER_AT_REST,
             ...FILLS.ghosts,
             ...BORDER,
-            ...HUE_SLICE,
+            ...KEY_ON,
           },
           mod: [],
         },
@@ -194,7 +196,7 @@
             ...MIXER_AT_REST,
             ...FILLS.freeze,
             ...BORDER,
-            ...HUE_SLICE,
+            ...KEY_ON,
           },
           mod: [],
         },
@@ -220,7 +222,7 @@
           patch: {
             ...MIXER_AT_REST,
             ...FILLS.store,
-            ...HUE_SLICE,
+            ...KEY_ON,
             bWanderUs: 6,
             bCaptureUs: 0.5,
             chromaGain: 1.5,
@@ -234,8 +236,6 @@
         bKeyHueDeg: 252,
         bKeyAcceptDeg: 40,
         bKeySpill: 0.8,
-        bKeyLevel: 0.27,
-        bKeyBackY: 0.4,
         ...PATCHES[0].patch,
       }
 
@@ -244,8 +244,8 @@
           name: 'Keyer',
           options: [
             ['Off', { bKey: 0 }],
-            ['Hue slice', HUE_SLICE],
-            ['Inverted', { bKey: -1, bKeyAdditive: 0 }],
+            ['On', KEY_ON],
+            ['Inverted', { bKey: -1 }],
           ],
           start: 1,
         },
@@ -311,6 +311,35 @@
         showSlider(slider)
       }
 
+      const FRAME_STORE = 2
+      const FREEZE = 3
+      const STAMP_MS = 50
+      const INVERTED = 2
+      const COLOUR_LOOP = 2
+      const FROZEN = PATCHES[1].patch
+
+      let board = { ...START }
+      const apply = patch => {
+        board = { ...board, ...patch }
+        engine.applyControls(patch)
+        for (const slider of SLIDERS) {
+          const value = patch[slider[0]]
+          if (value !== undefined) {
+            document.getElementById(slider[0]).value = value
+            showSlider(slider)
+          }
+        }
+        if (patch.bKey === 1) document.getElementById('Keyer').value = '1'
+      }
+
+      let stamping = 0
+      const patchIn = index => {
+        clearTimeout(stamping)
+        document.getElementById('Patch').value = String(index)
+        apply(PATCHES[index].patch)
+        engine.setModSlots([...PATCHES[index].mod])
+      }
+
       const rows = document.getElementById('choices')
       for (const choice of CHOICES) {
         const label = document.createElement('label')
@@ -322,22 +351,26 @@
           select.add(new Option(name, String(i), false, i === choice.start))
         }
         select.addEventListener('change', () => {
-          const patch = choice.options[Number(select.value)][1]
-          engine.applyControls(patch)
-          if (choice.mods !== undefined)
-            engine.setModSlots([...choice.mods[Number(select.value)]])
-          if (patch.bKey === 1) document.getElementById('Keyer').value = '1'
-          for (const slider of SLIDERS) {
-            const input = document.getElementById(slider[0])
-            const value = patch[slider[0]]
-            if (value !== undefined) {
-              input.value = value
-              showSlider(slider)
-            }
+          const index = Number(select.value)
+          if (choice.name === 'Patch') patchIn(index)
+          else {
+            apply(choice.options[index][1])
+            if (index === INVERTED && board.bKeyFill >= FRAME_STORE)
+              patchIn(COLOUR_LOOP)
           }
         })
         rows.append(label, select, document.createElement('span'))
       }
+
+      document.getElementById('stamp').addEventListener('click', () => {
+        clearTimeout(stamping)
+        const recording = board.bKeyFill >= FRAME_STORE
+        document.getElementById('Patch').value = '1'
+        engine.setModSlots([])
+        apply(recording ? { ...FROZEN, bKeyFill: FRAME_STORE } : FROZEN)
+        if (recording)
+          stamping = setTimeout(() => apply({ bKeyFill: FREEZE }), STAMP_MS)
+      })
     </script>
   </body>
 </html>

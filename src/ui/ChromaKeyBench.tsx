@@ -1,10 +1,9 @@
-import { additiveKeyerOn } from '../core/controls'
 import { sliderFor, snapToStep } from './controls'
 import { useControlsApi } from './ControlsContext'
 import { useReadings } from './diagram'
 import styles from './Diagram.module.css'
 import { Diagram, Label, Wire } from './DiagramParts'
-import { additiveMatte, mixerSlice, wrapPi } from './hueKey'
+import { mixerSlice, wrapPi } from './hueKey'
 import { HueWheel } from './HueWheel'
 import { PlotHandle } from './PlotHandle'
 
@@ -12,13 +11,11 @@ import type { ControlKey } from '../core/controls'
 
 const KEYS = [
   'bKey',
-  'bKeyAdditive',
   'bKeySource',
   'bKeyHueDeg',
   'bKeyAcceptDeg',
   'bKeyClip',
   'bKeySoft',
-  'bKeyLevel',
   'bKeyDelayUs',
   'bKeyFill',
   'bKeyEdge',
@@ -65,11 +62,6 @@ const box = (x: number, w: number, y: number, lit: boolean) => (
 
 const up = (x: number) => `M${x} ${BOT_Y - H / 2} V${TOP_Y + H / 2}`
 
-// The keyer across the mixer for the lab, with its slice on the U/V plane. The
-// spoke is the backing hue and the second handle the edge of the acceptance
-// wedge; both drag round the wheel. Beside it, the path B takes: the picture
-// straight to the mix, the key path's delay into the keyer, the gate up into
-// the mix, and the fill coming up from below.
 export function ChromaKeyBends() {
   const r = useReadings(KEYS)
   const v = r.value
@@ -78,7 +70,7 @@ export function ChromaKeyBends() {
     writeControl(key, snapToStep(sliderFor(key), value))
   const key = v('bKey')
   const on = key !== 0
-  const additive = additiveKeyerOn(v('bKeySource'), v('bKeyAdditive'))
+  const external = v('bKeySource') > 0.5
   const hue = v('bKeyHueDeg')
   const accept = v('bKeyAcceptDeg')
   const late = v('bKeyDelayUs') !== 0
@@ -102,17 +94,8 @@ export function ChromaKeyBends() {
             {...WHEEL}
             rim={RIM}
             slice={slice}
-            matte={
-              additive
-                ? additiveMatte({
-                    bKeyHueDeg: hue,
-                    bKeyAcceptDeg: accept,
-                    bKeyLevel: v('bKeyLevel'),
-                  })
-                : undefined
-            }
             invert={key < 0}
-            on={on}
+            on={on && !external}
           />
           <PlotHandle
             {...hueKnob}
@@ -186,7 +169,7 @@ export function ChromaKeyBends() {
             anchor="middle"
             on={on}
           >
-            {additive ? 'additive' : key < 0 ? 'inverted' : 'keyer'}
+            {external ? 'alpha' : key < 0 ? 'inverted' : 'keyer'}
           </Label>
           <Wire
             arrow={arrow}
