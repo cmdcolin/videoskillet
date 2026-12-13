@@ -34,7 +34,7 @@
   opacity: 0.45;
 }
 .off:hover,
-.off:focus-visible {
+.off:focus-within {
   opacity: 1;
 }
 .fader {
