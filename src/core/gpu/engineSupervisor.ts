@@ -14,6 +14,9 @@ import type { FrozenKind } from './renderloop'
 export const CREATE_TRIES = 3
 export const CREATE_RETRY_MS = 700
 
+// Well past the 17 s cold compile a Chrome visitor waited (docs/OPTIMIZATIONS.md).
+export const REBUILD_DEADLINE_MS = 45_000
+
 // The two ways the GPU half of a session ends. `lost` is a device that said so:
 // a driver reset, sleep/wake, a compositor that took it back. `hung` is a device
 // that said nothing and stopped completing submitted work.
@@ -49,6 +52,27 @@ export interface Supervision {
 }
 
 const reason = (e: unknown) => (e instanceof Error ? e.message : String(e))
+
+// Hiding the page starts the count again.
+const visibleDeadline = (ms: number, fire: () => void) => {
+  const stop = new AbortController()
+  let id: ReturnType<typeof setTimeout> | undefined
+  const restart = () => {
+    clearTimeout(id)
+    id = isVisible()
+      ? setTimeout(() => {
+          stop.abort()
+          fire()
+        }, ms)
+      : undefined
+  }
+  stop.signal.addEventListener('abort', () => clearTimeout(id))
+  document.addEventListener('visibilitychange', restart, {
+    signal: stop.signal,
+  })
+  restart()
+  return () => stop.abort()
+}
 
 const softwareFatal = (e: SoftwareAdapterError): EngineFatal => ({
   title: 'WebGPU is running on the CPU',
@@ -103,6 +127,11 @@ export function superviseEngine(
   // user has been told is over, adopting an audio graph already closed.
   let gaveUp = false
   let retryId: ReturnType<typeof setTimeout> | undefined
+  let deadline: (() => void) | null = null
+  const endDeadline = () => {
+    deadline?.()
+    deadline = null
+  }
   const waiting = new AbortController()
 
   // While a rebuild is pending, `live` is the dead engine, already destroyed
@@ -121,6 +150,7 @@ export function superviseEngine(
   const onPageHide = () => {
     disposed = true
     waiting.abort()
+    endDeadline()
     live?.destroy()
     closePendingAudio()
   }
@@ -209,8 +239,16 @@ export function superviseEngine(
   }
 
   const replace = (dead: Engine, fault: GpuFault, tries: number): void => {
+    deadline ??= visibleDeadline(REBUILD_DEADLINE_MS, () =>
+      report(
+        fault,
+        `The GPU rebuild did not finish in ${REBUILD_DEADLINE_MS / 1000} seconds.`,
+        true,
+      ),
+    )
     create(canvas, dead.audioState).then(
       created => {
+        endDeadline()
         busy = false
         onRebuilding(null)
         if (disposed) {
@@ -241,8 +279,10 @@ export function superviseEngine(
           )
           trace.add('rebuildDeferred', reason(e).slice(0, 120))
           trace.flush(true)
+          endDeadline()
           replaceWhenVisible(dead, fault)
         } else {
+          endDeadline()
           busy = false
           gaveUp = true
           onRebuilding(null)
@@ -298,6 +338,7 @@ export function superviseEngine(
     handOn = true
     clearTimeout(retryId)
     waiting.abort()
+    endDeadline()
     window.removeEventListener('pagehide', onPageHide)
     live?.destroy({ keepDevice: true })
     closePendingAudio()

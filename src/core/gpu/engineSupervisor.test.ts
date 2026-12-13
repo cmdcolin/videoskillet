@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { worthMailing } from '../../../functions/digest.js'
 import { SoftwareAdapterError, WebGpuUnavailableError } from './context'
 import {
   CREATE_RETRY_MS,
   CREATE_TRIES,
+  REBUILD_DEADLINE_MS,
   superviseEngine,
 } from './engineSupervisor'
 import { EngineBuildError } from './pipeline'
@@ -16,6 +18,7 @@ vi.mock('./pipeline', () => ({
   Engine: { create: vi.fn() },
   EngineBuildError: class extends Error {},
 }))
+vi.mock('firebase-admin/firestore', () => ({ Timestamp: {} }))
 vi.mock('./trace', () => ({
   trace: { add: () => {}, flush: () => {} },
 }))
@@ -42,14 +45,14 @@ const fake = (gpuConfirmed = true): Fake => ({
 
 const flush = () => new Promise(r => setTimeout(r, 0))
 
-function harness(made: (Fake | Error)[]) {
+function harness(made: (Fake | Error | Promise<Fake>)[]) {
   const live: Fake[] = []
   const s = {
     adopt: vi.fn((created: Engine) => live.push(created as unknown as Fake)),
     onRebuilding: vi.fn(),
     onFrozen: vi.fn(),
     onFatal: vi.fn(),
-    report: vi.fn(),
+    report: vi.fn<NonNullable<Supervision['report']>>(),
     create: vi.fn(() => {
       const next = made.shift() ?? fake()
       return next instanceof Error
@@ -61,8 +64,14 @@ function harness(made: (Fake | Error)[]) {
   return { s, live, stop }
 }
 
+const page = () =>
+  Object.assign(new EventTarget(), {
+    visibilityState: 'visible',
+  })
+
 beforeEach(() => {
   vi.stubGlobal('window', new EventTarget())
+  vi.stubGlobal('document', page())
   vi.spyOn(console, 'warn').mockImplementation(() => {})
 })
 afterEach(() => {
@@ -164,10 +173,8 @@ describe('superviseEngine', () => {
 
   const loseWhileHidden = async () => {
     vi.useFakeTimers()
-    const page = Object.assign(new EventTarget(), {
-      visibilityState: 'hidden',
-    })
-    vi.stubGlobal('document', page)
+    const tab = Object.assign(page(), { visibilityState: 'hidden' })
+    vi.stubGlobal('document', tab)
     const fails = Array.from(
       { length: CREATE_TRIES },
       () => new Error('Not enough memory left'),
@@ -177,8 +184,8 @@ describe('superviseEngine', () => {
     h.live[0]!.onDeviceLost('Out of memory')
     await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS * CREATE_TRIES)
     const show = async () => {
-      page.visibilityState = 'visible'
-      page.dispatchEvent(new Event('visibilitychange'))
+      tab.visibilityState = 'visible'
+      tab.dispatchEvent(new Event('visibilitychange'))
       await vi.advanceTimersByTimeAsync(0)
     }
     return { ...h, show }
@@ -212,6 +219,85 @@ describe('superviseEngine', () => {
     expect(live[0]!.audioState.close).toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS * CREATE_TRIES)
     expect(s.create).toHaveBeenCalledTimes(2)
+  })
+
+  const later = () => {
+    let resolve: (engine: Fake) => void = () => {}
+    const promise = new Promise<Fake>(r => {
+      resolve = r
+    })
+    return { promise, resolve }
+  }
+
+  const rebuildOnto = async (next: Promise<Fake>) => {
+    vi.useFakeTimers()
+    const tab = page()
+    vi.stubGlobal('document', tab)
+    const h = harness([fake(), next])
+    await vi.advanceTimersByTimeAsync(0)
+    h.live[0]!.onDeviceLost('reset')
+    const fatalReports = () =>
+      h.s.report.mock.calls.filter(([, , fatal]) => fatal)
+    const setVisible = (visibilityState: 'visible' | 'hidden') => {
+      tab.visibilityState = visibilityState
+      tab.dispatchEvent(new Event('visibilitychange'))
+    }
+    return { ...h, fatalReports, setVisible }
+  }
+
+  it('reports a rebuild that never finishes on a visible tab, once', async () => {
+    const { s, fatalReports } = await rebuildOnto(new Promise(() => {}))
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS - 1)
+    expect(fatalReports()).toEqual([])
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS * 4)
+    expect(fatalReports()).toEqual([
+      [
+        'lost',
+        `The GPU rebuild did not finish in ${REBUILD_DEADLINE_MS / 1000} seconds.`,
+        true,
+      ],
+    ])
+    const [kind, , fatal] = fatalReports()[0]!
+    expect(worthMailing({ kind, fatal })).toBe(true)
+    expect(s.onFatal).not.toHaveBeenCalled()
+    expect(s.onRebuilding).toHaveBeenLastCalledWith('lost')
+  })
+
+  it('sends no fatal report for a rebuild that finishes in time', async () => {
+    const { promise, resolve } = later()
+    const { s, live, fatalReports } = await rebuildOnto(promise)
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS / 2)
+    resolve(fake())
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS * 2)
+    expect(s.adopt).toHaveBeenLastCalledWith(live[1], live[0])
+    expect(fatalReports()).toEqual([])
+  })
+
+  it('counts the rebuild deadline only while the tab is visible', async () => {
+    const { fatalReports, setVisible } = await rebuildOnto(
+      new Promise(() => {}),
+    )
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS - 1000)
+    setVisible('hidden')
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS * 4)
+    expect(fatalReports()).toEqual([])
+    setVisible('visible')
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS - 1)
+    expect(fatalReports()).toEqual([])
+    await vi.advanceTimersByTimeAsync(1)
+    expect(fatalReports()).toHaveLength(1)
+  })
+
+  it('adopts a replacement that arrives after the deadline', async () => {
+    const { promise, resolve } = later()
+    const { s, live, fatalReports } = await rebuildOnto(promise)
+    await vi.advanceTimersByTimeAsync(REBUILD_DEADLINE_MS * 2)
+    expect(fatalReports()).toHaveLength(1)
+    resolve(fake())
+    await vi.advanceTimersByTimeAsync(0)
+    expect(s.adopt).toHaveBeenLastCalledWith(live[1], live[0])
+    expect(s.onRebuilding).toHaveBeenLastCalledWith(null)
+    expect(fatalReports()).toHaveLength(1)
   })
 
   it('names a pipeline the browser rejects', async () => {
