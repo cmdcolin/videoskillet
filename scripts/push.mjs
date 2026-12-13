@@ -114,6 +114,7 @@ for (const check of [
   'pnpm format:check',
   'pnpm compiler',
   'pnpm typecheck',
+  'pnpm render:check',
   'pnpm test',
   'pnpm build',
   ...(releasing ? ['pnpm jsr:check', 'pnpm npm:pack'] : []),

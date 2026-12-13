@@ -167,6 +167,9 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      # The release binaries compile this entry with Deno's type checker, which
+      # sees errors the app's tsc pass does not.
+      - run: pnpm render:check
       - run: sudo apt-get update && sudo apt-get install -y mesa-vulkan-drivers
       - run: pnpm render:golden
       - if: failure()
