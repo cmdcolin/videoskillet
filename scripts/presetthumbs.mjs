@@ -227,6 +227,7 @@ const RECIPES = {
   diamondTearInTheDark: { at: '1.5', a: darkened(55) },
   heldGhostsInTheDark: { at: '2', a: orbitingFace },
   zebraTrails: { at: '2', b: orbitingCutout },
+  ghostOutlines: { at: '2.9', b: orbitingCutout },
 }
 
 const usualMoment = flag('at', '2.5')

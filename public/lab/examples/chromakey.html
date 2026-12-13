@@ -50,10 +50,11 @@
       A whirling dervish filmed against a green backing on input B, keyed over
       Webb's Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B
       wherever its colour falls inside a wedge of hue round the backing, and the
-      nebula shows through the hole. The Mixer choice patches the rest of the
-      vision mixer round the key: a feedback loop on the colour wire, a deck B
-      that slips its genlock, or a ring-modulated loop in the shadows. Switch
-      the keyer to inverted under any of them and the fill shows inside him.
+      fill shows through the hole. It opens with the mixer's frame store as the
+      fill: twice a second the store records the keyed picture, border and all,
+      and turns the colour of everything it already holds, so outlined ghosts of
+      him pile up behind the live dancer. The Mixer choice patches other
+      circuits round the key.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -116,6 +117,13 @@
           bKeyFillMixA: 0,
           cfbHold: 0,
         },
+        ghosts: {
+          bKeyFill: 2,
+          bKeyFillFraming: 1,
+          bKeyFillHueDeg: 20,
+          bKeyFillMixA: 0,
+          cfbHold: 29,
+        },
         store: {
           bKeyFill: 2,
           bKeyFillFraming: 1,
@@ -131,8 +139,8 @@
         bGenlock: 1,
         bDetuneHz: 40,
         bLineHz: 0.15,
-        chromaGain: 1,
-        crtSat: 1,
+        chromaGain: 1.4,
+        crtSat: 1.2,
         noiseIre: 0,
         ycDelayNs: 0,
         fbMix: 0,
@@ -212,7 +220,13 @@
         },
       ]
 
-      const OPENS_ON = MIXER[1]
+      const BORDER = {
+        bKeyEdge: 1,
+        bKeyEdgeUs: 0.5,
+        bKeyEdgeY: 0.7,
+        bKeyEdgeHueDeg: 167,
+        bKeyEdgeSat: 0.6,
+      }
 
       const START = {
         bGain: 1,
@@ -223,7 +237,9 @@
         bKeySpill: 0.8,
         bKeyLevel: 0.27,
         bKeyBackY: 0.4,
-        ...OPENS_ON.patch,
+        ...MIXER_AT_REST,
+        ...FILLS.ghosts,
+        ...BORDER,
       }
 
       const CHOICES = [
@@ -241,7 +257,7 @@
           name: 'Mixer',
           options: MIXER.map(m => [m.name, m.patch]),
           mods: MIXER.map(m => m.mod),
-          start: 1,
+          start: 0,
         },
         {
           name: 'Fill',
@@ -257,25 +273,16 @@
                 bKeyMatteSat: 0.4,
               },
             ],
-            ['Frame store', FILLS.store],
-            ['Freeze', FILLS.freeze],
+            ['Ghosts', { ...MIXER_AT_REST, ...FILLS.ghosts }],
+            ['Freeze', { ...MIXER_AT_REST, ...FILLS.freeze }],
           ],
-          start: 0,
+          start: 2,
         },
         {
           name: 'Edge',
           options: [
             ['None', { bKeyEdge: 0 }],
-            [
-              'Border',
-              {
-                bKeyEdge: 1,
-                bKeyEdgeUs: 0.3,
-                bKeyEdgeY: 0.8,
-                bKeyEdgeHueDeg: 167,
-                bKeyEdgeSat: 0.35,
-              },
-            ],
+            ['Border', BORDER],
             [
               'Drop shadow',
               { bKeyEdge: 2, bKeyEdgeUs: 1.2, bKeyEdgeY: 0, bKeyEdgeSat: 0 },
@@ -291,7 +298,7 @@
               },
             ],
           ],
-          start: 0,
+          start: 1,
         },
         {
           name: 'Key path',
@@ -336,7 +343,6 @@
       engine.setVideoSourceB(clip(GREEN_SCREEN))
       engine.setSourceBEnabled(true)
       engine.applyControls(START)
-      engine.setModSlots([...OPENS_ON.mod])
       engine.settleFreeze()
 
       const SLIDERS = [

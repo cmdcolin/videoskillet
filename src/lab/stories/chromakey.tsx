@@ -50,6 +50,13 @@ const FILLS = {
     bKeyFillMixA: 0,
     cfbHold: 0,
   },
+  ghosts: {
+    bKeyFill: 2,
+    bKeyFillFraming: 1,
+    bKeyFillHueDeg: 20,
+    bKeyFillMixA: 0,
+    cfbHold: 29,
+  },
   store: {
     bKeyFill: 2,
     bKeyFillFraming: 1,
@@ -65,8 +72,8 @@ const MIXER_AT_REST = {
   bGenlock: 1,
   bDetuneHz: DEFAULT_CONTROLS.bDetuneHz,
   bLineHz: DEFAULT_CONTROLS.bLineHz,
-  chromaGain: DEFAULT_CONTROLS.chromaGain,
-  crtSat: DEFAULT_CONTROLS.crtSat,
+  chromaGain: 1.4,
+  crtSat: 1.2,
   noiseIre: DEFAULT_CONTROLS.noiseIre,
   ycDelayNs: DEFAULT_CONTROLS.ycDelayNs,
   fbMix: DEFAULT_CONTROLS.fbMix,
@@ -143,8 +150,6 @@ const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   },
 ]
 
-const OPENS_ON = MIXER[1]!
-
 const MIXER_IS = [
   'cfbMix',
   'cfbReturn',
@@ -153,17 +158,25 @@ const MIXER_IS = [
   'bGenlock',
 ] as const
 
+const BORDER = {
+  bKeyEdge: 1,
+  bKeyEdgeUs: 0.5,
+  bKeyEdgeY: 0.7,
+  bKeyEdgeHueDeg: 167,
+  bKeyEdgeSat: 0.6,
+}
+
 const START = {
   ...DEFAULT_CONTROLS,
-  bGain: 1,
-  bGenlock: 1,
   bKey: 1,
   bKeyHueDeg: BACKING_HUE,
   bKeyAcceptDeg: 40,
   bKeySpill: 0.8,
   bKeyLevel: 0.27,
   bKeyBackY: 0.4,
-  ...OPENS_ON.patch,
+  ...MIXER_AT_REST,
+  ...FILLS.ghosts,
+  ...BORDER,
 }
 
 const KEYER: readonly LabOption[] = [
@@ -185,27 +198,18 @@ const FILL: readonly LabOption[] = [
       bKeyMatteSat: 0.4,
     },
   },
-  { label: 'frame store', patch: FILLS.store },
-  { label: 'freeze', patch: FILLS.freeze },
+  { label: 'ghosts', patch: { ...MIXER_AT_REST, ...FILLS.ghosts } },
+  { label: 'freeze', patch: { ...MIXER_AT_REST, ...FILLS.freeze } },
 ]
 
-const FILL_IS = ['bKeyFill'] as const
+const FILL_IS = ['bKeyFill', 'cfbHold'] as const
 const FRAME_STORE = 2
 const FREEZE = 3
 const STAMP_MS = 50
 
 const EDGE: readonly LabOption[] = [
   { label: 'none', patch: { bKeyEdge: 0 } },
-  {
-    label: 'border',
-    patch: {
-      bKeyEdge: 1,
-      bKeyEdgeUs: 0.3,
-      bKeyEdgeY: 0.8,
-      bKeyEdgeHueDeg: 167,
-      bKeyEdgeSat: 0.35,
-    },
-  },
+  { label: 'border', patch: BORDER },
   {
     label: 'drop shadow',
     patch: { bKeyEdge: 2, bKeyEdgeUs: 1.2, bKeyEdgeY: 0, bKeyEdgeSat: 0 },
@@ -346,7 +350,6 @@ export function ChromakeyPanel({
         name="chromakey"
         start={START}
         resets={RESETS}
-        mod={OPENS_ON.mod}
       >
         <PatchBench>
           {patchBench => (
@@ -354,7 +357,11 @@ export function ChromakeyPanel({
           )}
         </PatchBench>
         <ChromaKeyBends />
-        <LabSwitch name="Keyer" options={KEYER} />
+        <LabSwitch
+          name="Keyer"
+          options={KEYER}
+          onPick={() => engine.retakeFreeze()}
+        />
         <LabSwitch
           name="Mixer"
           options={MIXER}
@@ -369,8 +376,9 @@ export function ChromakeyPanel({
           options={FILL}
           by={FILL_IS}
           onPick={index => {
-            if (FILL[index]!.patch.bKeyFill === FRAME_STORE)
-              engine.retakeFreeze()
+            const fill = FILL[index]!.patch.bKeyFill ?? 0
+            if (fill >= FRAME_STORE) engine.setModSlots([])
+            if (fill === FRAME_STORE) engine.retakeFreeze()
           }}
         />
         <PatchBench>

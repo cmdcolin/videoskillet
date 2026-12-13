@@ -33,12 +33,20 @@ const pickIn = (row: string, name: string) =>
   )
 
 describe('the chroma key story', () => {
-  test('opens in the clear on the colour loop with its wobble', () => {
+  test('opens on ghosts: the store as the fill, a long odd hold and a border', () => {
     const engine = opened()
-    const { scramble, cfbMix, cfbReturn } = engine.getControls()
-    expect(scramble).toBe(0)
-    expect(cfbMix).toBeGreaterThan(0)
-    expect(cfbReturn).toBe(1)
+    const { scramble, bKeyFill, cfbHold, bKeyEdge, cfbMix } =
+      engine.getControls()
+    expect([scramble, bKeyFill, bKeyEdge, cfbMix]).toEqual([0, 2, 1, 0])
+    expect(cfbHold).toBeGreaterThan(20)
+    expect((cfbHold + 1) % 2).toBe(0)
+  })
+
+  test('the colour loop brings its wobble and takes the ghosts away', () => {
+    const engine = opened()
+    pickIn('Mixer', 'colour loop')
+    expect(engine.getControls().cfbReturn).toBe(1)
+    expect(engine.getControls().bKeyFill).toBe(0)
     expect(engine.getModSlots().length).toBeGreaterThan(0)
   })
 
@@ -86,5 +94,21 @@ describe('the chroma key story', () => {
     })
     expect(engine.getControls().bKeyFill).toBe(3)
     vi.useRealTimers()
+  })
+
+  test('picking ghosts under a loop patch takes the loop and its wobble out', () => {
+    const engine = opened()
+    pickIn('Mixer', 'colour loop')
+    pickIn('Fill', 'ghosts')
+    const { cfbMix, cfbGain, cfbReturn, bKeyFill } = engine.getControls()
+    expect([cfbMix, cfbGain, cfbReturn, bKeyFill]).toEqual([0, 1, 0, 2])
+    expect(engine.getModSlots()).toEqual([])
+  })
+
+  test('a change of keyer mode retakes the backdrop', () => {
+    const engine = opened()
+    engine.retakeFreeze.mockClear()
+    pickIn('Keyer', 'inverted')
+    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
   })
 })

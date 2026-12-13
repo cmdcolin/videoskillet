@@ -85,6 +85,7 @@ export const LEADS = [
   'greenTerminal',
   'radarTube',
   'zebraTrails',
+  'ghostOutlines',
   'neonLace',
   'keySweep',
   'extrudedRibbons',

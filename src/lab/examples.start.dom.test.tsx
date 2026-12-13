@@ -40,7 +40,7 @@ interface Check {
 
 const CHECKS: Readonly<Record<string, Check>> = {
   chromakey: {
-    opens: '{ controls: START, mod: OPENS_ON.mod }',
+    opens: '{ controls: START, mod: [] }',
     choices: {
       names: 'MIXER.map(m => m.name)',
       state: i =>
