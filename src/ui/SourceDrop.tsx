@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import styles from './SourceDrop.module.css'
 
@@ -15,46 +16,29 @@ const urlIn = (text: string) => {
 }
 
 const typing = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    target.tagName === 'INPUT' ||
-    target.tagName === 'TEXTAREA')
+  target !== null &&
+  'tagName' in target &&
+  (target.tagName === 'INPUT' ||
+    target.tagName === 'TEXTAREA' ||
+    ('isContentEditable' in target && target.isContentEditable === true))
+
+interface Over {
+  slot: StashSlot
+  body: HTMLElement
+}
 
 export function SourceDrop(props: {
   onFile: (slot: StashSlot, file: File) => void
   onUrl: (slot: StashSlot, url: string) => void
 }) {
-  const [over, setOver] = useState<StashSlot | null>(null)
+  const anchor = useRef<HTMLSpanElement>(null)
+  const [over, setOver] = useState<Over | null>(null)
   const { onFile, onUrl } = props
   useEffect(() => {
-    let depth = 0
-    const enter = (e: DragEvent) => {
-      if (hasFiles(e)) {
-        depth++
-        setOver(e.shiftKey ? 'b' : 'a')
-      }
-    }
-    const move = (e: DragEvent) => {
-      if (hasFiles(e)) {
-        e.preventDefault()
-        setOver(e.shiftKey ? 'b' : 'a')
-      }
-    }
-    const leave = (e: DragEvent) => {
-      if (hasFiles(e)) {
-        depth = Math.max(0, depth - 1)
-        if (depth === 0) setOver(null)
-      }
-    }
-    const drop = (e: DragEvent) => {
-      if (hasFiles(e)) {
-        e.preventDefault()
-        depth = 0
-        setOver(null)
-        const file = [...(e.dataTransfer?.files ?? [])].find(playable)
-        if (file !== undefined) onFile(e.shiftKey ? 'b' : 'a', file)
-      }
-    }
+    const show = (slot: StashSlot, body: HTMLElement) =>
+      setOver(prev =>
+        prev?.slot === slot && prev.body === body ? prev : { slot, body },
+      )
     const paste = (e: ClipboardEvent) => {
       if (!typing(e.target)) {
         const file = [...(e.clipboardData?.files ?? [])].find(playable)
@@ -63,29 +47,72 @@ export function SourceDrop(props: {
         else if (url !== null) onUrl('a', url)
       }
     }
-    window.addEventListener('dragenter', enter)
-    window.addEventListener('dragover', move)
-    window.addEventListener('dragleave', leave)
-    window.addEventListener('drop', drop)
-    window.addEventListener('paste', paste)
+    const listen = (view: Window) => {
+      let depth = 0
+      const enter = (e: DragEvent) => {
+        if (hasFiles(e)) {
+          depth++
+          show(e.shiftKey ? 'b' : 'a', view.document.body)
+        }
+      }
+      const move = (e: DragEvent) => {
+        if (hasFiles(e)) {
+          e.preventDefault()
+          show(e.shiftKey ? 'b' : 'a', view.document.body)
+        }
+      }
+      const leave = (e: DragEvent) => {
+        if (hasFiles(e)) {
+          depth = Math.max(0, depth - 1)
+          if (depth === 0) setOver(null)
+        }
+      }
+      const drop = (e: DragEvent) => {
+        if (hasFiles(e)) {
+          e.preventDefault()
+          depth = 0
+          setOver(null)
+          const file = [...(e.dataTransfer?.files ?? [])].find(playable)
+          if (file !== undefined) onFile(e.shiftKey ? 'b' : 'a', file)
+        }
+      }
+      view.addEventListener('dragenter', enter)
+      view.addEventListener('dragover', move)
+      view.addEventListener('dragleave', leave)
+      view.addEventListener('drop', drop)
+      view.addEventListener('paste', paste)
+      return () => {
+        view.removeEventListener('dragenter', enter)
+        view.removeEventListener('dragover', move)
+        view.removeEventListener('dragleave', leave)
+        view.removeEventListener('drop', drop)
+        view.removeEventListener('paste', paste)
+      }
+    }
+    const home = anchor.current?.ownerDocument.defaultView ?? window
+    const stops = [...new Set([window, home])].map(listen)
     return () => {
-      window.removeEventListener('dragenter', enter)
-      window.removeEventListener('dragover', move)
-      window.removeEventListener('dragleave', leave)
-      window.removeEventListener('drop', drop)
-      window.removeEventListener('paste', paste)
+      for (const stop of stops) stop()
     }
   }, [onFile, onUrl])
-  return over === null ? null : (
-    <div className={styles.overlay}>
-      <div className={styles.card}>
-        drop to play on {over.toUpperCase()}
-        <small>
-          {over === 'a'
-            ? 'hold shift for source B'
-            : 'let go of shift for source A'}
-        </small>
-      </div>
-    </div>
+  return (
+    <>
+      <span ref={anchor} hidden />
+      {over === null
+        ? null
+        : createPortal(
+            <div className={styles.overlay}>
+              <div className={styles.card}>
+                drop to play on {over.slot.toUpperCase()}
+                <small>
+                  {over.slot === 'a'
+                    ? 'hold shift for source B'
+                    : 'let go of shift for source A'}
+                </small>
+              </div>
+            </div>,
+            over.body,
+          )}
+    </>
   )
 }

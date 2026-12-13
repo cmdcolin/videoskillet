@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
 import { SourceDrop } from './SourceDrop'
@@ -7,7 +7,7 @@ import type { StashSlot } from './fileStash'
 
 afterEach(cleanup)
 
-function mount() {
+function mount(container?: HTMLElement) {
   const files: [StashSlot, string][] = []
   const urls: [StashSlot, string][] = []
   render(
@@ -15,21 +15,35 @@ function mount() {
       onFile={(slot, file) => files.push([slot, file.name])}
       onUrl={(slot, url) => urls.push([slot, url])}
     />,
+    container === undefined ? {} : { container },
   )
   return { files, urls }
+}
+
+function popout() {
+  const frame = document.createElement('iframe')
+  document.body.append(frame)
+  const view = frame.contentWindow
+  if (view === null) throw new Error('no popout window')
+  return { view, close: () => frame.remove() }
 }
 
 const video = new File(['x'], 'clip.mp4', { type: 'video/mp4' })
 const text = new File(['x'], 'notes.txt', { type: 'text/plain' })
 
-function drag(type: string, files: File[], shiftKey = false) {
+function drag(
+  type: string,
+  files: File[],
+  shiftKey = false,
+  view: Window = window,
+) {
   const e = new Event(type, { bubbles: true, cancelable: true })
   Object.defineProperties(e, {
     dataTransfer: { value: { types: ['Files'], files } },
     shiftKey: { value: shiftKey },
   })
   act(() => {
-    window.dispatchEvent(e)
+    view.dispatchEvent(e)
   })
   return e
 }
@@ -69,6 +83,48 @@ describe('dropping a file on the window', () => {
     expect(screen.getByText('drop to play on A')).toBeDefined()
     drag('dragleave', [video])
     expect(screen.queryByText('drop to play on A')).toBeNull()
+  })
+})
+
+describe('with the panel popped out', () => {
+  test('plays a file dropped on the popout window', () => {
+    const pop = popout()
+    const { files } = mount(pop.view.document.body)
+    drag('drop', [video], false, pop.view)
+    pop.close()
+    expect(files).toEqual([['a', 'clip.mp4']])
+  })
+
+  test('still plays a file dropped on the main window', () => {
+    const pop = popout()
+    const { files } = mount(pop.view.document.body)
+    drag('drop', [video])
+    pop.close()
+    expect(files).toEqual([['a', 'clip.mp4']])
+  })
+
+  test('shows the drop card in the window the drag is over', () => {
+    const pop = popout()
+    mount(pop.view.document.body)
+    drag('dragenter', [video])
+    const inMain = screen.queryByText('drop to play on A')
+    drag('dragleave', [video])
+    drag('dragenter', [video], false, pop.view)
+    const inPop = within(pop.view.document.body).queryByText(
+      'drop to play on A',
+    )
+    pop.close()
+    expect([inMain === null, inPop === null]).toEqual([false, false])
+  })
+
+  test('leaves a paste into a text field in the popout alone', () => {
+    const pop = popout()
+    const { urls } = mount(pop.view.document.body)
+    const field = pop.view.document.createElement('input')
+    pop.view.document.body.append(field)
+    paste('https://example.com/clip.mp4', field)
+    pop.close()
+    expect(urls).toEqual([])
   })
 })
 
