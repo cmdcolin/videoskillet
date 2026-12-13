@@ -192,6 +192,11 @@ const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
   fbRotateDeg: fbRotateDeg + either() * between(1, 2.5),
 })
 
+const colourSurge = () => ({
+  cfbGain: 1.4,
+  cfbLines: either() * between(3, 6),
+})
+
 export function FeedbackPanel({
   engine,
   showPicture,
@@ -204,7 +209,10 @@ export function FeedbackPanel({
   const patch = PATCHES[chosen]!
   const [at, setAt] = useState(() => rest(patch))
   const home = rest(patch)
-  useJolt({ engine, onWhack }, loopKnockedOpen)
+  useJolt(
+    { engine, onWhack },
+    patch.slug === 'colour' ? colourSurge : loopKnockedOpen,
+  )
 
   useEffect(() => {
     wear(engine, withHits(patch))

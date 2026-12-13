@@ -45,11 +45,9 @@ const BENDS = [
   },
 ]
 
-const HOWL_MHZ = 2.2
-
-const howling = ({ enhPeakBoost }: Controls) => ({
-  enhPeakMHz: HOWL_MHZ,
-  enhPeakQ: between(0.88, 0.97),
+const howling = ({ enhPeakQ, enhPeakBoost }: Controls) => ({
+  enhPeakMHz: between(0.8, 1.6),
+  enhPeakQ: Math.min(enhPeakQ, 0.74),
   enhPeakBoost: Math.max(enhPeakBoost, 1),
 })
 
