@@ -501,7 +501,10 @@ export function ChromakeyPanel({
                 setCutout({ of: own, state: 'failed' })
                 onFail()
               },
-            )
+            ).catch((e: unknown) => {
+              setCutout({ of: own, state: 'failed' })
+              throw e
+            })
           }
         : null,
     [own, cut.by],

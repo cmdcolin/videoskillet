@@ -11,18 +11,27 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { ChromakeyPanel } from './chromakey'
 
-const playing = vi.hoisted(() => ({ from: '' as unknown }))
+import type { Cutter } from '../cutout'
+
+const playing = vi.hoisted(() => ({
+  from: '' as unknown,
+  cutter: null as Cutter | null,
+}))
+const cutting = vi.hoisted(() => ({
+  opens: (): Promise<() => void> => Promise.resolve(() => {}),
+}))
 
 vi.mock('../broadcast', () => ({
   SUFFIX: '.h264.mp4',
   useBackdrop: () => {},
-  useForeground: (_engine: unknown, from: unknown) => {
+  useForeground: (_engine: unknown, from: unknown, cutter: Cutter | null) => {
     playing.from = from
+    playing.cutter = cutter
     return document.createElement('video')
   },
 }))
 
-vi.mock('../cutout', () => ({ cutOutPerson: () => Promise.resolve(() => {}) }))
+vi.mock('../cutout', () => ({ cutOutPerson: () => cutting.opens() }))
 
 const stream = { getTracks: () => [] }
 
@@ -36,6 +45,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  cutting.opens = () => Promise.resolve(() => {})
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
@@ -152,6 +162,23 @@ describe('the chroma key story', () => {
     const { bKeySource, bKeyHueDeg } = engine.getControls()
     expect([bKeySource, bKeyHueDeg]).toEqual([0, 252])
     expect(screen.queryByRole('radiogroup', { name: 'Cut by' })).toBeNull()
+  })
+
+  test('a cutout that fails to load says so under Cut by', async () => {
+    cutting.opens = () => Promise.reject(new Error('no model'))
+    opened()
+    pickIn('Deck B', 'your camera')
+    await act(() => Promise.resolve())
+    await act(() =>
+      playing
+        .cutter?.(
+          document.createElement('video'),
+          () => {},
+          () => {},
+        )
+        .catch(() => {}),
+    )
+    expect(screen.getByText(/The person cutout did not load/)).toBeTruthy()
   })
 
   test('a new picture on deck B clears the ghosts of the last one', async () => {
