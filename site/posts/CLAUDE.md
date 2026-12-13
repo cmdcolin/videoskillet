@@ -4,6 +4,11 @@ A post is an announcement from the people who made the thing. It says "we made X
 to do Y!" and invites the reader to try it. The reader is a person who likes
 weird video, and the post should sound like a friend showing off something new.
 
+The clips and the links to try them are the post. Keep the text to an opening of
+two or three sentences, a short caption under each clip and the credits: no
+history sections, no mechanism walkthroughs, no lists of every control. Pick the
+few clips that make people go "wow" and cut the rest.
+
 This overrides the neutral register in `docs/WRITING.md`, which is for docs and
 comments. Posts are not reference pages.
 
@@ -29,9 +34,8 @@ comments. Posts are not reference pages.
 - Show enthusiasm with specifics and the occasional exclamation mark. Say what
   looks good about the result, such as "it looks gloriously broken".
 - Put the link to try it near the top, then explain.
-- Explain the mechanism after the payoff, in one or two sentences, and say what
-  it does to the picture. Keep every number, patent, source and control name,
-  because the real mechanism is part of the fun.
+- Explain the mechanism in one sentence at most, after the payoff, or in a
+  caption.
 - Explain a jargon term in a few words the first time, such as "the burst gate
   samples the wrong part of each line". For a concept many readers won't know,
   such as a colour crystal, a head-end or a PLL, link it to Wikipedia or explain

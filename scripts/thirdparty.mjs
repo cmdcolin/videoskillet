@@ -57,13 +57,6 @@ const REHOSTED = {
   'black.png': null,
 }
 
-const EXCLUDED = [
-  [
-    'public/blog/radio-electronics-*',
-    'Pages and a figure from Radio-Electronics, February 1984 and February 1987, scanned by World Radio History. Quoted for commentary. No licence is granted.',
-  ],
-]
-
 const fileName = url => {
   const path = decodeURIComponent(decodeURIComponent(url).split('?')[0])
   const wiki = path.split('/wiki/File:')[1]
@@ -256,10 +249,6 @@ licence as that work.
 | Work | Author | Licence | Changes to our hosted copy | Used in |
 | --- | --- | --- | --- | --- |
 ${rows.join('\n')}
-
-## Excluded from the MIT License
-
-${EXCLUDED.map(([path, note]) => `- \`${path}\`: ${note}`).join('\n')}
 `,
 )
 console.log(`THIRD_PARTY.md: ${rows.length} works`)
