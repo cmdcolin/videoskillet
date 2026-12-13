@@ -57,6 +57,7 @@ import { cx } from './ui/cx'
 import { Deck } from './ui/Deck'
 import { barCut, deckLoad } from './ui/deckModel'
 import { DEMOS } from './ui/demos'
+import { isShut } from './ui/diagram'
 import { DRIFT_BOARD, DRIFT_WAKE } from './ui/drift'
 import { FatalScreen } from './ui/FatalScreen'
 import { FilterContext, filterActive, sliderMatches } from './ui/filter'
@@ -650,6 +651,7 @@ export function App() {
         setup: def.patch,
         level,
         switchKeys: ENUM_KEYS,
+        inert: isShut,
       })
     }
   }

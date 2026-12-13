@@ -21,14 +21,17 @@ const board: Controls = {
   bendShape: 0,
   crtBloom: 0.9,
 }
+const unbent: Controls = { ...board, bendUs: 0 }
 const switchKeys = new Set<ControlKey>(['bendShape'])
+const inert = (key: ControlKey, c: Controls) =>
+  key === 'bendShape' && c.bendUs === 0
 const setup = { crtBloom: 0.3, bendShape: 2 }
 
-const ring = (level: number) => {
+const ring = (level: number, on: Controls = board) => {
   const shot = new Shot()
-  shot.start({ slots: [slot], setup, level, switchKeys })
+  shot.start({ slots: [slot], setup, level, switchKeys, inert })
   const steps = []
-  for (let step = shot.step(board); step !== null; step = shot.step(board)) {
+  for (let step = shot.step(on); step !== null; step = shot.step(on)) {
     steps.push(step)
   }
   return steps
@@ -46,6 +49,7 @@ describe('a shot', () => {
       setup: { phosphor: 0.9 },
       level: 0.5,
       switchKeys,
+      inert,
     })
     const step = shot.step(DEFAULT_CONTROLS)
     expect(step?.values[0]).toBeGreaterThan(0.45)
@@ -58,7 +62,7 @@ describe('a shot', () => {
 
   it('ends once every envelope has settled', () => {
     const shot = new Shot()
-    shot.start({ slots: [slot], setup: {}, level: 1, switchKeys })
+    shot.start({ slots: [slot], setup: {}, level: 1, switchKeys, inert })
     let frames = 0
     while (shot.step(DEFAULT_CONTROLS) !== null) frames++
     expect(frames).toBeGreaterThan(60)
@@ -68,9 +72,9 @@ describe('a shot', () => {
 
   it('starts over when it is hit again', () => {
     const shot = new Shot()
-    shot.start({ slots: [slot], setup: {}, level: 1, switchKeys })
+    shot.start({ slots: [slot], setup: {}, level: 1, switchKeys, inert })
     for (let i = 0; i < 30; i++) shot.step(DEFAULT_CONTROLS)
-    shot.start({ slots: [slot], setup: {}, level: 1, switchKeys })
+    shot.start({ slots: [slot], setup: {}, level: 1, switchKeys, inert })
     expect(shot.step(DEFAULT_CONTROLS)?.values[0]).toBeGreaterThan(0.9)
   })
 
@@ -93,15 +97,19 @@ describe('a shot', () => {
     expect(last?.bendShape).toBeUndefined()
   })
 
-  it('holds a mode while the ring is loud and releases it before it settles', () => {
-    const steps = ring(1)
-    expect(steps[0]?.setup.bendShape).toBe(2)
-    const released = steps.findIndex(s => s.setup.bendShape === undefined)
-    expect(released).toBeGreaterThan(0)
-    expect(released).toBeLessThan(steps.length - 1)
-  })
+  it.each([1, 0.2])(
+    'takes over a mode the board leaves unused for the whole ring at level %s',
+    level => {
+      const steps = ring(level, unbent)
+      expect(steps[0]?.setup.bendShape).toBe(2)
+      expect(steps.at(-1)?.setup.bendShape).toBe(2)
+    },
+  )
 
-  it('leaves the board’s mode alone when it is played softly', () => {
-    expect(ring(0.2).every(s => s.setup.bendShape === undefined)).toBe(true)
-  })
+  it.each([1, 0.2])(
+    'leaves a mode the board is using alone at level %s',
+    level => {
+      expect(ring(level).every(s => s.setup.bendShape === undefined)).toBe(true)
+    },
+  )
 })

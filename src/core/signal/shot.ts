@@ -14,6 +14,7 @@ export interface ShotPlan {
   setup: Partial<Controls>
   level: number
   switchKeys: ReadonlySet<ControlKey>
+  inert: (key: ControlKey, board: Controls) => boolean
 }
 
 export interface ShotStep {
@@ -22,8 +23,6 @@ export interface ShotStep {
   depth: number
   setup: Partial<Controls>
 }
-
-const SWITCH_HOLD_DEPTH = 0.5
 
 function heldSetup(
   plan: ShotPlan,
@@ -36,7 +35,7 @@ function heldSetup(
     if (to !== undefined) {
       if (!plan.switchKeys.has(k)) {
         out[k] = board[k] + (to - board[k]) * depth
-      } else if (depth > SWITCH_HOLD_DEPTH) {
+      } else if (plan.inert(k, board)) {
         out[k] = to
       }
     }

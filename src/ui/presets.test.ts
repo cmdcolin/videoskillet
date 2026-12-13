@@ -3,9 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { FILTER_KEYS } from '../core/gpu/filterbank'
 import { SAMPLE_RATE } from '../core/signal/constants'
+import { Shot } from '../core/signal/shot'
 import { SLIDER_BY_KEY, VIEW_KEYS } from './controls'
-import { RATE_MAX, RATE_MIN, modSource } from './modSlots'
+import { isShut } from './diagram'
 import {
+  RATE_MAX,
+  RATE_MIN,
+  modSource,
+  routingsToSlots,
+  toEngineSlots,
+} from './modSlots'
+import {
+  ENUM_KEYS,
   PRESETS,
   UNROLLED_GROUPS,
   blendMod,
@@ -732,6 +741,38 @@ describe('the presets that wait for a hit', () => {
     )
     expect(waitsForHit(PRESETS.find(p => p.name === 'vhs')!)).toBe(false)
     expect(waitsForHit(PRESETS.find(p => p.name === 'foldover')!)).toBe(false)
+  })
+
+  const ringOver = (name: string, board: Controls) => {
+    const def = PRESETS.find(p => p.name === name)!
+    const shot = new Shot()
+    shot.start({
+      slots: toEngineSlots(routingsToSlots(def.mod ?? [])),
+      setup: def.patch,
+      level: 1,
+      switchKeys: ENUM_KEYS,
+      inert: isShut,
+    })
+    const steps = []
+    for (let s = shot.step(board); s !== null; s = shot.step(board)) {
+      steps.push(s)
+    }
+    return steps
+  }
+
+  it('switch the plug jiggle to both contacts for its whole ring on a board with no loose plug', () => {
+    const steps = ringOver('plugJiggle', DEFAULT_CONTROLS)
+    expect(steps[0]?.setup.connectorMode).toBe(2)
+    expect(steps.at(-1)?.setup.connectorMode).toBe(2)
+  })
+
+  it('leave a loose plug on the board failing on its own contact', () => {
+    const board = { ...DEFAULT_CONTROLS, connectorGlitch: 0.45 }
+    expect(
+      ringOver('plugJiggle', board).every(
+        s => s.setup.connectorMode === undefined,
+      ),
+    ).toBe(true)
   })
 
   it('never turn up in a roll', () => {

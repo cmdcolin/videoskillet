@@ -160,6 +160,9 @@ export function shutBy(key: ControlKey, c: Controls): ControlKey | undefined {
   return owner
 }
 
+export const isShut = (key: ControlKey, c: Controls) =>
+  shutBy(key, c) !== undefined
+
 // An open box's rows. Each is '' to draw it, the key `shutBy` names to fold it
 // under that gate's own row, or `>` and that key to draw it under one line
 // that opens a gate the box does not hold. A row moved off its default always
