@@ -7,6 +7,7 @@
 // decisions about the *signal path*, so they are testable statements rather
 // than something buried in a pointer handler.
 
+import { insetShown } from '../core/controls'
 import { clamp01 } from '../core/math'
 
 import type { Controls } from '../core/controls'
@@ -38,7 +39,7 @@ export interface DeckLoad {
 export function deckLoad(c: Controls): DeckLoad {
   const live = [
     wipeEngaged(c.wipeMode) ? 'a wipe armed' : '',
-    c.pipMix > 0 ? 'the inset up' : '',
+    insetShown(c.pipMix) ? 'the inset up' : '',
     c.shuttleX !== 1 ? 'the tape off play' : '',
     c.trackHunt > 0
       ? 'the servo hunting'

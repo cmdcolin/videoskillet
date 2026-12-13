@@ -1,3 +1,4 @@
+import { insetShown } from '../core/controls'
 import { useControls, useControlsApi } from './ControlsContext'
 import { PipFrame } from './PipFrame'
 
@@ -13,7 +14,7 @@ export function PipControl() {
   const { writeControl, writeControls } = useControlsApi()
   return (
     <PipFrame
-      inert={controls.pipMix === 0}
+      inert={!insetShown(controls.pipMix)}
       onFix={() => writeControl('pipMix', 0.7)}
       border={controls.pipBorder}
       soft={controls.pipSoft}

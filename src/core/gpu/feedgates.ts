@@ -11,6 +11,7 @@
 // Engine holds the same predicates as bound methods so the pass `when()`
 // callbacks, the bind-group swap and the uniform packing all read one answer.
 
+import { insetShown } from '../controls'
 import { STRIP_OFFSET } from '../signal/crossings'
 
 import type { ControlKey, Controls } from '../controls'
@@ -184,7 +185,7 @@ export function feedShuttle(c: Controls, src: FeedSource, phaseB: number) {
 export function bOn(c: Controls, bEnabled: boolean): boolean {
   return (
     bEnabled &&
-    (c.pipMix !== 0 ||
+    (insetShown(c.pipMix) ||
       c.busCut > 0 ||
       c.bLeak > 0 ||
       (c.bGenlock < 0.5

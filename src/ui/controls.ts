@@ -1,3 +1,4 @@
+import { insetShown } from '../core/controls'
 import { keyFillOf } from '../core/gpu/framestore'
 import { clamp } from '../core/math'
 
@@ -4680,7 +4681,7 @@ const wiping: SliderNeed = {
 }
 const pip: SliderNeed = {
   key: 'pipMix',
-  ok: above0,
+  ok: insetShown,
   fix: 0.7,
   hint: 'inset key above 0',
 }

@@ -1,3 +1,4 @@
+import { INSET_OFF, insetShown } from '../core/controls'
 import { clamp01 } from '../core/math'
 import { B_ON_AIR, barPosition, barThrow, wipeEngaged } from './deckModel'
 
@@ -26,10 +27,16 @@ export const mixModeOf = (c: Controls): MixMode =>
           : 'sum'
 
 export const mixLevel = (c: Controls) =>
-  mixModeOf(c) === 'inset' ? clamp01(c.pipMix) : barPosition(c)
+  mixModeOf(c) === 'inset'
+    ? insetShown(c.pipMix)
+      ? clamp01(c.pipMix)
+      : 0
+    : barPosition(c)
 
 export const mixThrow = (c: Controls, p: number): Controls =>
-  mixModeOf(c) === 'inset' ? { ...c, pipMix: clamp01(p) } : barThrow(c, p)
+  mixModeOf(c) === 'inset'
+    ? { ...c, pipMix: Math.max(INSET_OFF, clamp01(p)) }
+    : barThrow(c, p)
 
 const LAYERED: ReadonlySet<MixMode> = new Set(['key', 'inset'])
 

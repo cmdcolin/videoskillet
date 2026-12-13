@@ -60,6 +60,15 @@ describe('the mini mixer', () => {
     expect([c.pipMix, c.bGain]).toEqual([0.6, 0])
   })
 
+  it('stays in inset mode when the inset fader is thrown to 0 and back', () => {
+    const shut = mixThrow(mixPick(DEFAULT_CONTROLS, 'inset'), 0)
+    expect(mixModeOf(shut)).toBe('inset')
+    expect(mixLevel(shut)).toBe(0)
+    const back = mixThrow(shut, 0.5)
+    expect(mixModeOf(back)).toBe('inset')
+    expect([back.pipMix, back.bGain]).toEqual([0.5, 0])
+  })
+
   it('steps through the wipe shapes and names the one armed', () => {
     const c = mixPick(DEFAULT_CONTROLS, 'wipe')
     expect(mixLabel(c, 'wipe')).toBe('wipe ↔')

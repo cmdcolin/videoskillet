@@ -449,6 +449,9 @@ export const DEFAULT_CONTROLS = {
 export type Controls = typeof DEFAULT_CONTROLS
 export type ControlKey = keyof Controls
 
+export const INSET_OFF = 0.001
+export const insetShown = (pipMix: number) => pipMix > INSET_OFF
+
 export const additiveKeyerOn = (bKeySource: number, bKeyAdditive: number) =>
   bKeySource < 0.5 && bKeyAdditive > 0.5
 
