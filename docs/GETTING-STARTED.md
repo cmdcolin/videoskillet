@@ -20,7 +20,8 @@ either name for the list of sources; B's list also turns B off. The fader
 between them sets how much of B you see, and the row of words underneath sets
 how the two combine: an unlocked sum, a dissolve, a wipe (click it again for the
 next shape), a key or an inset. To play your own video, drop it on the window,
-or paste its address. Hold Shift while dropping to send it to B.
+or paste the address of a video file, such as one ending in .mp4 or .webm. Hold
+Shift while dropping to send it to B.
 
 **Presets**, below the source line, is a shortlist of whole presets: click one
 and every control it names moves at once.

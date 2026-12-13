@@ -135,6 +135,34 @@ describe('pasting', () => {
     expect(urls).toEqual([['a', 'https://example.com/clip.mp4']])
   })
 
+  test('plays a pasted clip address with a query string on A', () => {
+    const { urls } = mount()
+    paste(' https://cdn.example.com/reel/Take.WEBM?sig=1 ')
+    expect(urls).toEqual([
+      ['a', 'https://cdn.example.com/reel/Take.WEBM?sig=1'],
+    ])
+  })
+
+  test('leaves an address that names no clip alone', () => {
+    const { urls } = mount()
+    for (const address of [
+      'https://example.com/',
+      'https://example.com/watch?v=abc',
+      'https://example.com/blog/post.html',
+      'https://example.com/photo.jpg',
+      'ftp://example.com/clip.mp4',
+    ])
+      paste(address)
+    expect(urls).toEqual([])
+  })
+
+  test('leaves a pasted share link to this app alone', () => {
+    const { urls } = mount()
+    paste(`${window.location.origin}/#set=abc`)
+    paste(`${window.location.origin}/clips/demo.mp4`)
+    expect(urls).toEqual([])
+  })
+
   test('leaves text that is not an address alone', () => {
     const { urls } = mount()
     paste('hello there')

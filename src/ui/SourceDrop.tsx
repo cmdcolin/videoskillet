@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+import { mediaKind } from './fsAccess'
 import styles from './SourceDrop.module.css'
 
 import type { StashSlot } from './fileStash'
@@ -10,9 +11,22 @@ const playable = (file: File) => /^(video|image)\//.test(file.type)
 const hasFiles = (e: DragEvent) =>
   e.dataTransfer?.types.includes('Files') === true
 
-const urlIn = (text: string) => {
+const parsed = (text: string) => {
+  try {
+    return new URL(text)
+  } catch {
+    return null
+  }
+}
+
+const clipUrlIn = (text: string, home: string) => {
   const t = text.trim()
-  return /^https?:\/\/\S+$/.test(t) ? t : null
+  const url = /^https?:\/\/\S+$/.test(t) ? parsed(t) : null
+  return url !== null &&
+    url.origin !== home &&
+    mediaKind(url.pathname) === 'video'
+    ? t
+    : null
 }
 
 const typing = (target: EventTarget | null) =>
@@ -42,7 +56,10 @@ export function SourceDrop(props: {
     const paste = (e: ClipboardEvent) => {
       if (!typing(e.target)) {
         const file = [...(e.clipboardData?.files ?? [])].find(playable)
-        const url = urlIn(e.clipboardData?.getData('text') ?? '')
+        const url = clipUrlIn(
+          e.clipboardData?.getData('text') ?? '',
+          window.location.origin,
+        )
         if (file !== undefined) onFile('a', file)
         else if (url !== null) onUrl('a', url)
       }
