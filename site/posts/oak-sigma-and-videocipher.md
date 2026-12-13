@@ -34,8 +34,6 @@ screen.
 and the TV locks to the data ribbon, so you get a positive picture with the
 speckle down the left edge.
 
-![An ON TV decoder box: a black front panel in a woodgrain frame, with the striped blue ON logo and "Subscription TV" on the left, an OFF/ON knob on the right, and "Tune TV to ch 3 for ON" below it.](/blog/oak-ontv-decoder.webp)
-
 _We took Sigma's timing from Oak's US patents
 [4,336,553](https://patents.google.com/patent/US4336553A) and
 [4,340,906](https://patents.google.com/patent/US4340906A), and VideoCipher II's
@@ -43,6 +41,4 @@ from Communications Technology (June 1986, page 70). Footage:
 [Debora Fantini (Fashion Film)](<https://commons.wikimedia.org/wiki/File:Debora_Fantini_(Fashion_Film).webm>)
 by Say Goodnight Films and
 [Gloria Sol in Paris by night](https://commons.wikimedia.org/wiki/File:Gloria_Sol_in_Paris_by_night.webm)
-by Fred's Angels (CC BY 3.0). The ON TV box is
-[ONTV Box - front](https://commons.wikimedia.org/wiki/File:ONTV_Box_-_front.jpg)
-by OddityArchive (CC BY-SA 4.0)._
+by Fred's Angels (CC BY 3.0)._
