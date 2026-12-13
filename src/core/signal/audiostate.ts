@@ -294,7 +294,10 @@ export class AudioState {
     return src
   }
 
-  async enableMic(deviceId: string | null = null): Promise<string | null> {
+  async enableMic(
+    deviceId: string | null = null,
+    onEnded?: () => void,
+  ): Promise<string | null> {
     // Processing off for the same reasons as enableSystem, and one more: Firefox
     // cancels its own playback out of the input, so a loopback of the machine's
     // output picked as the mic, which is how Firefox on Linux hears a YouTube
@@ -310,7 +313,7 @@ export class AudioState {
       }),
     )
     // Analysed but not heard: routing a live mic to the speakers is a howl.
-    if (stream !== null) this.listenTo(stream)
+    if (stream !== null) this.listenTo(stream, onEnded)
     return stream === null
       ? null
       : (stream.getAudioTracks()[0]?.getSettings().deviceId ?? '')
@@ -334,7 +337,12 @@ export class AudioState {
     return current ? stream : null
   }
 
-  private listenTo(stream: MediaStream): void {
+  // `onEnded` fires when the source stops on its own, which nothing downstream
+  // could otherwise notice, since the analyser goes on handing back silence and
+  // silence is also what a quiet room sounds like. Not called when this object
+  // stops the track itself: `stop()` does not fire the event, which is the
+  // same thing playStream relies on for a shared screen.
+  private listenTo(stream: MediaStream, onEnded?: () => void): void {
     const g = this.ensureGraph()
     this.releaseInput()
     const src = g.ctx.createMediaStreamSource(stream)
@@ -342,6 +350,13 @@ export class AudioState {
     src.connect(g.take)
     this.input = src
     this.stream = stream
+    for (const t of stream.getAudioTracks()) {
+      // The input may have moved on since; only the stream still on it
+      // speaks — the guard playStream keeps, for the same reason.
+      t.addEventListener('ended', () => {
+        if (this.stream === stream) onEnded?.()
+      })
+    }
   }
 
   // What the machine itself is playing. A page can only hear that by asking for
@@ -357,12 +372,8 @@ export class AudioState {
   // audio track is that answer rather than a failure, so it comes back as
   // 'no-audio' for the picker to explain, and the stream is dropped whole.
   //
-  // `onEnded` fires when the share stops on its own — the browser's own "stop
-  // sharing" bar — which nothing downstream could otherwise notice, since the
-  // analyser goes on handing back silence and silence is also what a quiet room
-  // sounds like. Not called when this object stops the track itself: `stop()`
-  // does not fire the event, which is the same thing playStream relies on for a
-  // shared screen.
+  // `onEnded` fires when the share stops on its own, from the browser's own
+  // "stop sharing" bar.
   async enableSystem(onEnded?: () => void): Promise<'ok' | 'no-audio' | null> {
     const stream = await this.latest(
       navigator.mediaDevices.getDisplayMedia({
@@ -387,14 +398,7 @@ export class AudioState {
       // Analysed and not heard, like the mic: this sound is already coming out
       // of the speakers, and a second copy of it would be both an echo and, if
       // the share is a tab playing this page, a loop.
-      this.listenTo(stream)
-      for (const t of stream.getAudioTracks()) {
-        // The input may have moved on since; only the stream still on it
-        // speaks — the guard playStream keeps, for the same reason.
-        t.addEventListener('ended', () => {
-          if (this.stream === stream) onEnded?.()
-        })
-      }
+      this.listenTo(stream, onEnded)
     } else {
       for (const t of stream?.getTracks() ?? []) t.stop()
     }

@@ -104,19 +104,27 @@ export function useAudio(
     )
   }
 
+  useEffect(() => {
+    const devices = 'mediaDevices' in navigator ? navigator.mediaDevices : null
+    devices?.addEventListener('devicechange', listMics)
+    return () => devices?.removeEventListener('devicechange', listMics)
+  }, [])
+
   const enableMic = (deviceId: string | null) => {
     if (engine !== null) {
       stop()
-      engine.audioState.enableMic(deviceId).then(
-        active => {
-          if (active !== null) {
-            setMode('mic')
-            setMicId(active)
-            listMics()
-          }
-        },
-        (e: unknown) => setError(`microphone unavailable: ${String(e)}`),
-      )
+      engine.audioState
+        .enableMic(deviceId, () => stop())
+        .then(
+          active => {
+            if (active !== null) {
+              setMode('mic')
+              setMicId(active)
+              listMics()
+            }
+          },
+          (e: unknown) => setError(`microphone unavailable: ${String(e)}`),
+        )
     }
   }
 

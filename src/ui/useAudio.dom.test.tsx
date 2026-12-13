@@ -132,3 +132,53 @@ describe('useAudio, the device list', () => {
     expect(result.current.mics).toEqual([{ id: 'usb-mic', label: 'USB' }])
   })
 })
+
+describe('useAudio, a mic that goes away', () => {
+  it('turns the sound off when the mic is unplugged', async () => {
+    const { result, audioState } = mount()
+    act(() => result.current.select('mic'))
+    const mic = fakeStream()
+    prompts[0]?.grant(mic.stream)
+    await settle()
+    act(() => {
+      mic.track.dispatchEvent(new Event('ended'))
+    })
+    expect(result.current.mode).toBe('off')
+    expect(audioState.active).toBe(false)
+  })
+
+  it('ignores the end of a mic it has already let go of', async () => {
+    const { result } = mount()
+    act(() => result.current.select('mic'))
+    const mic = fakeStream()
+    prompts[0]?.grant(mic.stream)
+    await settle()
+    act(() => result.current.select('video'))
+    act(() => {
+      mic.track.dispatchEvent(new Event('ended'))
+    })
+    expect(result.current.mode).toBe('video')
+  })
+
+  it('lists a mic plugged in later', async () => {
+    const { result } = mount()
+    act(() => result.current.select('mic'))
+    prompts[0]?.grant(fakeStream().stream)
+    await settle()
+    devices = () =>
+      Promise.resolve([
+        { kind: 'audioinput', deviceId: 'usb-mic', label: 'USB' },
+        { kind: 'audioinput', deviceId: 'desk-mic', label: 'Desk' },
+      ])
+    navigator.mediaDevices.dispatchEvent(new Event('devicechange'))
+    await settle()
+    expect(result.current.mics.map(m => m.id)).toEqual(['usb-mic', 'desk-mic'])
+  })
+
+  it('stops listening for devices when it unmounts', () => {
+    const remove = vi.spyOn(navigator.mediaDevices, 'removeEventListener')
+    const { unmount } = mount()
+    unmount()
+    expect(remove).toHaveBeenCalledWith('devicechange', expect.any(Function))
+  })
+})
