@@ -15,16 +15,40 @@ import { ControlsContext, ControlStoreContext } from './ControlsContext'
 import { mixLevel, mixModeOf } from './mixModel'
 import { SourceLine } from './SourceLine'
 
-import type { Controls } from '../core/controls'
+import type { ControlKey, Controls } from '../core/controls'
 import type { SourceBMode, SourceMode } from '../sources/modes'
 import type { ControlsApi } from './ControlsContext'
 
 afterEach(cleanup)
 
-const stub = <T,>(fields: Partial<T>): T =>
-  new Proxy(fields, {
-    get: (t, k) => (k in t ? t[k as keyof typeof t] : () => {}),
-  }) as T
+const nothing = () => {}
+
+const stubApi = (
+  hands: Pick<ControlsApi, 'writeControls' | 'beginHand'>,
+): ControlsApi => ({
+  lockedValue: () => null,
+  writeControl: nothing,
+  favorites: new Set<ControlKey>(),
+  toggleFavorite: nothing,
+  midiReady: false,
+  bindLabel: () => null,
+  armed: null,
+  toggleArm: nothing,
+  pickup: () => undefined,
+  clockLive: false,
+  syncLabel: () => null,
+  cycleSync: nothing,
+  mutateGroup: nothing,
+  resetControl: nothing,
+  resetSeconds: 0,
+  resetGroup: nothing,
+  driftingGroups: new Set<string>(),
+  driftMode: 'wander',
+  toggleGroupDrift: nothing,
+  landCard: nothing,
+  startFault: () => undefined,
+  ...hands,
+})
 
 function Decks(props: {
   a: SourceMode
@@ -67,7 +91,7 @@ function mount(
   let board = o.board ?? DEFAULT_CONTROLS
   let hands = 0
   const store = { subscribe: listeners.subscribe, get: () => board }
-  const api = stub<ControlsApi>({
+  const api = stubApi({
     beginHand: () => {
       hands += 1
     },
