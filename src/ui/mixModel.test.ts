@@ -69,6 +69,17 @@ describe('the mini mixer', () => {
     expect([back.pipMix, back.bGain]).toEqual([0.5, 0])
   })
 
+  it('leaves a preset alone when the mode it already uses is picked', () => {
+    for (const c of [
+      at({ aGain: 0.3, bGain: 0 }),
+      at({ bGenlock: 1, bKey: -1, bGain: 0.6 }),
+      at({ bGenlock: 1, pipMix: 0.4, bGain: 0.2 }),
+      at({ bGenlock: 1, bGain: 0.3 }),
+      at({ bGenlock: 1, wipeMode: 3, wipePos: 0.2, bGain: 0.5 }),
+    ])
+      expect(mixPick(c, mixModeOf(c))).toBe(c)
+  })
+
   it('steps through the wipe shapes and names the one armed', () => {
     const c = mixPick(DEFAULT_CONTROLS, 'wipe')
     expect(mixLabel(c, 'wipe')).toBe('wipe ↔')

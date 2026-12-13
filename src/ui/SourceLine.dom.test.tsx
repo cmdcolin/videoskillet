@@ -166,6 +166,13 @@ describe('the source line', () => {
     expect(mode('wipe').textContent).toBe('wipe ↕')
   })
 
+  test('keeps the preset values when the lit mode is pressed again', () => {
+    const board0 = { ...DEFAULT_CONTROLS, aGain: 0.3 }
+    const { board, hands } = mount({ board: board0 })
+    fireEvent.click(mode('sum'))
+    expect([board(), hands()]).toEqual([board0, 0])
+  })
+
   test('turns B back on when the mixer is touched with B off', () => {
     const { log } = mount({ b: 'none' })
     fireEvent.click(mode('dissolve'))

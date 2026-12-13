@@ -44,21 +44,23 @@ export function mixPick(c: Controls, mode: MixMode): Controls {
   const level = mixLevel(c)
   const p = LAYERED.has(mode) && level === 0 ? B_ON_AIR : level
   const cleared = { ...c, pipMix: 0, bKey: 0, wipeMode: 0 }
-  return mode === 'sum'
-    ? barThrow({ ...cleared, bGenlock: 0 }, p)
-    : mode === 'dissolve'
-      ? barThrow({ ...cleared, bGenlock: 1 }, p)
-      : mode === 'wipe'
-        ? {
-            ...cleared,
-            bGenlock: 1,
-            wipeMode: wipeEngaged(c.wipeMode) ? c.wipeMode : 1,
-            wipePos: p,
-            bGain: B_ON_AIR,
-          }
-        : mode === 'key'
-          ? { ...cleared, bGenlock: 1, bKey: 1, bGain: p }
-          : { ...cleared, bGenlock: 1, pipMix: p, bGain: 0 }
+  return mixModeOf(c) === mode
+    ? c
+    : mode === 'sum'
+      ? barThrow({ ...cleared, bGenlock: 0 }, p)
+      : mode === 'dissolve'
+        ? barThrow({ ...cleared, bGenlock: 1 }, p)
+        : mode === 'wipe'
+          ? {
+              ...cleared,
+              bGenlock: 1,
+              wipeMode: wipeEngaged(c.wipeMode) ? c.wipeMode : 1,
+              wipePos: p,
+              bGain: B_ON_AIR,
+            }
+          : mode === 'key'
+            ? { ...cleared, bGenlock: 1, bKey: 1, bGain: p }
+            : { ...cleared, bGenlock: 1, pipMix: p, bGain: 0 }
 }
 
 const WIPES = ['', '↔', '↕', '□', '◇']

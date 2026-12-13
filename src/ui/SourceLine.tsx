@@ -187,10 +187,11 @@ function MixModes(props: { dim: boolean; wake: () => void }) {
   const mode = useControlReading(mixModeOf)
   const wipe = useControlReading(c => mixLabel(c, 'wipe'))
   const pick = (m: MixMode) => {
-    beginHand()
-    if (props.dim) props.wake()
     const c = store.get()
-    writeControls(mode === m && m === 'wipe' ? nextWipe(c) : mixPick(c, m))
+    const next = mode === m && m === 'wipe' ? nextWipe(c) : mixPick(c, m)
+    if (next !== c) beginHand()
+    if (props.dim) props.wake()
+    if (next !== c) writeControls(next)
   }
   return (
     <div
