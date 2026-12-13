@@ -45,42 +45,54 @@ describe('the chroma key story', () => {
     expect(engine.getModSlots().length).toBeGreaterThan(0)
   })
 
-  test('shows the echo pad only on the echo patches', () => {
+  test('shows the echo pad only on the echo patch', () => {
     opened()
     expect(echoPad()).toBeNull()
     pickIn('Mixer', 'ring echoes')
     expect(echoPad()).not.toBeNull()
     pickIn('Mixer', 'unlocked deck')
     expect(echoPad()).toBeNull()
-    pickIn('Mixer', 'white echoes')
-    expect(echoPad()).not.toBeNull()
   })
 
-  test.each(['ring echoes', 'white echoes'])(
-    'delays the %s by pairs of lines and whole subcarrier cycles',
-    name => {
-      const engine = opened()
-      pickIn('Mixer', name)
-      const { cfbLines, cfbDelayUs } = engine.getControls()
-      expect(Math.abs(cfbLines) % 2).toBe(0)
-      const cycles = cfbDelayUs / SUBCARRIER_CYCLE_US
-      expect(cycles).toBeCloseTo(Math.round(cycles), 6)
-    },
-  )
+  test('delays the ring echoes by pairs of lines and whole subcarrier cycles', () => {
+    const engine = opened()
+    pickIn('Mixer', 'ring echoes')
+    const { cfbLines, cfbDelayUs } = engine.getControls()
+    expect(Math.abs(cfbLines) % 2).toBe(0)
+    const cycles = cfbDelayUs / SUBCARRIER_CYCLE_US
+    expect(cycles).toBeCloseTo(Math.round(cycles), 6)
+  })
 
   test('a clean mixer leaves no loop, no wobble and deck B locked', () => {
     const engine = opened()
-    pickIn('Mixer', 'unlocked deck')
+    pickIn('Mixer', 'ring echoes')
     pickIn('Mixer', 'clean')
-    const { cfbMix, fbMix, bGenlock, bGain } = engine.getControls()
-    expect([cfbMix, fbMix, bGenlock, bGain]).toEqual([0, 0, 1, 1])
+    const { cfbMix, bGenlock, bGain, aGain } = engine.getControls()
+    expect([cfbMix, bGenlock, bGain, aGain]).toEqual([0, 1, 1, 1])
     expect(engine.getModSlots()).toEqual([])
   })
 
-  test('keeps the fill when the mixer patch changes', () => {
+  test('slipping genlock fills the hole from the store and retakes the backdrop', () => {
     const engine = opened()
-    pickIn('Fill', 'freeze')
-    pickIn('Mixer', 'two loops')
-    expect(engine.getControls().bKeyFill).toBe(3)
+    engine.retakeFreeze.mockClear()
+    pickIn('Mixer', 'slipping genlock')
+    const { bKeyFill, cfbHold, bGenlock } = engine.getControls()
+    expect([bKeyFill, bGenlock]).toEqual([2, 1])
+    expect((cfbHold + 1) % 2).toBe(0)
+    expect(engine.retakeFreeze).toHaveBeenCalled()
+  })
+
+  test('every mixer patch keeps the keyer cutting', () => {
+    const engine = opened()
+    for (const name of [
+      'clean',
+      'colour loop',
+      'ring echoes',
+      'slipping genlock',
+      'unlocked deck',
+    ]) {
+      pickIn('Mixer', name)
+      expect(engine.getControls().bKey, name).toBe(1)
+    }
   })
 })

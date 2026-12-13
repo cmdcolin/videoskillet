@@ -51,8 +51,9 @@
       Webb's Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B
       wherever its colour falls inside a wedge of hue round the backing, and the
       nebula shows through the hole. The Mixer choice patches the rest of the
-      vision mixer round the key: a feedback loop on the colour wire, echoes
-      through a ring modulator, a camera loop, or deck B off house sync.
+      vision mixer round the key: a feedback loop on the colour wire, a deck B
+      that slips its genlock, deck B off house sync, or ring-modulated echoes on
+      top of that.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -113,6 +114,23 @@
         max,
       })
 
+      const FILLS = {
+        backdrop: {
+          bKeyFill: 0,
+          bKeyFillFraming: 0,
+          bKeyFillHueDeg: 0,
+          bKeyFillMixA: 0,
+          cfbHold: 0,
+        },
+        store: {
+          bKeyFill: 2,
+          bKeyFillFraming: 1,
+          bKeyFillHueDeg: 30,
+          bKeyFillMixA: 0,
+          cfbHold: 3,
+        },
+      }
+
       const MIXER_AT_REST = {
         aGain: 1,
         bGain: 1,
@@ -140,6 +158,9 @@
         cfbGenlock: 0,
         cfbFraming: 0,
         cfbReturn: 0,
+        bWanderUs: 0,
+        bCaptureUs: 2,
+        ...FILLS.backdrop,
       }
 
       const ECHOES = {
@@ -154,6 +175,15 @@
         cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
         chromaGain: 1.4,
         crtSat: 1.2,
+      }
+
+      const UNLOCKED = {
+        bGenlock: 0,
+        bGain: 0.6,
+        aGain: 0.7,
+        bDetuneHz: 8,
+        bLineHz: 0.4,
+        chromaGain: 1.5,
       }
 
       const MIXER = [
@@ -179,6 +209,7 @@
           name: 'ring echoes',
           patch: {
             ...MIXER_AT_REST,
+            ...UNLOCKED,
             ...ECHOES,
             cfbRing: 1,
             cfbRingSrc: 1,
@@ -187,48 +218,20 @@
           mod: [wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200])],
         },
         {
-          name: 'two loops',
+          name: 'slipping genlock',
           patch: {
             ...MIXER_AT_REST,
-            chromaGain: 1.6,
-            ycDelayNs: 420,
-            fbMix: 0.6,
-            fbRotateDeg: 0.25,
-            fbGain: 1.04,
-            fbFocus: 0,
-            cfbMix: 0.92,
-            cfbGain: 1.14,
-            cfbDelayUs: 0.8,
-            cfbLines: 2,
-            cfbKey: -1,
-            cfbKeyLevel: 32,
-            cfbKeySoft: 14,
-            cfbRing: 1,
-            cfbRingSrc: 1,
-            cfbCarrierKHz: 6,
-            cfbGenlock: 1,
-          },
-          mod: [
-            wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200]),
-            wobble(2, 'ycDelayNs', 'lorenz', 0.2, 0.1, [-3360, 3360]),
-          ],
-        },
-        {
-          name: 'unlocked deck',
-          patch: {
-            ...MIXER_AT_REST,
-            bGenlock: 0,
-            bGain: 0.6,
-            aGain: 0.7,
-            bDetuneHz: 8,
-            bLineHz: 0.4,
+            ...FILLS.store,
+            bWanderUs: 6,
+            bCaptureUs: 0.5,
             chromaGain: 1.5,
+            crtSat: 1.2,
           },
           mod: [],
         },
         {
-          name: 'white echoes',
-          patch: { ...MIXER_AT_REST, ...ECHOES },
+          name: 'unlocked deck',
+          patch: { ...MIXER_AT_REST, ...UNLOCKED },
           mod: [],
         },
       ]
@@ -267,18 +270,19 @@
         {
           name: 'Fill',
           options: [
-            ['Backdrop', { bKeyFill: 0, bKeyFillFraming: 0 }],
+            ['Backdrop', FILLS.backdrop],
             [
               'Matte',
               {
+                ...FILLS.backdrop,
                 bKeyFill: 1,
                 bKeyMatteY: 0.3,
                 bKeyMatteHueDeg: 20,
                 bKeyMatteSat: 0.4,
-                bKeyFillFraming: 0,
               },
             ],
-            ['Freeze', { bKeyFill: 3, bKeyFillFraming: 1 }],
+            ['Frame store', FILLS.store],
+            ['Freeze', { ...FILLS.backdrop, bKeyFill: 3, bKeyFillFraming: 1 }],
           ],
           start: 0,
         },

@@ -11,7 +11,7 @@ import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK, WARM_TORN_SHADOWS, wobble } from '../looks'
+import { COLOUR_IN_THE_DARK, wobble } from '../looks'
 import { useNotice } from '../notice'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingPanel'
@@ -36,6 +36,23 @@ const CAMERA_FAILED =
 const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
 
 const SUBCARRIER_CYCLE_US = 1 / 3.579545
+
+const FILLS = {
+  backdrop: {
+    bKeyFill: 0,
+    bKeyFillFraming: 0,
+    bKeyFillHueDeg: 0,
+    bKeyFillMixA: 0,
+    cfbHold: 0,
+  },
+  store: {
+    bKeyFill: 2,
+    bKeyFillFraming: 1,
+    bKeyFillHueDeg: 30,
+    bKeyFillMixA: 0,
+    cfbHold: 3,
+  },
+}
 
 const MIXER_AT_REST = {
   aGain: DEFAULT_CONTROLS.aGain,
@@ -64,6 +81,9 @@ const MIXER_AT_REST = {
   cfbGenlock: DEFAULT_CONTROLS.cfbGenlock,
   cfbFraming: DEFAULT_CONTROLS.cfbFraming,
   cfbReturn: DEFAULT_CONTROLS.cfbReturn,
+  bWanderUs: DEFAULT_CONTROLS.bWanderUs,
+  bCaptureUs: DEFAULT_CONTROLS.bCaptureUs,
+  ...FILLS.backdrop,
 }
 
 const ECHOES = {
@@ -89,6 +109,15 @@ const CARRIER_WANDERS = wobble(
   [-200, 200],
 )
 
+const UNLOCKED = {
+  bGenlock: 0,
+  bGain: 0.6,
+  aGain: 0.7,
+  bDetuneHz: 8,
+  bLineHz: 0.4,
+  chromaGain: 1.5,
+}
+
 const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'clean', patch: MIXER_AT_REST, mod: [] },
   {
@@ -100,6 +129,7 @@ const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
     label: 'ring echoes',
     patch: {
       ...MIXER_AT_REST,
+      ...UNLOCKED,
       ...ECHOES,
       cfbRing: 1,
       cfbRingSrc: 1,
@@ -108,24 +138,18 @@ const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
     mod: [CARRIER_WANDERS],
   },
   {
-    label: 'two loops',
-    patch: { ...MIXER_AT_REST, ...WARM_TORN_SHADOWS.patch },
-    mod: WARM_TORN_SHADOWS.mod ?? [],
-  },
-  {
-    label: 'unlocked deck',
+    label: 'slipping genlock',
     patch: {
       ...MIXER_AT_REST,
-      bGenlock: 0,
-      bGain: 0.6,
-      aGain: 0.7,
-      bDetuneHz: 8,
-      bLineHz: 0.4,
+      ...FILLS.store,
+      bWanderUs: 6,
+      bCaptureUs: 0.5,
       chromaGain: 1.5,
+      crtSat: 1.2,
     },
     mod: [],
   },
-  { label: 'white echoes', patch: { ...MIXER_AT_REST, ...ECHOES }, mod: [] },
+  { label: 'unlocked deck', patch: { ...MIXER_AT_REST, ...UNLOCKED }, mod: [] },
 ]
 
 const OPENS_ON = MIXER[1]!
@@ -159,19 +183,26 @@ const KEYER: readonly LabOption[] = [
 ]
 
 const FILL: readonly LabOption[] = [
-  { label: 'backdrop', patch: { bKeyFill: 0, bKeyFillFraming: 0 } },
+  { label: 'backdrop', patch: FILLS.backdrop },
   {
     label: 'matte',
     patch: {
+      ...FILLS.backdrop,
       bKeyFill: 1,
       bKeyMatteY: 0.3,
       bKeyMatteHueDeg: 20,
       bKeyMatteSat: 0.4,
-      bKeyFillFraming: 0,
     },
   },
-  { label: 'freeze', patch: { bKeyFill: 3, bKeyFillFraming: 1 } },
+  { label: 'frame store', patch: FILLS.store },
+  {
+    label: 'freeze',
+    patch: { ...FILLS.backdrop, bKeyFill: 3, bKeyFillFraming: 1 },
+  },
 ]
+
+const FILL_IS = ['bKeyFill'] as const
+const FRAME_STORE = 2
 
 const SIDEWAYS: PadAxis = {
   key: 'cfbDelayUs',
@@ -356,7 +387,10 @@ export function ChromakeyPanel({
           name="Mixer"
           options={MIXER}
           by={MIXER_IS}
-          onPick={index => engine.setModSlots([...MIXER[index]!.mod])}
+          onPick={index => {
+            engine.setModSlots([...MIXER[index]!.mod])
+            engine.retakeFreeze()
+          }}
         />
         <PatchBench>
           {(patchBench, board) =>
@@ -372,7 +406,15 @@ export function ChromakeyPanel({
             )
           }
         </PatchBench>
-        <LabSwitch name="Fill" options={FILL} />
+        <LabSwitch
+          name="Fill"
+          options={FILL}
+          by={FILL_IS}
+          onPick={index => {
+            if (FILL[index]!.patch.bKeyFill === FRAME_STORE)
+              engine.retakeFreeze()
+          }}
+        />
         <LabSwitch name="Edge" options={EDGE} />
         <LabSwitch name="Key path" options={KEY_PATH} />
       </DrawingBench>
