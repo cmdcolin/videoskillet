@@ -209,14 +209,11 @@ export class AudioState {
   // shares this object's context, which a tap already made running, so a
   // recorder need not start a context of its own outside a tap.
   tap(): InputTap | null {
-    return this.tapOf(this.input)
-  }
-
-  // What the speakers play: the clips, the reverb, the buzz and a picked file.
-  // Null until something has built the graph, which is also until anything
-  // could be heard.
-  heard(): InputTap | null {
-    return this.tapOf(this.graph?.bus ?? null)
+    const g = this.graph
+    const src = this.input
+    return src === null || g === null
+      ? null
+      : { context: g.ctx, listen: node => wire(src, node) }
   }
 
   // What a take records. The output latency is read as the take starts and
@@ -234,12 +231,6 @@ export class AudioState {
             return wire(g.take, node)
           },
         }
-  }
-
-  private tapOf(src: AudioNode | null): InputTap | null {
-    const g = this.graph
-    if (src === null || g === null) return null
-    return { context: g.ctx, listen: node => wire(src, node) }
   }
 
   // Build the graph on first use and size the analysis buffers to it, shared by
