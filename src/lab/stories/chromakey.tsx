@@ -85,7 +85,7 @@ const FILL: readonly LabOption[] = [
       bKeyFill: 2,
       cfbHold: 8,
       bKeyFillHueDeg: 30,
-      bKeyFillMixA: 0.1,
+      bKeyFillMixA: 0,
       bKeyFillFraming: 1,
     },
   },

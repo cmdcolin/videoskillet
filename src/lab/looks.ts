@@ -116,7 +116,7 @@ export const HELD_GHOSTS: Look = {
     cfbHold: 29,
     cfbFraming: 1,
     cfbKey: -0.8,
-    cfbKeyLevel: 35,
+    cfbKeyLevel: 50,
     cfbKeySoft: 10,
     cfbKeyExt: 1,
   },

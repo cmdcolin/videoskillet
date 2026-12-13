@@ -9,11 +9,12 @@ import type { StoryProps } from '../story'
 const SECOND_STATION = 7
 const HAND_ON_POT = 0.5
 const WIGGLED_CLIP = 2
+const TWO_ON_ONE_TERMINATOR = 2 / 3
 
 const START = {
   ...DEFAULT_CONTROLS,
-  aGain: 1,
-  bGain: 1,
+  aGain: TWO_ON_ONE_TERMINATOR,
+  bGain: TWO_ON_ONE_TERMINATOR,
   bGenlock: 0,
   mixPot: 0,
 }
