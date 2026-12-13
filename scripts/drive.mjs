@@ -95,7 +95,11 @@ export function installHelpers() {
             ? byText(t.text)
             : t.title !== undefined
               ? document.querySelector(`[title^=${JSON.stringify(t.title)}]`)
-              : document.querySelector(t.selector)
+              : t.shown === true
+                ? ([...document.querySelectorAll(t.selector)].find(
+                    el => el.getClientRects().length > 0,
+                  ) ?? null)
+                : document.querySelector(t.selector)
   }
 
   const need = target => {

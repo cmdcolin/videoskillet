@@ -167,8 +167,11 @@ export const SPECS = [
       video_feedback_open_phase: 'Channel',
       video_feedback_open_group: 'VHS colour & tracking',
     },
-    // The first ? in the panel belongs to the one group left open above.
-    actions: [{ click: { selector: 'button[title="what does this do?"]' } }],
+    actions: [
+      {
+        click: { selector: 'button[title="what does this do?"]', shown: true },
+      },
+    ],
   }),
   // The map is a 304x34 row in a 360px panel, so the box is most of what tells
   // you where to look for it.
