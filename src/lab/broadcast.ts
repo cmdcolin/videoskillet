@@ -118,16 +118,17 @@ export function useBackdrop(
   }, [url])
 }
 
-// A clip on the engine's B input straight from the bucket, for a story that
-// keys it over input A.
-export function useForeground(engine: Engine, url: string) {
+// A clip from the bucket or a camera's stream on the engine's B input, for a
+// story that keys it over input A.
+export function useForeground(engine: Engine, from: string | MediaStream) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
 
   useEffect(() => {
     const failed = () => notice(PICTURE_FAILED)
     video.addEventListener('error', failed)
-    video.src = url
+    if (typeof from === 'string') video.src = from
+    else video.srcObject = from
     void video.play().catch(() => {})
     engine.setVideoSourceB(video)
     engine.setSourceBEnabled(true)
@@ -136,10 +137,13 @@ export function useForeground(engine: Engine, url: string) {
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
       video.pause()
+      video.srcObject = null
       video.removeAttribute('src')
       video.load()
     }
-  }, [engine, url, video, notice])
+  }, [engine, from, video, notice])
+
+  return video
 }
 
 export function useBroadcast(

@@ -1,9 +1,19 @@
+import { useEffect, useState } from 'react'
+
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ChromaKeyBends, LabSwitch } from '../../ui/LabDiagram'
+import {
+  ChromaKeyBends,
+  LabChoice,
+  LabSwitch,
+  PatchBench,
+} from '../../ui/LabDiagram'
+import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import styles from '../lab.module.css'
+import { useNotice } from '../notice'
 import { DrawingBench } from './DrawingPanel'
 
+import type { Controls } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
@@ -12,6 +22,14 @@ const NEBULA = `${LAB}/cosmic-cliffs.jpg`
 const GREEN_SCREEN = `${LAB}/dervish-green-screen${SUFFIX}`
 
 const BACKING_HUE = 252
+const CAMERA_WEDGE = 25
+const SAMPLE = { width: 96, height: 72 }
+const SAMPLE_RETRY_MS = 300
+const NEARLY_GREY = 0.03
+
+const CAMERA_FAILED =
+  'The camera did not open. Allow this page to use a camera and pick Your camera again.'
+const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
 
 const STROBE = {
   bKeyFill: 2,
@@ -114,13 +132,105 @@ const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
 ]
 
+function useCamera() {
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const notice = useNotice()
+
+  useEffect(() => () => stream?.getTracks().forEach(t => t.stop()), [stream])
+
+  const open = () => {
+    if (!window.isSecureContext) notice(NEEDS_SECURE)
+    else
+      navigator.mediaDevices
+        .getUserMedia({ video: true })
+        .then(setStream, () => notice(CAMERA_FAILED))
+  }
+
+  return { stream, open, close: () => setStream(null) }
+}
+
+type Backing = ReturnType<typeof backingOf>
+
+const sampled = (video: HTMLVideoElement) => {
+  const canvas = new OffscreenCanvas(SAMPLE.width, SAMPLE.height)
+  const g = canvas.getContext('2d', { willReadFrequently: true })
+  if (g === null) return null
+  g.drawImage(video, 0, 0, SAMPLE.width, SAMPLE.height)
+  const { data } = g.getImageData(0, 0, SAMPLE.width, SAMPLE.height)
+  return backingOf(data, SAMPLE.width, SAMPLE.height)
+}
+
+const reading = ({ hueDeg, saturation }: Backing) =>
+  `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the camera’s noise flickers in and out of the key.' : ''}`
+
+// Deck B's picture, and the keyer's setup to go with it. The camera gets the
+// colour round the edges of its first frames as the backing, the way a
+// keyer's auto setup samples a backing, and the dervish gets his green back.
+function DeckB({
+  video,
+  camera,
+  patchBench,
+}: {
+  video: HTMLVideoElement
+  camera: ReturnType<typeof useCamera>
+  patchBench: (patch: Partial<Controls>) => void
+}) {
+  const [backing, setBacking] = useState<Backing | null>(null)
+  const live = camera.stream !== null
+
+  useEffect(() => {
+    let timer = 0
+    const sample = () => {
+      const found = video.videoWidth > 0 ? sampled(video) : null
+      if (found === null) timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
+      else {
+        patchBench({
+          bKeyHueDeg: found.hueDeg,
+          bKeyClip: found.clip,
+          bKeyAcceptDeg: CAMERA_WEDGE,
+        })
+        setBacking(found)
+      }
+    }
+    if (live) timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
+    return () => clearTimeout(timer)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [camera.stream])
+
+  return (
+    <>
+      <LabChoice
+        name="Deck B"
+        options={['dervish', 'your camera']}
+        pressed={index => (index === 1) === live}
+        onPick={index => {
+          if (index === 1) camera.open()
+          else {
+            camera.close()
+            setBacking(null)
+            patchBench({
+              bKeyHueDeg: START.bKeyHueDeg,
+              bKeyClip: START.bKeyClip,
+              bKeyAcceptDeg: START.bKeyAcceptDeg,
+            })
+          }
+        }}
+      />
+      {live && backing !== null && (
+        <p className={styles.padReading}>{reading(backing)}</p>
+      )}
+    </>
+  )
+}
+
 export function ChromakeyPanel({
   engine,
   showPicture,
   showPortrait,
 }: StoryProps) {
   useBackdrop(NEBULA, showPicture, showPortrait)
-  useForeground(engine, GREEN_SCREEN)
+  const camera = useCamera()
+  const video = useForeground(engine, camera.stream ?? GREEN_SCREEN)
   return (
     <>
       <DrawingBench
@@ -129,6 +239,11 @@ export function ChromakeyPanel({
         start={START}
         resets={RESETS}
       >
+        <PatchBench>
+          {patchBench => (
+            <DeckB video={video} camera={camera} patchBench={patchBench} />
+          )}
+        </PatchBench>
         <ChromaKeyBends />
         <LabSwitch name="Keyer" options={KEYER} />
         <LabSwitch name="Fill" options={FILL} />

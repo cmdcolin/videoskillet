@@ -154,7 +154,7 @@ export function ChromaKeyBends() {
           />
 
           <Label x={TRUNK_X - 6} y={TOP_Y - 14}>
-            B on green
+            B
           </Label>
           <Wire
             arrow={arrow}

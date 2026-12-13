@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import { use, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 
 import { atRest, CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
@@ -139,6 +139,53 @@ export interface LabOption {
   patch: Partial<Controls>
 }
 
+const usePatchBench = () => {
+  const store = use(ControlStoreContext)
+  const { writeControls } = useControlsApi()
+  return (patch: Partial<Controls>) =>
+    writeControls({ ...store.get(), ...patch })
+}
+
+// Hands lab code mounted inside a drawing's bench a way to write a patch over
+// it.
+export function PatchBench({
+  children,
+}: {
+  children: (patch: (patch: Partial<Controls>) => void) => ReactNode
+}) {
+  return children(usePatchBench())
+}
+
+// A row of equal choices in the drawings' pill style, for lab code to drive.
+export function LabChoice({
+  name,
+  options,
+  pressed,
+  onPick,
+}: {
+  name: string
+  options: readonly string[]
+  pressed: (index: number) => boolean
+  onPick: (index: number) => void
+}) {
+  return (
+    <div className={own.resets} role="group" aria-label={name}>
+      <span className={own.keysName}>{name}</span>
+      {options.map((option, i) => (
+        <button
+          key={option}
+          type="button"
+          className={own.reset}
+          aria-pressed={pressed(i)}
+          onClick={() => onPick(i)}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function LabSwitch({
   name,
   options,
@@ -147,26 +194,19 @@ export function LabSwitch({
   options: readonly LabOption[]
 }) {
   const board = useControls()
-  const { writeControls } = useControlsApi()
-  const pressed = (patch: Partial<Controls>) =>
-    CONTROL_KEYS.every(
-      key => patch[key] === undefined || patch[key] === board[key],
-    )
+  const patchBench = usePatchBench()
   return (
-    <div className={own.resets} role="group" aria-label={name}>
-      <span className={own.keysName}>{name}</span>
-      {options.map(option => (
-        <button
-          key={option.label}
-          type="button"
-          className={own.reset}
-          aria-pressed={pressed(option.patch)}
-          onClick={() => writeControls({ ...board, ...option.patch })}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
+    <LabChoice
+      name={name}
+      options={options.map(o => o.label)}
+      pressed={i =>
+        CONTROL_KEYS.every(key => {
+          const want = options[i]!.patch[key]
+          return want === undefined || want === board[key]
+        })
+      }
+      onPick={i => patchBench(options[i]!.patch)}
+    />
   )
 }
 
