@@ -56,6 +56,7 @@ export function WarblePanel({
   engine,
   showPicture,
   showPortrait,
+  on,
   setSound,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
@@ -92,8 +93,11 @@ export function WarblePanel({
 
   useEffect(() => {
     engine.applyControls(drawn(volume, regulated))
-    engine.audioState.setVolume(1.5 * volume ** 2)
   }, [engine, volume, regulated])
+
+  useEffect(() => {
+    engine.audioState.setVolume(on ? 1.5 * volume ** 2 : 0)
+  }, [engine, volume, on])
 
   const wire = () => {
     engine.audioState.routeMedia([...tracks, hit], ROOM)

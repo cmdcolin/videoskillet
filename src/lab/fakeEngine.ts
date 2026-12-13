@@ -7,9 +7,9 @@ import type { Engine } from '../core/gpu/pipeline'
 import type { StoryProps } from './story'
 
 export const fakeAudio = () => ({
-  routeMedia: vi.fn(),
-  releaseMedia: vi.fn(),
-  setVolume: vi.fn(),
+  routeMedia: vi.fn<(els: HTMLMediaElement[], room: unknown) => void>(),
+  releaseMedia: vi.fn<(el: HTMLMediaElement) => void>(),
+  setVolume: vi.fn<(level: number) => void>(),
   close: vi.fn(),
 })
 
