@@ -6,8 +6,8 @@ summary:
   key a gymnast, a skater or a spacecraft over anything without a green screen.
 image: /blog/alpha-gymnast-carousel-poster.webp
 imageAlt:
-  'A ribbon gymnast cut out of her background and keyed over a night carousel,
-  her ribbon leaving a pile of fading coloured copies.'
+  A ribbon gymnast keyed over a night carousel, facing us inside rings of fading
+  coloured copies of her ribbon.
 look: '#vurl=https://myloveydove.com/videoskillet/sources/paris-carousel.webm&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:4,bKeyFillMixA:0.1,bKeyFillHueDeg:20'
 ---
 
