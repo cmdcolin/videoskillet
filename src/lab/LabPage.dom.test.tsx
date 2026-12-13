@@ -95,4 +95,16 @@ describe('the lab address', () => {
         .getAttribute('aria-expanded'),
     ).toBe('true')
   })
+
+  test.each(['constructor', '__proto__', 'degauss', 'snowline'])(
+    'shows the first story for #story=%s and says so in the address',
+    id => {
+      location.hash = `#story=${id}&set=walnut`
+      render(<LabPage />)
+      expect(location.hash).toBe('#story=clicker&set=walnut')
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+        'TV with a remote',
+      )
+    },
+  )
 })

@@ -25,12 +25,13 @@ const CODE_KEY = 'lab-code'
 const storyFromHash = () => {
   const asked = readParam('story')
   const { id, params } = resolveStory(asked ?? STORIES[0]!.id)
-  if (asked !== null && asked !== id) {
-    writeParam('story', id)
+  const shown = STORIES.some(s => s.id === id) ? id : STORIES[0]!.id
+  if (asked !== null && asked !== shown) {
+    writeParam('story', shown)
     for (const [name, value] of Object.entries(params ?? {}))
       writeParam(name, value)
   }
-  return id
+  return shown
 }
 
 const codeOpenAtStart = () => {
