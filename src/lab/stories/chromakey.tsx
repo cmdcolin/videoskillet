@@ -13,13 +13,11 @@ import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wobble } from '../looks'
 import { useNotice } from '../notice'
-import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingPanel'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
-import type { PadAxis } from '../XYPad'
 
 const LAB = 'https://myloveydove.com/videoskillet/lab'
 const NEBULA = `${LAB}/cosmic-cliffs.jpg`
@@ -42,6 +40,13 @@ const FILLS = {
     bKeyFill: 0,
     bKeyFillFraming: 0,
     bKeyFillHueDeg: 0,
+    bKeyFillMixA: 0,
+    cfbHold: 0,
+  },
+  freeze: {
+    bKeyFill: 3,
+    bKeyFillFraming: 1,
+    bKeyFillHueDeg: 20,
     bKeyFillMixA: 0,
     cfbHold: 0,
   },
@@ -86,16 +91,19 @@ const MIXER_AT_REST = {
   ...FILLS.backdrop,
 }
 
-const ECHOES = {
+const RING_LOOP = {
   cfbMix: 0.97,
-  cfbGain: 1,
-  cfbKey: 0.8,
-  cfbKeyLevel: 62,
+  cfbGain: 1.15,
+  cfbKey: -0.8,
+  cfbKeyLevel: 45,
   cfbKeySoft: 4,
   cfbGenlock: 1,
   cfbFraming: 1,
   cfbLines: -6,
   cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
+  cfbRing: 1,
+  cfbRingSrc: 1,
+  cfbCarrierKHz: 6,
   chromaGain: 1.4,
   crtSat: 1.2,
 }
@@ -109,33 +117,12 @@ const CARRIER_WANDERS = wobble(
   [-200, 200],
 )
 
-const UNLOCKED = {
-  bGenlock: 0,
-  bGain: 0.6,
-  aGain: 0.7,
-  bDetuneHz: 8,
-  bLineHz: 0.4,
-  chromaGain: 1.5,
-}
-
 const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'clean', patch: MIXER_AT_REST, mod: [] },
   {
     label: 'colour loop',
     patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
     mod: COLOUR_IN_THE_DARK.mod ?? [],
-  },
-  {
-    label: 'ring echoes',
-    patch: {
-      ...MIXER_AT_REST,
-      ...UNLOCKED,
-      ...ECHOES,
-      cfbRing: 1,
-      cfbRingSrc: 1,
-      cfbCarrierKHz: 6,
-    },
-    mod: [CARRIER_WANDERS],
   },
   {
     label: 'slipping genlock',
@@ -149,7 +136,11 @@ const MIXER: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
     },
     mod: [],
   },
-  { label: 'unlocked deck', patch: { ...MIXER_AT_REST, ...UNLOCKED }, mod: [] },
+  {
+    label: 'ring mod loop',
+    patch: { ...MIXER_AT_REST, ...RING_LOOP },
+    mod: [CARRIER_WANDERS],
+  },
 ]
 
 const OPENS_ON = MIXER[1]!
@@ -195,32 +186,13 @@ const FILL: readonly LabOption[] = [
     },
   },
   { label: 'frame store', patch: FILLS.store },
-  {
-    label: 'freeze',
-    patch: { ...FILLS.backdrop, bKeyFill: 3, bKeyFillFraming: 1 },
-  },
+  { label: 'freeze', patch: FILLS.freeze },
 ]
 
 const FILL_IS = ['bKeyFill'] as const
 const FRAME_STORE = 2
-
-const SIDEWAYS: PadAxis = {
-  key: 'cfbDelayUs',
-  low: 'echoes stay',
-  high: 'echoes drift right',
-  min: 0,
-  max: 16 * SUBCARRIER_CYCLE_US,
-  step: SUBCARRIER_CYCLE_US,
-}
-
-const UPWARDS: PadAxis = {
-  key: 'cfbLines',
-  low: 'echoes fall',
-  high: 'echoes rise',
-  min: 24,
-  max: -24,
-  step: 2,
-}
+const FREEZE = 3
+const STAMP_MS = 50
 
 const EDGE: readonly LabOption[] = [
   { label: 'none', patch: { bKeyEdge: 0 } },
@@ -392,20 +364,6 @@ export function ChromakeyPanel({
             engine.retakeFreeze()
           }}
         />
-        <PatchBench>
-          {(patchBench, board) =>
-            board.cfbMix > 0 &&
-            board.cfbKey > 0 && (
-              <XYPad
-                label="Echoes"
-                x={SIDEWAYS}
-                y={UPWARDS}
-                at={{ x: board.cfbDelayUs, y: board.cfbLines }}
-                onMove={at => patchBench({ cfbDelayUs: at.x, cfbLines: at.y })}
-              />
-            )
-          }
-        </PatchBench>
         <LabSwitch
           name="Fill"
           options={FILL}
@@ -415,6 +373,26 @@ export function ChromakeyPanel({
               engine.retakeFreeze()
           }}
         />
+        <PatchBench>
+          {(patchBench, board) =>
+            board.bKeyFill === FREEZE && (
+              <div className={styles.row}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    patchBench({ bKeyFill: FRAME_STORE })
+                    window.setTimeout(
+                      () => patchBench({ bKeyFill: FREEZE }),
+                      STAMP_MS,
+                    )
+                  }}
+                >
+                  Stamp him in
+                </button>
+              </div>
+            )
+          }
+        </PatchBench>
         <LabSwitch name="Edge" options={EDGE} />
         <LabSwitch name="Key path" options={KEY_PATH} />
       </DrawingBench>

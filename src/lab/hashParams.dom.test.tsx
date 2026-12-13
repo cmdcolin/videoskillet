@@ -44,7 +44,7 @@ describe('lab hash params', () => {
 
   test('the feedback loop comes from the hash and falls back to the first', () => {
     expect(loopOpened('#story=feedback&loop=held')).toBe('Held frame')
-    expect(loopOpened('#story=feedback&loop=nonsense')).toBe('Scrambler')
-    expect(loopOpened('#story=feedback')).toBe('Scrambler')
+    expect(loopOpened('#story=feedback&loop=nonsense')).toBe('Colour wire')
+    expect(loopOpened('#story=feedback')).toBe('Colour wire')
   })
 })

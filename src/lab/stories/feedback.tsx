@@ -47,35 +47,6 @@ const PATCHES: readonly {
   hits: readonly Hit[]
 }[] = [
   {
-    slug: 'scrambler',
-    name: 'Scrambler',
-    look: BLINKING_ZEBRA,
-    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. Drag the pad to send the stripes up or down and to scramble harder.',
-    x: {
-      key: 'cfbLines',
-      low: 'stripes fall',
-      high: 'stripes climb',
-      min: -8,
-      max: 8,
-      step: 1,
-    },
-    y: {
-      key: 'scramble',
-      low: 'light scrambling',
-      high: 'heavy scrambling',
-      min: 0.3,
-      max: 0.9,
-      step: 0.01,
-    },
-    hits: [
-      knockTheDelay(2.5, 0.02),
-      {
-        name: 'Smack the set',
-        slot: wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
-      },
-    ],
-  },
-  {
     slug: 'colour',
     name: 'Colour wire',
     look: COLOUR_IN_THE_DARK,
@@ -101,6 +72,35 @@ const PATCHES: readonly {
       {
         name: 'Slam the gain',
         slot: wobble(6, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
+      },
+    ],
+  },
+  {
+    slug: 'scrambler',
+    name: 'Scrambler',
+    look: BLINKING_ZEBRA,
+    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. Drag the pad to send the stripes up or down and to scramble harder.',
+    x: {
+      key: 'cfbLines',
+      low: 'stripes fall',
+      high: 'stripes climb',
+      min: -8,
+      max: 8,
+      step: 1,
+    },
+    y: {
+      key: 'scramble',
+      low: 'light scrambling',
+      high: 'heavy scrambling',
+      min: 0.3,
+      max: 0.9,
+      step: 0.01,
+    },
+    hits: [
+      knockTheDelay(2.5, 0.02),
+      {
+        name: 'Smack the set',
+        slot: wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
       },
     ],
   },

@@ -36,6 +36,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   location.hash = ''
+  location.hash = ''
   vi.restoreAllMocks()
 })
 
@@ -73,6 +74,7 @@ describe('a whack on the set', () => {
     ['enhancer', EnhancerPanel, ['enhPeakQ', 'enhPeakBoost']],
     ['rolling picture', SlantrollPanel, ['hDetuneHz', 'vFreqHz']],
   ] as const)('jolts the %s story and heals', (_name, Panel, keys) => {
+    location.hash = '#loop=scrambler'
     const engine = fakeEngine()
     const { whack } = mount(Panel, engine)
     const rest = engine.getControls()
@@ -99,6 +101,7 @@ describe('a whack on the set', () => {
   })
 
   test('opens the feedback loop', () => {
+    location.hash = '#loop=scrambler'
     const engine = fakeEngine()
     const { whack } = mount(FeedbackPanel, engine)
     whack()

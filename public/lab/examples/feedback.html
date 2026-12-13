@@ -150,28 +150,6 @@
 
       const LOOPS = [
         {
-          name: 'Scrambler',
-          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. The two sliders send the stripes up or down and scramble harder.',
-          pad: [
-            ['cfbLines', 'Stripes fall or climb', -8, 8, 1],
-            ['scramble', 'Scrambling', 0.3, 0.9, 0.01],
-          ],
-          patch: {
-            ...SCRAMBLED_LOOP,
-            hDetuneHz: 6,
-            scramble: 0.5,
-            scrambleMode: 6,
-          },
-          hits: [
-            ['Knock the delay', 5],
-            ['Smack the set', 6],
-          ],
-          mod: [
-            knockTheDelay(2.5, 0.02),
-            wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
-          ],
-        },
-        {
           name: 'Colour wire',
           says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
           pad: [
@@ -192,6 +170,28 @@
             DELAY_WALKS,
             knockTheDelay(1.5, 0.04),
             wobble(6, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
+          ],
+        },
+        {
+          name: 'Scrambler',
+          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. The two sliders send the stripes up or down and scramble harder.',
+          pad: [
+            ['cfbLines', 'Stripes fall or climb', -8, 8, 1],
+            ['scramble', 'Scrambling', 0.3, 0.9, 0.01],
+          ],
+          patch: {
+            ...SCRAMBLED_LOOP,
+            hDetuneHz: 6,
+            scramble: 0.5,
+            scrambleMode: 6,
+          },
+          hits: [
+            ['Knock the delay', 5],
+            ['Smack the set', 6],
+          ],
+          mod: [
+            knockTheDelay(2.5, 0.02),
+            wobble(6, 'hvSagUs', 'trig', 1.5, 0.15, [-100, 100]),
           ],
         },
         {

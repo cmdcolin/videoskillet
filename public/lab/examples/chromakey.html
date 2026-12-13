@@ -52,8 +52,8 @@
       wherever its colour falls inside a wedge of hue round the backing, and the
       nebula shows through the hole. The Mixer choice patches the rest of the
       vision mixer round the key: a feedback loop on the colour wire, a deck B
-      that slips its genlock, deck B off house sync, or ring-modulated echoes on
-      top of that.
+      that slips its genlock, or a ring-modulated loop in the shadows. Switch
+      the keyer to inverted under any of them and the fill shows inside him.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -77,19 +77,6 @@
         value="40"
       />
       <output id="bKeyAcceptDegOut"></output>
-      <label for="cfbDelayUs">Echoes drift right</label>
-      <input
-        id="cfbDelayUs"
-        type="range"
-        min="0"
-        max="4.4698"
-        step="0.27937"
-        value="0.419"
-      />
-      <output id="cfbDelayUsOut"></output>
-      <label for="cfbLines">Echoes rise or fall</label>
-      <input id="cfbLines" type="range" min="-24" max="24" step="2" value="2" />
-      <output id="cfbLinesOut"></output>
     </div>
     <div class="controls" id="choices"></div>
     <p id="status"></p>
@@ -119,6 +106,13 @@
           bKeyFill: 0,
           bKeyFillFraming: 0,
           bKeyFillHueDeg: 0,
+          bKeyFillMixA: 0,
+          cfbHold: 0,
+        },
+        freeze: {
+          bKeyFill: 3,
+          bKeyFillFraming: 1,
+          bKeyFillHueDeg: 20,
           bKeyFillMixA: 0,
           cfbHold: 0,
         },
@@ -163,27 +157,21 @@
         ...FILLS.backdrop,
       }
 
-      const ECHOES = {
+      const RING_LOOP = {
         cfbMix: 0.97,
-        cfbGain: 1,
-        cfbKey: 0.8,
-        cfbKeyLevel: 62,
+        cfbGain: 1.15,
+        cfbKey: -0.8,
+        cfbKeyLevel: 45,
         cfbKeySoft: 4,
         cfbGenlock: 1,
         cfbFraming: 1,
         cfbLines: -6,
         cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
+        cfbRing: 1,
+        cfbRingSrc: 1,
+        cfbCarrierKHz: 6,
         chromaGain: 1.4,
         crtSat: 1.2,
-      }
-
-      const UNLOCKED = {
-        bGenlock: 0,
-        bGain: 0.6,
-        aGain: 0.7,
-        bDetuneHz: 8,
-        bLineHz: 0.4,
-        chromaGain: 1.5,
       }
 
       const MIXER = [
@@ -206,18 +194,6 @@
           mod: [wobble(2, 'cfbDelayUs', 'lorenz', 0.3, 0.0006, [0, 63])],
         },
         {
-          name: 'ring echoes',
-          patch: {
-            ...MIXER_AT_REST,
-            ...UNLOCKED,
-            ...ECHOES,
-            cfbRing: 1,
-            cfbRingSrc: 1,
-            cfbCarrierKHz: 6,
-          },
-          mod: [wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200])],
-        },
-        {
           name: 'slipping genlock',
           patch: {
             ...MIXER_AT_REST,
@@ -230,9 +206,9 @@
           mod: [],
         },
         {
-          name: 'unlocked deck',
-          patch: { ...MIXER_AT_REST, ...UNLOCKED },
-          mod: [],
+          name: 'ring mod loop',
+          patch: { ...MIXER_AT_REST, ...RING_LOOP },
+          mod: [wobble(3, 'cfbCarrierKHz', 'lorenz', 0.2, 0.04, [-200, 200])],
         },
       ]
 
@@ -282,7 +258,7 @@
               },
             ],
             ['Frame store', FILLS.store],
-            ['Freeze', { ...FILLS.backdrop, bKeyFill: 3, bKeyFillFraming: 1 }],
+            ['Freeze', FILLS.freeze],
           ],
           start: 0,
         },
@@ -366,8 +342,6 @@
       const SLIDERS = [
         ['bKeyHueDeg', '°'],
         ['bKeyAcceptDeg', '°'],
-        ['cfbDelayUs', ' µs'],
-        ['cfbLines', ' lines'],
       ]
 
       const showSlider = ([key, unit]) => {
