@@ -2,7 +2,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app'
 import { Timestamp, getFirestore } from 'firebase-admin/firestore'
 import { afterAll, describe, expect, it } from 'vitest'
 
-import { digest, gather } from './digest.js'
+import { digest, gather, worthMailing } from './digest.js'
 
 const at = iso => Timestamp.fromDate(new Date(iso))
 
@@ -224,6 +224,18 @@ describe('digest of errors', () => {
     )
     expect(text).toContain('vendor=arm arch=valhall')
     expect(text).toContain('…and 2 more in the errorReports collection.')
+  })
+})
+
+describe('worthMailing', () => {
+  it('drops a device loss or hang the engine replaced', () => {
+    expect(worthMailing(error({ kind: 'lost', fatal: false }))).toBe(false)
+    expect(worthMailing(error({ kind: 'hung', fatal: false }))).toBe(false)
+  })
+
+  it('keeps fatal faults and other errors', () => {
+    expect(worthMailing(error({ kind: 'lost', fatal: true }))).toBe(true)
+    expect(worthMailing(error({ kind: 'script', fatal: false }))).toBe(true)
   })
 })
 

@@ -6,7 +6,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import nodemailer from 'nodemailer'
 
-import { digest, gather } from './digest.js'
+import { digest, gather, worthMailing } from './digest.js'
 import {
   APPS,
   returningOrFailure,
@@ -58,7 +58,12 @@ export const takeDigest = onSchedule(
   async event => {
     const end = new Date(event.scheduleTime)
     const takes = await gather(getFirestore(), end)
-    const errors = await gather(getFirestore(), end, 'errorReports')
+    const errors = await gather(
+      getFirestore(),
+      end,
+      'errorReports',
+      worthMailing,
+    )
     if (takes.total + errors.total === 0) return
     await mailer().sendMail({
       from: GMAIL,

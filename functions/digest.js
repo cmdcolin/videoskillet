@@ -3,21 +3,35 @@ import { Timestamp } from 'firebase-admin/firestore'
 const HOUR = 60 * 60 * 1000
 const SHOWN = 50
 
+const SCANNED = 500
+
 // The reports in `collection` from the hour before `end`, oldest first, the
-// first SHOWN of them, and how many there were in all.
-export async function gather(db, end, collection = 'takeReports') {
+// first SHOWN of them, and how many there were in all. With `keep`, only the
+// reports it accepts count, out of the first SCANNED of the hour.
+export async function gather(
+  db,
+  end,
+  collection = 'takeReports',
+  keep = () => true,
+) {
   const hour = db
     .collection(collection)
     .where('sat', '>=', Timestamp.fromMillis(end.getTime() - HOUR))
     .where('sat', '<', Timestamp.fromDate(end))
   const total = (await hour.count().get()).data().count
   if (total === 0) return { reports: [], total }
-  const shown = await hour.orderBy('sat').limit(SHOWN).get()
-  return {
-    reports: shown.docs.map(d => ({ ...d.data(), sat: d.data().sat.toDate() })),
-    total,
-  }
+  const scanned = await hour.orderBy('sat').limit(SCANNED).get()
+  const kept = scanned.docs
+    .map(d => ({ ...d.data(), sat: d.data().sat.toDate() }))
+    .filter(keep)
+  return { reports: kept.slice(0, SHOWN), total: kept.length }
 }
+
+// A device loss or hang the engine replaced on its own is the app working as
+// designed, most often a phone reclaiming the GPU from a hidden tab. It stays
+// in the errorReports collection and stays out of the email.
+export const worthMailing = r =>
+  r.fatal === true || (r.kind !== 'lost' && r.kind !== 'hung')
 
 // The email: one block per report, and a count of any past the ones it lists.
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`

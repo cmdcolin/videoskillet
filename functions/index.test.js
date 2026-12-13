@@ -13,6 +13,7 @@ vi.mock('nodemailer', () => ({
 vi.mock('./digest.js', () => ({
   gather: vi.fn(() => Promise.resolve({ reports: ['r'], total: 1 })),
   digest: () => ({ subject: 's', text: 't' }),
+  worthMailing: () => true,
 }))
 
 const RUN = { jobName: 'take-digest', scheduleTime: '2026-10-30T11:00:00.000Z' }
