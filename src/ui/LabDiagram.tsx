@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 
 import { atRest, DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
@@ -36,9 +36,13 @@ export { SyncBends } from './SyncDiagram'
 const NONE = new Set<never>()
 const nothing = () => {}
 
-function bench(start: Controls, onChange: (controls: Controls) => void) {
+function bench(start: Controls) {
   const listeners = new Listeners()
   let board = start
+  let onChange: (controls: Controls) => void = nothing
+  const follow = (next: (controls: Controls) => void) => {
+    onChange = next
+  }
   const write = (next: Controls) => {
     board = next
     listeners.emit()
@@ -73,7 +77,7 @@ function bench(start: Controls, onChange: (controls: Controls) => void) {
     landCard: nothing,
     startFault: () => undefined,
   }
-  return { store, api }
+  return { store, api, follow }
 }
 
 export interface LabReset {
@@ -167,7 +171,8 @@ export function LabDrawing({
   onChange: (controls: Controls) => void
   children: ReactNode
 }) {
-  const [{ store, api }] = useState(() => bench(start, onChange))
+  const [{ store, api, follow }] = useState(() => bench(start))
+  useLayoutEffect(() => follow(onChange))
   const board = useSyncExternalStore(store.subscribe, store.get)
   const [touched, setTouched] = useState(false)
   const [held, setHeld] = useState<ReadonlyMap<string, Controls>>(

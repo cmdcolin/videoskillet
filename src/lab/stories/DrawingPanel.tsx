@@ -58,7 +58,8 @@ export function DrawingBench({
   useEffect(() => {
     engine.applyControls(adapt(start))
     engine.setModSlots([])
-  }, [engine, start, adapt])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
 
   return (
     <div className={styles.drawing}>

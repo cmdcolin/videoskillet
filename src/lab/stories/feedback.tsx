@@ -66,11 +66,13 @@ export function FeedbackPanel({
 
   useEffect(() => {
     wear(engine, patch.look)
-  }, [engine, patch])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [patch])
 
   useEffect(() => {
     engine.applyControls(fed(patch.look, amount))
-  }, [engine, patch, amount])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [patch, amount])
 
   return (
     <div className={styles.booth}>

@@ -89,7 +89,8 @@ export function WarblePanel({
       engine.audioState.routeMedia([], ROOM)
       engine.audioState.setVolume(1)
     }
-  }, [engine, tracks, hit])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [tracks, hit])
 
   useEffect(() => {
     engine.applyControls(drawn(volume, regulated))

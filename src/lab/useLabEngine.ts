@@ -22,6 +22,11 @@ const show = (engine: Engine, picture: Picture | null) => {
   }
 }
 
+export const handOver = (created: Engine, dead: Engine | null) => {
+  carryOver(created, dead)
+  if (dead !== null) created.setModSlots([...dead.getModSlots()])
+}
+
 const fitBackingStore = (canvas: HTMLCanvasElement) => {
   const scale = Math.min(window.devicePixelRatio, 2)
   const w = Math.max(1, Math.round(canvas.clientWidth * scale))
@@ -47,7 +52,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
     ro.observe(canvas)
     const stop = superviseEngine(canvas, {
       adopt: (created, dead) => {
-        carryOver(created, dead)
+        handOver(created, dead)
         show(created, pictureRef.current)
         engineRef.current = created
         window.vf = created

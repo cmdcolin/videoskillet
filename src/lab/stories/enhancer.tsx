@@ -60,7 +60,8 @@ export function EnhancerPanel({
       ...bend.bend(amount),
     })
     engine.setModSlots([])
-  }, [engine, bend, amount])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [bend, amount])
 
   return (
     <div className={styles.booth}>

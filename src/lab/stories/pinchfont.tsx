@@ -57,7 +57,8 @@ export function PinchfontPanel({
   useEffect(() => {
     engine.applyControls(START)
     engine.setModSlots([])
-  }, [engine])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
 
   useEffect(() => {
     engine.setCaption(words)
