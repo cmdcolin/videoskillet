@@ -76,6 +76,10 @@ const CLIPS = [
 
 type Clip = (typeof CLIPS)[number]
 
+const OWN = ['your file', 'your camera']
+const FILE = CLIPS.length
+const CAMERA = CLIPS.length + 1
+
 const BACKING_HUE = 252
 const CAMERA_WEDGE = 25
 const SAMPLE = { width: 96, height: 72 }
@@ -266,10 +270,10 @@ const CLIP_KEY = {
 }
 
 const PERSON_READING =
-  'A segmenter finds you in each frame and hands the keyer your outline on its external key input. The wheel does nothing to this key.'
+  'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The wheel does nothing to this key.'
 
 const reading = ({ hueDeg, saturation }: Backing) =>
-  `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the camera’s noise flickers in and out of the key. Cut by person needs no backing.' : ''}`
+  `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the picture’s noise flickers in and out of the key. Cut by person needs no backing.' : ''}`
 
 interface Cut {
   by: CutBy
@@ -281,6 +285,8 @@ function DeckB({
   camera,
   clip,
   onClip,
+  file,
+  onFile,
   cut,
   onCut,
   patchBench,
@@ -289,12 +295,16 @@ function DeckB({
   camera: ReturnType<typeof useCamera>
   clip: Clip
   onClip: (clip: Clip) => void
+  file: string | null
+  onFile: (file: string | null) => void
   cut: Cut
   onCut: (cut: Cut) => void
   patchBench: (patch: Partial<Controls>) => void
 }) {
   const [sampling, setSampling] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
   const live = camera.stream !== null
+  const own = live || file !== null
 
   useEffect(() => {
     let timer = 0
@@ -306,35 +316,59 @@ function DeckB({
         onCut({ by: 'colour', backing: found })
       }
     }
-    if (live) {
+    if (own) {
       patchBench({ bKeySource: cut.by === 'person' ? 1 : 0 })
       if (cut.by === 'colour')
         timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
     }
     return () => clearTimeout(timer)
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [camera.stream, cut.by, sampling])
+  }, [camera.stream, file, cut.by, sampling])
 
   return (
     <>
       <LabChoice
         name="Deck B"
-        options={[...CLIPS.map(c => c.label), 'your camera']}
+        options={[...CLIPS.map(c => c.label), ...OWN]}
         pressed={index =>
-          live ? index === CLIPS.length : CLIPS[index] === clip
+          live
+            ? index === CAMERA
+            : file !== null
+              ? index === FILE
+              : CLIPS[index] === clip
         }
         onPick={index => {
           const picked = CLIPS[index]
-          if (picked === undefined) camera.open()
-          else {
+          if (index === FILE) input.current?.click()
+          else if (picked === undefined) {
+            onFile(null)
+            camera.open()
+          } else {
             camera.close()
+            onFile(null)
             onClip(picked)
             onCut({ by: cut.by, backing: null })
             patchBench(CLIP_KEY)
           }
         }}
       />
-      {live && (
+      <input
+        ref={input}
+        type="file"
+        accept="video/*"
+        aria-label="Your video for deck B"
+        hidden
+        onChange={e => {
+          const picked = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (picked !== undefined) {
+            camera.close()
+            onCut({ by: cut.by, backing: null })
+            onFile(URL.createObjectURL(picked))
+          }
+        }}
+      />
+      {own && (
         <>
           <LabChoice
             name="Cut by"
@@ -402,6 +436,16 @@ function Stamp({
       >
         Stamp
       </button>
+      <button
+        type="button"
+        onClick={() => {
+          cancelAnimationFrame(pending.current)
+          if (stamping(engine.getControls())) patchBench({ bKeyFill: FREEZE })
+          engine.retakeFreeze()
+        }}
+      >
+        Clear
+      </button>
     </div>
   )
 }
@@ -417,14 +461,22 @@ export function ChromakeyPanel({
   const camera = useCamera()
   const [clip, setClip] = useState<Clip>(CLIPS[0])
   const [cut, setCut] = useState<Cut>({ by: 'person', backing: null })
+  const [file, setFile] = useState<string | null>(null)
+  const own = camera.stream ?? file
   const video = useForeground(
     engine,
-    camera.stream ?? `${LAB}/${clip.file}${SUFFIX}`,
-    camera.stream !== null && cut.by === 'person' ? cutOutPerson : null,
+    own ?? `${LAB}/${clip.file}${SUFFIX}`,
+    own !== null && cut.by === 'person' ? cutOutPerson : null,
   )
   useEffect(() => {
     engine.retakeFreeze()
-  }, [engine, camera.stream, clip])
+  }, [engine, own, clip])
+  useEffect(
+    () => () => {
+      if (file !== null) URL.revokeObjectURL(file)
+    },
+    [file],
+  )
   return (
     <>
       <DrawingBench
@@ -442,6 +494,8 @@ export function ChromakeyPanel({
               camera={camera}
               clip={clip}
               onClip={setClip}
+              file={file}
+              onFile={setFile}
               cut={cut}
               onCut={setCut}
               patchBench={patchBench}
@@ -479,7 +533,7 @@ export function ChromakeyPanel({
         </PatchBench>
       </DrawingBench>
       <p className={styles.credit}>
-        {camera.stream === null && (
+        {own === null && (
           <span>
             {clip.credit.what}{' '}
             <a href={clip.credit.href}>{clip.credit.title}</a> by{' '}

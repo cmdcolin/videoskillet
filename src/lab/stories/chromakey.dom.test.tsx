@@ -161,6 +161,31 @@ describe('the chroma key story', () => {
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
   })
 
+  test('your file plays on deck B, cut by the person in it', () => {
+    vi.stubGlobal('URL', {
+      createObjectURL: () => 'blob:mine',
+      revokeObjectURL: () => {},
+    })
+    const engine = opened()
+    fireEvent.change(screen.getByLabelText('Your video for deck B'), {
+      target: { files: [new File([''], 'mine.mp4', { type: 'video/mp4' })] },
+    })
+    expect(chosenIn('Deck B')).toEqual(['your file'])
+    expect(playing.from).toBe('blob:mine')
+    expect(engine.getControls().bKeySource).toBe(1)
+    expect(screen.queryByText(/Ribbon gymnast from/)).toBeNull()
+    pickIn('Deck B', 'dervish')
+    expect(engine.getControls().bKeySource).toBe(0)
+    expect(playing.from).toMatch(/dervish-green-screen/)
+  })
+
+  test('Clear empties the store', () => {
+    const engine = opened()
+    engine.retakeFreeze.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+  })
+
   test('Stamp records for a few frames and freezes again', () => {
     const engine = opened()
     stamp()

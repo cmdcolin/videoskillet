@@ -125,7 +125,7 @@ export function useBackdrop(
 }
 
 export const CUTOUT_FAILED =
-  'The person cutout did not load, so the camera is on deck B whole.'
+  'The person cutout did not load, so deck B shows the picture whole.'
 
 // A clip from the bucket or a camera's stream on the engine's B input, for a
 // story that keys it over input A. A cutter takes the frames on their way to

@@ -18,6 +18,8 @@ async function openSegmenter(delegate: 'GPU' | 'CPU') {
   )
 }
 
+const MAX_WIDTH = 960
+
 let delegate: 'GPU' | 'CPU' = 'GPU'
 let opened: Promise<ImageSegmenter> | null = null
 
@@ -83,15 +85,15 @@ export const cutOutPerson: Cutter = async (video, onFrame, onFail) => {
       const person = result.confidenceMasks?.at(-1)
       if (person !== undefined) {
         const mask = paintMask(person)
-        if (
-          canvas.width !== video.videoWidth ||
-          canvas.height !== video.videoHeight
-        ) {
-          canvas.width = video.videoWidth
-          canvas.height = video.videoHeight
+        const scale = Math.min(1, MAX_WIDTH / video.videoWidth)
+        const width = Math.round(video.videoWidth * scale)
+        const height = Math.round(video.videoHeight * scale)
+        if (canvas.width !== width || canvas.height !== height) {
+          canvas.width = width
+          canvas.height = height
         }
         g.globalCompositeOperation = 'copy'
-        g.drawImage(video, 0, 0)
+        g.drawImage(video, 0, 0, width, height)
         g.globalCompositeOperation = 'destination-in'
         g.drawImage(mask, 0, 0, canvas.width, canvas.height)
         g.globalCompositeOperation = 'source-over'
