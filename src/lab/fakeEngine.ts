@@ -1,0 +1,84 @@
+import { vi } from 'vitest'
+
+import { DEFAULT_CONTROLS } from '../core/controls'
+
+import type { Controls, ModSlot } from '../core/controls'
+import type { Engine } from '../core/gpu/pipeline'
+import type { StoryProps } from './story'
+
+export const fakeAudio = () => ({
+  routeMedia: vi.fn(),
+  releaseMedia: vi.fn(),
+  setVolume: vi.fn(),
+  close: vi.fn(),
+})
+
+export const fakeEngine = (audioState = fakeAudio()) => {
+  let controls: Controls = { ...DEFAULT_CONTROLS }
+  let slots: ModSlot[] = []
+  let gun = 1
+  let caption = ''
+  let display = { corner: '', line: '' }
+  return {
+    audioState,
+    onDeviceLost: (_message: string) => {},
+    onHang: () => {},
+    onFrozen: () => {},
+    stopFault: null,
+    gpuConfirmed: true,
+    sourceBOn: false,
+    soundOutOn: false,
+    applyControls: vi.fn((patch: Partial<Controls>) => {
+      controls = { ...controls, ...patch }
+    }),
+    getControls: () => controls,
+    setModSlots: vi.fn((next: ModSlot[]) => {
+      slots = next
+    }),
+    getModSlots: () => slots,
+    setGun: vi.fn((level: number) => {
+      gun = level
+    }),
+    gun: () => gun,
+    setDbgView: () => {},
+    getDbgView: () => 0,
+    setCaption: (text: string) => {
+      caption = text
+    },
+    getCaption: () => caption,
+    sendCaption: () => {},
+    setTvDisplay: (next: { corner: string; line: string }) => {
+      display = next
+    },
+    getTvDisplay: () => display,
+    setSourceBEnabled: () => {},
+    setSoundOut: () => {},
+    setVideoSource: vi.fn(),
+    setVideoSourceB: () => {},
+    setImageSource: vi.fn(),
+    destroy: vi.fn(),
+  }
+}
+
+export type FakeEngine = ReturnType<typeof fakeEngine>
+
+export const asEngine = (fake: FakeEngine) =>
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the fake carries only the members the lab calls
+  fake as unknown as Engine
+
+export const storyProps = (
+  fake: FakeEngine,
+  overrides: Partial<StoryProps> = {},
+): StoryProps => ({
+  engine: asEngine(fake),
+  showPicture: () => {},
+  showPortrait: () => {},
+  ears: { left: 0, right: 0 },
+  on: true,
+  setOn: () => {},
+  sound: true,
+  setSound: () => {},
+  perch: null,
+  note: null,
+  ...overrides,
+})

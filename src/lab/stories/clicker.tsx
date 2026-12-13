@@ -662,11 +662,12 @@ export function ClickerPanel({
       }
       const act = /^[0-9]$/.test(e.key)
         ? () => digit(Number(e.key))
-        : keys[e.key]
+        : keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]
       const typing =
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
-      if (act !== undefined && !typing && !e.metaKey && !e.ctrlKey) {
+      const chord = e.metaKey || e.ctrlKey || e.altKey
+      if (act !== undefined && !typing && !chord) {
         e.preventDefault()
         act()
       }
