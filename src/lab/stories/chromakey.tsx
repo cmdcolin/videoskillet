@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
@@ -18,6 +18,7 @@ import { DrawingBench } from './DrawingPanel'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
+import type { Cutter } from '../cutout'
 import type { StoryProps } from '../story'
 
 const LAB = 'https://myloveydove.com/videoskillet/lab'
@@ -216,6 +217,7 @@ const STAMP_FRAMES = 3
 
 const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
+  { label: 'delay', keys: ['bKeyDelayUs'] },
 ]
 
 const RELOCK_FRAMES = 45
@@ -262,15 +264,27 @@ const keyedTo = ({ hueDeg, clip }: Backing) => ({
   bKeyAcceptDeg: CAMERA_WEDGE,
 })
 
+const HUE_KEY = { bKeySource: 0, bKeySoft: START.bKeySoft }
+
 const CLIP_KEY = {
-  bKeySource: 0,
+  ...HUE_KEY,
   bKeyHueDeg: START.bKeyHueDeg,
   bKeyClip: START.bKeyClip,
   bKeyAcceptDeg: START.bKeyAcceptDeg,
 }
 
-const PERSON_READING =
-  'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The wheel does nothing to this key.'
+const PERSON_KEY = { bKeySource: 1, bKeyClip: 0.6, bKeySoft: 0.02 }
+
+type Cutout = 'loading' | 'ready' | 'failed'
+
+const PERSON_READINGS = {
+  loading:
+    'Loading the person cutout, about 15 MB. Deck B shows the picture whole until it arrives.',
+  ready:
+    'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The wheel does nothing to this key.',
+  failed:
+    'The person cutout did not load, so deck B shows the picture whole. Cut by colour still works.',
+}
 
 const reading = ({ hueDeg, saturation }: Backing) =>
   `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the picture’s noise flickers in and out of the key. Cut by person needs no backing.' : ''}`
@@ -289,6 +303,7 @@ function DeckB({
   onFile,
   cut,
   onCut,
+  cutout,
   patchBench,
 }: {
   video: HTMLVideoElement
@@ -299,6 +314,7 @@ function DeckB({
   onFile: (file: string | null) => void
   cut: Cut
   onCut: (cut: Cut) => void
+  cutout: Cutout
   patchBench: (patch: Partial<Controls>) => void
 }) {
   const [sampling, setSampling] = useState(0)
@@ -317,9 +333,11 @@ function DeckB({
       }
     }
     if (own) {
-      patchBench({ bKeySource: cut.by === 'person' ? 1 : 0 })
-      if (cut.by === 'colour')
+      if (cut.by === 'person') patchBench(PERSON_KEY)
+      else {
+        patchBench({ ...HUE_KEY, bKeyClip: START.bKeyClip })
         timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
+      }
     }
     return () => clearTimeout(timer)
     // oxlint-disable-next-line react/exhaustive-deps
@@ -378,7 +396,7 @@ function DeckB({
           />
           <p className={styles.padReading}>
             {cut.by === 'person'
-              ? PERSON_READING
+              ? PERSON_READINGS[cutout]
               : cut.backing !== null && (
                   <>
                     {reading(cut.backing)}{' '}
@@ -463,10 +481,35 @@ export function ChromakeyPanel({
   const [cut, setCut] = useState<Cut>({ by: 'person', backing: null })
   const [file, setFile] = useState<string | null>(null)
   const own = camera.stream ?? file
+  const [cutout, setCutout] = useState<{
+    of: typeof own
+    state: Cutout
+  }>({ of: null, state: 'loading' })
+  const cutter = useMemo<Cutter | null>(
+    () =>
+      own !== null && cut.by === 'person'
+        ? (video, onFrame, onFail) => {
+            let told = false
+            return cutOutPerson(
+              video,
+              canvas => {
+                if (!told) setCutout({ of: own, state: 'ready' })
+                told = true
+                onFrame(canvas)
+              },
+              () => {
+                setCutout({ of: own, state: 'failed' })
+                onFail()
+              },
+            )
+          }
+        : null,
+    [own, cut.by],
+  )
   const video = useForeground(
     engine,
     own ?? `${LAB}/${clip.file}${SUFFIX}`,
-    own !== null && cut.by === 'person' ? cutOutPerson : null,
+    cutter,
   )
   useEffect(() => {
     engine.retakeFreeze()
@@ -498,6 +541,7 @@ export function ChromakeyPanel({
               onFile={setFile}
               cut={cut}
               onCut={setCut}
+              cutout={cutout.of === own ? cutout.state : 'loading'}
               patchBench={patchBench}
             />
           )}

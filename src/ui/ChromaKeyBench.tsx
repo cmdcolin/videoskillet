@@ -37,6 +37,8 @@ const KEYER = { x: 242, w: 42 }
 const MIX = { x: 276, w: 70 }
 const FILL = { x: 296, w: 54 }
 const GATE_X = 288
+const LATE_MAX_US = 4
+const LATE_STEP_US = 0.1
 
 const FILL_NAMES = ['backdrop', 'matte', 'store', 'freeze']
 const EDGE_NAMES = ['', 'border', 'drop shadow', 'extrude']
@@ -73,7 +75,15 @@ export function ChromaKeyBends() {
   const external = v('bKeySource') > 0.5
   const hue = v('bKeyHueDeg')
   const accept = v('bKeyAcceptDeg')
-  const late = v('bKeyDelayUs') !== 0
+  const delay = v('bKeyDelayUs')
+  const late = delay !== 0
+  const setDelay = (us: number) =>
+    writeControl(
+      'bKeyDelayUs',
+      Math.round(
+        Math.min(Math.max(us, -LATE_MAX_US), LATE_MAX_US) / LATE_STEP_US,
+      ) * LATE_STEP_US,
+    )
   const fill = Math.round(v('bKeyFill'))
   const edge = Math.round(v('bKeyEdge'))
   const slice = mixerSlice({
@@ -155,7 +165,7 @@ export function ChromaKeyBends() {
             anchor="middle"
             on={on && late}
           >
-            {late ? 'late' : 'delay'}
+            {delay > 0 ? 'late' : delay < 0 ? 'early' : 'delay'}
           </Label>
           <Wire
             arrow={arrow}
@@ -194,6 +204,28 @@ export function ChromaKeyBends() {
             arrow={arrow}
             d={`M${MIX.x + MIX.w / 2} ${TOP_Y - H / 2} V${TOP_Y - 22}`}
           />
+          <PlotHandle
+            x={DELAY.x + DELAY.w / 2 + (delay / LATE_MAX_US) * (DELAY.w / 2)}
+            y={BOT_Y + H / 2}
+            axis="x"
+            label="key delay"
+            reading={`${delay.toFixed(1)} µs`}
+            value={delay}
+            range={{ min: -LATE_MAX_US, max: LATE_MAX_US }}
+            onGrab={beginHand}
+            onMove={at =>
+              setDelay(
+                ((at.x - DELAY.x - DELAY.w / 2) / (DELAY.w / 2)) * LATE_MAX_US,
+              )
+            }
+            onNudge={dx => setDelay(delay + dx * LATE_STEP_US)}
+            readout={false}
+          />
+          {late && (
+            <Label x={DELAY.x + DELAY.w / 2} y={BOT_Y + 24} anchor="middle" on>
+              {`${delay.toFixed(1)} µs`}
+            </Label>
+          )}
           <Label x={MIX.x + MIX.w / 2} y={TOP_Y - 26} anchor="middle">
             to the set
           </Label>

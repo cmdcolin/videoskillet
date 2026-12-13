@@ -138,9 +138,14 @@ describe('the chroma key story', () => {
     pickIn('Deck B', 'your camera')
     await act(() => Promise.resolve())
     expect(chosenIn('Cut by')).toEqual(['person'])
-    expect(engine.getControls().bKeySource).toBe(1)
+    const person = engine.getControls()
+    expect([person.bKeySource, person.bKeyClip]).toEqual([1, 0.6])
+    expect(screen.getByText(/Loading the person cutout/)).toBeTruthy()
     pickIn('Cut by', 'colour')
-    expect(engine.getControls().bKeySource).toBe(0)
+    const colour = engine.getControls()
+    expect([colour.bKeySource, colour.bKeyClip, colour.bKeySoft]).toEqual([
+      0, 0.06, 0.05,
+    ])
     pickIn('Cut by', 'person')
     pickIn('Deck B', 'dervish')
     expect(chosenIn('Deck B')).toEqual(['dervish'])
@@ -177,6 +182,16 @@ describe('the chroma key story', () => {
     pickIn('Deck B', 'dervish')
     expect(engine.getControls().bKeySource).toBe(0)
     expect(playing.from).toMatch(/dervish-green-screen/)
+  })
+
+  test('the delay handle slides the key off the picture, and its reset brings it back', () => {
+    const engine = opened()
+    const handle = screen.getByRole('slider', { name: 'key delay' })
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    expect(engine.getControls().bKeyDelayUs).toBeCloseTo(0.2)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset delay' }))
+    expect(engine.getControls().bKeyDelayUs).toBe(0)
   })
 
   test('Clear empties the store', () => {
