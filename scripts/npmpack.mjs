@@ -4,10 +4,11 @@
 // compiles that to JavaScript with declarations, because Node does not run
 // `.ts` files from node_modules.
 
+import { deepStrictEqual } from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'npm')
@@ -83,3 +84,14 @@ writeFileSync(
     2,
   )}\n`,
 )
+
+const staged = await import(pathToFileURL(join(OUT, 'dist/mod.js')).href)
+deepStrictEqual(Object.keys(staged).sort(), [
+  'CONTROL_KEYS',
+  'DEFAULT_CONTROLS',
+  'Engine',
+  'STOCK_HOLD',
+  'atRest',
+  'carryOver',
+  'superviseEngine',
+])
