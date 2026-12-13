@@ -1,5 +1,6 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ClipLeadsBends, TapeKeys } from '../../ui/LabDiagram'
+import { between, useJolt } from '../jolt'
 import { DrawingPanel } from './DrawingPanel'
 
 import type { Controls } from '../../core/controls'
@@ -43,16 +44,31 @@ const withHands = (controls: Controls) => ({
   bConnectorMode: WIGGLED_CLIP,
 })
 
-export const DirtymixerPanel = (props: StoryProps) => (
-  <DrawingPanel
-    {...props}
-    name="dirtymixer"
-    start={START}
-    resets={RESETS}
-    second={SECOND_STATION}
-    adapt={withHands}
-  >
-    <ClipLeadsBends />
-    <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
-  </DrawingPanel>
-)
+const rattled = ({ aConnector, bConnector, aPotOhms, bPotOhms }: Controls) => {
+  const hard = between(0.7, 0.95)
+  const soft = between(0.3, 0.55)
+  const aTakesIt = Math.random() < 0.5
+  return {
+    aConnector: Math.max(aConnector, aTakesIt ? hard : soft),
+    bConnector: Math.max(bConnector, aTakesIt ? soft : hard),
+    ...(aPotOhms > 0 ? { aPotFiddle: 1 } : {}),
+    ...(bPotOhms > 0 ? { bPotFiddle: 1 } : {}),
+  }
+}
+
+export function DirtymixerPanel(props: StoryProps) {
+  useJolt(props, rattled)
+  return (
+    <DrawingPanel
+      {...props}
+      name="dirtymixer"
+      start={START}
+      resets={RESETS}
+      second={SECOND_STATION}
+      adapt={withHands}
+    >
+      <ClipLeadsBends />
+      <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
+    </DrawingPanel>
+  )
+}

@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 
 import type { Controls, ModSlot } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
+import type { FaultPlan } from '../core/signal/fault'
 import type { StoryProps } from './story'
 
 export const fakeAudio = () => ({
@@ -36,6 +37,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
       slots = next
     }),
     getModSlots: () => slots,
+    startFault: vi.fn((_plan: FaultPlan) => () => {}),
     setGun: vi.fn((level: number) => {
       gun = level
     }),
@@ -80,5 +82,6 @@ export const storyProps = (
   setSound: () => {},
   perch: null,
   note: null,
+  onWhack: () => () => {},
   ...overrides,
 })

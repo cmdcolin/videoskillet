@@ -9,6 +9,7 @@ import {
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
+import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { useNotice } from '../notice'
 import { DrawingBench } from './DrawingPanel'
@@ -161,6 +162,13 @@ const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
 ]
 
+const RELOCK_FRAMES = 45
+
+const colourLockSlipped = () => ({
+  burstLock: 0,
+  scDetuneKHz: either() * between(0.08, 0.2),
+})
+
 function useCamera() {
   const [stream, setStream] = useState<MediaStream | null>(null)
   const notice = useNotice()
@@ -256,8 +264,10 @@ export function ChromakeyPanel({
   engine,
   showPicture,
   showPortrait,
+  onWhack,
 }: StoryProps) {
   useBackdrop(NEBULA, showPicture, showPortrait)
+  useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
   const video = useForeground(engine, camera.stream ?? GREEN_SCREEN)
   return (

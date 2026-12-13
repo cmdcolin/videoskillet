@@ -98,11 +98,14 @@ export function AudioglitchPanel({
   showPortrait,
   on,
   setSound,
+  onWhack,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
   const [chosen, setChosen] = useState(patchFromHash)
   const drums = useDrumMachine(engine, on ? 1 : 0, setSound)
   const patch = PATCHES[chosen]!
+
+  useEffect(() => onWhack(drums.thump))
 
   useEffect(() => {
     wear(engine, patch.look)

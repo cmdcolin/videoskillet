@@ -1,0 +1,138 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { DEFAULT_CONTROLS } from '../../core/controls'
+import { fakeEngine, storyProps } from '../fakeEngine'
+import { AudioglitchPanel } from './audioglitch'
+import { DirtymixerPanel } from './dirtymixer'
+import { EnhancerPanel } from './enhancer'
+import { FeedbackPanel } from './feedback'
+import { LoosecablePanel } from './loosecable'
+import { PinchfontPanel } from './pinchfont'
+import { SlantrollPanel } from './slantroll'
+
+import type { FakeEngine } from '../fakeEngine'
+import type { StoryProps } from '../story'
+import type { ComponentType } from 'react'
+
+vi.mock('../techno', () => ({
+  technoLoop: () => Promise.resolve('blob:techno'),
+  breakbeatLoop: () => Promise.resolve('blob:break'),
+  bassHit: () => Promise.resolve('blob:hit'),
+}))
+
+vi.mock('../broadcast', () => ({
+  ROOM: { dry: 1, reverb: 0 },
+  useBroadcast: () => {},
+  useSecondPicture: () => {},
+}))
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  URL.revokeObjectURL = vi.fn()
+})
+
+afterEach(() => {
+  cleanup()
+  location.hash = ''
+  vi.restoreAllMocks()
+})
+
+const mount = (Panel: ComponentType<StoryProps>, engine: FakeEngine) => {
+  const heard = new Set<() => void>()
+  const view = render(
+    <Panel
+      {...storyProps(engine, {
+        onWhack: listener => {
+          heard.add(listener)
+          return () => {
+            heard.delete(listener)
+          }
+        },
+      })}
+    />,
+  )
+  return {
+    ...view,
+    whack: () => {
+      for (const listener of heard) listener()
+    },
+  }
+}
+
+const lastPeak = (engine: FakeEngine) =>
+  engine.startFault.mock.lastCall?.[0].peak ?? {}
+
+describe('a whack on the set', () => {
+  test.each([
+    ['loose cable', LoosecablePanel, ['aChromaPin']],
+    ['dirty mixer', DirtymixerPanel, ['aConnector', 'bConnector']],
+    ['feedback', FeedbackPanel, ['cfbMix', 'fbShiftX']],
+    ['character generator', PinchfontPanel, ['cgRomSlip', 'cgRomLineSlip']],
+    ['enhancer', EnhancerPanel, ['enhPeakQ', 'enhPeakBoost']],
+    ['rolling picture', SlantrollPanel, ['hDetuneHz', 'vFreqHz']],
+  ] as const)('jolts the %s story and heals', (_name, Panel, keys) => {
+    const engine = fakeEngine()
+    const { whack } = mount(Panel, engine)
+    const rest = engine.getControls()
+    whack()
+    const plan = engine.startFault.mock.lastCall?.[0]
+    expect(Object.keys(plan?.peak ?? {})).toEqual(
+      expect.arrayContaining([...keys]),
+    )
+    expect(plan?.cut).toBe(0)
+    expect(plan?.frames).toBeGreaterThan(10)
+    expect(engine.getControls()).toEqual(rest)
+  })
+
+  test('bounces the plug of whichever lead is picked', () => {
+    const engine = fakeEngine()
+    const { whack } = mount(LoosecablePanel, engine)
+    whack()
+    expect(lastPeak(engine).aChromaPin).toBe(1)
+    fireEvent.click(screen.getByRole('radio', { name: 'RCA plug' }))
+    whack()
+    expect(lastPeak(engine).aConnector).toBeGreaterThan(
+      engine.getControls().aConnector,
+    )
+  })
+
+  test('opens the feedback loop', () => {
+    const engine = fakeEngine()
+    const { whack } = mount(FeedbackPanel, engine)
+    whack()
+    expect(engine.getControls().cfbMix).toBeGreaterThan(0)
+    expect(lastPeak(engine).cfbMix).toBe(0)
+  })
+
+  test('pulls a detuned set into lock', () => {
+    const engine = fakeEngine()
+    const { whack } = mount(SlantrollPanel, engine)
+    whack()
+    expect(lastPeak(engine)).toMatchObject({
+      hDetuneHz: DEFAULT_CONTROLS.hDetuneHz,
+      vFreqHz: DEFAULT_CONTROLS.vFreqHz,
+    })
+  })
+
+  test('plays a kick into the audio patch', () => {
+    const engine = fakeEngine()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+    const { whack } = mount(AudioglitchPanel, engine)
+    whack()
+    expect(engine.audioState.routeMedia).toHaveBeenCalled()
+    expect(play).toHaveBeenCalled()
+  })
+
+  test('ends the jolt when the story closes', () => {
+    const engine = fakeEngine()
+    const { whack, unmount } = mount(EnhancerPanel, engine)
+    whack()
+    unmount()
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      peak: {},
+      frames: 1,
+    })
+  })
+})

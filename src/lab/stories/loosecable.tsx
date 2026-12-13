@@ -5,8 +5,10 @@ import { FeedContactBends, FeedPlugBends } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import { readParam, writeParam } from '../hashParams'
+import { between, useJolt } from '../jolt'
 import { CARTOONS, DrawingBench } from './DrawingPanel'
 
+import type { Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
@@ -25,6 +27,9 @@ const LEADS = [
       { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz'] },
     ] satisfies LabReset[],
     Drawing: FeedPlugBends,
+    bounced: ({ aChromaPin }: Controls) => ({
+      aChromaPin: aChromaPin < 0 ? -1 : 1,
+    }),
   },
   {
     slug: 'rca',
@@ -34,6 +39,7 @@ const LEADS = [
       { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
     ] satisfies LabReset[],
     Drawing: FeedContactBends,
+    bounced: () => ({ aConnector: between(0.8, 1) }),
   },
 ]
 
@@ -41,6 +47,7 @@ export function LoosecablePanel({
   engine,
   showPicture,
   showPortrait,
+  onWhack,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
   const [pick, setPick] = useState(() =>
@@ -50,6 +57,7 @@ export function LoosecablePanel({
     ),
   )
   const lead = LEADS[pick]!
+  useJolt({ engine, onWhack }, lead.bounced)
   return (
     <>
       <ChoiceGroup

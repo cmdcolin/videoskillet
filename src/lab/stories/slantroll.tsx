@@ -1,5 +1,6 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { SyncBends } from '../../ui/LabDiagram'
+import { between, either, useJolt } from '../jolt'
 import { BROADCAST } from '../looks'
 import { DrawingPanel } from './DrawingPanel'
 
@@ -22,8 +23,21 @@ const RESETS: readonly LabReset[] = [
   { label: 'field oscillator', keys: ['vFreqHz'] },
 ]
 
-export const SlantrollPanel = (props: StoryProps) => (
-  <DrawingPanel {...props} name="slantroll" start={START} resets={RESETS}>
-    <SyncBends />
-  </DrawingPanel>
-)
+const RESEAT_FRAMES = 60
+
+const reseated = () => ({
+  hDetuneHz: DEFAULT_CONTROLS.hDetuneHz,
+  vFreqHz: DEFAULT_CONTROLS.vFreqHz,
+  hHold: 0.6,
+  vHold: DEFAULT_CONTROLS.vHold,
+  syncBendUs: either() * between(25, 40),
+})
+
+export function SlantrollPanel(props: StoryProps) {
+  useJolt(props, reseated, RESEAT_FRAMES)
+  return (
+    <DrawingPanel {...props} name="slantroll" start={START} resets={RESETS}>
+      <SyncBends />
+    </DrawingPanel>
+  )
+}

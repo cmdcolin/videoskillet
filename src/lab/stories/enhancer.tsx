@@ -3,9 +3,11 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
+import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { CARTOONS } from './DrawingPanel'
 
+import type { Controls } from '../../core/controls'
 import type { StoryProps } from '../story'
 
 const SET = { chromaGain: 1.4, noiseIre: 1.5 }
@@ -43,12 +45,22 @@ const BENDS = [
   },
 ]
 
+const HOWL_MHZ = 2.2
+
+const howling = ({ enhPeakBoost }: Controls) => ({
+  enhPeakMHz: HOWL_MHZ,
+  enhPeakQ: between(0.88, 0.97),
+  enhPeakBoost: Math.max(enhPeakBoost, 1),
+})
+
 export function EnhancerPanel({
   engine,
   showPicture,
   showPortrait,
+  onWhack,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+  useJolt({ engine, onWhack }, howling)
   const [chosen, setChosen] = useState(0)
   const [amount, setAmount] = useState(1)
   const bend = BENDS[chosen]!

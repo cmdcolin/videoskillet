@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import { readParam, writeParam } from '../hashParams'
+import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import {
   BLINKING_ZEBRA,
@@ -14,6 +15,7 @@ import {
 } from '../looks'
 import { XYPad } from '../XYPad'
 
+import type { Controls } from '../../core/controls'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { PadAxis } from '../XYPad'
@@ -133,10 +135,18 @@ const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
   y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
 })
 
+const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
+  cfbMix: 0,
+  fbShiftX: either() * between(0.015, 0.04),
+  fbShiftY: between(0.01, 0.03),
+  fbRotateDeg: fbRotateDeg + either() * between(1, 2.5),
+})
+
 export function FeedbackPanel({
   engine,
   showPicture,
   showPortrait,
+  onWhack,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture, showPortrait)
   const [chosen, setChosen] = useState(loopFromHash)
@@ -144,6 +154,7 @@ export function FeedbackPanel({
   const patch = PATCHES[chosen]!
   const [at, setAt] = useState(() => rest(patch))
   const home = rest(patch)
+  useJolt({ engine, onWhack }, loopKnockedOpen)
 
   useEffect(() => {
     wear(engine, patch.look)

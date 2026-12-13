@@ -14,6 +14,7 @@ export interface StoryProps {
   setSound: (sound: boolean) => void
   perch: HTMLElement | null
   note: HTMLElement | null
+  onWhack: (heard: () => void) => () => void
 }
 
 export interface Story {

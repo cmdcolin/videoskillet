@@ -59,7 +59,16 @@ export function LabPage() {
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
   const drives = story.drivesSet === true
-  const mallet = useMallet(drives ? null : perch, () => {})
+  const whacks = useRef<Set<() => void>>(new Set())
+  const onWhack = (heard: () => void) => {
+    whacks.current.add(heard)
+    return () => {
+      whacks.current.delete(heard)
+    }
+  }
+  const mallet = useMallet(drives ? null : perch, () => {
+    if (on) for (const heard of whacks.current) heard()
+  })
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -299,6 +308,7 @@ export function LabPage() {
                     setSound={setSound}
                     perch={perch}
                     note={note}
+                    onWhack={onWhack}
                   />
                 ) : null}
                 {rebuilding === null ? null : (
@@ -331,6 +341,7 @@ export function LabPage() {
                   setSound={setSound}
                   perch={perch}
                   note={note}
+                  onWhack={onWhack}
                 />
               ) : null}
               <details key={story.id} className={styles.about}>
