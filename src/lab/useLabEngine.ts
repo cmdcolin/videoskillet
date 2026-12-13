@@ -54,6 +54,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
       adopt: (created, dead) => {
         handOver(created, dead)
         show(created, pictureRef.current)
+        created.settleFreeze()
         engineRef.current = created
         window.vf = created
         setEngine(created)

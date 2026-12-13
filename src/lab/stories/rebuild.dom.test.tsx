@@ -7,12 +7,11 @@ import { asEngine, fakeAudio, fakeEngine, storyProps } from '../fakeEngine'
 import { COLOUR_IN_THE_DARK } from '../looks'
 import { DARK, switchOff } from '../power'
 import { handOver } from '../useLabEngine'
+import { AudioglitchPanel } from './audioglitch'
 import { DrawingBench } from './DrawingPanel'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
-import { KickpatchPanel } from './kickpatch'
 import { PinchfontPanel } from './pinchfont'
-import { WarblePanel } from './warble'
 
 import type { FakeEngine } from '../fakeEngine'
 import type { ReactElement } from 'react'
@@ -101,8 +100,7 @@ describe('a GPU device rebuild under a story', () => {
     ['the character generator', e => <PinchfontPanel {...storyProps(e)} />],
     ['the enhancer', e => <EnhancerPanel {...storyProps(e)} />],
     ['the feedback loop', e => <FeedbackPanel {...storyProps(e)} />],
-    ['the sound patch', e => <KickpatchPanel {...storyProps(e)} />],
-    ['the warble', e => <WarblePanel {...storyProps(e)} />],
+    ['the audio patches', e => <AudioglitchPanel {...storyProps(e)} />],
   ]
 
   test.each(panels)(
@@ -131,10 +129,10 @@ describe('a GPU device rebuild under a story', () => {
     expect(second.getModSlots()).toEqual(first.getModSlots())
   })
 
-  test('keeps the warble loop playing on the same audio element', async () => {
+  test('keeps the drum loop playing on the same audio element', async () => {
     const audio = fakeAudio()
     const first = fakeEngine(audio)
-    const view = render(<WarblePanel {...storyProps(first)} />)
+    const view = render(<AudioglitchPanel {...storyProps(first)} />)
     await settle()
     fireEvent.click(screen.getByRole('button', { name: '▶ Techno' }))
     const pause = vi
@@ -142,7 +140,7 @@ describe('a GPU device rebuild under a story', () => {
       .mockImplementation(() => {})
     pause.mockClear()
     audio.routeMedia.mockClear()
-    view.rerender(<WarblePanel {...storyProps(rebuilt(first))} />)
+    view.rerender(<AudioglitchPanel {...storyProps(rebuilt(first))} />)
     await settle()
     expect(pause).not.toHaveBeenCalled()
     expect(audio.releaseMedia).not.toHaveBeenCalled()

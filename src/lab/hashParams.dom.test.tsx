@@ -24,21 +24,21 @@ const loopOpened = (hash: string) => {
 
 describe('lab hash params', () => {
   test('reads a named param and returns null when absent', () => {
-    location.hash = '#story=warble&code=open'
+    location.hash = '#story=slantroll&code=open'
     expect(readParam('code')).toBe('open')
     expect(readParam('set')).toBeNull()
   })
 
   test('hashWith keeps the other params', () => {
-    location.hash = '#story=warble&set=walnut'
+    location.hash = '#story=slantroll&set=walnut'
     expect(hashWith('story', 'booth')).toBe('#story=booth&set=walnut')
   })
 
   test('writeParam updates the hash without adding history', () => {
-    location.hash = '#story=warble'
+    location.hash = '#story=slantroll'
     const before = history.length
     writeParam('code', 'open')
-    expect(location.hash).toBe('#story=warble&code=open')
+    expect(location.hash).toBe('#story=slantroll&code=open')
     expect(history.length).toBe(before)
   })
 

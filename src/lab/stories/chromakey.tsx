@@ -39,6 +39,38 @@ const STROBE = {
   bKeyFillFraming: 1,
 }
 
+const RAINBOW = {
+  bKeyFill: 2,
+  cfbHold: 3,
+  bKeyFillHueDeg: 30,
+  bKeyFillMixA: 0,
+  bKeyFillFraming: 1,
+}
+
+const KEYED_SSAVI = 6
+
+const SCRAMBLED = {
+  scramble: 0.5,
+  scrambleMode: KEYED_SSAVI,
+  hDetuneHz: 6,
+  hHold: 0.3,
+  killThresh: 1,
+  chromaGain: 1.4,
+  crtSat: 1.3,
+  noiseIre: 0.8,
+}
+
+const IN_THE_CLEAR = {
+  scramble: DEFAULT_CONTROLS.scramble,
+  scrambleMode: DEFAULT_CONTROLS.scrambleMode,
+  hDetuneHz: DEFAULT_CONTROLS.hDetuneHz,
+  hHold: DEFAULT_CONTROLS.hHold,
+  killThresh: DEFAULT_CONTROLS.killThresh,
+  chromaGain: DEFAULT_CONTROLS.chromaGain,
+  crtSat: DEFAULT_CONTROLS.crtSat,
+  noiseIre: DEFAULT_CONTROLS.noiseIre,
+}
+
 const START = {
   ...DEFAULT_CONTROLS,
   bGain: 1,
@@ -49,7 +81,8 @@ const START = {
   bKeySpill: 0.8,
   bKeyLevel: 0.27,
   bKeyBackY: 0.4,
-  ...STROBE,
+  ...RAINBOW,
+  ...SCRAMBLED,
 }
 
 const KEYER: readonly LabOption[] = [
@@ -79,16 +112,7 @@ const FILL: readonly LabOption[] = [
     },
   },
   { label: 'strobe', patch: STROBE },
-  {
-    label: 'rainbow',
-    patch: {
-      bKeyFill: 2,
-      cfbHold: 8,
-      bKeyFillHueDeg: 30,
-      bKeyFillMixA: 0,
-      bKeyFillFraming: 1,
-    },
-  },
+  { label: 'rainbow', patch: RAINBOW },
   {
     label: 'freeze',
     patch: { bKeyFill: 3, ...STORE_AT_REST, bKeyFillFraming: 1 },
@@ -121,6 +145,11 @@ const EDGE: readonly LabOption[] = [
       bKeyEdgeSat: 0.4,
     },
   },
+]
+
+const CHANNEL: readonly LabOption[] = [
+  { label: 'in the clear', patch: IN_THE_CLEAR },
+  { label: 'scrambled', patch: SCRAMBLED },
 ]
 
 const KEY_PATH: readonly LabOption[] = [
@@ -249,6 +278,7 @@ export function ChromakeyPanel({
         <LabSwitch name="Fill" options={FILL} />
         <LabSwitch name="Edge" options={EDGE} />
         <LabSwitch name="Key path" options={KEY_PATH} />
+        <LabSwitch name="Channel" options={CHANNEL} />
       </DrawingBench>
       <p className={styles.credit}>
         <span>

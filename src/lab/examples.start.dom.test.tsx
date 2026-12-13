@@ -55,7 +55,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: LOOPS[${i}].patch, mod: LOOPS[${i}].mod }`,
     },
   },
-  kickpatch: {
+  audioglitch: {
     opens: '{ controls: PATCHES[0].patch, mod: PATCHES[0].mod }',
     choices: {
       names: 'PATCHES.map(p => p.name)',
@@ -71,9 +71,6 @@ const CHECKS: Readonly<Record<string, Check>> = {
   },
   pinchfont: { opens: '{ controls: START }' },
   slantroll: { opens: '{ controls: START }' },
-  warble: {
-    opens: '{ controls: { ...START, ...drawn(START_VOLUME, false) } }',
-  },
 }
 
 const OPEN = '<script type="module">'

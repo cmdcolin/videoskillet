@@ -21,9 +21,29 @@ const PATCHES: readonly {
   look: Look
 }[] = [
   {
+    slug: 'supply',
+    name: 'Power supply',
+    says: 'The sound amplifier shares an unregulated supply with the scan circuits, as in a cheap set. Each kick pulls the voltage down, so the picture collapses, rolls and tears on the beat, then springs back.',
+    look: {
+      patch: {
+        audioRoll: 5,
+        audioTear: 130,
+        audioLoad: 2.2,
+        hvSagUs: 4,
+        audioSagUs: 24,
+        hvRing: 0.5,
+        vHold: 0.45,
+        hHold: 0.3,
+        noiseIre: 2,
+        chromaGain: 1.6,
+        crtSat: 1.3,
+      },
+    },
+  },
+  {
     slug: 'deflection',
     name: 'Deflection and tint',
-    says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture into the shape of its own waveform and turns the colours with it.',
+    says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture along the kick\u2019s waveform and turns the colours with it.',
     look: {
       patch: {
         audioBendUs: 25,
@@ -36,7 +56,7 @@ const PATCHES: readonly {
   {
     slug: 'video-in',
     name: 'Video input',
-    says: 'The audio lead is plugged into the video input. Each kick lands on the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
+    says: 'The audio lead is plugged into the video input. Each kick adds to the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
     look: { patch: { audioIre: 100, chromaGain: 1.6 } },
   },
   {
@@ -72,7 +92,7 @@ const patchFromHash = () =>
     PATCHES.findIndex(p => p.slug === readParam('patch')),
   )
 
-export function KickpatchPanel({
+export function AudioglitchPanel({
   engine,
   showPicture,
   showPortrait,
@@ -93,7 +113,7 @@ export function KickpatchPanel({
     <div className={styles.booth}>
       <DrumKeys
         drums={drums}
-        cue="Press ▶ Techno with the sound on. Every kick drum hits the picture."
+        cue="Press ▶ Techno with the sound on. Every kick drum glitches the picture."
       />
       <ChoiceGroup
         label="The sound goes to"

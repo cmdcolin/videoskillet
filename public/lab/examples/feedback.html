@@ -71,6 +71,7 @@
     <canvas id="screen"></canvas>
     <div id="loops" class="row"></div>
     <p id="says"></p>
+    <div id="pad" class="controls"></div>
     <div class="controls">
       <label for="feedback">Feedback</label>
       <input
@@ -145,7 +146,11 @@
       const LOOPS = [
         {
           name: 'Scrambler',
-          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop carries it four lines up, so the shadows fill with climbing stripes.',
+          says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. The two sliders send the stripes up or down and scramble harder.',
+          pad: [
+            ['cfbLines', 'Stripes fall or climb', -8, 8, 1],
+            ['scramble', 'Scrambling', 0.3, 0.9, 0.01],
+          ],
           patch: {
             ...SCRAMBLED_LOOP,
             hDetuneHz: 6,
@@ -156,7 +161,11 @@
         },
         {
           name: 'Colour wire',
-          says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap and drifts across a picture that stays sharp.',
+          says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
+          pad: [
+            ['cfbLines', 'Colour falls or climbs', -6, 6, 1],
+            ['cfbGain', 'Loop gain', 1, 1.4, 0.01],
+          ],
           patch: {
             ...COLOUR_LOOP,
             cfbGain: 1.2,
@@ -167,7 +176,11 @@
         },
         {
           name: 'Two loops',
-          says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes while the lit parts hold still.',
+          says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes. The two sliders tune the oscillator and let the loop into more of the picture.',
+          pad: [
+            ['cfbCarrierKHz', 'Oscillator tuning', -60, 60, 1],
+            ['cfbKeyLevel', 'Key level', 15, 45, 1],
+          ],
           patch: {
             chromaGain: 1.6,
             ycDelayNs: 420,
@@ -194,7 +207,11 @@
         },
         {
           name: 'Held frame',
-          says: 'The frame store grabs a frame every half second and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost.',
+          says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. The two sliders hold each frame longer and let the ghosts into brighter parts.',
+          pad: [
+            ['cfbHold', 'Hold, frames', 3, 60, 1],
+            ['cfbKeyLevel', 'Key level', 30, 80, 1],
+          ],
           patch: {
             ...COLOUR_LOOP,
             cfbGain: 1,
@@ -238,6 +255,7 @@
       })
       engine.setVideoSource(video)
 
+      const pad = document.getElementById('pad')
       let chosen = LOOPS[0]
 
       const feed = () => {
@@ -267,6 +285,31 @@
         says.textContent = loop.says
         engine.applyControls({ ...DEFAULT_CONTROLS, ...loop.patch })
         engine.setModSlots([...loop.mod])
+        pad.replaceChildren(
+          ...loop.pad.flatMap(([key, label, min, max, step]) => {
+            const name = document.createElement('label')
+            const slider = document.createElement('input')
+            const reading = document.createElement('output')
+            const rest = loop.patch[key] ?? DEFAULT_CONTROLS[key]
+            name.textContent = label
+            Object.assign(slider, {
+              type: 'range',
+              min,
+              max,
+              step,
+              value: rest,
+            })
+            const show = () => {
+              reading.textContent = slider.value
+            }
+            slider.addEventListener('input', () => {
+              engine.applyControls({ [key]: Number(slider.value) })
+              show()
+            })
+            show()
+            return [name, slider, reading, document.createElement('span')]
+          }),
+        )
         feed()
       }
 

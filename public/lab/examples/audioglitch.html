@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Sound patched into the picture · videoskillet engine example</title>
+    <title>Audio-reactive glitches · videoskillet engine example</title>
     <style>
       :root {
         color-scheme: dark;
@@ -44,7 +44,7 @@
     </style>
   </head>
   <body>
-    <h1>Sound patched into the picture</h1>
+    <h1>Audio-reactive glitches</h1>
     <p>
       A drum loop on a patch cable, plugged into one part of the video chain at
       a time. The picture holds between kicks and takes the hit on each one.
@@ -94,8 +94,26 @@
 
       const PATCHES = [
         {
+          name: 'Power supply',
+          says: 'The sound amplifier shares an unregulated supply with the scan circuits, as in a cheap set. Each kick pulls the voltage down, so the picture collapses, rolls and tears on the beat, then springs back.',
+          patch: {
+            audioRoll: 5,
+            audioTear: 130,
+            audioLoad: 2.2,
+            hvSagUs: 4,
+            audioSagUs: 24,
+            hvRing: 0.5,
+            vHold: 0.45,
+            hHold: 0.3,
+            noiseIre: 2,
+            chromaGain: 1.6,
+            crtSat: 1.3,
+          },
+          mod: [],
+        },
+        {
           name: 'Deflection and tint',
-          says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture into the shape of its own waveform and turns the colours with it.',
+          says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture along the kick’s waveform and turns the colours with it.',
           patch: {
             audioBendUs: 25,
             audioHueDeg: 90,
@@ -106,7 +124,7 @@
         },
         {
           name: 'Video input',
-          says: 'The audio lead is plugged into the video input. Each kick lands on the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
+          says: 'The audio lead is plugged into the video input. Each kick adds to the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
           patch: { audioIre: 100, chromaGain: 1.6 },
           mod: [],
         },

@@ -37,6 +37,7 @@ export function useDrumMachine(
   const [hit] = useState(speaker)
   const [playing, setPlaying] = useState<number | null>(null)
   const [started, setStarted] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -47,6 +48,7 @@ export function useDrumMachine(
         if (live) setSource(els[i]!, url)
         else URL.revokeObjectURL(url)
       })
+      if (live) setReady(true)
     })
     return () => {
       live = false
@@ -64,6 +66,11 @@ export function useDrumMachine(
   useEffect(() => {
     engine.audioState.setVolume(level)
   }, [engine, level])
+
+  useEffect(() => {
+    if (ready && playing !== null && tracks[playing]!.paused)
+      void tracks[playing]!.play().catch(() => {})
+  }, [ready, playing, tracks])
 
   const wire = () => {
     engine.audioState.routeMedia([...tracks, hit], ROOM)

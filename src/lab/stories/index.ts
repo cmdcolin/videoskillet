@@ -1,13 +1,12 @@
+import { AudioglitchPanel } from './audioglitch'
 import { ChromakeyPanel } from './chromakey'
 import { ClickerPanel } from './clicker'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
-import { KickpatchPanel } from './kickpatch'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
-import { WarblePanel } from './warble'
 
 import type { Story } from '../story'
 
@@ -70,15 +69,29 @@ export const STORIES: readonly Story[] = [
     id: 'chromakey',
     name: 'Chroma key',
     group: 'Studio equipment',
-    says: "A whirling dervish filmed against a green backing on deck B, keyed over Webb's Cosmic Cliffs in the Carina Nebula. The keyer reads each point of B as a hue and a saturation, and wherever the hue falls inside the wedge on the wheel and the colour is strong enough, it cuts B away so the fill shows through. His white robes carry almost no colour, so they stay at any wedge width.\n\nThe spoke is the hue the keyer cuts, and the second handle sets the wedge's width. A warm lamp lights the backing from the left and a cool one from the right, so its green leans towards yellow on one side and cyan on the other. A narrow wedge leaves both sides of the backing on screen.\n\nColour has a quarter of the bandwidth of brightness in the composite signal, so the cut is soft across the picture and sharp down it. Inverted, the keyer cuts the dervish and keeps the backing. The additive keyer measures how much backing each point holds and swaps in that much fill, so the skirt's soft edges blend in and the side of the backing furthest from the key hue stays as a veil.\n\nThe fill can also be a flat matte or the mixer's frame store. On strobe the store records the keyer's output every sixth frame and holds it, so frozen copies of him stack up and slowly fade. Rainbow turns each recording 30 degrees round the colour wheel, so the copies and the nebula change colour at every recording. Freeze holds one frame.\n\nThe key path and the picture path differ in length, and a late key cuts the hole beside him, so one edge keeps a strip of green and the other loses a strip of robe.",
+    says: "A whirling dervish filmed against a green backing on deck B, keyed over Webb's Cosmic Cliffs in the Carina Nebula. The keyer reads each point of B as a hue and a saturation, and where the hue falls inside the wedge on the wheel and the colour is strong enough, it cuts B away so the fill shows through. His white robes have almost no colour, so they stay.\n\nThe fill here is the mixer's frame store. On rainbow it records the keyer's output every third frame and turns each recording 30 degrees round the colour wheel, so copies of him pile up and the nebula changes colour at every recording. The result goes out on a scrambled cable channel to a set with no decoder. The scrambler inverts the picture on some lines and switches the inversion on and off with its key, so he flips between positive and negative and stripes run through the copies behind him. Set the channel in the clear for the keyer alone.\n\nThe spoke is the hue the keyer cuts, and the second handle sets the wedge's width. A warm lamp and a cool one light the backing, so a narrow wedge leaves both sides of it on screen.\n\nColour has a quarter of the bandwidth of brightness in the composite signal, so the cut is soft across the picture and sharp down it. The additive keyer measures how much backing each point holds and swaps in that much fill, so the skirt's soft edges blend in.\n\nStrobe holds every sixth frame and lets the copies fade, freeze holds one frame, and matte is a flat colour. A late key cuts the hole beside him, so one edge keeps a strip of green and the other loses a strip of robe.",
     Panel: ChromakeyPanel,
   },
   {
-    id: 'kickpatch',
-    name: 'Sound patched into the picture',
+    id: 'audioglitch',
+    name: 'Audio-reactive glitches',
     group: 'Studio equipment',
-    says: 'A drum loop on a patch cable, plugged into one part of the video chain at a time, over a cartoon on channel 2. The picture holds between kicks and takes the hit on each one. Pause the loop and the picture is clean.\n\nTwo of the patches carry the waveform itself. Into the deflection and the tint oscillator, the set draws one audio sample per scan line, so a kick shows as a bend down the picture and a band of turned colour. Into the video input, the audio adds to the signal, so it reaches the sync tips and the burst as well as the picture.\n\nThe other two use an envelope follower, a circuit that turns loudness into a control voltage. The voltage jumps on each kick and decays with it. On the scrambler it sets how much sync is suppressed, and on the colour loop it sets how much of the last frame returns.\n\nThe browser synthesizes the Techno and Breakbeat loops, and Bass hit plays one kick.',
-    Panel: KickpatchPanel,
+    says: 'A drum loop wired into one part of the video chain at a time, over a cartoon on channel 2. The picture holds between kicks and takes the hit on each one. Pause the loop and the picture is clean.\n\nCheap sets had the power supply fault built in. The sound amplifier and the scan circuits share one unregulated supply, and the amplifier draws a gulp of current on every kick drum. The voltage dips, so the high-voltage supply sags and the picture collapses, and the hold oscillators drift, so it rolls and tears. Better sets had a regulated supply for this reason.\n\nThe deflection patch and the video input patch feed in the waveform. Wired into the deflection and the tint oscillator, one audio sample moves each scan line, so a kick shows as a bend down the picture and a band of turned colour. Wired into the video input, the audio adds to the signal, so it reaches the sync tips and the burst as well as the picture.\n\nThe scrambler and colour loop patches use an envelope follower, a circuit that turns loudness into a control voltage. The voltage jumps on each kick and decays with it. On the scrambler it sets how much sync is suppressed, and on the colour loop it sets how much of the last frame returns.\n\nThe browser synthesizes the Techno and Breakbeat loops, and Bass hit plays one kick.',
+    reading: [
+      {
+        title: 'Audio-reactive glitches, the post these patches come from',
+        url: '/blog/audio-reactive-glitches/',
+      },
+      {
+        title: 'Voltage regulators and why a supply needs one',
+        url: 'https://en.wikipedia.org/wiki/Voltage_regulator',
+      },
+      {
+        title: 'Sam\u2019s television repair FAQ',
+        url: 'https://www.repairfaq.org/sam/tvfaq.htm',
+      },
+    ],
+    Panel: AudioglitchPanel,
   },
   {
     id: 'pinchfont',
@@ -107,22 +120,5 @@ export const STORIES: readonly Story[] = [
     group: 'Inside the TV',
     says: 'A cartoon on channel 2, on a set with both hold controls turned low and both oscillators detuned past the range the holds can pull in, so the picture tears and rolls. The receiver draws the picture with two oscillators, one for the lines and one for the fields, and the sync pulses in the broadcast pull each one into step. The hold sets how hard they can pull, which is the shaded range on each rail. Tune the line oscillator inside it and the picture only shifts sideways.\n\nTune it past the edge and every line starts further along than the one above, so the picture shears into slanting bars. The field oscillator works the same way down the screen. Past the edge of its range the picture rolls, faster the further you go, with the black blanking bar passing through it.',
     Panel: SlantrollPanel,
-  },
-  {
-    id: 'warble',
-    name: 'Picture warbling with the sound',
-    group: 'Inside the TV',
-    says: 'Cheap sets ran the sound amplifier and the scan circuits off one unregulated supply. A bass hit is the loudest thing in most music, and the amplifier draws a gulp of current to push the speaker cone out for it, so the supply voltage dips on every kick drum.\n\nThe dip reaches the scan in two ways. The horizontal output stage sees the ripple line by line, so the picture bends with the waveform of the kick itself. The high-voltage supply sags, so the picture swells and springs back. Between kicks the supply recovers and the picture holds.\n\nThe same supply sags on a bright scene, because the tube draws more beam current to light it, so the picture bulges and bends wherever it is bright.\n\nThe volume knob sets how much current the amplifier draws, so turning it down makes the picture move less. A regulated supply holds its voltage whatever the amplifier draws, so the picture stays still at any volume and on any scene, and better sets had one for this reason.\n\nThe browser synthesizes the Techno and Breakbeat loops. Techno puts a kick drum on every beat with quiet hi-hats between, and Breakbeat scatters its kicks between snares. The hats and snares are too quiet to draw much current, so the picture moves on the kicks and holds between them.',
-    reading: [
-      {
-        title: 'Voltage regulators and why a supply needs one',
-        url: 'https://en.wikipedia.org/wiki/Voltage_regulator',
-      },
-      {
-        title: 'Sam’s television repair FAQ',
-        url: 'https://www.repairfaq.org/sam/tvfaq.htm',
-      },
-    ],
-    Panel: WarblePanel,
   },
 ]

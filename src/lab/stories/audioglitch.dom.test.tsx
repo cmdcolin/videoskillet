@@ -2,7 +2,7 @@ import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
-import { WarblePanel } from './warble'
+import { AudioglitchPanel } from './audioglitch'
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
@@ -28,16 +28,16 @@ afterEach(() => {
 
 const settle = () => act(() => Promise.resolve())
 
-describe('the warble story', () => {
+describe('the audio story', () => {
   test('silences the loop while the set is off and brings it back on', async () => {
     const engine = fakeEngine()
-    const view = render(<WarblePanel {...storyProps(engine)} />)
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     await settle()
     const playing = engine.audioState.setVolume.mock.lastCall?.[0]
     expect(playing).toBeGreaterThan(0)
-    view.rerender(<WarblePanel {...storyProps(engine, { on: false })} />)
+    view.rerender(<AudioglitchPanel {...storyProps(engine, { on: false })} />)
     expect(engine.audioState.setVolume).toHaveBeenLastCalledWith(0)
-    view.rerender(<WarblePanel {...storyProps(engine)} />)
+    view.rerender(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.audioState.setVolume).toHaveBeenLastCalledWith(playing)
   })
 })

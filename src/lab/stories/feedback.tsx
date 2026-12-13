@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { DEFAULT_CONTROLS } from '../../core/controls'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import { readParam, writeParam } from '../hashParams'
@@ -11,36 +12,109 @@ import {
   WARM_TORN_SHADOWS,
   wear,
 } from '../looks'
+import { XYPad } from '../XYPad'
 
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
+import type { PadAxis } from '../XYPad'
 
 const CARTOONS = 2
 
-const PATCHES = [
+const SHADOW_KEY = { key: 'cfbKeyLevel', step: 1 } as const
+
+const PATCHES: readonly {
+  slug: string
+  name: string
+  look: Look
+  says: string
+  x: PadAxis
+  y: PadAxis
+}[] = [
   {
     slug: 'scrambler',
     name: 'Scrambler',
     look: BLINKING_ZEBRA,
-    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop carries it four lines up, so the shadows fill with climbing stripes.',
+    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. Drag the pad to send the stripes up or down and to scramble harder.',
+    x: {
+      key: 'cfbLines',
+      low: 'stripes fall',
+      high: 'stripes climb',
+      min: -8,
+      max: 8,
+      step: 1,
+    },
+    y: {
+      key: 'scramble',
+      low: 'light scrambling',
+      high: 'heavy scrambling',
+      min: 0.3,
+      max: 0.9,
+      step: 0.01,
+    },
   },
   {
     slug: 'colour',
     name: 'Colour wire',
     look: COLOUR_IN_THE_DARK,
-    says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap and drifts across a picture that stays sharp.',
+    says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp. Drag the pad to turn the loop gain up and to send the colour up or down the screen.',
+    x: {
+      key: 'cfbLines',
+      low: 'colour falls',
+      high: 'colour climbs',
+      min: -6,
+      max: 6,
+      step: 1,
+    },
+    y: {
+      key: 'cfbGain',
+      low: 'unity gain',
+      high: 'more gain',
+      min: 1,
+      max: 1.4,
+      step: 0.01,
+    },
   },
   {
     slug: 'two-loops',
     name: 'Two loops',
     look: WARM_TORN_SHADOWS,
-    says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes while the lit parts hold still.',
+    says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes. Drag the pad to tune the oscillator and to let the loop into more of the picture.',
+    x: {
+      key: 'cfbCarrierKHz',
+      low: 'oscillator flat',
+      high: 'oscillator sharp',
+      min: -60,
+      max: 60,
+      step: 1,
+    },
+    y: {
+      ...SHADOW_KEY,
+      low: 'deep shadows',
+      high: 'into the midtones',
+      min: 15,
+      max: 45,
+    },
   },
   {
     slug: 'held',
     name: 'Held frame',
     look: HELD_GHOSTS,
-    says: 'The frame store grabs a frame every half second and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost.',
+    says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. Drag the pad to hold each frame longer and to let the ghosts into brighter parts.',
+    x: {
+      key: 'cfbHold',
+      low: 'short hold',
+      high: 'long hold',
+      min: 3,
+      max: 60,
+      step: 1,
+    },
+    y: {
+      ...SHADOW_KEY,
+      low: 'shadows only',
+      high: 'whole picture',
+      min: 30,
+      max: 80,
+    },
   },
 ]
 
@@ -54,6 +128,11 @@ const fed = ({ patch }: Look, amount: number) => ({
   fbMix: (patch.fbMix ?? 0) * amount,
 })
 
+const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
+  x: look.patch[x.key] ?? DEFAULT_CONTROLS[x.key],
+  y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
+})
+
 export function FeedbackPanel({
   engine,
   showPicture,
@@ -63,6 +142,8 @@ export function FeedbackPanel({
   const [chosen, setChosen] = useState(loopFromHash)
   const [amount, setAmount] = useState(1)
   const patch = PATCHES[chosen]!
+  const [at, setAt] = useState(() => rest(patch))
+  const home = rest(patch)
 
   useEffect(() => {
     wear(engine, patch.look)
@@ -70,9 +151,13 @@ export function FeedbackPanel({
   }, [patch])
 
   useEffect(() => {
-    engine.applyControls(fed(patch.look, amount))
+    engine.applyControls({
+      ...fed(patch.look, amount),
+      [patch.x.key]: at.x,
+      [patch.y.key]: at.y,
+    })
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [patch, amount])
+  }, [patch, amount, at])
 
   return (
     <div className={styles.booth}>
@@ -83,9 +168,26 @@ export function FeedbackPanel({
         onChange={index => {
           writeParam('loop', PATCHES[index]!.slug)
           setChosen(index)
+          setAt(rest(PATCHES[index]!))
         }}
       />
       <p className={styles.padReading}>{patch.says}</p>
+      <XYPad
+        label={`${patch.name} loop`}
+        x={patch.x}
+        y={patch.y}
+        at={at}
+        onMove={setAt}
+      />
+      <div className={styles.row}>
+        <button
+          type="button"
+          disabled={at.x === home.x && at.y === home.y}
+          onClick={() => setAt(home)}
+        >
+          Reset pad
+        </button>
+      </div>
       <label className={styles.fader}>
         Feedback
         <input
