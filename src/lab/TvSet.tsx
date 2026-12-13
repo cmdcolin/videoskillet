@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
@@ -166,6 +166,11 @@ export function TvSet({
 }: TvSetProps) {
   const [set, setSet] = useState(startingSet)
   const credit = set === 'none' ? null : CREDITS[set]
+  useEffect(() => {
+    const onHash = () => setSet(startingSet())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   const choose = (next: SetName) => {
     localStorage.setItem(SET_KEY, next)
     writeParam('set', next)

@@ -4,7 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { FeedContactBends, FeedPlugBends } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
-import { readParam } from '../hashParams'
+import { readParam, writeParam } from '../hashParams'
 import { CARTOONS, DrawingBench } from './DrawingPanel'
 
 import type { LabReset } from '../../ui/LabDiagram'
@@ -56,7 +56,10 @@ export function LoosecablePanel({
         label="Lead"
         options={LEADS.map(l => l.name)}
         value={pick}
-        onChange={setPick}
+        onChange={index => {
+          writeParam('lead', LEADS[index]!.slug)
+          setPick(index)
+        }}
       />
       <DrawingBench
         key={lead.name}

@@ -1,0 +1,98 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { fakeEngine } from './fakeEngine'
+import { LabPage } from './LabPage'
+
+import type * as Broadcast from './broadcast'
+import type { FakeEngine } from './fakeEngine'
+
+const lab = vi.hoisted((): { engine: FakeEngine | null } => ({ engine: null }))
+
+vi.mock('./useLabEngine', async () => {
+  const { asEngine: engineOf } = await import('./fakeEngine')
+  return {
+    useLabEngine: () => ({
+      engine: lab.engine === null ? null : engineOf(lab.engine),
+      fatal: null,
+      rebuilding: null,
+      showPicture: () => {},
+    }),
+  }
+})
+
+vi.mock('./broadcast', async importOriginal => ({
+  ...(await importOriginal<typeof Broadcast>()),
+  useBroadcast: () => {},
+  useSecondPicture: () => {},
+}))
+
+beforeEach(() => {
+  lab.engine = fakeEngine()
+  vi.stubGlobal('fetch', () => new Promise(() => {}))
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  cleanup()
+  location.hash = ''
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+const navigate = (hash: string) =>
+  act(() => {
+    const oldURL = location.href
+    history.replaceState(null, '', hash)
+    window.dispatchEvent(
+      new HashChangeEvent('hashchange', { oldURL, newURL: location.href }),
+    )
+  })
+
+const lead = (name: string) =>
+  screen.getByRole('radio', { name }).getAttribute('aria-checked')
+
+describe('the lab address', () => {
+  test('drops one story’s settings when another story opens', () => {
+    location.hash = '#story=loosecable&lead=svideo&set=walnut&code=closed'
+    render(<LabPage />)
+    const link = screen.getByRole('link', { name: 'Video feedback' })
+    expect(link.getAttribute('href')).toBe(
+      '#story=feedback&set=walnut&code=closed',
+    )
+  })
+
+  test('remembers the lead picked on the loose cable', () => {
+    location.hash = '#story=loosecable'
+    render(<LabPage />)
+    fireEvent.click(screen.getByRole('radio', { name: 'S-video pin' }))
+    expect(new URLSearchParams(location.hash.slice(1)).get('lead')).toBe(
+      'svideo',
+    )
+  })
+
+  test('follows an edit of the story’s settings in the address bar', () => {
+    location.hash = '#story=loosecable&lead=rca'
+    render(<LabPage />)
+    expect(lead('RCA plug')).toBe('true')
+    navigate('#story=loosecable&lead=svideo')
+    expect(lead('S-video pin')).toBe('true')
+  })
+
+  test('follows an edit of the set and the code panel in the address bar', () => {
+    location.hash = '#story=loosecable&set=plain&code=closed'
+    render(<LabPage />)
+    navigate('#story=loosecable&set=walnut&code=open')
+    expect(
+      screen
+        .getByRole('radio', { name: 'Walnut' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(
+      screen
+        .getByRole('button', { name: 'Code' })
+        .getAttribute('aria-expanded'),
+    ).toBe('true')
+  })
+})

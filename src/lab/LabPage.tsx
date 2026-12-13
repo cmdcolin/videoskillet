@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
 import { CodePanel, CodeToggle } from './CodePanel'
-import { hashWith, readParam, writeParam } from './hashParams'
+import { readParam, storyHash, storyParams, writeParam } from './hashParams'
 import styles from './lab.module.css'
 import { NoticeContext, PICTURE_FAILED } from './notice'
 import { useOwnPicture } from './ownPicture'
@@ -44,6 +44,7 @@ export function LabPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { engine, fatal, rebuilding, showPicture } = useLabEngine(canvasRef)
   const [storyId, setStoryId] = useState(storyFromHash)
+  const [visit, setVisit] = useState(0)
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
   const [ears, setEars] = useState(EARS_AT_REST)
   const [on, setOn] = useState(true)
@@ -141,11 +142,16 @@ export function LabPage() {
   }, [story.name])
 
   useEffect(() => {
-    const onHash = () => {
-      stopGlides()
-      setStoryId(storyFromHash())
-      setWarning(null)
-      setOn(true)
+    const onHash = (e: HashChangeEvent) => {
+      const asked = readParam('code')
+      if (asked !== null) setCode(asked === 'open')
+      if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
+        stopGlides()
+        setVisit(v => v + 1)
+        setStoryId(storyFromHash())
+        setWarning(null)
+        setOn(true)
+      }
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -192,11 +198,11 @@ export function LabPage() {
                   {STORIES.filter(s => s.group === group).map(s => (
                     <li key={s.id}>
                       <a
-                        href={hashWith('story', s.id)}
+                        href={storyHash(s.id)}
                         aria-current={s.id === story.id ? 'page' : undefined}
                         onClick={e => {
                           e.preventDefault()
-                          location.hash = hashWith('story', s.id)
+                          location.hash = storyHash(s.id)
                           setMenu(false)
                         }}
                       >
@@ -252,7 +258,7 @@ export function LabPage() {
                 <canvas ref={canvasRef} className={styles.canvas} />
                 {engine !== null && story.Stage !== undefined ? (
                   <story.Stage
-                    key={story.id}
+                    key={`${story.id}-${visit}`}
                     engine={engine}
                     showPicture={show}
                     showPortrait={showPortrait}
@@ -284,7 +290,7 @@ export function LabPage() {
             <div className={styles.docs} inert={!drives && !on}>
               {engine !== null && story.Panel !== undefined ? (
                 <story.Panel
-                  key={`${story.id}-panel`}
+                  key={`${story.id}-${visit}-panel`}
                   engine={engine}
                   showPicture={show}
                   showPortrait={showPortrait}
