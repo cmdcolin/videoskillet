@@ -42,7 +42,7 @@ const isAbort = (e: unknown): boolean =>
 // instead of leaving both on the wire. That exclusion is also the safe answer —
 // a mic listening to a room with the clip playing out loud is a howl.
 export function useAudio(
-  engine: EngineApi | null,
+  engine: Pick<EngineApi, 'audioState'> | null,
   routeVideo: (on: boolean) => void,
 ) {
   const [mode, setMode] = useState<AudioMode>('off')
@@ -87,22 +87,33 @@ export function useAudio(
     setDuration(0)
   }
 
+  // The list keeps what it had when the browser will not enumerate: the mic
+  // already granted goes on working either way.
+  const listMics = () => {
+    navigator.mediaDevices.enumerateDevices().then(
+      devices =>
+        setMics(
+          devices
+            .filter(d => d.kind === 'audioinput' && d.deviceId !== '')
+            .map((d, i) => ({
+              id: d.deviceId,
+              label: d.label === '' ? `Input ${i + 1}` : d.label,
+            })),
+        ),
+      () => {},
+    )
+  }
+
   const enableMic = (deviceId: string | null) => {
     if (engine !== null) {
       stop()
       engine.audioState.enableMic(deviceId).then(
-        async active => {
-          setMode('mic')
-          setMicId(active)
-          const devices = await navigator.mediaDevices.enumerateDevices()
-          setMics(
-            devices
-              .filter(d => d.kind === 'audioinput' && d.deviceId !== '')
-              .map((d, i) => ({
-                id: d.deviceId,
-                label: d.label === '' ? `Input ${i + 1}` : d.label,
-              })),
-          )
+        active => {
+          if (active !== null) {
+            setMode('mic')
+            setMicId(active)
+            listMics()
+          }
         },
         (e: unknown) => setError(`microphone unavailable: ${String(e)}`),
       )
@@ -119,7 +130,10 @@ export function useAudio(
       engine.audioState
         .enableSystem(() => stop())
         .then(
-          got => (got === 'ok' ? setMode('system') : setError(NO_SHARE_AUDIO)),
+          got => {
+            if (got === 'ok') setMode('system')
+            else if (got === 'no-audio') setError(NO_SHARE_AUDIO)
+          },
           (e: unknown) => {
             if (!isAbort(e)) setError(`system audio unavailable: ${String(e)}`)
           },

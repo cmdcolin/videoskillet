@@ -195,6 +195,9 @@ export class AudioState {
   private analysis: AnalysisSource | null = null
   private closed = false
   private volume = 1
+  // Counts input changes, so a prompt can tell whether its answer is still
+  // wanted. See `latest`.
+  private asked = 0
   level = 0
   hit = 0
 
@@ -291,28 +294,54 @@ export class AudioState {
     return src
   }
 
-  async enableMic(deviceId: string | null = null): Promise<string> {
+  async enableMic(deviceId: string | null = null): Promise<string | null> {
     // Processing off for the same reasons as enableSystem, and one more: Firefox
     // cancels its own playback out of the input, so a loopback of the machine's
     // output picked as the mic, which is how Firefox on Linux hears a YouTube
     // tab, would arrive as near silence.
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-        ...(deviceId === null ? {} : { deviceId: { ideal: deviceId } }),
-      },
+    const stream = await this.latest(
+      navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          ...(deviceId === null ? {} : { deviceId: { ideal: deviceId } }),
+        },
+      }),
+    )
+    // Analysed but not heard: routing a live mic to the speakers is a howl.
+    if (stream !== null) this.listenTo(stream)
+    return stream === null
+      ? null
+      : (stream.getAudioTracks()[0]?.getSettings().deviceId ?? '')
+  }
+
+  // The stream a permission prompt hands back, or null when the input changed
+  // while the prompt was up. A prompt can stay open for as long as the user
+  // leaves it, and its answer must not undo a pick made since. A stream that
+  // arrives too late is stopped, and a refusal that arrives too late is
+  // dropped.
+  private async latest(
+    prompt: Promise<MediaStream>,
+  ): Promise<MediaStream | null> {
+    const ask = ++this.asked
+    const stream = await prompt.catch((e: unknown) => {
+      if (ask === this.asked) throw e
+      return null
     })
+    const current = ask === this.asked
+    if (!current) for (const t of stream?.getTracks() ?? []) t.stop()
+    return current ? stream : null
+  }
+
+  private listenTo(stream: MediaStream): void {
     const g = this.ensureGraph()
     this.releaseInput()
-    // Analysed but not heard: routing a live mic to the speakers is a howl.
     const src = g.ctx.createMediaStreamSource(stream)
     src.connect(g.analyser)
     src.connect(g.take)
     this.input = src
     this.stream = stream
-    return stream.getAudioTracks()[0]?.getSettings().deviceId ?? ''
   }
 
   // What the machine itself is playing. A page can only hear that by asking for
@@ -334,35 +363,31 @@ export class AudioState {
   // sounds like. Not called when this object stops the track itself: `stop()`
   // does not fire the event, which is the same thing playStream relies on for a
   // shared screen.
-  async enableSystem(onEnded?: () => void): Promise<'ok' | 'no-audio'> {
-    const stream = await navigator.mediaDevices.getDisplayMedia({
-      video: true,
-      // All three off. Chrome hands display audio through the voice-call chain
-      // by default, and that chain is built for speech: measured against the
-      // same tone, it arrives mono at 48 kHz and a third of the level, and the
-      // level wanders as its gain control works — which is the one artifact
-      // this app must not have on its input, since a wandering level is exactly
-      // what the onset detector reads as a kick. Off, it arrives stereo at the
-      // native rate and sits still.
-      audio: {
-        echoCancellation: false,
-        noiseSuppression: false,
-        autoGainControl: false,
-      },
-    })
-    const heard = stream.getAudioTracks().length > 0
-    for (const t of stream.getVideoTracks()) t.stop()
+  async enableSystem(onEnded?: () => void): Promise<'ok' | 'no-audio' | null> {
+    const stream = await this.latest(
+      navigator.mediaDevices.getDisplayMedia({
+        video: true,
+        // All three off. Chrome hands display audio through the voice-call
+        // chain by default, and that chain is built for speech: measured
+        // against the same tone, it arrives mono at 48 kHz and a third of the
+        // level, and the level wanders as its gain control works — which is the
+        // one artifact this app must not have on its input, since a wandering
+        // level is exactly what the onset detector reads as a kick. Off, it
+        // arrives stereo at the native rate and sits still.
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      }),
+    )
+    const heard = stream !== null && stream.getAudioTracks().length > 0
+    for (const t of stream?.getVideoTracks() ?? []) t.stop()
     if (heard) {
-      const g = this.ensureGraph()
-      this.releaseInput()
       // Analysed and not heard, like the mic: this sound is already coming out
       // of the speakers, and a second copy of it would be both an echo and, if
       // the share is a tab playing this page, a loop.
-      const src = g.ctx.createMediaStreamSource(stream)
-      src.connect(g.analyser)
-      src.connect(g.take)
-      this.input = src
-      this.stream = stream
+      this.listenTo(stream)
       for (const t of stream.getAudioTracks()) {
         // The input may have moved on since; only the stream still on it
         // speaks — the guard playStream keeps, for the same reason.
@@ -370,11 +395,10 @@ export class AudioState {
           if (this.stream === stream) onEnded?.()
         })
       }
-      return 'ok'
     } else {
-      for (const t of stream.getTracks()) t.stop()
-      return 'no-audio'
+      for (const t of stream?.getTracks() ?? []) t.stop()
     }
+    return stream === null ? null : heard ? 'ok' : 'no-audio'
   }
 
   // A picked audio/video file: heard through the speakers and analysed, so a
@@ -539,6 +563,7 @@ export class AudioState {
   }
 
   private releaseInput(): void {
+    this.asked++
     this.input?.disconnect()
     this.input = null
     for (const t of this.stream?.getTracks() ?? []) t.stop()
