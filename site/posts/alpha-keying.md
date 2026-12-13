@@ -14,7 +14,6 @@ look: '#vurl=https://myloveydove.com/videoskillet/sources/paris-carousel.webm&vu
 We made the keyer cut out anything with a transparent background, so you can key
 a gymnast over a carousel without a green screen! Drop a PNG, WebP or WebM with
 alpha on B and set **Key source** to B alpha.
-[Try it](/app/#vurl=https://myloveydove.com/videoskillet/sources/paris-carousel.webm&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:4,bKeyFillMixA:0.1,bKeyFillHueDeg:20).
 
 <div class="postPair">
 <figure>
