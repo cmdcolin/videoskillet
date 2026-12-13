@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chroma key · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 4em;
+        font-variant-numeric: tabular-nums;
+      }
+      select,
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Chroma key</h1>
+    <p>
+      A whirling dervish filmed against a green backing on input B, keyed over
+      Webb's Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B
+      wherever its colour falls inside a wedge of hue round the backing, and the
+      fill shows through the hole: the nebula, a flat matte, or the mixer's
+      frame store.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="bKeyHueDeg">Backing hue</label>
+      <input
+        id="bKeyHueDeg"
+        type="range"
+        min="0"
+        max="360"
+        step="1"
+        value="252"
+      />
+      <output id="bKeyHueDegOut"></output>
+      <label for="bKeyAcceptDeg">Acceptance</label>
+      <input
+        id="bKeyAcceptDeg"
+        type="range"
+        min="0"
+        max="180"
+        step="1"
+        value="40"
+      />
+      <output id="bKeyAcceptDegOut"></output>
+    </div>
+    <div class="controls" id="choices"></div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const NEBULA =
+        'https://myloveydove.com/videoskillet/lab/cosmic-cliffs.jpg'
+      const GREEN_SCREEN =
+        'https://myloveydove.com/videoskillet/lab/dervish-green-screen.h264.mp4'
+
+      const STROBE = {
+        bKeyFill: 2,
+        cfbHold: 6,
+        bKeyFillHueDeg: 0,
+        bKeyFillMixA: 0.03,
+        bKeyFillFraming: 1,
+      }
+
+      const START = {
+        bGain: 1,
+        bGenlock: 1,
+        bKey: 1,
+        bKeyHueDeg: 252,
+        bKeyAcceptDeg: 40,
+        bKeySpill: 0.8,
+        bKeyLevel: 0.27,
+        bKeyBackY: 0.4,
+        ...STROBE,
+      }
+
+      const STORE_AT_REST = {
+        cfbHold: 0,
+        bKeyFillHueDeg: 0,
+        bKeyFillMixA: 0,
+        bKeyFillFraming: 0,
+      }
+
+      const CHOICES = [
+        {
+          name: 'Keyer',
+          options: [
+            ['Off', { bKey: 0 }],
+            ['Hue slice', { bKey: 1, bKeyAdditive: 0 }],
+            ['Inverted', { bKey: -1, bKeyAdditive: 0 }],
+            ['Additive', { bKey: 1, bKeyAdditive: 1 }],
+          ],
+          start: 1,
+        },
+        {
+          name: 'Fill',
+          options: [
+            ['Backdrop', { bKeyFill: 0, ...STORE_AT_REST }],
+            [
+              'Matte',
+              {
+                bKeyFill: 1,
+                bKeyMatteY: 0.3,
+                bKeyMatteHueDeg: 20,
+                bKeyMatteSat: 0.4,
+                ...STORE_AT_REST,
+              },
+            ],
+            ['Strobe', STROBE],
+            [
+              'Rainbow',
+              {
+                bKeyFill: 2,
+                cfbHold: 8,
+                bKeyFillHueDeg: 30,
+                bKeyFillMixA: 0.1,
+                bKeyFillFraming: 1,
+              },
+            ],
+            ['Freeze', { bKeyFill: 3, ...STORE_AT_REST, bKeyFillFraming: 1 }],
+          ],
+          start: 2,
+        },
+        {
+          name: 'Edge',
+          options: [
+            ['None', { bKeyEdge: 0 }],
+            [
+              'Border',
+              {
+                bKeyEdge: 1,
+                bKeyEdgeUs: 0.3,
+                bKeyEdgeY: 0.8,
+                bKeyEdgeHueDeg: 167,
+                bKeyEdgeSat: 0.35,
+              },
+            ],
+            [
+              'Drop shadow',
+              { bKeyEdge: 2, bKeyEdgeUs: 1.2, bKeyEdgeY: 0, bKeyEdgeSat: 0 },
+            ],
+            [
+              'Extrude',
+              {
+                bKeyEdge: 3,
+                bKeyEdgeUs: 2.5,
+                bKeyEdgeY: 0.45,
+                bKeyEdgeHueDeg: 104,
+                bKeyEdgeSat: 0.4,
+              },
+            ],
+          ],
+          start: 0,
+        },
+        {
+          name: 'Key path',
+          options: [
+            ['Trimmed', { bKeyDelayUs: 0 }],
+            ['Late', { bKeyDelayUs: 0.8 }],
+          ],
+          start: 0,
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const clip = url => {
+        const video = document.createElement('video')
+        video.crossOrigin = 'anonymous'
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.src = url
+        void video.play()
+        return video
+      }
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      const nebula = await fetch(NEBULA)
+        .then(r => r.blob())
+        .then(blob => createImageBitmap(blob))
+      engine.setImageSource(nebula, nebula.width / nebula.height)
+      engine.setVideoSourceB(clip(GREEN_SCREEN))
+      engine.setSourceBEnabled(true)
+      engine.applyControls(START)
+
+      for (const key of ['bKeyHueDeg', 'bKeyAcceptDeg']) {
+        const input = document.getElementById(key)
+        const output = document.getElementById(`${key}Out`)
+        const show = () => {
+          output.textContent = `${input.value}°`
+        }
+        input.addEventListener('input', () => {
+          show()
+          engine.applyControls({ [key]: Number(input.value) })
+        })
+        show()
+      }
+
+      const rows = document.getElementById('choices')
+      for (const choice of CHOICES) {
+        const label = document.createElement('label')
+        label.textContent = choice.name
+        const select = document.createElement('select')
+        select.id = choice.name
+        label.htmlFor = select.id
+        for (const [i, [name]] of choice.options.entries()) {
+          select.add(new Option(name, String(i), false, i === choice.start))
+        }
+        select.addEventListener('change', () => {
+          engine.applyControls(choice.options[Number(select.value)][1])
+        })
+        rows.append(label, select, document.createElement('span'))
+      }
+    </script>
+  </body>
+</html>

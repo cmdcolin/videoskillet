@@ -16,6 +16,8 @@ vi.mock('./broadcast', async importOriginal => ({
   ...(await importOriginal<typeof Broadcast>()),
   useBroadcast: () => {},
   useSecondPicture: () => {},
+  useForeground: () => {},
+  useBackdrop: () => {},
 }))
 
 vi.mock('./techno', () => ({
@@ -37,6 +39,7 @@ interface Check {
 }
 
 const CHECKS: Readonly<Record<string, Check>> = {
+  chromakey: { opens: '{ controls: START }' },
   dirtymixer: { opens: '{ controls: START }' },
   enhancer: {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',

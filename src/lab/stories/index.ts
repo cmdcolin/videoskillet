@@ -1,3 +1,4 @@
+import { ChromakeyPanel } from './chromakey'
 import { ClickerPanel } from './clicker'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
@@ -63,6 +64,13 @@ export const STORIES: readonly Story[] = [
     group: 'Studio equipment',
     says: "Two decks clipped straight onto a mixer bus with alligator leads and nothing to lock them together, the way a dirty mixer is wired. The decks free-run, so each has its own sync, and the set follows whichever sync is stronger on a line while the other picture tears and slides across it. \n\nCrossing a lead swaps the signal and ground wires at the clip. The whole waveform turns upside down, sync pulses included, so the picture goes negative and its sync tip becomes a pulse that competes with the other deck's sync. The set can then lock onto the wrong pulse, and the picture jumps.\n\nPull the clip down off its jack and the contact makes and breaks in bands of lines, so bands of snow and wrong-coloured line starts tear through the picture.\n\nDeck B's tape keys run its tape while A plays on. Off play speed the head crosses several tracks on each sweep and the signal fades at every crossing, so bars of snow sweep down the picture. Each strip between two bars came off a different track and starts its lines at a different time, so the set locks to A on some strips and to B on others. A studio mixer's genlock would line the strips up again and leave only the bars.\n\nA pot clipped into a lead divides the signal against the terminator, which takes down the picture, the burst and the sync together, and a hand on the pot makes it crackle. The plot at the right adds the two decks' lines as they would land if the decks were locked, which shows where the sync pulses cancel or stack when one lead is crossed.",
     Panel: DirtymixerPanel,
+  },
+  {
+    id: 'chromakey',
+    name: 'Chroma key',
+    group: 'Studio equipment',
+    says: "A whirling dervish filmed against a green backing on deck B, keyed over Webb's Cosmic Cliffs in the Carina Nebula. The keyer reads each point of B as a hue and a saturation, and wherever the hue falls inside the wedge on the wheel and the colour is strong enough, it cuts B away so the fill shows through. His white robes carry almost no colour, so they stay at any wedge width.\n\nThe spoke is the hue the keyer cuts, and the second handle sets the wedge's width. A warm lamp lights the backing from the left and a cool one from the right, so its green leans towards yellow on one side and cyan on the other. A narrow wedge leaves both sides of the backing on screen.\n\nColour has a quarter of the bandwidth of brightness in the composite signal, so the cut is soft across the picture and sharp down it. Inverted, the keyer cuts the dervish and keeps the backing. The additive keyer measures how much backing each point holds and swaps in that much fill, so the skirt's soft edges blend in and the side of the backing furthest from the key hue stays as a veil.\n\nThe fill can also be a flat matte or the mixer's frame store. On strobe the store records the keyer's output every sixth frame and holds it, so frozen copies of him stack up and slowly fade. Rainbow turns each recording 30 degrees round the colour wheel, so the copies and the nebula change colour at every recording. Freeze holds one frame.\n\nThe key path and the picture path differ in length, and a late key cuts the hole beside him, so one edge keeps a strip of green and the other loses a strip of robe.",
+    Panel: ChromakeyPanel,
   },
   {
     id: 'pinchfont',

@@ -1,11 +1,12 @@
 import { useLayoutEffect, useState, useSyncExternalStore } from 'react'
 
-import { atRest, DEFAULT_CONTROLS } from '../core/controls'
+import { atRest, CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
 import { BypassContext } from './bypass'
 import {
   ControlsContext,
   ControlStoreContext,
+  useControls,
   useControlValue,
   useControlsApi,
 } from './ControlsContext'
@@ -24,6 +25,7 @@ import type { ReactNode } from 'react'
 // under it and writes single controls, so everything else a control row would
 // ask of the app is inert.
 
+export { ChromaKeyBends } from './ChromaKeyBench'
 export { ChyronBends } from './ChyronDiagram'
 export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
@@ -126,6 +128,42 @@ export function TapeKeys({
           }}
         >
           {key.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export interface LabOption {
+  label: string
+  patch: Partial<Controls>
+}
+
+export function LabSwitch({
+  name,
+  options,
+}: {
+  name: string
+  options: readonly LabOption[]
+}) {
+  const board = useControls()
+  const { writeControls } = useControlsApi()
+  const pressed = (patch: Partial<Controls>) =>
+    CONTROL_KEYS.every(
+      key => patch[key] === undefined || patch[key] === board[key],
+    )
+  return (
+    <div className={own.resets} role="group" aria-label={name}>
+      <span className={own.keysName}>{name}</span>
+      {options.map(option => (
+        <button
+          key={option.label}
+          type="button"
+          className={own.reset}
+          aria-pressed={pressed(option.patch)}
+          onClick={() => writeControls({ ...board, ...option.patch })}
+        >
+          {option.label}
         </button>
       ))}
     </div>

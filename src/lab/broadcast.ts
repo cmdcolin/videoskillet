@@ -88,6 +88,60 @@ export function useSecondPicture(engine: Engine, channel: number) {
   }, [engine, channel, video, notice])
 }
 
+// A still on the engine's A input, for a story set somewhere other than a
+// station.
+export function useBackdrop(
+  url: string,
+  showPicture: (picture: Picture) => void,
+  showPortrait: (graceMs?: number) => void,
+) {
+  const notice = useNotice()
+
+  useEffect(() => {
+    let live = true
+    void fetch(url)
+      .then(r => r.blob())
+      .then(blob => createImageBitmap(blob))
+      .then(
+        bitmap => {
+          if (live) showPicture({ kind: 'image', bitmap })
+        },
+        () => {
+          if (live) notice(PICTURE_FAILED)
+        },
+      )
+    return () => {
+      live = false
+      showPortrait(NEXT_STORY_GRACE_MS)
+    }
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [url])
+}
+
+// A clip on the engine's B input straight from the bucket, for a story that
+// keys it over input A.
+export function useForeground(engine: Engine, url: string) {
+  const [video] = useState(tvVideo)
+  const notice = useNotice()
+
+  useEffect(() => {
+    const failed = () => notice(PICTURE_FAILED)
+    video.addEventListener('error', failed)
+    video.src = url
+    void video.play().catch(() => {})
+    engine.setVideoSourceB(video)
+    engine.setSourceBEnabled(true)
+    return () => {
+      video.removeEventListener('error', failed)
+      engine.setSourceBEnabled(false)
+      engine.setVideoSourceB(null)
+      video.pause()
+      video.removeAttribute('src')
+      video.load()
+    }
+  }, [engine, url, video, notice])
+}
+
 export function useBroadcast(
   engine: Engine,
   channel: number,
