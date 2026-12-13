@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
@@ -12,43 +18,55 @@ vi.mock('../broadcast', () => ({
 
 afterEach(cleanup)
 
+const SUBCARRIER_CYCLE_US = 1 / 3.579545
+
 const opened = () => {
   const engine = fakeEngine()
   render(<ChromakeyPanel {...storyProps(engine)} />)
   return engine
 }
 
-const pick = (name: string) =>
-  fireEvent.click(screen.getByRole('radio', { name }))
+const pickIn = (row: string, name: string) =>
+  fireEvent.click(
+    within(screen.getByRole('radiogroup', { name: row })).getByRole('radio', {
+      name,
+    }),
+  )
 
-const storePad = () => screen.queryByRole('group', { name: 'Frame store' })
+const echoPad = () => screen.queryByRole('group', { name: 'Echoes' })
 
 describe('the chroma key story', () => {
-  test('shows the store pad only while the fill is the frame store', () => {
+  test('opens in the clear with the echo loop running', () => {
+    const { scramble, cfbMix } = opened().getControls()
+    expect(scramble).toBe(0)
+    expect(cfbMix).toBeGreaterThan(0)
+  })
+
+  test('shows the echo pad only while the loop is running', () => {
     opened()
-    expect(storePad()).not.toBeNull()
-    pick('freeze')
-    expect(storePad()).toBeNull()
-    pick('frame store')
-    expect(storePad()).not.toBeNull()
+    expect(echoPad()).not.toBeNull()
+    pickIn('Echoes', 'off')
+    expect(echoPad()).toBeNull()
+    pickIn('Echoes', 'steps')
+    expect(echoPad()).not.toBeNull()
   })
 
-  test('opens the pad on a hold that records every capture on one colour frame', () => {
-    const engine = opened()
-    expect((engine.getControls().cfbHold + 1) % 2).toBe(0)
-  })
+  test.each(['trail', 'steps'])(
+    'delays the %s echoes by pairs of lines and whole subcarrier cycles',
+    name => {
+      const engine = opened()
+      pickIn('Echoes', name)
+      const { cfbLines, cfbDelayUs } = engine.getControls()
+      expect(Math.abs(cfbLines) % 2).toBe(0)
+      const cycles = cfbDelayUs / SUBCARRIER_CYCLE_US
+      expect(cycles).toBeCloseTo(Math.round(cycles), 6)
+    },
+  )
 
-  test('retakes the backdrop when the channel changes', () => {
+  test('keeps the fill when the echoes change', () => {
     const engine = opened()
-    pick('in the clear')
-    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
-  })
-
-  test('retakes the backdrop for the frame store and leaves a freeze alone', () => {
-    const engine = opened()
-    pick('freeze')
-    expect(engine.retakeFreeze).not.toHaveBeenCalled()
-    pick('frame store')
-    expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+    pickIn('Fill', 'freeze')
+    pickIn('Echoes', 'steps')
+    expect(engine.getControls().bKeyFill).toBe(3)
   })
 })

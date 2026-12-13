@@ -34,34 +34,31 @@ const CAMERA_FAILED =
   'The camera did not open. Allow this page to use a camera and pick Your camera again.'
 const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
 
-const RAINBOW = {
-  bKeyFill: 2,
-  cfbHold: 3,
-  bKeyFillHueDeg: 30,
-  bKeyFillMixA: 0,
-  bKeyFillFraming: 1,
-}
+const SUBCARRIER_CYCLE_US = 1 / 3.579545
 
-const KEYED_SSAVI = 6
-
-const SCRAMBLED = {
-  scramble: 0.5,
-  scrambleMode: KEYED_SSAVI,
-  hDetuneHz: 6,
-  hHold: 0.3,
-  killThresh: 1,
+const ECHO_LOOP = {
+  cfbGain: 1,
+  cfbKey: 0.8,
+  cfbKeyLevel: 62,
+  cfbKeySoft: 4,
+  cfbGenlock: 1,
+  cfbFraming: 1,
   chromaGain: 1.4,
-  crtSat: 1.3,
+  crtSat: 1.2,
 }
 
-const IN_THE_CLEAR = {
-  scramble: DEFAULT_CONTROLS.scramble,
-  scrambleMode: DEFAULT_CONTROLS.scrambleMode,
-  hDetuneHz: DEFAULT_CONTROLS.hDetuneHz,
-  hHold: DEFAULT_CONTROLS.hHold,
-  killThresh: DEFAULT_CONTROLS.killThresh,
-  chromaGain: DEFAULT_CONTROLS.chromaGain,
-  crtSat: DEFAULT_CONTROLS.crtSat,
+const TRAIL = {
+  cfbMix: 0.97,
+  cfbHold: 0,
+  cfbLines: -6,
+  cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
+}
+
+const STEPS = {
+  cfbMix: 0.97,
+  cfbHold: 5,
+  cfbLines: 0,
+  cfbDelayUs: 16 * SUBCARRIER_CYCLE_US,
 }
 
 const START = {
@@ -74,8 +71,8 @@ const START = {
   bKeySpill: 0.8,
   bKeyLevel: 0.27,
   bKeyBackY: 0.4,
-  ...RAINBOW,
-  ...SCRAMBLED,
+  ...ECHO_LOOP,
+  ...TRAIL,
 }
 
 const KEYER: readonly LabOption[] = [
@@ -85,15 +82,8 @@ const KEYER: readonly LabOption[] = [
   { label: 'additive', patch: { bKey: 1, bKeyAdditive: 1 } },
 ]
 
-const STORE_AT_REST = {
-  cfbHold: DEFAULT_CONTROLS.cfbHold,
-  bKeyFillHueDeg: 0,
-  bKeyFillMixA: 0,
-  bKeyFillFraming: 0,
-}
-
 const FILL: readonly LabOption[] = [
-  { label: 'backdrop', patch: { bKeyFill: 0, ...STORE_AT_REST } },
+  { label: 'backdrop', patch: { bKeyFill: 0, bKeyFillFraming: 0 } },
   {
     label: 'matte',
     patch: {
@@ -101,35 +91,36 @@ const FILL: readonly LabOption[] = [
       bKeyMatteY: 0.3,
       bKeyMatteHueDeg: 20,
       bKeyMatteSat: 0.4,
-      ...STORE_AT_REST,
+      bKeyFillFraming: 0,
     },
   },
-  { label: 'frame store', patch: RAINBOW },
-  {
-    label: 'freeze',
-    patch: { bKeyFill: 3, ...STORE_AT_REST, bKeyFillFraming: 1 },
-  },
+  { label: 'freeze', patch: { bKeyFill: 3, bKeyFillFraming: 1 } },
 ]
 
-const FILL_IS = ['bKeyFill'] as const
-const FRAME_STORE = 2
+const ECHOES: readonly LabOption[] = [
+  { label: 'off', patch: { cfbMix: 0, cfbHold: 0 } },
+  { label: 'trail', patch: TRAIL },
+  { label: 'steps', patch: STEPS },
+]
 
-const RECORDS: PadAxis = {
-  key: 'cfbHold',
-  low: 'records often',
-  high: 'records seldom',
-  min: 3,
-  max: 29,
-  step: 2,
+const ECHOES_ARE = ['cfbMix', 'cfbHold'] as const
+
+const SIDEWAYS: PadAxis = {
+  key: 'cfbDelayUs',
+  low: 'echoes stay',
+  high: 'echoes drift right',
+  min: 0,
+  max: 16 * SUBCARRIER_CYCLE_US,
+  step: SUBCARRIER_CYCLE_US,
 }
 
-const TURNS: PadAxis = {
-  key: 'bKeyFillHueDeg',
-  low: 'plain copies',
-  high: 'rainbow copies',
-  min: 0,
-  max: 60,
-  step: 1,
+const UPWARDS: PadAxis = {
+  key: 'cfbLines',
+  low: 'echoes fall',
+  high: 'echoes rise',
+  min: 24,
+  max: -24,
+  step: 2,
 }
 
 const EDGE: readonly LabOption[] = [
@@ -158,11 +149,6 @@ const EDGE: readonly LabOption[] = [
       bKeyEdgeSat: 0.4,
     },
   },
-]
-
-const CHANNEL: readonly LabOption[] = [
-  { label: 'in the clear', patch: IN_THE_CLEAR },
-  { label: 'scrambled', patch: SCRAMBLED },
 ]
 
 const KEY_PATH: readonly LabOption[] = [
@@ -297,37 +283,23 @@ export function ChromakeyPanel({
         </PatchBench>
         <ChromaKeyBends />
         <LabSwitch name="Keyer" options={KEYER} />
-        <LabSwitch
-          name="Fill"
-          options={FILL}
-          by={FILL_IS}
-          onPick={index => {
-            if (FILL[index]!.patch.bKeyFill === FRAME_STORE)
-              engine.retakeFreeze()
-          }}
-        />
+        <LabSwitch name="Echoes" options={ECHOES} by={ECHOES_ARE} />
         <PatchBench>
           {(patchBench, board) =>
-            board.bKeyFill === FRAME_STORE && (
+            board.cfbMix > 0 && (
               <XYPad
-                label="Frame store"
-                x={RECORDS}
-                y={TURNS}
-                at={{ x: board.cfbHold, y: board.bKeyFillHueDeg }}
-                onMove={at =>
-                  patchBench({ cfbHold: at.x, bKeyFillHueDeg: at.y })
-                }
+                label="Echoes"
+                x={SIDEWAYS}
+                y={UPWARDS}
+                at={{ x: board.cfbDelayUs, y: board.cfbLines }}
+                onMove={at => patchBench({ cfbDelayUs: at.x, cfbLines: at.y })}
               />
             )
           }
         </PatchBench>
+        <LabSwitch name="Fill" options={FILL} />
         <LabSwitch name="Edge" options={EDGE} />
         <LabSwitch name="Key path" options={KEY_PATH} />
-        <LabSwitch
-          name="Channel"
-          options={CHANNEL}
-          onPick={() => engine.retakeFreeze()}
-        />
       </DrawingBench>
       <p className={styles.credit}>
         <span>

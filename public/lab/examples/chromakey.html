@@ -50,8 +50,9 @@
       A whirling dervish filmed against a green backing on input B, keyed over
       Webb's Cosmic Cliffs in the Carina Nebula on input A. The keyer cuts B
       wherever its colour falls inside a wedge of hue round the backing, and the
-      fill shows through the hole: the nebula, a flat matte, or the mixer's
-      frame store.
+      nebula shows through the hole. The mixer's feedback loop returns his white
+      robes through a delay line, so copies of him march away across the
+      picture. The two echo sliders set which way they go.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -75,19 +76,26 @@
         value="40"
       />
       <output id="bKeyAcceptDegOut"></output>
-      <label for="cfbHold">Store records every</label>
-      <input id="cfbHold" type="range" min="3" max="29" step="2" value="3" />
-      <output id="cfbHoldOut"></output>
-      <label for="bKeyFillHueDeg">Store turns each recording</label>
+      <label for="cfbDelayUs">Echoes drift right</label>
       <input
-        id="bKeyFillHueDeg"
+        id="cfbDelayUs"
         type="range"
         min="0"
-        max="60"
-        step="1"
-        value="30"
+        max="4.4698"
+        step="0.27937"
+        value="2.2349"
       />
-      <output id="bKeyFillHueDegOut"></output>
+      <output id="cfbDelayUsOut"></output>
+      <label for="cfbLines">Echoes rise or fall</label>
+      <input
+        id="cfbLines"
+        type="range"
+        min="-24"
+        max="24"
+        step="2"
+        value="-6"
+      />
+      <output id="cfbLinesOut"></output>
     </div>
     <div class="controls" id="choices"></div>
     <p id="status"></p>
@@ -100,34 +108,31 @@
       const GREEN_SCREEN =
         'https://myloveydove.com/videoskillet/lab/dervish-green-screen.h264.mp4'
 
-      const RAINBOW = {
-        bKeyFill: 2,
-        cfbHold: 3,
-        bKeyFillHueDeg: 30,
-        bKeyFillMixA: 0,
-        bKeyFillFraming: 1,
-      }
+      const SUBCARRIER_CYCLE_US = 1 / 3.579545
 
-      const KEYED_SSAVI = 6
-
-      const SCRAMBLED = {
-        scramble: 0.5,
-        scrambleMode: KEYED_SSAVI,
-        hDetuneHz: 6,
-        hHold: 0.3,
-        killThresh: 1,
+      const ECHO_LOOP = {
+        cfbGain: 1,
+        cfbKey: 0.8,
+        cfbKeyLevel: 62,
+        cfbKeySoft: 4,
+        cfbGenlock: 1,
+        cfbFraming: 1,
         chromaGain: 1.4,
-        crtSat: 1.3,
+        crtSat: 1.2,
       }
 
-      const IN_THE_CLEAR = {
-        scramble: 0,
-        scrambleMode: 0,
-        hDetuneHz: 0,
-        hHold: 0.35,
-        killThresh: 2,
-        chromaGain: 1,
-        crtSat: 1,
+      const TRAIL = {
+        cfbMix: 0.97,
+        cfbHold: 0,
+        cfbLines: -6,
+        cfbDelayUs: 8 * SUBCARRIER_CYCLE_US,
+      }
+
+      const STEPS = {
+        cfbMix: 0.97,
+        cfbHold: 5,
+        cfbLines: 0,
+        cfbDelayUs: 16 * SUBCARRIER_CYCLE_US,
       }
 
       const START = {
@@ -139,15 +144,8 @@
         bKeySpill: 0.8,
         bKeyLevel: 0.27,
         bKeyBackY: 0.4,
-        ...RAINBOW,
-        ...SCRAMBLED,
-      }
-
-      const STORE_AT_REST = {
-        cfbHold: 0,
-        bKeyFillHueDeg: 0,
-        bKeyFillMixA: 0,
-        bKeyFillFraming: 0,
+        ...ECHO_LOOP,
+        ...TRAIL,
       }
 
       const CHOICES = [
@@ -162,9 +160,18 @@
           start: 1,
         },
         {
+          name: 'Echoes',
+          options: [
+            ['Off', { cfbMix: 0, cfbHold: 0 }],
+            ['Trail', TRAIL],
+            ['Steps', STEPS],
+          ],
+          start: 1,
+        },
+        {
           name: 'Fill',
           options: [
-            ['Backdrop', { bKeyFill: 0, ...STORE_AT_REST }],
+            ['Backdrop', { bKeyFill: 0, bKeyFillFraming: 0 }],
             [
               'Matte',
               {
@@ -172,13 +179,12 @@
                 bKeyMatteY: 0.3,
                 bKeyMatteHueDeg: 20,
                 bKeyMatteSat: 0.4,
-                ...STORE_AT_REST,
+                bKeyFillFraming: 0,
               },
             ],
-            ['Frame store', RAINBOW],
-            ['Freeze', { bKeyFill: 3, ...STORE_AT_REST, bKeyFillFraming: 1 }],
+            ['Freeze', { bKeyFill: 3, bKeyFillFraming: 1 }],
           ],
-          start: 2,
+          start: 0,
         },
         {
           name: 'Edge',
@@ -218,14 +224,6 @@
             ['Late', { bKeyDelayUs: 0.8 }],
           ],
           start: 0,
-        },
-        {
-          name: 'Channel',
-          options: [
-            ['In the clear', IN_THE_CLEAR],
-            ['Scrambled', SCRAMBLED],
-          ],
-          start: 1,
         },
       ]
 
@@ -267,8 +265,8 @@
       const SLIDERS = [
         ['bKeyHueDeg', '°'],
         ['bKeyAcceptDeg', '°'],
-        ['cfbHold', ' frames'],
-        ['bKeyFillHueDeg', '°'],
+        ['cfbDelayUs', ' µs'],
+        ['cfbLines', ' lines'],
       ]
 
       const showSlider = ([key, unit]) => {
@@ -301,7 +299,7 @@
           for (const slider of SLIDERS) {
             const input = document.getElementById(slider[0])
             const value = patch[slider[0]]
-            if (value >= Number(input.min)) {
+            if (value !== undefined) {
               input.value = value
               showSlider(slider)
             }
