@@ -1,3 +1,9 @@
+import {
+  CLIPS,
+  NEBULA_CREDIT,
+  NEBULA_FILE,
+} from '../src/lab/stories/chromakeyClips.ts'
+
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 
@@ -158,6 +164,18 @@ use(
   'Old TV set (3804053850).jpg',
   'the lab’s TV set',
   'src/lab/tv-walnut.webp: cut out',
+)
+
+for (const { file, credit } of CLIPS)
+  use(
+    fileName(credit.href),
+    'the lab’s chroma key',
+    `videoskillet/lab/${file}: cut out with a matting model, set against a lit green backing and re-encoded`,
+  )
+use(
+  NEBULA_CREDIT,
+  'the lab’s chroma key',
+  `videoskillet/lab/${NEBULA_FILE}: resized`,
 )
 
 const guide = JSON.parse(readFileSync('src/lab/tvGuide.json', 'utf8'))
