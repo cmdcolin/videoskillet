@@ -12,7 +12,7 @@ import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import { cutOutPerson } from '../cutout'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK } from '../looks'
+import { COLOUR_IN_THE_DARK, wobble } from '../looks'
 import { useNotice } from '../notice'
 import { CLIPS, NEBULA_CREDIT, NEBULA_FILE } from './chromakeyClips'
 import { DrawingBench } from './DrawingPanel'
@@ -84,6 +84,8 @@ const SWAY = {
 
 const FROM_B = 2
 
+const DELAY_SWINGS = wobble(2, 'synthDelayUs', 'lorenz', 0.25, 0.3, [0, 20])
+
 const MIXER_AT_REST = {
   aGain: DEFAULT_CONTROLS.aGain,
   bGain: 1,
@@ -144,8 +146,15 @@ const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   COLOUR_LOOP,
   {
     label: 'B drives the delay',
-    patch: { ...MIXER_AT_REST, ...KEY_ON, synthCvSrc: FROM_B, synthDelayUs: 4 },
-    mod: [],
+    patch: {
+      ...MIXER_AT_REST,
+      ...KEY_ON,
+      synthCvSrc: FROM_B,
+      synthDelayUs: 8,
+      chromaGain: 2.2,
+      crtSat: 1.4,
+    },
+    mod: [DELAY_SWINGS],
   },
   { label: 'clean', patch: MIXER_AT_REST, mod: [] },
 ]

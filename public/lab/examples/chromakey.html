@@ -241,9 +241,11 @@
             ...MIXER_AT_REST,
             ...KEY_ON,
             synthCvSrc: 2,
-            synthDelayUs: 4,
+            synthDelayUs: 8,
+            chromaGain: 2.2,
+            crtSat: 1.4,
           },
-          mod: [],
+          mod: [wobble(2, 'synthDelayUs', 'lorenz', 0.25, 0.3, [0, 20])],
         },
         { name: 'clean', patch: MIXER_AT_REST, mod: [] },
       ]

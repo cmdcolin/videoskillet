@@ -110,9 +110,10 @@ describe('the chroma key story', () => {
     expect([driven.cfbMix, driven.cfbReturn, driven.synthCvSrc]).toEqual([
       0, 0, 2,
     ])
-    expect(engine.getModSlots()).toEqual([])
+    expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
     pickIn('Patch', 'swaying ghosts')
     expect(engine.getControls().synthCvSrc).toBe(0)
+    expect(engine.getModSlots()).toEqual([])
     pickIn('Patch', 'clean')
     const clean = engine.getControls()
     expect([clean.synthDelayUs, clean.bKeyFill, clean.bKeyEdge]).toEqual([
