@@ -13,8 +13,8 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 const HELP =
   'The vision mixer the loop is patched through. The T-bar sets how much of the last frame goes back in, and the GAIN knob is the trim on the return. Slamming the gain swings the knob over and lets it fall back.'
 
-const REST_TRIM = 1.2
-const DEGREES_PER_TRIM = 180
+const UNITY_TRIM = 1
+const DEGREES_PER_TRIM = 150
 const MOST_DEGREES = 150
 
 const pct = (value: number, whole: number) => `${(value / whole) * 100}%`
@@ -41,7 +41,7 @@ const armStyle = (drop: number) => ({
 const dotStyle = (trim: number) => {
   const turn =
     (Math.min(
-      Math.max((trim - REST_TRIM) * DEGREES_PER_TRIM, -MOST_DEGREES),
+      Math.max((trim - UNITY_TRIM) * DEGREES_PER_TRIM, -MOST_DEGREES),
       MOST_DEGREES,
     ) *
       Math.PI) /

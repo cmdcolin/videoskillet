@@ -52,7 +52,10 @@ const PATCHES: readonly {
   {
     slug: 'colour',
     name: 'Colour wire',
-    look: COLOUR_IN_THE_DARK,
+    look: {
+      ...COLOUR_IN_THE_DARK,
+      patch: { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.28 },
+    },
     says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp.',
     x: {
       key: 'cfbLines',
@@ -66,8 +69,8 @@ const PATCHES: readonly {
       key: 'cfbGain',
       low: 'colour builds slowly',
       high: 'colour runs away',
-      min: 1.18,
-      max: 1.55,
+      min: 1.24,
+      max: 1.6,
       step: 0.01,
     },
     hits: [
@@ -97,7 +100,7 @@ const PATCHES: readonly {
       min: 30,
       max: 80,
     },
-    hits: [knockTheDelay(1, 1.5, 0.06)],
+    hits: [knockTheDelay(1, 1, 0.12)],
   },
   {
     slug: 'two-loops',
@@ -209,7 +212,7 @@ const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
 })
 
 const colourSurge = () => ({
-  cfbGain: 1.4,
+  cfbGain: 1.95,
   cfbLines: either() * between(3, 6),
 })
 
