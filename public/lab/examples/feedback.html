@@ -154,11 +154,11 @@
           says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
           pad: [
             ['cfbLines', 'Colour falls or climbs', -6, 6, 1],
-            ['cfbGain', 'Loop gain', 1, 1.4, 0.01],
+            ['cfbGain', 'Loop gain', 1.24, 1.6, 0.01],
           ],
           patch: {
             ...COLOUR_LOOP,
-            cfbGain: 1.2,
+            cfbGain: 1.28,
             cfbDelayUs: 0.419,
             cfbReturn: 1,
           },
@@ -184,7 +184,7 @@
             cfbKeyExt: 1,
           },
           hits: [['Knock the delay', 1]],
-          mod: [DELAY_WALKS, knockTheDelay(1, 1.5, 0.06)],
+          mod: [DELAY_WALKS, knockTheDelay(1, 1, 0.12)],
         },
         {
           name: 'Two loops',
