@@ -7,7 +7,9 @@
 # It also refuses a push to main while the latest finished push run on main is
 # red, so one break gets fixed before the next push carries it. The push that
 # fixes it goes out with PUSH_ONTO_RED=1. When gh is missing or silent for 10s,
-# the push goes ahead.
+# the push goes ahead. A push to main also runs the format check and, where the
+# repo has one, the React Compiler check, since CI fails on both and nothing
+# else here runs them.
 
 if ! git rev-parse --verify --quiet main >/dev/null; then
   exit 0
@@ -57,5 +59,12 @@ if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
     echo "Fix main first: 'gh run view $3 --log-failed' says what broke." >&2
     echo "The push that fixes it goes out with PUSH_ONTO_RED=1 git push." >&2
     exit 1
+  fi
+fi
+
+if [ -n "$to_main" ]; then
+  pnpm format:check || exit 1
+  if grep -q '"compiler"' package.json; then
+    pnpm compiler || exit 1
   fi
 fi
