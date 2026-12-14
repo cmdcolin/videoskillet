@@ -4,14 +4,7 @@ import { createPortal } from 'react-dom'
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
 import { pickup, usePlanes } from '../aerial'
-import {
-  CUTS,
-  NEXT_STORY_GRACE_MS,
-  ROOM,
-  SUFFIX,
-  showOfCut,
-  tvVideo,
-} from '../broadcast'
+import { CUTS, ROOM, SUFFIX, showOfCut, tvVideo } from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
@@ -318,7 +311,6 @@ function useFlash(ms: number) {
 export function ClickerPanel({
   engine,
   showPicture,
-  showPortrait,
   ears,
   on,
   setOn,
@@ -517,7 +509,6 @@ export function ClickerPanel({
       engine.setSoundOut(false)
       engine.setCaption('')
       engine.setTvDisplay({ corner: '', line: '' })
-      showPortrait(NEXT_STORY_GRACE_MS)
     },
     // oxlint-disable-next-line react/exhaustive-deps
     [engine, video],

@@ -418,13 +418,8 @@ function Stamp({
   )
 }
 
-export function ChromakeyPanel({
-  engine,
-  showPicture,
-  showPortrait,
-  onWhack,
-}: StoryProps) {
-  useBackdrop(NEBULA, showPicture, showPortrait)
+export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
+  useBackdrop(NEBULA, showPicture)
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
   const [clip, setClip] = useState<Clip>(CLIPS[0])

@@ -5,7 +5,7 @@ import { appLink } from './appLink'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { readParam, storyHash, storyParams, writeParam } from './hashParams'
 import styles from './lab.module.css'
-import { NoticeContext, PICTURE_FAILED } from './notice'
+import { NoticeContext } from './notice'
 import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { switchOff, switchOn } from './power'
@@ -119,8 +119,6 @@ export function LabPage() {
     setCode(!code)
   }
 
-  const portrait = useRef<ImageBitmap | null>(null)
-  const portraitTimer = useRef(0)
   const offered = useRef<Picture | null>(null)
   const mine = useRef<Picture | null>(null)
 
@@ -130,7 +128,6 @@ export function LabPage() {
   }
 
   const show = (picture: Picture) => {
-    clearTimeout(portraitTimer.current)
     offered.current = picture
     if (mine.current === null) put(picture)
   }
@@ -149,26 +146,6 @@ export function LabPage() {
     window.addEventListener('paste', paste)
     return () => window.removeEventListener('paste', paste)
   })
-
-  const showPortrait = (graceMs = 0) => {
-    clearTimeout(portraitTimer.current)
-    portraitTimer.current = window.setTimeout(() => {
-      if (portrait.current !== null)
-        show({ kind: 'image', bitmap: portrait.current })
-    }, graceMs)
-  }
-
-  useEffect(() => {
-    void fetch(new URL('lighthouse.webp', document.baseURI))
-      .then(r => r.blob())
-      .then(blob => createImageBitmap(blob))
-      .then(bitmap => {
-        portrait.current = bitmap
-        if (offered.current === null) show({ kind: 'image', bitmap })
-      })
-      .catch(() => setWarning(PICTURE_FAILED))
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [])
 
   useEffect(() => {
     document.title = `${story.name} · videoskillet lab`
@@ -300,7 +277,6 @@ export function LabPage() {
                     key={`${story.id}-${visit}`}
                     engine={engine}
                     showPicture={show}
-                    showPortrait={showPortrait}
                     ears={ears}
                     on={on}
                     setOn={power}
@@ -333,7 +309,6 @@ export function LabPage() {
                   key={`${story.id}-${visit}-panel`}
                   engine={engine}
                   showPicture={show}
-                  showPortrait={showPortrait}
                   ears={ears}
                   on={on}
                   setOn={power}

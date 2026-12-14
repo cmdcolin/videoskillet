@@ -43,13 +43,8 @@ const LEADS = [
   },
 ]
 
-export function LoosecablePanel({
-  engine,
-  showPicture,
-  showPortrait,
-  onWhack,
-}: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
+  useBroadcast(engine, CARTOONS, showPicture)
   const [pick, setPick] = useState(() =>
     Math.max(
       0,

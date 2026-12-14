@@ -37,12 +37,8 @@ type Bench = {
 
 // A story that is one of the app's diagrams over a cartoon, and over a second
 // station on the B input when `second` names one.
-export function DrawingPanel({
-  showPicture,
-  showPortrait,
-  ...bench
-}: StoryProps & Bench) {
-  useBroadcast(bench.engine, CARTOONS, showPicture, showPortrait)
+export function DrawingPanel({ showPicture, ...bench }: StoryProps & Bench) {
+  useBroadcast(bench.engine, CARTOONS, showPicture)
   return <DrawingBench {...bench} />
 }
 

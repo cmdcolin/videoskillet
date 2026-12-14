@@ -95,12 +95,11 @@ const patchFromHash = () =>
 export function AudioglitchPanel({
   engine,
   showPicture,
-  showPortrait,
   on,
   setSound,
   onWhack,
 }: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+  useBroadcast(engine, CARTOONS, showPicture)
   const [chosen, setChosen] = useState(patchFromHash)
   const drums = useDrumMachine(engine, on ? 1 : 0, setSound)
   const patch = PATCHES[chosen]!

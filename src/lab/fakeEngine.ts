@@ -77,7 +77,6 @@ export const storyProps = (
 ): StoryProps => ({
   engine: asEngine(fake),
   showPicture: () => {},
-  showPortrait: () => {},
   ears: { left: 0, right: 0 },
   on: true,
   setOn: () => {},

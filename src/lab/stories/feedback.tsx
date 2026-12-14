@@ -180,13 +180,8 @@ const colourSurge = () => ({
   cfbLines: either() * between(3, 6),
 })
 
-export function FeedbackPanel({
-  engine,
-  showPicture,
-  showPortrait,
-  onWhack,
-}: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
+  useBroadcast(engine, CARTOONS, showPicture)
   const [chosen, setChosen] = useState(loopFromHash)
   const [amount, setAmount] = useState(1)
   const patch = PATCHES[chosen]!

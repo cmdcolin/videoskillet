@@ -51,13 +51,8 @@ const counterSlipped = () => ({
   cgRomLineSlip: either() * between(0.03, 0.1),
 })
 
-export function PinchfontPanel({
-  engine,
-  showPicture,
-  showPortrait,
-  onWhack,
-}: StoryProps) {
-  useBroadcast(engine, STATION, showPicture, showPortrait)
+export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
+  useBroadcast(engine, STATION, showPicture)
   useJolt({ engine, onWhack }, counterSlipped)
 
   const [words, setWords] = useState(WORDS)

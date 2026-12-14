@@ -7,8 +7,6 @@ import type { Engine } from '../core/gpu/pipeline'
 import type { Cutter } from './cutout'
 import type { Picture } from './useLabEngine'
 
-export const NEXT_STORY_GRACE_MS = 1500
-
 const AV1 =
   document
     .createElement('video')
@@ -99,7 +97,6 @@ export function useSecondPicture(engine: Engine, channel: number) {
 export function useBackdrop(
   url: string,
   showPicture: (picture: Picture) => void,
-  showPortrait: (graceMs?: number) => void,
 ) {
   const notice = useNotice()
 
@@ -118,7 +115,6 @@ export function useBackdrop(
       )
     return () => {
       live = false
-      showPortrait(NEXT_STORY_GRACE_MS)
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [url])
@@ -186,7 +182,6 @@ export function useBroadcast(
   engine: Engine,
   channel: number,
   showPicture: (picture: Picture) => void,
-  showPortrait: (graceMs?: number) => void,
 ) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
@@ -196,7 +191,6 @@ export function useBroadcast(
     showPicture({ kind: 'video', el: video })
     return () => {
       tuneOut()
-      showPortrait(NEXT_STORY_GRACE_MS)
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, channel, video])

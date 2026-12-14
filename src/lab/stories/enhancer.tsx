@@ -51,13 +51,8 @@ const howling = ({ enhPeakQ, enhPeakBoost }: Controls) => ({
   enhPeakBoost: Math.max(enhPeakBoost, 1),
 })
 
-export function EnhancerPanel({
-  engine,
-  showPicture,
-  showPortrait,
-  onWhack,
-}: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture, showPortrait)
+export function EnhancerPanel({ engine, showPicture, onWhack }: StoryProps) {
+  useBroadcast(engine, CARTOONS, showPicture)
   useJolt({ engine, onWhack }, howling)
   const [chosen, setChosen] = useState(0)
   const [amount, setAmount] = useState(1)
