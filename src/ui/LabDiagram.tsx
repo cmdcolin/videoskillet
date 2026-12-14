@@ -30,6 +30,7 @@ export { ChromaKeyBends } from './ChromaKeyBench'
 export { ChyronBends } from './ChyronDiagram'
 export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
+export { LapLadder } from './LapLadder'
 export { SyncBends } from './SyncDiagram'
 
 const NONE = new Set<never>()

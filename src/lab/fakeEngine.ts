@@ -37,6 +37,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
       slots = next
     }),
     getModSlots: () => slots,
+    readModLive: () => ({ slots, values: slots.map(() => 0) }),
     startFault: vi.fn((_plan: FaultPlan) => () => {}),
     fireMod: vi.fn<(id?: number, level?: number) => void>(),
     retakeFreeze: vi.fn(),

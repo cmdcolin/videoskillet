@@ -1,0 +1,11 @@
+.lap {
+  fill: var(--fg4);
+}
+
+.building {
+  fill: var(--accent);
+}
+
+.railed {
+  fill: var(--alarm);
+}

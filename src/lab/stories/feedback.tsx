@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { LapLadder } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import { readParam, writeParam } from '../hashParams'
@@ -16,7 +17,8 @@ import {
 } from '../looks'
 import { XYPad } from '../XYPad'
 
-import type { Controls, ModSlot } from '../../core/controls'
+import type { ControlKey, Controls, ModSlot } from '../../core/controls'
+import type { Engine } from '../../core/gpu/pipeline'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { PadAxis } from '../XYPad'
@@ -61,10 +63,10 @@ const PATCHES: readonly {
     },
     y: {
       key: 'cfbGain',
-      low: 'unity gain',
-      high: 'more gain',
-      min: 1,
-      max: 1.4,
+      low: 'colour builds slowly',
+      high: 'colour runs away',
+      min: 1.18,
+      max: 1.55,
       step: 0.01,
     },
     hits: [
@@ -147,6 +149,36 @@ const PATCHES: readonly {
     hits: [knockTheDelay(6, 2.5, 0.02)],
   },
 ]
+
+const liveValue = (engine: Engine, key: ControlKey) => {
+  const { slots, values } = engine.readModLive()
+  return slots.reduce((value, slot, i) => {
+    const swing = slot.depth * (slot.max - slot.min) * values[i]!
+    return slot.bay === undefined && slot.target === key
+      ? Math.min(Math.max(value + swing, slot.min), slot.max)
+      : value
+  }, engine.getControls()[key])
+}
+
+const liveLap = (engine: Engine) => ({
+  fader: Math.round(liveValue(engine, 'cfbMix') * 100) / 100,
+  trim: Math.round(liveValue(engine, 'cfbGain') * 100) / 100,
+})
+
+function LiveLapLadder({ engine }: { engine: Engine }) {
+  const [lap, setLap] = useState(() => liveLap(engine))
+  useEffect(() => {
+    let frame = requestAnimationFrame(function read() {
+      const next = liveLap(engine)
+      setLap(was =>
+        was.fader === next.fader && was.trim === next.trim ? was : next,
+      )
+      frame = requestAnimationFrame(read)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [engine])
+  return <LapLadder fader={lap.fader} trim={lap.trim} />
+}
 
 const loopFromHash = () => {
   const found = PATCHES.findIndex(p => p.slug === readParam('loop'))
@@ -235,6 +267,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           Reset pad
         </button>
       </div>
+      {patch.slug === 'colour' ? <LiveLapLadder engine={engine} /> : null}
       <div className={styles.row} role="group" aria-label="Hit the loop">
         {patch.hits.map(hit => (
           <button

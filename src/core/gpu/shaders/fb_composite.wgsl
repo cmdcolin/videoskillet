@@ -268,6 +268,11 @@ fn main(
     // trails stack up in grey and still drag at where the receiver thinks each
     // line starts.
     //
+    // The loop's trim sits on the return ahead of the separator, so it scales
+    // only the wire that went round. The program's wire reaches the
+    // recombiner untouched, and turning the trim up drives the loop's colour
+    // or brightness harder without lifting the live picture with it.
+    //
     // The program's half is read from the snapshot rather than from `comp`,
     // because a boxcar reads neighbours and `comp` is a buffer this same
     // dispatch is part way through overwriting. The keyer's external input
@@ -275,8 +280,13 @@ fn main(
     // whenever either of them is patched in.
     let ry = mix(storeLuma(pos.at), storeLuma(pos.at + 1), pos.frac);
     let py = progLuma(i32(n));
-    fb = select(ry + (prog[n] - py), py + (fb - ry), P.cfbReturn < 1.5);
+    fb = select(
+      P.cfbGain * ry + (prog[n] - py),
+      py + P.cfbGain * (fb - ry),
+      P.cfbReturn < 1.5,
+    );
   }
+  let trim = select(P.cfbGain, 1.0, P.cfbReturn > 0.5);
   if (P.cfbNoise > 0.0) {
     // The loop amplifier's noise floor. It goes round with the picture, so
     // each lap adds fresh noise to all the noise before it, and the loop's own
@@ -346,5 +356,5 @@ fn main(
     }
     m = m * mix(1.0, gate, abs(P.cfbKey));
   }
-  comp[n] = rails(mix(comp[n], P.cfbGain * fb, m));
+  comp[n] = rails(mix(comp[n], trim * fb, m));
 }
