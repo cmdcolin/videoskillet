@@ -16,6 +16,7 @@ import {
   wobble,
 } from '../looks'
 import { XYPad } from '../XYPad'
+import { MixerDesk } from './mixerDesk'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -165,7 +166,7 @@ const liveLap = (engine: Engine) => ({
   trim: Math.round(liveValue(engine, 'cfbGain') * 100) / 100,
 })
 
-function LiveLapLadder({ engine }: { engine: Engine }) {
+function useLiveLap(engine: Engine) {
   const [lap, setLap] = useState(() => liveLap(engine))
   useEffect(() => {
     let frame = requestAnimationFrame(function read() {
@@ -177,7 +178,7 @@ function LiveLapLadder({ engine }: { engine: Engine }) {
     })
     return () => cancelAnimationFrame(frame)
   }, [engine])
-  return <LapLadder fader={lap.fader} trim={lap.trim} />
+  return lap
 }
 
 const loopFromHash = () => {
@@ -219,6 +220,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
   const patch = PATCHES[chosen]!
   const [at, setAt] = useState(() => rest(patch))
   const home = rest(patch)
+  const lap = useLiveLap(engine)
   useJolt(
     { engine, onWhack },
     patch.slug === 'colour' ? colourSurge : loopKnockedOpen,
@@ -267,7 +269,9 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           Reset pad
         </button>
       </div>
-      {patch.slug === 'colour' ? <LiveLapLadder engine={engine} /> : null}
+      {patch.slug === 'colour' ? (
+        <LapLadder fader={lap.fader} trim={lap.trim} />
+      ) : null}
       <div className={styles.row} role="group" aria-label="Hit the loop">
         {patch.hits.map(hit => (
           <button
@@ -279,17 +283,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           </button>
         ))}
       </div>
-      <label className={styles.fader}>
-        Feedback
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={amount}
-          onChange={e => setAmount(Number(e.currentTarget.value))}
-        />
-      </label>
+      <MixerDesk amount={amount} setAmount={setAmount} trim={lap.trim} />
     </div>
   )
 }

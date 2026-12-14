@@ -57,3 +57,18 @@ export const DIMMER_HANDLE = {
 }
 
 export const DIMMER_PADDLE: Box = [119, 501, 295, 554]
+
+export const MIXER_SIZE: PhotoSize = { width: 450, height: 607 }
+
+export const MIXER_TBAR = {
+  handle: { left: 80, top: 206, width: 189, height: 71 },
+  arm: { left: 166, top: 266, width: 40, foot: 547 },
+  travel: 140,
+}
+
+export const MIXER_GAIN_DOT = {
+  centre: { x: 321, y: 150 },
+  radius: 9,
+  squash: 0.8,
+  size: 9,
+}

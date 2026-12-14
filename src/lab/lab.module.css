@@ -1208,3 +1208,38 @@
     animation: none;
   }
 }
+
+.mixerBox {
+  width: 100%;
+}
+
+.photoDevice > .mixerPart {
+  position: absolute;
+  width: auto;
+  height: auto;
+  filter: none;
+  pointer-events: none;
+}
+
+.tBar {
+  position: absolute;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.5));
+}
+
+.tBar[data-held='true'] {
+  cursor: grabbing;
+}
+
+.tBar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.tBar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

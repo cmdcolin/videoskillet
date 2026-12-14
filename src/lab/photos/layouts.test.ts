@@ -6,6 +6,9 @@ import {
   DIMMER_HANDLE,
   DIMMER_PADDLE,
   DIMMER_SIZE,
+  MIXER_GAIN_DOT,
+  MIXER_SIZE,
+  MIXER_TBAR,
   REMOTE_KEYS,
   REMOTE_SIZE,
 } from './layouts'
@@ -59,6 +62,17 @@ describe('the click targets measured on each device photo', () => {
     expect(left + width).toBeLessThanOrEqual(DIMMER_SIZE.width)
     expect(topAtFull).toBeLessThan(topAtOff)
     expect(topAtOff + height).toBeLessThanOrEqual(DIMMER_PADDLE[1])
+  })
+
+  test('keeps the T-bar and the gain dot on the mixer at both ends', () => {
+    const { handle, arm, travel } = MIXER_TBAR
+    const { centre, radius } = MIXER_GAIN_DOT
+    expect(handle.left).toBeGreaterThanOrEqual(0)
+    expect(handle.left + handle.width).toBeLessThanOrEqual(MIXER_SIZE.width)
+    expect(handle.top + travel + handle.height / 2).toBeLessThan(arm.foot)
+    expect(arm.foot).toBeLessThanOrEqual(MIXER_SIZE.height)
+    expect(centre.x + radius).toBeLessThanOrEqual(MIXER_SIZE.width)
+    expect(centre.y - radius).toBeGreaterThanOrEqual(0)
   })
 
   test('keeps the decoder knob on its photo', () => {

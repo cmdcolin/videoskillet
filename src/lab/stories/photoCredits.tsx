@@ -33,6 +33,12 @@ const PHOTOS = [
     licence: BY_SA_3,
   },
   {
+    what: 'Vision mixer',
+    author: 'grm_wnr',
+    page: 'https://commons.wikimedia.org/wiki/File:Sony_BVS-3200CP_vision_mixer.jpg',
+    licence: BY_SA_3,
+  },
+  {
     what: 'Mallet',
     author: 'Metoc',
     page: 'https://commons.wikimedia.org/wiki/File:Gummihammer.png',
