@@ -127,13 +127,6 @@
           bKeyFillMixA: 0,
           cfbHold: 29,
         },
-        store: {
-          bKeyFill: 2,
-          bKeyFillFraming: 1,
-          bKeyFillHueDeg: 30,
-          bKeyFillMixA: 0,
-          cfbHold: 3,
-        },
       }
 
       const MIXER_AT_REST = {
@@ -166,7 +159,21 @@
         bWanderUs: 0,
         bCaptureUs: 2,
         bKeyEdge: 0,
+        synthDelayUs: 0,
+        synthCvSrc: 0,
+        synthAHz: 15834,
+        synthShape: 2,
+        synthJitterUs: 0,
+        synthDriftPct: 0,
         ...FILLS.backdrop,
+      }
+
+      const SWAY = {
+        synthDelayUs: 6,
+        synthAHz: 60,
+        synthShape: 2,
+        synthJitterUs: 8,
+        synthDriftPct: 3,
       }
 
       const BORDER = {
@@ -187,6 +194,17 @@
             ...FILLS.ghosts,
             ...BORDER,
             ...KEY_ON,
+          },
+          mod: [],
+        },
+        {
+          name: 'swaying ghosts',
+          patch: {
+            ...MIXER_AT_REST,
+            ...FILLS.ghosts,
+            ...BORDER,
+            ...KEY_ON,
+            ...SWAY,
           },
           mod: [],
         },
@@ -218,14 +236,12 @@
           mod: [wobble(2, 'cfbDelayUs', 'lorenz', 0.3, 0.0006, [0, 63])],
         },
         {
-          name: 'slipping genlock',
+          name: 'B drives the delay',
           patch: {
             ...MIXER_AT_REST,
-            ...FILLS.store,
             ...KEY_ON,
-            bWanderUs: 6,
-            bCaptureUs: 0.5,
-            chromaGain: 1.5,
+            synthCvSrc: 2,
+            synthDelayUs: 4,
           },
           mod: [],
         },
@@ -315,8 +331,8 @@
       const FREEZE = 3
       const STAMP_MS = 50
       const INVERTED = 2
-      const COLOUR_LOOP = 2
-      const FROZEN = PATCHES[1].patch
+      const COLOUR_LOOP = PATCHES.findIndex(p => p.name === 'colour loop')
+      const FROZEN = PATCHES.find(p => p.name === 'freeze').patch
 
       let board = { ...START }
       const apply = patch => {

@@ -63,14 +63,26 @@ const FILLS = {
     bKeyFillMixA: 0,
     cfbHold: 29,
   },
-  store: {
-    bKeyFill: 2,
-    bKeyFillFraming: 1,
-    bKeyFillHueDeg: 30,
-    bKeyFillMixA: 0,
-    cfbHold: 3,
-  },
 }
+
+const SYNTH_OFF = {
+  synthDelayUs: DEFAULT_CONTROLS.synthDelayUs,
+  synthCvSrc: DEFAULT_CONTROLS.synthCvSrc,
+  synthAHz: DEFAULT_CONTROLS.synthAHz,
+  synthShape: DEFAULT_CONTROLS.synthShape,
+  synthJitterUs: DEFAULT_CONTROLS.synthJitterUs,
+  synthDriftPct: DEFAULT_CONTROLS.synthDriftPct,
+}
+
+const SWAY = {
+  synthDelayUs: 6,
+  synthAHz: 60,
+  synthShape: 2,
+  synthJitterUs: 8,
+  synthDriftPct: 3,
+}
+
+const FROM_B = 2
 
 const MIXER_AT_REST = {
   aGain: DEFAULT_CONTROLS.aGain,
@@ -102,6 +114,7 @@ const MIXER_AT_REST = {
   bWanderUs: DEFAULT_CONTROLS.bWanderUs,
   bCaptureUs: DEFAULT_CONTROLS.bCaptureUs,
   bKeyEdge: 0,
+  ...SYNTH_OFF,
   ...FILLS.backdrop,
 }
 
@@ -126,24 +139,24 @@ const COLOUR_LOOP = {
 
 const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'ghosts', patch: GHOSTS, mod: [] },
+  { label: 'swaying ghosts', patch: { ...GHOSTS, ...SWAY }, mod: [] },
   { label: 'freeze', patch: FROZEN, mod: [] },
   COLOUR_LOOP,
   {
-    label: 'slipping genlock',
-    patch: {
-      ...MIXER_AT_REST,
-      ...FILLS.store,
-      ...KEY_ON,
-      bWanderUs: 6,
-      bCaptureUs: 0.5,
-      chromaGain: 1.5,
-    },
+    label: 'B drives the delay',
+    patch: { ...MIXER_AT_REST, ...KEY_ON, synthCvSrc: FROM_B, synthDelayUs: 4 },
     mod: [],
   },
   { label: 'clean', patch: MIXER_AT_REST, mod: [] },
 ]
 
-const PATCH_IS = ['bKeyFill', 'cfbHold', 'cfbReturn'] as const
+const PATCH_IS = [
+  'bKeyFill',
+  'cfbHold',
+  'cfbReturn',
+  'synthDelayUs',
+  'synthCvSrc',
+] as const
 
 const START = {
   ...DEFAULT_CONTROLS,

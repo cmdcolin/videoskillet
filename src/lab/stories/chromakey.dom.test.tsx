@@ -75,7 +75,14 @@ const frames = (count: number) =>
     vi.advanceTimersByTime(count * 17)
   })
 
-const PATCHES = ['ghosts', 'freeze', 'colour loop', 'slipping genlock', 'clean']
+const PATCHES = [
+  'ghosts',
+  'swaying ghosts',
+  'freeze',
+  'B drives the delay',
+  'colour loop',
+  'clean',
+]
 
 describe('the chroma key story', () => {
   test('opens on ghosts: the store as the fill, a long odd hold and a border', () => {
@@ -98,13 +105,19 @@ describe('the chroma key story', () => {
     const engine = opened()
     pickIn('Patch', 'colour loop')
     expect(engine.getModSlots().length).toBeGreaterThan(0)
-    pickIn('Patch', 'slipping genlock')
-    const slipping = engine.getControls()
-    expect([slipping.cfbMix, slipping.cfbReturn]).toEqual([0, 0])
+    pickIn('Patch', 'B drives the delay')
+    const driven = engine.getControls()
+    expect([driven.cfbMix, driven.cfbReturn, driven.synthCvSrc]).toEqual([
+      0, 0, 2,
+    ])
     expect(engine.getModSlots()).toEqual([])
+    pickIn('Patch', 'swaying ghosts')
+    expect(engine.getControls().synthCvSrc).toBe(0)
     pickIn('Patch', 'clean')
     const clean = engine.getControls()
-    expect([clean.bWanderUs, clean.bKeyFill, clean.bKeyEdge]).toEqual([0, 0, 0])
+    expect([clean.synthDelayUs, clean.bKeyFill, clean.bKeyEdge]).toEqual([
+      0, 0, 0,
+    ])
   })
 
   test('no patch runs a loop over the store while the store is the fill', () => {
@@ -136,7 +149,7 @@ describe('the chroma key story', () => {
   test('a patch retakes the backdrop, and freeze keeps what it holds', () => {
     const engine = opened()
     engine.retakeFreeze.mockClear()
-    pickIn('Patch', 'slipping genlock')
+    pickIn('Patch', 'B drives the delay')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
     pickIn('Patch', 'freeze')
     pickIn('Keyer', 'off')
