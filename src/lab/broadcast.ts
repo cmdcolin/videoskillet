@@ -47,6 +47,19 @@ const playFromMiddle = (video: HTMLVideoElement) => {
   void video.play().catch(() => {})
 }
 
+const playFrom = (video: HTMLVideoElement, from: string | MediaStream) => {
+  if (typeof from === 'string') video.src = from
+  else video.srcObject = from
+  void video.play().catch(() => {})
+}
+
+const unload = (video: HTMLVideoElement) => {
+  video.pause()
+  video.srcObject = null
+  video.removeAttribute('src')
+  video.load()
+}
+
 const anyCut = (channel: number) => {
   const cuts = CUTS.get(channel) ?? []
   return cuts[Math.floor(Math.random() * cuts.length)]
@@ -159,19 +172,14 @@ export function useForeground(
   useEffect(() => {
     const failed = () => notice(PICTURE_FAILED)
     video.addEventListener('error', failed)
-    if (typeof from === 'string') video.src = from
-    else video.srcObject = from
-    void video.play().catch(() => {})
+    playFrom(video, from)
     engine.setVideoSourceB(video)
     engine.setSourceBEnabled(true)
     return () => {
       video.removeEventListener('error', failed)
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
-      video.pause()
-      video.srcObject = null
-      video.removeAttribute('src')
-      video.load()
+      unload(video)
     }
   }, [engine, from, video, notice])
 

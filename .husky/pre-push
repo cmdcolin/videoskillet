@@ -3,12 +3,21 @@
 # Refuse to push a tag that isn't on main. A rebase rewrites the release commit
 # and leaves the tag behind on the orphaned one, so `git push --follow-tags`
 # would publish a tag pointing at a commit nothing else can reach.
+#
+# It also refuses a push to main while the latest finished push run on main is
+# red, so one break gets fixed before the next push carries it. The push that
+# fixes it goes out with PUSH_ONTO_RED=1. When gh is missing or silent for 10s,
+# the push goes ahead.
 
 if ! git rev-parse --verify --quiet main >/dev/null; then
   exit 0
 fi
 
+to_main=
 while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$local_sha" in
+    *[!0]*) [ "$remote_ref" = refs/heads/main ] && to_main=1 ;;
+  esac
   case "$remote_ref" in
     refs/tags/*) ;;
     *) continue ;;
@@ -27,3 +36,26 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     exit 1
   fi
 done
+
+if [ -n "$to_main" ] && [ "${PUSH_ONTO_RED:-}" != 1 ] &&
+  command -v gh >/dev/null 2>&1; then
+  runs=$(GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run list \
+    --branch main --event push --limit 20 \
+    --json databaseId,status,conclusion,headSha \
+    --jq '.[] | "\(.status) \(.conclusion) \(.databaseId) \(.headSha)"' \
+    2>/dev/null </dev/null || true)
+  latest=$(printf '%s\n' "$runs" |
+    awk '$1 == "completed" && ($2 == "success" || $2 == "failure") { print; exit }')
+  if [ "${latest#completed failure }" != "$latest" ]; then
+    set -- $latest
+    echo "pre-push: main is red on CI, at $(printf '%.9s' "$4") (run $3):" >&2
+    GH_PROMPT_DISABLED=1 GH_PAGER=cat timeout -k 2 10 gh run view "$3" --json jobs \
+      --jq '.jobs[] | select(.conclusion == "failure") | "  " + .name' >&2 2>/dev/null </dev/null || true
+    if printf '%s\n' "$runs" | awk '$1 != "completed"' | grep -q .; then
+      echo "A newer run is still going; if it carries a fix, wait for it." >&2
+    fi
+    echo "Fix main first: 'gh run view $3 --log-failed' says what broke." >&2
+    echo "The push that fixes it goes out with PUSH_ONTO_RED=1 git push." >&2
+    exit 1
+  fi
+fi
