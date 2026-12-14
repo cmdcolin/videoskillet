@@ -13,8 +13,8 @@ look: '#vurl=https://myloveydove.com/videoskillet/sources/paris-carousel.webm&pr
 
 We wired sound into our simulated TV, so every kick drum slams the picture!
 Press play to hear what drives each clip. To drive it yourself, pick a sound
-under **♪** on the **Audio** stage: the mic, a file, the clip's
-own soundtrack or
+under **♪** on the **Audio** stage: the mic, a file, the clip's own soundtrack
+or
 [another tab](/guide/faq/#how-do-i-drive-it-with-sound-from-youtube-or-another-tab).
 
 <div class="postPair">
