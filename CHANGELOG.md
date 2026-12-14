@@ -2,6 +2,115 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.26.4](https://github.com/cmdcolin/videoskillet/compare/v2.26.3...v2.26.4) - 2026-12-14
+
+### Features
+- *(ui)* [`6dc4562`](https://github.com/cmdcolin/videoskillet/commit/6dc4562c429e7ac0e12b02f0aee59d03ebb65f6d) add a chroma key story to the lab
+- *(ui)* [`ecb42bd`](https://github.com/cmdcolin/videoskillet/commit/ecb42bd3817df6cb6b8eca3c32c41ccfe69b5f95) key your own camera in the lab's chroma key story
+- *(ui)* [`0c464a9`](https://github.com/cmdcolin/videoskillet/commit/0c464a9ada0695eeabfcb9bc54424d27d2d35e92) brighten three lab looks that opened grey or washed out
+- *(ui)* [`6dd6e04`](https://github.com/cmdcolin/videoskillet/commit/6dd6e04a5b9a43f76a866af6ec959650ec133f94) add a sound patch story to the lab and make three stories more dramatic
+- *(ui)* [`eb547e4`](https://github.com/cmdcolin/videoskillet/commit/eb547e4cb7bf29a883ac5fb8f70314957ca81d33) give the lab's feedback loops a pad, open the chroma key scrambled and merge the sound stories
+- *(ui)* [`5c68e43`](https://github.com/cmdcolin/videoskillet/commit/5c68e436f830b92366c31e5eb3e282ac84a7228c) put the mallet on every lab story and use toggle buttons for the chroma key choices
+- *(ui)* [`b8b5ce1`](https://github.com/cmdcolin/videoskillet/commit/b8b5ce185dd39599afae7e4929b2684d477a7800) make the mallet jolt the picture on every lab story
+- *(ui)* [`d5f409b`](https://github.com/cmdcolin/videoskillet/commit/d5f409bb940d5de5754eb9625917ed317b0facf1) add hits to the lab's feedback loops and a store pad to the chroma key
+- *(ui)* [`5354c37`](https://github.com/cmdcolin/videoskillet/commit/5354c37d108bf338e96da81afa3ca2b3d6daf7ba) stop the enhancer whack washing out and give the colour wire a visible surge
+- *(ui)* [`ee7c5e0`](https://github.com/cmdcolin/videoskillet/commit/ee7c5e00abc3d6aa1e1ff28e197b4f5897d25ee6) give the lab's chroma key echoes that travel, and take its scrambler out
+- *(ui)* [`52119cf`](https://github.com/cmdcolin/videoskillet/commit/52119cff0723549d76262304557d34f8b9f05a1a) patch the rest of the mixer round the lab's chroma key
+- *(ui)* [`7b60d84`](https://github.com/cmdcolin/videoskillet/commit/7b60d841adfbbc26e65b6f8a19f6ac1d4028d7d2) build the chroma key's mixer patches on the key itself
+- *(ui)* [`16708ed`](https://github.com/cmdcolin/videoskillet/commit/16708eda34aee304a3853dc6f742ac8c2dcca44d) make the lab's chroma key a keyer to play with, and open feedback on the colour wire
+- *(ui)* [`3bbb0f4`](https://github.com/cmdcolin/videoskillet/commit/3bbb0f42c4bf753f2d233948ea02cada5d8d4261) open the lab's chroma key on outlined ghosts and add the look as a preset
+- *(ui)* [`7c4ba9f`](https://github.com/cmdcolin/videoskillet/commit/7c4ba9f422ba244c7b591cdffa30256d9c1aad91) give the lab's chroma key a choice of clips on deck B
+- *(ui)* [`1dcd60d`](https://github.com/cmdcolin/videoskillet/commit/1dcd60d8396ec9493a879039d0cf53bf4af5b262) cut a person out of the camera in the lab's chroma key
+- *(ui)* [`90b2d3c`](https://github.com/cmdcolin/videoskillet/commit/90b2d3ce1418d22353bff0a9777024e5e9022b2f) key your own video in the lab's chroma key, and add a Clear button
+- *(ui)* [`7d8af8c`](https://github.com/cmdcolin/videoskillet/commit/7d8af8c0be363c19112d7dbd1acba05c2d384b0c) make the key delay draggable in the lab's chroma key, and tighten the person cutout
+- *(signal)* [`0483f7f`](https://github.com/cmdcolin/videoskillet/commit/0483f7f19f5cd0e1aae285d1d89a0f9077df7b5f) put the mixer loop's trim on the return and draw each lap in the lab
+- *(ui)* [`6e2b988`](https://github.com/cmdcolin/videoskillet/commit/6e2b98897e41e60cb730e5f52c5ebc70ce8b3248) put a photo of a vision mixer under the lab's feedback loop
+- *(ui)* [`f6d806e`](https://github.com/cmdcolin/videoskillet/commit/f6d806e8e083bf57df5d4e36014cde227e93f0d3) key the person out of the camera on /cam/ with a ghosts switch
+
+### Fixes
+- *(gpu)* [`7518e9f`](https://github.com/cmdcolin/videoskillet/commit/7518e9fc31287adb666cde742895c30ab70aa5d9) keep recovered device losses out of the hourly digest
+- [`37d006f`](https://github.com/cmdcolin/videoskillet/commit/37d006f7fa0d084601ccfdfa5b3b9d4feb476638) publish to JSR and npm only when every binary target builds
+- *(gpu)* [`51667ba`](https://github.com/cmdcolin/videoskillet/commit/51667ba4e414c4b044590a61b9d90f2b436ed464) pass the B deck's position offsets to the profiler's mix state
+- [`57ab181`](https://github.com/cmdcolin/videoskillet/commit/57ab181b2484423b2a622f7897f11297cde4856c) mail every fatal error from a busy hour and count every take
+- *(ui)* [`f89eee3`](https://github.com/cmdcolin/videoskillet/commit/f89eee35ccb1083f40a0d1170f5ee1fd6688b01a) send a fatal error report even after five earlier reports
+- *(audio)* [`1759c2e`](https://github.com/cmdcolin/videoskillet/commit/1759c2ef29f5edde9f7fd21223b66ead0fcd90b5) record the mic and a shared screen in step with the picture
+- *(audio)* [`3f50132`](https://github.com/cmdcolin/videoskillet/commit/3f50132d0aeb9f8f06f62d4ecae11a62d8387168) let a pick made while a permission prompt is up stand
+- *(audio)* [`7ce64ba`](https://github.com/cmdcolin/videoskillet/commit/7ce64ba4567fb3b6894cb1430fc4167bba216806) turn the sound off when the mic is unplugged
+- *(ui)* [`8afbd69`](https://github.com/cmdcolin/videoskillet/commit/8afbd6994e1e655f2869184656f92e4985170ca8) keep the inset mode lit when its fader is thrown to the left stop
+- *(ui)* [`22d79ca`](https://github.com/cmdcolin/videoskillet/commit/22d79ca676aa598152d476f338bd9deb04b6fca9) wake source B only for the keys that move the mix fader
+- *(ui)* [`5f51d6d`](https://github.com/cmdcolin/videoskillet/commit/5f51d6dc7f4dd134d8580df03da6e965c774df64) leave a preset's mix values alone when its lit mode is pressed
+- *(ui)* [`c16b77a`](https://github.com/cmdcolin/videoskillet/commit/c16b77a541652f40669a3c164ced8a036c1e31b6) take drops and pastes in the popped-out panel window
+- *(ui)* [`4608413`](https://github.com/cmdcolin/videoskillet/commit/4608413a444a952fa24f21ddca0a7c6e46b75329) play a pasted address on A only when it names a video file
+- *(ui)* [`310a4d5`](https://github.com/cmdcolin/videoskillet/commit/310a4d57d32915e6e12b7150ef15117e15e2cebe) keep one-shot presets out of preset links and MIDI knobs
+- *(ui)* [`c29ff98`](https://github.com/cmdcolin/videoskillet/commit/c29ff9807a563bf30e162aeb0c23e5817d4db2e5) show the preset shortlist in starter order, with other recent picks ahead of them
+- *(ui)* [`58259ea`](https://github.com/cmdcolin/videoskillet/commit/58259eaf64558b25cc024ea579f3be55a3d0e07a) share one list of recent presets between the catalog and search
+- *(ui)* [`17f3b05`](https://github.com/cmdcolin/videoskillet/commit/17f3b05f46623d9fbc16736e874af354c6cfbcb8) caption a fired one-shot and offer it as a favourite
+- *(ui)* [`36183a5`](https://github.com/cmdcolin/videoskillet/commit/36183a5a0c13ffb036c813de51e28d0fb8eb50da) light the mix modes fully while one of them has focus with B off
+- *(ui)* [`bd8e7d7`](https://github.com/cmdcolin/videoskillet/commit/bd8e7d7aa499fa0a928f5cd941ab3a7d628c4668) let Alt shortcuts through the lab remote and read letters with Caps Lock on
+- *(ui)* [`c96e077`](https://github.com/cmdcolin/videoskillet/commit/c96e0778f283246ea15b0405ccfd15af1dad7a65) clear the lab's notice once a picture comes through
+- *(ui)* [`3d6b4ff`](https://github.com/cmdcolin/videoskillet/commit/3d6b4ff8f30a360e0ec4f649705de624ea26bc57) silence the warble loop while the set is switched off
+- *(ui)* [`e3f1a5c`](https://github.com/cmdcolin/videoskillet/commit/e3f1a5c6ccd220ec63242b149a42bb8ad8a0bb6c) keep each lab story's settings in the address with that story
+- *(ui)* [`e4af28f`](https://github.com/cmdcolin/videoskillet/commit/e4af28f2dcdd17f3fe72eda0c759602cb86c716d) show the first lab story for an unknown id and put its id in the address
+- *(ui)* [`8995fcf`](https://github.com/cmdcolin/videoskillet/commit/8995fcf744779bb14de5dd126b35a6c371643965) stop the mallet's jolt when the story closes or the set goes off
+- *(ui)* [`e458170`](https://github.com/cmdcolin/videoskillet/commit/e45817062c4a46beda0c0ca1ec9dc5f891de227e) keep a lab story's state through a GPU device rebuild
+- *(ui)* [`7e2fb05`](https://github.com/cmdcolin/videoskillet/commit/7e2fb05da7879f67336e7d43ce37b54d3efd3e0a) open the lab's switched-off set in the app as it looked when lit
+- *(ui)* [`1076462`](https://github.com/cmdcolin/videoskillet/commit/107646284c487bea79447aa1d422b895a2844669) bring the lab's standalone examples back in line with their stories
+- *(signal)* [`171b397`](https://github.com/cmdcolin/videoskillet/commit/171b3979e444e7e435c25106967036ff828e8249) freeze a genlocked paused deck B without wander or line hops
+- *(signal)* [`a6a022a`](https://github.com/cmdcolin/videoskillet/commit/a6a022a446cf0a2c60a64ed3a6bd0e702af9f527) fade a one-shot preset's setup out with its ring and scale it by velocity
+- *(gpu)* [`6e788b6`](https://github.com/cmdcolin/videoskillet/commit/6e788b6c262df799a2fa6768548296d629ab5bed) report a GPU rebuild that does not finish within 45 seconds on screen
+- *(ui)* [`c833767`](https://github.com/cmdcolin/videoskillet/commit/c833767c1117049feb7ffdc37f7e8580267bff54) grey the bend shape and connector modes while their amounts are 0
+- *(signal)* [`06febd2`](https://github.com/cmdcolin/videoskillet/commit/06febd2190cd00f85dc5785e663dc74157e9325f) let a one-shot preset take over only the modes the board is not using
+- *(ui)* [`1c35337`](https://github.com/cmdcolin/videoskillet/commit/1c35337561b6f264e4b965cb3adc2c00a1dee207) mark the chosen lab radio button again
+- *(ui)* [`71a579f`](https://github.com/cmdcolin/videoskillet/commit/71a579f8cbf8ae1ae4ab762052b5346c57d8bec7) act on three reviews of the lab's chroma key and feedback stories
+- *(ui)* [`04d9881`](https://github.com/cmdcolin/videoskillet/commit/04d98811e07d2217b0ec88ca36e20e9ef2fbd2e8) say when the lab's person cutout fails to load
+- *(ui)* [`9146c07`](https://github.com/cmdcolin/videoskillet/commit/9146c07591881595529fdd6143dfc1b50833c2fc) pace the lab's person cutout and keep the clip playing across Cut by
+- *(ui)* [`51fcd37`](https://github.com/cmdcolin/videoskillet/commit/51fcd375e7264ec62ab7afdd9f459ae89f795233) stop the lab showing the lighthouse portrait between channels
+- *(ui)* [`36efe03`](https://github.com/cmdcolin/videoskillet/commit/36efe03520d5dd242c3893eef0fa2925394fcab7) satisfy the React Compiler in the lab's video helpers and refuse pushes onto a red main
+- *(ui)* [`0eee837`](https://github.com/cmdcolin/videoskillet/commit/0eee837b0a4b6c2a25be7cd2490058797e054016) make every corner of the lab's colour wire and held frame strong
+- *(ui)* [`3e5f48e`](https://github.com/cmdcolin/videoskillet/commit/3e5f48eae70a9cc4b64654adb34a0d8a7c16396f) match the feedback example to the retuned colour wire and held frame
+
+### Performance
+- *(gpu)* [`21dc9c9`](https://github.com/cmdcolin/videoskillet/commit/21dc9c93f69882586de9acd2d37b8b776346d5a7) share a line's sync scans across lanes and stop clearing an idle pickup tube
+- *(gpu)* [`88c019a`](https://github.com/cmdcolin/videoskillet/commit/88c019ac3f53b54cb254f545df44a327050e2a6b) stage feed's deck tile in one loop so the pass compiles once
+- *(ui)* [`39b28ac`](https://github.com/cmdcolin/videoskillet/commit/39b28acd56ee8b3d0542705af9755f506ce95c6a) stream each lab story's cartoon so it starts in seconds
+
+### Refactor
+- *(audio)* [`c66c7f1`](https://github.com/cmdcolin/videoskillet/commit/c66c7f1e2a7eb570b017a2adbf7829ff798a73c3) remove AudioState.heard, which nothing calls
+- *(ui)* [`714908a`](https://github.com/cmdcolin/videoskillet/commit/714908a4927c898fc0a9956cff375a17b49b6786) drop dead lab story fields, test sources and unused lab drawings
+
+### Documentation
+- [`e8b3fdd`](https://github.com/cmdcolin/videoskillet/commit/e8b3fdd93c565eee46a9589b8ef796c6130f60a9) stop saying the package exports the signal modules and planners
+- [`c11cecc`](https://github.com/cmdcolin/videoskillet/commit/c11cecc661399bd10627a7c88e6b1b6a1197e3ed) retake the six screenshots behind v2.26.3
+- [`c40596c`](https://github.com/cmdcolin/videoskillet/commit/c40596c3b417546d79b6c7ce374dadf4290f2002) show the current preset shortlist in the preset tiles post
+- [`19b93cc`](https://github.com/cmdcolin/videoskillet/commit/19b93cc5706e8e18a65b1a19ceff5991ac6e96fd) trim the blog to fewer, stronger posts and retake the audio post's clips
+- [`4a1b35e`](https://github.com/cmdcolin/videoskillet/commit/4a1b35e32363b568efbf6eff03e6871a45b59877) cut every post down to a short opening and its strongest clips
+- [`2757ae5`](https://github.com/cmdcolin/videoskillet/commit/2757ae5fcd968abe4495dadaa9a12e627d2d32b6) cut the leftover weak figures from the blog
+- [`54928af`](https://github.com/cmdcolin/videoskillet/commit/54928affd95239cc78b064d839531b33326ee601) open the alpha keying post on the gymnast facing us inside her ribbon rings
+- [`c1f45e7`](https://github.com/cmdcolin/videoskillet/commit/c1f45e726e9001cfe1cd4e3cabde18567933cb45) credit the lab chroma key's clips and nebula in THIRD_PARTY.md
+- [`f802ca9`](https://github.com/cmdcolin/videoskillet/commit/f802ca900de0ae925df9cc97ccd9880f238544b7) cut duplicate clips, side links and API detail from the blog posts
+- [`df93478`](https://github.com/cmdcolin/videoskillet/commit/df934782859d806551a6bf2e9e29db945f95fbb5) hide repeated hero images and drop try links that repeat the post's look button
+- [`02de0dc`](https://github.com/cmdcolin/videoskillet/commit/02de0dcfd3c4b8e0b5f2fa58b400fe376d816cec) delete the poster of the cut phone-box clip in the audio post
+- [`37e88e5`](https://github.com/cmdcolin/videoskillet/commit/37e88e568de8255b55de478371dfe28c41fd39e8) reflow the audio post to satisfy format:check
+
+### Tests
+- *(ui)* [`d3d2b5e`](https://github.com/cmdcolin/videoskillet/commit/d3d2b5e24be7969391439c9f8f192e83902ebd8d) aim chipcheck at chips the default shortlist shows, and fail on a miss
+- *(ui)* [`705ebcb`](https://github.com/cmdcolin/videoskillet/commit/705ebcb2775dc2ce3d4575881343940cf9bd4a80) give the source line tests a typed controls API stub
+- *(ui)* [`649e9ed`](https://github.com/cmdcolin/videoskillet/commit/649e9ed2854688bc438506cdfc7f5f7c95dab8fe) cover the plot handles on the deflection, enhancer, leak and mixer loop diagrams
+- *(docs)* [`ef006f4`](https://github.com/cmdcolin/videoskillet/commit/ef006f449aaf51d55f39040da476dd0582a66182) open the slider-help shot's dialog from a ? that is on screen
+
+### Chores
+- [`3739c51`](https://github.com/cmdcolin/videoskillet/commit/3739c51a9f4e495949e9030d4e63f885a2f66552) type-check the renderer entry with Deno before a push and in CI
+- [`2da6af2`](https://github.com/cmdcolin/videoskillet/commit/2da6af25b67d9d40c025dab47c5aa155476074a2) check that the staged npm package imports under Node
+- [`99c2f4d`](https://github.com/cmdcolin/videoskillet/commit/99c2f4d18ba782ada146fefb10774ea416dfd8bf) run the format and compiler checks before a push to main
+
+### Reverts
+- [`4252038`](https://github.com/cmdcolin/videoskillet/commit/4252038010709c9370d16397fc45f9923190800a) stage feed's deck tile with three guarded calls again
+
+### Other Changes
+- [`7525d2c`](https://github.com/cmdcolin/videoskillet/commit/7525d2c7df58bd6051468ecc8112b7204cf55090) Bump deps
+- [`94bd09a`](https://github.com/cmdcolin/videoskillet/commit/94bd09aa0174d9733fca2155d040b97533f25ce0) Broadcast
+- [`cbed699`](https://github.com/cmdcolin/videoskillet/commit/cbed699761b277cd5a09b732504a78f8848b3ced) Adjust color
+
 ## [2.26.3](https://github.com/cmdcolin/videoskillet/compare/v2.26.2...v2.26.3) - 2026-12-12
 
 ### Features
