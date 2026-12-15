@@ -9,7 +9,36 @@ import { isRecord, num } from './pool'
 // It travels on both requests because the bridge keys its cache on the pair, so
 // asking about the wrong one would watch a download nobody started.
 const endpoint = (path: string, url: string, secs: number): string =>
-  `/yt${path}?url=${encodeURIComponent(url)}&secs=${secs}`
+  `/yt${path}?url=${encodeURIComponent(url)}&secs=${secs}&scale=${clipScale()}`
+
+// How large a picture to fetch, as a percentage of the bridge's 480-line cap.
+// A smaller one downloads and decodes faster. It is a setting the dialog
+// remembers rather than a third argument on every fetch, and the bridge caches
+// each size apart, so changing it fetches again.
+export const CLIP_SCALES: readonly { pct: number; label: string }[] = [
+  { pct: 100, label: 'full size' },
+  { pct: 75, label: '75% size' },
+  { pct: 50, label: '50% size' },
+]
+
+const SCALE_KEY = 'videoskillet-yt-scale'
+
+export const clipScale = (): number => {
+  try {
+    const n = Number(localStorage.getItem(SCALE_KEY))
+    return CLIP_SCALES.some(s => s.pct === n) ? n : 100
+  } catch {
+    return 100
+  }
+}
+
+export const setClipScale = (pct: number): void => {
+  try {
+    localStorage.setItem(SCALE_KEY, String(pct))
+  } catch {
+    // storage refused: the size stays at what it was
+  }
+}
 
 // The whole clip, which is what every path asks for unless somebody says
 // otherwise in the dialog. A range is cut with ffmpeg over the site's own

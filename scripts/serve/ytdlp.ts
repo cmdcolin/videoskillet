@@ -37,8 +37,21 @@ const CACHE_DIR = join(tmpdir(), 'videoskillet-yt')
 // `<=?` rather than `<=` throughout: a format with no height at all — which is
 // most of what a generic extractor hands back — passes the filter instead of
 // being rejected by it, and that is what makes a non-YouTube URL work here.
-const FORMAT =
-  'b[height<=?480][ext=mp4][vcodec^=avc1]/b[height<=?480][ext=mp4]/b[height<=?480]/bv*[height<=?480][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=?480]+ba[ext=m4a]/bv*[height<=?480]+ba/b'
+const FULL_HEIGHT = 480
+
+// The selector for a line cap of `h`: 480 at full size, less when the dialog
+// asks for a smaller picture, which speeds up a slow download or decode.
+const formatFor = (h: number): string =>
+  `b[height<=?${h}][ext=mp4][vcodec^=avc1]/b[height<=?${h}][ext=mp4]/b[height<=?${h}]/bv*[height<=?${h}][vcodec^=avc1]+ba[ext=m4a]/bv*[height<=?${h}]+ba[ext=m4a]/bv*[height<=?${h}]+ba/b`
+
+// The sizes the dialog offers, as a percentage of the 480-line cap. Anything
+// else falls back to full size so a stray query value cannot pick a height.
+export const SCALES: readonly number[] = [100, 75, 50]
+
+export const scalePercent = (raw: string | null): number => {
+  const n = Number(raw)
+  return SCALES.includes(n) ? n : 100
+}
 
 // The extension is yt-dlp's to choose once arbitrary sites are in scope: a
 // generic extractor can hand back webm or mov, and the app plays what comes
@@ -236,13 +249,18 @@ const inflight = new Map<string, Promise<string>>()
 // same way, so a second tab watching the same download watches the same numbers.
 export const fetching = new Map<string, FetchState>()
 
-export const cacheKey = (url: string, secs: number): string =>
-  createHash('sha1').update(`${FORMAT}\n${secs}\n${url}`).digest('hex')
+const heightOf = (pct: number): number => Math.round((FULL_HEIGHT * pct) / 100)
+
+export const cacheKey = (url: string, secs: number, pct = 100): string =>
+  createHash('sha1')
+    .update(`${formatFor(heightOf(pct))}\n${secs}\n${url}`)
+    .digest('hex')
 
 const startFetch = (
   key: string,
   url: string,
   secs: number,
+  pct: number,
 ): Promise<string> => {
   const p = new Promise<string>((resolve, reject) => {
     mkdirSync(CACHE_DIR, { recursive: true })
@@ -254,7 +272,7 @@ const startFetch = (
       'yt-dlp',
       [
         '-f',
-        FORMAT,
+        formatFor(heightOf(pct)),
         '--merge-output-format',
         'mp4',
         '--no-playlist',
@@ -308,11 +326,15 @@ const startFetch = (
   return p
 }
 
-export const fetchClip = (url: string, secs: number): Promise<string> => {
-  const key = cacheKey(url, secs)
+export const fetchClip = (
+  url: string,
+  secs: number,
+  pct = 100,
+): Promise<string> => {
+  const key = cacheKey(url, secs, pct)
   const hit = cached(key)
   return hit === undefined
-    ? (inflight.get(key) ?? startFetch(key, url, secs))
+    ? (inflight.get(key) ?? startFetch(key, url, secs, pct))
     : Promise.resolve(hit)
 }
 

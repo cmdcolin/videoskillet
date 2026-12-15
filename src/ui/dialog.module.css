@@ -132,6 +132,27 @@
   font-family: inherit;
   font-size: 11px;
 }
+/* the address and its button on one line, with the options under it as
+   labelled selects so each says what it changes */
+.urlRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+.optionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+.option {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--fg2);
+}
 /* a checkbox and its label as one target */
 .check {
   display: flex;

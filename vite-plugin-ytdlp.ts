@@ -7,6 +7,7 @@ import {
   hasYtdlp,
   isFetchable,
   isSameOrigin,
+  scalePercent,
   seconds,
 } from './scripts/serve/ytdlp.ts'
 
@@ -45,6 +46,7 @@ export function ytdlp(): Plugin {
         const asked = new URL(req.url ?? '', 'http://localhost')
         const target = asked.searchParams.get('url') ?? ''
         const secs = seconds(asked.searchParams.get('secs'))
+        const pct = scalePercent(asked.searchParams.get('scale'))
         const header = (name: string) => {
           const v = req.headers[name]
           return Array.isArray(v) ? v[0] : v
@@ -72,7 +74,7 @@ export function ytdlp(): Plugin {
             'cache-control': 'no-store',
             connection: 'keep-alive',
           })
-          const key = cacheKey(target, secs)
+          const key = cacheKey(target, secs, pct)
           let last = ''
           const timer = setInterval(() => {
             const state = fetching.get(key)
@@ -88,7 +90,7 @@ export function ytdlp(): Plugin {
           server.config.logger.info(
             `[yt-dlp] ${target}${secs === 0 ? '' : ` (first ${secs}s)`}`,
           )
-          fetchClip(target, secs).then(
+          fetchClip(target, secs, pct).then(
             file => {
               res.writeHead(200, {
                 'content-type': contentType(file),

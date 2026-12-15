@@ -1093,10 +1093,13 @@ page could run `yt-dlp` anyway.
 
 Setup is the binaries on `PATH`: `yt-dlp --version`, and `ffmpeg -version` for
 sites that publish video and audio apart. Clips are capped at 480 lines, which
-is what the chain downscales to anyway, and the selector asks for h264 before
-av1 (the picture is decoded every frame, and h264 is hardware everywhere) and
-for a single file carrying its own audio before a merge. Downloads are cached in
-`$TMPDIR/videoskillet-yt`, keyed by URL, format selector _and_ range.
+is what the chain downscales to anyway. The dialog's size select lowers that cap
+to 75% (360 lines) or 50% (240) through the `scale` query value, for a faster
+download and decode; a source that reports no height ignores it. The selector
+asks for h264 before av1 (the picture is decoded every frame, and h264 is
+hardware everywhere) and for a single file carrying its own audio before a
+merge. Downloads are cached in `$TMPDIR/videoskillet-yt`, keyed by URL, format
+selector _and_ range, so each size is its own entry.
 
 `/yt/progress?url=…` is a server-sent event stream carrying
 `{loaded, total, stage}` off yt-dlp's own `--progress-template` lines, which the

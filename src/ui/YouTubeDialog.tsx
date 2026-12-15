@@ -1,6 +1,12 @@
 import { useState } from 'react'
 
-import { CLIP_RANGES, WHOLE_CLIP } from '../sources/ytdlp'
+import {
+  CLIP_RANGES,
+  CLIP_SCALES,
+  WHOLE_CLIP,
+  clipScale,
+  setClipScale,
+} from '../sources/ytdlp'
 import { cx } from './cx'
 import { Dialog } from './Dialog'
 import dlg from './dialog.module.css'
@@ -13,6 +19,7 @@ export function YouTubeDialog(props: {
 }) {
   const [url, setUrl] = useState('')
   const [secs, setSecs] = useState(WHOLE_CLIP)
+  const [pct, setPct] = useState(clipScale)
   return (
     <Dialog
       title={`Fetch a video URL into source ${props.slot.toUpperCase()}`}
@@ -29,35 +36,60 @@ export function YouTubeDialog(props: {
         fetching again.
       </p>
       <form
-        className={dlg.cardRow}
         onSubmit={e => {
           e.preventDefault()
           props.onSubmit(url, secs)
         }}
       >
-        <input
-          className={ui.select}
-          type="text"
-          placeholder="https://…"
-          value={url}
-          onChange={e => setUrl(e.target.value)}
-          data-autofocus
-        />
-        <select
-          className={ui.select}
-          title="how much of the clip to fetch"
-          value={secs}
-          onChange={e => setSecs(Number(e.target.value))}
-        >
-          {CLIP_RANGES.map(range => (
-            <option key={range.secs} value={range.secs}>
-              {range.label}
-            </option>
-          ))}
-        </select>
-        <button className={cx(ui.btn, ui.btnFlush)} type="submit">
-          Fetch
-        </button>
+        <div className={dlg.urlRow}>
+          <input
+            className={ui.select}
+            type="text"
+            placeholder="https://…"
+            aria-label="video URL"
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            data-autofocus
+          />
+          <button className={cx(ui.btn, ui.btnFlush)} type="submit">
+            Fetch
+          </button>
+        </div>
+        <div className={dlg.optionRow}>
+          <label className={dlg.option}>
+            Length
+            <select
+              className={ui.select}
+              value={secs}
+              onChange={e => setSecs(Number(e.target.value))}
+            >
+              {CLIP_RANGES.map(range => (
+                <option key={range.secs} value={range.secs}>
+                  {range.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className={dlg.option}>
+            Size
+            <select
+              className={ui.select}
+              title="a smaller picture downloads and plays faster"
+              value={pct}
+              onChange={e => {
+                const next = Number(e.target.value)
+                setClipScale(next)
+                setPct(next)
+              }}
+            >
+              {CLIP_SCALES.map(scale => (
+                <option key={scale.pct} value={scale.pct}>
+                  {scale.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </form>
       {/* Said here rather than left to be discovered, because the obvious guess
           about a range is the wrong way round: a range is cut with ffmpeg over

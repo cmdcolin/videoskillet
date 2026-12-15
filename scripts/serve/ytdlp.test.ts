@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   FETCH_START,
+  cacheKey,
+  scalePercent,
   MAX_SECONDS,
   allowedHosts,
   contentType,
@@ -191,6 +193,21 @@ describe('isAllowedHost', () => {
     )
     expect(isAllowedHost('rebind.evil.example', allowedHosts('0.0.0.0'))).toBe(
       false,
+    )
+  })
+})
+
+describe('scalePercent', () => {
+  it('accepts only the offered sizes', () => {
+    expect(scalePercent('50')).toBe(50)
+    expect(scalePercent('75')).toBe(75)
+    expect(scalePercent('10')).toBe(100)
+    expect(scalePercent(null)).toBe(100)
+  })
+
+  it('keys each size to its own cache entry', () => {
+    expect(cacheKey('https://x.test/v', 0, 50)).not.toBe(
+      cacheKey('https://x.test/v', 0, 100),
     )
   })
 })

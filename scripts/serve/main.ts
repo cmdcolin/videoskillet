@@ -35,6 +35,7 @@ import {
   isAllowedHost,
   isFetchable,
   isSameOrigin,
+  scalePercent,
   seconds,
 } from './ytdlp.ts'
 
@@ -133,6 +134,7 @@ const bridge = async (req: Request, url: URL): Promise<Response> => {
   }
   const target = url.searchParams.get('url') ?? ''
   const secs = seconds(url.searchParams.get('secs'))
+  const pct = scalePercent(url.searchParams.get('scale'))
   if (!bridged) return text('yt-dlp is not installed on this machine', 501)
   if (!isFetchable(target)) return text('not an http(s) URL', 400)
 
@@ -141,7 +143,7 @@ const bridge = async (req: Request, url: URL): Promise<Response> => {
     // the fetch it has already started and closes it when that settles, so the
     // stream never has to decide on its own that a download it cannot see yet
     // is one that is never coming.
-    const key = cacheKey(target, secs)
+    const key = cacheKey(target, secs, pct)
     let timer: ReturnType<typeof setInterval>
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
@@ -173,7 +175,7 @@ const bridge = async (req: Request, url: URL): Promise<Response> => {
   try {
     // Streamed off disk rather than read into memory: a clip is tens of
     // megabytes, and the response is the file.
-    const file = await fetchClip(target, secs)
+    const file = await fetchClip(target, secs, pct)
     const handle = await Deno.open(file, { read: true })
     return new Response(handle.readable, {
       headers: {
