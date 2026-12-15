@@ -25,8 +25,7 @@ and that stage's controls open underneath it.
 - Video feedback effects including hardware mixer, camera-pointed-at-tv style
   feedback
 - Lots of 'faults' like loose cable, bad receiver, inverted polarity, bad ground
-- Audio-reactive: from the 'mic'/system/loopback, or a file
-- All settings can be modulated (e.g. with LFO)
+- All settings can be modulated (e.g. with LFO or audio / bass hit reactivity)
 - [MIDI](docs/MIDI.md) controller support via WebMIDI — map different knobs to
   settings
 - Easy-to-use "randomize" buttons, and settings 'morph' over N seconds for
