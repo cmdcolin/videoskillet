@@ -28,3 +28,101 @@ export const storyParams = (url: string) => {
   for (const key of PAGE_KEYS) params.delete(key)
   return `${params}`
 }
+
+// Settings write to the hash at most once per FLUSH_MS, because browsers stop
+// honouring replaceState when a drag calls it on every pointer move. A write
+// that was queued under one story is dropped if the page has moved to another.
+const FLUSH_MS = 250
+
+const queued = new Map<string, string | null>()
+let timer: ReturnType<typeof setTimeout> | undefined
+let queuedFor: string | null = null
+
+const flush = () => {
+  clearTimeout(timer)
+  timer = undefined
+  if (queued.size === 0) return
+  const params = paramsOf(location.hash)
+  if (params.get('story') === queuedFor) {
+    for (const [name, value] of queued) {
+      if (value === null) params.delete(name)
+      else params.set(name, value)
+    }
+    history.replaceState(null, '', `#${params}`)
+  }
+  queued.clear()
+}
+
+addEventListener('pagehide', flush)
+
+export const keepParam = (name: string, value: string | null) => {
+  if (timer === undefined) {
+    queuedFor = readParam('story')
+    timer = setTimeout(flush, FLUSH_MS)
+  }
+  queued.set(name, value)
+}
+
+export const dropParam = (name: string) => {
+  queued.delete(name)
+  const params = paramsOf(location.hash)
+  params.delete(name)
+  history.replaceState(null, '', `#${params}`)
+}
+
+export interface Codec<T> {
+  read: (text: string) => T | null
+  write: (value: T) => string
+}
+
+export const numberCodec = (min: number, max: number): Codec<number> => ({
+  read: text => {
+    const value = Number(text)
+    return text !== '' && value >= min && value <= max ? value : null
+  },
+  write: value => `${+value.toFixed(4)}`,
+})
+
+export const flagCodec: Codec<boolean> = {
+  read: text => (text === '1' ? true : text === '0' ? false : null),
+  write: value => (value ? '1' : '0'),
+}
+
+export const slugCodec = (slugs: readonly string[]): Codec<number> => ({
+  read: text => {
+    const found = slugs.indexOf(text)
+    return found < 0 ? null : found
+  },
+  write: index => slugs[index]!,
+})
+
+export const pointCodec = (
+  x: Codec<number>,
+  y: Codec<number>,
+): Codec<{ x: number; y: number }> => ({
+  read: text => {
+    const [a, b, ...rest] = text.split(',')
+    const at = { x: x.read(a ?? ''), y: y.read(b ?? '') }
+    return rest.length === 0 && at.x !== null && at.y !== null
+      ? { x: at.x, y: at.y }
+      : null
+  },
+  write: ({ x: a, y: b }) => `${x.write(a)},${y.write(b)}`,
+})
+
+export const readParamAs = <T>(name: string, codec: Codec<T>, fallback: T) => {
+  const text = readParam(name)
+  return (text === null ? null : codec.read(text)) ?? fallback
+}
+
+// The value under `name` in the hash, written back on every change and left
+// out of the hash while it equals `fallback`.
+export const keepParamAs = <T>(
+  name: string,
+  codec: Codec<T>,
+  fallback: T,
+  value: T,
+) => {
+  const text = codec.write(value)
+  keepParam(name, text === codec.write(fallback) ? null : text)
+}

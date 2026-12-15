@@ -4,7 +4,13 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LapLadder } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
-import { readParam, writeParam } from '../hashParams'
+import {
+  dropParam,
+  numberCodec,
+  pointCodec,
+  readParam,
+  writeParam,
+} from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import {
@@ -15,6 +21,7 @@ import {
   wear,
   wobble,
 } from '../looks'
+import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
 import { MixerDesk } from './mixerDesk'
 
@@ -189,6 +196,9 @@ const loopFromHash = () => {
   return found < 0 ? 0 : found
 }
 
+const padCodec = ({ x, y }: (typeof PATCHES)[number]) =>
+  pointCodec(numberCodec(x.min, x.max), numberCodec(y.min, y.max))
+
 const fed = ({ patch }: Look, amount: number) => ({
   cfbMix: (patch.cfbMix ?? 0) * amount,
   fbMix: (patch.fbMix ?? 0) * amount,
@@ -219,10 +229,10 @@ const colourSurge = () => ({
 export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture)
   const [chosen, setChosen] = useState(loopFromHash)
-  const [amount, setAmount] = useState(1)
+  const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1)
   const patch = PATCHES[chosen]!
-  const [at, setAt] = useState(() => rest(patch))
   const home = rest(patch)
+  const [at, setAt] = useHashState('pad', padCodec(patch), home)
   const lap = useLiveLap(engine)
   useJolt(
     { engine, onWhack },
@@ -251,6 +261,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
         value={chosen}
         onChange={index => {
           writeParam('loop', PATCHES[index]!.slug)
+          dropParam('pad')
           setChosen(index)
           setAt(rest(PATCHES[index]!))
         }}

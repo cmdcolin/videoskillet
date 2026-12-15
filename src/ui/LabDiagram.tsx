@@ -2,7 +2,9 @@ import { use, useLayoutEffect, useState, useSyncExternalStore } from 'react'
 
 import { atRest, CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
+import { clamp } from '../core/math'
 import { BypassContext } from './bypass'
+import { SLIDER_BY_KEY } from './controls'
 import {
   ControlsContext,
   ControlStoreContext,
@@ -32,6 +34,14 @@ export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
 export { LapLadder } from './LapLadder'
 export { SyncBends } from './SyncDiagram'
+
+// A board from a hand-edited link, held to each control's slider range.
+const inRange = (board: Controls) => {
+  const held = { ...board }
+  for (const [key, slider] of SLIDER_BY_KEY)
+    held[key] = clamp(board[key], slider.min, slider.max)
+  return held
+}
 
 const NONE = new Set<never>()
 const nothing = () => {}
@@ -238,6 +248,7 @@ export const ResetButton = ({
 export function LabDrawing({
   name,
   start,
+  from = start,
   resets = [],
   setup = [],
   onChange,
@@ -245,12 +256,15 @@ export function LabDrawing({
 }: {
   name: string
   start: Controls
+  from?: Controls
   resets?: readonly LabReset[]
   setup?: readonly ControlKey[]
   onChange: (controls: Controls) => void
   children: ReactNode
 }) {
-  const [{ store, api, follow }] = useState(() => bench(start))
+  const [{ store, api, follow }] = useState(() =>
+    bench(from === start ? start : inRange(from)),
+  )
   useLayoutEffect(() => follow(onChange))
   const board = useSyncExternalStore(store.subscribe, store.get)
   const [touched, setTouched] = useState(false)

@@ -4,7 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { FeedContactBends, FeedPlugBends } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
-import { readParam, writeParam } from '../hashParams'
+import { dropParam, readParam, writeParam } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import { CARTOONS, DrawingBench } from './DrawingPanel'
 
@@ -61,6 +61,7 @@ export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
         value={pick}
         onChange={index => {
           writeParam('lead', LEADS[index]!.slug)
+          if (index !== pick) dropParam('bench')
           setPick(index)
         }}
       />

@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { LabDrawing } from '../../ui/LabDiagram'
 import { useBroadcast, useSecondPicture } from '../broadcast'
 import styles from '../lab.module.css'
+import { benchFromHash, keepBench } from '../useHashState'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -51,8 +52,10 @@ export function DrawingBench({
   adapt = same,
   children,
 }: Bench) {
+  const [from] = useState(() => benchFromHash(start))
+
   useEffect(() => {
-    engine.applyControls(adapt(start))
+    engine.applyControls(adapt(from))
     engine.setModSlots([])
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
@@ -65,8 +68,12 @@ export function DrawingBench({
       <LabDrawing
         name={name}
         start={start}
+        from={from}
         resets={resets}
-        onChange={controls => engine.applyControls(adapt(controls))}
+        onChange={controls => {
+          engine.applyControls(adapt(controls))
+          keepBench(start, controls)
+        }}
       >
         {children}
       </LabDrawing>

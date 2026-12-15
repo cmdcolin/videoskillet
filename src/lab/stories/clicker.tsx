@@ -8,6 +8,7 @@ import { CUTS, ROOM, SUFFIX, showOfCut, tvVideo } from '../broadcast'
 import { useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
+import { flagCodec } from '../hashParams'
 import { useLamp, useTraffic } from '../interference'
 import styles from '../lab.module.css'
 import {
@@ -28,6 +29,7 @@ import { PICTURE_FAILED, useNotice } from '../notice'
 import { glide, switchOff, switchOn } from '../power'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
+import { useHashState } from '../useHashState'
 import { CableBox } from './cablebox'
 import { Dimmer } from './dimmer'
 import { useMallet } from './mallet'
@@ -36,6 +38,7 @@ import { Remote } from './remote'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Ears } from '../aerial'
+import type { Codec } from '../hashParams'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Tape } from '../tuner'
@@ -198,6 +201,20 @@ const CHANNELS: readonly number[] = Array.from(
 )
 const VOLUME_STEPS = 16
 const START_VOLUME = 12
+const CHANNEL_CODEC: Codec<number> = {
+  read: text => {
+    const n = Number(text)
+    return Number.isInteger(n) && tunable(n) ? n : null
+  },
+  write: n => `${n}`,
+}
+const VOLUME_CODEC: Codec<number> = {
+  read: text => {
+    const n = Number(text)
+    return Number.isInteger(n) && n >= 0 && n <= VOLUME_STEPS ? n : null
+  },
+  write: n => `${n}`,
+}
 const READOUT_MS = 3000
 const ENTRY_MS = 1800
 const BUG_MS = 5000
@@ -319,16 +336,16 @@ export function ClickerPanel({
   perch,
   note,
 }: StoryProps) {
-  const [number, setNumber] = useState<number>(FIRST)
+  const [number, setNumber] = useHashState('ch', CHANNEL_CODEC, FIRST as number)
   const [previous, setPrevious] = useState<number>(FIRST)
   const [entry, setEntry] = useState('')
-  const [volume, setVolume] = useState(START_VOLUME)
-  const [muted, setMuted] = useState(false)
+  const [volume, setVolume] = useHashState('vol', VOLUME_CODEC, START_VOLUME)
+  const [muted, setMuted] = useHashState('mute', flagCodec, false)
   const wasOff = useRef(false)
   const [cornerShown, flashCorner] = useFlash(READOUT_MS)
   const [lineShown, flashLine] = useFlash(READOUT_MS)
   const [lineText, setLineText] = useState('')
-  const [captioned, setCaptioned] = useState(false)
+  const [captioned, setCaptioned] = useHashState('cc', flagCodec, false)
   const [faults, setFaults] = useState<Partial<Controls>>({})
   const [video] = useState(tvVideo)
   const [tapes] = useState(() => tuner(CUTS))

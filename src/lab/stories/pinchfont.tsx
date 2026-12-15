@@ -6,14 +6,21 @@ import { useBroadcast } from '../broadcast'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
+import { benchFromHash, keepBench, useHashState } from '../useHashState'
 
 import type { ControlKey } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
+import type { Codec } from '../hashParams'
 import type { StoryProps } from '../story'
 
 const STATION = 2
 const WORDS = 'SATURDAY MORNING'
 const MAX_WORDS = 20
+
+const CAPTION: Codec<string> = {
+  read: text => text.slice(0, MAX_WORDS),
+  write: text => text,
+}
 
 const START = {
   ...DEFAULT_CONTROLS,
@@ -55,10 +62,11 @@ export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
   useBroadcast(engine, STATION, showPicture)
   useJolt({ engine, onWhack }, counterSlipped)
 
-  const [words, setWords] = useState(WORDS)
+  const [words, setWords] = useHashState('caption', CAPTION, WORDS)
+  const [from] = useState(() => benchFromHash(START))
 
   useEffect(() => {
-    engine.applyControls(START)
+    engine.applyControls(from)
     engine.setModSlots([])
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
@@ -83,9 +91,13 @@ export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
       <LabDrawing
         name="pinchfont"
         start={START}
+        from={from}
         resets={RESETS}
         setup={SETUP}
-        onChange={controls => engine.applyControls(controls)}
+        onChange={controls => {
+          engine.applyControls(controls)
+          keepBench(START, controls)
+        }}
       >
         <ChyronBends />
       </LabDrawing>

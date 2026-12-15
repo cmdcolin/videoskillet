@@ -1,9 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { EARS_AT_REST } from './aerial'
+import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
 import { CodePanel, CodeToggle } from './CodePanel'
-import { readParam, storyHash, storyParams, writeParam } from './hashParams'
+import {
+  numberCodec,
+  pointCodec,
+  readParam,
+  readParamAs,
+  storyHash,
+  storyParams,
+  writeParam,
+} from './hashParams'
 import styles from './lab.module.css'
 import { NoticeContext } from './notice'
 import { useOwnPicture } from './ownPicture'
@@ -13,9 +21,11 @@ import { STORIES } from './stories'
 import { useMallet } from './stories/mallet'
 import { resolveStory } from './storyAliases'
 import { TvSet } from './TvSet'
+import { useHashState } from './useHashState'
 import { useLabEngine } from './useLabEngine'
 
 import type { Controls } from '../core/controls'
+import type { Ears } from './aerial'
 import type { SourceKind } from './engineCode'
 import type { Picture } from './useLabEngine'
 import type { SetStateAction } from 'react'
@@ -23,6 +33,10 @@ import type { SetStateAction } from 'react'
 const GROUPS = [...new Set(STORIES.map(s => s.group))]
 
 const CODE_KEY = 'lab-code'
+
+const EAR = numberCodec(-EAR_LIMIT, EAR_LIMIT)
+const EARS = pointCodec(EAR, EAR)
+const EARS_HOME = { x: EARS_AT_REST.left, y: EARS_AT_REST.right }
 
 const storyFromHash = () => {
   const asked = readParam('story')
@@ -49,7 +63,9 @@ export function LabPage() {
   const [storyId, setStoryId] = useState(storyFromHash)
   const [visit, setVisit] = useState(0)
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
-  const [ears, setEars] = useState(EARS_AT_REST)
+  const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
+  const ears = useMemo(() => ({ left: rods.x, right: rods.y }), [rods])
+  const setEars = ({ left, right }: Ears) => setRods({ x: left, y: right })
   const [on, setOn] = useState(true)
   const [sound, setSound] = useState(false)
   const [perch, setPerch] = useState<HTMLElement | null>(null)
@@ -159,12 +175,14 @@ export function LabPage() {
         stopGlides()
         setVisit(v => v + 1)
         setStoryId(storyFromHash())
+        setRods(readParamAs('ears', EARS, EARS_HOME))
         setWarning(null)
         setOn(true)
       }
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
   return (

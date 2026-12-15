@@ -1,9 +1,12 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
+import { DEFAULT_CONTROLS } from '../core/controls'
 import { fakeEngine, storyProps } from './fakeEngine'
-import { hashWith, readParam, writeParam } from './hashParams'
+import { hashWith, keepParam, readParam, writeParam } from './hashParams'
+import { EnhancerPanel } from './stories/enhancer'
 import { FeedbackPanel } from './stories/feedback'
+import { benchCodec } from './useHashState'
 
 vi.mock('./broadcast', () => ({ useBroadcast: () => {} }))
 
@@ -46,5 +49,57 @@ describe('lab hash params', () => {
     expect(loopOpened('#story=feedback&loop=held')).toBe('Held frame')
     expect(loopOpened('#story=feedback&loop=nonsense')).toBe('Colour wire')
     expect(loopOpened('#story=feedback')).toBe('Colour wire')
+  })
+
+  test('kept settings reach the hash in one write after a pause', () => {
+    vi.useFakeTimers()
+    location.hash = '#story=enhancer'
+    keepParam('fault', '0.4')
+    keepParam('fault', '0.5')
+    expect(readParam('fault')).toBeNull()
+    vi.advanceTimersByTime(300)
+    expect(location.hash).toBe('#story=enhancer&fault=0.5')
+    keepParam('fault', null)
+    vi.advanceTimersByTime(300)
+    expect(location.hash).toBe('#story=enhancer')
+    vi.useRealTimers()
+  })
+
+  test('a setting kept under one story is dropped once the story changes', () => {
+    vi.useFakeTimers()
+    location.hash = '#story=enhancer'
+    keepParam('fault', '0.5')
+    history.replaceState(null, '', '#story=feedback')
+    vi.advanceTimersByTime(300)
+    expect(location.hash).toBe('#story=feedback')
+    vi.useRealTimers()
+  })
+
+  test('a bench keeps only the controls that moved off its start', () => {
+    const start = { ...DEFAULT_CONTROLS, hHold: 0.15 }
+    const codec = benchCodec(start)
+    const moved = { ...start, hDetuneHz: 80, vHold: 0.3 }
+    const text = codec.write(moved)
+    expect(text).toBe('vHold:0.3,hDetuneHz:80')
+    expect(codec.read(text)).toEqual(moved)
+    expect(codec.read('nonsense:3,hDetuneHz:x')).toEqual(start)
+  })
+
+  test('the enhancer opens on the bend and fault in the hash and writes changes back', () => {
+    vi.useFakeTimers()
+    location.hash = '#story=enhancer&bend=snapping&fault=0.4'
+    render(<EnhancerPanel {...storyProps(fakeEngine())} />)
+    expect(screen.getByRole('radio', { checked: true }).textContent).toBe(
+      'Snapping loop',
+    )
+    const fader = screen.getByRole('slider')
+    expect((fader as HTMLInputElement).value).toBe('0.4')
+    fireEvent.change(fader, { target: { value: '1' } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Ringing bars' }))
+    act(() => {
+      vi.advanceTimersByTime(300)
+    })
+    expect(location.hash).toBe('#story=enhancer')
+    vi.useRealTimers()
   })
 })

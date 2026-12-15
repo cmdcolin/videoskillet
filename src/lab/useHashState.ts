@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState } from 'react'
+
+import { CONTROL_KEYS } from '../core/controls'
+import { keepParamAs, readParamAs } from './hashParams'
+
+import type { Controls } from '../core/controls'
+import type { Codec } from './hashParams'
+
+// State that starts from the hash param `name` and writes each change back to
+// it, so the address bar always links to what is on screen.
+export function useHashState<T>(name: string, codec: Codec<T>, fallback: T) {
+  const [value, setValue] = useState(() => readParamAs(name, codec, fallback))
+  const mounted = useRef(false)
+  useEffect(() => {
+    if (mounted.current) keepParamAs(name, codec, fallback, value)
+    mounted.current = true
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [value])
+  return [value, setValue] as const
+}
+
+const BENCH = 'bench'
+
+const changedFrom = (start: Controls, controls: Controls) =>
+  CONTROL_KEYS.filter(key => controls[key] !== start[key])
+    .map(key => `${key}:${+controls[key].toFixed(6)}`)
+    .join(',')
+
+const appliedTo = (start: Controls, text: string) => {
+  const board = { ...start }
+  for (const pair of text.split(',')) {
+    const [name, raw] = pair.split(':')
+    const key = CONTROL_KEYS.find(k => k === name)
+    const value = raw === undefined || raw === '' ? NaN : Number(raw)
+    if (key !== undefined && Number.isFinite(value)) board[key] = value
+  }
+  return board
+}
+
+// A diagram bench's board, kept in the hash as the controls that differ from
+// the story's starting board.
+export const benchCodec = (start: Controls): Codec<Controls> => ({
+  read: text => appliedTo(start, text),
+  write: controls => changedFrom(start, controls),
+})
+
+export const benchFromHash = (start: Controls) =>
+  readParamAs(BENCH, benchCodec(start), start)
+
+export const keepBench = (start: Controls, controls: Controls) =>
+  keepParamAs(BENCH, benchCodec(start), start, controls)

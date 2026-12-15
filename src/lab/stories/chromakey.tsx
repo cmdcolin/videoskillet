@@ -10,10 +10,12 @@ import {
 import { backingOf } from '../backing'
 import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
 import { cutOutPerson } from '../cutout'
+import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wobble } from '../looks'
 import { useNotice } from '../notice'
+import { benchFromHash, useHashState } from '../useHashState'
 import { CLIPS, NEBULA_CREDIT, NEBULA_FILE } from './chromakeyClips'
 import { DrawingBench } from './DrawingPanel'
 
@@ -176,6 +178,21 @@ const START = {
 }
 
 const INVERTED = 2
+
+const CLIP_SLUGS = CLIPS.map(c => c.label.replace(' ', '-'))
+
+// The modulation that goes with the patch a linked bench was left on, which
+// the bench's controls alone do not carry.
+const linkedMod = () => {
+  const board = benchFromHash(START)
+  return (
+    PATCHES.find(({ patch }) =>
+      PATCH_IS.every(
+        key => patch[key] === undefined || patch[key] === board[key],
+      ),
+    )?.mod ?? []
+  )
+}
 
 const KEYER: readonly LabOption[] = [
   { label: 'off', patch: { bKey: 0 } },
@@ -444,7 +461,8 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
   useBackdrop(NEBULA, showPicture)
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
-  const [clip, setClip] = useState<Clip>(CLIPS[0])
+  const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
+  const clip = CLIPS[clipAt]!
   const [cut, setCut] = useState<Cut>({ by: 'person', backing: null })
   const [file, setFile] = useState<string | null>(null)
   const own = camera.stream ?? file
@@ -482,6 +500,11 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
     cutter,
   )
   useEffect(() => {
+    const mod = linkedMod()
+    if (mod.length > 0) engine.setModSlots([...mod])
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
+  useEffect(() => {
     engine.retakeFreeze()
   }, [engine, own, clip])
   useEffect(
@@ -506,7 +529,7 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
               video={video}
               camera={camera}
               clip={clip}
-              onClip={setClip}
+              onClip={picked => setClipAt(CLIPS.indexOf(picked))}
               file={file}
               onFile={setFile}
               cut={cut}
