@@ -35,7 +35,7 @@ describe('what is on the picture', () => {
 
   it('names moved knobs and the picture on B', () => {
     const list = onList(
-      { ...up, tweaks: { noise: 3 }, mix: FIRST_MIX },
+      { ...up, tweaks: { srcNoiseLevel: 3 }, mix: FIRST_MIX },
       { kind: 'pattern', pattern: 'bars' },
     )
     expect(list.map(o => o.label)).toContain('knobs')
@@ -55,7 +55,7 @@ describe('what is on the picture', () => {
 
 describe('where the knobs chip goes', () => {
   it('opens the preset part for a knob of the preset', () => {
-    expect(knobsPart({ ...up, tweaks: { noise: 3 } })).toBe('look')
+    expect(knobsPart({ ...up, tweaks: { srcNoiseLevel: 3 } })).toBe('look')
   })
 
   it('opens the loop part whose knob moved', () => {
