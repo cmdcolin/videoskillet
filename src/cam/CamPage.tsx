@@ -78,7 +78,9 @@ const scrollToChip = (name: string) =>
   document.querySelector(`[data-look="${name}"]`)?.scrollIntoView({
     inline: 'center',
     block: 'nearest',
-    behavior: 'smooth',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth',
   })
 
 // A link opens on what it names, with its pattern on B. Anything else opens on

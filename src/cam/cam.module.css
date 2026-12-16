@@ -504,6 +504,13 @@
   min-width: 0;
   accent-color: #fff;
 }
+/* A knob's slider takes a press across the row's whole height, so a thumb
+   that lands a little off the track still catches it. */
+.knob .slider {
+  align-self: stretch;
+  height: 36px;
+  margin: 0;
+}
 
 /* The mixer: what is on each source, how the two meet, and the fader. */
 .mixer {
@@ -816,6 +823,9 @@
 .tabRow {
   display: flex;
   align-items: center;
+  align-self: center;
+  width: 100%;
+  max-width: 560px;
   margin: -6px 0 -12px;
   padding: 0 6px 0 0;
 }
@@ -926,7 +936,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 0 16px 8px;
+  min-height: 26px;
+  margin: 0 16px 4px;
   color: #ffffff99;
   font-size: var(--fs-sm);
   line-height: 1.3;
@@ -1007,7 +1018,8 @@
 .on1Off {
   display: grid;
   place-items: center;
-  width: 26px;
+  width: 30px;
+  margin-left: 2px;
   height: 100%;
   padding: 0 2px 0 0;
   border: 0;
@@ -1355,6 +1367,26 @@
   .brandName {
     display: none;
   }
+  .tab {
+    padding: 10px 4px 12px;
+  }
+  .faultsTab {
+    margin-left: 10px;
+  }
+}
+
+/* A phone held sideways has a narrow column: the tiles get the tip's line, and
+   the pads wrap to two rows of fuller pads. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .stripTip {
+    display: none;
+  }
+  .hits {
+    flex-wrap: wrap;
+  }
+  .hit {
+    flex: 1 1 30%;
+  }
 }
 
 /* A tall desktop window has the width for every look at once, and a mouse
@@ -1470,9 +1502,6 @@
   .pick,
   .mixRow:has(.fader, .mixNote) .pick {
     flex: 1 1 100%;
-  }
-  .tabs {
-    flex-wrap: wrap;
   }
   .brandName,
   .brandVersion {
