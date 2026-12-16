@@ -9,9 +9,9 @@ your own controls around the same simulated TV.
 ## The lab
 
 [videoskillet.com/lab/](https://videoskillet.com/lab/) holds small experiments
-built on the package alone: a TV with a remote and rabbit ears, your own camera
-on a TV, studio equipment such as a camera aimed at its own monitor, faults
-between the station and the set, and faults inside the set.
+built on the package alone: your own camera on a TV, studio equipment such as a
+camera aimed at its own monitor, faults between the station and the set, and
+faults inside the set.
 
 Each experiment has a Code button. Its Example tab is one HTML file that stands
 the experiment up on its own, with its controls, and imports nothing but the

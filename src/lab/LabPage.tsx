@@ -85,7 +85,6 @@ export function LabPage() {
   const [warning, setWarning] = useState<string | null>(null)
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
-  const drives = story.drivesSet === true
   const ownOnB = story.ownOnB === true
   const whacks = useRef<Set<() => void>>(new Set())
   const onWhack = (heard: () => void) => {
@@ -101,7 +100,7 @@ export function LabPage() {
       if (soundTaker.current === take) soundTaker.current = null
     }
   }
-  const mallet = useMallet(drives ? null : perch, () => {
+  const mallet = useMallet(perch, () => {
     if (on) for (const heard of whacks.current) heard()
   })
 
@@ -111,7 +110,7 @@ export function LabPage() {
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       const chord = e.metaKey || e.ctrlKey || e.altKey
-      if (!drives && !typing && !chord && e.key.toLowerCase() === 'w') {
+      if (!typing && !chord && e.key.toLowerCase() === 'w') {
         mallet.swing()
       }
     }
@@ -297,9 +296,7 @@ export function LabPage() {
             >
               <TvSet
                 antenna={
-                  drives || story.aerial === true
-                    ? { ears, onEars: setEars }
-                    : undefined
+                  story.aerial === true ? { ears, onEars: setEars } : undefined
                 }
                 onPerch={setPerch}
                 onNote={setNote}
@@ -317,14 +314,7 @@ export function LabPage() {
                 ownPicture={own.from !== 'station'}
                 power={{
                   on,
-                  onPower: () => {
-                    if (drives) {
-                      power(o => !o)
-                      setSound(true)
-                    } else {
-                      flipSet()
-                    }
-                  },
+                  onPower: flipSet,
                 }}
               >
                 <div className={styles.stage}>
@@ -379,7 +369,7 @@ export function LabPage() {
                   )}
                 </div>
               </TvSet>
-              <div className={styles.docs} inert={!drives && !on}>
+              <div className={styles.docs} inert={!on}>
                 {engine !== null && story.Panel !== undefined ? (
                   <story.Panel
                     key={`${story.id}-${visit}-panel`}
@@ -418,7 +408,7 @@ export function LabPage() {
                     </>
                   )}
                 </details>
-                {drives ? null : <PhotoCredits only={['Mallet']} />}
+                <PhotoCredits only={['Mallet']} />
                 <p ref={setCredits} className={styles.credits} />
               </div>
             </div>

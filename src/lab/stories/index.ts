@@ -1,6 +1,5 @@
 import { AudioglitchPanel } from './audioglitch'
 import { ChromakeyPanel } from './chromakey'
-import { ClickerPanel } from './clicker'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
@@ -13,46 +12,6 @@ import { SlantrollPanel } from './slantroll'
 import type { Story } from '../story'
 
 export const STORIES: readonly Story[] = [
-  {
-    id: 'clicker',
-    name: 'TV with a remote',
-    group: 'Watch TV',
-    says: 'Twelve stations of public-domain television from the Internet Archive, with reception ranging from clear to tired tape, UHF ghosts, fringe snow and scrambling. With the sound on, the empty channels hiss, because the sound detector has no carrier and plays the noise that also appears on screen as snow.\n\nEach station transmits from its own tower, so the ears need aiming again on every channel. Off the bearing the signal weakens into snow, and one side gives a positive ghost and the other an inverted one, and a passing plane makes the ghost flutter.\n\nChannel 3 is a VCR on the aerial input, so the ears do nothing there. ADJUST on the remote trims its tracking, and the tape keys pull noise bars through the picture. Channel 6 is a cable guide keyed in by the character generator, so its listings ride the snow. Channels 13 to 16 are scrambled by four different systems, and the decoder box unscrambles only 13. Click its knob on, then turn it to trim the gate.\n\nCars outside throw ignition sparks across the off-air channels, and the lamp beside the set has a triac dimmer that bunches its hash into two bands rolling with the mains hum. CC turns on the line-21 captions the stations send. Whacking the set jolts the yoke and knocks parts loose, which can fix the picture or make it worse.\n\nWhere this differs from a real set: NTSC puts peak carrier at the sync tip, so a real ignition hit reads as a dark speck, and a big one can knock the line lock, but the engine draws them bright. A real cable system would use a single scrambling system.\n\nKeys: digits, arrows for channel and volume, M, C, P, W, and Backspace for the previous channel.',
-    reading: [
-      {
-        title:
-          'Television interference: ignition, dimmers and other impulse noise',
-        url: 'https://en.wikipedia.org/wiki/Television_interference',
-      },
-      {
-        title: 'Dimmers and the radio interference a triac makes',
-        url: 'https://en.wikipedia.org/wiki/Dimmer',
-      },
-      {
-        title: 'Ghosting, including reflections off passing aircraft',
-        url: 'https://en.wikipedia.org/wiki/Ghost_(television)',
-      },
-      {
-        title: 'Analog scrambling systems, from Zenith SSAVI to Oak Orion',
-        url: 'https://en.wikipedia.org/wiki/Television_encryption',
-      },
-      {
-        title:
-          'The VCR repair FAQ on head switching, tracking and still frames',
-        url: 'https://www.repairfaq.org/REPAIR/F_vcrfaqa.html',
-      },
-      {
-        title: 'The Prevue Guide and its scrolling listings',
-        url: 'https://en.wikipedia.org/wiki/TVGN',
-      },
-      {
-        title: 'Closed captioning on line 21',
-        url: 'https://en.wikipedia.org/wiki/Closed_captioning',
-      },
-    ],
-    Panel: ClickerPanel,
-    drivesSet: true,
-  },
   {
     id: 'feedback',
     name: 'Video feedback',

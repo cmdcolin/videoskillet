@@ -89,7 +89,6 @@ describe('the mallet', () => {
 
 describe('photo credits', () => {
   test.each([
-    ['clicker', ['Singh852', 'OddityArchive', 'BrokenSphere', 'Metoc']],
     ['feedback', ['grm_wnr', 'Metoc']],
     ['slantroll', ['Metoc']],
   ])('name the author of every photo the %s story shows', (story, authors) => {
@@ -101,7 +100,7 @@ describe('photo credits', () => {
       expect(screen.queryByRole('link', { name: 'grm_wnr' })).toBeNull()
   })
 
-  test.each(['clicker', 'feedback', 'dirtymixer'])(
+  test.each(['feedback', 'dirtymixer', 'slantroll'])(
     'gather every credit of the %s story in one line at the foot of the column',
     story => {
       location.hash = `#story=${story}`
@@ -169,9 +168,9 @@ describe('the lab address', () => {
     id => {
       location.hash = `#story=${id}&set=walnut`
       render(<LabPage />)
-      expect(location.hash).toBe('#story=clicker&set=walnut')
+      expect(location.hash).toBe('#story=feedback&set=walnut')
       expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-        'TV with a remote',
+        'Video feedback',
       )
     },
   )
@@ -188,13 +187,6 @@ describe('the lab address', () => {
       '#story=loosecable',
       () => {
         fireEvent.click(screen.getByRole('button', { name: 'Power' }))
-      },
-    ],
-    [
-      'the remote',
-      '#story=clicker',
-      () => {
-        fireEvent.keyDown(window, { key: 'p' })
       },
     ],
   ])(

@@ -1,5 +1,5 @@
-// Cuts the lab's channel clicker shows out of public-domain TV on the Internet
-// Archive, and writes src/lab/tvGuide.json, which the clicker and the credits
+// Cuts the lab's station footage out of public-domain TV on the Internet
+// Archive, and writes src/lab/tvGuide.json, which the stories and the credits
 // read.
 //
 // Usage: node scripts/labcuts.mjs <outDir> [--upload]
@@ -38,40 +38,6 @@ const CHANNELS = [
     ],
   },
   {
-    number: 3,
-    shows: [
-      'superman_the_mechanical_monsters',
-      'felix_the_cat_the_goos_that_laid_the_golden_egg',
-      'mighty_mouse_wolf_wolf',
-    ],
-  },
-  {
-    number: 4,
-    shows: [
-      'Coke_Commercial',
-      'ShastaSodaCommercial-Frankenstein',
-      'Sugar_Crisps_Ad1',
-      'DuMont_Set_Commercial',
-      'UNIVAC-AD-2',
-      'DeSoto5',
-    ],
-  },
-  {
-    number: 5,
-    shows: ['DuckandC1951', 'GoodTabl1951', 'MindYour1953'],
-  },
-  {
-    number: 6,
-    shows: [
-      'Coke_Commercial',
-      'ShastaSodaCommercial-Frankenstein',
-      'Sugar_Crisps_Ad1',
-      'DuMont_Set_Commercial',
-      'UNIVAC-AD-2',
-      'DeSoto5',
-    ],
-  },
-  {
     number: 7,
     shows: [
       'superman_electric_earthquake',
@@ -80,28 +46,8 @@ const CHANNELS = [
     ],
   },
   {
-    number: 9,
-    shows: ['bb_snow_white', 'bb_minnie_the_moocher', 'bb_and_grampy'],
-  },
-  {
-    number: 11,
-    shows: ['WhattoDo1950', 'DateWith1950', 'Beginnin1953'],
-  },
-  {
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
-  },
-  {
-    number: 14,
-    shows: ['house_on_haunted_hill_ipod', 'TheLittleShopOfHorrors1960'],
-  },
-  {
-    number: 15,
-    shows: ['his_girl_friday', 'Kansas_City_Confidential_1952'],
-  },
-  {
-    number: 16,
-    shows: ['CarnivalofSouls', 'TheKillerShrews'],
   },
 ]
 

@@ -28,7 +28,6 @@ export interface Story {
   group: string
   says: string
   reading?: readonly { title: string; url: string }[]
-  drivesSet?: boolean
   aerial?: boolean
   ownOnB?: boolean
   Stage?: ComponentType<StoryProps>

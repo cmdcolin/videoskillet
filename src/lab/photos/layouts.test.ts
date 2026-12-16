@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest'
 
 import {
-  DECODER_KNOB,
-  DECODER_SIZE,
-  DIMMER_HANDLE,
-  DIMMER_PADDLE,
-  DIMMER_SIZE,
   MIXER_GAIN_DOT,
   MIXER_GAIN_KNOB,
   MIXER_SIZE,
   MIXER_TBAR,
-  REMOTE_KEYS,
-  REMOTE_SIZE,
 } from './layouts'
 
 import type { Box, PhotoSize } from '../PhotoDevice'
@@ -26,11 +19,7 @@ const inside = (
 ) => left >= 0 && top >= 0 && right <= width && bottom <= height
 
 const layouts: readonly (readonly [string, PhotoSize, Record<string, Box>])[] =
-  [
-    ['remote', REMOTE_SIZE, REMOTE_KEYS],
-    ['dimmer paddle', DIMMER_SIZE, { paddle: DIMMER_PADDLE }],
-    ['mixer', MIXER_SIZE, { gain: MIXER_GAIN_KNOB }],
-  ]
+  [['mixer', MIXER_SIZE, { gain: MIXER_GAIN_KNOB }]]
 
 describe('the click targets measured on each device photo', () => {
   for (const [name, size, keys] of layouts) {
@@ -59,13 +48,6 @@ describe('the click targets measured on each device photo', () => {
     })
   }
 
-  test('keeps the dimmer handle on its plate at both ends of its travel', () => {
-    const { left, width, height, topAtFull, topAtOff } = DIMMER_HANDLE
-    expect(left + width).toBeLessThanOrEqual(DIMMER_SIZE.width)
-    expect(topAtFull).toBeLessThan(topAtOff)
-    expect(topAtOff + height).toBeLessThanOrEqual(DIMMER_PADDLE[1])
-  })
-
   test('keeps the T-bar and the gain dot on the mixer at both ends', () => {
     const { handle, arm, travel } = MIXER_TBAR
     const { centre, radius } = MIXER_GAIN_DOT
@@ -85,13 +67,5 @@ describe('the click targets measured on each device photo', () => {
     expect(centre.y - radius).toBeGreaterThan(top)
     expect(centre.y + radius).toBeLessThan(bottom)
     expect(bottom).toBeLessThan(MIXER_TBAR.handle.top)
-  })
-
-  test('keeps the decoder knob on its photo', () => {
-    const { centre, diameter } = DECODER_KNOB
-    expect(centre.x + diameter / 2).toBeLessThanOrEqual(DECODER_SIZE.width)
-    expect(centre.y + diameter / 2).toBeLessThanOrEqual(DECODER_SIZE.height)
-    expect(centre.x - diameter / 2).toBeGreaterThanOrEqual(0)
-    expect(centre.y - diameter / 2).toBeGreaterThanOrEqual(0)
   })
 })

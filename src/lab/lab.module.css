@@ -394,10 +394,6 @@
   line-height: var(--prose-lh);
 }
 
-.docs:has(.clicker) {
-  align-self: stretch;
-}
-
 .padReading {
   min-height: 2.9em;
   max-width: 20rem;
@@ -496,12 +492,6 @@
       minmax(20rem, max(20rem, var(--set-w)))
       minmax(18rem, 30rem);
     align-items: start;
-  }
-
-  .body:has(.clicker) {
-    grid-template-columns:
-      minmax(20rem, max(20rem, var(--set-w)))
-      minmax(18rem, 32rem);
   }
 
   .body > .set {
@@ -660,105 +650,6 @@
   }
 }
 
-.clicker {
-  container: clicker / inline-size;
-  display: grid;
-  gap: var(--space-md);
-  margin-bottom: var(--space-md);
-}
-
-.handhelds {
-  display: grid;
-  grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
-  align-items: start;
-  gap: var(--space-md);
-}
-
-.side {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-md);
-}
-
-.dimmerBox {
-  width: min(100%, 7.5rem);
-}
-
-.decoderFigure {
-  display: grid;
-  gap: var(--space-xs);
-  width: 100%;
-  margin: 0;
-}
-
-.decoderLabel {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  justify-items: center;
-  width: 82%;
-  margin: -0.9rem auto 0;
-  padding: 0.35rem 0.9rem 0.4rem;
-  color: #1c2a63;
-  font-family:
-    'Marker Felt', 'Bradley Hand', 'Segoe Print', 'Comic Neue', 'Comic Sans MS',
-    cursive;
-  line-height: 1.1;
-  text-align: center;
-  background: linear-gradient(rgb(236 220 170 / 0.94), rgb(222 203 148 / 0.94));
-  box-shadow: 0 2px 3px rgb(0 0 0 / 0.45);
-  clip-path: polygon(
-    0 8%,
-    2% 0,
-    4% 10%,
-    6% 0,
-    100% 0,
-    98% 18%,
-    100% 36%,
-    98% 54%,
-    100% 72%,
-    98% 100%,
-    6% 100%,
-    4% 88%,
-    2% 100%,
-    0 90%,
-    2% 70%,
-    0 50%,
-    2% 30%
-  );
-  transform: rotate(-2.5deg);
-}
-
-.decoderLabel b {
-  font-size: var(--text-lg, 1.15rem);
-  letter-spacing: 0.04em;
-}
-
-.decoderLabel i {
-  font-size: var(--text-sm);
-  transform: rotate(1.5deg);
-}
-
-.decoderBox {
-  width: 100%;
-}
-
-@container clicker (max-width: 30rem) {
-  .handhelds {
-    grid-template-columns: minmax(0, 58%) minmax(0, 1fr);
-  }
-
-  .side {
-    display: contents;
-  }
-
-  .decoderFigure {
-    grid-column: 1 / -1;
-    justify-self: center;
-    width: 80%;
-  }
-}
-
 .photoDevice {
   position: relative;
 }
@@ -769,10 +660,6 @@
   height: 100%;
   filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.55));
   user-select: none;
-}
-
-.remoteBody {
-  width: 100%;
 }
 
 .lab .hot {
@@ -799,8 +686,7 @@
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
-.lab .hot:focus-visible,
-.knob:focus-visible {
+.lab .hot:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
@@ -813,26 +699,7 @@
   }
 }
 
-.knob {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  cursor: grab;
-  touch-action: none;
-  transition: transform 160ms ease-out;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.6));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .knob {
-    transition: none;
-  }
-}
-
-/* The knob, the dimmer slide and a photo key that strikes a hit ring like the
-   ears until first used. */
-.knob[data-touched='false']::after,
-.slide[data-touched='false']::after,
+/* A photo key that strikes a hit rings like the ears until first used. */
 .lab .hot[data-touched='false']::before {
   content: '';
   position: absolute;
@@ -841,10 +708,6 @@
   border-radius: 50%;
   animation: grab-ping 2.4s ease-out infinite;
   pointer-events: none;
-}
-
-.slide[data-touched='false']::after {
-  border-radius: 6px;
 }
 
 @keyframes grab-ping {
@@ -862,90 +725,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-ears-touched='false'] .ears circle,
-  .knob[data-touched='false']::after,
-  .slide[data-touched='false']::after,
   .lab .hot[data-touched='false']::before {
     animation: none;
-  }
-}
-
-/* Off channel 13 the box has nothing to decode; pressing it tunes there. */
-.decoderFigure[data-idle='true'] .decoderBox {
-  opacity: 0.6;
-}
-
-.decoderBox {
-  transition: opacity 200ms ease-out;
-}
-
-.knob[data-turning='true'] {
-  cursor: grabbing;
-  transition: none;
-}
-
-.knob img {
-  display: block;
-  width: 100%;
-  user-select: none;
-}
-
-.listings {
-  grid-column: 1 / -1;
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-}
-
-.lab .listings button {
-  display: flex;
-  align-items: baseline;
-  gap: 0.5em;
-  width: 100%;
-  padding-block: 2px;
-  border-color: transparent;
-  background: none;
-  text-align: left;
-}
-
-.lab .listings button[aria-current='true'] {
-  border-color: var(--border);
-  background: var(--ctl-bg);
-}
-
-.listings b {
-  min-width: 1.4em;
-  font-variant-numeric: tabular-nums;
-}
-
-.listings span {
-  margin-left: auto;
-  color: var(--fg3);
-  font-size: var(--fs-sm);
-  text-align: right;
-}
-
-@container clicker (min-width: 28rem) {
-  .listings {
-    grid-template-rows: repeat(6, auto);
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-    column-gap: var(--space-xs);
-  }
-
-  .lab .listings button {
-    display: grid;
-    grid-template-columns: 1.6em 1fr;
-    gap: 0 0.4em;
-    padding-block: 3px;
-    line-height: 1.2;
-  }
-
-  .listings span {
-    grid-column: 2;
-    margin-left: 0;
-    text-align: left;
   }
 }
 
@@ -1229,47 +1010,6 @@
   font-size: var(--fs-sm);
   line-height: 1.4;
   text-align: left;
-}
-
-.slide {
-  position: absolute;
-  aspect-ratio: 175 / 82;
-  cursor: grab;
-  touch-action: none;
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.45));
-}
-
-.slide[data-held='true'] {
-  cursor: grabbing;
-}
-
-.slide img {
-  display: block;
-  width: 100%;
-  user-select: none;
-}
-
-.slide:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-.lab .paddle {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  touch-action: manipulation;
-}
-
-.lab .paddle:hover {
-  background: rgb(255 255 255 / 0.16);
-}
-
-.lab .paddle[aria-pressed='false'] {
-  background: rgb(0 0 0 / 0.25);
-  box-shadow: inset 0 3px 6px rgb(0 0 0 / 0.5);
 }
 
 .caption {
@@ -1587,49 +1327,6 @@
 .tBar:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
-}
-
-/* A device's note opens beside it, over its neighbour, so it leaves the
-   controls it describes in view. The remote's note opens to the right; the
-   dimmer's opens to the left; the decoder's opens above the box. */
-.handhelds .photoHelp {
-  inset: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding: 4px;
-  pointer-events: none;
-}
-
-.handhelds .photoHelp:has(.helpTip) {
-  z-index: 6;
-}
-
-.handhelds .photoHelp .help {
-  position: static;
-}
-
-.handhelds .photoHelp .helpButton,
-.handhelds .photoHelp .helpTip {
-  pointer-events: auto;
-}
-
-.remoteBody .helpTip {
-  top: 0;
-  right: auto;
-  left: calc(100% + 6px);
-  width: min(13rem, calc(100cqi - 100% - 6px));
-}
-
-.dimmerBox .helpTip {
-  top: 0;
-  right: calc(100% + 6px);
-  width: min(13rem, 46cqi);
-}
-
-.decoderBox .helpTip {
-  top: auto;
-  bottom: calc(100% + 6px);
 }
 
 /* A touch held on a throw belongs to the throw: the browser does not scroll,

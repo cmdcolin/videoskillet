@@ -28,10 +28,6 @@ vi.mock('./techno', () => ({
 
 const UNCHECKED: ReadonlyMap<string, string> = new Map([
   [
-    'clicker',
-    'the example leaves out the VCR on 3, the listings on 6 and captions',
-  ],
-  [
     'pirate',
     'the example opens with the ears at rest, which stories/pirate.dom.test.tsx checks',
   ],

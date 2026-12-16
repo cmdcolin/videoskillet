@@ -12,7 +12,8 @@ export const ALIASES: ReadonlyMap<string, Alias> = new Map([
   ['bellows', { id: 'audioglitch' }],
   ['warble', { id: 'audioglitch' }],
   ['kickpatch', { id: 'audioglitch' }],
-  ['latecomer', { id: 'clicker' }],
+  ['clicker', { id: 'feedback' }],
+  ['latecomer', { id: 'feedback' }],
 ])
 
 export const resolveStory = (id: string): Alias => ALIASES.get(id) ?? { id }
