@@ -79,7 +79,7 @@ export function LapLadder({
         </Label>
       ))}
       <Label x={PLOT.left} y={PLOT.bottom + 12}>
-        {`round trip ${trip.toFixed(2)}× = T-bar ${tBar.toFixed(2)} × GAIN ${gain.toFixed(2)}`}
+        {`round trip ${trip.toFixed(2)}× = feedback ${tBar.toFixed(2)} × gain ${gain.toFixed(2)}`}
       </Label>
       <Label x={PLOT.left} y={PLOT.bottom + 24}>
         {verdict(trip, what)}

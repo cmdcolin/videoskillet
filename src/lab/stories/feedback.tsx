@@ -441,7 +441,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
             type="button"
             onClick={() => engine.fireMod(SLAM_THE_GAIN.slot.id)}
           >
-            Slam the GAIN knob
+            Slam the gain
           </button>
         </div>
       )}

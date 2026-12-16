@@ -38,14 +38,13 @@ describe('the feedback loop’s hits', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const before = engine.getControls()
-    fireEvent.click(screen.getByRole('button', { name: 'Slam the GAIN knob' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Slam the gain' }))
     expect(engine.getControls()).toEqual(before)
   })
 
-  test('the colour wire draws no hit row, because the GAIN knob is its hit', () => {
+  test('the colour wire draws no hit row, because the slam button is its hit', () => {
     render(<FeedbackPanel {...storyProps(fakeEngine())} />)
     expect(screen.queryByRole('group', { name: 'Hit the loop' })).toBe(null)
-    expect(screen.queryByRole('button', { name: 'Slam the gain' })).toBe(null)
   })
 })
 
@@ -64,10 +63,10 @@ describe('the held frame', () => {
 })
 
 describe('the slam button', () => {
-  test('the GAIN knob strikes a one-shot the colour wire is wearing', () => {
+  test('the slam button strikes a one-shot the colour wire is wearing', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
-    const knob = screen.getByRole('button', { name: 'Slam the GAIN knob' })
+    const knob = screen.getByRole('button', { name: 'Slam the gain' })
     fireEvent.click(knob)
     const [id] = engine.fireMod.mock.calls[0] ?? []
     const struck = engine.getModSlots().find(slot => slot.id === id)
@@ -76,13 +75,11 @@ describe('the slam button', () => {
   })
 
   test.each(['scrambler', 'two-loops', 'held'])(
-    'the %s loop leaves the GAIN knob alone',
+    'the %s loop leaves the slam button out',
     slug => {
       location.hash = `#story=feedback&loop=${slug}`
       render(<FeedbackPanel {...storyProps(fakeEngine())} />)
-      expect(screen.queryByRole('button', { name: 'Slam the GAIN knob' })).toBe(
-        null,
-      )
+      expect(screen.queryByRole('button', { name: 'Slam the gain' })).toBe(null)
     },
   )
 })
