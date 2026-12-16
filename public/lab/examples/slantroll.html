@@ -46,9 +46,10 @@
   <body>
     <h1>Rolling and tearing picture</h1>
     <p>
-      A cartoon on a set with both hold controls turned low. The set draws the
-      picture with two oscillators of its own, and the sync pulses pull each one
-      into step. Retune one past the range its hold can pull in and the picture
+      A cartoon on a set whose sync has grown too weak to pull its two
+      oscillators in, so the picture tears and rolls. The set draws the picture
+      with two oscillators of its own, and the sync pulses pull each one into
+      step. Retune one past the range the sync can pull in and the picture
       shears into slanting bars, or rolls.
     </p>
     <canvas id="screen"></canvas>
@@ -65,18 +66,19 @@
       <output id="lineOut"></output>
       <button id="lineReset" type="button">Reset</button>
 
-      <label for="frame">Frame oscillator</label>
+      <label for="field">Field oscillator</label>
       <input
-        id="frame"
+        id="field"
         type="range"
         min="55"
         max="65"
         step="0.05"
-        value="60.35"
+        value="60.9"
       />
-      <output id="frameOut"></output>
-      <button id="frameReset" type="button">Reset</button>
+      <output id="fieldOut"></output>
+      <button id="fieldReset" type="button">Reset</button>
     </div>
+    <p><button id="lock" type="button">Lock both</button></p>
     <p id="status"></p>
 
     <script type="module">
@@ -95,13 +97,13 @@
         vHold: 0.15,
         syncBendUs: 7,
         hDetuneHz: 120,
-        vFreqHz: 60.35,
+        vFreqHz: 60.9,
         noiseIre: 2,
       }
 
       const canvas = document.getElementById('screen')
       const line = document.getElementById('line')
-      const frame = document.getElementById('frame')
+      const field = document.getElementById('field')
       const status = document.getElementById('status')
 
       const video = document.createElement('video')
@@ -122,14 +124,14 @@
 
       const tuning = () => ({
         hDetuneHz: Number(line.value),
-        vFreqHz: Number(frame.value),
+        vFreqHz: Number(field.value),
       })
 
       const show = () => {
         const { hDetuneHz, vFreqHz } = tuning()
         document.getElementById('lineOut').textContent =
           `${hDetuneHz > 0 ? '+' : ''}${hDetuneHz} Hz`
-        document.getElementById('frameOut').textContent =
+        document.getElementById('fieldOut').textContent =
           `${vFreqHz.toFixed(2)} Hz`
       }
 
@@ -146,13 +148,18 @@
       }
 
       line.addEventListener('input', retune)
-      frame.addEventListener('input', retune)
+      field.addEventListener('input', retune)
       document.getElementById('lineReset').addEventListener('click', () => {
         line.value = '0'
         retune()
       })
-      document.getElementById('frameReset').addEventListener('click', () => {
-        frame.value = '60'
+      document.getElementById('fieldReset').addEventListener('click', () => {
+        field.value = '60'
+        retune()
+      })
+      document.getElementById('lock').addEventListener('click', () => {
+        line.value = '0'
+        field.value = '60'
         retune()
       })
       show()
