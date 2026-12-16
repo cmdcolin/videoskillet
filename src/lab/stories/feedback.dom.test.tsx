@@ -22,7 +22,7 @@ describe('the feedback loop’s hits', () => {
       render(<FeedbackPanel {...storyProps(engine)} />)
       const hits = screen
         .getByRole('group', { name: 'Hit the loop' })
-        .querySelectorAll('button')
+        .querySelectorAll('button:not([data-throw])')
       expect(hits.length).toBeGreaterThan(0)
       for (const hit of hits) {
         engine.fireMod.mockClear()
@@ -46,6 +46,20 @@ describe('the feedback loop’s hits', () => {
     render(<FeedbackPanel {...storyProps(fakeEngine())} />)
     expect(screen.queryByRole('group', { name: 'Hit the loop' })).toBe(null)
     expect(screen.queryByRole('button', { name: 'Slam the gain' })).toBe(null)
+  })
+})
+
+describe('the held frame', () => {
+  test('Hit freeze holds the stored frame over the whole picture', () => {
+    location.hash = '#story=feedback&loop=held'
+    const engine = fakeEngine()
+    render(<FeedbackPanel {...storyProps(engine)} />)
+    const freeze = screen.getByRole('button', { name: 'Hit freeze' })
+    fireEvent.pointerDown(freeze, { button: 0, pointerId: 1 })
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      peak: { cfbMix: 1, cfbKeyLevel: 100 },
+      held: true,
+    })
   })
 })
 

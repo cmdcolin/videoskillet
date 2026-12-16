@@ -27,6 +27,7 @@ import {
 } from '../looks'
 import { PICTURE_FAILED, useNotice } from '../notice'
 import { glide, switchOff, switchOn } from '../power'
+import { Throws } from '../throws'
 import { tuner } from '../tuner'
 import captionsByCut from '../tvCaptions.json'
 import { useHashState } from '../useHashState'
@@ -41,6 +42,7 @@ import type { Ears } from '../aerial'
 import type { Codec } from '../hashParams'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
 import type { Tape } from '../tuner'
 
 interface Station {
@@ -315,6 +317,31 @@ const tunable = (n: number) => n >= FIRST && n <= LAST
 
 const setElementMuted = (el: HTMLMediaElement, muted: boolean) => {
   el.muted = muted
+}
+
+// The field oscillator let go of: the picture rolls until vertical hold pulls
+// it back in.
+const DROP_VERTICAL_HOLD: Throw = {
+  name: 'Drop vertical hold',
+  key: 'a',
+  peak: { vHold: 0, vFreqHz: 52 },
+  frames: 70,
+}
+
+// The VCR's head drum sagging: the tape slows to a stop, the line and field
+// timing it plays back fall behind the set's oscillators, and the colour-under
+// carrier slides off frequency. Back up to speed when it is let go.
+const DRAG_THE_HEAD_DRUM: Throw = {
+  name: 'Drag the head drum',
+  key: 's',
+  peak: {
+    shuttleX: 0,
+    trackAmt: 1,
+    hDetuneHz: -400,
+    vFreqHz: 57,
+    scDetuneKHz: 0.05,
+  },
+  frames: 100,
 }
 
 function useFlash(ms: number) {
@@ -737,6 +764,14 @@ export function ClickerPanel({
           />
         </div>
       </div>
+      <Throws
+        engine={engine}
+        throws={
+          wired
+            ? [DROP_VERTICAL_HOLD, DRAG_THE_HEAD_DRUM]
+            : [DROP_VERTICAL_HOLD]
+        }
+      />
       <ul className={styles.listings} aria-label="Listings">
         {[...STATIONS].map(([n, { name, about }]) => (
           <li key={n}>

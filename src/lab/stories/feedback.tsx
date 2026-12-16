@@ -20,6 +20,7 @@ import {
   wear,
   wobble,
 } from '../looks'
+import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
 import { MixerDesk } from './mixerDesk'
@@ -29,6 +30,7 @@ import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
 const CARTOONS = 2
@@ -52,6 +54,15 @@ const knockTheDelay = (id: number, rateHz: number, depth: number) => ({
   slot: wobble(id, 'cfbLines', 'trig', rateHz, depth, LINES),
 })
 
+// The frame store's freeze button: the held frame fills the whole picture
+// until it is let go.
+const HIT_FREEZE: Throw = {
+  name: 'Hit freeze',
+  key: 'a',
+  peak: { cfbMix: 1, cfbKeyLevel: 100 },
+  frames: 30,
+}
+
 const PATCHES: readonly {
   slug: string
   name: string
@@ -61,6 +72,7 @@ const PATCHES: readonly {
   x: PadAxis
   y: PadAxis
   hits: readonly Hit[]
+  throws?: readonly Throw[]
   knob?: Hit
 }[] = [
   {
@@ -113,6 +125,7 @@ const PATCHES: readonly {
       max: 80,
     },
     hits: [knockTheDelay(1, 1, 0.12)],
+    throws: [HIT_FREEZE],
   },
   {
     slug: 'two-loops',
@@ -301,6 +314,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
               {hit.name}
             </button>
           ))}
+          <ThrowButtons engine={engine} throws={patch.throws ?? []} />
         </div>
       )}
       <MixerDesk

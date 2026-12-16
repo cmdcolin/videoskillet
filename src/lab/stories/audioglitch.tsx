@@ -7,10 +7,12 @@ import { useDrumMachine } from '../drumMachine'
 import { flagCodec, readParam, writeParam } from '../hashParams'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
+import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
 
 const CARTOONS = 2
 const SUPPRESSED_SYNC = 3
@@ -89,6 +91,18 @@ const PATCHES: readonly {
   },
 ]
 
+// Played by hand over the beat. With the burst lost, the colour oscillator runs
+// free and the chroma AGC opens up because it has no burst to measure.
+const THROWS: readonly Throw[] = [
+  {
+    name: 'Pull the colour crystal',
+    key: 'a',
+    peak: { burstLock: 0, scDetuneKHz: 0.08, chromaGain: 3 },
+    frames: 80,
+  },
+  { name: 'Flip the polarity', key: 's', peak: { invert: 1 }, frames: 8 },
+]
+
 const patchFromHash = () =>
   Math.max(
     0,
@@ -143,6 +157,7 @@ export function AudioglitchPanel({
         ) : null}
       </div>
       <p className={styles.padReading}>{patch.says}</p>
+      <Throws engine={engine} throws={THROWS} />
     </div>
   )
 }

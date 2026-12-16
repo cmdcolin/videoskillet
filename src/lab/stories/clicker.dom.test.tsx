@@ -170,3 +170,27 @@ describe('the decoder box', () => {
     expect(engine.getControls().decoderDb).toBeGreaterThan(0)
   })
 })
+
+describe('the throws', () => {
+  test('the head drum is there only on the VCR channel', () => {
+    history.replaceState(null, '', '#ch=3')
+    const engine = fakeEngine()
+    render(<ClickerPanel {...storyProps(engine)} />)
+    const drum = screen.getByRole('button', { name: 'Drag the head drum' })
+    expect(drum.getAttribute('aria-keyshortcuts')).toBe('S')
+    press({ key: 's' })
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      peak: { shuttleX: 0 },
+      held: true,
+    })
+    cleanup()
+    history.replaceState(null, '', '#ch=2')
+    render(<ClickerPanel {...storyProps(fakeEngine())} />)
+    expect(screen.queryByRole('button', { name: 'Drag the head drum' })).toBe(
+      null,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Drop vertical hold' }),
+    ).toBeTruthy()
+  })
+})

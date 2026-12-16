@@ -27,6 +27,12 @@
         background: #000;
         border-radius: 8px;
       }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
       .controls {
         display: grid;
         grid-template-columns: auto 1fr auto auto;
@@ -97,6 +103,7 @@
       <div class="keypad" id="keypad"></div>
       <ul class="listings" id="listings" aria-label="Listings"></ul>
     </div>
+    <div id="throws" class="row"></div>
     <div class="controls">
       <label for="left">Left ear</label>
       <input
@@ -129,7 +136,8 @@
     </div>
     <p>
       Keys: 0 to 9 enter a channel, up and down arrows change channel, Backspace
-      goes to the previous channel, P toggles power and W whacks the set.
+      goes to the previous channel, P toggles power and W whacks the set. A
+      drops the vertical hold for as long as it is held down.
     </p>
     <p id="status"></p>
 
@@ -842,6 +850,52 @@
           act()
         }
       })
+
+      // A throw puts a fault in while its button or key is held down and
+      // lets it spring back when it is let go. A tap holds it for one beat.
+      const BEAT_MS = 220
+      const throwButton = ([name, key, peak, frames]) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = `${name} (${key.toUpperCase()})`
+        let letGo = null
+        let at = 0
+        const press = () => {
+          at = performance.now()
+          letGo = engine.startFault({
+            peak,
+            frames,
+            cut: 0.5,
+            held: true,
+            onCut: () => {},
+          })
+        }
+        const release = () => {
+          const go = letGo
+          letGo = null
+          if (go !== null)
+            setTimeout(go, Math.max(0, BEAT_MS - (performance.now() - at)))
+        }
+        button.addEventListener('pointerdown', press)
+        button.addEventListener('pointerup', release)
+        button.addEventListener('pointercancel', release)
+        window.addEventListener('keydown', e => {
+          if (e.key.toLowerCase() === key && !e.repeat && button.isConnected)
+            press()
+        })
+        window.addEventListener('keyup', e => {
+          if (e.key.toLowerCase() === key) release()
+        })
+        return button
+      }
+
+      // The field oscillator let go of: the picture rolls until vertical hold
+      // pulls it back in.
+      document
+        .getElementById('throws')
+        .append(
+          throwButton(['Drop vertical hold', 'a', { vHold: 0, vFreqHz: 52 }, 70]),
+        )
 
       tuneInto()
       render()

@@ -68,6 +68,7 @@
       <button id="fix" type="button" aria-pressed="false" hidden></button>
     </div>
     <p id="says"></p>
+    <div id="throws" class="controls"></div>
     <p id="status"></p>
 
     <script type="module">
@@ -409,6 +410,60 @@
           openOwn(file)
         }
       })
+
+      // A throw puts a fault in while its button or key is held down and
+      // lets it spring back when it is let go. A tap holds it for one beat.
+      const BEAT_MS = 220
+      const throwButton = ([name, key, peak, frames]) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = `${name} (${key.toUpperCase()})`
+        let letGo = null
+        let at = 0
+        const press = () => {
+          at = performance.now()
+          letGo = engine.startFault({
+            peak,
+            frames,
+            cut: 0.5,
+            held: true,
+            onCut: () => {},
+          })
+        }
+        const release = () => {
+          const go = letGo
+          letGo = null
+          if (go !== null)
+            setTimeout(go, Math.max(0, BEAT_MS - (performance.now() - at)))
+        }
+        button.addEventListener('pointerdown', press)
+        button.addEventListener('pointerup', release)
+        button.addEventListener('pointercancel', release)
+        window.addEventListener('keydown', e => {
+          if (e.key.toLowerCase() === key && !e.repeat && button.isConnected)
+            press()
+        })
+        window.addEventListener('keyup', e => {
+          if (e.key.toLowerCase() === key) release()
+        })
+        return button
+      }
+
+      // With the burst lost the colour oscillator runs free and the chroma AGC
+      // opens up. The polarity flip swaps the video leads.
+      document
+        .getElementById('throws')
+        .append(
+          ...[
+            [
+              'Pull the colour crystal',
+              'a',
+              { burstLock: 0, scDetuneKHz: 0.08, chromaGain: 3 },
+              80,
+            ],
+            ['Flip the polarity', 's', { invert: 1 }, 8],
+          ].map(throwButton),
+        )
 
       document.getElementById('hit').addEventListener('click', () => {
         wire()

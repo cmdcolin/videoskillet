@@ -162,3 +162,20 @@ describe('the audio story', () => {
     expect(mic.getAttribute('aria-checked')).toBe('false')
   })
 })
+
+describe('the throws', () => {
+  test('A pulls the colour crystal and S flips the polarity, held while the key is down', () => {
+    const engine = fakeEngine()
+    render(<AudioglitchPanel {...storyProps(engine)} />)
+    const release = vi.fn()
+    engine.startFault.mockImplementation(() => release)
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      peak: { burstLock: 0 },
+      held: true,
+    })
+    fireEvent.keyDown(window, { key: 's' })
+    expect(engine.startFault.mock.lastCall?.[0].peak).toEqual({ invert: 1 })
+    expect(release).not.toHaveBeenCalled()
+  })
+})

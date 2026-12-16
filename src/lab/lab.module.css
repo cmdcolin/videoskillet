@@ -1631,3 +1631,16 @@
   top: auto;
   bottom: calc(100% + 6px);
 }
+
+/* A throw lights while it is held in. */
+.lab .throw.thrown {
+  border-color: var(--accent);
+  background: var(--ctl-bg-hover);
+}
+
+.throw kbd {
+  margin-left: var(--space-xs);
+  font: inherit;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}

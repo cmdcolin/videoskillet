@@ -67,7 +67,8 @@
       picture, so whatever the loop does it does again on the next lap. Pick a
       loop, and pull the Feedback fader down to open the loop and see the
       picture that goes in. The button under the sliders strikes the rig once,
-      and the strike comes round again on every lap until it fades.
+      and the strike comes round again on every lap until it fades. Hit freeze
+      holds the stored frame over the picture for as long as it is held.
     </p>
     <canvas id="screen"></canvas>
     <div id="loops" class="row"></div>
@@ -184,6 +185,7 @@
             cfbKeyExt: 1,
           },
           hits: [['Knock the delay', 1]],
+          throws: [['Hit freeze', 'a', { cfbMix: 1, cfbKeyLevel: 100 }, 30]],
           mod: [DELAY_WALKS, knockTheDelay(1, 1, 0.12)],
         },
         {
@@ -265,6 +267,44 @@
       })
       engine.setVideoSource(video)
 
+      // A throw puts a fault in while its button or key is held down and
+      // lets it spring back when it is let go. A tap holds it for one beat.
+      const BEAT_MS = 220
+      const throwButton = ([name, key, peak, frames]) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = `${name} (${key.toUpperCase()})`
+        let letGo = null
+        let at = 0
+        const press = () => {
+          at = performance.now()
+          letGo = engine.startFault({
+            peak,
+            frames,
+            cut: 0.5,
+            held: true,
+            onCut: () => {},
+          })
+        }
+        const release = () => {
+          const go = letGo
+          letGo = null
+          if (go !== null)
+            setTimeout(go, Math.max(0, BEAT_MS - (performance.now() - at)))
+        }
+        button.addEventListener('pointerdown', press)
+        button.addEventListener('pointerup', release)
+        button.addEventListener('pointercancel', release)
+        window.addEventListener('keydown', e => {
+          if (e.key.toLowerCase() === key && !e.repeat && button.isConnected)
+            press()
+        })
+        window.addEventListener('keyup', e => {
+          if (e.key.toLowerCase() === key) release()
+        })
+        return button
+      }
+
       const pad = document.getElementById('pad')
       const hits = document.getElementById('hits')
       let chosen = LOOPS[0]
@@ -329,6 +369,7 @@
             button.addEventListener('click', () => engine.fireMod(slot))
             return button
           }),
+          ...(loop.throws ?? []).map(throwButton),
         )
         feed()
       }
