@@ -2,7 +2,12 @@ import { useState } from 'react'
 
 import styles from '../lab.module.css'
 import { PhotoDevice } from '../PhotoDevice'
-import { MIXER_GAIN_DOT, MIXER_SIZE, MIXER_TBAR } from '../photos/layouts'
+import {
+  MIXER_GAIN_DOT,
+  MIXER_GAIN_KNOB,
+  MIXER_SIZE,
+  MIXER_TBAR,
+} from '../photos/layouts'
 import arm from '../photos/mixer-arm.webp?url'
 import dot from '../photos/mixer-dot.webp?url'
 import handle from '../photos/mixer-handle.webp?url'
@@ -11,10 +16,10 @@ import mixer from '../photos/mixer.webp?url'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 const HELP =
-  'The vision mixer the loop is patched through. The T-bar sets how much of the last frame goes back in, and the GAIN knob is the trim on the return. Slamming the gain swings the knob over and lets it fall back.'
+  'The vision mixer the loop is patched through. The T-bar sets how much of the last frame goes back in, and the GAIN knob sets the level of the return. Slamming the gain swings the knob over and lets it fall back.'
 
-const UNITY_TRIM = 1
-const DEGREES_PER_TRIM = 150
+const UNITY_GAIN = 1
+const DEGREES_PER_GAIN = 150
 const MOST_DEGREES = 150
 
 const pct = (value: number, whole: number) => `${(value / whole) * 100}%`
@@ -38,10 +43,10 @@ const armStyle = (drop: number) => ({
   ),
 })
 
-const dotStyle = (trim: number) => {
+const dotStyle = (gain: number) => {
   const turn =
     (Math.min(
-      Math.max((trim - UNITY_TRIM) * DEGREES_PER_TRIM, -MOST_DEGREES),
+      Math.max((gain - UNITY_GAIN) * DEGREES_PER_GAIN, -MOST_DEGREES),
       MOST_DEGREES,
     ) *
       Math.PI) /
@@ -62,11 +67,13 @@ const KEY_STEP = 0.05
 export function MixerDesk({
   amount,
   setAmount,
-  trim,
+  gain,
+  onSlam,
 }: {
   amount: number
   setAmount: (amount: number) => void
-  trim: number
+  gain: number
+  onSlam: (() => void) | undefined
 }) {
   const [held, setHeld] = useState(false)
   const drop = dropFor(amount)
@@ -102,13 +109,23 @@ export function MixerDesk({
     <PhotoDevice
       src={mixer}
       size={MIXER_SIZE}
-      hotspots={[]}
+      hotspots={
+        onSlam === undefined
+          ? []
+          : [
+              {
+                label: 'Slam the GAIN knob',
+                box: MIXER_GAIN_KNOB,
+                onPress: onSlam,
+              },
+            ]
+      }
       className={styles.mixerBox}
       help={HELP}
     >
       <img
         className={styles.mixerPart}
-        style={dotStyle(trim)}
+        style={dotStyle(gain)}
         src={dot}
         alt=""
         draggable={false}

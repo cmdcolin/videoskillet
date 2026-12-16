@@ -43,6 +43,11 @@ interface Hit {
 
 const LINES = [-240, 240] as const
 
+const SLAM_THE_GAIN: Hit = {
+  name: 'Slam the gain',
+  slot: wobble(5, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
+}
+
 const knockTheDelay = (id: number, rateHz: number, depth: number) => ({
   name: 'Knock the delay',
   slot: wobble(id, 'cfbLines', 'trig', rateHz, depth, LINES),
@@ -53,6 +58,7 @@ const PATCHES: readonly {
   name: string
   look: Look
   says: string
+  laps: string
   x: PadAxis
   y: PadAxis
   hits: readonly Hit[]
@@ -64,7 +70,8 @@ const PATCHES: readonly {
       ...COLOUR_IN_THE_DARK,
       patch: { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.28 },
     },
-    says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp.',
+    says: 'Only the colour goes round the loop. The brightness stays live, so colour piles up lap after lap on a picture that stays sharp.',
+    laps: 'colour',
     x: {
       key: 'cfbLines',
       low: 'colour falls',
@@ -75,23 +82,19 @@ const PATCHES: readonly {
     },
     y: {
       key: 'cfbGain',
-      low: 'colour builds slowly',
+      low: 'colour fades',
       high: 'colour runs away',
-      min: 1.24,
+      min: 1,
       max: 1.6,
       step: 0.01,
     },
-    hits: [
-      {
-        name: 'Slam the gain',
-        slot: wobble(5, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
-      },
-    ],
+    hits: [SLAM_THE_GAIN],
   },
   {
     slug: 'held',
     name: 'Held frame',
     look: HELD_GHOSTS,
+    laps: 'echo',
     says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost.',
     x: {
       key: 'cfbHold',
@@ -114,6 +117,7 @@ const PATCHES: readonly {
     slug: 'two-loops',
     name: 'Two loops',
     look: WARM_TORN_SHADOWS,
+    laps: 'echo',
     says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes.',
     x: {
       key: 'cfbCarrierKHz',
@@ -141,6 +145,7 @@ const PATCHES: readonly {
     slug: 'scrambler',
     name: 'Scrambler',
     look: BLINKING_ZEBRA,
+    laps: 'echo',
     says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes.',
     x: {
       key: 'cfbLines',
@@ -173,8 +178,8 @@ const liveValue = (engine: Engine, key: ControlKey) => {
 }
 
 const liveLap = (engine: Engine) => ({
-  fader: Math.round(liveValue(engine, 'cfbMix') * 100) / 100,
-  trim: Math.round(liveValue(engine, 'cfbGain') * 100) / 100,
+  tBar: Math.round(liveValue(engine, 'cfbMix') * 100) / 100,
+  gain: Math.round(liveValue(engine, 'cfbGain') * 100) / 100,
 })
 
 function useLiveLap(engine: Engine) {
@@ -183,7 +188,7 @@ function useLiveLap(engine: Engine) {
     let frame = requestAnimationFrame(function read() {
       const next = liveLap(engine)
       setLap(was =>
-        was.fader === next.fader && was.trim === next.trim ? was : next,
+        was.tBar === next.tBar && was.gain === next.gain ? was : next,
       )
       frame = requestAnimationFrame(read)
     })
@@ -284,9 +289,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           Reset pad
         </button>
       </div>
-      {patch.slug === 'colour' ? (
-        <LapLadder fader={lap.fader} trim={lap.trim} />
-      ) : null}
+      <LapLadder tBar={lap.tBar} gain={lap.gain} what={patch.laps} />
       <div className={styles.row} role="group" aria-label="Hit the loop">
         {patch.hits.map(hit => (
           <button
@@ -298,7 +301,16 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           </button>
         ))}
       </div>
-      <MixerDesk amount={amount} setAmount={setAmount} trim={lap.trim} />
+      <MixerDesk
+        amount={amount}
+        setAmount={setAmount}
+        gain={lap.gain}
+        onSlam={
+          patch.slug === 'colour'
+            ? () => engine.fireMod(SLAM_THE_GAIN.slot.id)
+            : undefined
+        }
+      />
       <PhotoCredits only={['Vision mixer']} />
     </div>
   )

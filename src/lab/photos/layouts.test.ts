@@ -7,6 +7,7 @@ import {
   DIMMER_PADDLE,
   DIMMER_SIZE,
   MIXER_GAIN_DOT,
+  MIXER_GAIN_KNOB,
   MIXER_SIZE,
   MIXER_TBAR,
   REMOTE_KEYS,
@@ -28,6 +29,7 @@ const layouts: readonly (readonly [string, PhotoSize, Record<string, Box>])[] =
   [
     ['remote', REMOTE_SIZE, REMOTE_KEYS],
     ['dimmer paddle', DIMMER_SIZE, { paddle: DIMMER_PADDLE }],
+    ['mixer', MIXER_SIZE, { gain: MIXER_GAIN_KNOB }],
   ]
 
 describe('the click targets measured on each device photo', () => {
@@ -73,6 +75,16 @@ describe('the click targets measured on each device photo', () => {
     expect(arm.foot).toBeLessThanOrEqual(MIXER_SIZE.height)
     expect(centre.x + radius).toBeLessThanOrEqual(MIXER_SIZE.width)
     expect(centre.y - radius).toBeGreaterThanOrEqual(0)
+  })
+
+  test('puts the gain dot inside the GAIN knob target, clear of the T-bar', () => {
+    const { centre, radius } = MIXER_GAIN_DOT
+    const [left, top, right, bottom] = MIXER_GAIN_KNOB
+    expect(centre.x - radius).toBeGreaterThan(left)
+    expect(centre.x + radius).toBeLessThan(right)
+    expect(centre.y - radius).toBeGreaterThan(top)
+    expect(centre.y + radius).toBeLessThan(bottom)
+    expect(bottom).toBeLessThan(MIXER_TBAR.handle.top)
   })
 
   test('keeps the decoder knob on its photo', () => {

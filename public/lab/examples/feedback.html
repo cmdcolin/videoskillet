@@ -151,10 +151,10 @@
       const LOOPS = [
         {
           name: 'Colour wire',
-          says: 'Only the colour wire goes round the loop, over the live brightness, so colour piles up lap after lap across a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
+          says: 'Only the colour goes round the loop. The brightness stays live, so colour piles up lap after lap on a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
           pad: [
             ['cfbLines', 'Colour falls or climbs', -6, 6, 1],
-            ['cfbGain', 'Loop gain', 1.24, 1.6, 0.01],
+            ['cfbGain', 'Loop gain', 1, 1.6, 0.01],
           ],
           patch: {
             ...COLOUR_LOOP,

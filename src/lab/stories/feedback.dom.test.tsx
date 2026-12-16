@@ -42,3 +42,37 @@ describe('the feedback loop’s hits', () => {
     expect(engine.getControls()).toEqual(before)
   })
 })
+
+describe('the vision mixer photo', () => {
+  test('the GAIN knob strikes the same slam as the button', () => {
+    const engine = fakeEngine()
+    render(<FeedbackPanel {...storyProps(engine)} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Slam the gain' }))
+    const [button] = engine.fireMod.mock.calls[0] ?? []
+    engine.fireMod.mockClear()
+    fireEvent.click(screen.getByRole('button', { name: 'Slam the GAIN knob' }))
+    expect(engine.fireMod.mock.calls).toEqual([[button]])
+  })
+
+  test.each(['scrambler', 'two-loops', 'held'])(
+    'the %s loop leaves the GAIN knob alone',
+    slug => {
+      location.hash = `#story=feedback&loop=${slug}`
+      render(<FeedbackPanel {...storyProps(fakeEngine())} />)
+      expect(screen.queryByRole('button', { name: 'Slam the GAIN knob' })).toBe(
+        null,
+      )
+    },
+  )
+})
+
+describe('the lap plot', () => {
+  test.each(['scrambler', 'colour', 'two-loops', 'held'])(
+    'the %s loop draws it, so the panel keeps its height',
+    slug => {
+      location.hash = `#story=feedback&loop=${slug}`
+      render(<FeedbackPanel {...storyProps(fakeEngine())} />)
+      expect(screen.getByRole('img', { name: /after each lap/ })).toBeTruthy()
+    },
+  )
+})

@@ -14,27 +14,35 @@ const plotY = (g: number) =>
   PLOT.bottom -
   ((PLOT.bottom - PLOT.top) * Math.min(Math.max(g, 0), TOP_GAIN)) / TOP_GAIN
 
-const verdict = (trip: number) =>
+const verdict = (trip: number, what: string) =>
   trip < 0.98
-    ? 'under unity: the colour fades out'
+    ? `under unity: the ${what} fades out`
     : trip <= 1.02
-      ? 'at unity: the colour holds where it is'
+      ? `at unity: the ${what} holds where it is`
       : trip < 1.25
-        ? 'over unity: the colour builds lap after lap'
-        : 'far over unity: the colour runs into the rails'
+        ? `over unity: the ${what} builds lap after lap`
+        : `far over unity: the ${what} runs into the rails`
 
-export function LapLadder({ fader, trim }: { fader: number; trim: number }) {
-  const trip = fader * Math.abs(trim)
+export function LapLadder({
+  tBar,
+  gain,
+  what,
+}: {
+  tBar: number
+  gain: number
+  what: string
+}) {
+  const trip = tBar * Math.abs(gain)
   const laps = Array.from({ length: LAPS }, (_, i) => trip ** (i + 1))
   return (
     <svg
       className={styles.diagram}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role="img"
-      aria-label={`Colour after each lap: round trip ${trip.toFixed(2)} times`}
+      aria-label={`${what} after each lap: round trip ${trip.toFixed(2)} times`}
     >
       <Label x={PLOT.left} y={PLOT.top - 7}>
-        colour after each lap
+        {`${what} after each lap`}
       </Label>
       <line
         x1={PLOT.left}
@@ -71,10 +79,10 @@ export function LapLadder({ fader, trim }: { fader: number; trim: number }) {
         </Label>
       ))}
       <Label x={PLOT.left} y={PLOT.bottom + 12}>
-        {`round trip ${trip.toFixed(2)}× = fader ${fader.toFixed(2)} × trim ${trim.toFixed(2)}`}
+        {`round trip ${trip.toFixed(2)}× = T-bar ${tBar.toFixed(2)} × GAIN ${gain.toFixed(2)}`}
       </Label>
       <Label x={PLOT.left} y={PLOT.bottom + 24}>
-        {verdict(trip)}
+        {verdict(trip, what)}
       </Label>
     </svg>
   )
