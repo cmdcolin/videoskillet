@@ -15,11 +15,13 @@ import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import {
   BLINKING_ZEBRA,
+  CAMERA_DRIFT,
   COLOUR_IN_THE_DARK,
   COMET_TAILS,
   HELD_GHOSTS,
   IRIS_HUNT,
   NIGHT_TUBE,
+  SPECTRUM_EDGES,
   WARM_TORN_SHADOWS,
   wear,
   wobble,
@@ -271,6 +273,64 @@ const PATCHES: readonly {
       {
         name: 'Flare the tube',
         slot: wobble(11, 'fbComet', 'trig', 1.2, 0.5, [0.3, 1]),
+      },
+    ],
+  },
+  {
+    slug: 'drift',
+    name: 'Camera drift',
+    look: CAMERA_DRIFT,
+    laps: 'echo',
+    says: 'The camera sits a hair off square to the monitor, so every lap turns and magnifies the picture a little more.',
+    x: {
+      key: 'fbRotateDeg',
+      low: 'turns left',
+      high: 'turns right',
+      min: -2,
+      max: 2,
+      step: 0.01,
+    },
+    y: {
+      key: 'fbZoom',
+      low: 'sinks inward',
+      high: 'opens outward',
+      min: 0.98,
+      max: 1.03,
+      step: 0.001,
+    },
+    hits: [
+      {
+        name: 'Bump the camera',
+        slot: wobble(12, 'fbShiftX', 'ring', 2, 0.02, [-0.05, 0.05]),
+      },
+    ],
+  },
+  {
+    slug: 'spectrum',
+    name: 'Spectrum edges',
+    look: SPECTRUM_EDGES,
+    laps: 'echo',
+    says: 'The camera’s red and blue tubes sit slightly off green, so each lap spreads every edge further into a spectrum.',
+    x: {
+      key: 'fbRegShiftPx',
+      low: 'red left',
+      high: 'red right',
+      min: -1.5,
+      max: 1.5,
+      step: 0.01,
+    },
+    y: {
+      key: 'fbRegSizePct',
+      low: 'blue wider',
+      high: 'red wider',
+      min: -1,
+      max: 1,
+      step: 0.01,
+    },
+    hits: [
+      {
+        name: 'Knock the tubes',
+        slot: wobble(13, 'fbRegShiftPx', 'trig', 1.5, 0.15, [-6, 6]),
       },
     ],
   },

@@ -172,3 +172,32 @@ export const NIGHT_TUBE: Look = {
     crtGlow: 0.04,
   },
 }
+
+export const CAMERA_DRIFT: Look = {
+  patch: {
+    fbMix: 0.72,
+    fbGain: 1.12,
+    fbZoom: 1.012,
+    fbRotateDeg: 0.6,
+    fbFocus: 0.9,
+    fbKnee: 0.5,
+    fbBlack: 0.04,
+    chromaGain: 1.3,
+    crtSat: 1.2,
+  },
+}
+
+export const SPECTRUM_EDGES: Look = {
+  patch: {
+    fbMix: 0.65,
+    fbGain: 1.1,
+    fbZoom: 1.004,
+    fbFocus: 1,
+    fbKnee: 0.5,
+    fbBlack: 0.04,
+    fbRegShiftPx: 0.4,
+    fbRegSizePct: 0.3,
+    chromaGain: 1.4,
+    crtSat: 1.3,
+  },
+}
