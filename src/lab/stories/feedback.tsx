@@ -8,6 +8,7 @@ import {
   numberCodec,
   pointCodec,
   readParam,
+  slugCodec,
   writeParam,
 } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
@@ -33,7 +34,13 @@ import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
-const CARTOONS = 2
+const SHOWS = [
+  { slug: 'popeye', name: 'Popeye', channel: 2, only: 'popeye' },
+  { slug: 'woody', name: 'Woody Woodpecker', channel: 2, only: 'woody' },
+  { slug: 'mouse', name: 'Mighty Mouse', channel: 2, only: 'mighty' },
+  { slug: 'felix', name: 'Felix the Cat', channel: 2, only: 'felix' },
+  { slug: 'superman', name: 'Superman', channel: 7, only: 'superman' },
+] as const
 
 const SHADOW_KEY = { key: 'cfbKeyLevel', step: 1 } as const
 
@@ -250,7 +257,13 @@ const colourSurge = () => ({
 })
 
 export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture)
+  const [show, setShow] = useHashState(
+    'show',
+    slugCodec(SHOWS.map(s => s.slug)),
+    0,
+  )
+  const cartoon = SHOWS[show]!
+  useBroadcast(engine, cartoon.channel, showPicture, cartoon.only)
   const [chosen, setChosen] = useState(loopFromHash)
   const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1)
   const patch = PATCHES[chosen]!
@@ -288,6 +301,12 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           setChosen(index)
           setAt(rest(PATCHES[index]!))
         }}
+      />
+      <ToggleButtonGroup
+        label="Cartoon"
+        options={SHOWS.map(s => s.name)}
+        value={show}
+        onChange={setShow}
       />
       <p className={styles.padReading}>{patch.says}</p>
       <XYPad
