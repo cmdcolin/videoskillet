@@ -71,11 +71,7 @@ const rewind = (el: HTMLAudioElement) => {
   el.currentTime = 0
 }
 
-export function useDrumMachine(
-  engine: Engine,
-  level: number,
-  setSound: (sound: boolean) => void,
-) {
+export function useDrumMachine(engine: Engine, level: number) {
   const warn = useNotice()
   const [tracks] = useState(() => TRACKS.map(speaker))
   const [own] = useState(speaker)
@@ -136,7 +132,6 @@ export function useDrumMachine(
 
   const wire = () => {
     engine.audioState.routeMedia([...tracks, own, hit], ROOM)
-    setSound(true)
     setWired(true)
   }
 

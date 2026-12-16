@@ -86,13 +86,7 @@ export const storyProps = (
   showPicture: () => {},
   ears: { left: 0, right: 0 },
   on: true,
-  setOn: () => {},
-  sound: true,
-  setSound: () => {},
-  perch: null,
-  note: null,
   onWhack: () => () => {},
   onSoundFile: () => () => {},
-  stepPicture: () => {},
   ...overrides,
 })

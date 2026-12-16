@@ -31,7 +31,6 @@ import type { Controls } from '../core/controls'
 import type { Ears } from './aerial'
 import type { SourceKind } from './engineCode'
 import type { Picture } from './useLabEngine'
-import type { SetStateAction } from 'react'
 
 const GROUPS = [...new Set(STORIES.map(s => s.group))]
 
@@ -77,9 +76,7 @@ export function LabPage() {
     setRods({ x: left, y: right })
   }
   const [on, setOn] = useState(true)
-  const [sound, setSound] = useState(false)
   const [perch, setPerch] = useState<HTMLElement | null>(null)
-  const [note, setNote] = useState<HTMLElement | null>(null)
   const [credits, setCredits] = useState<HTMLElement | null>(null)
   const [menu, setMenu] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
@@ -138,12 +135,6 @@ export function LabPage() {
       }
     }
     setOn(o => !o)
-  }
-
-  const power = (next: SetStateAction<boolean>) => {
-    const turning = typeof next === 'function' ? next(on) : next
-    if (on && !turning && engine !== null) kept.current = engine.getControls()
-    setOn(next)
   }
 
   const toggleCode = () => {
@@ -299,7 +290,6 @@ export function LabPage() {
                   story.aerial === true ? { ears, onEars: setEars } : undefined
                 }
                 onPerch={setPerch}
-                onNote={setNote}
                 picker={<PictureChoice own={own} keys={pictureKeys} />}
                 appHref={() =>
                   engine === null
@@ -311,7 +301,6 @@ export function LabPage() {
                         document.baseURI,
                       )
                 }
-                ownPicture={own.from !== 'station'}
                 power={{
                   on,
                   onPower: flipSet,
@@ -327,15 +316,9 @@ export function LabPage() {
                       showPicture={show}
                       ears={ears}
                       on={on}
-                      setOn={power}
-                      sound={sound}
-                      setSound={setSound}
-                      perch={perch}
-                      note={note}
                       onWhack={onWhack}
                       onSoundFile={onSoundFile}
                       own={ownOnB ? onB : null}
-                      stepPicture={pictureKeys.step}
                     />
                   ) : null}
                   {rebuilding === null ? null : (
@@ -377,15 +360,9 @@ export function LabPage() {
                     showPicture={show}
                     ears={ears}
                     on={on}
-                    setOn={power}
-                    sound={sound}
-                    setSound={setSound}
-                    perch={perch}
-                    note={note}
                     onWhack={onWhack}
                     onSoundFile={onSoundFile}
                     own={ownOnB ? onB : null}
-                    stepPicture={pictureKeys.step}
                   />
                 ) : null}
                 <details key={story.id} className={styles.about}>

@@ -113,13 +113,12 @@ export function AudioglitchPanel({
   engine,
   showPicture,
   on,
-  setSound,
   onWhack,
   onSoundFile,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture)
   const [chosen, setChosen] = useState(patchFromHash)
-  const drums = useDrumMachine(engine, on ? 1 : 0, setSound)
+  const drums = useDrumMachine(engine, on ? 1 : 0)
   const [fixed, setFixed] = useHashState('fix', flagCodec, false)
   const patch = PATCHES[chosen]!
   const fix = patch.fix

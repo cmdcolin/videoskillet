@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 
 import type { OwnPicture, PictureFrom } from './ownPicture'
 
@@ -17,25 +17,14 @@ export const ASKS = CHOICES.flatMap(({ from }, i) =>
 export const indexOf = (from: PictureFrom) =>
   CHOICES.findIndex(c => c.from === from)
 
-// The picture choices, for the row under the set and for a remote's SOURCE
-// INDEX key. Stepping goes on from the choice last asked for, so a file dialog
-// closed with no file still moves the next step on to the camera.
+// The picture choices, for the row under the set.
 export function usePictureKeys(own: OwnPicture) {
   const input = useRef<HTMLInputElement>(null)
-  const asked = useRef(indexOf(own.from))
-
-  useEffect(() => {
-    asked.current = indexOf(own.from)
-  }, [own.from])
-
   const press = (from: PictureFrom) => {
-    asked.current = indexOf(from)
     if (from === 'station') own.station()
     else if (from === 'camera') own.camera()
     else input.current?.click()
   }
-
-  const step = () => press(CHOICES[(asked.current + 1) % CHOICES.length]!.from)
 
   const fileInput = (
     <input
@@ -51,7 +40,7 @@ export function usePictureKeys(own: OwnPicture) {
     />
   )
 
-  return { press, step, fileInput }
+  return { press, fileInput }
 }
 
 export type PictureKeys = ReturnType<typeof usePictureKeys>

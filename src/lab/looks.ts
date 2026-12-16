@@ -113,48 +113,6 @@ export const HELD_GHOSTS: Look = {
   mod: [LOOP_DELAY_WALKS],
 }
 
-export const TIRED_TAPE: Look = {
-  patch: {
-    dubGens: 3,
-    colorUnderMix: 1,
-    headSwitchNoise: 0.6,
-    tbJitterNs: 220,
-    chromaNoiseIre: 4,
-    noiseIre: 3,
-    dropoutRate: 2,
-  },
-}
-
-export const HOME_TAPE: Look = {
-  patch: {
-    colorUnderMix: 1,
-    headSwitchNoise: 0.5,
-    tbJitterNs: 150,
-    chromaNoiseIre: 3,
-    noiseIre: 2,
-    dropoutRate: 1,
-  },
-}
-
-export const FRINGE: Look = {
-  patch: {
-    rfSnow: 0.35,
-    ghostDelayUs: 2.2,
-    ghostGain: 0.45,
-    rfMistuneMHz: 0.6,
-    impulseRate: 1.5,
-  },
-}
-
-export const NEGATIVE_ZEBRA: Look = {
-  patch: {
-    ...SCRAMBLED_LOOP,
-    hDetuneHz: 1,
-    scramble: 0.43,
-    scrambleMode: 2,
-  },
-}
-
 export const BROADCAST: Look = {
   patch: {
     rfSnow: 0.08,
@@ -163,59 +121,4 @@ export const BROADCAST: Look = {
     chromaGain: 1.25,
     crtBloom: 0.4,
   },
-}
-
-export const UHF_GHOSTS: Look = {
-  patch: {
-    ghostDelayUs: 3.2,
-    ghostGain: 0.22,
-    rfAdjacent: 0.15,
-    chromaGain: 1.1,
-  },
-}
-
-export const PUBLIC_ACCESS_LOOP: Look = {
-  patch: {
-    fbMix: 0.62,
-    fbZoom: 1.01,
-    fbRotateDeg: 0.35,
-    fbGain: 1,
-    noiseIre: 2,
-  },
-}
-
-export const SCRAMBLED: Look = {
-  patch: {
-    scramble: 0.6,
-    scrambleMode: 3,
-    hDetuneHz: 4,
-    agc: 1,
-    hHold: 0.08,
-    syncSlicer: 2,
-    hvSagUs: 14,
-    hvRing: 0.2,
-    killThresh: 2,
-    accLagLines: 30,
-    afpcLagLines: 40,
-    matrixClip: 1,
-    scDetuneKHz: 0.06,
-    burstLock: 0.3,
-    noiseIre: 2,
-  },
-  mod: [wobble(4, 'scDetuneKHz', 'lorenz', 0.2, 0.00005, [-200, 200])],
-}
-
-export const SCRAMBLED_INVERTED: Look = {
-  ...SCRAMBLED,
-  patch: { ...SCRAMBLED.patch, scrambleMode: 2 },
-}
-
-export const SCRAMBLED_KEYED: Look = {
-  ...SCRAMBLED,
-  patch: { ...SCRAMBLED.patch, scrambleMode: 6 },
-}
-
-export const SCRAMBLED_ROLLING: Look = {
-  ...SCRAMBLED,
-  patch: { ...SCRAMBLED.patch, scramble: 1, scrambleMode: 7 },
 }

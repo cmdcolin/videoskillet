@@ -21,16 +21,6 @@ export const CUTS: ReadonlyMap<number, readonly string[]> = new Map(
   ]),
 )
 
-const SHOWS = new Map(Object.entries(guide.shows))
-
-const SHOW_OF_CUT = new Map(
-  guide.channels.flatMap(c =>
-    c.cuts.map(cut => [cut.base + SUFFIX, SHOWS.get(cut.show)] as const),
-  ),
-)
-
-export const showOfCut = (url: string) => SHOW_OF_CUT.get(url)
-
 export const ROOM = { dry: 1, reverb: 0 }
 
 export function tvVideo() {

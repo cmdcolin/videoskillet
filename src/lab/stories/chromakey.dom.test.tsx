@@ -312,19 +312,16 @@ describe('the chroma key story', () => {
     expect(engine.getControls().bKeyFill).toBe(0)
   })
 
-  test('the clip credits go in the page credits, not the note under the set', () => {
-    const note = document.createElement('span')
+  test('the clip credits go in the page credits', () => {
     const credits = document.createElement('p')
-    document.body.append(note, credits)
+    document.body.append(credits)
     render(
       <CreditsLine value={credits}>
-        <ChromakeyPanel {...storyProps(fakeEngine())} note={note} />
+        <ChromakeyPanel {...storyProps(fakeEngine())} />
       </CreditsLine>,
     )
     expect(credits.textContent).toMatch(/Ribbon gymnast from/)
     expect(credits.textContent).toMatch(/Cosmic Cliffs/)
-    expect(note.textContent).toBe('')
-    note.remove()
     credits.remove()
   })
 

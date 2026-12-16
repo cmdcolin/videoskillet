@@ -124,10 +124,8 @@ interface TvSetProps {
   antenna?: { ears: Ears; onEars: (ears: Ears) => void }
   power?: { on: boolean; onPower: () => void }
   onPerch: (perch: HTMLElement | null) => void
-  onNote: (note: HTMLElement | null) => void
   picker: ReactNode
   appHref: () => string | null
-  ownPicture: boolean
   children: ReactNode
 }
 
@@ -165,10 +163,8 @@ export function TvSet({
   antenna,
   power,
   onPerch,
-  onNote,
   picker,
   appHref,
-  ownPicture,
   children,
 }: TvSetProps) {
   const [set, setSet] = useState(startingSet)
@@ -220,7 +216,6 @@ export function TvSet({
             Open in the app
           </a>
         </div>
-        <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
         <div className={styles.setLine}>
           <span aria-hidden="true">Set</span>
           <ToggleButtonGroup

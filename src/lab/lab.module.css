@@ -925,16 +925,6 @@
   left: -0.4rem;
 }
 
-.nowShowing {
-  order: -1;
-  flex-basis: 100%;
-  color: var(--fg2);
-}
-
-.nowShowing:empty {
-  display: none;
-}
-
 .pictureChoice {
   display: flex;
   gap: 2px;
