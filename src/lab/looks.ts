@@ -154,25 +154,6 @@ export const COMET_TAILS: Look = {
   },
 }
 
-export const NIGHT_TUBE: Look = {
-  patch: {
-    fbMix: 0.5,
-    fbGain: 1.3,
-    fbZoom: 1,
-    fbFocus: 0.6,
-    fbLag: 0.25,
-    fbComet: 0.85,
-    fbKnee: 0.4,
-    fbBlack: 0.06,
-    crtCutoff: 0.08,
-    crtGamma: 1.4,
-    crtSat: 1.3,
-    crtBloom: 0.9,
-    crtHalation: 0.6,
-    crtGlow: 0.04,
-  },
-}
-
 export const CAMERA_DRIFT: Look = {
   patch: {
     fbMix: 0.6,

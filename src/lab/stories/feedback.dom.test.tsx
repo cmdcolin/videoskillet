@@ -2,7 +2,9 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
-import { FeedbackPanel } from './feedback'
+import { FeedbackPanel, LOOP_NAMES, LOOP_SLUGS } from './feedback'
+
+import { readFileSync } from 'node:fs'
 
 vi.mock('../broadcast', () => ({ useBroadcast: () => {} }))
 
@@ -14,7 +16,7 @@ afterEach(() => {
 const oneShots = new Set(['trig', 'pull', 'ring'])
 
 describe('the feedback loop’s hits', () => {
-  test.each(['scrambler', 'two-loops', 'held'])(
+  test.each(LOOP_SLUGS.filter(slug => slug !== 'colour'))(
     'every %s hit strikes a one-shot the loop is wearing',
     slug => {
       location.hash = `#story=feedback&loop=${slug}`
@@ -74,7 +76,7 @@ describe('the slam button', () => {
     expect(oneShots.has(struck?.source ?? '')).toBe(true)
   })
 
-  test.each(['scrambler', 'two-loops', 'held'])(
+  test.each(LOOP_SLUGS.filter(slug => slug !== 'colour'))(
     'the %s loop leaves the slam button out',
     slug => {
       location.hash = `#story=feedback&loop=${slug}`
@@ -85,7 +87,7 @@ describe('the slam button', () => {
 })
 
 describe('the lap plot', () => {
-  test.each(['scrambler', 'colour', 'two-loops', 'held'])(
+  test.each(LOOP_SLUGS)(
     'the %s loop draws it, so the panel keeps its height',
     slug => {
       location.hash = `#story=feedback&loop=${slug}`
@@ -93,4 +95,12 @@ describe('the lap plot', () => {
       expect(screen.getByRole('img', { name: /after each lap/ })).toBeTruthy()
     },
   )
+})
+
+describe('the code example', () => {
+  test('lists every loop the panel offers', () => {
+    const html = readFileSync('public/lab/examples/feedback.html', 'utf8')
+    const listed = [...html.matchAll(/^ {10}name: '([^']+)'/gm)].map(m => m[1])
+    expect(listed).toEqual(LOOP_NAMES)
+  })
 })

@@ -20,7 +20,6 @@ import {
   COMET_TAILS,
   HELD_GHOSTS,
   IRIS_HUNT,
-  NIGHT_TUBE,
   SPECTRUM_EDGES,
   WARM_TORN_SHADOWS,
   wear,
@@ -194,7 +193,7 @@ const PATCHES: readonly {
     name: 'Iris hunt',
     look: IRIS_HUNT,
     laps: 'echo',
-    says: 'The camera’s auto-iris meters the monitor it films, so every change in exposure comes back a lap later.',
+    says: 'The auto-iris meters the monitor, so each exposure change returns a lap later.',
     x: {
       key: 'fbIris',
       low: 'holds steady',
@@ -214,7 +213,7 @@ const PATCHES: readonly {
     hits: [
       {
         name: 'Flash the lens',
-        slot: wobble(9, 'fbGain', 'trig', 1.5, 0.3, [1.1, 1.8]),
+        slot: wobble(9, 'fbGain', 'trig', 1.5, 0.3, [1.05, 1.5]),
       },
     ],
   },
@@ -223,7 +222,7 @@ const PATCHES: readonly {
     name: 'Comet tails',
     look: COMET_TAILS,
     laps: 'echo',
-    says: 'A tube camera drags a trail behind every highlight, and the loop photographs each trail again.',
+    says: 'A tube camera drags a trail behind each highlight, and each lap shoots it again.',
     x: {
       key: 'fbComet',
       low: 'short trails',
@@ -248,40 +247,11 @@ const PATCHES: readonly {
     ],
   },
   {
-    slug: 'night',
-    name: 'Night tube',
-    look: NIGHT_TUBE,
-    laps: 'echo',
-    says: 'Beam cutoff crushes everything but the highlights, and each point of light drags an orange comet.',
-    x: {
-      key: 'crtCutoff',
-      low: 'more picture',
-      high: 'points of light',
-      min: 0.02,
-      max: 0.2,
-      step: 0.01,
-    },
-    y: {
-      key: 'fbComet',
-      low: 'short comets',
-      high: 'long comets',
-      min: 0.3,
-      max: 1,
-      step: 0.01,
-    },
-    hits: [
-      {
-        name: 'Flare the tube',
-        slot: wobble(11, 'fbComet', 'trig', 1.2, 0.5, [0.3, 1]),
-      },
-    ],
-  },
-  {
     slug: 'drift',
     name: 'Camera drift',
     look: CAMERA_DRIFT,
     laps: 'echo',
-    says: 'The camera sits a hair off square to the monitor, so every lap turns and magnifies the picture a little more.',
+    says: 'The camera sits slightly off square, so each lap turns and magnifies the picture.',
     x: {
       key: 'fbRotateDeg',
       low: 'turns left',
@@ -310,7 +280,7 @@ const PATCHES: readonly {
     name: 'Spectrum edges',
     look: SPECTRUM_EDGES,
     laps: 'echo',
-    says: 'The camera’s red and blue tubes sit slightly off green, so each lap spreads every edge further into a spectrum.',
+    says: 'The red and blue tubes sit off green, so each lap spreads edges into a spectrum.',
     x: {
       key: 'fbRegShiftPx',
       low: 'red left',
@@ -336,6 +306,9 @@ const PATCHES: readonly {
   },
 ]
 
+export const LOOP_SLUGS = PATCHES.map(p => p.slug)
+export const LOOP_NAMES = PATCHES.map(p => p.name)
+
 const liveValue = (engine: Engine, key: ControlKey) => {
   const { slots, values } = engine.readModLive()
   return slots.reduce((value, slot, i) => {
@@ -348,29 +321,28 @@ const liveValue = (engine: Engine, key: ControlKey) => {
 
 // The camera loops run on the monitor-and-camera path, so the ladder reads
 // that path's mix and gain whenever the mixer loop is shut.
-const liveLap = (engine: Engine) => {
-  const [mix, gain]: [ControlKey, ControlKey] =
-    liveValue(engine, 'cfbMix') > 0
-      ? ['cfbMix', 'cfbGain']
-      : ['fbMix', 'fbGain']
+const liveLap = (engine: Engine, onMixer: boolean) => {
+  const [mix, gain]: [ControlKey, ControlKey] = onMixer
+    ? ['cfbMix', 'cfbGain']
+    : ['fbMix', 'fbGain']
   return {
     tBar: Math.round(liveValue(engine, mix) * 100) / 100,
     gain: Math.round(liveValue(engine, gain) * 100) / 100,
   }
 }
 
-function useLiveLap(engine: Engine) {
-  const [lap, setLap] = useState(() => liveLap(engine))
+function useLiveLap(engine: Engine, onMixer: boolean) {
+  const [lap, setLap] = useState(() => liveLap(engine, onMixer))
   useEffect(() => {
     let frame = requestAnimationFrame(function read() {
-      const next = liveLap(engine)
+      const next = liveLap(engine, onMixer)
       setLap(was =>
         was.tBar === next.tBar && was.gain === next.gain ? was : next,
       )
       frame = requestAnimationFrame(read)
     })
     return () => cancelAnimationFrame(frame)
-  }, [engine])
+  }, [engine, onMixer])
   return lap
 }
 
@@ -425,7 +397,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
   const patch = PATCHES[chosen]!
   const home = rest(patch)
   const [at, setAt] = useHashState('pad', padCodec(patch), home)
-  const lap = useLiveLap(engine)
+  const lap = useLiveLap(engine, (patch.look.patch.cfbMix ?? 0) > 0)
   useJolt(
     { engine, onWhack },
     patch.slug === 'colour' ? colourSurge : loopKnockedOpen,
