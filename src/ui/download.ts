@@ -6,15 +6,21 @@
 
 import { pad2 } from './format'
 
-// yyyymmdd-hhmmss, so saved files sort chronologically and never collide.
-function stamp(): string {
-  const d = new Date()
+// yyyymmdd-hhmmss, so saved files sort chronologically.
+function stamp(d: Date): string {
   return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`
 }
 
-export function fileName(name: string, ext: string): string {
+// A second file in the same second gets -2, a third -3, so two quick shots do
+// not share a name and the second does not overwrite the first.
+let last = { stamp: '', count: 0 }
+
+export function fileName(name: string, ext: string, at = new Date()): string {
   const slug = name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')
-  return `videoskillet-${slug}-${stamp()}.${ext}`
+  const now = stamp(at)
+  last = { stamp: now, count: last.stamp === now ? last.count + 1 : 1 }
+  const n = last.count === 1 ? '' : `-${last.count}`
+  return `videoskillet-${slug}-${now}${n}.${ext}`
 }
 
 // How long the object URL outlives the click, which has to cover the browser
