@@ -8,7 +8,7 @@
 // Everything is a function of the frame count, so harness runs reproduce.
 
 import { wrap } from '../math'
-import { LINES, SAMPLES_PER_LINE } from './constants'
+import { LINES, SAMPLE_RATE, SAMPLES_PER_LINE } from './constants'
 import { valueNoise } from './noise'
 
 const N = SAMPLES_PER_LINE * LINES
@@ -23,6 +23,25 @@ interface RfUniforms {
   ingressRowCyc: number
   ingressPhase: number
   ingressKey: number
+  rfCoCps: number
+  rfCoPhase: number
+}
+
+// What the tuner's AGC holds the detector to with a co-channel carrier `ratio`
+// times ours on the air. A keyed AGC samples the carrier at the sync tips and
+// averages over a field, and through a beat the sum at a tip runs between
+// |1 - ratio| and 1 + ratio, so it settles on the mean of |1 + ratio e^(j th)|
+// over a beat cycle: about 1 while ours is stronger and about `ratio` once
+// theirs is. Dividing by it keeps the stronger carrier's tips at peak, which
+// is the one level the detector's IRE scale assumes.
+export function cochannelAgc(ratio: number): number {
+  const steps = 64
+  let sum = 0
+  for (let i = 0; i < steps; i++) {
+    const th = (TAU * (i + 0.5)) / steps
+    sum += Math.hypot(1 + ratio * Math.cos(th), ratio * Math.sin(th))
+  }
+  return steps / sum
 }
 
 export class RfState {
@@ -30,8 +49,9 @@ export class RfState {
   private phV = 0
   private phS = 0
   private phI = 0
+  private phC = 0
 
-  update(frame: number): RfUniforms {
+  update(frame: number, cochannelKHz = 0): RfUniforms {
     const t = frame / 60
     // Their line rate off ours, as a fraction. Biased off zero — a neighbour's
     // crystal has some fixed error — with a wander wide enough to swing
@@ -71,6 +91,18 @@ export class RfState {
         0.2 + 1.5 * valueNoise(t * 0.34, 31) + 0.7 * valueNoise(t * 1.2, 32),
       ),
     )
+    // The co-channel transmitter's carrier against ours. Neither is locked to
+    // anything the other does, and two transmitters' crystals wander a hertz
+    // or two against each other as they warm and cool. The beat runs in signal
+    // time, a frame of it each frame, so its bars stand still at a whole
+    // number of cycles a frame and creep up or down the picture as the wander
+    // takes it off one.
+    const coHz =
+      cochannelKHz * 1000 +
+      1.2 * valueNoise(t * 0.13, 41) +
+      0.4 * valueNoise(t * 0.7, 42)
+    const coCps = coHz / SAMPLE_RATE
+    this.phC = wrap(this.phC + TAU * (coCps * N - Math.floor(coCps * N)), TAU)
     return {
       rfAdjEps: eps,
       rfAdjTau: this.tau,
@@ -81,6 +113,8 @@ export class RfState {
         SAMPLES_PER_LINE * cps - Math.floor(SAMPLES_PER_LINE * cps),
       ingressPhase: this.phI,
       ingressKey: key,
+      rfCoCps: coCps,
+      rfCoPhase: this.phC,
     }
   }
 }

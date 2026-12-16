@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { LINES, SAMPLES_PER_LINE } from './constants'
-import { RfState } from './rfstate'
+import { cochannelAgc, RfState } from './rfstate'
 
 const N = SAMPLES_PER_LINE * LINES
 
@@ -66,5 +66,32 @@ describe('RfState', () => {
     // ... and over ten minutes the wander crosses zero, where the wiper
     // hangs and reverses instead of orbiting at a fixed rate.
     expect(lo).toBeLessThan(0)
+  })
+})
+
+describe('cochannelAgc', () => {
+  it('holds our carrier at peak with no second transmitter', () => {
+    expect(cochannelAgc(0)).toBeCloseTo(1, 9)
+  })
+
+  it('turns the gain down to the stronger carrier once theirs is', () => {
+    expect(1 / cochannelAgc(0.2)).toBeCloseTo(1.01, 2)
+    expect(1 / cochannelAgc(1)).toBeCloseTo(4 / Math.PI, 3)
+    expect(1 / cochannelAgc(8)).toBeCloseTo(8.03, 2)
+  })
+})
+
+describe('the co-channel beat', () => {
+  it('runs a frame of signal time each frame and stays wrapped', () => {
+    const rf = new RfState()
+    for (let f = 0; f < 600; f++) {
+      const u = rf.update(f, 0.6)
+      expect(u.rfCoPhase).toBeGreaterThanOrEqual(0)
+      expect(u.rfCoPhase).toBeLessThan(2 * Math.PI)
+      expect(u.rfCoCps * N).toBeGreaterThan(
+        (0.6 * 0.95 * 1000 * N) / 14318181.8,
+      )
+      expect(u.rfCoCps * N).toBeLessThan((0.6 * 1.06 * 1000 * N) / 14318181.8)
+    }
   })
 })

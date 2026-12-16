@@ -16,6 +16,7 @@ import {
 } from '../signal/constants'
 import { demodReach } from '../signal/filters'
 import { valueNoise } from '../signal/noise'
+import { cochannelAgc } from '../signal/rfstate'
 
 import type { OsdStep } from '../signal/osdstate'
 
@@ -436,6 +437,8 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     rfSoften: clamp01(-c.rfMistuneMHz),
     rfIntermod: 0.22 * Math.max(c.rfMistuneMHz, 0),
     rfAdjIre: 18 * c.rfAdjacent,
+    rfCoAmp: c.rfCochannel,
+    rfCoAgc: c.rfCochannel > 0 ? cochannelAgc(c.rfCochannel) : 1,
     rfSnow: c.rfSnow,
     ingressIre: 11 * c.ingress,
     agc: c.agc,

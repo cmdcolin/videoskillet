@@ -14,6 +14,7 @@
 @group(0) @binding(5) var<storage, read> lineParams: array<vec4f>;
 @group(0) @binding(6) var<storage, read_write> outBuf: array<f32>;
 @group(0) @binding(7) var<storage, read> audio: array<f32>;
+@group(0) @binding(8) var<storage, read> bComp: array<f32>;
 
 // Up-convert and re-bandpass in one folded pass. The bandpass is linear-phase,
 // so a tap d either side of centre shares one coefficient, and the heterodyne
@@ -396,6 +397,40 @@ fn main(
     let g0 = i32(n) + i32(floor(-P.ghostDelay));
     out = out + P.ghostGain
       * catmull(sentAt(g0 - 1, pin, scramble), sentAt(g0, pin, scramble), sentAt(g0 + 1, pin, scramble), sentAt(g0 + 2, pin, scramble), fract(-P.ghostDelay));
+  }
+
+  // A second transmitter on our channel, carrying input B. Its carrier sits a
+  // few hundred Hz to a few kHz off ours, so the tuner and the IF pass both
+  // and the detector gets their sum. An envelope detector recovers
+  // |a + b e^(j theta)|, where theta is the two carriers' beat:
+  //
+  //   sqrt(a^2 + b^2 + 2ab cos theta)
+  //
+  // With b small that is our picture plus b cos theta, so its picture shows
+  // through in horizontal bands, positive where the carriers add and negative
+  // where they cancel. The bars run at the beat rate, slant as the beat nears
+  // a multiple of the line rate, and drift with it. Its sync tips are peak
+  // carrier, so where the carriers add they make pulses the separator can
+  // take for ours, and where they cancel our own sync tips sink toward black.
+  // The tuner's AGC holds the sum's mean tip level at peak carrier, so past
+  // b = a it turns the gain down until their sync tips sit where ours did and
+  // ours become the bars, and the separator and the colour lock find their
+  // sync and burst. An envelope detector has no capture effect, so ours only
+  // fades out of their picture as b climbs well past a.
+  // Its raster runs on its own sync generator, read where mix_b's dirty sum
+  // reads it.
+  if (P.rfCoAmp > 0.0 && toSet) {
+    let spl = f32(SPL);
+    let sp = f32(s) + P.bShift0 + P.bShiftLine * f32(row);
+    let su = sp - floor(sp / spl) * spl;
+    let si = u32(su);
+    let srow = wrapRow(i32(row) + i32(floor(P.bRowOff)));
+    let np = i32(srow * SPL + si);
+    let theirs = catmull(bComp[clampIdx(np - 1)], bComp[clampIdx(np)], bComp[clampIdx(np + 1)], bComp[clampIdx(np + 2)], su - f32(si));
+    let a = max(carrierOf(out), 0.0);
+    let b = P.rfCoAmp * max(carrierOf(theirs), 0.0);
+    let th = 2.0 * PI * fract(P.rfCoCps * f32(n)) + P.rfCoPhase;
+    out = ireOf(P.rfCoAgc * sqrt(max(a * a + b * b + 2.0 * a * b * cos(th), 0.0)));
   }
 
   // Additive noise (snow), through one of two paths with the same deviates.

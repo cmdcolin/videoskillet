@@ -355,6 +355,8 @@
 369 bShuttleX step=0.05 default=1
 370 aHeadClog step=0.01 default=0
 371 bHeadClog step=0.01 default=0
+372 rfCochannel step=0.01 default=0
+373 rfCochannelKHz step=0.01 default=0.6
 
 # ?mod= sources, by name
 sine

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONTROLS } from '../controls'
 import {
   aFeedOn,
+  bAirOn,
   bChainOn,
   bCvOn,
   bFeedOn,
@@ -80,6 +81,8 @@ const KNOBS: Partial<Controls>[] = [
   { synthCvSrc: 2, synthVca: 0.5, bGenlock: 1 },
   { synthCvSrc: 2, synthSyncIre: 20, bNoiseIre: 5 },
   { synthCvSrc: 1, synthDelayUs: 1 },
+  { rfCochannel: 0.5 },
+  { rfCochannel: 0.5, bNoiseIre: 5 },
 ]
 
 describe('feed gates', () => {
@@ -112,6 +115,16 @@ describe('feed gates', () => {
     expect(bCvOn(c, false)).toBe(false)
     expect(bCvOn(at({ synthCvSrc: 2 }), true)).toBe(false)
     expect(bCvOn(at({ synthCvSrc: 1, synthDelayUs: 1 }), true)).toBe(false)
+  })
+
+  it('encodes B on the air for the tuner with the mixer left out', () => {
+    const c = at({ rfCochannel: 0.5 })
+    expect(bAirOn(c, true)).toBe(true)
+    expect(bWaveOn(c, true)).toBe(true)
+    expect(bChainOn(c, true)).toBe(true)
+    expect(bOn(c, true)).toBe(false)
+    expect(bAirOn(c, false)).toBe(false)
+    expect(bAirOn(at({}), true)).toBe(false)
   })
 
   // Source B switched off is the whole B chain switched off — but not A's feed,

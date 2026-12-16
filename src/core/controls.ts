@@ -209,6 +209,9 @@ export const DEFAULT_CONTROLS = {
   rfMistuneMHz: 0, // fine tuning error: + frees the sound carrier, - lifts off the Nyquist slope
   rfSnow: 0, // weak signal into the envelope detector: Rician snow, whites boil first
   ingress: 0, // CB/ham through a cracked shield: a keyed carrier's sweeping herringbone
+  // A second transmitter on our channel, carrying input B's picture
+  rfCochannel: 0, // its carrier at the detector against ours, as an amplitude ratio
+  rfCochannelKHz: 0.6, // how far its carrier sits off ours; the beat's rate
   agc: 0,
   ghostDelayUs: 0,
   ghostGain: 0,

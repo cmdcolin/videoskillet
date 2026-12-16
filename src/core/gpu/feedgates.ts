@@ -132,6 +132,12 @@ export function aFeedOn(c: Controls): boolean {
   return feedFaults(c, 'a') || c[FEEDS.a.pause] > 0 || boxesOn(c)
 }
 
+// Whether B is on the air as a second transmitter on our channel. The tuner
+// reads B's waveform before the detector, with the mixer left out of it.
+export function bAirOn(c: Controls, bEnabled: boolean): boolean {
+  return bEnabled && c.rfCochannel > 0
+}
+
 // Who consumes B's materialized waveform: the dirty sum resamples it, and the
 // genlocked dissolve reads it at the output sample — only the PiP inset still
 // re-encodes from yuvB. B reaches the bus through the fader, the bus cut, the
@@ -143,6 +149,7 @@ export function aFeedOn(c: Controls): boolean {
 export function bWaveOn(c: Controls, bEnabled: boolean): boolean {
   return (
     bCvOn(c, bEnabled) ||
+    bAirOn(c, bEnabled) ||
     (bEnabled &&
       (c.busCut > 0 ||
         c.bLeak > 0 ||
@@ -202,8 +209,8 @@ export function bOn(c: Controls, bEnabled: boolean): boolean {
 }
 
 // What the source-B chain ahead of the mixer (composeB, encodeChromaB,
-// encodeCompositeB) is dispatched for: a mixer with something to change, or
-// A's boxes reading B's picture with B off the bus.
+// encodeCompositeB) is dispatched for: a mixer with something to change, A's
+// boxes reading B's picture with B off the bus, or B on the air.
 export function bChainOn(c: Controls, bEnabled: boolean): boolean {
-  return bOn(c, bEnabled) || bCvOn(c, bEnabled)
+  return bOn(c, bEnabled) || bCvOn(c, bEnabled) || bAirOn(c, bEnabled)
 }

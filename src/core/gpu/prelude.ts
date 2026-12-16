@@ -297,6 +297,10 @@ export const PARAM_DEFS = [
   ['rfAdjTau', 'f32'], // the neighbour raster's time offset at frame start, samples (accumulated)
   ['rfAdjPhase', 'f32'], // their vision-carrier beat phase at frame start, radians (accumulated)
   ['rfAdjPhaseS', 'f32'], // their sound-carrier beat phase, radians (their audio FM rides here)
+  ['rfCoAmp', 'f32'], // co-channel carrier against ours, amplitude ratio (0 = off)
+  ['rfCoCps', 'f32'], // the co-channel beat, cycles per sample
+  ['rfCoPhase', 'f32'], // the beat's phase at frame start, radians (accumulated)
+  ['rfCoAgc', 'f32'], // the tuner AGC's gain on the summed carriers (signal/rfstate cochannelAgc)
   ['rfSnow', 'f32'], // weak signal: IF noise into the envelope detector (Rician, whites first)
   ['ingressIre', 'f32'], // shield ingress: the radio's carrier amplitude, IRE
   ['ingressKey', 'f32'], // whether the mic is keyed right now, 0..1 (CPU-walked stretches)

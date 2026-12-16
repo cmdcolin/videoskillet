@@ -1186,6 +1186,9 @@ export class Engine implements EngineApi {
           { buffer: this.lineParamsBuf },
           { buffer: this.compB },
           { buffer: this.audioBuf },
+          // B as a second transmitter on our channel, summed with ours ahead
+          // of the detector
+          { buffer: this.bCompBuf },
         ],
         perLineT,
       ),
@@ -2999,7 +3002,7 @@ export class Engine implements EngineApi {
       Object.assign(
         this.uniformValues(),
         mixU,
-        this.rfState.update(this.frame),
+        this.rfState.update(this.frame, c.rfCochannelKHz),
       ),
       this.captionState.update({ vbi: c.vbi }),
       this.synthState.update({
