@@ -1,0 +1,16 @@
+.carrier {
+  stroke: var(--fg3);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.edge {
+  stroke: var(--fg3);
+  stroke-width: 0.75;
+  stroke-dasharray: 1 2;
+}
+
+.reach {
+  fill: transparent;
+  stroke: none;
+}

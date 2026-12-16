@@ -7,6 +7,7 @@ import { FeedbackPanel } from './feedback'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { PiratePanel } from './pirate'
+import { ScramblerPanel } from './scrambler'
 import { SlantrollPanel } from './slantroll'
 
 import type { Story } from '../story'
@@ -133,6 +134,23 @@ export const STORIES: readonly Story[] = [
     Panel: PiratePanel,
     aerial: true,
     ownOnB: true,
+  },
+  {
+    id: 'scrambler',
+    name: 'Cable scrambler',
+    group: 'Between the station and the TV',
+    says: 'A premium channel on a cable system, scrambled at the head-end, with a descrambler box between the cable and the set. The box opens on the wrong settings, so the picture arrives scrambled.\n\nSync suppression cuts the carrier through each line\u2019s blanking interval and through the vertical interval, so the sync tips come out grey. The set\u2019s sync separator charges to the darkest thing on the line, which is now the picture\u2019s shadows, so the lines tear around them and the frame slips whenever a dark patch triggers the field oscillator. The burst comes through weak, and the set\u2019s colour killer turns the colour off.\n\nInverted video is Zenith\u2019s SSAVI. It lifts the sync tips to blanking and sends the picture as a negative. Keyed modes is SSAVI as the head-end ran it, switching between suppressed or not and inverted or not every few seconds.\n\nThe key rides the sound carrier, 4.5 MHz above the picture carrier. A pulse before each line tells the box where to open its gate, and a packet after each vertical interval names the field\u2019s mode. Off the sound carrier the receiver misses pulses, and those lines come through scrambled.\n\nThe gate restores the carrier, or stamps a fresh sync tip, over the stretch of line the head-end changed. A gate that opens late restores the wrong stretch, so the set locks to the box\u2019s pulse and the picture shifts sideways and loses its colour. The inverter turns the picture back over on the fields the head-end inverted, and on a system that sends the picture upright it makes a negative.\n\nWhacking the set shakes a bad joint in the box, so the gate jumps and comes back.',
+    reading: [
+      {
+        title: 'Analog scrambling systems, from Zenith SSAVI to Oak Orion',
+        url: 'https://en.wikipedia.org/wiki/Television_encryption',
+      },
+      {
+        title: 'The General Instrument gated scrambler, as hacktv documents it',
+        url: 'https://www.philpem.me.uk/hacktv/analogcable/gi_scrambling',
+      },
+    ],
+    Panel: ScramblerPanel,
   },
   {
     id: 'slantroll',

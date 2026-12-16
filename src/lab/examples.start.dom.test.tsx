@@ -87,6 +87,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   pinchfont: { opens: '{ controls: START }' },
+  scrambler: {
+    opens: '{ controls: START }',
+    choices: {
+      names: 'SYSTEMS.map(s => s.label)',
+      state: i => `{ controls: { ...START, ...SYSTEMS[${i}].patch } }`,
+    },
+  },
   slantroll: { opens: '{ controls: START }' },
 }
 

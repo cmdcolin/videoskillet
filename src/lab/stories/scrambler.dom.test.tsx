@@ -1,0 +1,73 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+
+import { fakeEngine, storyProps } from '../fakeEngine'
+import { ScramblerPanel } from './scrambler'
+
+vi.mock('../broadcast', () => ({ useBroadcast: () => {} }))
+
+afterEach(() => {
+  cleanup()
+  location.hash = ''
+})
+
+const open = () => {
+  location.hash = '#story=scrambler'
+  const engine = fakeEngine()
+  render(<ScramblerPanel {...storyProps(engine)} />)
+  return engine
+}
+
+describe('the cable scrambler', () => {
+  test('opens scrambled, with the box off its key and its gate late', () => {
+    const engine = open()
+    const c = engine.getControls()
+    expect(c.scrambleMode).toBe(3)
+    expect(c.decoderDb).toBeGreaterThan(0)
+    expect(c.decoderKeyKHz).toBe(260)
+    expect(c.decoderSkewUs).toBe(2.5)
+    expect(c.decoderInvert).toBe(0)
+    expect(screen.getByText('no key')).toBeTruthy()
+  })
+
+  test('switches the head-end between the three systems', () => {
+    const engine = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'inverted video' }))
+    expect(engine.getControls().scrambleMode).toBe(2)
+    fireEvent.click(screen.getByRole('radio', { name: 'keyed modes' }))
+    expect(engine.getControls().scrambleMode).toBe(6)
+    expect(screen.getByRole('radio', { name: 'keyed modes' }).ariaChecked).toBe(
+      'true',
+    )
+  })
+
+  test('flips the inverter from the drawing', () => {
+    const engine = open()
+    const inverter = screen.getByRole('switch', { name: 'Inverter' })
+    expect(inverter.getAttribute('aria-checked')).toBe('false')
+    fireEvent.click(inverter)
+    expect(engine.getControls().decoderInvert).toBe(1)
+    expect(inverter.getAttribute('aria-checked')).toBe('true')
+    fireEvent.keyDown(inverter, { key: 'Enter' })
+    expect(engine.getControls().decoderInvert).toBe(0)
+  })
+
+  test('tunes the key receiver and the gate from their handles', () => {
+    const engine = open()
+    const receiver = screen.getByRole('slider', { name: 'key receiver' })
+    for (let i = 0; i < 13; i++)
+      fireEvent.keyDown(receiver, { key: 'ArrowLeft' })
+    expect(engine.getControls().decoderKeyKHz).toBe(0)
+    expect(screen.getByText('key heard')).toBeTruthy()
+    const gate = screen.getByRole('slider', { name: 'gate timing' })
+    fireEvent.keyDown(gate, { key: 'ArrowLeft' })
+    expect(engine.getControls().decoderSkewUs).toBeCloseTo(2.4)
+  })
+
+  test('puts the decoder back where it started', () => {
+    const engine = open()
+    fireEvent.click(screen.getByRole('switch', { name: 'Inverter' }))
+    fireEvent.click(screen.getByRole('button', { name: /Reset decoder/ }))
+    expect(engine.getControls().decoderInvert).toBe(0)
+  })
+})

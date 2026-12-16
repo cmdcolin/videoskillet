@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cable scrambler · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+        margin: 1rem 0 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 6.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+      button[aria-pressed='true'] {
+        outline: 2px solid #8fb4ff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Cable scrambler</h1>
+    <p>
+      A premium channel scrambled at the head-end, with a descrambler box
+      between the cable and the set. The box hears its key on the sound carrier,
+      opens a gate at the start of each line, and turns inverted fields back
+      over. It opens on the wrong settings, so the picture arrives scrambled.
+    </p>
+    <canvas id="screen"></canvas>
+    <fieldset id="systems" aria-label="System"></fieldset>
+    <div class="controls">
+      <label for="key">Key receiver</label>
+      <input id="key" type="range" min="-400" max="400" step="5" value="260" />
+      <output id="keyOut"></output>
+
+      <label for="gate">Gate timing</label>
+      <input id="gate" type="range" min="-6" max="6" step="0.1" value="2.5" />
+      <output id="gateOut"></output>
+
+      <label for="invert">Inverter</label>
+      <input id="invert" type="checkbox" />
+      <output id="invertOut"></output>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const PREMIUM =
+        'https://myloveydove.com/videoskillet/lab/superman-the-mechanical-monsters-1.h264.mp4'
+
+      const SYSTEMS = [
+        {
+          label: 'sync suppression',
+          patch: { scramble: 0.6, scrambleMode: 3 },
+        },
+        { label: 'inverted video', patch: { scramble: 0.7, scrambleMode: 2 } },
+        { label: 'keyed modes', patch: { scramble: 1, scrambleMode: 6 } },
+      ]
+
+      const START = {
+        agc: 1,
+        syncSlicer: 2,
+        hHold: 0.08,
+        hvSagUs: 4,
+        killThresh: 8,
+        noiseIre: 2,
+        ...SYSTEMS[0].patch,
+        decoderDb: 10,
+        decoderKeyKHz: 260,
+        decoderSkewUs: 2.5,
+        decoderInvert: 0,
+      }
+
+      const canvas = document.getElementById('screen')
+      const systems = document.getElementById('systems')
+      const key = document.getElementById('key')
+      const gate = document.getElementById('gate')
+      const invert = document.getElementById('invert')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = PREMIUM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const decoder = () => ({
+        decoderKeyKHz: Number(key.value),
+        decoderSkewUs: Number(gate.value),
+        decoderInvert: invert.checked ? 1 : 0,
+      })
+
+      const show = () => {
+        const d = decoder()
+        document.getElementById('keyOut').textContent =
+          `${d.decoderKeyKHz > 0 ? '+' : ''}${d.decoderKeyKHz} kHz`
+        document.getElementById('gateOut').textContent =
+          `${d.decoderSkewUs > 0 ? '+' : ''}${d.decoderSkewUs.toFixed(1)} µs`
+        document.getElementById('invertOut').textContent = invert.checked
+          ? 'on'
+          : 'off'
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls(START)
+
+      const buttons = SYSTEMS.map((system, i) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = system.label
+        button.setAttribute('aria-pressed', String(i === 0))
+        button.addEventListener('click', () => {
+          for (const b of buttons)
+            b.setAttribute('aria-pressed', String(b === button))
+          engine.applyControls(system.patch)
+        })
+        systems.append(button)
+        return button
+      })
+
+      const retune = () => {
+        show()
+        engine.applyControls(decoder())
+      }
+      key.addEventListener('input', retune)
+      gate.addEventListener('input', retune)
+      invert.addEventListener('change', retune)
+      show()
+    </script>
+  </body>
+</html>

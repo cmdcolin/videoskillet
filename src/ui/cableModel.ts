@@ -52,13 +52,13 @@ export interface Band {
 }
 
 const inBurst = (s: number) => s >= BURST_START && s < BURST_START + BURST_LEN
-const inPicture = (s: number) =>
+export const inPicture = (s: number) =>
   s >= ACTIVE_START && s < ACTIVE_START + ACTIVE_WIDTH
 
 // The carrier scrambler's gate, from 2.44 us before the sync edge to 10.56 us
 // after it. A tri-mode line is drawn at its deepest step, and a keyed SSAVI
 // line suppressed and inverted.
-const inCarrierGate = (s: number) =>
+export const inCarrierGate = (s: number) =>
   s < Math.round(usToSamples(10.56)) ||
   s >= SAMPLES_PER_LINE - Math.round(usToSamples(2.44))
 
@@ -96,7 +96,7 @@ const dataSynced = (v: number, s: number, cipher: boolean, depth: number) => {
 }
 
 // The carrier map is channel.wgsl's, sync -40 to white 100 onto 1 to 0.125.
-const carrierScaled = (ire: number, db: number) => {
+export const carrierScaled = (ire: number, db: number) => {
   const carrier = Math.max(1 - 0.00625 * (ire + 40), 0)
   return (1 - 10 ** (-db / 20) * carrier) / 0.00625 - 40
 }
