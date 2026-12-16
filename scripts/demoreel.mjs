@@ -93,6 +93,12 @@ const SECS = 8
 // the card's, so nothing is cropped.
 const CLIP = { w: 640, h: 512 }
 
+// The bitrate cap. Crf 33 alone let the noisiest clips reach 2.7 Mbit/s, which
+// is the whole of a 330 KB/s connection: on one, a hovered clip took the link
+// for eight seconds and the next card hovered stayed on its still.
+const MAXRATE = '700k'
+const BUFSIZE = '1400k'
+
 // 30 rather than the 24 this shipped at, now that a frame rate is a real
 // choice: with the capture stepped, `FPS` is what the clip *is* rather than
 // what a resampler tried to reach, and 30 into `STEPS` of 2 is exactly the
@@ -397,6 +403,7 @@ for (const demo of wanted) {
       '-i', join(tmpDir, 'f%04d.jpg'), '-an',
       '-vf', `scale=${CLIP.w}:${CLIP.h}:flags=lanczos`,
       '-c:v', 'libx264', '-crf', '33', '-preset', 'veryslow',
+      '-maxrate', MAXRATE, '-bufsize', BUFSIZE,
       '-profile:v', 'main', '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart', mp4])
     // The still is the frame ffmpeg judges most representative of the whole
