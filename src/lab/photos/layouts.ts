@@ -1,11 +1,10 @@
 import type { Box, PhotoSize } from '../PhotoDevice'
 
-const reaching = ([left, top, right, bottom]: Box, up: number): Box => [
-  left,
-  top - up,
-  right,
-  bottom,
-]
+const reaching = (
+  [left, top, right, bottom]: Box,
+  up: number,
+  down = 0,
+): Box => [left, top - up, right, bottom + down]
 
 export const REMOTE_SIZE: PhotoSize = { width: 520, height: 1154 }
 
@@ -14,12 +13,12 @@ export const REMOTE_KEYS = {
   mute: reaching([78, 496, 166, 530], 22),
   captions: reaching([212, 261, 303, 297], 22),
   previous: reaching([78, 341, 167, 377], 22),
-  trackingDown: [214, 339, 322, 376],
-  trackingUp: [322, 340, 432, 377],
-  channelDown: [214, 416, 322, 453],
-  channelUp: [322, 417, 432, 454],
-  volumeDown: [212, 493, 321, 531],
-  volumeUp: [321, 495, 432, 533],
+  trackingDown: reaching([214, 339, 322, 376], 20, 19),
+  trackingUp: reaching([322, 340, 432, 377], 20, 19),
+  channelDown: reaching([214, 416, 322, 453], 20, 19),
+  channelUp: reaching([322, 417, 432, 454], 20, 19),
+  volumeDown: reaching([212, 493, 321, 531], 20, 18),
+  volumeUp: reaching([321, 495, 432, 533], 20, 16),
   play: reaching([77, 572, 165, 609], 22),
   rewind: [210, 568, 317, 607],
   fastForward: [317, 570, 427, 609],

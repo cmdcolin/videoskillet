@@ -12,6 +12,13 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 const HELP =
   'A decoder for the carrier-gate scrambler on channel 13 only. Channels 14 to 16 use other scrambling systems that this box cannot undo. Click the knob to switch it on, or drag it. Turning it further trims the gate timing.'
 
+const WAKE_KEYS: ReadonlySet<string> = new Set([
+  'Enter',
+  ' ',
+  'ArrowRight',
+  'ArrowUp',
+])
+
 const OFF_POINTER = -65
 const ON_POINTER = 58
 const OFF_ZONE = -55
@@ -41,15 +48,20 @@ export function CableBox({
   setPowered,
   setTrim,
   toggle,
+  idle,
+  onWake,
 }: {
   powered: boolean
   trimUs: number
   setPowered: (powered: boolean) => void
   setTrim: (us: number) => void
   toggle: () => void
+  idle: boolean
+  onWake: () => void
 }) {
   const grab = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const [turning, setTurning] = useState(false)
+  const [touched, setTouched] = useState(false)
   const pointer = powered ? pointerFromTrim(trimUs) : OFF_POINTER
 
   const pointerAt = (e: PointerEvent<HTMLDivElement>) => {
@@ -60,6 +72,15 @@ export function CableBox({
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (idle) {
+      if (WAKE_KEYS.has(e.key)) {
+        e.preventDefault()
+        e.stopPropagation()
+        setTouched(true)
+        onWake()
+      }
+      return
+    }
     const step =
       e.key === 'ArrowRight' || e.key === 'ArrowUp'
         ? SKEW_STEP_US
@@ -76,10 +97,11 @@ export function CableBox({
       e.stopPropagation()
       toggle()
     }
+    if (step !== 0 || e.key === 'Enter' || e.key === ' ') setTouched(true)
   }
 
   return (
-    <figure className={styles.decoderFigure}>
+    <figure className={styles.decoderFigure} data-idle={idle}>
       <PhotoDevice
         src={decoder}
         size={DECODER_SIZE}
@@ -91,6 +113,7 @@ export function CableBox({
         <div
           className={styles.knob}
           data-turning={turning}
+          data-touched={touched}
           style={{
             ...knobStyle,
             transform: `rotate(${pointer - DECODER_KNOB.restDegrees}deg)`,
@@ -106,6 +129,11 @@ export function CableBox({
           }
           onKeyDown={onKeyDown}
           onPointerDown={e => {
+            setTouched(true)
+            if (idle) {
+              onWake()
+              return
+            }
             e.currentTarget.setPointerCapture(e.pointerId)
             grab.current = { x: e.clientX, y: e.clientY, moved: false }
             setTurning(true)

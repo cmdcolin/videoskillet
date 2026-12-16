@@ -42,6 +42,7 @@ export function Dimmer({
   toggle: () => void
 }) {
   const [held, setHeld] = useState(false)
+  const [touched, setTouched] = useState(false)
 
   const levelAt = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.parentElement?.getBoundingClientRect()
@@ -65,6 +66,7 @@ export function Dimmer({
     if (step !== 0) {
       e.preventDefault()
       e.stopPropagation()
+      setTouched(true)
       setLevel(level + step)
     }
   }
@@ -81,6 +83,7 @@ export function Dimmer({
       <div
         className={styles.slide}
         data-held={held}
+        data-touched={touched}
         style={handleStyle(level)}
         role="slider"
         tabIndex={0}
@@ -93,6 +96,7 @@ export function Dimmer({
         onPointerDown={e => {
           e.currentTarget.setPointerCapture(e.pointerId)
           setHeld(true)
+          setTouched(true)
           setLevel(levelAt(e))
         }}
         onPointerMove={e => {

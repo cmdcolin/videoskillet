@@ -125,7 +125,15 @@ describe('the photographed decoder box', () => {
       setTrim: vi.fn(),
       toggle: vi.fn(),
     }
-    render(<CableBox powered={powered} trimUs={trimUs} {...handlers} />)
+    render(
+      <CableBox
+        powered={powered}
+        trimUs={trimUs}
+        idle={false}
+        onWake={vi.fn()}
+        {...handlers}
+      />,
+    )
     return handlers
   }
 
@@ -153,6 +161,35 @@ describe('the photographed decoder box', () => {
     expect(on.setTrim).toHaveBeenCalledTimes(1)
     expect(on.setTrim.mock.calls[0]?.[0]).toBeLessThan(2)
   })
+  test('wakes instead of turning while idle', () => {
+    const onWake = vi.fn()
+    const toggle = vi.fn()
+    render(
+      <CableBox
+        powered={false}
+        trimUs={2}
+        setPowered={vi.fn()}
+        setTrim={vi.fn()}
+        toggle={toggle}
+        idle
+        onWake={onWake}
+      />,
+    )
+    const knob = screen.getByRole('slider')
+    fireEvent.pointerDown(knob)
+    fireEvent.pointerUp(knob)
+    fireEvent.keyDown(knob, { key: 'Enter' })
+    expect(onWake).toHaveBeenCalledTimes(2)
+    expect(toggle).not.toHaveBeenCalled()
+  })
+
+  test('rings until the knob is first grabbed', () => {
+    mount(false)
+    const knob = screen.getByRole('slider')
+    expect(knob.dataset.touched).toBe('false')
+    fireEvent.keyDown(knob, { key: 'Enter' })
+    expect(knob.dataset.touched).toBe('true')
+  })
 })
 
 describe('the photographed dimmer', () => {
@@ -168,6 +205,14 @@ describe('the photographed dimmer', () => {
     fireEvent.keyDown(slider, { key: 'ArrowUp' })
     fireEvent.keyDown(slider, { key: 'ArrowDown' })
     expect(setLevel.mock.calls).toEqual([[6], [4]])
+  })
+
+  test('rings until the slide is first grabbed', () => {
+    mount(5)
+    const slider = screen.getByRole('slider', { name: 'Lamp dimmer' })
+    expect(slider.dataset.touched).toBe('false')
+    fireEvent.keyDown(slider, { key: 'ArrowUp' })
+    expect(slider.dataset.touched).toBe('true')
   })
 
   test('flips the paddle', () => {
@@ -188,6 +233,8 @@ describe('the help buttons', () => {
         setPowered={vi.fn()}
         setTrim={vi.fn()}
         toggle={vi.fn()}
+        idle={false}
+        onWake={vi.fn()}
       />,
     )
     const [first] = screen.getAllByRole('button', {

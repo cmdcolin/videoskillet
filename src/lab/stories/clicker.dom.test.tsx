@@ -1,4 +1,4 @@
-import { act, cleanup, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
@@ -25,6 +25,7 @@ vi.mock('../tuner', () => ({
 vi.mock('../smack', () => ({ primeSmack: () => {}, smack: () => {} }))
 
 beforeEach(() => {
+  history.replaceState(null, '', location.pathname)
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   vi.spyOn(HTMLMediaElement.prototype, 'load').mockImplementation(() => {})
@@ -49,6 +50,18 @@ const press = (init: KeyboardEventInit) => {
   return e.defaultPrevented
 }
 
+const pressOn = (target: Element, init: KeyboardEventInit) => {
+  const e = new KeyboardEvent('keydown', {
+    bubbles: true,
+    cancelable: true,
+    ...init,
+  })
+  act(() => {
+    target.dispatchEvent(e)
+  })
+  return e.defaultPrevented
+}
+
 describe('the remote keyboard', () => {
   test('leaves Alt shortcuts to the browser', () => {
     render(<ClickerPanel {...storyProps(fakeEngine())} />)
@@ -63,6 +76,24 @@ describe('the remote keyboard', () => {
     expect(press({ key: 'P' })).toBe(true)
     expect(setOn).toHaveBeenCalled()
     for (const key of ['M', 'C', 'W']) expect(press({ key })).toBe(true)
+  })
+
+  test('leaves arrows and Backspace on other parts of the page alone', () => {
+    render(
+      <>
+        <button type="button">How it works</button>
+        <ClickerPanel {...storyProps(fakeEngine())} />
+      </>,
+    )
+    const outside = screen.getByRole('button', { name: 'How it works' })
+    for (const key of ['ArrowUp', 'ArrowDown', 'Backspace', '5'])
+      expect(pressOn(outside, { key })).toBe(false)
+    const listing = screen.getByRole('button', { name: /Cartoons/ })
+    expect(listing.getAttribute('aria-current')).toBe('true')
+    expect(pressOn(listing, { key: 'ArrowUp' })).toBe(true)
+    expect(
+      screen.getByRole('button', { name: /VCR/ }).getAttribute('aria-current'),
+    ).toBe('true')
   })
 
   test('leaves keys it does not use to the browser', () => {
@@ -118,5 +149,23 @@ describe('the mallet', () => {
     view.rerender(<ClickerPanel {...storyProps(engine, { on: false })} />)
     vi.advanceTimersByTime(3000)
     expect(engine.getControls().vSize).toBeCloseTo(DARK.vSize)
+  })
+})
+
+describe('the decoder box', () => {
+  test('dims off channel 13, and a press there tunes to 13 and switches on', () => {
+    const engine = fakeEngine()
+    render(<ClickerPanel {...storyProps(engine)} />)
+    const knob = screen.getByRole('slider', { name: 'Decoder' })
+    expect(knob.closest('figure')?.dataset.idle).toBe('true')
+    fireEvent.pointerDown(knob)
+    expect(
+      screen
+        .getByRole('button', { name: /Premium/ })
+        .getAttribute('aria-current'),
+    ).toBe('true')
+    expect(knob.closest('figure')?.dataset.idle).toBe('false')
+    expect(knob.getAttribute('aria-valuetext')).toMatch(/^On/)
+    expect(engine.getControls().decoderDb).toBeGreaterThan(0)
   })
 })

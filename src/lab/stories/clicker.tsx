@@ -5,7 +5,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { CC_ROWS } from '../../core/gpu/captionrom'
 import { pickup, usePlanes } from '../aerial'
 import { CUTS, ROOM, SUFFIX, showOfCut, tvVideo } from '../broadcast'
-import { useCableBox } from '../cablebox'
+import { decodesLook, useCableBox } from '../cablebox'
 import { useDeck } from '../deck'
 import { useGuide } from '../guide'
 import { flagCodec } from '../hashParams'
@@ -194,6 +194,7 @@ const STATIONS: ReadonlyMap<number, Station> = new Map([
 ])
 
 const FIRST = 2
+const DECODED = 13
 const LAST = 16
 const CHANNELS: readonly number[] = Array.from(
   { length: LAST - FIRST + 1 },
@@ -676,11 +677,12 @@ export function ClickerPanel({
       const act = /^[0-9]$/.test(e.key)
         ? () => digit(Number(e.key))
         : keys[e.key.length === 1 ? e.key.toLowerCase() : e.key]
-      const typing =
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
+      const ours =
+        e.target === document.body ||
+        (e.target instanceof Element &&
+          e.target.closest(`[data-remote], .${styles.tv}`) !== null)
       const chord = e.metaKey || e.ctrlKey || e.altKey
-      if (act !== undefined && !typing && !chord) {
+      if (act !== undefined && ours && !chord) {
         e.preventDefault()
         act()
       }
@@ -690,7 +692,7 @@ export function ClickerPanel({
   })
 
   return (
-    <div className={styles.clicker}>
+    <div className={styles.clicker} data-remote>
       <div className={styles.handhelds}>
         <Remote
           live={on && wired}
@@ -710,7 +712,14 @@ export function ClickerPanel({
         />
         <div className={styles.side}>
           <Dimmer {...lamp} />
-          <CableBox {...box} />
+          <CableBox
+            {...box}
+            idle={!decodesLook(STATIONS.get(number)?.look.patch ?? NO_PATCH)}
+            onWake={() => {
+              tune(DECODED)
+              box.setPowered(true)
+            }}
+          />
         </div>
       </div>
       <ul className={styles.listings} aria-label="Listings">

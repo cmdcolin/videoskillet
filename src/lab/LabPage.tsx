@@ -69,7 +69,11 @@ export function LabPage() {
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
   const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
   const ears = useMemo(() => ({ left: rods.x, right: rods.y }), [rods])
-  const setEars = ({ left, right }: Ears) => setRods({ x: left, y: right })
+  const [earsTouched, setEarsTouched] = useState(false)
+  const setEars = ({ left, right }: Ears) => {
+    setEarsTouched(true)
+    setRods({ x: left, y: right })
+  }
   const [on, setOn] = useState(true)
   const [sound, setSound] = useState(false)
   const [perch, setPerch] = useState<HTMLElement | null>(null)
@@ -254,6 +258,7 @@ export function LabPage() {
           </header>
           <div
             className={styles.body}
+            data-ears-touched={earsTouched}
             onDragOver={e => e.preventDefault()}
             onDrop={e => {
               const file = e.dataTransfer.files[0]
