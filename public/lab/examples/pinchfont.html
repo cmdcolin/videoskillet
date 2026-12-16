@@ -150,6 +150,7 @@
         chromaGain: 1.25,
         crtBloom: 0.4,
         cgMix: 1,
+        cgX: 0,
         cgY: 0.25,
         cgScale: 6,
         cgEdgeX: 6,
@@ -167,6 +168,14 @@
       // Twelve cells of six-sample dots fill most of the active line, so the
       // words go up as rows of at most twelve characters.
       const ROW_CELLS = 12
+      // Each row is centred on cell 8, the cell column line A3 is worth, and
+      // written again from cell 17, past the right edge, where a held A4 reads.
+      const MIDDLE_CELL = 8
+      const HIDDEN_COPY = 17
+      const written = row =>
+        `${' '.repeat(Math.max(0, MIDDLE_CELL - Math.ceil(row.length / 2)))}${row}`.padEnd(
+          HIDDEN_COPY,
+        ) + row
       const caption = text => {
         const rows = []
         for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -175,7 +184,7 @@
             rows[rows.length - 1] = `${last} ${word}`
           else rows.push(word)
         }
-        return rows.join('\n')
+        return rows.map(written).join('\n')
       }
 
       const canvas = document.getElementById('screen')
