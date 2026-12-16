@@ -37,7 +37,7 @@ import { LookStrip } from './LookStrip'
 import { LOOP_KEYS } from './Loops'
 import { Mixer } from './Mixer'
 import { Modes } from './Modes'
-import { onList } from './onList'
+import { knobsPart, onList } from './onList'
 import { PanelSwitches } from './PanelSwitches'
 import { CLEAN, FIRST_MIX, boardOf, mixerOwned, sliceOf } from './scene'
 import { SetSwitches } from './SetSwitches'
@@ -293,7 +293,7 @@ export function CamPage(props: { link: CamLink | null }) {
       setPanel('mix')
     } else {
       setPanel('tune')
-      setPart(item.kind === 'key' ? 'key' : 'look')
+      setPart(item.kind === 'key' ? 'key' : knobsPart(sc.now()))
     }
   }
   const takeOff = (item: On) => {

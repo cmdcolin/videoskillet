@@ -1,8 +1,12 @@
 import { presetLabelFor } from '../ui/presets'
+import { lookResetKeeps } from './lookReset'
 import { lookLabel, stacked } from './looks'
+import { LOOP_PARTS } from './loopParts'
+import { PART_OF_KEY } from './Loops'
 
 import type { Pattern } from './patterns'
 import type { Scene } from './scene'
+import type { Part } from './Tune'
 
 // What source B holds, as the page's second source reports it.
 export type BKind = 'tape' | 'live' | 'same' | 'matte' | 'clip' | 'pattern'
@@ -68,4 +72,14 @@ export function onList(
     })
   }
   return out
+}
+
+// The tune sheet's part that holds the knobs moved: the preset's own when any
+// of them is its, else the first loop part with one moved.
+export function knobsPart(scene: Scene): Part {
+  const keys = Object.keys(scene.tweaks)
+  const keeps = lookResetKeeps(scene.look, scene.layers)
+  if (keys.some(k => !keeps(k))) return 'look'
+  const moved = new Set(keys.map(k => PART_OF_KEY.get(k)))
+  return LOOP_PARTS.find(p => moved.has(p.part))?.part ?? 'look'
 }

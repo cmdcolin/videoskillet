@@ -27,8 +27,6 @@ const MAIN: Record<LoopPlace, ControlKey[]> = {
   ],
 }
 
-const LOOP_PLACES: LoopPlace[] = ['camera', 'mixer']
-
 const MIX_KEY: Record<LoopPlace, ControlKey> = {
   camera: 'fbMix',
   mixer: 'cfbMix',
@@ -150,9 +148,13 @@ export function LoopKnobs(props: {
   )
 }
 
+// The loop part each of the loop parts' keys sits in.
+export const PART_OF_KEY: ReadonlyMap<string, LoopPart> = new Map([
+  ...sliders('camera', true).map(s => [s.key, 'camera'] as const),
+  ...sliders('mixer', true).map(s => [s.key, 'mixer'] as const),
+  ...keyerSliders('colour', true).map(s => [s.key, 'key'] as const),
+])
+
 // The keys the loop parts can move, for a reset that leaves the look's other
 // knobs alone.
-export const LOOP_KEYS: ReadonlySet<string> = new Set([
-  ...LOOP_PLACES.flatMap(place => sliders(place, true).map(s => s.key)),
-  ...keyerSliders('colour', true).map(s => s.key),
-])
+export const LOOP_KEYS: ReadonlySet<string> = new Set(PART_OF_KEY.keys())

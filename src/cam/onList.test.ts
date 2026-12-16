@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { onList } from './onList'
+import { knobsPart, onList } from './onList'
 import { CLEAN, FIRST_MIX } from './scene'
 
 import type { Scene } from './scene'
@@ -50,5 +50,16 @@ describe('what is on the picture', () => {
       )?.label,
     ).toBe('colour key')
     expect(onList({ ...up, keyer: { by: 'person' } }, b)).toHaveLength(1)
+  })
+})
+
+describe('where the knobs chip goes', () => {
+  it('opens the preset part for a knob of the preset', () => {
+    expect(knobsPart({ ...up, tweaks: { noise: 3 } })).toBe('look')
+  })
+
+  it('opens the loop part whose knob moved', () => {
+    expect(knobsPart({ ...up, tweaks: { cfbGain: 1.2 } })).toBe('mixer')
+    expect(knobsPart({ ...up, tweaks: { fbZoom: 1.1 } })).toBe('camera')
   })
 })

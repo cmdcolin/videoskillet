@@ -939,8 +939,9 @@
   display: none;
 }
 /* What is on the picture, in place of the tip once two or more things are:
-   a pill for each, outlined white for the look and yellow for a look stacked
-   on it, with a fill along its foot for how much of it is in. */
+   a filled pill for each, so the row never reads as more looks to pick, with
+   a yellow outline on a look stacked on the look and a fill along its foot
+   for how much of it is in. */
 .onRow {
   display: flex;
   gap: 6px;
@@ -949,6 +950,7 @@
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(to left, transparent, #000 16px);
 }
 .onRow::-webkit-scrollbar {
   display: none;
@@ -959,8 +961,9 @@
   display: flex;
   align-items: center;
   height: 26px;
-  border: 1px solid #ffffff70;
+  border: 1px solid transparent;
   border-radius: 13px;
+  background: #ffffff24;
   overflow: hidden;
   --fill: #fff;
 }
@@ -1426,9 +1429,8 @@
     margin: 0 10px 8px 0;
   }
   .onRow {
-    flex-wrap: wrap;
-    margin: 0 10px 8px 0;
-    padding: 0;
+    margin: 0 0 8px;
+    padding: 0 10px 0 0;
   }
   .tile::after {
     top: calc(var(--tile) + 1px);
