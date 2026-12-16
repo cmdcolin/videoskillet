@@ -290,14 +290,20 @@ export function useCamEngine(
 
   // The room's sound through the microphone, onto the set's supply. Rejects
   // when the phone refuses the microphone or the set has not started.
-  const hear = async (on: boolean) => {
+  // `onEnded` hears the microphone stop by itself, as it does for a call.
+  const hear = async (on: boolean, onEnded?: () => void) => {
     const audio = engineRef.current?.audioState
     if (audio === undefined) {
       if (on) throw new Error('the set is still starting')
       return
     }
-    if (on) await audio.enableMic()
-    else audio.disconnect()
+    if (on) {
+      await audio.enableMic(null, () => {
+        switches.current = { ...switches.current, sound: false }
+        engineRef.current?.applyControls(onSet(board.current.controls))
+        onEnded?.()
+      })
+    } else audio.disconnect()
     switches.current = { ...switches.current, sound: on }
     engineRef.current?.applyControls(onSet(board.current.controls))
   }
@@ -398,6 +404,7 @@ export function useCamEngine(
     camera,
     showBoard,
     hear,
+    resumeSound: () => engineRef.current?.audioState.resume(),
     caption,
     say,
     steer,

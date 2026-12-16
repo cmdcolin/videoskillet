@@ -1,5 +1,8 @@
 import { reason } from '../ui/format'
 
+// What a microphone that stopped by itself leaves as the sound's error.
+export const MIC_ENDED = 'microphone ended'
+
 // What the page was doing when something went wrong. The shutter's recorder
 // words its own errors.
 export type During =
@@ -32,16 +35,18 @@ const CAPTIONS: Record<string, string> = {
 }
 
 export const failureMessage = ({ during, error }: Failure) =>
-  during === 'person key' && error === null
-    ? 'The person key stopped working on this phone. Try the colour key on the tune sheet.'
-    : during === 'captions' && typeof error === 'string' && error in CAPTIONS
-      ? CAPTIONS[error]
-      : during === 'sound' && denied(error)
-        ? `Microphone access was turned down. ${SETTINGS}`
-        : during === 'captions' && error === 'not-allowed'
-          ? `Captions need the microphone. ${SETTINGS}`
-          : during === 'tilt'
-            ? `Motion access was turned down. ${SETTINGS}`
-            : during === 'shutter'
-              ? reason(error)
-              : `${during}: ${reason(error)}`
+  during === 'sound' && error === MIC_ENDED
+    ? 'The microphone stopped, as it does for a call. Turn sound on again to hear the room.'
+    : during === 'person key' && error === null
+      ? 'The person key stopped working on this phone. Try the colour key on the tune sheet.'
+      : during === 'captions' && typeof error === 'string' && error in CAPTIONS
+        ? CAPTIONS[error]
+        : during === 'sound' && denied(error)
+          ? `Microphone access was turned down. ${SETTINGS}`
+          : during === 'captions' && error === 'not-allowed'
+            ? `Captions need the microphone. ${SETTINGS}`
+            : during === 'tilt'
+              ? `Motion access was turned down. ${SETTINGS}`
+              : during === 'shutter'
+                ? reason(error)
+                : `${during}: ${reason(error)}`

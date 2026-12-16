@@ -272,6 +272,14 @@ export class AudioState {
     return this.graph
   }
 
+  // A phone call or another app's sound can suspend the context, and it does
+  // not always start again by itself when the page comes back.
+  resume(): void {
+    const ctx = this.graph?.ctx
+    if (ctx !== undefined && ctx.state !== 'running')
+      ctx.resume().catch(() => {})
+  }
+
   // Cache-or-create, never create twice: the second call for an element throws.
   private sourceFor(
     g: Graph,
