@@ -149,7 +149,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const tilt = useTilt(eng.steer)
   const sound = useSound(eng.hear, setFailure)
   const [captions, setCaptions] = useState(false)
-  const second = useSecond(eng, cam, setFailure, firstB)
+  const second = useSecond(eng, cam, setFailure, firstB, () => sc.mixWith(null))
   const { shown: flash, flash: announce } = useFlash<string>(900)
   const [shelfName, setShelfName] = useState(() => shelfOf(scene.look).name)
   const [faults, setFaults] = useState(false)

@@ -88,6 +88,7 @@ export function useSecond(
   },
   onError: (failure: Failure) => void,
   first: Pattern | null,
+  onLost: () => void = () => {},
 ) {
   const [second, setSecond] = useState<Second | null>(
     first === null ? null : { kind: 'pattern', pattern: first },
@@ -267,18 +268,34 @@ export function useSecond(
     const mine = ++turn.current
     laying.current = true
     let landing: Landing
+    // The segmenter can fail after the key is up, by when showing it has moved
+    // the turn on. Then the key comes off B, if it is still there, and the page
+    // hears B go empty.
+    let shown: Matte | null = null
+    const lost = () => {
+      if (shown === null) {
+        failed(mine, 'person key', null)
+      } else if (
+        held.current?.kind === 'matte' &&
+        held.current.matte === shown
+      ) {
+        eject()
+        onError({ during: 'person key', error: null })
+        onLost()
+      }
+    }
     try {
       landing = land(
         mine,
         matte
           ? {
               kind: 'matte',
-              matte: await matteCamera(
+              matte: (shown = await matteCamera(
                 eng.camera,
                 eng.layoutNow,
                 eng.paintSecond,
-                () => failed(mine, 'person key', null),
-              ),
+                lost,
+              )),
             }
           : {
               kind: 'same',

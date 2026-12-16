@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { matteCamera } from './matte'
 import { dropLoop, playLoop, recordTape, relayCamera } from './tape'
 import { useSecond } from './useSecond'
 
@@ -15,6 +16,8 @@ vi.mock('./tape', () => ({
   recordTape: vi.fn(),
   relayCamera: vi.fn(),
 }))
+
+vi.mock('./matte', () => ({ matteCamera: vi.fn() }))
 
 const DUAL_STORE = 'videoskillet_cam_dual'
 
@@ -33,6 +36,7 @@ const loop = (): Loop => ({
 const mount = (answer: OtherAnswer<Opened> = { kind: 'refused' }) => {
   const openOther = vi.fn(() => Promise.resolve(answer))
   const onError = vi.fn()
+  const onLost = vi.fn()
   const camera = {
     video: document.createElement('video'),
     mirror: false,
@@ -49,9 +53,10 @@ const mount = (answer: OtherAnswer<Opened> = { kind: 'refused' }) => {
       { openOther, adopt: () => null },
       onError,
       null,
+      onLost,
     ),
   )
-  return { openOther, onError, second: () => result.current }
+  return { openOther, onError, onLost, second: () => result.current }
 }
 
 // A promise the test settles by hand.
@@ -169,5 +174,25 @@ describe('picks on B that overlap', () => {
     expect(await act(() => press)).toBe('shown')
     expect(second().kind).toBe('same')
     expect(first.stop).not.toHaveBeenCalled()
+  })
+})
+
+describe('the person key on B', () => {
+  it('comes off B and says so when the segmenter fails after it is up', async () => {
+    let fail = () => {}
+    vi.mocked(matteCamera).mockImplementation((_c, _l, _p, onFail) => {
+      fail = onFail
+      return Promise.resolve({
+        canvas: {},
+        stop: vi.fn(),
+      } as unknown as Awaited<ReturnType<typeof matteCamera>>)
+    })
+    const { onError, onLost, second } = mount()
+    await act(() => second().loadSame(true))
+    expect(second().kind).toBe('matte')
+    act(() => fail())
+    expect(second().loaded).toBe(false)
+    expect(onError).toHaveBeenCalledWith({ during: 'person key', error: null })
+    expect(onLost).toHaveBeenCalledOnce()
   })
 })
