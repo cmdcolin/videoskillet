@@ -451,19 +451,17 @@
 
       // With the burst lost the colour oscillator runs free and the chroma AGC
       // opens up. The polarity flip swaps the video leads.
-      document
-        .getElementById('throws')
-        .append(
-          ...[
-            [
-              'Pull the colour crystal',
-              'a',
-              { burstLock: 0, scDetuneKHz: 0.08, chromaGain: 3 },
-              80,
-            ],
-            ['Flip the polarity', 's', { invert: 1 }, 8],
-          ].map(throwButton),
-        )
+      document.getElementById('throws').append(
+        ...[
+          [
+            'Pull the colour crystal',
+            'a',
+            { burstLock: 0, scDetuneKHz: 0.08, chromaGain: 3 },
+            80,
+          ],
+          ['Flip the polarity', 's', { invert: 1 }, 8],
+        ].map(throwButton),
+      )
 
       document.getElementById('hit').addEventListener('click', () => {
         wire()

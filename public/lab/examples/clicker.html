@@ -894,7 +894,12 @@
       document
         .getElementById('throws')
         .append(
-          throwButton(['Drop vertical hold', 'a', { vHold: 0, vFreqHz: 52 }, 70]),
+          throwButton([
+            'Drop vertical hold',
+            'a',
+            { vHold: 0, vFreqHz: 52 },
+            70,
+          ]),
         )
 
       tuneInto()
