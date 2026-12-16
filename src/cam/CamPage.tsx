@@ -72,6 +72,7 @@ import type { PointerEvent } from 'react'
 
 const HINT_STORE = 'videoskillet_cam_hint_seen'
 const SIDEWAYS_STORE = 'videoskillet_cam_sideways'
+// Names are the default; the face tiles are a switch away.
 const NAMES_STORE = 'videoskillet_cam_looks_as_names'
 
 const scrollToChip = (name: string) =>
@@ -158,7 +159,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const [part, setPart] = useState<Part>('look')
   const [help, setHelp] = useState(false)
   const [hintSeen, setHintSeen] = usePersistedFlag(HINT_STORE)
-  const [names, setNames] = usePersistedFlag(NAMES_STORE)
+  const [names, setNames] = usePersistedFlag(NAMES_STORE, true)
   const [comparing, setComparing] = useState(false)
   const [firedOn, setFiredOn] = useState<string | null>(null)
   const { look } = scene
