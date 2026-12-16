@@ -1,4 +1,5 @@
 import styles from './lab.module.css'
+import { rovingKeyDown, rovingTabIndex } from './roving'
 
 export function ChoiceGroup(props: {
   label: string
@@ -11,6 +12,11 @@ export function ChoiceGroup(props: {
       className={`${styles.row} ${styles.choice}`}
       role="radiogroup"
       aria-label={props.label}
+      onKeyDown={rovingKeyDown(
+        props.value,
+        props.options.length,
+        props.onChange,
+      )}
     >
       {props.options.map((option, i) => (
         <button
@@ -18,6 +24,7 @@ export function ChoiceGroup(props: {
           type="button"
           role="radio"
           aria-checked={props.value === i}
+          tabIndex={rovingTabIndex(props.value, props.options.length, i)}
           onClick={() => props.onChange(i)}
         >
           {option}

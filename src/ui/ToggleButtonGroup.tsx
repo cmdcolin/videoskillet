@@ -1,4 +1,5 @@
 import { cx } from './cx'
+import { rovingKeyDown, rovingTabIndex } from './roving'
 import styles from './ToggleButtonGroup.module.css'
 
 import type { ReactNode } from 'react'
@@ -31,6 +32,11 @@ export function ToggleButtonGroup(props: {
       )}
       role="radiogroup"
       aria-label={props.label}
+      onKeyDown={
+        props.disabled === true
+          ? undefined
+          : rovingKeyDown(props.value, props.options.length, props.onChange)
+      }
     >
       {props.options.map((opt, i) => (
         <button
@@ -38,6 +44,7 @@ export function ToggleButtonGroup(props: {
           type="button"
           role="radio"
           aria-checked={props.value === i}
+          tabIndex={rovingTabIndex(props.value, props.options.length, i)}
           className={cx(
             styles.button,
             props.icons !== undefined && styles.withIcon,
