@@ -26,7 +26,7 @@ const SET = {
 
 const SYSTEMS: readonly LabOption[] = [
   { label: 'sync suppression', patch: { scramble: 0.6, scrambleMode: 3 } },
-  { label: 'inverted video', patch: { scramble: 0.7, scrambleMode: 2 } },
+  { label: 'inverted video', patch: { scramble: 1, scrambleMode: 2 } },
   { label: 'keyed modes', patch: { scramble: 1, scrambleMode: 6 } },
 ]
 
