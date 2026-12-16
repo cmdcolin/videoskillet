@@ -122,3 +122,53 @@ export const BROADCAST: Look = {
     crtBloom: 0.4,
   },
 }
+
+export const IRIS_HUNT: Look = {
+  patch: {
+    fbMix: 0.7,
+    fbGain: 1.5,
+    fbZoom: 0.975,
+    fbIris: 0.9,
+    fbFocus: 1.2,
+    fbKnee: 0.5,
+    fbBlack: 0.03,
+    chromaGain: 1.15,
+  },
+}
+
+export const COMET_TAILS: Look = {
+  patch: {
+    fbMix: 0.5,
+    fbGain: 1.35,
+    fbZoom: 1.005,
+    fbFocus: 0.8,
+    fbLag: 0.35,
+    fbComet: 0.7,
+    fbKnee: 0.5,
+    fbBlack: 0.05,
+    crtCutoff: 0.12,
+    crtGamma: 1.6,
+    crtSat: 1.2,
+    crtBloom: 2,
+    crtHalation: 3,
+  },
+}
+
+export const NIGHT_TUBE: Look = {
+  patch: {
+    fbMix: 0.5,
+    fbGain: 1.3,
+    fbZoom: 1,
+    fbFocus: 0.6,
+    fbLag: 0.25,
+    fbComet: 0.85,
+    fbKnee: 0.4,
+    fbBlack: 0.06,
+    crtCutoff: 0.15,
+    crtGamma: 1.6,
+    crtSat: 1.3,
+    crtBloom: 0.9,
+    crtHalation: 0.6,
+    crtGlow: 0.04,
+  },
+}
