@@ -6,6 +6,8 @@ export interface Shot {
   name: string
   url: string
   video: boolean
+  // Saved or shared from the thumbnail at least once.
+  saved: boolean
 }
 
 const isAbort = (e: unknown) =>
@@ -16,18 +18,19 @@ const isBusy = (e: unknown) =>
   e instanceof DOMException && e.name === 'InvalidStateError'
 
 // A phone saves to its photo library through the share sheet; anything without
-// one downloads the file.
-export async function deliver(shot: Shot) {
+// one downloads the file. Resolves true when the shot went somewhere.
+export async function deliver(shot: Shot): Promise<boolean> {
   const file = new File([shot.blob], shot.name, { type: shot.blob.type })
   if ('canShare' in navigator && navigator.canShare({ files: [file] })) {
     try {
       await navigator.share({ files: [file] })
+      return true
     } catch (e) {
-      if (!isAbort(e) && !isBusy(e)) save(shot.blob, shot.name)
+      if (isAbort(e) || isBusy(e)) return false
     }
-  } else {
-    save(shot.blob, shot.name)
   }
+  save(shot.blob, shot.name)
+  return true
 }
 
 // A link goes out through the share sheet, or onto the clipboard where there is

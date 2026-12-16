@@ -38,6 +38,7 @@ export function ShutterButton(props: {
 // be switched, the flip at the right.
 export function Shutter(props: {
   shot: Shot | null
+  onSaved: () => void
   mode: Mode
   recording: boolean
   flip: { label: string; onClick: () => void } | null
@@ -49,7 +50,7 @@ export function Shutter(props: {
       {props.shot === null ? (
         <span className={styles.thumbSlot} />
       ) : (
-        <Thumb shot={props.shot} />
+        <Thumb shot={props.shot} onSaved={props.onSaved} />
       )}
       <ShutterButton
         mode={props.mode}

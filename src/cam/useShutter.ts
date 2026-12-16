@@ -24,18 +24,31 @@ export function useShutter(
   const [shot, setShot] = useState<Shot | null>(null)
   const [recSince, setRecSince] = useState(0)
   const [toast, setToast] = useToast()
+  const shotRef = useRef<Shot | null>(null)
+  const told = useRef(false)
 
   const capture = useCapture(
     canvasRef,
     name,
     message => onError({ during: 'shutter', error: message }),
-    (blob, file) =>
-      setShot({
+    (blob, file) => {
+      // The first time a shot nobody saved is replaced, say how saving works.
+      if (shotRef.current?.saved === false && !told.current) {
+        told.current = true
+        setToast(
+          'Tap the small picture to save a shot. The next one replaces it.',
+        )
+      }
+      const next = {
         blob,
         name: file,
         url: URL.createObjectURL(blob),
         video: blob.type.startsWith('video/'),
-      }),
+        saved: false,
+      }
+      shotRef.current = next
+      setShot(next)
+    },
     // 30fps, which is what a phone's own camera records, and half the
     // encoding a phone's encoder has to keep up with. Frames come off the
     // engine into memory, because Chrome on Mali phones cannot read a frame
@@ -87,8 +100,17 @@ export function useShutter(
     return () => document.removeEventListener('visibilitychange', onHide)
   }, [])
 
+  const markSaved = () => {
+    setShot(s => {
+      const next = s === null ? s : { ...s, saved: true }
+      shotRef.current = next
+      return next
+    })
+  }
+
   return {
     toast,
+    markSaved,
     mode,
     setMode,
     shot,

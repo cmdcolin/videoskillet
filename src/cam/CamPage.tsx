@@ -602,6 +602,7 @@ export function CamPage(props: { link: CamLink | null }) {
 
         <Shutter
           shot={shutter.shot}
+          onSaved={shutter.markSaved}
           mode={shutter.mode}
           recording={shutter.recording}
           flip={flip}
