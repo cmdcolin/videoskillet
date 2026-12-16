@@ -17,6 +17,11 @@ registerServiceWorker()
 startAnalytics('videoskillet')
 watchErrors()
 showPhoneNotes()
+// A page put back from the back-forward cache has let go of its engine on the
+// way out, so it loads afresh.
+window.addEventListener('pageshow', e => {
+  if (e.persisted) location.reload()
+})
 
 export default function Cam() {
   return <CamPage link={readLink(paramsOf(location))} />

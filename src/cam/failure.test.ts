@@ -16,6 +16,15 @@ describe('a failure on the camera page', () => {
     )
   })
 
+  it('words a person key that stopped and a browser with no speech service', () => {
+    expect(failureMessage({ during: 'person key', error: null })).toMatch(
+      /^The person key stopped working/,
+    )
+    expect(
+      failureMessage({ during: 'captions', error: 'service-not-allowed' }),
+    ).toMatch(/speech recognition/)
+  })
+
   it('names what the page was doing, and the reason', () => {
     expect(
       failureMessage({ during: 'tape', error: new Error('encoder gone') }),

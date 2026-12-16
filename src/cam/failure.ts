@@ -25,13 +25,23 @@ const SETTINGS = 'Allow it in the browser’s site settings and try again.'
 const denied = (e: unknown) =>
   e instanceof DOMException && e.name === 'NotAllowedError'
 
+const CAPTIONS: Record<string, string> = {
+  'service-not-allowed':
+    'This browser does not offer speech recognition here, so captions are off.',
+  'audio-capture': 'Captions could not reach the microphone.',
+}
+
 export const failureMessage = ({ during, error }: Failure) =>
-  during === 'sound' && denied(error)
-    ? `Microphone access was turned down. ${SETTINGS}`
-    : during === 'captions' && error === 'not-allowed'
-      ? `Captions need the microphone. ${SETTINGS}`
-      : during === 'tilt'
-        ? `Motion access was turned down. ${SETTINGS}`
-        : during === 'shutter'
-          ? reason(error)
-          : `${during}: ${reason(error)}`
+  during === 'person key' && error === null
+    ? 'The person key stopped working on this phone. Try the colour key on the tune sheet.'
+    : during === 'captions' && typeof error === 'string' && error in CAPTIONS
+      ? CAPTIONS[error]
+      : during === 'sound' && denied(error)
+        ? `Microphone access was turned down. ${SETTINGS}`
+        : during === 'captions' && error === 'not-allowed'
+          ? `Captions need the microphone. ${SETTINGS}`
+          : during === 'tilt'
+            ? `Motion access was turned down. ${SETTINGS}`
+            : during === 'shutter'
+              ? reason(error)
+              : `${during}: ${reason(error)}`

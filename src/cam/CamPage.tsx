@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { cx } from '../ui/cx'
@@ -176,14 +176,22 @@ export function CamPage(props: { link: CamLink | null }) {
     eng.engineNow,
   )
 
-  useWakeLock(eng.engine !== null)
+  useWakeLock(eng.engine !== null && eng.fatal === null)
+
+  // A fatal screen ends the session: the camera and the captions' microphone
+  // let go, so the phone's recording light goes out.
+  const fatal = eng.fatal !== null
+  const stopCamera = cam.stop
+  useEffect(() => {
+    if (fatal) stopCamera()
+  }, [fatal, stopCamera])
 
   const caption = (on: boolean) => {
     setCaptions(on)
     eng.caption(on)
   }
 
-  useSpeech(captions, {
+  useSpeech(captions && !fatal, {
     onText: text => eng.say(text),
     onFail: e => {
       caption(false)
