@@ -4,9 +4,10 @@ import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import { DrumKeys } from '../DrumKeys'
 import { useDrumMachine } from '../drumMachine'
-import { readParam, writeParam } from '../hashParams'
+import { flagCodec, readParam, writeParam } from '../hashParams'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
+import { useHashState } from '../useHashState'
 
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
@@ -19,6 +20,7 @@ const PATCHES: readonly {
   name: string
   says: string
   look: Look
+  fix?: { name: string; patch: Look['patch'] }
 }[] = [
   {
     slug: 'supply',
@@ -39,10 +41,20 @@ const PATCHES: readonly {
         crtSat: 1.3,
       },
     },
+    fix: {
+      name: 'Regulated supply',
+      patch: {
+        audioLoad: 0,
+        audioSagUs: 0,
+        audioRoll: 0,
+        audioTear: 0,
+        hvSagUs: 0,
+      },
+    },
   },
   {
     slug: 'deflection',
-    name: 'Deflection and tint',
+    name: 'Deflection',
     says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture along the kick\u2019s waveform and turns the colours with it.',
     look: {
       patch: {
@@ -102,21 +114,24 @@ export function AudioglitchPanel({
   useBroadcast(engine, CARTOONS, showPicture)
   const [chosen, setChosen] = useState(patchFromHash)
   const drums = useDrumMachine(engine, on ? 1 : 0, setSound)
+  const [fixed, setFixed] = useHashState('fix', flagCodec, false)
   const patch = PATCHES[chosen]!
+  const fix = patch.fix
 
   useEffect(() => onWhack(drums.thump))
 
   useEffect(() => {
-    wear(engine, patch.look)
+    const { look } = patch
+    wear(
+      engine,
+      fix && fixed ? { ...look, patch: { ...look.patch, ...fix.patch } } : look,
+    )
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [patch])
+  }, [patch, fixed])
 
   return (
     <div className={styles.booth}>
-      <DrumKeys
-        drums={drums}
-        cue="Press ▶ Techno with the sound on. Every kick drum glitches the picture."
-      />
+      <DrumKeys drums={drums} />
       <ChoiceGroup
         label="The sound goes to"
         options={PATCHES.map(p => p.name)}
@@ -126,6 +141,17 @@ export function AudioglitchPanel({
           setChosen(index)
         }}
       />
+      {fix ? (
+        <div className={styles.row}>
+          <button
+            type="button"
+            aria-pressed={fixed}
+            onClick={() => setFixed(!fixed)}
+          >
+            {fix.name}
+          </button>
+        </div>
+      ) : null}
       <p className={styles.padReading}>{patch.says}</p>
     </div>
   )

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
@@ -119,10 +119,11 @@ describe('a whack on the set', () => {
     })
   })
 
-  test('plays a kick into the audio patch', () => {
+  test('plays a kick into the audio patch', async () => {
     const engine = fakeEngine()
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
     const { whack } = mount(AudioglitchPanel, engine)
+    await act(() => Promise.resolve())
     whack()
     expect(engine.audioState.routeMedia).toHaveBeenCalled()
     expect(play).toHaveBeenCalled()

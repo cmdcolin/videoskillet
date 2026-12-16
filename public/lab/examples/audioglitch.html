@@ -56,6 +56,9 @@
       <button id="hit" type="button">Bass hit</button>
     </div>
     <div id="patches" class="controls"></div>
+    <div class="controls">
+      <button id="fix" type="button" aria-pressed="false" hidden></button>
+    </div>
     <p id="says"></p>
     <p id="status"></p>
 
@@ -109,10 +112,20 @@
             chromaGain: 1.6,
             crtSat: 1.3,
           },
+          fix: {
+            name: 'Regulated supply',
+            patch: {
+              audioLoad: 0,
+              audioSagUs: 0,
+              audioRoll: 0,
+              audioTear: 0,
+              hvSagUs: 0,
+            },
+          },
           mod: [],
         },
         {
-          name: 'Deflection and tint',
+          name: 'Deflection',
           says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture along the kick’s waveform and turns the colours with it.',
           patch: {
             audioBendUs: 25,
@@ -190,14 +203,32 @@
         return button
       })
 
+      const fixButton = document.getElementById('fix')
+      let chosen = PATCHES[0]
+      let fixed = false
+
+      const wear = () => {
+        const fix = fixed && chosen.fix ? chosen.fix.patch : {}
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...chosen.patch, ...fix })
+        engine.setModSlots([...chosen.mod])
+      }
+
       const choose = patch => {
+        chosen = patch
         patches.forEach((button, i) =>
           button.setAttribute('aria-pressed', String(PATCHES[i] === patch)),
         )
         says.textContent = patch.says
-        engine.applyControls({ ...DEFAULT_CONTROLS, ...patch.patch })
-        engine.setModSlots([...patch.mod])
+        fixButton.hidden = !patch.fix
+        fixButton.textContent = patch.fix?.name ?? ''
+        wear()
       }
+
+      fixButton.addEventListener('click', () => {
+        fixed = !fixed
+        fixButton.setAttribute('aria-pressed', String(fixed))
+        wear()
+      })
       choose(PATCHES[0])
 
       const kick = (ctx, at) => {

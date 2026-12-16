@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ROOM } from './broadcast'
 import { bassHit, breakbeatLoop, technoLoop } from './techno'
@@ -38,6 +38,8 @@ export function useDrumMachine(
   const [playing, setPlaying] = useState<number | null>(null)
   const [started, setStarted] = useState(false)
   const [ready, setReady] = useState(false)
+  const [wired, setWired] = useState(false)
+  const hitWaiting = useRef(false)
 
   useEffect(() => {
     let live = true
@@ -72,14 +74,24 @@ export function useDrumMachine(
       void tracks[playing]!.play().catch(() => {})
   }, [ready, playing, tracks])
 
+  useEffect(() => {
+    if (ready && hitWaiting.current) {
+      hitWaiting.current = false
+      void hit.play().catch(() => {})
+    }
+  }, [ready, hit])
+
   const wire = () => {
     engine.audioState.routeMedia([...tracks, hit], ROOM)
     setSound(true)
+    setWired(true)
   }
 
   return {
     playing,
     started,
+    wired,
+    kick: () => Math.min(engine.audioState.hit, 1),
     toggleTrack: (i: number) => {
       wire()
       setStarted(true)
@@ -94,7 +106,8 @@ export function useDrumMachine(
     thump: () => {
       wire()
       rewind(hit)
-      void hit.play().catch(() => {})
+      if (ready) void hit.play().catch(() => {})
+      else hitWaiting.current = true
     },
   }
 }
