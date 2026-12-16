@@ -89,6 +89,10 @@ export function readLink(search: string): CamLink | null {
   return null
 }
 
+// The knobs the named looks move.
+const patchKeys = (names: string[]) =>
+  new Set(names.flatMap(n => Object.keys(PRESET_BY_NAME.get(n)?.patch ?? {})))
+
 const short = (v: number): string => String(+v.toFixed(6))
 
 // The link's parameters for what is up, read back by `readLink`. Empty for the
@@ -116,9 +120,16 @@ export function writeLink(
     )
     if (stack.length > 0)
       q.set('stack', stack.map(([n, w]) => `${n}:${short(w)}`).join(','))
-    const set = CONTROL_KEYS.filter(k => tweaks[k] !== undefined).map(
-      k => `${k}:${short(tweaks[k] ?? 0)}`,
-    )
+    // The knobs only a left-out look moves stay out with it.
+    const names = [
+      ...(look === null ? [] : [look.name]),
+      ...Object.keys(layers),
+    ]
+    const kept = patchKeys(names.filter(linkable))
+    const left = patchKeys(names.filter(n => !linkable(n)))
+    const set = CONTROL_KEYS.filter(
+      k => tweaks[k] !== undefined && (kept.has(k) || !left.has(k)),
+    ).map(k => `${k}:${short(tweaks[k] ?? 0)}`)
     if (set.length > 0) q.set('tweak', set.join(','))
     if (named !== null && scene.hue !== null) q.set('hue', short(scene.hue))
   }

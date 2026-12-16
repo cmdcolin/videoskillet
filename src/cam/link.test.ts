@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import demos from '../../demos.json'
 import { DEFAULT_CONTROLS } from '../core/controls'
+import { PRESET_BY_NAME } from '../ui/presets'
 import { readLink, writeLink } from './link'
 import { MIX_SHELF } from './looks'
 
@@ -80,6 +81,26 @@ describe('a camera link', () => {
     )
     expect(q.get('look')).toBeNull()
     expect(q.get('stack')).toBe('pictureSearch:0.5')
+  })
+
+  it('leaves out the knobs only a left-out look moves', () => {
+    const mixLook = MIX_SHELF.looks[0] ?? ''
+    const own = Object.keys(PRESET_BY_NAME.get(mixLook)?.patch ?? {}).find(
+      k => !(k in (PRESET_BY_NAME.get('pictureSearch')?.patch ?? {})),
+    )
+    if (own === undefined)
+      throw new Error(`${mixLook} moves no knob of its own`)
+    const q = writeLink(
+      {
+        ...BLANK,
+        look: { name: mixLook, strength: 1, rolled: false },
+        layers: { pictureSearch: 0.5 },
+        tweaks: { [own]: 0.25, capNoiseIre: 0.1 },
+      },
+      null,
+    )
+    expect(q.get('tweak')).not.toContain(`${own}:`)
+    expect(q.get('tweak')).toContain('capNoiseIre:0.1')
   })
 
   it('drops a name that is no preset, and a mix look while B is empty', () => {
