@@ -81,10 +81,16 @@
   <body>
     <h1>TV with a remote</h1>
     <p>
-      A TV with a remote and rabbit ears. Seven stations carry seven different
+      A TV with a remote and rabbit ears. Ten stations carry ten different
       pictures and sit at different bearings, and the channels between them
       carry only snow. Key a channel, then move the two ear angles to pull a
       station in. Off-bearing ears give snow and ghosts.
+    </p>
+    <p>
+      Channels 13 to 16 are scrambled. The decoder box undoes the scrambler on
+      13 only. A lamp dimmer set part way sprays interference over the picture.
+      The lab page also has a VCR on channel 3, a listings channel on 6 and
+      captions, which this example leaves out.
     </p>
     <canvas id="screen"></canvas>
     <div class="panel">
@@ -115,6 +121,11 @@
       />
       <output id="rightOut"></output>
       <button id="rightReset" type="button">Reset</button>
+
+      <label for="dimmer">Lamp dimmer</label>
+      <input id="dimmer" type="range" min="0" max="10" step="1" value="10" />
+      <output id="dimmerOut"></output>
+      <button id="decoder" type="button" aria-pressed="false">Decoder</button>
     </div>
     <p>
       Keys: 0 to 9 enter a channel, up and down arrows change channel, Backspace
@@ -228,6 +239,18 @@
         },
         mod: [wobble(4, 'scDetuneKHz', 'lorenz', 0.2, 0.00005, [-200, 200])],
       }
+      const SCRAMBLED_INVERTED = {
+        ...SCRAMBLED,
+        patch: { ...SCRAMBLED.patch, scrambleMode: 2 },
+      }
+      const SCRAMBLED_KEYED = {
+        ...SCRAMBLED,
+        patch: { ...SCRAMBLED.patch, scrambleMode: 6 },
+      }
+      const SCRAMBLED_ROLLING = {
+        ...SCRAMBLED,
+        patch: { ...SCRAMBLED.patch, scramble: 1, scrambleMode: 7 },
+      }
 
       const STATIONS = new Map([
         [
@@ -304,13 +327,46 @@
             snow: 0.05,
             mistune: 0,
             cut: 'reefer-madness1938-1',
-            listing: 'Premium (scrambled channel)',
+            listing: 'Premium (carrier-gate scrambler)',
+          },
+        ],
+        [
+          14,
+          {
+            look: SCRAMBLED_INVERTED,
+            tower: { left: -0.6, right: 0.2 },
+            snow: 0.04,
+            mistune: 0,
+            cut: 'house-on-haunted-hill-ipod-1',
+            listing: 'Pay-per-view (inverted-video scrambler)',
+          },
+        ],
+        [
+          15,
+          {
+            look: SCRAMBLED_KEYED,
+            tower: { left: -0.35, right: 0.5 },
+            snow: 0.05,
+            mistune: 0,
+            cut: 'his-girl-friday-1',
+            listing: 'Movie channel (mode-switching scrambler)',
+          },
+        ],
+        [
+          16,
+          {
+            look: SCRAMBLED_ROLLING,
+            tower: { left: -0.55, right: 0.4 },
+            snow: 0.06,
+            mistune: 0.05,
+            cut: 'carnivalofsouls-1',
+            listing: 'Subscription TV (sync replaced by data)',
           },
         ],
       ])
 
       const FIRST = 2
-      const LAST = 13
+      const LAST = 16
       const CHANNELS = Array.from(
         { length: LAST - FIRST + 1 },
         (_, i) => FIRST + i,
@@ -351,6 +407,9 @@
         crtHalation: 0.6,
       }
       const DARK = { vSize: 0.01, crtCutoff: 0.97 }
+      const DECODER = { decoderDb: 10, decoderSkewUs: 2 }
+      const DIMMER_STEPS = 10
+      const DIMMER_HITS = 24
 
       const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
       const between = (lo, hi) => lo + Math.random() * (hi - lo)
@@ -402,6 +461,32 @@
         }),
       ]
 
+      // The decoder undoes only the carrier-gate scrambler. While it is on,
+      // the set locks again, so the look's sync faults go back to the defaults.
+      const LOCK = ['hHold', 'hvSagUs', 'hvRing', 'syncSlicer', 'killThresh']
+      const decodes = patch =>
+        patch.scrambleMode === 3 || patch.scrambleMode === 4
+      const decoderControls = (powered, look) => ({
+        decoderDb: powered ? DECODER.decoderDb : 0,
+        decoderSkewUs: DECODER.decoderSkewUs,
+        ...(decodes(look)
+          ? Object.fromEntries(
+              LOCK.map(k => [
+                k,
+                (powered ? undefined : look[k]) ?? DEFAULT_CONTROLS[k],
+              ]),
+            )
+          : {}),
+      })
+
+      // A triac dimmer fires part way through each mains half-cycle, so a
+      // half-dimmed lamp sprays the most impulses and full or off sprays none.
+      const lampControls = level => ({
+        impulseRate:
+          DIMMER_HITS * Math.sin((Math.PI * level) / DIMMER_STEPS) ** 2,
+        impulseMains: 1,
+      })
+
       const thumped = () =>
         Math.random() < 0.3
           ? {}
@@ -413,6 +498,8 @@
       const status = document.getElementById('status')
       const leftEar = document.getElementById('left')
       const rightEar = document.getElementById('right')
+      const dimmer = document.getElementById('dimmer')
+      const decoderButton = document.getElementById('decoder')
 
       const video = document.createElement('video')
       video.crossOrigin = 'anonymous'
@@ -437,6 +524,7 @@
       let on = true
       let wasOff = false
       let number = FIRST
+      let decoding = false
       let previous = FIRST
       let entry = ''
       let entryTimer = 0
@@ -504,6 +592,8 @@
         const { left, right } = ears()
         document.getElementById('leftOut').textContent = left.toFixed(2)
         document.getElementById('rightOut').textContent = right.toFixed(2)
+        document.getElementById('dimmerOut').textContent = dimmer.value
+        decoderButton.setAttribute('aria-pressed', String(decoding))
         document.querySelectorAll('#listings button').forEach(button => {
           button.setAttribute(
             'aria-current',
@@ -535,6 +625,10 @@
           ...steady,
           ...(station === undefined ? {} : STATION_BUG),
           ...(station === undefined ? OFF_AIR : WEAK),
+          ...decoderControls(decoding, station?.look.patch ?? {}),
+          ...(station === undefined
+            ? { impulseRate: 0 }
+            : lampControls(Number(dimmer.value))),
           ...faults,
         }
         engine.applyControls({ ...DEFAULT_CONTROLS, ...patch })
@@ -705,6 +799,20 @@
         item.append(button)
         listings.append(item)
       }
+
+      dimmer.addEventListener('input', () => {
+        if (on && STATIONS.has(number))
+          engine.applyControls(lampControls(Number(dimmer.value)))
+        render()
+      })
+      decoderButton.addEventListener('click', () => {
+        decoding = !decoding
+        if (on)
+          engine.applyControls(
+            decoderControls(decoding, STATIONS.get(number)?.look.patch ?? {}),
+          )
+        render()
+      })
 
       leftEar.addEventListener('input', aim)
       rightEar.addEventListener('input', aim)
