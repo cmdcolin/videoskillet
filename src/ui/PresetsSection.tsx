@@ -36,6 +36,7 @@ const DRAG_FULL = 120
 
 const HINT_STORE = 'video_feedback_preset_hint_dismissed'
 const ALL_STORE = 'video_feedback_presets_expanded'
+// Names are the default; the tiles are a switch away.
 const TEXT_STORE = 'video_feedback_presets_as_text'
 
 const SHORTLIST_MAX = 8
@@ -480,7 +481,7 @@ export function PresetMatches(props: {
   onMixStart: () => void
   onMix: (name: string, w: number) => void
 }) {
-  const [asText] = usePersistedFlag(TEXT_STORE)
+  const [asText] = usePersistedFlag(TEXT_STORE, true)
   const { noteUse } = useRecentPresets()
   const { favourites } = useFavouritePresets()
   const renderButton = presetButtons({
@@ -516,7 +517,7 @@ export function PresetsSection(props: {
   const [showHelp, setShowHelp] = useState(false)
   const [showDemos, setShowDemos] = useState(false)
   const [showAll, setShowAll] = usePersistedFlag(ALL_STORE)
-  const [asText, setAsText] = usePersistedFlag(TEXT_STORE)
+  const [asText, setAsText] = usePersistedFlag(TEXT_STORE, true)
   const { active } = props
   const bodyRef = useRef<HTMLDivElement>(null)
 
