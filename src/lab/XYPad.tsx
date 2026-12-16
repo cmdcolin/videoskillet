@@ -3,7 +3,7 @@ import { useState } from 'react'
 import styles from './lab.module.css'
 
 import type { ControlKey } from '../core/controls'
-import type { PointerEvent } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
 
 export interface PadAxis {
   key: ControlKey
@@ -25,6 +25,18 @@ const along = ({ min, max }: PadAxis, value: number) =>
 const valueAt = ({ min, max, step }: PadAxis, t: number) =>
   min + Math.round(((max - min) * Math.min(1, Math.max(0, t))) / step) * step
 
+const reading = (axis: PadAxis, value: number) =>
+  `${value.toFixed(axis.step < 0.01 ? 3 : axis.step < 1 ? 2 : 0)} (${axis.low} to ${axis.high})`
+
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowDown: [0, -1],
+  ArrowUp: [0, 1],
+}
+
+// A square that writes two controls at once, one per axis. The arrow keys step
+// each axis by its `step`, and ten steps with Shift held.
 export function XYPad({
   label,
   x,
@@ -49,11 +61,28 @@ export function XYPad({
     })
   }
 
+  const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
+    const arrow = ARROWS[e.key]
+    if (arrow === undefined) return
+    e.preventDefault()
+    setTouched(true)
+    const by = e.shiftKey ? 10 : 1
+    const step = (axis: PadAxis, value: number, d: number) =>
+      valueAt(axis, along(axis, value + d * by * axis.step))
+    onMove({ x: step(x, at.x, arrow[0]), y: step(y, at.y, arrow[1]) })
+  }
+
   return (
     <div
       className={styles.pad}
-      role="group"
+      role="slider"
+      aria-roledescription="pad"
+      tabIndex={0}
       aria-label={label}
+      aria-valuemin={x.min}
+      aria-valuemax={x.max}
+      aria-valuenow={at.x}
+      aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
       data-touched={touched}
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId)
@@ -66,6 +95,7 @@ export function XYPad({
       }}
       onPointerUp={() => setHeld(false)}
       onPointerCancel={() => setHeld(false)}
+      onKeyDown={nudge}
     >
       <span className={styles.axis} data-edge="top">
         {y.high}

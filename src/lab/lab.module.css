@@ -231,6 +231,10 @@
   border-left: 1px solid var(--border-faint);
 }
 
+.main:focus {
+  outline: none;
+}
+
 .main:has(.ears) {
   --set-w: calc((100svh - 11rem) / 1.09);
 }
@@ -465,9 +469,9 @@
 }
 
 .lab .choice button[aria-checked='true'] {
-  border-color: var(--border);
-  background: var(--chosen-bg);
-  color: var(--fg);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
 }
 
 @container (min-width: 46rem) {
@@ -1298,7 +1302,13 @@
   pointer-events: none;
 }
 
-.pad:hover .puck {
+.pad:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pad:hover .puck,
+.pad:focus-visible .puck {
   box-shadow:
     0 0 0 0.45rem color-mix(in srgb, var(--accent) 30%, transparent),
     0 0 0 calc(0.45rem + 1px) var(--accent);
