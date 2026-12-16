@@ -7,10 +7,20 @@ import type { Controls } from '../core/controls'
 import type { Codec } from './hashParams'
 
 // State that starts from the hash param `name` and writes each change back to
-// it, so the address bar always links to what is on screen.
+// it, so the address bar always links to what is on screen. A hash that changes
+// under the page, from Back, Forward or an edited address, sets the state too.
 export function useHashState<T>(name: string, codec: Codec<T>, fallback: T) {
   const [value, setValue] = useState(() => readParamAs(name, codec, fallback))
   const mounted = useRef(false)
+  useEffect(() => {
+    const follow = () => {
+      const asked = readParamAs(name, codec, fallback)
+      setValue(now => (codec.write(now) === codec.write(asked) ? now : asked))
+    }
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [name])
   useEffect(() => {
     if (mounted.current) keepParamAs(name, codec, fallback, value)
     mounted.current = true
