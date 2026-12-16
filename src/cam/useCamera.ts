@@ -16,13 +16,19 @@ const FACING_STORE = 'videoskillet_cam_facing'
 
 const opposite = (f: Facing): Facing => (f === 'user' ? 'environment' : 'user')
 
+// The error a camera that stopped by itself leaves behind.
+export const CAMERA_ENDED = 'camera ended'
+
 export const cameraMessage = (e: unknown): string => {
+  if (e === CAMERA_ENDED)
+    return 'The camera stopped. Another app may have taken it; close that app and try again.'
   if (e instanceof DOMException) {
     if (e.name === 'NotAllowedError')
       return 'Camera access was turned down. Allow it in the browser’s site settings and try again.'
-    if (e.name === 'NotFoundError') return 'No camera was found.'
+    if (e.name === 'NotFoundError')
+      return 'No camera was found. Plug one in and try again, or run the page on colour bars.'
     if (e.name === 'NotReadableError')
-      return 'The camera is in use by another app.'
+      return 'The camera is in use by another app. Close that app and try again.'
   }
   return reason(e)
 }
@@ -143,7 +149,10 @@ export function useCamera(
     // leaves the last frame standing unless something says so.
     got.getVideoTracks()[0]?.addEventListener('ended', () => {
       debugLog(`camera track ended, current: ${stream.current === got}`)
-      if (stream.current === got) setState('off')
+      if (stream.current === got) {
+        setState('error')
+        setError(CAMERA_ENDED)
+      }
     })
     show(opened.video, opened.faces === 'user')
     setStored(opened.faces)

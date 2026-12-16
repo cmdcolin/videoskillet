@@ -426,6 +426,12 @@
   line-height: var(--prose-lh);
   text-align: center;
 }
+.startRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
 .notice p {
   margin: 0 0 12px;
 }

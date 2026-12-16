@@ -534,6 +534,7 @@ export function CamPage(props: { link: CamLink | null }) {
             error={cam.error}
             onCamera={srcA.on === 'camera'}
             onStart={() => picks.startCamera()}
+            onBars={() => picks.putOnA('bars')}
           />
         </div>
       </main>

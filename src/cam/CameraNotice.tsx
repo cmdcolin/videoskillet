@@ -13,6 +13,7 @@ export function CameraNotice(props: {
   error: unknown
   onCamera: boolean
   onStart: () => void
+  onBars: () => void
 }) {
   if (props.rebuilding)
     return <p className={styles.notice}>Reconnecting to the GPU…</p>
@@ -52,9 +53,14 @@ export function CameraNotice(props: {
     return (
       <div className={styles.notice}>
         <p>{cameraMessage(props.error)}</p>
-        <button className={styles.start} onClick={() => props.onStart()}>
-          Try again
-        </button>
+        <div className={styles.startRow}>
+          <button className={styles.start} onClick={() => props.onStart()}>
+            Try again
+          </button>
+          <button className={styles.start} onClick={() => props.onBars()}>
+            Colour bars instead
+          </button>
+        </div>
       </div>
     )
   return null
