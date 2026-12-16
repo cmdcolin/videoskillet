@@ -30,7 +30,7 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
-const SOUNDS = ['Off', ...TRACKS.map(t => t.name), 'Your file', 'Microphone']
+const SOUNDS = ['Off', ...TRACKS.map(t => t.name), 'Audio file', 'Mic']
 const OFF = 0
 const FILE_KEY = OWN + 1
 

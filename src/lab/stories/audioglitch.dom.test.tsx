@@ -111,7 +111,7 @@ describe('the audio story', () => {
     expect(input.accept).toBe('audio/*,video/*')
     const song = new File(['x'], 'song.mp3', { type: 'audio/mpeg' })
     fireEvent.change(input, { target: { files: [song] } })
-    const key = view.getByRole('radio', { name: 'Your file' })
+    const key = view.getByRole('radio', { name: 'Audio file' })
     expect(key.getAttribute('aria-checked')).toBe('true')
     expect(view.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
     const routed = engine.audioState.routeMedia.mock.lastCall?.[0] ?? []
@@ -143,7 +143,7 @@ describe('the audio story', () => {
     act(() => take?.(new File(['x'], 'drop.wav', { type: 'audio/wav' })))
     expect(
       view
-        .getByRole('radio', { name: 'Your file' })
+        .getByRole('radio', { name: 'Audio file' })
         .getAttribute('aria-checked'),
     ).toBe('true')
     expect(view.getByRole('button', { name: 'drop.wav' })).toBeTruthy()
@@ -152,7 +152,7 @@ describe('the audio story', () => {
   test('listens to the microphone and lets it go', async () => {
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
-    const mic = view.getByRole('radio', { name: 'Microphone' })
+    const mic = view.getByRole('radio', { name: 'Mic' })
     fireEvent.click(mic)
     await settle()
     expect(engine.audioState.enableMic).toHaveBeenCalledTimes(1)

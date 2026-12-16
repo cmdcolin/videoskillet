@@ -58,9 +58,9 @@
     <canvas id="screen"></canvas>
     <div class="controls">
       <span id="tracks"></span>
-      <button id="own" type="button" aria-pressed="false">Your file</button>
+      <button id="own" type="button" aria-pressed="false">Audio file</button>
       <button id="own-name" type="button" hidden></button>
-      <button id="mic" type="button" aria-pressed="false">Microphone</button>
+      <button id="mic" type="button" aria-pressed="false">Mic</button>
       <button id="hit" type="button">Bass hit</button>
       <input id="file" type="file" accept="audio/*,video/*" hidden />
     </div>
@@ -342,8 +342,8 @@
       const relabel = () => {
         labels.forEach(label => label())
         ownButton.textContent = own.src
-          ? `${playing === OWN ? '⏸' : '▶'} Your file`
-          : 'Your file'
+          ? `${playing === OWN ? '⏸' : '▶'} Audio file`
+          : 'Audio file'
         ownButton.setAttribute('aria-pressed', String(playing === OWN))
         micButton.setAttribute('aria-pressed', String(playing === MIC))
       }

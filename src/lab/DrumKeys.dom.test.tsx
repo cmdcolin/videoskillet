@@ -37,12 +37,12 @@ test('leaves the loops stopped when Off is chosen again', () => {
   expect(machine.toggleTrack).not.toHaveBeenCalled()
 })
 
-test('asks for a file before Your file can play', () => {
+test('asks for a file before Audio file can play', () => {
   const machine = drums(null)
   const view = render(<DrumKeys drums={machine} />)
   const input = view.container.querySelector('input[type=file]')!
   const asked = vi.spyOn(input as HTMLInputElement, 'click')
-  fireEvent.click(screen.getByRole('radio', { name: 'Your file' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Audio file' }))
   expect(asked).toHaveBeenCalledTimes(1)
   expect(machine.toggleTrack).not.toHaveBeenCalled()
 })
@@ -50,7 +50,7 @@ test('asks for a file before Your file can play', () => {
 test('plays a picked file from its key and names it', () => {
   const machine = drums(null, 'song.mp3')
   render(<DrumKeys drums={machine} />)
-  fireEvent.click(screen.getByRole('radio', { name: 'Your file' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'Audio file' }))
   expect(machine.toggleTrack).toHaveBeenLastCalledWith(2)
   expect(screen.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
 })
