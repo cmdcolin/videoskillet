@@ -76,6 +76,7 @@ export function MixerDesk({
   onSlam: (() => void) | undefined
 }) {
   const [held, setHeld] = useState(false)
+  const [slammed, setSlammed] = useState(false)
   const drop = dropFor(amount)
   const settle = (next: number) =>
     setAmount(Math.round(Math.min(Math.max(next, 0), 1) * 100) / 100)
@@ -116,7 +117,11 @@ export function MixerDesk({
               {
                 label: 'Slam the GAIN knob',
                 box: MIXER_GAIN_KNOB,
-                onPress: onSlam,
+                touched: slammed,
+                onPress: () => {
+                  setSlammed(true)
+                  onSlam()
+                },
               },
             ]
       }

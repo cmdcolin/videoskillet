@@ -14,6 +14,8 @@ export interface Hotspot {
   label: string
   box: Box
   pressed?: boolean
+  // A key the reader has not pressed yet rings until the first press.
+  touched?: boolean
   onPress: () => void
 }
 
@@ -64,6 +66,7 @@ export function PhotoDevice({
           style={percentBox(h.box, size)}
           aria-label={h.label}
           aria-pressed={h.pressed}
+          data-touched={h.touched}
           title={h.label}
           onClick={h.onPress}
         />

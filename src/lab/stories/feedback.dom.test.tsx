@@ -14,7 +14,7 @@ afterEach(() => {
 const oneShots = new Set(['trig', 'pull', 'ring'])
 
 describe('the feedback loop’s hits', () => {
-  test.each(['scrambler', 'colour', 'two-loops', 'held'])(
+  test.each(['scrambler', 'two-loops', 'held'])(
     'every %s hit strikes a one-shot the loop is wearing',
     slug => {
       location.hash = `#story=feedback&loop=${slug}`
@@ -38,20 +38,29 @@ describe('the feedback loop’s hits', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const before = engine.getControls()
-    fireEvent.click(screen.getByRole('button', { name: 'Slam the gain' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Slam the GAIN knob' }))
     expect(engine.getControls()).toEqual(before)
+  })
+
+  test('the colour wire draws no hit row, because the GAIN knob is its hit', () => {
+    render(<FeedbackPanel {...storyProps(fakeEngine())} />)
+    expect(screen.queryByRole('group', { name: 'Hit the loop' })).toBe(null)
+    expect(screen.queryByRole('button', { name: 'Slam the gain' })).toBe(null)
   })
 })
 
 describe('the vision mixer photo', () => {
-  test('the GAIN knob strikes the same slam as the button', () => {
+  test('the GAIN knob strikes a one-shot the colour wire is wearing', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Slam the gain' }))
-    const [button] = engine.fireMod.mock.calls[0] ?? []
-    engine.fireMod.mockClear()
-    fireEvent.click(screen.getByRole('button', { name: 'Slam the GAIN knob' }))
-    expect(engine.fireMod.mock.calls).toEqual([[button]])
+    const knob = screen.getByRole('button', { name: 'Slam the GAIN knob' })
+    expect(knob.dataset.touched).toBe('false')
+    fireEvent.click(knob)
+    expect(knob.dataset.touched).toBe('true')
+    const [id] = engine.fireMod.mock.calls[0] ?? []
+    const struck = engine.getModSlots().find(slot => slot.id === id)
+    expect(struck?.target).toBe('cfbGain')
+    expect(oneShots.has(struck?.source ?? '')).toBe(true)
   })
 
   test.each(['scrambler', 'two-loops', 'held'])(

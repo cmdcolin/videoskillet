@@ -153,7 +153,7 @@
           name: 'Colour wire',
           says: 'Only the colour goes round the loop. The brightness stays live, so colour piles up lap after lap on a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
           pad: [
-            ['cfbLines', 'Colour falls or climbs', -6, 6, 1],
+            ['cfbLines', 'Colour drifts down or up', -6, 6, 1],
             ['cfbGain', 'Loop gain', 1, 1.6, 0.01],
           ],
           patch: {
@@ -223,7 +223,7 @@
           name: 'Scrambler',
           says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes. The two sliders send the stripes up or down and scramble harder.',
           pad: [
-            ['cfbLines', 'Stripes fall or climb', -8, 8, 1],
+            ['cfbLines', 'Stripes drift down or up', -8, 8, 1],
             ['scramble', 'Scrambling', 0.3, 0.9, 0.01],
           ],
           patch: {

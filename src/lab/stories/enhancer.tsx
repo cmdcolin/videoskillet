@@ -28,7 +28,7 @@ const BENDS: readonly Bend[] = [
   {
     slug: 'ringing',
     name: 'Ringing',
-    says: 'The detail resonator is fed back on itself, so every edge rings for longer. A quarter of the way along the fader the ring starts to grow by itself, and the sync pulse at the start of each line sets off bars that build across the picture from the left.',
+    says: 'A jumper feeds the detail resonator back on itself, so every edge rings.',
     patch: {
       enhPeakMHz: 2.2,
       enhPeakQ: 0.78,
@@ -40,14 +40,14 @@ const BENDS: readonly Bend[] = [
   {
     slug: 'sync',
     name: 'Sync from picture',
-    says: 'The stabilizer half of the box slices the signal for sync and stamps a fresh pulse wherever it finds one. With the slice level bent up into the picture, every dark shape counts as sync, so the box stamps black pulses through the picture and the dark shapes tear off to the right.',
+    says: 'The sync slicer is bent up into the picture, so every dark shape counts as sync.',
     patch: { enhSync: 1, enhSliceIre: 45 },
     from: { enhSliceIre: 10 },
   },
   {
     slug: 'snapping',
     name: 'Snapping',
-    says: 'The output is fed back to the input through two stages that each invert, so the feedback is positive. The picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go. Toward the right end of the fader the loop oscillates by itself, and the picture sets where the bars fall.',
+    says: 'Positive feedback from the output snaps the picture to black or white.',
     patch: { enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
     from: { enhLoopGain: 0.85 },
   },

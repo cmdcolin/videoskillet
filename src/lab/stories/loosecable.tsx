@@ -20,7 +20,7 @@ const LEADS = [
   {
     slug: 'svideo',
     name: 'S-video pin',
-    says: 'The luma pin is half out of its springs, so the set gets full colour over a dim picture and weak sync.',
+    says: 'The luma pin is half out of its springs.',
     start: {
       ...DEFAULT_CONTROLS,
       aChromaPin: 0.5,
@@ -41,7 +41,7 @@ const LEADS = [
   {
     slug: 'rca',
     name: 'RCA plug',
-    says: 'The plug hangs on its own weight, so bands of lines lose the centre pin and go black.',
+    says: 'The plug hangs half out of the jack on its own weight.',
     start: { ...DEFAULT_CONTROLS, aConnector: 0.5, aConnectorMode: 0 },
     resets: [
       { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },

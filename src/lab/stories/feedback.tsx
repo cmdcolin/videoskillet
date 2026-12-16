@@ -61,6 +61,7 @@ const PATCHES: readonly {
   x: PadAxis
   y: PadAxis
   hits: readonly Hit[]
+  knob?: Hit
 }[] = [
   {
     slug: 'colour',
@@ -69,12 +70,12 @@ const PATCHES: readonly {
       ...COLOUR_IN_THE_DARK,
       patch: { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.28 },
     },
-    says: 'Only the colour goes round the loop. The brightness stays live, so colour piles up lap after lap on a picture that stays sharp.',
+    says: 'Only the colour goes round the loop.',
     laps: 'colour',
     x: {
       key: 'cfbLines',
-      low: 'colour falls',
-      high: 'colour climbs',
+      low: 'drifts down',
+      high: 'drifts up',
       min: -6,
       max: 6,
       step: 1,
@@ -87,14 +88,15 @@ const PATCHES: readonly {
       max: 1.6,
       step: 0.01,
     },
-    hits: [SLAM_THE_GAIN],
+    hits: [],
+    knob: SLAM_THE_GAIN,
   },
   {
     slug: 'held',
     name: 'Held frame',
     look: HELD_GHOSTS,
     laps: 'echo',
-    says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost.',
+    says: 'The frame store holds a frame and lets it back where the picture is dark.',
     x: {
       key: 'cfbHold',
       low: 'short hold',
@@ -117,7 +119,7 @@ const PATCHES: readonly {
     name: 'Two loops',
     look: WARM_TORN_SHADOWS,
     laps: 'echo',
-    says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes.',
+    says: 'A camera films the monitor over a loop that multiplies the shadows by an oscillator.',
     x: {
       key: 'cfbCarrierKHz',
       low: 'oscillator flat',
@@ -145,11 +147,11 @@ const PATCHES: readonly {
     name: 'Scrambler',
     look: BLINKING_ZEBRA,
     laps: 'echo',
-    says: 'The loop runs over a scrambled channel. Each time the scrambler turns a line negative, the loop returns it a few lines further on, so the shadows fill with stripes.',
+    says: 'The loop returns each line the scrambler inverts a few lines further on.',
     x: {
       key: 'cfbLines',
-      low: 'stripes fall',
-      high: 'stripes climb',
+      low: 'drifts down',
+      high: 'drifts up',
       min: -8,
       max: 8,
       step: 1,
@@ -214,9 +216,12 @@ const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
   y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
 })
 
-const withHits = ({ look, hits }: (typeof PATCHES)[number]) => ({
+const withHits = ({ look, hits, knob }: (typeof PATCHES)[number]) => ({
   patch: look.patch,
-  mod: [...(look.mod ?? []), ...hits.map(hit => hit.slot)],
+  mod: [
+    ...(look.mod ?? []),
+    ...[...hits, ...(knob === undefined ? [] : [knob])].map(hit => hit.slot),
+  ],
 })
 
 const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
@@ -285,25 +290,27 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
         onClick={() => setAt(home)}
       />
       <LapLadder tBar={lap.tBar} gain={lap.gain} what={patch.laps} />
-      <div className={styles.row} role="group" aria-label="Hit the loop">
-        {patch.hits.map(hit => (
-          <button
-            key={hit.name}
-            type="button"
-            onClick={() => engine.fireMod(hit.slot.id)}
-          >
-            {hit.name}
-          </button>
-        ))}
-      </div>
+      {patch.hits.length > 0 && (
+        <div className={styles.row} role="group" aria-label="Hit the loop">
+          {patch.hits.map(hit => (
+            <button
+              key={hit.name}
+              type="button"
+              onClick={() => engine.fireMod(hit.slot.id)}
+            >
+              {hit.name}
+            </button>
+          ))}
+        </div>
+      )}
       <MixerDesk
         amount={amount}
         setAmount={setAmount}
         gain={lap.gain}
         onSlam={
-          patch.slug === 'colour'
-            ? () => engine.fireMod(SLAM_THE_GAIN.slot.id)
-            : undefined
+          patch.knob === undefined
+            ? undefined
+            : () => engine.fireMod(SLAM_THE_GAIN.slot.id)
         }
       />
       <PhotoCredits only={['Vision mixer']} />

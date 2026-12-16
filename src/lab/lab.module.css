@@ -431,7 +431,7 @@
 }
 
 .bendReading {
-  min-height: 7lh;
+  min-height: 2lh;
 }
 
 .row {
@@ -823,9 +823,11 @@
   }
 }
 
-/* The knob and the dimmer slide ring like the ears until first grabbed. */
+/* The knob, the dimmer slide and a photo key that strikes a hit ring like the
+   ears until first used. */
 .knob[data-touched='false']::after,
-.slide[data-touched='false']::after {
+.slide[data-touched='false']::after,
+.lab .hot[data-touched='false']::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -855,7 +857,8 @@
 @media (prefers-reduced-motion: reduce) {
   [data-ears-touched='false'] .ears circle,
   .knob[data-touched='false']::after,
-  .slide[data-touched='false']::after {
+  .slide[data-touched='false']::after,
+  .lab .hot[data-touched='false']::before {
     animation: none;
   }
 }
