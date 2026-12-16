@@ -23,7 +23,7 @@ import {
   type Column,
 } from './diagram'
 import styles from './Diagram.module.css'
-import { unitSuffix } from './format'
+import { withUnit } from './format'
 
 import type { ControlKey } from '../core/controls'
 
@@ -615,7 +615,7 @@ function FoldLine({
   return (
     <button
       className={styles.fold}
-      title={`click to set "${gate.label}" to ${need.fix}${unitSuffix(gate.unit)}`}
+      title={`click to set "${gate.label}" to ${withUnit(String(need.fix), gate.unit)}`}
       onClick={() => writeControl(need.key, need.fix)}
     >
       {count} {need.hint} · click to set

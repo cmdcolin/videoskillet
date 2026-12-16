@@ -5,7 +5,7 @@ import {
   useControlsApi,
   useControlValue,
 } from './ControlsContext'
-import { unitSuffix } from './format'
+import { withUnit } from './format'
 import { SYNCABLE_KEYS } from './midi'
 import { ModRowEditor } from './ModRowEditor'
 import { modPatch } from './modSlots'
@@ -137,7 +137,7 @@ function needsNote(need: SliderNeed, api: ControlsApi) {
   const prereq = sliderFor(need.key)
   return {
     hint: need.hint,
-    title: `does nothing until "${prereq.label}" moves — click to set it to ${need.fix}${unitSuffix(prereq.unit)}`,
+    title: `does nothing until "${prereq.label}" moves — click to set it to ${withUnit(String(need.fix), prereq.unit)}`,
     onFix: () => api.writeControl(need.key, need.fix),
   }
 }

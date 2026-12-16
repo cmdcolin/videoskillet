@@ -9,6 +9,7 @@ import {
   readingChars,
   readingOf,
   unitSuffix,
+  withUnit,
 } from './format'
 
 describe('unitSuffix', () => {
@@ -134,5 +135,15 @@ describe('readingOf', () => {
     expect(readingOf(1, 1, 'lines')).toBe('1 line')
     expect(readingOf(2, 1, 'lines')).toBe('2 lines')
     expect(readingOf(1, 1, 'µs')).toBe('1 µs')
+  })
+})
+
+describe('withUnit', () => {
+  it('reads one of a counted unit in the singular, signed or not', () => {
+    expect(withUnit('1', 'lines')).toBe('1 line')
+    expect(withUnit('+1', 'lines')).toBe('+1 line')
+    expect(withUnit('−1', 'frames')).toBe('−1 frame')
+    expect(withUnit('1.5', 'lines')).toBe('1.5 lines')
+    expect(withUnit('1', 'dB')).toBe('1 dB')
   })
 })

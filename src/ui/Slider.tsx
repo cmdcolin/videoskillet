@@ -9,6 +9,7 @@ import {
   readingChars,
   readingOf,
   unitSuffix,
+  withUnit,
 } from './format'
 import { HelpProse } from './HelpProse'
 import { MenuItem, Popover } from './Popover'
@@ -353,7 +354,7 @@ function Vernier(props: {
   const offset =
     span === undefined
       ? `${card.at > 0 ? '+' : ''}${card.at}¢`
-      : `${signed(formatValue(card.at * win.step, win.step))}${unitSuffix(props.unit)}`
+      : withUnit(signed(formatValue(card.at * win.step, win.step)), props.unit)
   const offsetChars =
     span === undefined
       ? 4
@@ -377,7 +378,7 @@ function Vernier(props: {
       <span className={styles.vernierHead}>
         <span>minor adjustment</span>
         <span className={styles.vernierExact}>
-          {`${card.exact}${unitSuffix(props.unit)}`}
+          {withUnit(card.exact, props.unit)}
         </span>
         <button
           type="button"
@@ -624,7 +625,7 @@ export function Slider(props: {
                 ? 'hide the minor adjustment'
                 : vernier === true
                   ? `minor adjustment — trim ${props.label} in hundredths of a step`
-                  : `minor adjustment — ${props.label} across ${formatValue(vernier.span, vernier.step ?? props.step)}${unitSuffix(props.unit)} in steps of ${formatValue(vernier.step ?? props.step, vernier.step ?? props.step)}${unitSuffix(props.unit)}`
+                  : `minor adjustment — ${props.label} across ${withUnit(formatValue(vernier.span, vernier.step ?? props.step), props.unit)} in steps of ${withUnit(formatValue(vernier.step ?? props.step, vernier.step ?? props.step), props.unit)}`
             }
             className={cx(styles.what, showVernier && styles.whatOn)}
             aria-expanded={showVernier}

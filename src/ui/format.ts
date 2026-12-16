@@ -26,9 +26,12 @@ export const readingOf = (
   choices?: readonly string[],
 ): string => {
   if (choices !== undefined) return choices[Math.round(value)] ?? String(value)
-  const number = formatValue(value, step)
-  return `${number}${unitSuffix(number === '1' ? singular(unit) : unit)}`
+  return withUnit(formatValue(value, step), unit)
 }
+
+// A number already written out, with its unit after it: "1 line", "2 lines".
+export const withUnit = (number: string, unit: string) =>
+  `${number}${unitSuffix(/^[+−-]?1$/.test(number) ? singular(unit) : unit)}`
 
 // A counted unit reads in the singular for one of it ("1 line").
 const COUNTED = new Set(['frames', 'lines', 'rows'])
