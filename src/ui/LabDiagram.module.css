@@ -12,10 +12,6 @@
   margin: var(--space-sm) 0;
 }
 
-.choice > :last-child {
-  flex: 1;
-}
-
 .reset {
   display: inline-flex;
   align-items: center;
@@ -47,6 +43,8 @@
 }
 
 .keysName {
+  flex: none;
+  min-width: 3.8em;
   align-self: center;
   color: var(--fg2);
   font-size: var(--fs-sm);

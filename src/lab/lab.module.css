@@ -451,6 +451,13 @@
   white-space: nowrap;
 }
 
+/* Every choice row in the column sizes its segments to their words, after the
+   row's name, so no row stretches to the column's width. */
+.docs [role='radio'] {
+  flex: 0 0 auto;
+  padding-inline: 8px;
+}
+
 /* The chroma key's Patch line: the patch chips, then Stamp and Clear in the
    same chip style. Stamp takes the chosen fill while a frozen frame is held. */
 .patchLine {
@@ -458,10 +465,6 @@
   flex-wrap: wrap;
   align-items: center;
   column-gap: 2px;
-}
-
-.patchLine > :first-child {
-  flex: 1 1 auto;
 }
 
 .storeKey {
@@ -473,35 +476,19 @@
   composes: on from '../ui/ToggleButtonGroup.module.css';
 }
 
-.patchLine [role='radio'] {
-  flex: 1 1 auto;
-}
-
 .patchLine .storeKey {
   flex: 0 0 auto;
-  padding-inline: 10px;
+  padding-inline: 8px;
 }
 
-/* At phone width the deck B chips size to their names and wrap onto a second
-   line, so "flamenco" fits its chip. */
-@media (max-width: 480px) {
-  .deckB [role='radiogroup'] {
-    flex-wrap: wrap;
-  }
-
-  .deckB [role='radio'] {
-    flex: 1 1 auto;
-    padding-inline: 3px;
-  }
-}
-
+/* Every story but the remote shares one template, so the set keeps its size
+   and the column its place when the reader moves between stories. */
 @container (min-width: 46rem) {
   .body {
     display: grid;
-    grid-template-columns: minmax(0, max(20rem, var(--set-w))) minmax(
-        18rem,
-        26rem
-      );
+    grid-template-columns:
+      minmax(20rem, max(20rem, var(--set-w)))
+      minmax(18rem, 30rem);
     align-items: start;
   }
 
@@ -516,10 +503,11 @@
     top: var(--space-md);
   }
 
-  .body:has(.drawing) {
-    grid-template-columns:
-      minmax(0, max(20rem, var(--set-w)))
-      minmax(0, 44rem);
+  /* A drawing fills the column like any other story's controls. */
+  .body > .docs:has(.drawing) {
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
   }
 }
 
@@ -1084,6 +1072,21 @@
   margin: 4px 0 0;
   color: var(--fg3);
   font-size: var(--fs-xs);
+}
+
+/* Every credit on the page, in one quiet line at the foot of the column. */
+.credits {
+  margin: var(--space-md) 0 0;
+  color: var(--fg3);
+  font-size: var(--fs-xs);
+}
+
+.credits:empty {
+  display: none;
+}
+
+.credits > span + span::before {
+  content: ' · ';
 }
 
 .perch {

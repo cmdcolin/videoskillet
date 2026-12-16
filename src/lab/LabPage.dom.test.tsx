@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine } from './fakeEngine'
@@ -93,6 +100,25 @@ describe('photo credits', () => {
     if (story !== 'feedback')
       expect(screen.queryByRole('link', { name: 'grm_wnr' })).toBeNull()
   })
+
+  test.each(['clicker', 'feedback', 'dirtymixer'])(
+    'gather every credit of the %s story in one line at the foot of the column',
+    story => {
+      location.hash = `#story=${story}`
+      render(<LabPage />)
+      const line = screen.getByRole('link', { name: 'Metoc' }).closest('p')!
+      expect(line.parentElement!.lastElementChild).toBe(line)
+      expect(
+        within(line).getByRole('link', { name: 'SarniaMD2002' }),
+      ).toBeDefined()
+      expect(line.textContent).toMatch(/^Set photo: SarniaMD2002, CC0/)
+      expect(
+        document.querySelectorAll('a[href*="commons.wikimedia"]'),
+      ).toHaveLength(
+        line.querySelectorAll('a[href*="commons.wikimedia"]').length,
+      )
+    },
+  )
 })
 
 describe('the lab address', () => {

@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
@@ -19,6 +18,7 @@ import { useNotice } from '../notice'
 import { benchFromHash, useHashState } from '../useHashState'
 import { CLIPS, NEBULA_CREDIT, NEBULA_FILE } from './chromakeyClips'
 import { DrawingBench } from './DrawingPanel'
+import { Credit } from './photoCredits'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
@@ -335,7 +335,7 @@ function DeckB({
 
   return (
     <>
-      <div className={styles.deckB}>
+      <div>
         <LabChoice
           name="Deck B"
           options={[...CLIPS.map(c => c.label), ...OWN]}
@@ -470,27 +470,7 @@ function StoreKeys({
   )
 }
 
-// The deck credits go in the note line under the set, which the page hides
-// while deck A shows your own picture. The panel keeps them then.
-function useNoteShown(note: HTMLElement | null) {
-  const [shown, setShown] = useState(note !== null && !note.hidden)
-  useEffect(() => {
-    const look = () => setShown(note !== null && !note.hidden)
-    look()
-    const watch = new MutationObserver(look)
-    if (note !== null)
-      watch.observe(note, { attributes: true, attributeFilter: ['hidden'] })
-    return () => watch.disconnect()
-  }, [note])
-  return shown
-}
-
-export function ChromakeyPanel({
-  engine,
-  showPicture,
-  onWhack,
-  note,
-}: StoryProps) {
+export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
   useBackdrop(NEBULA, showPicture)
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
@@ -562,7 +542,6 @@ export function ChromakeyPanel({
       </span>
     </>
   )
-  const noteShown = useNoteShown(note)
   return (
     <>
       <DrawingBench
@@ -623,11 +602,7 @@ export function ChromakeyPanel({
           )}
         </PatchBench>
       </DrawingBench>
-      {noteShown && note !== null ? (
-        createPortal(credits, note)
-      ) : (
-        <p className={styles.credit}>{credits}</p>
-      )}
+      <Credit>{credits}</Credit>
     </>
   )
 }

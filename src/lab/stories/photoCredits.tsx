@@ -1,4 +1,9 @@
-import styles from '../lab.module.css'
+import { use } from 'react'
+import { createPortal } from 'react-dom'
+
+import { CreditsLine } from '../creditsLine'
+
+import type { ReactNode } from 'react'
 
 const BY_SA_4 = {
   name: 'CC BY-SA 4.0',
@@ -48,18 +53,20 @@ const PHOTOS = [
 
 export type PhotoName = (typeof PHOTOS)[number]['what']
 
+// One credit, drawn in the page's credits line.
+export function Credit({ children }: { children: ReactNode }) {
+  const line = use(CreditsLine)
+  return line === null ? null : createPortal(<span>{children}</span>, line)
+}
+
 // Each page credits the photos it shows, and only those.
 export function PhotoCredits({ only }: { only: readonly PhotoName[] }) {
-  return (
-    <p className={styles.credit}>
-      {PHOTOS.filter(({ what }) => only.includes(what)).map(
-        ({ what, author, page, licence }) => (
-          <span key={what}>
-            {what}: <a href={page}>{author}</a>,{' '}
-            <a href={licence.url}>{licence.name}</a>
-          </span>
-        ),
-      )}
-    </p>
+  return PHOTOS.filter(({ what }) => only.includes(what)).map(
+    ({ what, author, page, licence }) => (
+      <Credit key={what}>
+        {what}: <a href={page}>{author}</a>,{' '}
+        <a href={licence.url}>{licence.name}</a>
+      </Credit>
+    ),
   )
 }

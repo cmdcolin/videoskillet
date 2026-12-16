@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { CreditsLine } from '../creditsLine'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { ChromakeyPanel } from './chromakey'
 
@@ -45,6 +46,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  document.body.replaceChildren()
   cutting.opens = () => Promise.resolve(() => {})
   vi.useRealTimers()
   vi.unstubAllGlobals()
@@ -52,7 +54,13 @@ afterEach(() => {
 
 const opened = () => {
   const engine = fakeEngine()
-  render(<ChromakeyPanel {...storyProps(engine)} />)
+  const credits = document.createElement('p')
+  document.body.append(credits)
+  render(
+    <CreditsLine value={credits}>
+      <ChromakeyPanel {...storyProps(engine)} />
+    </CreditsLine>,
+  )
   return engine
 }
 
@@ -289,18 +297,20 @@ describe('the chroma key story', () => {
     expect(engine.getControls().bKeyFill).toBe(0)
   })
 
-  test('the deck credits go in the note under the set while it shows', async () => {
+  test('the clip credits go in the page credits, not the note under the set', () => {
     const note = document.createElement('span')
-    document.body.append(note)
-    render(<ChromakeyPanel {...storyProps(fakeEngine())} note={note} />)
-    expect(note.textContent).toMatch(/Ribbon gymnast from/)
-    await act(async () => {
-      note.hidden = true
-      await Promise.resolve()
-    })
+    const credits = document.createElement('p')
+    document.body.append(note, credits)
+    render(
+      <CreditsLine value={credits}>
+        <ChromakeyPanel {...storyProps(fakeEngine())} note={note} />
+      </CreditsLine>,
+    )
+    expect(credits.textContent).toMatch(/Ribbon gymnast from/)
+    expect(credits.textContent).toMatch(/Cosmic Cliffs/)
     expect(note.textContent).toBe('')
-    expect(screen.getByText(/Ribbon gymnast from/)).toBeTruthy()
     note.remove()
+    credits.remove()
   })
 
   test('deck B opens on the ribbon gymnast and credits her clip', () => {

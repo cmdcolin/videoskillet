@@ -4,6 +4,7 @@ import { ToggleButtonGroup } from '../ui/LabDiagram'
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
+import { Credit } from './stories/photoCredits'
 
 import type { Ears } from './aerial'
 import type {
@@ -229,17 +230,17 @@ export function TvSet({
             small
             onChange={i => choose(SETS[i]!.name)}
           />
-          {credit === null ? null : (
-            <span>
-              photo <a href={credit.page}>{credit.author}</a>,{' '}
-              {credit.licenceUrl === undefined ? (
-                credit.licence
-              ) : (
-                <a href={credit.licenceUrl}>{credit.licence}</a>
-              )}
-            </span>
-          )}
         </div>
+        {credit === null ? null : (
+          <Credit>
+            Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
+            {credit.licenceUrl === undefined ? (
+              credit.licence
+            ) : (
+              <a href={credit.licenceUrl}>{credit.licence}</a>
+            )}
+          </Credit>
+        )}
       </div>
     </div>
   )

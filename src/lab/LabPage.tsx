@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
 import { CodePanel, CodeToggle } from './CodePanel'
+import { CreditsLine } from './creditsLine'
 import {
   numberCodec,
   pointCodec,
@@ -78,6 +79,7 @@ export function LabPage() {
   const [sound, setSound] = useState(false)
   const [perch, setPerch] = useState<HTMLElement | null>(null)
   const [note, setNote] = useState<HTMLElement | null>(null)
+  const [credits, setCredits] = useState<HTMLElement | null>(null)
   const [menu, setMenu] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
   const [code, setCode] = useState(codeOpenAtStart)
@@ -217,117 +219,167 @@ export function LabPage() {
 
   return (
     <NoticeContext value={setWarning}>
-      <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
-        <nav className={styles.sidebar} aria-label="Experiments">
-          <div className={styles.sideHead}>
-            <p className={styles.title}>
-              <svg
-                className={styles.flask}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
+      <CreditsLine value={credits}>
+        <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
+          <nav className={styles.sidebar} aria-label="Experiments">
+            <div className={styles.sideHead}>
+              <p className={styles.title}>
+                <svg
+                  className={styles.flask}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
+                </svg>
+                Lab
+              </p>
+              <button
+                type="button"
+                className={styles.menuToggle}
+                aria-expanded={menu}
+                aria-controls="lab-stories"
+                onClick={() => setMenu(m => !m)}
               >
-                <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
-              </svg>
-              Lab
+                Experiments
+              </button>
+            </div>
+            <p className={styles.lede}>
+              Standalone uses of the videoskillet engine.
             </p>
-            <button
-              type="button"
-              className={styles.menuToggle}
-              aria-expanded={menu}
-              aria-controls="lab-stories"
-              onClick={() => setMenu(m => !m)}
-            >
-              Experiments
-            </button>
-          </div>
-          <p className={styles.lede}>
-            Standalone uses of the videoskillet engine.
-          </p>
-          <div id="lab-stories" className={styles.groups} data-open={menu}>
-            {GROUPS.map(group => (
-              <div key={group} className={styles.group}>
-                <h2 className={styles.groupTitle}>{group}</h2>
-                <ul className={styles.stories}>
-                  {STORIES.filter(s => s.group === group).map(s => (
-                    <li key={s.id}>
-                      <a
-                        href={storyHash(s.id)}
-                        aria-current={s.id === story.id ? 'page' : undefined}
-                        onClick={e => {
-                          e.preventDefault()
-                          location.hash = storyHash(s.id)
-                          setMenu(false)
-                        }}
-                      >
-                        <span className={styles.storyName}>{s.name}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </nav>
-        <main id="experiment" className={styles.main} tabIndex={-1}>
-          <header className={styles.storyHead}>
-            <h1>{story.name}</h1>
-            <CodeToggle open={code} onToggle={toggleCode} />
-          </header>
-          <div
-            className={styles.body}
-            data-ears-touched={earsTouched}
-            onDragOver={e => e.preventDefault()}
-            onDrop={e => {
-              const file = e.dataTransfer.files[0]
-              if (file !== undefined) {
-                e.preventDefault()
-                openFile(file)
-              }
-            }}
-          >
-            <TvSet
-              antenna={
-                drives || story.aerial === true
-                  ? { ears, onEars: setEars }
-                  : undefined
-              }
-              onPerch={setPerch}
-              onNote={setNote}
-              picker={<PictureChoice own={own} />}
-              appHref={() =>
-                engine === null
-                  ? null
-                  : appLink(
-                      on || kept.current === null
-                        ? engine.getControls()
-                        : kept.current,
-                      document.baseURI,
-                    )
-              }
-              ownPicture={own.from !== 'station'}
-              power={{
-                on,
-                onPower: () => {
-                  if (drives) {
-                    power(o => !o)
-                    setSound(true)
-                  } else {
-                    flipSet()
-                  }
-                },
+            <div id="lab-stories" className={styles.groups} data-open={menu}>
+              {GROUPS.map(group => (
+                <div key={group} className={styles.group}>
+                  <h2 className={styles.groupTitle}>{group}</h2>
+                  <ul className={styles.stories}>
+                    {STORIES.filter(s => s.group === group).map(s => (
+                      <li key={s.id}>
+                        <a
+                          href={storyHash(s.id)}
+                          aria-current={s.id === story.id ? 'page' : undefined}
+                          onClick={e => {
+                            e.preventDefault()
+                            location.hash = storyHash(s.id)
+                            setMenu(false)
+                          }}
+                        >
+                          <span className={styles.storyName}>{s.name}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </nav>
+          <main id="experiment" className={styles.main} tabIndex={-1}>
+            <header className={styles.storyHead}>
+              <h1>{story.name}</h1>
+              <CodeToggle open={code} onToggle={toggleCode} />
+            </header>
+            <div
+              className={styles.body}
+              data-ears-touched={earsTouched}
+              onDragOver={e => e.preventDefault()}
+              onDrop={e => {
+                const file = e.dataTransfer.files[0]
+                if (file !== undefined) {
+                  e.preventDefault()
+                  openFile(file)
+                }
               }}
             >
-              <div className={styles.stage}>
-                <canvas ref={canvasRef} className={styles.canvas} />
-                {mallet.element}
-                {engine !== null && story.Stage !== undefined ? (
-                  <story.Stage
-                    key={`${story.id}-${visit}`}
+              <TvSet
+                antenna={
+                  drives || story.aerial === true
+                    ? { ears, onEars: setEars }
+                    : undefined
+                }
+                onPerch={setPerch}
+                onNote={setNote}
+                picker={<PictureChoice own={own} />}
+                appHref={() =>
+                  engine === null
+                    ? null
+                    : appLink(
+                        on || kept.current === null
+                          ? engine.getControls()
+                          : kept.current,
+                        document.baseURI,
+                      )
+                }
+                ownPicture={own.from !== 'station'}
+                power={{
+                  on,
+                  onPower: () => {
+                    if (drives) {
+                      power(o => !o)
+                      setSound(true)
+                    } else {
+                      flipSet()
+                    }
+                  },
+                }}
+              >
+                <div className={styles.stage}>
+                  <canvas ref={canvasRef} className={styles.canvas} />
+                  {mallet.element}
+                  {engine !== null && story.Stage !== undefined ? (
+                    <story.Stage
+                      key={`${story.id}-${visit}`}
+                      engine={engine}
+                      showPicture={show}
+                      ears={ears}
+                      on={on}
+                      setOn={power}
+                      sound={sound}
+                      setSound={setSound}
+                      perch={perch}
+                      note={note}
+                      onWhack={onWhack}
+                      onSoundFile={onSoundFile}
+                      own={ownOnB ? onB : null}
+                    />
+                  ) : null}
+                  {rebuilding === null ? null : (
+                    <p className={styles.notice}>Replacing the GPU device…</p>
+                  )}
+                  {warning === null ? null : (
+                    <p className={styles.notice} role="status">
+                      {warning}{' '}
+                      {warning === PICTURE_FAILED ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setWarning(null)
+                            setVisit(v => v + 1)
+                          }}
+                        >
+                          Try again
+                        </button>
+                      ) : (
+                        <button type="button" onClick={() => setWarning(null)}>
+                          OK
+                        </button>
+                      )}
+                    </p>
+                  )}
+                  {fatal === null ? null : (
+                    <div className={styles.fatal}>
+                      <h2>{fatal.title}</h2>
+                      <p>{fatal.body}</p>
+                    </div>
+                  )}
+                </div>
+              </TvSet>
+              <div className={styles.docs} inert={!drives && !on}>
+                {engine !== null && story.Panel !== undefined ? (
+                  <story.Panel
+                    key={`${story.id}-${visit}-panel`}
                     engine={engine}
                     showPicture={show}
                     ears={ears}
@@ -342,88 +394,41 @@ export function LabPage() {
                     own={ownOnB ? onB : null}
                   />
                 ) : null}
-                {rebuilding === null ? null : (
-                  <p className={styles.notice}>Replacing the GPU device…</p>
-                )}
-                {warning === null ? null : (
-                  <p className={styles.notice} role="status">
-                    {warning}{' '}
-                    {warning === PICTURE_FAILED ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setWarning(null)
-                          setVisit(v => v + 1)
-                        }}
-                      >
-                        Try again
-                      </button>
-                    ) : (
-                      <button type="button" onClick={() => setWarning(null)}>
-                        OK
-                      </button>
-                    )}
-                  </p>
-                )}
-                {fatal === null ? null : (
-                  <div className={styles.fatal}>
-                    <h2>{fatal.title}</h2>
-                    <p>{fatal.body}</p>
-                  </div>
-                )}
+                <details key={story.id} className={styles.about}>
+                  <summary>How it works</summary>
+                  {story.says.split('\n\n').map(paragraph => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                  {story.reading === undefined ? null : (
+                    <>
+                      <h3 className={styles.readingTitle}>Read more</h3>
+                      <ul className={styles.reading}>
+                        {story.reading.map(r => (
+                          <li key={r.url}>
+                            <a href={r.url} target="_blank" rel="noreferrer">
+                              {r.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </details>
+                {drives ? null : <PhotoCredits only={['Mallet']} />}
+                <p ref={setCredits} className={styles.credits} />
               </div>
-            </TvSet>
-            <div className={styles.docs} inert={!drives && !on}>
-              {engine !== null && story.Panel !== undefined ? (
-                <story.Panel
-                  key={`${story.id}-${visit}-panel`}
-                  engine={engine}
-                  showPicture={show}
-                  ears={ears}
-                  on={on}
-                  setOn={power}
-                  sound={sound}
-                  setSound={setSound}
-                  perch={perch}
-                  note={note}
-                  onWhack={onWhack}
-                  onSoundFile={onSoundFile}
-                  own={ownOnB ? onB : null}
-                />
-              ) : null}
-              <details key={story.id} className={styles.about}>
-                <summary>How it works</summary>
-                {story.says.split('\n\n').map(paragraph => (
-                  <p key={paragraph}>{paragraph}</p>
-                ))}
-                {story.reading === undefined ? null : (
-                  <>
-                    <h3 className={styles.readingTitle}>Read more</h3>
-                    <ul className={styles.reading}>
-                      {story.reading.map(r => (
-                        <li key={r.url}>
-                          <a href={r.url} target="_blank" rel="noreferrer">
-                            {r.title}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-              </details>
-              {drives ? null : <PhotoCredits only={['Mallet']} />}
             </div>
-          </div>
-        </main>
-        {code ? (
-          <CodePanel
-            engine={engine}
-            id={story.id}
-            source={source}
-            onClose={toggleCode}
-          />
-        ) : null}
-      </div>
+          </main>
+          {code ? (
+            <CodePanel
+              engine={engine}
+              id={story.id}
+              source={source}
+              onClose={toggleCode}
+            />
+          ) : null}
+        </div>
+      </CreditsLine>
     </NoticeContext>
   )
 }
