@@ -236,6 +236,18 @@ by more than half a pixel. `--btn-pad-y` and `--btn-lh` in `theme.css` set the
 shared box, and a button that builds its own padding is the one this catches.
 
 ```
+node scripts/hovercheck.mjs [url] [dwellMs]
+```
+
+It hovers each gallery card on the landing page in a fresh Firefox profile and
+reports how long each clip took to start, and which cards were still showing
+their still when the pointer moved on. The clips come from CloudFront, so the
+numbers depend on the connection: compare two arms on the same machine, one
+after the other. A gallery change that looked harmless once missed 13 cards of
+20 here, against none for the code it replaced. It reports rather than passes,
+so `pnpm harnesses` leaves it out.
+
+```
 node scripts/bandcheck.mjs [port]
 ```
 
