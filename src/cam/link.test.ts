@@ -7,7 +7,14 @@ import { MIX_SHELF } from './looks'
 
 import type { CamLink } from './link'
 
-const BLANK = { base: null, look: null, layers: {}, tweaks: {}, mix: null }
+const BLANK = {
+  base: null,
+  look: null,
+  layers: {},
+  tweaks: {},
+  hue: null,
+  mix: null,
+}
 const roundTrip = (link: CamLink) =>
   readLink(`?${writeLink(link, link.b).toString()}`)
 
@@ -49,6 +56,16 @@ describe('a camera link', () => {
       b: 'bars',
       mix: link.mix,
     })
+  })
+
+  it("carries where a tap aimed the look's key", () => {
+    const link: CamLink = {
+      ...BLANK,
+      look: { name: 'pictureSearch', strength: 1, rolled: false },
+      hue: 120,
+      b: null,
+    }
+    expect(roundTrip(link)?.hue).toBe(120)
   })
 
   it('drops a name that is no preset, and a mix look while B is empty', () => {

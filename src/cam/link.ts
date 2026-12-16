@@ -17,6 +17,8 @@ export interface CamLink {
   look: Look | null
   layers: Layers
   tweaks: Partial<Controls>
+  // Where a tap aimed the look's keyer.
+  hue: number | null
   mix: Mix | null
   b: Pattern | null
 }
@@ -39,6 +41,8 @@ export function readLink(search: string): CamLink | null {
     b === null || mixMode === undefined
       ? null
       : { mode: mixMode, fader: weight(fader) }
+  const aimed = Number(q.get('hue') ?? Number.NaN)
+  const hue = Number.isFinite(aimed) ? aimed : null
   const usable = (name: string) =>
     PRESET_BY_NAME.has(name) && (b !== null || !mixesItself(name))
   const named = q.get('look')
@@ -56,6 +60,7 @@ export function readLink(search: string): CamLink | null {
           : null,
       layers,
       tweaks: parseSet(q.get('tweak') ?? ''),
+      hue,
       mix,
       b,
     }
@@ -72,13 +77,14 @@ export function readLink(search: string): CamLink | null {
       look: null,
       layers: {},
       tweaks: {},
+      hue: null,
       mix,
       b,
     }
   }
   // The camera with a pattern mixed in on B and nothing else.
   if (b !== null) {
-    return { base: null, look: null, layers: {}, tweaks: {}, mix, b }
+    return { base: null, look: null, layers: {}, tweaks: {}, hue: null, mix, b }
   }
   return null
 }
@@ -107,6 +113,7 @@ export function writeLink(
       k => `${k}:${short(tweaks[k] ?? 0)}`,
     )
     if (set.length > 0) q.set('tweak', set.join(','))
+    if (look !== null && scene.hue !== null) q.set('hue', short(scene.hue))
   }
   if (b !== null && (q.size > 0 || mix !== null)) {
     q.set('srcb', b)

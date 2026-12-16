@@ -94,6 +94,7 @@ const firstScene = (link: CamLink | null): Scene =>
         look: link.look,
         layers: link.layers,
         tweaks: link.tweaks,
+        hue: link.hue,
         mix: link.mix,
         keyer: null,
       }
