@@ -122,6 +122,7 @@ export function MixerDesk({
       }
       className={styles.mixerBox}
       help={HELP}
+      helpLabel="What is the vision mixer?"
     >
       <img
         className={styles.mixerPart}

@@ -35,6 +35,7 @@ export function PhotoDevice({
   hotspots,
   className,
   help,
+  helpLabel,
   children,
 }: {
   src: string
@@ -42,6 +43,7 @@ export function PhotoDevice({
   hotspots: readonly Hotspot[]
   className: string | undefined
   help: string
+  helpLabel: string
   children?: ReactNode
 }) {
   return (
@@ -51,7 +53,7 @@ export function PhotoDevice({
     >
       <img src={src} alt="" draggable={false} decoding="async" />
       <span className={styles.photoHelp}>
-        <Help>{help}</Help>
+        <Help label={helpLabel}>{help}</Help>
       </span>
       {children}
       {hotspots.map(h => (

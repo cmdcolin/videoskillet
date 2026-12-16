@@ -76,6 +76,7 @@ export function Dimmer({
       hotspots={[]}
       className={styles.dimmerBox}
       help={HELP}
+      helpLabel="What is the dimmer?"
     >
       <div
         className={styles.slide}

@@ -86,6 +86,7 @@ export function CableBox({
         hotspots={[]}
         className={styles.decoderBox}
         help={HELP}
+        helpLabel="What is the decoder?"
       >
         <div
           className={styles.knob}

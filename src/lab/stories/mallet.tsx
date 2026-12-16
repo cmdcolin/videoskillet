@@ -67,7 +67,7 @@ export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
             >
               <img src={mallet} alt="" draggable={false} />
             </button>
-            <Help>
+            <Help label="What is the mallet?">
               A rubber mallet for knocking the set. The jolt can knock parts
               loose, which can fix the picture or make it worse.
             </Help>

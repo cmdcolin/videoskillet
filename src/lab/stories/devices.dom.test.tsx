@@ -190,7 +190,9 @@ describe('the help buttons', () => {
         toggle={vi.fn()}
       />,
     )
-    const [first] = screen.getAllByRole('button', { name: 'What is this?' })
+    const [first] = screen.getAllByRole('button', {
+      name: 'What is the decoder?',
+    })
     fireEvent.click(first!)
     expect(screen.getAllByRole('note')).toHaveLength(1)
     fireEvent.keyDown(window, { key: 'Escape' })

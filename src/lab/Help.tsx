@@ -2,7 +2,10 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import styles from './lab.module.css'
 
-export function Help({ children }: { children: string }) {
+// A ? button that opens a note about one thing on the page. `label` names that
+// thing as a question, such as "What is the mallet?", so each button says what
+// it explains.
+export function Help({ label, children }: { label: string; children: string }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const wrap = useRef<HTMLSpanElement>(null)
@@ -30,7 +33,7 @@ export function Help({ children }: { children: string }) {
       <button
         type="button"
         className={styles.helpButton}
-        aria-label="What is this?"
+        aria-label={label}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(o => !o)}

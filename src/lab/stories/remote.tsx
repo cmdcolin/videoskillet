@@ -145,6 +145,7 @@ export function Remote({
       hotspots={hotspots}
       className={styles.remoteBody}
       help={HELP}
+      helpLabel="What is the remote?"
     />
   )
 }
