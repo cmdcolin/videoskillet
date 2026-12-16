@@ -327,7 +327,8 @@ export function CamPage(props: { link: CamLink | null }) {
     const at = look === null || look.rolled ? 0 : order.indexOf(look.name)
     const name =
       order[(Math.max(at, 0) + dir + order.length) % order.length] ?? null
-    sc.land(name === null ? null : { name, strength: 1, rolled: false })
+    if (name === null) sc.passNormal()
+    else sc.land({ name, strength: 1, rolled: false })
     announce(
       name === null
         ? 'normal'
@@ -393,6 +394,7 @@ export function CamPage(props: { link: CamLink | null }) {
   const cameraUp = srcA.on === 'camera' && cam.state === 'on'
   const on = srcA.on !== 'camera' || cam.state === 'on'
   const tweaked = Object.keys(scene.tweaks).length > 0
+  const onNow = onList(scene, second)
   const ownedMixer = mixerOwned(scene)
   const busy = second.left > 0 || second.opening || shutter.recording
   const showHelp = help
@@ -561,7 +563,7 @@ export function CamPage(props: { link: CamLink | null }) {
               shelves={shelves}
               shelf={shelf}
               faults={faults}
-              normal={look === null && linked === null}
+              normal={onNow.length === 0}
               look={look}
               layers={scene.layers}
               tweaked={tweaked}
@@ -577,7 +579,7 @@ export function CamPage(props: { link: CamLink | null }) {
               onPick={name => pick(name)}
               onWeigh={(name, w) => sc.weigh(name, w)}
               on={{
-                items: onList(scene, second),
+                items: onNow,
                 onGo: goTo,
                 onOff: takeOff,
               }}

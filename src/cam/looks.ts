@@ -410,7 +410,7 @@ const SLIDER_BY_NAME = new Map<string, SliderDef>(SLIDER_BY_KEY)
 // The controls the tune sheet shows for a look: the ones its preset sets, in
 // the preset's order, then the set's own.
 export function lookKnobs(look: Look | null, layers: Layers = {}): SliderDef[] {
-  const names = [...(look === null ? [] : [look.name]), ...Object.keys(layers)]
+  const names = [...(look === null ? [] : [look.name]), ...stacked(layers)]
   const keys = [
     ...names.flatMap(n => Object.keys(PRESET_BY_NAME.get(n)?.patch ?? {})),
     ...SET_KNOBS,

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 
-import { lookKnobs, rollLook, stacked } from './looks'
+import { lookKnobs, mixesItself, rollLook, stacked } from './looks'
 import { pickRoll, rollStack, rollTweaks } from './roll'
 import { CLEAN, boardOf, mixerOwned, without } from './scene'
 import { banked, changesStep, restored } from './undo'
@@ -116,13 +116,14 @@ export function useScene(
     paint({ layers: without(ref.current.layers, name) })
 
   // Takes the look off and puts the first look stacked on it up in its place,
-  // at the weight it had. With nothing stacked, the picture goes to normal.
+  // at the weight it had. The moved knobs stay, since they have a chip of
+  // their own.
   const lift = () => {
     const cur = ref.current
     const next = stacked(cur.layers).find(n => n !== cur.look?.name)
     paint(
       next === undefined
-        ? CLEAN
+        ? { look: null, hue: null }
         : {
             look: {
               name: next,
@@ -134,6 +135,11 @@ export function useScene(
           },
     )
   }
+
+  // A swipe onto normal takes the look off and leaves what is stacked, so a
+  // passing swipe never clears the stack. The normal tile clears it all.
+  const passNormal = () =>
+    paint({ base: null, look: null, tweaks: {}, hue: null })
 
   const roll = (pool: readonly string[]) => {
     const cur = ref.current
@@ -173,13 +179,25 @@ export function useScene(
     })
 
   // The mixer's own modes take the mixer back from a look that set it, and
-  // from the chroma keyer.
-  const mixWith = (mix: Mix | null) =>
-    paint(
-      mixerOwned(ref.current)
-        ? { ...CLEAN, mix, keyer: null }
-        : { mix, keyer: null },
-    )
+  // from the chroma keyer. Only the looks that set the mixer come off, and the
+  // rest of the stack and the knobs stay.
+  const mixWith = (mix: Mix | null) => {
+    const cur = ref.current
+    if (!mixerOwned(cur)) {
+      paint({ mix, keyer: null })
+      return
+    }
+    const lookOff = cur.look !== null && mixesItself(cur.look.name)
+    paint({
+      look: lookOff ? null : cur.look,
+      layers: Object.fromEntries(
+        Object.entries(cur.layers).filter(([n]) => !mixesItself(n)),
+      ),
+      hue: lookOff ? null : cur.hue,
+      mix,
+      keyer: null,
+    })
+  }
 
   // Throws the fader to the other end, while the mixer is the page's own.
   const throwFader = () => {
@@ -201,6 +219,7 @@ export function useScene(
     layer,
     drop,
     lift,
+    passNormal,
     roll,
     turnKnob,
     resetKnobs,

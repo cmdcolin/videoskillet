@@ -79,13 +79,29 @@ it('shows what is on in place of the tip, and takes one thing off', () => {
   expect(onOff).toHaveBeenCalledWith(items[1])
 })
 
-it('keeps the tip while one thing is on', () => {
+it('keeps the tip while the look alone is on', () => {
+  strip(false, vi.fn(), {
+    items: [
+      {
+        kind: 'look',
+        name: 'pictureSearch',
+        label: 'picture search',
+        weight: 1,
+      },
+    ],
+    onGo: () => {},
+    onOff: () => {},
+  })
+  expect(screen.getByText(/to fade it in/)).toBeTruthy()
+})
+
+it('shows one thing that is not the look, such as moved knobs', () => {
   strip(false, vi.fn(), {
     items: [{ kind: 'knobs', label: 'knobs' }],
     onGo: () => {},
     onOff: () => {},
   })
-  expect(screen.getByText(/to fade it in/)).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'take knobs off' })).toBeTruthy()
 })
 
 it('marks a tab that holds a stacked look', () => {

@@ -76,13 +76,17 @@ export function readLink(search: string): CamLink | null {
       b,
     }
   }
+  // The camera with a pattern mixed in on B and nothing else.
+  if (b !== null) {
+    return { base: null, look: null, layers: {}, tweaks: {}, mix, b }
+  }
   return null
 }
 
 const short = (v: number): string => String(+v.toFixed(6))
 
 // The link's parameters for what is up, read back by `readLink`. Empty for the
-// camera as it comes.
+// camera as it comes with nothing on B.
 export function writeLink(
   scene: Omit<CamLink, 'b'>,
   b: Pattern | null,
@@ -104,7 +108,7 @@ export function writeLink(
     )
     if (set.length > 0) q.set('tweak', set.join(','))
   }
-  if (b !== null && q.size > 0) {
+  if (b !== null && (q.size > 0 || mix !== null)) {
     q.set('srcb', b)
     if (mix !== null) q.set('mix', `${mix.mode}:${short(mix.fader)}`)
   }

@@ -51,7 +51,11 @@ export function LookStrip(props: {
         (look !== null && !look.rolled && look.name === n) ||
         (props.layers[n] ?? 0) > 0,
     )
-  const showOn = on !== undefined && on.items.length >= 2
+  // The look's own tile already shows it, so the row waits for a second thing
+  // or for one thing that is not the look.
+  const showOn =
+    on !== undefined &&
+    (on.items.length >= 2 || on.items.some(i => i.kind !== 'look'))
   return (
     <>
       <div className={styles.tabRow}>

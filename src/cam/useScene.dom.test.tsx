@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { rngFor } from '../core/rng'
-import { SHELVES, rollPool } from './looks'
+import { MIX_SHELF, SHELVES, rollPool } from './looks'
 import { CLEAN } from './scene'
 import { STEP_GAP_MS } from './undo'
 import { useScene } from './useScene'
@@ -120,5 +120,34 @@ describe('the camera scene', () => {
     expect(hook.result.current.scene.layers).toEqual({})
     act(() => hook.result.current.lift())
     expect(hook.result.current.scene.look).toBeNull()
+  })
+
+  it('keeps the moved knobs when the look comes off with nothing stacked', () => {
+    const { hook } = mount()
+    act(() => hook.result.current.turnKnob('aNoiseIre', 3))
+    act(() => hook.result.current.lift())
+    expect(hook.result.current.scene.look).toBeNull()
+    expect(hook.result.current.scene.tweaks).toEqual({ aNoiseIre: 3 })
+  })
+
+  it('keeps the stack when a swipe passes normal', () => {
+    const { hook } = mount()
+    act(() => hook.result.current.weigh('trackingBand', 0.4))
+    act(() => hook.result.current.passNormal())
+    expect(hook.result.current.scene.look).toBeNull()
+    expect(hook.result.current.scene.layers).toEqual({ trackingBand: 0.4 })
+  })
+
+  it('takes only the looks that set the mixer off when the mixer is taken back', () => {
+    const mixLook = MIX_SHELF.looks[0] ?? ''
+    const { hook } = mount()
+    act(() => hook.result.current.weigh(mixLook, 0.5))
+    act(() => hook.result.current.weigh('trackingBand', 0.4))
+    act(() => hook.result.current.turnKnob('aNoiseIre', 3))
+    act(() => hook.result.current.mixWith(null))
+    const { scene } = hook.result.current
+    expect(scene.look?.name).toBe('pictureSearch')
+    expect(scene.layers).toEqual({ trackingBand: 0.4 })
+    expect(scene.tweaks).toEqual({ aNoiseIre: 3 })
   })
 })

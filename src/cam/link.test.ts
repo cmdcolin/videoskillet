@@ -38,6 +38,19 @@ describe('a camera link', () => {
     expect(readLink('')).toBeNull()
   })
 
+  it('carries a pattern dissolved in under normal', () => {
+    const link: CamLink = {
+      ...BLANK,
+      mix: { mode: 'dissolve', fader: 0.5 },
+      b: 'bars',
+    }
+    expect(roundTrip(link)).toMatchObject({
+      look: null,
+      b: 'bars',
+      mix: link.mix,
+    })
+  })
+
   it('drops a name that is no preset, and a mix look while B is empty', () => {
     const mixLook = MIX_SHELF.looks[0]
     const got = readLink(`?look=noSuchLook&stack=${mixLook}:0.5,runaway:2`)
