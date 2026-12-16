@@ -59,6 +59,34 @@ describe('the chyron drawing on a lab page', () => {
     expect(screen.queryByRole('button', { name: 'hold ROM A9' })).toBeNull()
   })
 
+  test('holds a line pressed in the drawing and lets it go again', () => {
+    const last = mount(<ChyronBends first="page bus" />, { cgMix: 1 })
+    const line = screen.getByRole('button', { name: 'ROM A9' })
+    fireEvent.click(line)
+    expect(last()?.cgRomAddr).toBe(10)
+    expect(line.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByText('font ROM address')).toBeDefined()
+    fireEvent.keyDown(line, { key: 'Enter' })
+    expect(last()?.cgRomAddr).toBe(0)
+  })
+
+  test('steps a data line in the drawing high, low, then free', () => {
+    const last = mount(<ChyronBends />, { cgMix: 1 })
+    const line = screen.getByRole('button', { name: 'ROM D3' })
+    fireEvent.click(line)
+    expect(last()?.cgRomData).toBe(4)
+    fireEvent.click(line)
+    expect(last()?.cgRomData).toBe(-4)
+    fireEvent.click(line)
+    expect(last()?.cgRomData).toBe(0)
+  })
+
+  test('crosses two address lines at the node between them', () => {
+    const last = mount(<ChyronBends />, { cgMix: 1 })
+    fireEvent.click(screen.getByRole('button', { name: 'ROM A1–A2 crossing' }))
+    expect(last()?.cgRomCross).toBe(2)
+  })
+
   test('keeps a bus pressed when it is pressed again', () => {
     mount(<ChyronBends />)
     const bus = screen.getByRole('button', { name: 'address bus controls' })

@@ -26,6 +26,7 @@ import {
 
 import type { ControlKey } from '../core/controls'
 import type { Hold } from './BusZoom'
+import type { KeyboardEvent } from 'react'
 
 type Opens = Record<string, readonly ControlKey[]>
 
@@ -35,30 +36,47 @@ const WIDTH = 340
 const GAP = 3
 const SAMPLE_ROW = [0, 1, 1, 0, 0, 1, 1, 0]
 
+// Enter and space press a line, as they press any button.
+const pressKeys = (act: () => void) => (e: KeyboardEvent<SVGGElement>) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    if (!e.repeat) act()
+  }
+}
+
 // A bus drawn as its lines, bit 0 at the bottom. A held line is tied to a rail
 // or to ground at a junction, and a crossed pair swaps places partway along.
+// The plate round the bus opens its wide strip, and each line is a control of
+// its own: a press on a line holds it, and a press on the column of nodes
+// where the lines can cross crosses that pair.
 function Bus({
   id,
   x,
   y,
   len,
   n,
+  chip,
   prefix,
   hold,
   cross,
   selected,
   onSelect,
+  onLine,
+  onCross,
 }: {
   id: string
   x: number
   y: number
   len: number
   n: number
+  chip: string
   prefix: string
   hold: Hold | null
   cross: number | null
   selected: boolean
   onSelect: (id: string) => void
+  onLine: (bit: number) => void
+  onCross?: (low: number) => void
 }) {
   const top = y - ((n - 1) * GAP) / 2
   const bottom = top + (n - 1) * GAP
@@ -73,24 +91,63 @@ function Bus({
     const other = bit === cross ? bit + 1 : bit - 1
     return `M${x} ${at(bit)} H${cx - 4} L${cx + 4} ${at(other)} H${end}`
   }
+  const name = (bit: number) => `${chip} ${prefix}${bit}`
   return (
-    <Pressable name={id} selected={selected} onSelect={() => onSelect(id)}>
-      <title>{`${id} — ${BUS_HELP[id]}`}</title>
-      <rect
-        x={x}
-        y={top - 15}
-        width={len}
-        height={bottom - top + 30}
-        rx={3}
-        className={selected ? own.hitOpen : own.hit}
-      />
-      {Array.from({ length: n }, (_, bit) => (
-        <Wire
-          key={bit}
-          d={line(bit)}
-          look={crossed(bit) || hold?.bit === bit ? 'on' : 'plain'}
+    <g>
+      <Pressable name={id} selected={selected} onSelect={() => onSelect(id)}>
+        <title>{`${id} — ${BUS_HELP[id]}`}</title>
+        <rect
+          x={x}
+          y={top - 15}
+          width={len}
+          height={bottom - top + 30}
+          rx={3}
+          className={selected ? own.hitOpen : own.hit}
         />
-      ))}
+        {hold && (
+          <Label x={hx} y={top - 7} anchor="middle" on>
+            {`${prefix}${hold.bit}`}
+          </Label>
+        )}
+        {cross !== null && (
+          <Label x={cx} y={top - 7} anchor="middle" on>
+            {`${prefix}${cross}⇄${prefix}${cross + 1}`}
+          </Label>
+        )}
+        <Label x={x + len / 2} y={bottom + 12} anchor="middle">
+          {`${prefix}0–${prefix}${n - 1}`}
+        </Label>
+      </Pressable>
+      {Array.from({ length: n }, (_, bit) => {
+        const held = hold?.bit === bit
+        return (
+          <g
+            key={bit}
+            className={own.line}
+            role="button"
+            tabIndex={0}
+            aria-label={name(bit)}
+            aria-pressed={held}
+            onClick={() => onLine(bit)}
+            onKeyDown={pressKeys(() => onLine(bit))}
+          >
+            <title>
+              {held
+                ? `${name(bit)} held ${hold.high ? 'high' : 'low'}`
+                : `hold ${name(bit)}`}
+            </title>
+            <rect
+              x={x}
+              y={at(bit) - GAP / 2}
+              width={len}
+              height={GAP}
+              className={own.lineHit}
+            />
+            <Wire d={line(bit)} look={crossed(bit) || held ? 'on' : 'plain'} />
+            <circle cx={hx} cy={at(bit)} r={0.9} className={own.pad} />
+          </g>
+        )
+      })}
       {hold && (
         <>
           <path
@@ -102,20 +159,43 @@ function Bus({
             }
           />
           <circle cx={hx} cy={at(hold.bit)} r={1.8} className={own.junction} />
-          <Label x={hx} y={top - 7} anchor="middle" on>
-            {`${prefix}${hold.bit}`}
-          </Label>
         </>
       )}
-      {cross !== null && (
-        <Label x={cx} y={top - 7} anchor="middle" on>
-          {`${prefix}${cross}⇄${prefix}${cross + 1}`}
-        </Label>
-      )}
-      <Label x={x + len / 2} y={bottom + 12} anchor="middle">
-        {`${prefix}0–${prefix}${n - 1}`}
-      </Label>
-    </Pressable>
+      {onCross === undefined
+        ? null
+        : Array.from({ length: n - 1 }, (_, low) => {
+            const on = cross === low
+            const mid = (at(low) + at(low + 1)) / 2
+            const act = () => onCross(low)
+            return (
+              <g
+                key={`x${low}`}
+                className={own.line}
+                role="button"
+                tabIndex={0}
+                aria-label={`${chip} ${prefix}${low}–${prefix}${low + 1} crossing`}
+                aria-pressed={on}
+                onClick={act}
+                onKeyDown={pressKeys(act)}
+              >
+                <title>{`cross ${name(low)} and ${prefix}${low + 1}`}</title>
+                <rect
+                  x={cx - 4}
+                  y={mid - GAP / 2}
+                  width={8}
+                  height={GAP}
+                  className={own.lineHit}
+                />
+                <circle
+                  cx={cx}
+                  cy={mid}
+                  r={0.9}
+                  className={on ? own.junction : own.pad}
+                />
+              </g>
+            )
+          })}
+    </g>
   )
 }
 
@@ -286,6 +366,17 @@ function CharGen({
       if (rows || pick.selected !== picked) pick.toggle(picked)
     },
   })
+  // A line pressed in the drawing also brings its bus's strip up on a page
+  // with no rows, so the wide strip shows the line just held.
+  const onBus =
+    <T,>(id: string, act: (at: T) => void) =>
+    (at: T) => {
+      if (!rows) {
+        setLastBus(id)
+        if (pick.selected !== id) pick.toggle(id)
+      }
+      act(at)
+    }
   return (
     <>
       <Diagram
@@ -331,9 +422,11 @@ function CharGen({
               y={M1}
               len={58}
               n={7}
+              chip="page"
               prefix="A"
               hold={held(b.pageAddr)}
               cross={null}
+              onLine={onBus('page bus', bit => tie(b.pageAddr, bit))}
             />
             <Bus
               {...bus('address bus')}
@@ -341,9 +434,12 @@ function CharGen({
               y={M2}
               len={80}
               n={11}
+              chip="ROM"
               prefix="A"
               hold={held(b.romAddr)}
               cross={crossAt(b.romCross)}
+              onLine={onBus('address bus', bit => tie(b.romAddr, bit))}
+              onCross={onBus('address bus', low => tie(b.romCross, low))}
             />
             <Bus
               {...bus('data bus')}
@@ -351,9 +447,11 @@ function CharGen({
               y={M2}
               len={44}
               n={8}
+              chip="ROM"
               prefix="D"
               hold={dataHold}
               cross={null}
+              onLine={onBus('data bus', tieData)}
             />
             <g>
               <title>

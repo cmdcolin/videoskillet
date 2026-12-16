@@ -64,3 +64,34 @@
   stroke: var(--accent);
   stroke-width: 1.2;
 }
+
+/* A bus line in the main drawing is a control of its own. Its pad marks where
+   a press ties it, and hover or focus lights the whole line. */
+.line {
+  cursor: pointer;
+  outline: none;
+}
+
+.lineHit {
+  fill: transparent;
+}
+
+.pad {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 0.6;
+}
+
+.line:hover path,
+.line:focus-visible path {
+  stroke: var(--fg);
+}
+
+.line:hover .pad,
+.line:focus-visible .pad {
+  fill: var(--accent);
+}
+
+.line:focus-visible {
+  filter: drop-shadow(0 0 1px var(--fg));
+}
