@@ -7,6 +7,7 @@ import {
   formatClock,
   formatValue,
   readingChars,
+  readingOf,
   unitSuffix,
 } from './format'
 
@@ -124,5 +125,13 @@ describe('formatClock', () => {
   // `0:00`, is the readout being wrong in the direction that surprises.
   it('never rounds a clip away to nothing', () => {
     expect(formatClock(0.01)).toBe('0:01')
+  })
+})
+
+describe('readingOf', () => {
+  it('reads a counted unit in the singular for one of it', () => {
+    expect(readingOf(1, 1, 'lines')).toBe('1 line')
+    expect(readingOf(2, 1, 'lines')).toBe('2 lines')
+    expect(readingOf(1, 1, 'µs')).toBe('1 µs')
   })
 })

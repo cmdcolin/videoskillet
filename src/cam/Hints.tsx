@@ -8,10 +8,7 @@ const HINTS: [string, string][] = [
     'tap',
     'fire a preset marked tap to fire, or aim the key on presets that key by colour',
   ],
-  [
-    'drag',
-    'a preset to fade it in partway, up or sideways to match the grid; stack as many as you like',
-  ],
+  ['drag', 'a preset to fade it in partway; stack as many as you like'],
 ]
 
 export function Hints(props: { onClose: () => void }) {

@@ -24,10 +24,16 @@ export const readingOf = (
   step: number,
   unit: string,
   choices?: readonly string[],
-): string =>
-  choices === undefined
-    ? `${formatValue(value, step)}${unitSuffix(unit)}`
-    : (choices[Math.round(value)] ?? String(value))
+): string => {
+  if (choices !== undefined) return choices[Math.round(value)] ?? String(value)
+  const number = formatValue(value, step)
+  return `${number}${unitSuffix(number === '1' ? singular(unit) : unit)}`
+}
+
+// A counted unit reads in the singular for one of it ("1 line").
+const COUNTED = new Set(['frames', 'lines', 'rows'])
+const singular = (unit: string) =>
+  COUNTED.has(unit) ? unit.slice(0, -1) : unit
 
 // The same value read to the cent — two places further, which is exactly what a
 // hundredth of the step is worth. Only the vernier card prints this: the row's
