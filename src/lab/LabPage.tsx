@@ -90,6 +90,13 @@ export function LabPage() {
       whacks.current.delete(heard)
     }
   }
+  const soundTaker = useRef<((file: File) => void) | null>(null)
+  const onSoundFile = (take: (file: File) => void) => {
+    soundTaker.current = take
+    return () => {
+      if (soundTaker.current === take) soundTaker.current = null
+    }
+  }
   const mallet = useMallet(drives ? null : perch, () => {
     if (on) for (const heard of whacks.current) heard()
   })
@@ -162,10 +169,16 @@ export function LabPage() {
     if (next !== null) put(next)
   }, setWarning)
 
+  const openFile = (file: File) => {
+    const take = soundTaker.current
+    if (take !== null && file.type.startsWith('audio/')) take(file)
+    else own.openFile(file)
+  }
+
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
       const file = e.clipboardData?.files[0]
-      if (file !== undefined) own.openFile(file)
+      if (file !== undefined) openFile(file)
     }
     window.addEventListener('paste', paste)
     return () => window.removeEventListener('paste', paste)
@@ -264,7 +277,7 @@ export function LabPage() {
               const file = e.dataTransfer.files[0]
               if (file !== undefined) {
                 e.preventDefault()
-                own.openFile(file)
+                openFile(file)
               }
             }}
           >
@@ -312,6 +325,7 @@ export function LabPage() {
                     perch={perch}
                     note={note}
                     onWhack={onWhack}
+                    onSoundFile={onSoundFile}
                   />
                 ) : null}
                 {rebuilding === null ? null : (
@@ -359,6 +373,7 @@ export function LabPage() {
                   perch={perch}
                   note={note}
                   onWhack={onWhack}
+                  onSoundFile={onSoundFile}
                 />
               ) : null}
               <details key={story.id} className={styles.about}>

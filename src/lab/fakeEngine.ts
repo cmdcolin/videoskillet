@@ -12,6 +12,10 @@ export const fakeAudio = () => ({
   routeMedia: vi.fn<(els: HTMLMediaElement[], room: unknown) => void>(),
   releaseMedia: vi.fn<(el: HTMLMediaElement) => void>(),
   setVolume: vi.fn<(level: number) => void>(),
+  enableMic: vi.fn<
+    (deviceId: string | null, onEnded?: () => void) => Promise<string | null>
+  >(() => Promise.resolve('')),
+  disconnect: vi.fn(),
   close: vi.fn(),
 })
 
@@ -88,5 +92,6 @@ export const storyProps = (
   perch: null,
   note: null,
   onWhack: () => () => {},
+  onSoundFile: () => () => {},
   ...overrides,
 })

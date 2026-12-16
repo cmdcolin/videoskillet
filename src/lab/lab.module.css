@@ -1285,20 +1285,34 @@
   outline: none;
 }
 
-/* The drum loop line: the loop choice, then Bass hit in the same segment
-   style. Until the first loop plays, Techno calls. */
-.drumKeys {
+/* The audio story's two lines. Sound: the sound choice, Bass hit in the same
+   segment style, and the reader's file name. Until a sound plays, the chosen
+   one calls. Into: where the sound goes, and the fix for that patch. */
+.drumKeys,
+.intoRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
 }
 
-.drumKeys > :first-child {
+.drumKeys > [role='radiogroup'],
+.intoRow > [role='radiogroup'] {
   flex: 1 1 auto;
 }
 
-.lab .calling [role='radio']:nth-child(2) {
+/* A short name before a row of segments, so the sound row and the patch row
+   read as two different choices. */
+.lineLabel {
+  flex: 0 0 3.2em;
+  color: var(--fg3);
+  font-size: var(--fs-xs);
+}
+
+.lab .calling[data-calls='2'] [role='radio']:nth-child(2),
+.lab .calling[data-calls='3'] [role='radio']:nth-child(3),
+.lab .calling[data-calls='4'] [role='radio']:nth-child(4),
+.lab .calling[data-calls='5'] [role='radio']:nth-child(5) {
   border-color: var(--accent);
   animation: calling 1.6s ease-in-out infinite;
 }
@@ -1310,7 +1324,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab .calling [role='radio']:nth-child(2) {
+  .lab .calling [role='radio'] {
     animation: none;
   }
 }
@@ -1335,6 +1349,21 @@
       var(--border)
     );
   }
+}
+
+/* The reader's own sound file, named in quiet text beside its key. A click
+   picks another file. */
+.lab .drumKeys .trackName,
+.lab .drumKeys .trackName:hover {
+  max-width: 12rem;
+  overflow: hidden;
+  padding-inline: 0;
+  border-color: transparent;
+  background: none;
+  color: var(--fg3);
+  font-size: var(--fs-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pad {

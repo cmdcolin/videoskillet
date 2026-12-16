@@ -6,7 +6,7 @@ import { DrumKeys } from '../DrumKeys'
 import { useDrumMachine } from '../drumMachine'
 import { flagCodec, readParam, writeParam } from '../hashParams'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
+import { wear, wobble } from '../looks'
 import { useHashState } from '../useHashState'
 
 import type { Look } from '../looks'
@@ -25,7 +25,7 @@ const PATCHES: readonly {
   {
     slug: 'supply',
     name: 'Power supply',
-    says: 'The sound amplifier shares an unregulated supply with the scan circuits, as in a cheap set. Each kick pulls the voltage down, so the picture collapses, rolls and tears on the beat, then springs back.',
+    says: 'Each kick pulls down the supply that the sound amplifier shares with the scan circuits.',
     look: {
       patch: {
         audioRoll: 5,
@@ -42,7 +42,7 @@ const PATCHES: readonly {
       },
     },
     fix: {
-      name: 'Regulated supply',
+      name: 'Regulated',
       patch: {
         audioLoad: 0,
         audioSagUs: 0,
@@ -55,7 +55,7 @@ const PATCHES: readonly {
   {
     slug: 'deflection',
     name: 'Deflection',
-    says: 'The audio lead drives the horizontal deflection and the tint oscillator, one sample per scan line, so each kick bends the picture along the kick\u2019s waveform and turns the colours with it.',
+    says: 'The audio waveform drives the horizontal deflection and the tint, one sample per scan line.',
     look: {
       patch: {
         audioBendUs: 25,
@@ -66,15 +66,18 @@ const PATCHES: readonly {
     },
   },
   {
-    slug: 'video-in',
-    name: 'Video input',
-    says: 'The audio lead is plugged into the video input. Each kick adds to the picture, the sync and the burst together, so the frame flashes, goes dark and changes colour, then recovers.',
-    look: { patch: { audioIre: 100, chromaGain: 1.6 } },
+    slug: 'subcarrier',
+    name: 'Subcarrier',
+    says: 'Each kick pulls the colour oscillator off frequency, so the hue runs along every line.',
+    look: {
+      patch: { chromaGain: 1.8, crtSat: 1.3 },
+      mod: [wobble(1, 'scDetuneKHz', 'hit', 1, 0.15, [-200, 200])],
+    },
   },
   {
     slug: 'scrambler',
     name: 'Scrambler',
-    says: 'An envelope follower turns a cable scrambler up on every kick. The sync pulses drop out for a moment, so the picture tears and its colours flip, and the set locks again as the kick dies away.',
+    says: 'An envelope follower turns up a cable scrambler\u2019s sync suppression on each kick.',
     look: {
       patch: {
         chromaGain: 1.6,
@@ -82,18 +85,6 @@ const PATCHES: readonly {
         scrambleMode: SUPPRESSED_SYNC,
       },
       mod: [wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
-    },
-  },
-  {
-    slug: 'colour-loop',
-    name: 'Colour loop',
-    says: 'The envelope follower opens a feedback loop on the colour wire. Each kick lets the last frame’s colour back in, so the colours jump round the wheel on the beat and settle between kicks.',
-    look: {
-      patch: { ...COLOUR_IN_THE_DARK.patch, cfbMix: 0.3 },
-      mod: [
-        ...(COLOUR_IN_THE_DARK.mod ?? []),
-        wobble(3, 'cfbMix', 'hit', 1, 0.6, [0, 1]),
-      ],
     },
   },
 ]
@@ -110,6 +101,7 @@ export function AudioglitchPanel({
   on,
   setSound,
   onWhack,
+  onSoundFile,
 }: StoryProps) {
   useBroadcast(engine, CARTOONS, showPicture)
   const [chosen, setChosen] = useState(patchFromHash)
@@ -119,6 +111,7 @@ export function AudioglitchPanel({
   const fix = patch.fix
 
   useEffect(() => onWhack(drums.thump))
+  useEffect(() => onSoundFile(drums.openOwn))
 
   useEffect(() => {
     const { look } = patch
@@ -132,18 +125,23 @@ export function AudioglitchPanel({
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} />
-      <ToggleButtonGroup
-        label="The sound goes to"
-        options={PATCHES.map(p => p.name)}
-        value={chosen}
-        onChange={index => {
-          writeParam('patch', PATCHES[index]!.slug)
-          setChosen(index)
-        }}
-      />
-      {fix ? (
-        <ToggleButton label={fix.name} pressed={fixed} onChange={setFixed} />
-      ) : null}
+      <div className={styles.intoRow}>
+        <span className={styles.lineLabel} aria-hidden="true">
+          Into
+        </span>
+        <ToggleButtonGroup
+          label="The sound goes into"
+          options={PATCHES.map(p => p.name)}
+          value={chosen}
+          onChange={index => {
+            writeParam('patch', PATCHES[index]!.slug)
+            setChosen(index)
+          }}
+        />
+        {fix ? (
+          <ToggleButton label={fix.name} pressed={fixed} onChange={setFixed} />
+        ) : null}
+      </div>
       <p className={styles.padReading}>{patch.says}</p>
     </div>
   )

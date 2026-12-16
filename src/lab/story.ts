@@ -14,6 +14,9 @@ export interface StoryProps {
   perch: HTMLElement | null
   note: HTMLElement | null
   onWhack: (heard: () => void) => () => void
+  // A story that plays sound takes an audio file dropped or pasted on the
+  // page; every other file still goes to the picture.
+  onSoundFile: (take: (file: File) => void) => () => void
 }
 
 export interface Story {

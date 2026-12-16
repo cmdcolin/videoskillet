@@ -52,6 +52,12 @@ const navigate = (hash: string) =>
 
 vi.mock('./smack', () => ({ primeSmack: () => {}, smack: () => {} }))
 
+vi.mock('./techno', () => ({
+  technoLoop: () => Promise.resolve('blob:techno'),
+  breakbeatLoop: () => Promise.resolve('blob:break'),
+  bassHit: () => Promise.resolve('blob:hit'),
+}))
+
 const lead = (name: string) =>
   screen.getByRole('radio', { name }).getAttribute('aria-checked')
 
@@ -179,4 +185,23 @@ test('gives the skip link a focusable experiment to land on', () => {
   const main = screen.getByRole('main')
   expect(main.id).toBe('experiment')
   expect(main.tabIndex).toBe(-1)
+})
+
+describe('a dropped file', () => {
+  test('goes to the audio story\u2019s own sound when it is audio', () => {
+    URL.createObjectURL = vi.fn(() => 'blob:own')
+    URL.revokeObjectURL = vi.fn()
+    location.hash = '#story=audioglitch'
+    render(<LabPage />)
+    const song = new File(['x'], 'song.ogg', { type: 'audio/ogg' })
+    fireEvent.drop(screen.getByRole('button', { name: 'Bass hit' }), {
+      dataTransfer: { files: [song] },
+    })
+    expect(screen.getByRole('button', { name: 'song.ogg' })).toBeTruthy()
+    expect(
+      screen
+        .getByRole('radio', { name: 'Station' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+  })
 })

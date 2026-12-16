@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { ToggleButtonGroup } from '../ui/LabDiagram'
-import { TRACKS } from './drumMachine'
+import { OWN, TRACKS } from './drumMachine'
 import styles from './lab.module.css'
 
 import type { useDrumMachine } from './drumMachine'
@@ -30,7 +30,9 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
-const LOOPS = ['Off', ...TRACKS.map(t => t.name)]
+const SOUNDS = ['Off', ...TRACKS.map(t => t.name), 'Your file', 'Microphone']
+const OFF = 0
+const FILE_KEY = OWN + 1
 
 export function DrumKeys({
   drums,
@@ -38,19 +40,27 @@ export function DrumKeys({
   drums: ReturnType<typeof useDrumMachine>
 }) {
   const lamp = useKickLamp(drums)
+  const picker = useRef<HTMLInputElement>(null)
   const { playing } = drums
+  const pick = () => picker.current?.click()
   return (
     <div
       className={`${styles.drumKeys} ${drums.started ? '' : styles.calling}`}
+      data-calls={drums.chosen + 2}
     >
+      <span className={styles.lineLabel} aria-hidden="true">
+        Sound
+      </span>
       <ToggleButtonGroup
-        label="Drum loop"
-        options={LOOPS}
-        value={playing === null ? 0 : playing + 1}
+        label="Sound"
+        options={SOUNDS}
+        value={playing === null ? OFF : playing + 1}
+        focusOnly={drums.ownName === '' ? [FILE_KEY] : []}
         onChange={i => {
-          if (i === 0) {
+          if (i === OFF) {
             if (playing !== null) drums.toggleTrack(playing)
-          } else if (playing !== i - 1) drums.toggleTrack(i - 1)
+          } else if (i === FILE_KEY && drums.ownName === '') pick()
+          else if (playing !== i - 1) drums.toggleTrack(i - 1)
         }}
       />
       <button
@@ -61,6 +71,27 @@ export function DrumKeys({
       >
         Bass hit
       </button>
+      {drums.ownName === '' ? null : (
+        <button
+          type="button"
+          className={styles.trackName}
+          title="Pick another file"
+          onClick={pick}
+        >
+          {drums.ownName}
+        </button>
+      )}
+      <input
+        ref={picker}
+        type="file"
+        accept="audio/*,video/*"
+        hidden
+        onChange={e => {
+          const file = e.currentTarget.files?.[0]
+          e.currentTarget.value = ''
+          if (file !== undefined) drums.openOwn(file)
+        }}
+      />
     </div>
   )
 }

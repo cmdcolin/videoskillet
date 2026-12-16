@@ -5,12 +5,15 @@ import { DrumKeys } from './DrumKeys'
 
 afterEach(cleanup)
 
-const drums = (playing: number | null) => ({
+const drums = (playing: number | null, ownName = '') => ({
   playing,
+  chosen: 0,
   started: playing !== null,
   wired: false,
+  ownName,
   kick: () => 0,
   toggleTrack: vi.fn(),
+  openOwn: vi.fn(),
   thump: vi.fn(),
 })
 
@@ -32,4 +35,22 @@ test('leaves the loops stopped when Off is chosen again', () => {
   render(<DrumKeys drums={machine} />)
   fireEvent.click(screen.getByRole('radio', { name: 'Off' }))
   expect(machine.toggleTrack).not.toHaveBeenCalled()
+})
+
+test('asks for a file before Your file can play', () => {
+  const machine = drums(null)
+  const view = render(<DrumKeys drums={machine} />)
+  const input = view.container.querySelector('input[type=file]')!
+  const asked = vi.spyOn(input as HTMLInputElement, 'click')
+  fireEvent.click(screen.getByRole('radio', { name: 'Your file' }))
+  expect(asked).toHaveBeenCalledTimes(1)
+  expect(machine.toggleTrack).not.toHaveBeenCalled()
+})
+
+test('plays a picked file from its key and names it', () => {
+  const machine = drums(null, 'song.mp3')
+  render(<DrumKeys drums={machine} />)
+  fireEvent.click(screen.getByRole('radio', { name: 'Your file' }))
+  expect(machine.toggleTrack).toHaveBeenLastCalledWith(2)
+  expect(screen.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
 })

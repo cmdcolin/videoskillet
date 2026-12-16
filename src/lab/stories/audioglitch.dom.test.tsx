@@ -19,6 +19,7 @@ beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   URL.revokeObjectURL = vi.fn()
+  URL.createObjectURL = vi.fn(() => 'blob:own')
 })
 
 afterEach(() => {
@@ -76,7 +77,7 @@ describe('the audio story', () => {
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().audioLoad).toBeGreaterThan(0)
-    const fix = view.getByRole('button', { name: 'Regulated supply' })
+    const fix = view.getByRole('button', { name: 'Regulated' })
     fireEvent.click(fix)
     expect(fix.getAttribute('aria-pressed')).toBe('true')
     expect(engine.getControls()).toMatchObject({
@@ -89,7 +90,7 @@ describe('the audio story', () => {
     })
     expect(location.hash).toContain('fix=1')
     fireEvent.click(view.getByRole('radio', { name: 'Deflection' }))
-    expect(view.queryByRole('button', { name: 'Regulated supply' })).toBeNull()
+    expect(view.queryByRole('button', { name: 'Regulated' })).toBeNull()
     vi.useRealTimers()
   })
 
@@ -98,5 +99,66 @@ describe('the audio story', () => {
     const engine = fakeEngine()
     render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().audioLoad).toBe(0)
+  })
+
+  test('plays the reader\u2019s own file through the same lead, and pauses it', () => {
+    location.hash = '#story=audioglitch'
+    const engine = fakeEngine()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const input =
+      view.container.querySelector<HTMLInputElement>('input[type=file]')!
+    expect(input.accept).toBe('audio/*,video/*')
+    const song = new File(['x'], 'song.mp3', { type: 'audio/mpeg' })
+    fireEvent.change(input, { target: { files: [song] } })
+    const key = view.getByRole('radio', { name: 'Your file' })
+    expect(key.getAttribute('aria-checked')).toBe('true')
+    expect(view.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
+    const routed = engine.audioState.routeMedia.mock.lastCall?.[0] ?? []
+    const own = play.mock.contexts.at(-1) as HTMLMediaElement
+    expect(routed).toContain(own)
+    expect(own.loop).toBe(true)
+    window.dispatchEvent(new Event('pagehide'))
+    expect(location.hash).toContain('sound=own')
+    expect(location.hash).not.toContain('song')
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
+    pause.mockClear()
+    fireEvent.click(view.getByRole('radio', { name: 'Off' }))
+    expect(pause.mock.contexts).toContain(own)
+    expect(key.getAttribute('aria-checked')).toBe('false')
+  })
+
+  test('takes a sound file dropped on the page', () => {
+    let take: ((file: File) => void) | null = null
+    const view = render(
+      <AudioglitchPanel
+        {...storyProps(fakeEngine(), {
+          onSoundFile: t => {
+            take = t
+            return () => {}
+          },
+        })}
+      />,
+    )
+    act(() => take?.(new File(['x'], 'drop.wav', { type: 'audio/wav' })))
+    expect(
+      view
+        .getByRole('radio', { name: 'Your file' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(view.getByRole('button', { name: 'drop.wav' })).toBeTruthy()
+  })
+
+  test('listens to the microphone and lets it go', async () => {
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const mic = view.getByRole('radio', { name: 'Microphone' })
+    fireEvent.click(mic)
+    await settle()
+    expect(engine.audioState.enableMic).toHaveBeenCalledTimes(1)
+    expect(mic.getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(view.getByRole('radio', { name: 'Techno' }))
+    expect(engine.audioState.disconnect).toHaveBeenCalledTimes(1)
+    expect(mic.getAttribute('aria-checked')).toBe('false')
   })
 })
