@@ -258,16 +258,23 @@ const open = card => {
   }
 }
 
+// A clip that has not started this long after its card is hovered gets the
+// loading bar, so a slow download does not look like a dead card.
+const LOADING_MS = 300
+let loadingTimer
+
 const activate = card => {
   if (live !== card) {
+    clearTimeout(loadingTimer)
     if (live) {
-      live.classList.remove('live')
+      live.classList.remove('live', 'loading')
       live.querySelector('video').pause()
     }
     live = card
     if (card) {
       open(card)
       const clip = card.querySelector('video')
+      loadingTimer = setTimeout(() => card.classList.add('loading'), LOADING_MS)
       // The class lands on the promise rather than beside it, so a clip
       // that is still opening never gets faded up over the still it is
       // there to replace.
@@ -275,9 +282,25 @@ const activate = card => {
         .play()
         .then(() => card.classList.add('live'))
         .catch(() => {})
+        .finally(() => {
+          if (live === card) {
+            clearTimeout(loadingTimer)
+          }
+          card.classList.remove('loading')
+        })
     }
   }
 }
+
+// Firefox can restore this page from its back-forward cache after a card is
+// clicked. The clicked card's clip comes back paused while `live` still names
+// it, and hovering that card again would then do nothing. Clearing `live`
+// makes the next hover start the clip.
+addEventListener('pageshow', event => {
+  if (event.persisted && live) {
+    activate(undefined)
+  }
+})
 
 for (const card of cards) {
   card.addEventListener('pointerenter', () => activate(card))

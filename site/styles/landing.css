@@ -497,6 +497,34 @@ code {
 .demo.live .shot video {
   opacity: 1;
 }
+/* A hovered card whose clip has not started after a moment gets a thin bar
+   sweeping along the foot of its picture, so a slow download reads as
+   loading. `landing.js` adds the class. */
+.demo.loading .shot::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30%;
+  height: 3px;
+  background: var(--accent);
+  animation: clipLoading 1.1s ease-in-out infinite alternate;
+}
+@keyframes clipLoading {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(233%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo.loading .shot::after {
+    width: 100%;
+    animation: none;
+    opacity: 0.6;
+  }
+}
 .demo .name {
   display: flex;
   justify-content: space-between;
