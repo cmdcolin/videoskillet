@@ -1,5 +1,8 @@
 import { reason } from '../ui/format'
 
+// The error a camera that stopped by itself leaves behind.
+export const CAMERA_ENDED = 'camera ended'
+
 // What a microphone that stopped by itself leaves as the sound's error.
 export const MIC_ENDED = 'microphone ended'
 
@@ -35,18 +38,22 @@ const CAPTIONS: Record<string, string> = {
 }
 
 export const failureMessage = ({ during, error }: Failure) =>
-  during === 'sound' && error === MIC_ENDED
-    ? 'The microphone stopped, as it does for a call. Turn sound on again to hear the room.'
-    : during === 'person key' && error === null
-      ? 'The person key stopped working on this phone. Try the colour key on the tune sheet.'
-      : during === 'captions' && typeof error === 'string' && error in CAPTIONS
-        ? CAPTIONS[error]
-        : during === 'sound' && denied(error)
-          ? `Microphone access was turned down. ${SETTINGS}`
-          : during === 'captions' && error === 'not-allowed'
-            ? `Captions need the microphone. ${SETTINGS}`
-            : during === 'tilt'
-              ? `Motion access was turned down. ${SETTINGS}`
-              : during === 'shutter'
-                ? reason(error)
-                : `${during}: ${reason(error)}`
+  during === 'camera on B' && error === CAMERA_ENDED
+    ? 'The camera on B stopped. Another app may have taken it, or the phone let it go in the background.'
+    : during === 'sound' && error === MIC_ENDED
+      ? 'The microphone stopped, as it does for a call. Turn sound on again to hear the room.'
+      : during === 'person key' && error === null
+        ? 'The person key stopped working on this phone. Try the colour key on the tune sheet.'
+        : during === 'captions' &&
+            typeof error === 'string' &&
+            error in CAPTIONS
+          ? CAPTIONS[error]
+          : during === 'sound' && denied(error)
+            ? `Microphone access was turned down. ${SETTINGS}`
+            : during === 'captions' && error === 'not-allowed'
+              ? `Captions need the microphone. ${SETTINGS}`
+              : during === 'tilt'
+                ? `Motion access was turned down. ${SETTINGS}`
+                : during === 'shutter'
+                  ? reason(error)
+                  : `${during}: ${reason(error)}`

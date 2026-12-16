@@ -5,6 +5,7 @@ import { trace } from '../core/gpu/trace'
 import { reason } from '../ui/format'
 import { usePersistedString } from '../ui/storage'
 import { answerOf } from './dual'
+import { CAMERA_ENDED } from './failure'
 import { replay, useOnReturn } from './useReplay'
 
 import type { OtherAnswer } from './dual'
@@ -15,9 +16,6 @@ export type CameraState = 'off' | 'starting' | 'on' | 'error'
 const FACING_STORE = 'videoskillet_cam_facing'
 
 const opposite = (f: Facing): Facing => (f === 'user' ? 'environment' : 'user')
-
-// The error a camera that stopped by itself leaves behind.
-export const CAMERA_ENDED = 'camera ended'
 
 export const cameraMessage = (e: unknown): string => {
   if (e === CAMERA_ENDED)

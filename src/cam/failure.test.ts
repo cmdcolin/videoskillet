@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { failureMessage, MIC_ENDED } from './failure'
+import { CAMERA_ENDED, failureMessage, MIC_ENDED } from './failure'
 
 describe('a failure on the camera page', () => {
   it('asks for a permission that was turned down', () => {
@@ -42,4 +42,10 @@ it('says the microphone stopped for a call', () => {
   expect(failureMessage({ during: 'sound', error: MIC_ENDED })).toMatch(
     /^The microphone stopped/,
   )
+})
+
+it('says the camera on B stopped', () => {
+  expect(
+    failureMessage({ during: 'camera on B', error: CAMERA_ENDED }),
+  ).toMatch(/^The camera on B stopped/)
 })

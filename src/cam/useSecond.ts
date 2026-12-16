@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { usePersistedString } from '../ui/storage'
 import { dualAfter } from './dual'
+import { CAMERA_ENDED } from './failure'
 import { matteCamera } from './matte'
 import {
   TAPE_SECONDS,
@@ -156,12 +157,19 @@ export function useSecond(
 
   // A live camera on B, taken off when the phone ends it, when another app
   // takes it, or when it has not resumed after the page comes back.
+  // B goes empty with a line that says so, and the mix that needed it comes
+  // off.
+  const lose = () => {
+    eject()
+    onError({ during: 'camera on B', error: CAMERA_ENDED })
+    onLost()
+  }
   useOnReturn(() => {
     const b = held.current
     replay(videosOf(b))
     if (b?.kind !== 'live') return undefined
     return () => {
-      if (held.current === b && stalled(b.cam)) eject()
+      if (held.current === b && stalled(b.cam)) lose()
     }
   })
 
@@ -172,7 +180,7 @@ export function useSecond(
     )
     o.stream.getVideoTracks()[0]?.addEventListener('ended', () => {
       const b = held.current
-      if (b?.kind === 'live' && b.cam === o) eject()
+      if (b?.kind === 'live' && b.cam === o) lose()
     })
     return { kind: 'live', cam: o, relay }
   }
