@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
-import { ChoiceGroup } from '../ChoiceGroup'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -96,7 +96,7 @@ export function EnhancerPanel({ engine, showPicture, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <ChoiceGroup
+      <ToggleButtonGroup
         label="Bend"
         options={BENDS.map(b => b.name)}
         value={chosen}

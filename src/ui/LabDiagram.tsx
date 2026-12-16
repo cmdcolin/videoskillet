@@ -41,6 +41,9 @@ export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
 export { LapLadder } from './LapLadder'
 export { SyncBends } from './SyncDiagram'
+// The app's segmented choice and lone switch, so every toggle in the lab is the
+// panel's own.
+export { ToggleButton, ToggleButtonGroup } from './ToggleButtonGroup'
 
 // A board from a hand-edited link, held to each control's slider range.
 const inRange = (board: Controls) => {
@@ -213,23 +216,15 @@ export function TapeKeys({
   const speed = useControlValue(control)
   const { beginHand, writeControl } = useControlsApi()
   return (
-    <div className={own.resets} role="group" aria-label={name}>
-      <span className={own.keysName}>{name}</span>
-      {keys.map(key => (
-        <button
-          key={key.label}
-          type="button"
-          className={own.reset}
-          aria-pressed={speed === key.speed}
-          onClick={() => {
-            beginHand()
-            writeControl(control, key.speed)
-          }}
-        >
-          {key.label}
-        </button>
-      ))}
-    </div>
+    <LabChoice
+      name={name}
+      options={keys.map(key => key.label)}
+      pressed={i => keys[i]!.speed === speed}
+      onPick={i => {
+        beginHand()
+        writeControl(control, keys[i]!.speed)
+      }}
+    />
   )
 }
 
@@ -261,11 +256,13 @@ export function LabChoice({
   name,
   options,
   pressed,
+  focusOnly,
   onPick,
 }: {
   name: string
   options: readonly string[]
   pressed: (index: number) => boolean
+  focusOnly?: readonly number[]
   onPick: (index: number) => void
 }) {
   return (
@@ -275,6 +272,7 @@ export function LabChoice({
         label={name}
         options={[...options]}
         value={options.findIndex((_, i) => pressed(i))}
+        focusOnly={focusOnly}
         onChange={onPick}
       />
     </div>

@@ -136,7 +136,7 @@ describe('a GPU device rebuild under a story', () => {
     const first = fakeEngine(audio)
     const view = render(<AudioglitchPanel {...storyProps(first)} />)
     await settle()
-    fireEvent.click(screen.getByRole('button', { name: '▶ Techno' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Techno' }))
     const pause = vi
       .spyOn(HTMLMediaElement.prototype, 'pause')
       .mockImplementation(() => {})
@@ -147,6 +147,10 @@ describe('a GPU device rebuild under a story', () => {
     expect(pause).not.toHaveBeenCalled()
     expect(audio.releaseMedia).not.toHaveBeenCalled()
     expect(audio.routeMedia).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: '⏸ Techno' })).toBeTruthy()
+    expect(
+      screen
+        .getByRole('radio', { name: 'Techno' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
   })
 })

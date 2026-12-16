@@ -1,9 +1,12 @@
 import { useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { FeedContactBends, FeedPlugBends } from '../../ui/LabDiagram'
+import {
+  FeedContactBends,
+  FeedPlugBends,
+  ToggleButtonGroup,
+} from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
-import { ChoiceGroup } from '../ChoiceGroup'
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -60,7 +63,7 @@ export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, lead.bounced)
   return (
     <>
-      <ChoiceGroup
+      <ToggleButtonGroup
         label="Lead"
         options={LEADS.map(l => l.name)}
         value={pick}

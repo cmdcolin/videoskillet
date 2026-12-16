@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { LapLadder, ResetButton } from '../../ui/LabDiagram'
+import { LapLadder, ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
-import { ChoiceGroup } from '../ChoiceGroup'
 import {
   dropParam,
   numberCodec,
@@ -261,7 +260,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <ChoiceGroup
+      <ToggleButtonGroup
         label="Loop"
         options={PATCHES.map(p => p.name)}
         value={chosen}

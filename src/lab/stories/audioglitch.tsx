@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
+import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
-import { ChoiceGroup } from '../ChoiceGroup'
 import { DrumKeys } from '../DrumKeys'
 import { useDrumMachine } from '../drumMachine'
 import { flagCodec, readParam, writeParam } from '../hashParams'
@@ -132,7 +132,7 @@ export function AudioglitchPanel({
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} />
-      <ChoiceGroup
+      <ToggleButtonGroup
         label="The sound goes to"
         options={PATCHES.map(p => p.name)}
         value={chosen}
@@ -142,15 +142,7 @@ export function AudioglitchPanel({
         }}
       />
       {fix ? (
-        <div className={styles.row}>
-          <button
-            type="button"
-            aria-pressed={fixed}
-            onClick={() => setFixed(!fixed)}
-          >
-            {fix.name}
-          </button>
-        </div>
+        <ToggleButton label={fix.name} pressed={fixed} onChange={setFixed} />
       ) : null}
       <p className={styles.padReading}>{patch.says}</p>
     </div>

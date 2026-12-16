@@ -42,6 +42,21 @@
   border-color: var(--ctl-on-bg);
 }
 
+/* A quiet choice: segments sized to their words in the smallest type. */
+.small {
+  margin: 0;
+}
+.small .button {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: var(--fs-2xs);
+}
+/* A lone switch sizes to its name rather than filling the line. */
+.lone .button {
+  flex: 0 0 auto;
+  padding-inline: 10px;
+}
+
 /* Touch: 23px tall is a segment for a cursor. Grown rather than reached into
    with a .tap pseudo-element, which is the panel's answer for chrome that has
    to stay small — a segment already reads as a button, so what it is worth here
@@ -51,5 +66,8 @@
 @media (pointer: coarse) {
   .button {
     padding: 8px 5px;
+  }
+  .small .button {
+    padding: 6px 8px;
   }
 }

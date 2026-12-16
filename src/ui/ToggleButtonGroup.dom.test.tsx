@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, expect, test } from 'vitest'
 
-import { ToggleButtonGroup } from './ToggleButtonGroup'
+import { ToggleButton, ToggleButtonGroup } from './ToggleButtonGroup'
 
 afterEach(cleanup)
 
@@ -42,4 +42,51 @@ test('ignores the arrow keys while disabled', () => {
   render(<Held disabled />)
   fireEvent.keyDown(screen.getByRole('radiogroup'), { key: 'ArrowRight' })
   expect(checked()).toBe(0)
+})
+
+function Picker({ onOpen }: { onOpen: () => void }) {
+  const [value, setValue] = useState(0)
+  return (
+    <ToggleButtonGroup
+      label="Picture"
+      options={['Station', 'Your file', 'Camera']}
+      value={value}
+      focusOnly={[1]}
+      onChange={i => (i === 1 ? onOpen() : setValue(i))}
+    />
+  )
+}
+
+test('only focuses a focus-only option from the arrow keys', () => {
+  let opened = 0
+  render(<Picker onOpen={() => (opened += 1)} />)
+  const radios = () => screen.getAllByRole('radio')
+  radios()[0]!.focus()
+  fireEvent.keyDown(radios()[0]!, { key: 'ArrowRight' })
+  expect(opened).toBe(0)
+  expect(checked()).toBe(0)
+  expect(document.activeElement).toBe(radios()[1])
+  fireEvent.keyDown(radios()[1]!, { key: 'ArrowRight' })
+  expect(checked()).toBe(2)
+  expect(document.activeElement).toBe(radios()[2])
+  fireEvent.keyDown(radios()[2]!, { key: 'ArrowLeft' })
+  expect(opened).toBe(0)
+  fireEvent.click(radios()[1]!)
+  expect(opened).toBe(1)
+})
+
+test('presses and releases a lone switch', () => {
+  function Lone() {
+    const [on, setOn] = useState(false)
+    return (
+      <ToggleButton label="Regulated supply" pressed={on} onChange={setOn} />
+    )
+  }
+  render(<Lone />)
+  const key = screen.getByRole('button', { name: 'Regulated supply' })
+  expect(key.getAttribute('aria-pressed')).toBe('false')
+  fireEvent.click(key)
+  expect(key.getAttribute('aria-pressed')).toBe('true')
+  fireEvent.click(key)
+  expect(key.getAttribute('aria-pressed')).toBe('false')
 })

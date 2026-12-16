@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 
+import { ToggleButtonGroup } from '../ui/LabDiagram'
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
@@ -170,7 +171,6 @@ export function TvSet({
   children,
 }: TvSetProps) {
   const [set, setSet] = useState(startingSet)
-  const setLabel = useId()
   const credit = set === 'none' ? null : CREDITS[set]
   useEffect(() => {
     const onHash = () => setSet(startingSet())
@@ -221,24 +221,14 @@ export function TvSet({
         </div>
         <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
         <p className={styles.setLine}>
-          <span id={setLabel}>Set</span>
-          <span
-            className={styles.setChoice}
-            role="radiogroup"
-            aria-labelledby={setLabel}
-          >
-            {SETS.map(({ name, label }) => (
-              <button
-                key={name}
-                type="button"
-                role="radio"
-                aria-checked={set === name}
-                onClick={() => choose(name)}
-              >
-                {label}
-              </button>
-            ))}
-          </span>
+          <span aria-hidden="true">Set</span>
+          <ToggleButtonGroup
+            label="Set"
+            options={SETS.map(o => o.label)}
+            value={SETS.findIndex(o => o.name === set)}
+            small
+            onChange={i => choose(SETS[i]!.name)}
+          />
           {credit === null ? null : (
             <span>
               photo <a href={credit.page}>{credit.author}</a>,{' '}

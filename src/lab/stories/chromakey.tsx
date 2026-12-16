@@ -339,6 +339,7 @@ function DeckB({
         <LabChoice
           name="Deck B"
           options={[...CLIPS.map(c => c.label), ...OWN]}
+          focusOnly={[FILE, CAMERA]}
           pressed={index =>
             live
               ? index === CAMERA

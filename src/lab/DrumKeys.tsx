@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 
+import { ToggleButtonGroup } from '../ui/LabDiagram'
 import { TRACKS } from './drumMachine'
 import styles from './lab.module.css'
 
@@ -29,27 +30,29 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
+const LOOPS = ['Off', ...TRACKS.map(t => t.name)]
+
 export function DrumKeys({
   drums,
 }: {
   drums: ReturnType<typeof useDrumMachine>
 }) {
   const lamp = useKickLamp(drums)
+  const { playing } = drums
   return (
-    <div className={styles.row}>
-      {TRACKS.map(({ name }, i) => (
-        <button
-          key={name}
-          type="button"
-          aria-pressed={drums.playing === i}
-          className={
-            drums.started ? undefined : i === 0 ? styles.calling : undefined
-          }
-          onClick={() => drums.toggleTrack(i)}
-        >
-          {drums.playing === i ? `⏸ ${name}` : `▶ ${name}`}
-        </button>
-      ))}
+    <div
+      className={`${styles.drumKeys} ${drums.started ? '' : styles.calling}`}
+    >
+      <ToggleButtonGroup
+        label="Drum loop"
+        options={LOOPS}
+        value={playing === null ? 0 : playing + 1}
+        onChange={i => {
+          if (i === 0) {
+            if (playing !== null) drums.toggleTrack(playing)
+          } else if (playing !== i - 1) drums.toggleTrack(i - 1)
+        }}
+      />
       <button
         ref={lamp}
         type="button"

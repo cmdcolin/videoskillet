@@ -14,12 +14,25 @@ export const rovingTabIndex = (value: number, count: number, i: number) =>
 
 // The keyboard of a radio group. The arrow keys pick the previous or next
 // option and wrap at the ends, and Home and End pick the first and last. Focus
-// follows the pick. Attach it to the element that holds the radios.
+// follows the pick and the next key moves on from the focused option. An option
+// in `focusOnly` opens something, such as a file dialog, so the keys only focus
+// it and Enter or Space opens it. Attach it to the element that holds the
+// radios.
 export const rovingKeyDown =
-  (value: number, count: number, pick: (i: number) => void) =>
+  (
+    value: number,
+    count: number,
+    pick: (i: number) => void,
+    focusOnly: readonly number[] = [],
+  ) =>
   (e: KeyboardEvent<HTMLElement>) => {
     const step = STEP[e.key]
-    const from = value >= 0 && value < count ? value : 0
+    const radios = [
+      ...e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]'),
+    ]
+    const focused = radios.findIndex(r => r === e.target)
+    const from =
+      focused >= 0 ? focused : value >= 0 && value < count ? value : 0
     const to =
       step !== undefined
         ? (from + step + count) % count
@@ -30,6 +43,6 @@ export const rovingKeyDown =
             : null
     if (to === null || count === 0) return
     e.preventDefault()
-    if (to !== value) pick(to)
-    e.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[to]?.focus()
+    if (to !== value && !focusOnly.includes(to)) pick(to)
+    radios[to]?.focus()
   }
