@@ -11,6 +11,11 @@ const drums = (playing: number | null, ownName = '') => ({
   started: playing !== null,
   wired: false,
   ownName,
+  inputs: [] as { id: string; label: string }[],
+  micId: '',
+  sharing: false,
+  pickInput: vi.fn(),
+  shareTab: vi.fn(),
   kick: () => 0,
   toggleTrack: vi.fn(),
   openOwn: vi.fn(),
@@ -53,4 +58,33 @@ test('plays a picked file from its key and names it', () => {
   fireEvent.click(screen.getByRole('radio', { name: 'Audio file' }))
   expect(machine.toggleTrack).toHaveBeenLastCalledWith(2)
   expect(screen.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
+})
+
+test("shows how to get the computer's own sound while Mic is on", () => {
+  const machine = {
+    ...drums(3),
+    inputs: [
+      { id: 'mic', label: 'Built-in microphone' },
+      { id: 'loop', label: 'BlackHole 2ch' },
+    ],
+    micId: 'mic',
+  }
+  render(<DrumKeys drums={machine} />)
+  fireEvent.click(screen.getByRole('radio', { name: 'Mac' }))
+  expect(screen.getByText(/BlackHole 2ch driver/)).toBeTruthy()
+  fireEvent.click(screen.getByRole('radio', { name: 'Windows' }))
+  expect(screen.getByText(/Stereo Mix and choose Enable/)).toBeTruthy()
+  fireEvent.change(screen.getByRole('combobox', { name: 'Input' }), {
+    target: { value: 'loop' },
+  })
+  expect(machine.pickInput).toHaveBeenLastCalledWith('loop')
+})
+
+test('opens the computer-sound steps from their own button', () => {
+  render(<DrumKeys drums={drums(0)} />)
+  const open = screen.getByRole('button', { name: 'Use your computer’s sound' })
+  expect(screen.queryByRole('radiogroup', { name: 'Your computer' })).toBeNull()
+  fireEvent.click(open)
+  expect(screen.getByRole('radiogroup', { name: 'Your computer' })).toBeTruthy()
+  expect(open.getAttribute('aria-expanded')).toBe('true')
 })

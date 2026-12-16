@@ -25,7 +25,33 @@ const SOUND = slugCodec(['techno', 'breakbeat', 'own', 'mic'])
 
 const FILE_FAILED = 'That file has no sound this browser can play.'
 const MIC_FAILED =
-  'The microphone did not open. Allow this page to use a microphone and pick Microphone again.'
+  'The microphone did not open. Allow this page to use a microphone and pick Mic again.'
+const SHARE_SILENT =
+  'That share carried no sound. Share a tab and tick "Also share tab audio".'
+const MIC_KEY = 'videoskillet-lab-mic'
+
+// A tab's sound comes through a screen share, which Chrome and Edge offer on a
+// desktop. Firefox and Safari share pictures without sound, so there the
+// machine's output reaches the page as a loopback input picked under Mic.
+export const CAN_SHARE_SOUND =
+  typeof navigator !== 'undefined' &&
+  'mediaDevices' in navigator &&
+  typeof navigator.mediaDevices.getDisplayMedia === 'function' &&
+  navigator.userAgent.includes('Chrome/') &&
+  !/Mobi|Android/.test(navigator.userAgent)
+
+export interface Input {
+  id: string
+  label: string
+}
+
+const savedMic = () => {
+  try {
+    return localStorage.getItem(MIC_KEY)
+  } catch {
+    return null
+  }
+}
 
 const speaker = () => {
   const el = new Audio()
@@ -58,6 +84,9 @@ export function useDrumMachine(
   const [chosen, setChosen] = useHashState('sound', SOUND, 0)
   const [ownName, setOwnName] = useState('')
   const [started, setStarted] = useState(false)
+  const [inputs, setInputs] = useState<readonly Input[]>([])
+  const [micId, setMicId] = useState('')
+  const [sharing, setSharing] = useState(false)
   const [ready, setReady] = useState(false)
   const [wired, setWired] = useState(false)
   const hitWaiting = useRef(false)
@@ -145,25 +174,67 @@ export function useDrumMachine(
     })
   }
 
-  const listen = () => {
+  // Device names are readable only once the page holds a microphone, so the
+  // list is read after each input opens.
+  const readInputs = () =>
+    navigator.mediaDevices
+      .enumerateDevices()
+      .then(all =>
+        setInputs(
+          all
+            .filter(d => d.kind === 'audioinput' && d.deviceId !== '')
+            .map((d, i) => ({
+              id: d.deviceId,
+              label: d.label || `Input ${i + 1}`,
+            })),
+        ),
+      )
+      .catch(() => {})
+
+  const lost = () => {
+    micOn.current = false
+    setSharing(false)
+    setPlaying(p => (p === MIC ? null : p))
+  }
+
+  const begin = () => {
     wire()
     setStarted(true)
     setChosen(MIC)
     quiet()
     setPlaying(MIC)
     micOn.current = true
-    const lost = () => {
-      micOn.current = false
-      setPlaying(p => (p === MIC ? null : p))
-    }
-    engine.audioState.enableMic(null, lost).then(
+  }
+
+  const listen = (deviceId: string | null = savedMic()) => {
+    begin()
+    setSharing(false)
+    engine.audioState.enableMic(deviceId, lost).then(
       device => {
         if (device === null) micOn.current = false
+        else {
+          setMicId(device)
+          void readInputs()
+        }
       },
       () => {
         lost()
         warn(MIC_FAILED)
       },
+    )
+  }
+
+  const shareTab = () => {
+    begin()
+    engine.audioState.enableSystem(lost).then(
+      got => {
+        if (got === 'ok') setSharing(true)
+        else {
+          lost()
+          if (got === 'no-audio') warn(SHARE_SILENT)
+        }
+      },
+      () => lost(),
     )
   }
 
@@ -173,6 +244,18 @@ export function useDrumMachine(
     started,
     wired,
     ownName,
+    inputs,
+    micId,
+    sharing,
+    pickInput: (id: string) => {
+      try {
+        localStorage.setItem(MIC_KEY, id)
+      } catch {
+        // A private window keeps no choice; the pick still applies now.
+      }
+      listen(id)
+    },
+    shareTab,
     kick: () => Math.min(engine.audioState.hit, 1),
     // One key per sound: a press starts that sound and stops the others, and
     // a second press stops it. The file key needs a file first (`openOwn`).
