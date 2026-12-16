@@ -333,9 +333,8 @@ export function useCapture(
       deliver(await rec.finish(), fileName(name, 'mp4'))
     } catch (e) {
       failure = messageOf(e)
-    } finally {
-      setFinishing(false)
     }
+    setFinishing(false)
     if (failure === '') {
       rememberStep(rec.step())
       const fallback = rec.fallback()
