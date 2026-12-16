@@ -431,20 +431,41 @@ export function Boxes({
   return boxes.map(b =>
     bypass && b.id !== undefined && b.keys?.length ? (
       <StageSwitch key={b.id} box={b} id={b.id} keys={b.keys} by={bypass} />
+    ) : bypass ? (
+      <StageName key={b.id ?? b.name} box={b} />
     ) : (
       <BoxView
         key={b.id ?? b.name}
-        box={bypass ? { ...b, help: '' } : b}
-        selected={!bypass && b.id === pick.selected}
-        onSelect={bypass ? undefined : pick.toggle}
+        box={b}
+        selected={b.id === pick.selected}
+        onSelect={pick.toggle}
       />
     ),
   )
 }
 
+// A stage a press does nothing to, outside the panel: its name alone in grey,
+// so only the stages that switch draw a box.
+function StageName({ box }: { box: BoxSpec }) {
+  const lines = box.name.split('\n')
+  const h = box.h ?? boxHeight(box.name)
+  const top = box.y + (h - LINE_H * lines.length) / 2
+  return lines.map((line, i) => (
+    <text
+      key={line + i}
+      x={box.x + box.w / 2}
+      y={top + LINE_H * (i + 1) - 3}
+      textAnchor="middle"
+      className={styles.name}
+    >
+      <Cased text={line} />
+    </text>
+  ))
+}
+
 // A box whose stage the bench can take out of the path: its lamp is lit while
 // the stage acts on the picture. A stage at stock has nothing to take out, so
-// it draws as a plain box that a press leaves alone.
+// it draws as its name alone in grey, like every stage the story leaves alone.
 function StageSwitch({
   box,
   id,
@@ -461,7 +482,7 @@ function StageSwitch({
   const label = box.name.split('\n').join(' ')
   const flip = () => by.toggle(id, keys)
   return state === 'stock' ? (
-    <BoxView box={drawn} />
+    <StageName box={box} />
   ) : (
     <g
       className={`${styles.pick} ${styles.stageSwitch}`}

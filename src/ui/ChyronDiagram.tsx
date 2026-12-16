@@ -1,6 +1,7 @@
 import { use, useState } from 'react'
 
 import { BusZoom } from './BusZoom'
+import { BypassContext } from './bypass'
 import own from './ChyronDiagram.module.css'
 import { NEEDS, needMet } from './controls'
 import { ControlStoreContext, useControlsApi } from './ControlsContext'
@@ -271,6 +272,7 @@ function CharGen({
   const dataHold = held(b.romData)
   const { writeControl } = useControlsApi()
   const store = use(ControlStoreContext)
+  const bench = use(BypassContext) !== null
   // A bend behind a shut gate shows nothing, so taking hold of a line opens
   // every gate up its chain first: the CG's fade, or the decoder and line 21.
   const bend = (key: ControlKey, value: number) => {
@@ -458,7 +460,9 @@ function CharGen({
                 shift reg — Loads a row of eight dots and clocks them out one
                 per dot.
               </title>
-              <Plate x={SHIFT.x} y={SHIFT.y} w={SHIFT.w} h={SHIFT.h} inert />
+              {bench ? null : (
+                <Plate x={SHIFT.x} y={SHIFT.y} w={SHIFT.w} h={SHIFT.h} inert />
+              )}
               <text
                 x={SHIFT.x + SHIFT.w / 2}
                 y={SHIFT.y + 15}

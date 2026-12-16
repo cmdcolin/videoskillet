@@ -3,6 +3,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { DecoderDiagram } from './DecoderDiagram'
+import styles from './Diagram.module.css'
 import {
   ChyronBends,
   FeedContactBends,
@@ -249,6 +250,10 @@ describe('the stage boxes on a lab drawing', () => {
     )
     expect(screen.queryByRole('switch', { name: 'raster' })).toBeNull()
     expect(screen.queryByRole('switch', { name: 'mix' })).toBeNull()
+    // The setup draws as a grey label, never in the accent of a live stage.
+    expect(screen.getByText('raster').closest('text')!.classList).toContain(
+      styles.name,
+    )
   })
 
   test('draw no help line under the drawing', () => {
