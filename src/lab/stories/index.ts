@@ -6,6 +6,7 @@ import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
+import { PiratePanel } from './pirate'
 import { SlantrollPanel } from './slantroll'
 
 import type { Story } from '../story'
@@ -113,6 +114,25 @@ export const STORIES: readonly Story[] = [
     group: 'Between the station and the TV',
     says: 'A cartoon arrives over a lead whose plug is half out of the jack.\n\nThe S-video lead is plugged into a composite jack with its luma pin half out of its springs. The set receives mostly the chroma wire, with colour and burst at full strength over a picture and sync scaled down by the contact that is left. The colour glows over a dark picture, and the set holds lock until a saturated patch pulls it away. Seat the luma pin and the picture comes back.\n\nPull the chroma pin instead and the colour fades until the picture is black and white. A lead wired as the mirror image of its plug puts the luma through the capacitor the adapter keeps for the chroma wire, which passes only the edges and turns the sync into a spike at each end of the pulse.\n\nThe RCA plug hangs on its own weight, so bands of lines lose contact and come back, a different set every frame. With the centre pin breaking, each band loses the signal and the sync with it, and goes black. Press the shield too and its ground lifts, so mains hum lands on those lines. Press the centre pin to seat it, and only the hum remains while the picture and its sync hold. Push the plug home and the picture settles.\n\nWhacking the set bounces the plug in its jack. The loose pin of the S-video lead seats for a moment or leaves its springs, and the RCA plug loses contact on most lines.',
     Panel: LoosecablePanel,
+  },
+  {
+    id: 'pirate',
+    name: 'Pirate on your channel',
+    group: 'Between the station and the TV',
+    says: "A cartoon on channel 2, and a second transmitter on the same channel sending a film. Its carrier sits a few hundred hertz off the station's, so the tuner passes both and the detector adds them. The two carriers fall in and out of step hundreds of times a second, so the picture brightens and darkens in horizontal bars that creep through it, and the film shows through the bars, positive in one bar and negative in the next. At an offset near 15.7 kHz, the line rate, the bars tilt into slants.\n\nThe second transmitter's sync pulses beat through the picture as well. Where the two carriers cancel, the station's sync pulses shrink, so the set loses them on those bars and the picture tears. Closer in, the second carrier is the stronger one. The tuner's AGC turns the gain down to it, the set locks to its sync and colour burst, and the film takes over with the cartoon left as the bars.\n\nThe second tower stands on a different bearing from the station's, and rabbit ears pick up almost nothing from some directions. With the ears turned toward the station and away from the other tower, the second carrier falls by tens of decibels and the cartoon comes back clear. Turned toward the other tower, the ears hand the channel to the film.\n\nYour file and Camera put your own picture on the second transmitter.",
+    reading: [
+      {
+        title: 'Co-channel interference',
+        url: 'https://en.wikipedia.org/wiki/Co-channel_interference',
+      },
+      {
+        title: 'Rabbit ears and their directional pattern',
+        url: 'https://en.wikipedia.org/wiki/Rabbit_ears',
+      },
+    ],
+    Panel: PiratePanel,
+    aerial: true,
+    ownOnB: true,
   },
   {
     id: 'slantroll',

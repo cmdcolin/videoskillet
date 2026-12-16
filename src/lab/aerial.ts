@@ -31,6 +31,15 @@ export function pickup(ears: Ears, tower: Ears) {
   }
 }
 
+// How much of a tower's carrier the ears pass, as an amplitude from 1 on the
+// pose that faces the tower down to almost nothing a full swing of the rods
+// away. Steep enough that a pose between two towers can favour either one by
+// tens of decibels, which is how a set rejects a transmitter on its channel.
+export function catches(ears: Ears, tower: Ears) {
+  const off = Math.hypot(ears.left - tower.left, ears.right - tower.right) / 1.6
+  return Math.max(1 - 0.9 * off, 0.004) ** 3
+}
+
 const overhead = (u: number, phase: number, ghostGain: number) => ({
   ghostGain: clamp(
     ghostGain + 0.35 * Math.sin(Math.PI * u) ** 2 * Math.cos(phase),

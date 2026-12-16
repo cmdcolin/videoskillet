@@ -105,6 +105,19 @@ export function useSecondPicture(engine: Engine, channel: number) {
   }, [engine, channel, video, notice])
 }
 
+// The reader's own picture on the engine's B input.
+export function usePictureOnB(engine: Engine, picture: Picture) {
+  useEffect(() => {
+    if (picture.kind === 'video') engine.setVideoSourceB(picture.el)
+    else engine.setImageSourceB(picture.bitmap)
+    engine.setSourceBEnabled(true)
+    return () => {
+      engine.setSourceBEnabled(false)
+      engine.setVideoSourceB(null)
+    }
+  }, [engine, picture])
+}
+
 // A still on the engine's A input, for a story set somewhere other than a
 // station.
 export function useBackdrop(

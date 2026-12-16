@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pirate on your channel · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pirate on your channel</h1>
+    <p>
+      A cartoon on the station's channel, and a second transmitter on the same
+      channel sending a film. The two carriers beat into bars that drift through
+      the picture, and the film shows through them. Bring the second transmitter
+      closer and the set locks to its sync, so the film takes over. Aim the ears
+      toward the station and the second carrier falls away.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="distance">Pirate distance</label>
+      <input id="distance" type="range" min="8" max="80" step="1" value="32" />
+      <output id="distanceOut"></output>
+      <button id="distanceReset" type="button">Reset</button>
+
+      <label for="offset">Carrier offset</label>
+      <input
+        id="offset"
+        type="range"
+        min="0.1"
+        max="20"
+        step="0.01"
+        value="0.42"
+      />
+      <output id="offsetOut"></output>
+      <button id="offsetReset" type="button">Reset</button>
+
+      <label for="aim">Ears</label>
+      <input id="aim" type="range" min="-1" max="1" step="0.01" value="0" />
+      <output id="aimOut"></output>
+      <button id="aimReset" type="button">Reset</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const CARTOON =
+        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/nightofthelivingdead1968-restored-1.h264.mp4'
+
+      // Poses of the rabbit ears, as the angles of the two rods: resting
+      // between the towers, facing the station and facing the pirate.
+      const REST = { left: -0.45, right: 0.3 }
+      const STATION = { left: -0.9, right: 0.75 }
+      const PIRATE = { left: 0.15, right: -0.2 }
+
+      // At 25 km the pirate's carrier reaches the house as strong as ours.
+      const EVEN_KM = 25
+
+      const SET = {
+        rfSnow: 0.08,
+        ghostDelayUs: 1.6,
+        ghostGain: 0.18,
+        chromaGain: 1.25,
+        crtBloom: 0.4,
+        rfCochannelKHz: 0.42,
+        bLineHz: 0.05,
+        bRollLps: 0.05,
+        bDetuneHz: 15,
+      }
+
+      // What the ears pass of a tower's carrier: all of it facing the tower,
+      // almost none a full swing of the rods away.
+      const catches = (ears, tower) => {
+        const off =
+          Math.hypot(ears.left - tower.left, ears.right - tower.right) / 1.6
+        return Math.max(1 - 0.9 * off, 0.004) ** 3
+      }
+
+      const between = (a, b, t) => ({
+        left: a.left + (b.left - a.left) * t,
+        right: a.right + (b.right - a.right) * t,
+      })
+
+      // -1 faces the station, 0 rests, 1 faces the pirate.
+      const earsAt = aim =>
+        aim < 0 ? between(REST, STATION, -aim) : between(REST, PIRATE, aim)
+
+      const reception = (distanceKm, aim) => {
+        const ears = earsAt(aim)
+        const ours = catches(ears, STATION)
+        const level = (EVEN_KM / distanceKm) ** 2
+        return {
+          rfCochannel: Math.min((level * catches(ears, PIRATE)) / ours, 30),
+          rfSnow: 0.03 + 0.1 * (1 - ours),
+        }
+      }
+
+      const START = { ...SET, ...reception(32, 0) }
+
+      const canvas = document.getElementById('screen')
+      const distance = document.getElementById('distance')
+      const offset = document.getElementById('offset')
+      const aim = document.getElementById('aim')
+      const status = document.getElementById('status')
+
+      const playing = url => {
+        const video = document.createElement('video')
+        video.crossOrigin = 'anonymous'
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.src = url
+        void video.play()
+        return video
+      }
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const tuning = () => ({
+        ...reception(Number(distance.value), Number(aim.value)),
+        rfCochannelKHz: Number(offset.value),
+      })
+
+      const show = () => {
+        const { rfCochannel } = tuning()
+        const db = 20 * Math.log10(Math.max(rfCochannel, 1e-6))
+        document.getElementById('distanceOut').textContent =
+          `${distance.value} km`
+        document.getElementById('offsetOut').textContent =
+          `${Number(offset.value).toFixed(2)} kHz`
+        document.getElementById('aimOut').textContent =
+          `${db > 0 ? '+' : ''}${Math.round(db)} dB`
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(playing(CARTOON))
+      engine.setVideoSourceB(playing(FILM))
+      engine.setSourceBEnabled(true)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      for (const input of [distance, offset, aim])
+        input.addEventListener('input', retune)
+      const reset = (input, value) => () => {
+        input.value = value
+        retune()
+      }
+      document
+        .getElementById('distanceReset')
+        .addEventListener('click', reset(distance, '32'))
+      document
+        .getElementById('offsetReset')
+        .addEventListener('click', reset(offset, '0.42'))
+      document
+        .getElementById('aimReset')
+        .addEventListener('click', reset(aim, '0'))
+      show()
+    </script>
+  </body>
+</html>

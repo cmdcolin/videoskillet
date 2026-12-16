@@ -7,7 +7,10 @@ import { LabPage } from './LabPage'
 import type * as Broadcast from './broadcast'
 import type { FakeEngine } from './fakeEngine'
 
-const lab = vi.hoisted((): { engine: FakeEngine | null } => ({ engine: null }))
+const lab = vi.hoisted((): { engine: FakeEngine | null; shown: unknown[] } => ({
+  engine: null,
+  shown: [],
+}))
 
 vi.mock('./useLabEngine', async () => {
   const { asEngine: engineOf } = await import('./fakeEngine')
@@ -16,7 +19,9 @@ vi.mock('./useLabEngine', async () => {
       engine: lab.engine === null ? null : engineOf(lab.engine),
       fatal: null,
       rebuilding: null,
-      showPicture: () => {},
+      showPicture: (picture: unknown) => {
+        lab.shown.push(picture)
+      },
     }),
   }
 })
@@ -29,6 +34,7 @@ vi.mock('./broadcast', async importOriginal => ({
 
 beforeEach(() => {
   lab.engine = fakeEngine()
+  lab.shown = []
   vi.stubGlobal('fetch', () => new Promise(() => {}))
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
@@ -203,5 +209,37 @@ describe('a dropped file', () => {
         .getByRole('radio', { name: 'Station' })
         .getAttribute('aria-checked'),
     ).toBe('true')
+  })
+})
+
+describe('the pirate on your channel', () => {
+  test('puts the rabbit ears on the set', () => {
+    location.hash = '#story=pirate'
+    render(<LabPage />)
+    expect(
+      screen.getByRole('group', { name: 'Rabbit-ear antenna' }),
+    ).toBeTruthy()
+    navigate('#story=loosecable')
+    expect(
+      screen.queryByRole('group', { name: 'Rabbit-ear antenna' }),
+    ).toBeNull()
+  })
+
+  test('sends your file from the pirate and shows it on the set elsewhere', async () => {
+    const bitmap = { width: 4, height: 3, close: () => {} }
+    vi.stubGlobal('createImageBitmap', () => Promise.resolve(bitmap))
+    location.hash = '#story=pirate'
+    const { container } = render(<LabPage />)
+    const input = container.querySelector('input[type=file]')!
+    const file = new File(['x'], 'own.png', { type: 'image/png' })
+    await act(async () => {
+      fireEvent.change(input, { target: { files: [file] } })
+      await Promise.resolve()
+    })
+    expect(lab.engine?.setImageSourceB).toHaveBeenCalledWith(bitmap)
+    const own = { kind: 'image', bitmap }
+    expect(lab.shown).not.toContainEqual(own)
+    navigate('#story=loosecable')
+    expect(lab.shown).toContainEqual(own)
   })
 })

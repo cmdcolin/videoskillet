@@ -83,6 +83,7 @@ export function LabPage() {
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
   const drives = story.drivesSet === true
+  const ownOnB = story.ownOnB === true
   const whacks = useRef<Set<() => void>>(new Set())
   const onWhack = (heard: () => void) => {
     whacks.current.add(heard)
@@ -158,14 +159,17 @@ export function LabPage() {
     showPicture(picture)
   }
 
+  const [onB, setOnB] = useState<Picture | null>(null)
+
   const show = (picture: Picture) => {
     offered.current = picture
-    if (mine.current === null) put(picture)
+    if (mine.current === null || ownOnB) put(picture)
   }
 
   const own = useOwnPicture(picture => {
     mine.current = picture
-    const next = picture ?? offered.current
+    setOnB(picture)
+    const next = ownOnB ? null : (picture ?? offered.current)
     if (next !== null) put(next)
   }, setWarning)
 
@@ -174,6 +178,11 @@ export function LabPage() {
     if (take !== null && file.type.startsWith('audio/')) take(file)
     else own.openFile(file)
   }
+
+  useEffect(() => {
+    if (!ownOnB && mine.current !== null) put(mine.current)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [ownOnB])
 
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
@@ -282,7 +291,11 @@ export function LabPage() {
             }}
           >
             <TvSet
-              antenna={drives ? { ears, onEars: setEars } : undefined}
+              antenna={
+                drives || story.aerial === true
+                  ? { ears, onEars: setEars }
+                  : undefined
+              }
               onPerch={setPerch}
               onNote={setNote}
               picker={<PictureChoice own={own} />}
@@ -326,6 +339,7 @@ export function LabPage() {
                     note={note}
                     onWhack={onWhack}
                     onSoundFile={onSoundFile}
+                    own={ownOnB ? onB : null}
                   />
                 ) : null}
                 {rebuilding === null ? null : (
@@ -374,6 +388,7 @@ export function LabPage() {
                   note={note}
                   onWhack={onWhack}
                   onSoundFile={onSoundFile}
+                  own={ownOnB ? onB : null}
                 />
               ) : null}
               <details key={story.id} className={styles.about}>

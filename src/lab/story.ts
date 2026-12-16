@@ -17,6 +17,7 @@ export interface StoryProps {
   // A story that plays sound takes an audio file dropped or pasted on the
   // page; every other file still goes to the picture.
   onSoundFile: (take: (file: File) => void) => () => void
+  own?: Picture | null
 }
 
 export interface Story {
@@ -26,6 +27,8 @@ export interface Story {
   says: string
   reading?: readonly { title: string; url: string }[]
   drivesSet?: boolean
+  aerial?: boolean
+  ownOnB?: boolean
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }
