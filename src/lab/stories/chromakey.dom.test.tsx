@@ -75,14 +75,7 @@ const frames = (count: number) =>
     vi.advanceTimersByTime(count * 17)
   })
 
-const PATCHES = [
-  'ghosts',
-  'swaying ghosts',
-  'freeze',
-  'B drives the delay',
-  'colour loop',
-  'clean',
-]
+const PATCHES = ['ghosts', 'swaying', 'delay by B', 'colour loop', 'clean']
 
 describe('the chroma key story', () => {
   test('opens on ghosts: the store as the fill, a long odd hold and a border', () => {
@@ -105,13 +98,13 @@ describe('the chroma key story', () => {
     const engine = opened()
     pickIn('Patch', 'colour loop')
     expect(engine.getModSlots().length).toBeGreaterThan(0)
-    pickIn('Patch', 'B drives the delay')
+    pickIn('Patch', 'delay by B')
     const driven = engine.getControls()
     expect([driven.cfbMix, driven.cfbReturn, driven.synthCvSrc]).toEqual([
       0, 0, 2,
     ])
     expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
-    pickIn('Patch', 'swaying ghosts')
+    pickIn('Patch', 'swaying')
     expect(engine.getControls().synthCvSrc).toBe(0)
     expect(engine.getModSlots()).toEqual([])
     pickIn('Patch', 'clean')
@@ -138,23 +131,49 @@ describe('the chroma key story', () => {
     expect(engine.getControls().bKey).toBe(1)
   })
 
-  test('inverting the keyer over a store fill moves to the colour loop', () => {
+  test('inverting the keyer over a store fill puts the nebula back as the fill', () => {
     const engine = opened()
     pickIn('Keyer', 'inverted')
-    const { bKey, bKeyFill, cfbReturn } = engine.getControls()
-    expect([bKey, bKeyFill, cfbReturn]).toEqual([-1, 0, 1])
-    expect(chosenIn('Patch')).toEqual(['colour loop'])
-    expect(engine.getModSlots().length).toBeGreaterThan(0)
+    const { bKey, bKeyFill, cfbHold, cfbReturn, cfbMix } = engine.getControls()
+    expect([bKey, bKeyFill, cfbHold, cfbReturn, cfbMix]).toEqual([
+      -1, 0, 0, 0, 0,
+    ])
+    expect(engine.getModSlots()).toEqual([])
   })
 
-  test('a patch retakes the backdrop, and freeze keeps what it holds', () => {
+  test('a patch retakes the backdrop, and a frozen fill keeps what it holds', () => {
     const engine = opened()
     engine.retakeFreeze.mockClear()
-    pickIn('Patch', 'B drives the delay')
+    pickIn('Patch', 'delay by B')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
-    pickIn('Patch', 'freeze')
+    stamp()
     pickIn('Keyer', 'off')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
+  })
+
+  test('the Patch line has no freeze chip, and Clear shows only over a store fill', () => {
+    opened()
+    expect(
+      within(row('Patch')).queryByRole('radio', { name: 'freeze' }),
+    ).toBeNull()
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy()
+    pickIn('Patch', 'clean')
+    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    stamp()
+    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy()
+  })
+
+  test('Stamp lights while a frozen frame is the fill', () => {
+    opened()
+    const lit = () =>
+      screen.getByRole('button', { name: 'Stamp' }).className.includes('Lit')
+    expect(lit()).toBe(false)
+    stamp()
+    frames(4)
+    expect(lit()).toBe(true)
+    expect(chosenIn('Patch')).toEqual([])
+    pickIn('Patch', 'ghosts')
+    expect(lit()).toBe(false)
   })
 
   test('your camera is cut by the person in it, on the external key input', async () => {
@@ -249,7 +268,7 @@ describe('the chroma key story', () => {
     expect(engine.getControls().cfbHold).toBe(0)
     frames(4)
     expect(engine.getControls().bKeyFill).toBe(3)
-    expect(chosenIn('Patch')).toEqual(['freeze'])
+    expect(chosenIn('Patch')).toEqual([])
     expect(screen.getByRole('button', { name: 'Stamp' })).toBeTruthy()
   })
 
@@ -268,6 +287,20 @@ describe('the chroma key story', () => {
     pickIn('Patch', 'clean')
     frames(4)
     expect(engine.getControls().bKeyFill).toBe(0)
+  })
+
+  test('the deck credits go in the note under the set while it shows', async () => {
+    const note = document.createElement('span')
+    document.body.append(note)
+    render(<ChromakeyPanel {...storyProps(fakeEngine())} note={note} />)
+    expect(note.textContent).toMatch(/Ribbon gymnast from/)
+    await act(async () => {
+      note.hidden = true
+      await Promise.resolve()
+    })
+    expect(note.textContent).toBe('')
+    expect(screen.getByText(/Ribbon gymnast from/)).toBeTruthy()
+    note.remove()
   })
 
   test('deck B opens on the ribbon gymnast and credits her clip', () => {

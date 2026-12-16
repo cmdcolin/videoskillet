@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
@@ -135,19 +136,16 @@ const KEY_ON = { bKey: 1 }
 const GHOSTS = { ...MIXER_AT_REST, ...FILLS.ghosts, ...BORDER, ...KEY_ON }
 const FROZEN = { ...MIXER_AT_REST, ...FILLS.freeze, ...BORDER, ...KEY_ON }
 
-const COLOUR_LOOP = {
-  label: 'colour loop',
-  patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
-  mod: COLOUR_IN_THE_DARK.mod ?? [],
-}
-
 const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'ghosts', patch: GHOSTS, mod: [] },
-  { label: 'swaying ghosts', patch: { ...GHOSTS, ...SWAY }, mod: [] },
-  { label: 'freeze', patch: FROZEN, mod: [] },
-  COLOUR_LOOP,
+  { label: 'swaying', patch: { ...GHOSTS, ...SWAY }, mod: [] },
   {
-    label: 'B drives the delay',
+    label: 'colour loop',
+    patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
+    mod: COLOUR_IN_THE_DARK.mod ?? [],
+  },
+  {
+    label: 'delay by B',
     patch: {
       ...MIXER_AT_REST,
       ...KEY_ON,
@@ -203,6 +201,9 @@ const KEYER: readonly LabOption[] = [
 const FRAME_STORE = 2
 const FREEZE = 3
 const STAMP_FRAMES = 3
+
+const frozen = ({ bKeyFill, cfbHold }: Controls) =>
+  bKeyFill === FREEZE || (bKeyFill === FRAME_STORE && cfbHold === 0)
 
 const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
@@ -334,31 +335,33 @@ function DeckB({
 
   return (
     <>
-      <LabChoice
-        name="Deck B"
-        options={[...CLIPS.map(c => c.label), ...OWN]}
-        pressed={index =>
-          live
-            ? index === CAMERA
-            : file !== null
-              ? index === FILE
-              : CLIPS[index] === clip
-        }
-        onPick={index => {
-          const picked = CLIPS[index]
-          if (index === FILE) input.current?.click()
-          else if (picked === undefined) {
-            onFile(null)
-            camera.open()
-          } else {
-            camera.close()
-            onFile(null)
-            onClip(picked)
-            onCut({ by: cut.by, backing: null })
-            patchBench(CLIP_KEY)
+      <div className={styles.deckB}>
+        <LabChoice
+          name="Deck B"
+          options={[...CLIPS.map(c => c.label), ...OWN]}
+          pressed={index =>
+            live
+              ? index === CAMERA
+              : file !== null
+                ? index === FILE
+                : CLIPS[index] === clip
           }
-        }}
-      />
+          onPick={index => {
+            const picked = CLIPS[index]
+            if (index === FILE) input.current?.click()
+            else if (picked === undefined) {
+              onFile(null)
+              camera.open()
+            } else {
+              camera.close()
+              onFile(null)
+              onClip(picked)
+              onCut({ by: cut.by, backing: null })
+              patchBench(CLIP_KEY)
+            }
+          }}
+        />
+      </div>
       <input
         ref={input}
         type="file"
@@ -407,12 +410,17 @@ function DeckB({
 const stamping = ({ bKeyFill, cfbHold }: Controls) =>
   bKeyFill === FRAME_STORE && cfbHold === FILLS.freeze.cfbHold
 
-function Stamp({
+// Stamp and Clear sit after the patch chips: Stamp is the way into a frozen
+// fill and lights while one is held, and Clear shows only while the store is
+// the fill.
+function StoreKeys({
   engine,
   patchBench,
+  board,
 }: {
   engine: StoryProps['engine']
   patchBench: (patch: Partial<Controls>) => void
+  board: Controls
 }) {
   const pending = useRef(0)
 
@@ -425,9 +433,10 @@ function Stamp({
   }
 
   return (
-    <div className={styles.row}>
+    <>
       <button
         type="button"
+        className={frozen(board) ? styles.storeKeyLit : styles.storeKey}
         onClick={() => {
           cancelAnimationFrame(pending.current)
           engine.setModSlots([])
@@ -443,21 +452,44 @@ function Stamp({
       >
         Stamp
       </button>
-      <button
-        type="button"
-        onClick={() => {
-          cancelAnimationFrame(pending.current)
-          if (stamping(engine.getControls())) patchBench({ bKeyFill: FREEZE })
-          engine.retakeFreeze()
-        }}
-      >
-        Clear
-      </button>
-    </div>
+      {board.bKeyFill >= FRAME_STORE && (
+        <button
+          type="button"
+          className={styles.storeKey}
+          onClick={() => {
+            cancelAnimationFrame(pending.current)
+            if (stamping(engine.getControls())) patchBench({ bKeyFill: FREEZE })
+            engine.retakeFreeze()
+          }}
+        >
+          Clear
+        </button>
+      )}
+    </>
   )
 }
 
-export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
+// The deck credits go in the note line under the set, which the page hides
+// while deck A shows your own picture. The panel keeps them then.
+function useNoteShown(note: HTMLElement | null) {
+  const [shown, setShown] = useState(note !== null && !note.hidden)
+  useEffect(() => {
+    const look = () => setShown(note !== null && !note.hidden)
+    look()
+    const watch = new MutationObserver(look)
+    if (note !== null)
+      watch.observe(note, { attributes: true, attributeFilter: ['hidden'] })
+    return () => watch.disconnect()
+  }, [note])
+  return shown
+}
+
+export function ChromakeyPanel({
+  engine,
+  showPicture,
+  onWhack,
+  note,
+}: StoryProps) {
   useBackdrop(NEBULA, showPicture)
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
@@ -513,6 +545,23 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
     },
     [file],
   )
+  const credits = (
+    <>
+      {own === null && (
+        <span>
+          {clip.credit.what} <a href={clip.credit.href}>{clip.credit.title}</a>{' '}
+          by {clip.credit.by},{' '}
+          <a href={clip.credit.licenceHref}>{clip.credit.licence}</a>, cut out
+          with a matting model and set against a lit green backing.
+        </span>
+      )}{' '}
+      <span>
+        Cosmic Cliffs in the Carina Nebula:{' '}
+        <a href={NEBULA_CREDIT.url}>{NEBULA_CREDIT.author}</a>
+      </span>
+    </>
+  )
+  const noteShown = useNoteShown(note)
   return (
     <>
       <DrawingBench
@@ -541,49 +590,43 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
         </PatchBench>
         <ChromaKeyBends />
         <PatchBench>
-          {patchBench => (
+          {(patchBench, board) => (
             <>
               <LabSwitch
                 name="Keyer"
                 options={KEYER}
                 onPick={index => {
                   const { bKeyFill } = engine.getControls()
-                  if (index === INVERTED && bKeyFill >= FRAME_STORE) {
-                    patchBench(COLOUR_LOOP.patch)
-                    engine.setModSlots([...COLOUR_LOOP.mod])
-                  }
+                  if (index === INVERTED && bKeyFill >= FRAME_STORE)
+                    patchBench(FILLS.backdrop)
                   if (bKeyFill !== FREEZE) engine.retakeFreeze()
                 }}
               />
-              <LabSwitch
-                name="Patch"
-                options={PATCHES}
-                by={PATCH_IS}
-                onPick={index => {
-                  engine.setModSlots([...PATCHES[index]!.mod])
-                  if (PATCHES[index]!.patch !== FROZEN) engine.retakeFreeze()
-                }}
-              />
-              <Stamp engine={engine} patchBench={patchBench} />
+              <div className={styles.patchLine}>
+                <LabSwitch
+                  name="Patch"
+                  options={PATCHES}
+                  by={PATCH_IS}
+                  onPick={index => {
+                    engine.setModSlots([...PATCHES[index]!.mod])
+                    engine.retakeFreeze()
+                  }}
+                />
+                <StoreKeys
+                  engine={engine}
+                  patchBench={patchBench}
+                  board={board}
+                />
+              </div>
             </>
           )}
         </PatchBench>
       </DrawingBench>
-      <p className={styles.credit}>
-        {own === null && (
-          <span>
-            {clip.credit.what}{' '}
-            <a href={clip.credit.href}>{clip.credit.title}</a> by{' '}
-            {clip.credit.by},{' '}
-            <a href={clip.credit.licenceHref}>{clip.credit.licence}</a>, cut out
-            with a matting model and set against a lit green backing.
-          </span>
-        )}
-        <span>
-          Cosmic Cliffs in the Carina Nebula:{' '}
-          <a href={NEBULA_CREDIT.url}>{NEBULA_CREDIT.author}</a>
-        </span>
-      </p>
+      {noteShown && note !== null ? (
+        createPortal(credits, note)
+      ) : (
+        <p className={styles.credit}>{credits}</p>
+      )}
     </>
   )
 }

@@ -409,6 +409,50 @@
   color: var(--ctl-on-fg);
 }
 
+/* The chroma key's Patch line: the patch chips, then Stamp and Clear in the
+   same chip style. Stamp takes the chosen fill while a frozen frame is held. */
+.patchLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 2px;
+}
+
+.patchLine > :first-child {
+  flex: 1 1 auto;
+}
+
+.storeKey {
+  composes: button from '../ui/ToggleButtonGroup.module.css';
+}
+
+.storeKeyLit {
+  composes: storeKey;
+  composes: on from '../ui/ToggleButtonGroup.module.css';
+}
+
+.patchLine [role='radio'] {
+  flex: 1 1 auto;
+}
+
+.patchLine .storeKey {
+  flex: 0 0 auto;
+  padding-inline: 10px;
+}
+
+/* At phone width the deck B chips size to their names and wrap onto a second
+   line, so "flamenco" fits its chip. */
+@media (max-width: 480px) {
+  .deckB [role='radiogroup'] {
+    flex-wrap: wrap;
+  }
+
+  .deckB [role='radio'] {
+    flex: 1 1 auto;
+    padding-inline: 3px;
+  }
+}
+
 .lab .choice button {
   border-color: var(--border-quiet);
   background: none;
