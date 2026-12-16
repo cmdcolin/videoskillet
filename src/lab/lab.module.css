@@ -458,27 +458,33 @@
   padding-inline: 8px;
 }
 
-/* The chroma key's Patch line: the patch chips, then Stamp and Clear in the
-   same chip style. Stamp takes the chosen fill while a frozen frame is held. */
-.patchLine {
+/* The chroma key's frame store line: Stamp and Clear in the chip style, sized
+   to their words. Clear keeps its place while there is nothing to clear. */
+.storeLine {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  column-gap: 2px;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0;
+}
+
+.storeName {
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+}
+
+.storeKeys {
+  display: flex;
+  gap: 2px;
 }
 
 .storeKey {
   composes: button from '../ui/ToggleButtonGroup.module.css';
-}
-
-.storeKeyLit {
-  composes: storeKey;
-  composes: on from '../ui/ToggleButtonGroup.module.css';
-}
-
-.patchLine .storeKey {
   flex: 0 0 auto;
   padding-inline: 8px;
+}
+
+.storeKey:disabled {
+  visibility: hidden;
 }
 
 /* Every story but the remote shares one template, so the set keeps its size

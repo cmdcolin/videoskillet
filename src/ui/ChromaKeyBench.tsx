@@ -165,7 +165,7 @@ export function ChromaKeyBends() {
             anchor="middle"
             on={on && late}
           >
-            {delay > 0 ? 'late' : delay < 0 ? 'early' : 'delay'}
+            delay
           </Label>
           <Wire
             arrow={arrow}
@@ -173,13 +173,23 @@ export function ChromaKeyBends() {
             look={keyLook}
           />
           {box(KEYER.x, KEYER.w, BOT_Y, on)}
+          {key < 0 && (
+            <circle
+              cx={KEYER.x + KEYER.w - 1}
+              cy={BOT_Y - H / 2 + 1}
+              r={3.5}
+              className={styles.lampOn}
+            >
+              <title>inverted</title>
+            </circle>
+          )}
           <Label
             x={KEYER.x + KEYER.w / 2}
             y={BOT_Y + 3}
             anchor="middle"
             on={on}
           >
-            {external ? 'alpha' : key < 0 ? 'inverted' : 'keyer'}
+            {external ? 'alpha' : 'keyer'}
           </Label>
           <Wire
             arrow={arrow}
@@ -193,11 +203,13 @@ export function ChromaKeyBends() {
           <Wire arrow={arrow} d={up(FILL.x + FILL.w / 2)} look={keyLook} />
           {box(FILL.x, FILL.w, BOT_Y, on)}
           <Label x={FILL.x + FILL.w / 2} y={BOT_Y + 3} anchor="middle" on={on}>
-            {FILL_NAMES[fill]!}
+            fill
           </Label>
-          {edge > 0 && on && (
+          {on && (
             <Label x={FILL.x + FILL.w} y={BOT_Y + 24} anchor="end" on>
-              {`+ ${EDGE_NAMES[edge]!}`}
+              {edge > 0
+                ? `${FILL_NAMES[fill]!} + ${EDGE_NAMES[edge]!}`
+                : FILL_NAMES[fill]!}
             </Label>
           )}
           <Wire

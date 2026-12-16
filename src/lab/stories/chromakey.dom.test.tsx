@@ -139,6 +139,22 @@ describe('the chroma key story', () => {
     expect(engine.getControls().bKey).toBe(1)
   })
 
+  test('inverting keeps the box names and lights the keyer lamp', () => {
+    opened()
+    const drawing = screen.getByRole('group', { name: 'chroma keyer' })
+    const names = () =>
+      [...drawing.querySelectorAll('text')].map(t => t.textContent)
+    const boxes = ['delay', 'keyer', 'fill']
+    const before = names().filter(n => boxes.includes(n))
+    expect(drawing.querySelector('title')?.textContent).not.toBe('inverted')
+    pickIn('Keyer', 'inverted')
+    expect(names().filter(n => boxes.includes(n))).toEqual(before)
+    expect(before).toHaveLength(3)
+    expect(
+      [...drawing.querySelectorAll('title')].map(t => t.textContent),
+    ).toContain('inverted')
+  })
+
   test('inverting the keyer over a store fill puts the nebula back as the fill', () => {
     const engine = opened()
     pickIn('Keyer', 'inverted')
@@ -159,29 +175,28 @@ describe('the chroma key story', () => {
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
   })
 
-  test('the Patch line has no freeze chip, and Clear shows only over a store fill', () => {
+  test('the Patch line has no freeze chip, and Clear keeps its place but works only over a store fill', () => {
     opened()
     expect(
       within(row('Patch')).queryByRole('radio', { name: 'freeze' }),
     ).toBeNull()
-    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy()
+    const clear = () =>
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Clear' })
+    expect(clear().disabled).toBe(false)
     pickIn('Patch', 'clean')
-    expect(screen.queryByRole('button', { name: 'Clear' })).toBeNull()
+    expect(clear().disabled).toBe(true)
     stamp()
-    expect(screen.getByRole('button', { name: 'Clear' })).toBeTruthy()
+    expect(clear().disabled).toBe(false)
   })
 
-  test('Stamp lights while a frozen frame is the fill', () => {
+  test('Stamp never lights like a patch', () => {
     opened()
-    const lit = () =>
-      screen.getByRole('button', { name: 'Stamp' }).className.includes('Lit')
-    expect(lit()).toBe(false)
+    const stampKey = () => screen.getByRole('button', { name: 'Stamp' })
+    const className = stampKey().className
     stamp()
     frames(4)
-    expect(lit()).toBe(true)
-    expect(chosenIn('Patch')).toEqual([])
-    pickIn('Patch', 'ghosts')
-    expect(lit()).toBe(false)
+    expect(stampKey().className).toBe(className)
+    expect(stampKey().getAttribute('aria-pressed')).toBeNull()
   })
 
   test('your camera is cut by the person in it, on the external key input', async () => {

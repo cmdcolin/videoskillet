@@ -202,9 +202,6 @@ const FRAME_STORE = 2
 const FREEZE = 3
 const STAMP_FRAMES = 3
 
-const frozen = ({ bKeyFill, cfbHold }: Controls) =>
-  bKeyFill === FREEZE || (bKeyFill === FRAME_STORE && cfbHold === 0)
-
 const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
   { label: 'delay', keys: ['bKeyDelayUs'] },
@@ -411,9 +408,9 @@ function DeckB({
 const stamping = ({ bKeyFill, cfbHold }: Controls) =>
   bKeyFill === FRAME_STORE && cfbHold === FILLS.freeze.cfbHold
 
-// Stamp and Clear sit after the patch chips: Stamp is the way into a frozen
-// fill and lights while one is held, and Clear shows only while the store is
-// the fill.
+// Stamp and Clear are actions on the frame store, so they sit on a line of
+// their own under the patches and never light. Clear keeps its place while the
+// store is not the fill and there is nothing to clear.
 function StoreKeys({
   engine,
   patchBench,
@@ -434,29 +431,31 @@ function StoreKeys({
   }
 
   return (
-    <>
-      <button
-        type="button"
-        className={frozen(board) ? styles.storeKeyLit : styles.storeKey}
-        onClick={() => {
-          cancelAnimationFrame(pending.current)
-          engine.setModSlots([])
-          if (engine.getControls().bKeyFill < FRAME_STORE) patchBench(FROZEN)
-          else {
-            patchBench({ ...FROZEN, bKeyFill: FRAME_STORE })
-            after(STAMP_FRAMES, () => {
-              if (stamping(engine.getControls()))
-                patchBench({ bKeyFill: FREEZE })
-            })
-          }
-        }}
-      >
-        Stamp
-      </button>
-      {board.bKeyFill >= FRAME_STORE && (
+    <div className={styles.storeLine}>
+      <span className={styles.storeName}>Frame store</span>
+      <div className={styles.storeKeys}>
         <button
           type="button"
           className={styles.storeKey}
+          onClick={() => {
+            cancelAnimationFrame(pending.current)
+            engine.setModSlots([])
+            if (engine.getControls().bKeyFill < FRAME_STORE) patchBench(FROZEN)
+            else {
+              patchBench({ ...FROZEN, bKeyFill: FRAME_STORE })
+              after(STAMP_FRAMES, () => {
+                if (stamping(engine.getControls()))
+                  patchBench({ bKeyFill: FREEZE })
+              })
+            }
+          }}
+        >
+          Stamp
+        </button>
+        <button
+          type="button"
+          className={styles.storeKey}
+          disabled={board.bKeyFill < FRAME_STORE}
           onClick={() => {
             cancelAnimationFrame(pending.current)
             if (stamping(engine.getControls())) patchBench({ bKeyFill: FREEZE })
@@ -465,8 +464,8 @@ function StoreKeys({
         >
           Clear
         </button>
-      )}
-    </>
+      </div>
+    </div>
   )
 }
 
@@ -582,22 +581,20 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
                   if (bKeyFill !== FREEZE) engine.retakeFreeze()
                 }}
               />
-              <div className={styles.patchLine}>
-                <LabSwitch
-                  name="Patch"
-                  options={PATCHES}
-                  by={PATCH_IS}
-                  onPick={index => {
-                    engine.setModSlots([...PATCHES[index]!.mod])
-                    engine.retakeFreeze()
-                  }}
-                />
-                <StoreKeys
-                  engine={engine}
-                  patchBench={patchBench}
-                  board={board}
-                />
-              </div>
+              <LabSwitch
+                name="Patch"
+                options={PATCHES}
+                by={PATCH_IS}
+                onPick={index => {
+                  engine.setModSlots([...PATCHES[index]!.mod])
+                  engine.retakeFreeze()
+                }}
+              />
+              <StoreKeys
+                engine={engine}
+                patchBench={patchBench}
+                board={board}
+              />
             </>
           )}
         </PatchBench>
