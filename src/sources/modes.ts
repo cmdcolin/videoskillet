@@ -56,7 +56,7 @@ export type SourceBMode = (typeof SOURCE_B_MODES)[number]
 export type SharedMode = SourceMode & SourceBMode
 
 export const HOME_SOURCE: { a: SourceMode; b: SourceBMode } = {
-  a: 'portrait',
+  a: 'bars',
   b: 'bars',
 }
 
@@ -68,7 +68,7 @@ export const SOURCE_DESC: Record<SourceMode | SourceBMode, string> = {
   'tv static': 'TV static — no-signal broadcast snow',
   'vhs static': 'VHS static — blank-tape noise',
   synth: 'Video synth — oscillators patched into the input',
-  portrait: 'Runway portrait — the photo on the preset tiles',
+  portrait: 'Runway portrait — bundled photo, no file to pick',
   cat: 'Tama station master — bundled photo, no file to pick',
   'clip-test': CLIPS['clip-test'].label,
   'wiki-random':
@@ -157,7 +157,7 @@ export const SOURCE_KIND_DOC: Record<SourceKind, string | null> = {
   pattern:
     'colour bars, a frequency sweep, broadcast snow, blank-tape noise, a video synth',
   bundled:
-    'two still photos, a test pattern and two public-domain cartoon excerpts. Deck A opens on the runway portrait that the preset tiles show',
+    'two still photos, a test pattern and two public-domain cartoon excerpts',
   pool: 'a random file from Wikimedia Commons or archive.org, or a search across both',
   yours:
     'an image or video file, a typed text card, a video URL, your own clip shelf',

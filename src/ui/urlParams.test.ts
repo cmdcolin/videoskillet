@@ -130,9 +130,9 @@ describe('session params', () => {
     expect(parseSessionParams('?srcb=none').srcb).toBe('none')
     // each deck's home source is what no param means, so a link never names it;
     // file/youtube carry their own url params
-    expect(parseSessionParams('?src=portrait').src).toBe(null)
+    expect(parseSessionParams('?src=bars').src).toBe(null)
     expect(parseSessionParams('?srcb=bars').srcb).toBe(null)
-    expect(parseSessionParams('?src=bars').src).toBe('bars')
+    expect(parseSessionParams('?src=portrait').src).toBe('portrait')
     expect(parseSessionParams('?src=file').src).toBe(null)
     // a share grant dies with the page, so a link cannot ask for one back
     expect(parseSessionParams('?src=screen').src).toBe(null)

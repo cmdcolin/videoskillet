@@ -31,7 +31,7 @@ Claude Code now works in your browser, including the tab the app is already
 running in. Ask for a look in plain words:
 
 ```
-In the videoskillet tab, put the portrait through a VHS deck with a bad head
+In the videoskillet tab, put the color bars through a VHS deck with a bad head
 switch, then slowly detune the subcarrier until the hue rolls. Give me the link
 when it looks right.
 ```

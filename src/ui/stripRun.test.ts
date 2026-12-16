@@ -101,7 +101,7 @@ describe('runEffect', () => {
   // going through the same parse a link does.
   it('inherits the link contract, including what it refuses', () => {
     const f = fakeSink()
-    runEffect({ kind: 'session', session: 'src=portrait', seconds: 0 }, f.sink)
+    runEffect({ kind: 'session', session: 'src=bars', seconds: 0 }, f.sink)
     expect(f.sessions[0]!.params.src).toBeNull()
   })
 
