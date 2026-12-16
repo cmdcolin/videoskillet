@@ -1,10 +1,17 @@
-import { use, useLayoutEffect, useState, useSyncExternalStore } from 'react'
+import {
+  use,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 
 import { atRest, CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { Listeners } from '../core/listeners'
 import { clamp } from '../core/math'
+import { faultDepth } from '../core/signal/fault'
 import { BypassContext } from './bypass'
-import { SLIDER_BY_KEY } from './controls'
+import { SLIDER_BY_KEY, snapToStep } from './controls'
 import {
   ControlsContext,
   ControlStoreContext,
@@ -46,26 +53,90 @@ const inRange = (board: Controls) => {
 const NONE = new Set<never>()
 const nothing = () => {}
 
+// A whack's jolt (lab/jolt.ts): the controls it carries toward `peak` and back
+// over `frames` rendered frames, `frameMs` apart.
+export interface Jolt {
+  peak: Partial<Controls>
+  frames: number
+  frameMs: number
+}
+
+export type Jolts = (shake: (jolt: Jolt) => void) => () => void
+
+// The drawing shows a jolt while the engine runs it. It carries the jolted
+// controls from the board toward the peak and back on the engine's curve
+// (signal/fault.ts), shows a control with named choices at the nearest one,
+// and never writes the jolt to the board, so the link keeps the controls the
+// reader set.
 function bench(start: Controls) {
   const listeners = new Listeners()
   let board = start
+  let shown = start
+  let jolt: (Jolt & { at: number }) | null = null
+  let tick = 0
   let onChange: (controls: Controls) => void = nothing
   const follow = (next: (controls: Controls) => void) => {
     onChange = next
   }
-  const write = (next: Controls) => {
+  const reshow = () => {
+    const frame =
+      jolt === null
+        ? 0
+        : Math.floor((performance.now() - jolt.at) / jolt.frameMs)
+    if (jolt === null || frame >= jolt.frames) {
+      jolt = null
+      shown = board
+      return
+    }
+    const depth = faultDepth(frame, jolt.frames, 0)
+    const next = { ...board }
+    for (const key of CONTROL_KEYS) {
+      const to = jolt.peak[key]
+      if (to === undefined) continue
+      const at = board[key] + (to - board[key]) * depth
+      const slider = SLIDER_BY_KEY.get(key)
+      next[key] = slider?.choices ? snapToStep(slider, at) : at
+    }
+    shown = next
+  }
+  const step = () => {
+    reshow()
+    listeners.emit()
+    tick = jolt === null ? 0 : requestAnimationFrame(step)
+  }
+  const shake = (next: Jolt) => {
+    cancelAnimationFrame(tick)
+    jolt = { ...next, at: performance.now() }
+    step()
+  }
+  const stop = () => {
+    cancelAnimationFrame(tick)
+    jolt = null
+  }
+  const commit = (next: Controls) => {
     board = next
+    reshow()
     listeners.emit()
     onChange(next)
   }
+  // During a jolt a drawing builds a whole board from the jolted values it
+  // read. A control it passes through unchanged keeps the board's value, so
+  // the jolt never reaches the board.
+  const unshaken = (next: Controls) => {
+    if (shown === board) return next
+    const kept = { ...next }
+    for (const key of CONTROL_KEYS)
+      if (kept[key] === shown[key]) kept[key] = board[key]
+    return kept
+  }
   const store: ControlStore = {
     subscribe: listeners.subscribe,
-    get: () => board,
+    get: () => shown,
   }
   const api: ControlsApi = {
     lockedValue: () => null,
-    writeControl: (key, value) => write({ ...board, [key]: value }),
-    writeControls: write,
+    writeControl: (key, value) => commit({ ...board, [key]: value }),
+    writeControls: next => commit(unshaken(next)),
     favorites: NONE,
     toggleFavorite: nothing,
     midiReady: false,
@@ -77,7 +148,7 @@ function bench(start: Controls) {
     syncLabel: () => null,
     cycleSync: nothing,
     mutateGroup: nothing,
-    resetControl: key => write({ ...board, [key]: start[key] }),
+    resetControl: key => commit({ ...board, [key]: start[key] }),
     resetSeconds: 0,
     beginHand: nothing,
     resetGroup: nothing,
@@ -87,7 +158,18 @@ function bench(start: Controls) {
     landCard: nothing,
     startFault: () => undefined,
   }
-  return { store, api, follow }
+  const settled: ControlStore = {
+    subscribe: listeners.subscribe,
+    get: () => board,
+  }
+  const listen = (jolts: Jolts) => {
+    const quiet = jolts(shake)
+    return () => {
+      quiet()
+      stop()
+    }
+  }
+  return { store, settled, api, follow, listen }
 }
 
 // A reset puts its keys back where the story started them. One given `to`
@@ -256,6 +338,7 @@ export function LabDrawing({
   from = start,
   resets = [],
   setup = [],
+  jolts,
   onChange,
   children,
 }: {
@@ -264,14 +347,16 @@ export function LabDrawing({
   from?: Controls
   resets?: readonly LabReset[]
   setup?: readonly ControlKey[]
+  jolts?: Jolts
   onChange: (controls: Controls) => void
   children: ReactNode
 }) {
-  const [{ store, api, follow }] = useState(() =>
+  const [{ store, settled, api, follow, listen }] = useState(() =>
     bench(from === start ? start : inRange(from)),
   )
   useLayoutEffect(() => follow(onChange))
-  const board = useSyncExternalStore(store.subscribe, store.get)
+  useEffect(() => (jolts ? listen(jolts) : undefined), [listen, jolts])
+  const board = useSyncExternalStore(settled.subscribe, settled.get)
   const [touched, setTouched] = useState(false)
   const [held, setHeld] = useState<ReadonlyMap<string, Controls>>(
     () => new Map(),
@@ -285,7 +370,7 @@ export function LabDrawing({
       !atStock(keys) ? 'faulting' : held.has(id) ? 'bypassed' : 'stock',
     toggle: (id, all) => {
       const keys = faults(all)
-      const now = store.get()
+      const now = settled.get()
       const saved = held.get(id)
       const next = { ...now }
       const rest = new Map(held)
@@ -304,7 +389,7 @@ export function LabDrawing({
     () => new Map(),
   )
   const restore = (keys: readonly ControlKey[]) => {
-    const next = { ...store.get() }
+    const next = { ...settled.get() }
     for (const key of keys) next[key] = start[key]
     api.writeControls(next)
   }

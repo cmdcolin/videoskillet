@@ -205,7 +205,7 @@ function SyncDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               held={hPullHz(hold)}
               control="hDetuneHz"
               label="line oscillator"
-              reading={`${hold.hDetuneHz > 0 ? '+' : ''}${hold.hDetuneHz} Hz`}
+              reading={`${hold.hDetuneHz > 0 ? '+' : ''}${Math.round(hold.hDetuneHz)} Hz`}
               nudge={10}
             />
             <TuningRail

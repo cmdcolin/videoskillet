@@ -4,7 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { wrapText } from '../../core/signal/captionwrap'
 import { ChyronBends, LabDrawing } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
-import { between, either, useJolt } from '../jolt'
+import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
@@ -100,6 +100,7 @@ export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
         from={from}
         resets={RESETS}
         setup={SETUP}
+        jolts={onJolt}
         onChange={controls => {
           engine.applyControls(controls)
           keepBench(START, controls)

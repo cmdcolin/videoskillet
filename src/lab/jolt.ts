@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
+import type { Jolt } from '../ui/LabDiagram'
 import type { StoryProps } from './story'
 
 const JOLT_FRAMES = 30
@@ -13,11 +14,28 @@ export const between = (lo: number, hi: number) =>
 
 export const either = () => (Math.random() < 0.5 ? -1 : 1)
 
+const shakers = new Set<(jolt: Jolt) => void>()
+
+// Every jolt as it starts, for the lab drawings to show while the engine runs it.
+// The engine runs a jolt per rendered frame, and the drawing follows it on the
+// clock at the frame rate the engine last reported.
+export const onJolt = (shake: (jolt: Jolt) => void) => {
+  shakers.add(shake)
+  return () => {
+    shakers.delete(shake)
+  }
+}
+
 export const jolt = (
   engine: Engine,
   peak: Partial<Controls>,
   frames = JOLT_FRAMES,
-) => engine.startFault({ peak, frames, cut: 0, onCut: healed })
+) => {
+  const fps = engine.getStats().fps
+  const frameMs = 1000 / (fps > 0 ? fps : 60)
+  for (const shake of shakers) shake({ peak, frames, frameMs })
+  return engine.startFault({ peak, frames, cut: 0, onCut: healed })
+}
 
 export function useJolt(
   { engine, onWhack }: Pick<StoryProps, 'engine' | 'onWhack'>,

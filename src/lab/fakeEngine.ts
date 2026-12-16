@@ -34,6 +34,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
       controls = { ...controls, ...patch }
     }),
     getControls: () => controls,
+    getStats: () => ({ fps: 60, lock: 1 }),
     setModSlots: vi.fn((next: ModSlot[]) => {
       slots = next
     }),

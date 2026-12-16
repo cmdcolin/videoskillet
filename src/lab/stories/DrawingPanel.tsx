@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { LabDrawing } from '../../ui/LabDiagram'
 import { useBroadcast, useSecondPicture } from '../broadcast'
+import { onJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { benchFromHash, keepBench } from '../useHashState'
 
@@ -70,6 +71,7 @@ export function DrawingBench({
         start={start}
         from={from}
         resets={resets}
+        jolts={onJolt}
         onChange={controls => {
           engine.applyControls(adapt(controls))
           keepBench(start, controls)

@@ -1,5 +1,5 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { DecoderDiagram } from './DecoderDiagram'
@@ -8,14 +8,27 @@ import {
   FeedContactBends,
   FeedPlugBends,
   LabDrawing,
+  LabSwitch,
   SyncBends,
 } from './LabDiagram'
 import { RecordingDiagram } from './RecordingDiagram'
 
 import type { Controls } from '../core/controls'
+import type { Jolt, Jolts } from './LabDiagram'
 import type { ReactNode } from 'react'
 
 afterEach(cleanup)
+
+const shakers = new Set<(jolt: Jolt) => void>()
+const jolts: Jolts = shake => {
+  shakers.add(shake)
+  return () => {
+    shakers.delete(shake)
+  }
+}
+const showJolt = (peak: Partial<Controls>, frames: number) => {
+  for (const shake of shakers) shake({ peak, frames, frameMs: 1000 / 60 })
+}
 
 function mount(drawing: ReactNode, start: Partial<Controls> = {}) {
   const writes: Controls[] = []
@@ -23,6 +36,7 @@ function mount(drawing: ReactNode, start: Partial<Controls> = {}) {
     <LabDrawing
       name={String(Math.random())}
       start={{ ...DEFAULT_CONTROLS, ...start }}
+      jolts={jolts}
       onChange={c => writes.push(c)}
     >
       {drawing}
@@ -371,5 +385,58 @@ describe('the reset buttons under a lab drawing', () => {
     expect(writes.at(-1)?.cgPageAddr).toBe(2)
     expect(writes.at(-1)?.cgRomAddr).toBe(10)
     expect(screen.getByRole('button', { name: 'Free all lines' })).toBeDefined()
+  })
+})
+
+describe('a whack on a lab drawing', () => {
+  const clock = () => {
+    let now = 0
+    const due: FrameRequestCallback[] = []
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) =>
+      due.push(cb),
+    )
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    return (ms: number) =>
+      act(() => {
+        now += ms
+        for (const cb of due.splice(0)) cb(now)
+      })
+  }
+  const line = () =>
+    screen
+      .getByRole('slider', { name: 'line oscillator' })
+      .getAttribute('aria-valuetext')
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  test('draws the jolt and glides back without writing it', () => {
+    const pass = clock()
+    const last = mount(<SyncBends />, { hDetuneHz: 120 })
+    act(() => showJolt({ hDetuneHz: 0 }, 60))
+    expect(line()).toBe('0 Hz')
+    pass(500)
+    expect(line()).not.toBe('0 Hz')
+    expect(line()).not.toBe('+120 Hz')
+    pass(600)
+    expect(line()).toBe('+120 Hz')
+    expect(last()).toBeUndefined()
+  })
+
+  test('keeps the board under a switch pressed during the jolt', () => {
+    clock()
+    const last = mount(
+      <LabSwitch
+        name="field"
+        options={[{ label: 'lock', patch: { vFreqHz: 60 } }]}
+      />,
+      { hDetuneHz: 120, vFreqHz: 61 },
+    )
+    act(() => showJolt({ hDetuneHz: 0 }, 60))
+    fireEvent.click(screen.getByRole('radio', { name: 'lock' }))
+    expect(last()).toMatchObject({ hDetuneHz: 120, vFreqHz: 60 })
   })
 })
