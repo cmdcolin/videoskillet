@@ -104,7 +104,7 @@ export const STORIES: readonly Story[] = [
     id: 'enhancer',
     name: 'Circuit-bent enhancer',
     group: 'Between the station and the TV',
-    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Each bend below is one jumper, and the Fault fader runs from the stock box at the bottom to the full bend at the top, so the bent picture sits next to the clean one.\n\nThe ringing bars come from the regeneration rail, the black tears from the stabilizer\u2019s slice level and the snapping loop from the feedback rail. Whacking the set shakes the regeneration jumper, so the resonator howls for a moment and dies down.',
+    says: 'A cartoon through a video enhancer with jumpers soldered across it, patched in between the deck and the set. The enhancer sharpens with a resonator tuned to the fine detail and mixes its ringing back into the picture. Each bend is one jumper. The Fault fader runs from the stock box on the left to the full bend on the right, so the bent picture sits next to the clean one.\n\nThe ringing bars come from the resonator\u2019s regeneration, the black tears from the stabilizer\u2019s slice level, and the snapping from the feedback path. Whacking the set shakes the regeneration jumper, so the resonator howls for a moment and dies down.',
     Panel: EnhancerPanel,
   },
   {

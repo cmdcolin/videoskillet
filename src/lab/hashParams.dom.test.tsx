@@ -90,12 +90,12 @@ describe('lab hash params', () => {
     location.hash = '#story=enhancer&bend=snapping&fault=0.4'
     render(<EnhancerPanel {...storyProps(fakeEngine())} />)
     expect(screen.getByRole('radio', { checked: true }).textContent).toBe(
-      'Snapping loop',
+      'Snapping',
     )
     const fader = screen.getByRole('slider')
     expect((fader as HTMLInputElement).value).toBe('0.4')
     fireEvent.change(fader, { target: { value: '1' } })
-    fireEvent.click(screen.getByRole('radio', { name: 'Ringing bars' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Ringing' }))
     act(() => {
       vi.advanceTimersByTime(300)
     })

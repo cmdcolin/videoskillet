@@ -421,6 +421,19 @@
   max-width: 20rem;
 }
 
+.faultFader {
+  grid-template-columns: auto 1fr 5.5em;
+}
+
+.faultReading {
+  color: var(--fg2);
+  font-variant-numeric: tabular-nums;
+}
+
+.bendReading {
+  min-height: 7lh;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

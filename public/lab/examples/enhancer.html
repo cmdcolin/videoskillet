@@ -58,7 +58,7 @@
     <h1>Circuit-bent enhancer</h1>
     <p>
       A cartoon through a video enhancer with jumpers soldered across it. Pick a
-      bend, and pull the Fault fader down to the stock box to compare the bent
+      bend, and pull the Fault fader left to the stock box to compare the bent
       picture with the clean one.
     </p>
     <canvas id="screen"></canvas>
@@ -83,26 +83,31 @@
 
       const SET = { chromaGain: 1.4, noiseIre: 1.5 }
 
+      // Fault 0 is the stock box. Above 0 the jumper's tuning is in place and
+      // the fader sweeps only the values in `from`, up to the full bend.
       const BENDS = [
         {
-          name: 'Ringing bars',
-          says: 'The detail resonator is fed back on itself, so every edge rings for longer. Past 0.75 the ring grows by itself, and the sync pulse at the start of each line sets off bars that build across the picture from the left.',
+          name: 'Ringing',
+          says: 'The detail resonator is fed back on itself, so every edge rings for longer. A quarter of the way along the fader the ring starts to grow by itself, and the sync pulse at the start of each line sets off bars that build across the picture from the left.',
           patch: {
             enhPeakMHz: 2.2,
             enhPeakQ: 0.78,
             enhPeakBoost: 1,
             enhDroopUs: 120,
           },
+          from: { enhPeakQ: 0.74, enhPeakBoost: 0.4 },
         },
         {
-          name: 'Sync from the picture',
+          name: 'Sync from picture',
           says: 'The stabilizer half of the box slices the signal for sync and stamps a fresh pulse wherever it finds one. With the slice level bent up into the picture, every dark shape counts as sync, so the box stamps black pulses through the picture and the dark shapes tear off to the right.',
-          patch: { enhSync: 1, enhSliceIre: 40 },
+          patch: { enhSync: 1, enhSliceIre: 45 },
+          from: { enhSliceIre: 10 },
         },
         {
-          name: 'Snapping loop',
-          says: 'The output is fed back to the input through two stages that each invert, so the feedback is positive. Near 1 the picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go.',
-          patch: { enhLoopGain: 0.97, enhLoopUs: 7, enhDroopUs: 120 },
+          name: 'Snapping',
+          says: 'The output is fed back to the input through two stages that each invert, so the feedback is positive. The picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go. Toward the right end of the fader the loop oscillates by itself, and the picture sets where the bars fall.',
+          patch: { enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
+          from: { enhLoopGain: 0.85 },
         },
       ]
 
@@ -138,15 +143,21 @@
 
       const apply = () => {
         const amount = Number(fault.value) / 100
-        const bent = Object.fromEntries(
-          Object.entries(chosen.patch).map(([key, target]) => [
-            key,
-            DEFAULT_CONTROLS[key] + (target - DEFAULT_CONTROLS[key]) * amount,
-          ]),
-        )
+        const bent =
+          amount === 0
+            ? {}
+            : {
+                ...chosen.patch,
+                ...Object.fromEntries(
+                  Object.entries(chosen.from).map(([key, start]) => [
+                    key,
+                    start + (chosen.patch[key] - start) * amount,
+                  ]),
+                ),
+              }
         engine.applyControls({ ...DEFAULT_CONTROLS, ...SET, ...bent })
         document.getElementById('faultOut').textContent =
-          amount === 0 ? 'stock' : `${fault.value}%`
+          amount === 0 ? 'stock' : `bent ${fault.value}%`
       }
 
       const buttons = BENDS.map(bend => {
