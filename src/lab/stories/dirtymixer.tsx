@@ -8,7 +8,7 @@ import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 const SECOND_STATION = 7
-const HAND_ON_POT = 0.5
+const HAND_ON_POT = 1
 const WIGGLED_CLIP = 2
 const TWO_ON_ONE_TERMINATOR = 2 / 3
 
