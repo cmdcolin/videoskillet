@@ -220,7 +220,7 @@ export function TvSet({
           </a>
         </div>
         <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
-        <p className={styles.setLine}>
+        <div className={styles.setLine}>
           <span aria-hidden="true">Set</span>
           <ToggleButtonGroup
             label="Set"
@@ -239,7 +239,7 @@ export function TvSet({
               )}
             </span>
           )}
-        </p>
+        </div>
       </div>
     </div>
   )
