@@ -93,5 +93,6 @@ export const storyProps = (
   note: null,
   onWhack: () => () => {},
   onSoundFile: () => () => {},
+  stepPicture: () => {},
   ...overrides,
 })

@@ -7,7 +7,7 @@ import type { Transport } from '../deck'
 import type { Box, Hotspot } from '../PhotoDevice'
 
 const HELP =
-  'The remote. The digits, channel and volume keys work as labelled. F. BACK returns to the previous channel and MENU turns captions on and off. ENTER tunes a typed channel at once. Play, stop, pause, rewind and fast forward drive the VCR on channel 3, and ADJUST trims its tracking.'
+  'The remote. The digits, channel and volume keys work as labelled. F. BACK returns to the previous channel and MENU turns captions on and off. ENTER or SELECT tunes a typed channel at once, and SOURCE INDEX steps the set\u2019s input through the station, your file and the camera. Play, stop, pause, rewind and fast forward drive the VCR on channel 3, and ADJUST trims its tracking. SETUP opens the VCR\u2019s clock menu, and record ejects the tape, because a rental tape has its record tab broken off.'
 
 const DIGITS: readonly (readonly [number, Box])[] = [
   [0, REMOTE_KEYS.d0],
@@ -33,6 +33,9 @@ export function Remote({
   onPrevious,
   onDigit,
   onEnter,
+  onSource,
+  onSetup,
+  onRecord,
   onChannel,
   onVolume,
   onTransport,
@@ -48,6 +51,9 @@ export function Remote({
   onPrevious: () => void
   onDigit: (digit: number) => void
   onEnter: () => void
+  onSource: () => void
+  onSetup: () => void
+  onRecord: () => void
   onChannel: (step: number) => void
   onVolume: (step: number) => void
   onTransport: (next: Transport) => void
@@ -96,6 +102,26 @@ export function Remote({
       label: 'Enter',
       box: REMOTE_KEYS.enter,
       onPress: onEnter,
+    },
+    {
+      label: 'Select',
+      box: REMOTE_KEYS.select,
+      onPress: onEnter,
+    },
+    {
+      label: 'Source index',
+      box: REMOTE_KEYS.source,
+      onPress: onSource,
+    },
+    {
+      label: 'Setup',
+      box: REMOTE_KEYS.setup,
+      onPress: onSetup,
+    },
+    {
+      label: 'Record',
+      box: REMOTE_KEYS.record,
+      onPress: onRecord,
     },
     {
       label: 'Stop',

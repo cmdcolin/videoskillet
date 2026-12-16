@@ -18,6 +18,8 @@ export interface StoryProps {
   // page; every other file still goes to the picture.
   onSoundFile: (take: (file: File) => void) => () => void
   own?: Picture | null
+  // Steps the set's input on to the next of station, your file and camera.
+  stepPicture: () => void
 }
 
 export interface Story {

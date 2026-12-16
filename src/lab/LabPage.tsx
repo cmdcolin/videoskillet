@@ -17,6 +17,7 @@ import styles from './lab.module.css'
 import { NoticeContext, PICTURE_FAILED } from './notice'
 import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
+import { usePictureKeys } from './pictureKeys'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
 import { useMallet } from './stories/mallet'
@@ -174,6 +175,7 @@ export function LabPage() {
     const next = ownOnB ? null : (picture ?? offered.current)
     if (next !== null) put(next)
   }, setWarning)
+  const pictureKeys = usePictureKeys(own)
 
   const openFile = (file: File) => {
     const take = soundTaker.current
@@ -301,7 +303,7 @@ export function LabPage() {
                 }
                 onPerch={setPerch}
                 onNote={setNote}
-                picker={<PictureChoice own={own} />}
+                picker={<PictureChoice own={own} keys={pictureKeys} />}
                 appHref={() =>
                   engine === null
                     ? null
@@ -343,6 +345,7 @@ export function LabPage() {
                       onWhack={onWhack}
                       onSoundFile={onSoundFile}
                       own={ownOnB ? onB : null}
+                      stepPicture={pictureKeys.step}
                     />
                   ) : null}
                   {rebuilding === null ? null : (
@@ -392,6 +395,7 @@ export function LabPage() {
                     onWhack={onWhack}
                     onSoundFile={onSoundFile}
                     own={ownOnB ? onB : null}
+                    stepPicture={pictureKeys.step}
                   />
                 ) : null}
                 <details key={story.id} className={styles.about}>

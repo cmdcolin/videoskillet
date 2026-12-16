@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { useDeck } from './deck'
 
 import type { Engine } from '../core/gpu/pipeline'
+import type { Mock } from 'vitest'
 
 const fakeEngine = () =>
   ({ applyControls: vi.fn(), setCaption: vi.fn() }) as unknown as Engine
@@ -80,6 +81,50 @@ describe('useDeck stop', () => {
     )
     act(() => result.current.press('play'))
     expect(showPicture).toHaveBeenLastCalledWith({ kind: 'video', el: video })
+    expect(play).toHaveBeenCalled()
+  })
+})
+
+describe('useDeck setup and record', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  test('SETUP shows the clock menu on a clock nobody set, then closes it', () => {
+    vi.useFakeTimers()
+    const engine = fakeEngine()
+    const { video } = fakeVideo(10)
+    const { result } = renderHook(() => useDeck(engine, video, true, vi.fn()))
+    const caption = (engine as unknown as { setCaption: Mock }).setCaption
+    act(() => result.current.setup())
+    expect(caption.mock.lastCall?.[0]).toMatch(/CLOCK SET\n12:00 AM$/)
+    act(() => {
+      vi.advanceTimersByTime(500)
+    })
+    expect(caption.mock.lastCall?.[0]).toMatch(/CLOCK SET\n$/)
+    for (let blink = 0; blink < 10; blink++)
+      act(() => {
+        vi.advanceTimersByTime(500)
+      })
+    expect(caption.mock.lastCall?.[0]).not.toMatch(/CLOCK/)
+  })
+
+  test('record ejects the tape behind the blue screen until play', () => {
+    vi.stubGlobal('ImageData', Object)
+    vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({}))
+    const engine = fakeEngine()
+    const { video, pause, play } = fakeVideo(10)
+    const { result } = renderHook(() => useDeck(engine, video, true, vi.fn()))
+    act(() => result.current.press('eject'))
+    expect(pause).toHaveBeenCalled()
+    const { setCaption, applyControls } = engine as unknown as {
+      setCaption: Mock
+      applyControls: Mock
+    }
+    expect(setCaption.mock.lastCall?.[0]).toMatch(/EJECT$/)
+    expect(applyControls.mock.lastCall?.[0]).toMatchObject({ trackAmt: 0 })
+    act(() => result.current.press('play'))
     expect(play).toHaveBeenCalled()
   })
 })

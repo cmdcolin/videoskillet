@@ -336,6 +336,7 @@ export function ClickerPanel({
   setSound,
   perch,
   note,
+  stepPicture,
 }: StoryProps) {
   const [number, setNumber] = useHashState('ch', CHANNEL_CODEC, FIRST as number)
   const [previous, setPrevious] = useState<number>(FIRST)
@@ -716,6 +717,9 @@ export function ClickerPanel({
           onPrevious={() => tune(previous)}
           onDigit={digit}
           onEnter={enter}
+          onSource={stepPicture}
+          onSetup={deck.setup}
+          onRecord={() => deck.press('eject')}
           onChannel={step => tune(stepFrom(number, step))}
           onVolume={changeVolume}
           onTransport={deck.press}

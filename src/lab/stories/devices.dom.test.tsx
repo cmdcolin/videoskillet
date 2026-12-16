@@ -19,6 +19,9 @@ describe('the photographed remote', () => {
       onPrevious: vi.fn(),
       onDigit: vi.fn<(digit: number) => void>(),
       onEnter: vi.fn(),
+      onSource: vi.fn(),
+      onSetup: vi.fn(),
+      onRecord: vi.fn(),
       onChannel: vi.fn(),
       onVolume: vi.fn(),
       onTransport: vi.fn(),
@@ -36,10 +39,20 @@ describe('the photographed remote', () => {
     return handlers
   }
 
-  test('sends ENTER', () => {
+  test('sends ENTER from both ENTER and SELECT', () => {
     const { onEnter } = mount()
     press('Enter')
-    expect(onEnter).toHaveBeenCalledTimes(1)
+    press('Select')
+    expect(onEnter).toHaveBeenCalledTimes(2)
+  })
+
+  test('reaches SOURCE INDEX, the VCR setup and record', () => {
+    const { onSource, onSetup, onRecord } = mount()
+    press('Source index')
+    press('Setup')
+    press('Record')
+    for (const handler of [onSource, onSetup, onRecord])
+      expect(handler).toHaveBeenCalledTimes(1)
   })
 
   test('sends each digit', () => {
@@ -106,6 +119,9 @@ describe('the photographed remote', () => {
         onPrevious={vi.fn()}
         onDigit={vi.fn()}
         onEnter={vi.fn()}
+        onSource={vi.fn()}
+        onSetup={vi.fn()}
+        onRecord={vi.fn()}
         onChannel={vi.fn()}
         onVolume={vi.fn()}
         onTransport={vi.fn()}
