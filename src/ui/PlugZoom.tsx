@@ -26,21 +26,24 @@ const tip = (inserted: number) => OUT + (IN - OUT) * inserted
 // how far it sits in its springs, and the node on the lead wires it as the
 // mirror image of its plug, luma onto the chroma pin. One pin backs out at a
 // time, so pushing a seated pin further in leaves the other pin where it is.
+// The chroma pin's contact is its drawn insertion raised to `chromaCurve`.
 export function PlugZoom({
   pin,
   mirror,
+  chromaCurve = 1,
   onPin,
   onGrab,
 }: {
   pin: number
   mirror?: { on: boolean; toggle: () => void }
+  chromaCurve?: number
   onPin: (pin: number) => void
   onGrab: () => void
 }) {
   const mirrored = mirror?.on ?? false
   const seated = {
     luma: 1 - Math.max(0, pin),
-    chroma: 1 - Math.max(0, -pin),
+    chroma: (1 - Math.max(0, -pin)) ** (1 / chromaCurve),
   }
   const lead = (row: number, other: number) =>
     mirrored
@@ -53,7 +56,7 @@ export function PlugZoom({
     const otherOut = seated[name === 'luma' ? 'chroma' : 'luma'] < 1
     const set = (at: number) => {
       if (at < 1 || !otherOut)
-        onPin(name === 'luma' ? 1 - clamp(at) : clamp(at) - 1)
+        onPin(name === 'luma' ? 1 - clamp(at) : clamp(at) ** chromaCurve - 1)
     }
     return (
       <>

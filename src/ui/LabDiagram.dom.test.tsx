@@ -69,7 +69,22 @@ describe('the feed plug drawing on a lab page', () => {
     fireEvent.keyDown(screen.getByRole('slider', { name: 'chroma pin' }), {
       key: 'ArrowLeft',
     })
-    expect(last()?.aChromaPin).toBeCloseTo(-0.05)
+    expect(last()?.aChromaPin).toBeCloseTo(0.95 ** 3 - 1)
+  })
+
+  test('cubes the chroma pin, so half way in keeps an eighth of the contact', () => {
+    const last = mount(<FeedPlugBends />, { aChromaPin: -0.875 })
+    const chroma = screen.getByRole('slider', { name: 'chroma pin' })
+    expect(chroma.getAttribute('aria-valuetext')).toBe('50% seated')
+    fireEvent.keyDown(chroma, { key: 'ArrowRight' })
+    expect(last()?.aChromaPin).toBeCloseTo(0.55 ** 3 - 1, 2)
+  })
+
+  test('names the station and the set at the ends of the chain', () => {
+    mount(<FeedPlugBends />)
+    expect(screen.getByText('station')).toBeDefined()
+    expect(screen.getByText('to the set')).toBeDefined()
+    expect(screen.queryByText('to the mixer')).toBeNull()
   })
 
   test('wires the lead as the mirror of its plug, and back', () => {
@@ -111,6 +126,11 @@ describe('the RCA plug drawing on a lab page', () => {
       screen.getByRole('button', { name: 'centre pin bad contact' }),
     )
     expect(last()?.aConnectorMode).toBe(1)
+  })
+
+  test('draws the contact bands the plug drives', () => {
+    mount(<FeedContactBends />, { aConnector: 0.5 })
+    expect(screen.getByText('one frame, example')).toBeDefined()
   })
 
   test('keeps the last bad contact when it is pressed', () => {

@@ -118,6 +118,9 @@
         noiseIre: 2,
       }
       const ADAPTER_MHZ = 3
+      // The set's colour gain holds the chroma until the burst is nearly gone,
+      // so the chroma slider is cubed to spread the fade over its travel.
+      const CHROMA_CURVE = 3
 
       const canvas = document.getElementById('screen')
       const status = document.getElementById('status')
@@ -171,7 +174,9 @@
           aSeriesCapMHz: mirror.checked ? ADAPTER_MHZ : 0,
         })
         luma.value = String(Math.round((1 - Math.max(0, pin)) * 100))
-        chroma.value = String(Math.round((1 - Math.max(0, -pin)) * 100))
+        chroma.value = String(
+          Math.round((1 - Math.max(0, -pin)) ** (1 / CHROMA_CURVE) * 100),
+        )
         document.getElementById('lumaOut').textContent = `${luma.value}% seated`
         document.getElementById('chromaOut').textContent =
           `${chroma.value}% seated`
@@ -213,7 +218,7 @@
         sendSvideo()
       })
       chroma.addEventListener('input', () => {
-        pin = Number(chroma.value) / 100 - 1
+        pin = (Number(chroma.value) / 100) ** CHROMA_CURVE - 1
         sendSvideo()
       })
       mirror.addEventListener('input', sendSvideo)

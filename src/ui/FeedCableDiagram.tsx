@@ -51,6 +51,12 @@ const LANES = {
   shield: [0.33, 0.61],
   hum: [0.68, 1],
 } as const
+// The contact zoom has no hum box, so its raster splits between the two
+// contacts.
+const CONTACT_LANES = {
+  pin: [0, 0.46],
+  shield: [0.54, 1],
+} as const
 const HUM_RANGE_IRE = 40
 const IRE_SCALE = { lo: -110, hi: 210, ticks: [0, 100], reference: 0 }
 
@@ -61,16 +67,57 @@ const laneX = (lane: keyof typeof LANES, at: 0 | 1) =>
 // through.
 const ADAPTER_MHZ = 3
 
+// The set's colour gain holds the chroma at full strength until the burst is
+// nearly gone, so the lab's chroma pin cubes its drag to spread the fade over
+// the middle of the handle's travel.
+const LAB_CHROMA_CURVE = 3
+
+// Where the feed runs: the app's panel feeds a deck into the mixer, and a lab
+// page feeds a station into the set.
+const SITES = {
+  mixer: (who: string) => ({
+    input: 'deck',
+    output: 'to the mixer',
+    feed: `${who}'s feed alone`,
+    cable: `${who}'s cable alone`,
+    jack: `the mixer's ${who} jack`,
+    colour: `${who}'s colour`,
+    sync: `${who}'s sync tips`,
+    outlet: "this deck's outlet against the mixer's",
+    connector: `${who}'s connector`,
+    sink: 'the mixer',
+    shift: 0,
+  }),
+  set: () => ({
+    input: 'station',
+    output: 'to the set',
+    feed: 'the feed',
+    cable: 'the cable',
+    jack: "the set's jack",
+    colour: 'the colour',
+    sync: 'the sync tips',
+    outlet: "the source's outlet against the set's",
+    connector: 'the connector',
+    sink: 'the set',
+    // "station" is wider than "deck", so the boxes move right to clear it.
+    shift: 10,
+  }),
+}
+
 function FeedCableDiagram({
   feed,
   zoom,
+  site = 'mixer',
 }: {
   feed: Feed
   zoom: 'panel' | 'svideo' | 'contact'
+  site?: keyof typeof SITES
 }) {
   const OPENS = FEED_CABLE_OPENS[feed]
   const r = useReadings(FEED_CABLE_KEYS[feed])
   const rows = zoom === 'panel'
+  const raster = rows || zoom === 'contact'
+  const lanes = rows ? LANES : CONTACT_LANES
   const pick = useSelectedBox(rows ? null : 'plug')
   const { writeControl, beginHand } = useControlsApi()
   const hum = r.value(OPENS.hum[0])
@@ -94,26 +141,28 @@ function FeedCableDiagram({
 
   const box = stageBoxes(OPENS, H, r)
   const who = feed.toUpperCase()
-  const contact = `The plug at the mixer's ${who} jack making and breaking contact in bands of lines, re-rolled every frame. The centre pin opens the path; the shield loses its ground reference.`
-  const svideo = `An S-video lead with one pin out of the jack passes only the other wire: the chroma pin carries ${who}'s colour and burst, and the luma pin its picture and sync. A lead wired as the mirror image of its plug puts the luma through the adapter's capacitor, which passes its edges.`
+  const place = SITES[site](who)
+  const col = (id: Part) => ({ ...COL[id], x: COL[id].x + place.shift })
+  const contact = `The plug at ${place.jack} making and breaking contact in bands of lines, re-rolled every frame. The centre pin opens the path; the shield loses its ground reference.`
+  const svideo = `An S-video lead with one pin out of the jack passes only the other wire: the chroma pin carries ${place.colour} and burst, and the luma pin its picture and sync. A lead wired as the mirror image of its plug puts the luma through the adapter's capacitor, which passes its edges.`
   const boxes = [
     box(
       'snow',
-      COL.snow,
+      col('snow'),
       ROW_Y,
       'snow',
-      `Snow on ${who}'s feed alone, from a long antenna run or a bad patch cable ahead of the mixer. It is flat across the video band.`,
+      `Snow on ${place.feed}, from a long antenna run or a bad patch cable ahead of ${place.sink}. It is flat across the video band.`,
     ),
     box(
       'hum',
-      COL.hum,
+      col('hum'),
       ROW_Y,
       'hum',
-      `A ground loop on ${who}'s cable alone, this deck's outlet against the mixer's. It lifts ${who}'s sync tips with the picture, and the sign picks which leg of the mains it rides.`,
+      `A ground loop on ${place.cable}, ${place.outlet}. It lifts ${place.sync} with the picture, and the sign picks which leg of the mains it rides.`,
     ),
     box(
       'plug',
-      COL.plug,
+      col('plug'),
       ROW_Y,
       'plug',
       zoom === 'panel'
@@ -124,17 +173,17 @@ function FeedCableDiagram({
     ),
     box(
       'flip',
-      COL.flip,
+      col('flip'),
       ROW_Y,
       'flip',
-      `Signal and ground swapped on ${who}'s connector, negating its waveform and its sync before the mixer.`,
+      `Signal and ground swapped on ${place.connector}, negating its waveform and its sync before ${place.sink}.`,
     ),
     box(
       'load',
-      COL.load,
+      col('load'),
       ROW_Y,
       'load',
-      `Termination on ${who}'s cable alone: negative is double-terminated and arrives dim, positive is open and runs hot with ringing.`,
+      `Termination on ${place.cable}: negative is double-terminated and arrives dim, positive is open and runs hot with ringing.`,
     ),
   ]
 
@@ -162,15 +211,15 @@ function FeedCableDiagram({
               y={ROW_Y}
               from={0}
               to={WIDTH - 2}
-              stages={ORDER.map((id, i) => ({ at: COL[id], live: live[i]! }))}
-              input="deck"
-              output="to the mixer"
+              stages={ORDER.map((id, i) => ({ at: col(id), live: live[i]! }))}
+              input={place.input}
+              output={place.output}
             />
 
             <Boxes boxes={boxes} pick={pick} />
 
             <TracePlot
-              {...(rows ? LINE : WIDE_LINE)}
+              {...(raster ? LINE : WIDE_LINE)}
               title="one line, IRE"
               values={cableLine({
                 polarityFlip: flip,
@@ -192,29 +241,40 @@ function FeedCableDiagram({
               }
             />
 
-            {rows && (
+            {raster && (
               <RasterPanel
                 {...RASTER}
                 title="one frame, example"
                 lanes={[
                   {
                     name: 'pin',
-                    span: LANES.pin,
+                    span: lanes.pin,
                     on: amount > 0,
                     layers: [{ bands: contacts.pin, className: styles.pin! }],
                   },
                   {
                     name: 'shield',
-                    span: LANES.shield,
+                    span: lanes.shield,
                     on: amount > 0,
                     layers: [
                       { bands: contacts.shield, className: styles.shield! },
                     ],
                   },
-                  { name: 'hum', span: LANES.hum, on: hum !== 0, layers: [] },
+                  ...(rows
+                    ? [
+                        {
+                          name: 'hum',
+                          span: LANES.hum,
+                          on: hum !== 0,
+                          layers: [],
+                        },
+                      ]
+                    : []),
                 ]}
               >
-                {hum !== 0 && <path d={humPath} className={styles.trace} />}
+                {rows && hum !== 0 && (
+                  <path d={humPath} className={styles.trace} />
+                )}
               </RasterPanel>
             )}
           </>
@@ -237,6 +297,7 @@ function FeedCableDiagram({
       {zoom !== 'contact' && (!rows || pick.selected === 'plug') ? (
         <PlugZoom
           pin={pin}
+          chromaCurve={site === 'set' ? LAB_CHROMA_CURVE : 1}
           mirror={{
             on: cap > 0,
             toggle: () => {
@@ -262,10 +323,13 @@ export const FeedBCableDiagram = () => (
   <FeedCableDiagram feed="b" zoom="panel" />
 )
 
-// Feed A's drawing with no rows under it, for a page outside the panel to work
-// one zoom by hand. The zoom stays drawn whichever box is open, and the contact
-// plot, which the zooms do not drive, gives its room to the line.
-export const FeedPlugBends = () => <FeedCableDiagram feed="a" zoom="svideo" />
+// Feed A's drawing with no rows under it, for a lab page to work one zoom by
+// hand on a lead from the station into the set. The zoom stays drawn whichever
+// box is open. The S-video zoom gives the contact plot's room to the line, and
+// the contact zoom keeps the plot because its handles drive it.
+export const FeedPlugBends = () => (
+  <FeedCableDiagram feed="a" zoom="svideo" site="set" />
+)
 export const FeedContactBends = () => (
-  <FeedCableDiagram feed="a" zoom="contact" />
+  <FeedCableDiagram feed="a" zoom="contact" site="set" />
 )
