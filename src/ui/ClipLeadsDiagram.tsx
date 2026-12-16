@@ -6,6 +6,7 @@ import styles from './Diagram.module.css'
 import { Diagram, Label, Pressable, Wire } from './DiagramParts'
 import { alongRange } from './plotAlong'
 import { PlotHandle } from './PlotHandle'
+import handles from './PlotHandle.module.css'
 import { LINE_US } from './testLine'
 import { TracePlot } from './TracePlot'
 import { TuningRail } from './TuningRail'
@@ -17,7 +18,7 @@ const HEIGHT = 142
 const SOURCE_X = 14
 const WIRES_FROM = 24
 const POT = { left: 34, right: 58 }
-const POT_RAIL = { left: 26, right: 84 }
+const POT_RAIL = { left: 30, right: 84 }
 const SWAP_X = 90
 const PIVOT_X = 150
 const LEVER = 18
@@ -141,12 +142,19 @@ export function ClipLeadsDrawing() {
                 />
                 <Pressable
                   name={`${deck.name} swap`}
+                  ariaLabel={`${deck.name} lead crossed`}
                   selected={swapped}
                   onSelect={() => {
                     beginHand()
                     set(deck.swap, swapped ? 0 : 1)
                   }}
                 >
+                  <circle
+                    cx={SWAP_X}
+                    cy={y + WIRE_GAP / 2}
+                    r={8}
+                    className={handles.ping}
+                  />
                   <circle
                     cx={SWAP_X}
                     cy={y + WIRE_GAP / 2}
@@ -167,6 +175,9 @@ export function ClipLeadsDrawing() {
                 />
                 <circle cx={PIVOT_X} cy={y} r={1.8} className={styles.box} />
                 <circle cx={JACK_X} cy={y} r={2.2} className={styles.box} />
+                <Label x={JACK_X} y={y - 11} anchor="middle" on={loose > 0}>
+                  clip
+                </Label>
                 <path d={groundSymbol(JACK_X, g)} className={styles.wire} />
                 <Wire
                   arrow={arrow}
@@ -201,7 +212,7 @@ export function ClipLeadsDrawing() {
                   range={POT_RANGE}
                   control={deck.pot}
                   label={`${deck.name} pot`}
-                  reading={ohms === 0 ? 'no pot' : `pot ${Math.round(ohms)} Ω`}
+                  reading={ohms === 0 ? 'pot out' : `pot ${Math.round(ohms)} Ω`}
                   nudge={100}
                 />
               </g>

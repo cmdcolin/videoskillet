@@ -1,10 +1,10 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ClipLeadsBends, TapeKeys } from '../../ui/LabDiagram'
+import { ClipLeadsBends, LabSwitch, TapeKeys } from '../../ui/LabDiagram'
 import { between, useJolt } from '../jolt'
 import { DrawingPanel } from './DrawingPanel'
 
 import type { Controls } from '../../core/controls'
-import type { LabReset } from '../../ui/LabDiagram'
+import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
 const SECOND_STATION = 7
@@ -27,11 +27,16 @@ const DECK_B_KEYS = [
   { label: '▶▶ 9×', speed: 9 },
 ]
 
+const GENLOCK: readonly LabOption[] = [
+  { label: 'off', patch: { bGenlock: 0 } },
+  { label: 'on', patch: { bGenlock: 1 } },
+]
+
 const RESETS: readonly LabReset[] = [
   { label: 'deck A', keys: ['aPolarity', 'aConnector', 'aPotOhms'] },
   {
     label: 'deck B',
-    keys: ['bPolarity', 'bConnector', 'bPotOhms', 'bShuttleX'],
+    keys: ['bPolarity', 'bConnector', 'bPotOhms', 'bShuttleX', 'bGenlock'],
   },
 ]
 
@@ -68,6 +73,7 @@ export function DirtymixerPanel(props: StoryProps) {
       adapt={withHands}
     >
       <ClipLeadsBends />
+      <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
       <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
     </DrawingPanel>
   )

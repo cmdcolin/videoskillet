@@ -51,7 +51,8 @@
       swap, which turns the whole waveform upside down, sync included. Let a
       clip hang loose and the contact makes and breaks in bands of lines. A pot
       in a lead divides the signal against the terminator, and a hand on it
-      makes it crackle.
+      makes it crackle. Genlock times deck B to deck A, so the tape strips line
+      up and a crossed lead cancels the other picture.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -122,6 +123,10 @@
       </select>
       <span></span>
       <span></span>
+      <label for="bGenlock">Genlock</label>
+      <label><input id="bGenlock" type="checkbox" /> Deck B timed to A</label>
+      <span></span>
+      <span></span>
     </div>
     <p id="status"></p>
 
@@ -145,6 +150,8 @@
         bConnectorMode: WIGGLED_CLIP,
       }
 
+      const GENLOCKED = { ...START, bGenlock: 1 }
+
       const TUNING = [
         [
           'aConnector',
@@ -155,7 +162,7 @@
         [
           'aPotOhms',
           0,
-          value => (value === 0 ? 'no pot' : `${Math.round(value)} Ω`),
+          value => (value === 0 ? 'pot out' : `${Math.round(value)} Ω`),
         ],
         [
           'bConnector',
@@ -166,7 +173,7 @@
         [
           'bPotOhms',
           0,
-          value => (value === 0 ? 'no pot' : `${Math.round(value)} Ω`),
+          value => (value === 0 ? 'pot out' : `${Math.round(value)} Ω`),
         ],
       ].map(([key, start, format]) => ({ key, start, format }))
 
@@ -204,7 +211,7 @@
         reset: document.getElementById(`${spec.key}Reset`),
       }))
 
-      const crossed = key => document.getElementById(key).checked
+      const checked = key => document.getElementById(key).checked
 
       const tuning = () => {
         const values = Object.fromEntries(
@@ -212,9 +219,10 @@
         )
         return {
           ...values,
-          aPolarity: crossed('aPolarity') ? 1 : 0,
-          bPolarity: crossed('bPolarity') ? 1 : 0,
+          aPolarity: checked('aPolarity') ? 1 : 0,
+          bPolarity: checked('bPolarity') ? 1 : 0,
           bShuttleX: Number(document.getElementById('bShuttleX').value),
+          bGenlock: checked('bGenlock') ? 1 : 0,
           aPotFiddle: values.aPotOhms > 0 ? 0.5 : 0,
           bPotFiddle: values.bPotOhms > 0 ? 0.5 : 0,
         }
@@ -240,7 +248,7 @@
         engine.applyControls(tuning())
       }
 
-      for (const key of ['aPolarity', 'bPolarity', 'bShuttleX']) {
+      for (const key of ['aPolarity', 'bPolarity', 'bShuttleX', 'bGenlock']) {
         document.getElementById(key).addEventListener('change', retune)
       }
 

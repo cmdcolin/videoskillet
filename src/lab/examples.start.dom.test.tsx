@@ -47,7 +47,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
         `{ controls: { ...START, ...PATCHES[${i}].patch }, mod: PATCHES[${i}].mod }`,
     },
   },
-  dirtymixer: { opens: '{ controls: START }' },
+  dirtymixer: {
+    opens: '{ controls: START }',
+    choices: {
+      names: "['off', 'on']",
+      state: i => `{ controls: [START, GENLOCKED][${i}] }`,
+    },
+  },
   enhancer: {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
     choices: {
