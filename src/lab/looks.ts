@@ -125,14 +125,14 @@ export const BROADCAST: Look = {
 
 export const IRIS_HUNT: Look = {
   patch: {
-    fbMix: 0.7,
-    fbGain: 1.5,
-    fbZoom: 0.975,
+    fbMix: 0.6,
+    fbGain: 1.2,
+    fbZoom: 0.985,
     fbIris: 0.9,
     fbFocus: 1.2,
     fbKnee: 0.5,
-    fbBlack: 0.03,
-    chromaGain: 1.15,
+    fbBlack: 0.04,
+    crtSat: 1.15,
   },
 }
 
@@ -164,8 +164,8 @@ export const NIGHT_TUBE: Look = {
     fbComet: 0.85,
     fbKnee: 0.4,
     fbBlack: 0.06,
-    crtCutoff: 0.15,
-    crtGamma: 1.6,
+    crtCutoff: 0.08,
+    crtGamma: 1.4,
     crtSat: 1.3,
     crtBloom: 0.9,
     crtHalation: 0.6,
@@ -175,29 +175,25 @@ export const NIGHT_TUBE: Look = {
 
 export const CAMERA_DRIFT: Look = {
   patch: {
-    fbMix: 0.72,
-    fbGain: 1.12,
+    fbMix: 0.6,
+    fbGain: 1.03,
     fbZoom: 1.012,
     fbRotateDeg: 0.6,
     fbFocus: 0.9,
     fbKnee: 0.5,
     fbBlack: 0.04,
-    chromaGain: 1.3,
-    crtSat: 1.2,
   },
 }
 
 export const SPECTRUM_EDGES: Look = {
   patch: {
-    fbMix: 0.65,
-    fbGain: 1.1,
+    fbMix: 0.62,
+    fbGain: 1.09,
     fbZoom: 1.004,
     fbFocus: 1,
     fbKnee: 0.5,
-    fbBlack: 0.04,
-    fbRegShiftPx: 0.4,
-    fbRegSizePct: 0.3,
-    chromaGain: 1.4,
-    crtSat: 1.3,
+    fbBlack: 0.02,
+    fbRegShiftPx: 0.6,
+    fbRegSizePct: 0.4,
   },
 }

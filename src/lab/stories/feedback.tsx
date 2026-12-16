@@ -207,8 +207,8 @@ const PATCHES: readonly {
       key: 'fbGain',
       low: 'fades out',
       high: 'blows out',
-      min: 1.1,
-      max: 1.8,
+      min: 1.05,
+      max: 1.5,
       step: 0.01,
     },
     hits: [
@@ -257,8 +257,8 @@ const PATCHES: readonly {
       key: 'crtCutoff',
       low: 'more picture',
       high: 'points of light',
-      min: 0.05,
-      max: 0.3,
+      min: 0.02,
+      max: 0.2,
       step: 0.01,
     },
     y: {
@@ -346,10 +346,18 @@ const liveValue = (engine: Engine, key: ControlKey) => {
   }, engine.getControls()[key])
 }
 
-const liveLap = (engine: Engine) => ({
-  tBar: Math.round(liveValue(engine, 'cfbMix') * 100) / 100,
-  gain: Math.round(liveValue(engine, 'cfbGain') * 100) / 100,
-})
+// The camera loops run on the monitor-and-camera path, so the ladder reads
+// that path's mix and gain whenever the mixer loop is shut.
+const liveLap = (engine: Engine) => {
+  const [mix, gain]: [ControlKey, ControlKey] =
+    liveValue(engine, 'cfbMix') > 0
+      ? ['cfbMix', 'cfbGain']
+      : ['fbMix', 'fbGain']
+  return {
+    tBar: Math.round(liveValue(engine, mix) * 100) / 100,
+    gain: Math.round(liveValue(engine, gain) * 100) / 100,
+  }
+}
 
 function useLiveLap(engine: Engine) {
   const [lap, setLap] = useState(() => liveLap(engine))
