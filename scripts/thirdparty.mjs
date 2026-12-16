@@ -162,6 +162,11 @@ use(
   'the lab’s chroma key',
   `videoskillet/lab/${NEBULA_FILE}: resized`,
 )
+use(
+  fileName(CLIPS.find(c => c.label === 'ribbon').credit.href),
+  'the home page’s lab card',
+  'public/lab/stories.webp (keyed over the nebula, under our effects)',
+)
 
 const guide = JSON.parse(readFileSync('src/lab/tvGuide.json', 'utf8'))
 for (const show of Object.values(guide.shows)) {

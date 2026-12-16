@@ -14,7 +14,7 @@ const AV1 =
 
 export const SUFFIX = AV1 ? '.av1.mp4' : '.h264.mp4'
 
-export const CUTS: ReadonlyMap<number, readonly string[]> = new Map(
+const CUTS: ReadonlyMap<number, readonly string[]> = new Map(
   guide.channels.map(c => [
     c.number,
     c.cuts.map(cut => `${cut.base}${SUFFIX}`),
@@ -23,7 +23,7 @@ export const CUTS: ReadonlyMap<number, readonly string[]> = new Map(
 
 export const ROOM = { dry: 1, reverb: 0 }
 
-export function tvVideo() {
+function tvVideo() {
   const el = document.createElement('video')
   el.crossOrigin = 'anonymous'
   el.muted = true

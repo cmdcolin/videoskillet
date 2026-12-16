@@ -697,7 +697,7 @@ describe('VideoPump', () => {
   //
   // The arithmetic that turns a take frame into a clip position, which is the
   // whole of what makes a rendered clip a function of N. Tested here rather
-  // than in a browser for the reason `cue.ts` and `deck.ts` already are: it is
+  // than in a browser for the reason `cue.ts` already is: it is
   // pure, and a browser is an expensive place to find an off-by-one in it.
   describe('transport', () => {
     it('plays a clip at its own speed times the shuttle', () => {

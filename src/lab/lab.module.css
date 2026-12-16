@@ -483,8 +483,8 @@
   visibility: hidden;
 }
 
-/* Every story but the remote shares one template, so the set keeps its size
-   and the column its place when the reader moves between stories. */
+/* Every story shares one template, so the set keeps its size and the column
+   its place when the reader moves between stories. */
 @container (min-width: 46rem) {
   .body {
     display: grid;
