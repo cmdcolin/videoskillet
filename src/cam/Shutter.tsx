@@ -41,13 +41,18 @@ export function Shutter(props: {
   onSaved: () => void
   mode: Mode
   recording: boolean
+  finishing: boolean
   flip: { label: string; onClick: () => void } | null
   onShutter: () => void
 }) {
   const { flip } = props
   return (
     <div className={styles.row}>
-      {props.shot === null ? (
+      {props.finishing ? (
+        <span className={styles.thumbSaving} role="status">
+          saving…
+        </span>
+      ) : props.shot === null ? (
         <span className={styles.thumbSlot} />
       ) : (
         <Thumb shot={props.shot} onSaved={props.onSaved} />

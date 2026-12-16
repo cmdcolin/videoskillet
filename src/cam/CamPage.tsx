@@ -148,7 +148,7 @@ export function CamPage(props: { link: CamLink | null }) {
     srcA.cameraShown()
   })
   const tilt = useTilt(eng.steer)
-  const sound = useSound(eng.hear, setFailure)
+  const sound = useSound(eng.hear, eng.resumeSound, setFailure)
   const [captions, setCaptions] = useState(false)
   const second = useSecond(eng, cam, setFailure, firstB, () => sc.mixWith(null))
   const { shown: flash, flash: announce } = useFlash<string>(900)
@@ -606,6 +606,7 @@ export function CamPage(props: { link: CamLink | null }) {
           onSaved={shutter.markSaved}
           mode={shutter.mode}
           recording={shutter.recording}
+          finishing={shutter.finishing}
           flip={flip}
           onShutter={shutter.press}
         />

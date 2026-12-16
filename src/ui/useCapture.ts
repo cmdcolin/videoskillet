@@ -199,6 +199,8 @@ export function useCapture(
   // The engine a live take is attached to, and how to let it go.
   const detachRef = useRef<(() => void) | null>(null)
   const [recording, setRecording] = useState(false)
+  // A stopped take still being written out to its file.
+  const [finishing, setFinishing] = useState(false)
 
   const detach = () => {
     detachRef.current?.()
@@ -326,10 +328,13 @@ export function useCapture(
     if (rec === null) return
     jot(noteRef, { stage: 'finishing', ...progress(rec) })
     let failure = ''
+    setFinishing(true)
     try {
       deliver(await rec.finish(), fileName(name, 'mp4'))
     } catch (e) {
       failure = messageOf(e)
+    } finally {
+      setFinishing(false)
     }
     if (failure === '') {
       rememberStep(rec.step())
@@ -601,5 +606,5 @@ export function useCapture(
     )
   }
 
-  return { recording, toggleRecord, grabStill, grabThumb }
+  return { recording, finishing, toggleRecord, grabStill, grabThumb }
 }

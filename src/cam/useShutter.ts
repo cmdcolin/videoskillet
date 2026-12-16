@@ -116,6 +116,7 @@ export function useShutter(
     shot,
     recSince,
     recording: capture.recording,
+    finishing: capture.finishing,
     press,
   }
 }

@@ -1239,6 +1239,23 @@
   width: 44px;
   height: 44px;
 }
+.thumbSaving {
+  display: grid;
+  justify-self: start;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 2px solid #ffffff80;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 10px;
+  animation: thumbSaving 1.2s ease-in-out infinite alternate;
+}
+@keyframes thumbSaving {
+  to {
+    border-color: #fff;
+  }
+}
 .thumb {
   position: relative;
   justify-self: start;
