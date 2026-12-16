@@ -209,7 +209,12 @@ const PATCHES: readonly {
       max: 1.8,
       step: 0.01,
     },
-    hits: [],
+    hits: [
+      {
+        name: 'Flash the lens',
+        slot: wobble(9, 'fbGain', 'trig', 1.5, 0.3, [1.1, 1.8]),
+      },
+    ],
   },
   {
     slug: 'comets',
@@ -233,7 +238,12 @@ const PATCHES: readonly {
       max: 0.6,
       step: 0.01,
     },
-    hits: [],
+    hits: [
+      {
+        name: 'Flare the tube',
+        slot: wobble(10, 'fbComet', 'trig', 1.2, 0.5, [0, 1]),
+      },
+    ],
   },
   {
     slug: 'night',
@@ -257,7 +267,12 @@ const PATCHES: readonly {
       max: 1,
       step: 0.01,
     },
-    hits: [],
+    hits: [
+      {
+        name: 'Flare the tube',
+        slot: wobble(11, 'fbComet', 'trig', 1.2, 0.5, [0.3, 1]),
+      },
+    ],
   },
 ]
 
