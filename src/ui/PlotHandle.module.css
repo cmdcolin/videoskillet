@@ -121,11 +121,13 @@
   touch-action: none;
 }
 
-/* A finger needs about 40 px to land on a handle or a rail. The hit shapes grow
-   to that on a touch screen and stay transparent, so the drawing is the same. */
+/* A finger needs about 44 px to land on a handle or a rail. The hit shapes grow
+   to that on a touch screen and stay transparent, so the drawing is the same.
+   The radius is in drawing units, which a phone-width drawing shows at about
+   one pixel each or larger. */
 @media (pointer: coarse) {
   .hit {
-    r: 20px;
+    r: 22px;
   }
 
   .trackHit {

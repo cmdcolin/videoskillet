@@ -1,3 +1,4 @@
+import { useNarrowBench } from './bypass'
 import { summedLines } from './cableModel'
 import { sliderFor, snapToStep } from './controls'
 import { useControlsApi } from './ControlsContext'
@@ -14,6 +15,8 @@ import { TuningRail } from './TuningRail'
 import type { ControlKey } from '../core/controls'
 
 const WIDTH = 340
+// The width on a phone, where the drawing ends past the terminator.
+const NARROW_WIDTH = 226
 const HEIGHT = 142
 const SOURCE_X = 14
 const WIRES_FROM = 24
@@ -70,6 +73,7 @@ const groundSymbol = (x: number, y: number) =>
 // there as they would land if the decks were locked.
 export function ClipLeadsDrawing() {
   const r = useReadings(KEYS)
+  const narrow = useNarrowBench()
   const { beginHand, writeControl } = useControlsApi()
   const set = (key: ControlKey, value: number) =>
     writeControl(key, snapToStep(sliderFor(key), value))
@@ -78,7 +82,11 @@ export function ClipLeadsDrawing() {
     potOhms: r.value(deck.pot),
   }))
   return (
-    <Diagram width={WIDTH} height={HEIGHT} label="alligator leads">
+    <Diagram
+      width={narrow ? NARROW_WIDTH : WIDTH}
+      height={HEIGHT}
+      label="alligator leads"
+    >
       {arrow => (
         <>
           {DECKS.map(deck => {
@@ -219,7 +227,10 @@ export function ClipLeadsDrawing() {
             )
           })}
           <circle cx={BUS.x} cy={BUS.y} r={3} className={styles.boxOn} />
-          <Wire arrow={arrow} d={`M${BUS.x + 3} ${BUS.y} H${PLOT.left - 8}`} />
+          <Wire
+            arrow={arrow}
+            d={`M${BUS.x + 3} ${BUS.y} H${narrow ? NARROW_WIDTH - 2 : PLOT.left - 8}`}
+          />
           <path
             d={`M${TERMINATION_X} ${BUS.y} V${BUS.y + 12}`}
             className={styles.wire}
@@ -238,16 +249,18 @@ export function ClipLeadsDrawing() {
           <Label x={TERMINATION_X} y={BUS.y + 56} anchor="middle">
             75 Ω
           </Label>
-          <TracePlot
-            {...PLOT}
-            title="bus sum, IRE"
-            values={summedLines(a!, b!)}
-            scale={IRE_SCALE}
-            format={ire}
-            ends={['0', `${LINE_US.toFixed(1)} µs`]}
-            along={alongRange(0, LINE_US, 'µs')}
-            look={a!.swapped || b!.swapped ? 'alarm' : 'plain'}
-          />
+          {narrow ? null : (
+            <TracePlot
+              {...PLOT}
+              title="bus sum, IRE"
+              values={summedLines(a!, b!)}
+              scale={IRE_SCALE}
+              format={ire}
+              ends={['0', `${LINE_US.toFixed(1)} µs`]}
+              along={alongRange(0, LINE_US, 'µs')}
+              look={a!.swapped || b!.swapped ? 'alarm' : 'plain'}
+            />
+          )}
         </>
       )}
     </Diagram>

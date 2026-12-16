@@ -1,4 +1,5 @@
 import { RasterPanel } from './BandLane'
+import { useNarrowBench } from './bypass'
 import styles from './CableDiagram.module.css'
 import { cableLine, contactBands, humColumn } from './cableModel'
 import { ContactZoom } from './ContactZoom'
@@ -46,6 +47,10 @@ const LINE = { left: 24, right: 164, ...PLOT }
 const WIDE_LINE = { left: 24, right: 336, ...PLOT }
 const RASTER = { left: 200, right: 336, ...PLOT }
 const HEIGHT = PLOT.bottom + 14
+// On a phone the lab drops the line plot. The S-video zoom then draws the chain
+// alone, and the contact zoom's frame takes the whole width.
+const CHAIN_HEIGHT = ROW_Y + H + 10
+const WIDE_RASTER = { left: 24, right: 336, ...PLOT }
 const LANES = {
   pin: [0, 0.28],
   shield: [0.33, 0.61],
@@ -118,6 +123,7 @@ function FeedCableDiagram({
   const rows = zoom === 'panel'
   const raster = rows || zoom === 'contact'
   const lanes = rows ? LANES : CONTACT_LANES
+  const narrow = useNarrowBench()
   const pick = useSelectedBox(rows ? null : 'plug')
   const { writeControl, beginHand } = useControlsApi()
   const hum = r.value(OPENS.hum[0])
@@ -203,7 +209,11 @@ function FeedCableDiagram({
 
   return (
     <>
-      <Diagram width={WIDTH} height={HEIGHT} label={`feed ${who} cable`}>
+      <Diagram
+        width={WIDTH}
+        height={narrow && !raster ? CHAIN_HEIGHT : HEIGHT}
+        label={`feed ${who} cable`}
+      >
         {arrow => (
           <>
             <Chain
@@ -218,32 +228,34 @@ function FeedCableDiagram({
 
             <Boxes boxes={boxes} pick={pick} />
 
-            <TracePlot
-              {...(raster ? LINE : WIDE_LINE)}
-              title="one line, IRE"
-              values={cableLine({
-                polarityFlip: flip,
-                termination: load,
-                chromaPinOnly: pin,
-                seriesCapMHz: cap,
-                scramble: 0,
-                scrambleMode: 0,
-              })}
-              scale={IRE_SCALE}
-              format={ire}
-              ends={['0', `${LINE_US.toFixed(1)} µs`]}
-              along={alongRange(0, LINE_US, 'µs')}
-              band={PICTURE_BAND}
-              look={
-                flip !== 0 || load !== 0 || pin !== 0 || cap !== 0
-                  ? 'on'
-                  : 'plain'
-              }
-            />
+            {narrow ? null : (
+              <TracePlot
+                {...(raster ? LINE : WIDE_LINE)}
+                title="one line, IRE"
+                values={cableLine({
+                  polarityFlip: flip,
+                  termination: load,
+                  chromaPinOnly: pin,
+                  seriesCapMHz: cap,
+                  scramble: 0,
+                  scrambleMode: 0,
+                })}
+                scale={IRE_SCALE}
+                format={ire}
+                ends={['0', `${LINE_US.toFixed(1)} µs`]}
+                along={alongRange(0, LINE_US, 'µs')}
+                band={PICTURE_BAND}
+                look={
+                  flip !== 0 || load !== 0 || pin !== 0 || cap !== 0
+                    ? 'on'
+                    : 'plain'
+                }
+              />
+            )}
 
             {raster && (
               <RasterPanel
-                {...RASTER}
+                {...(narrow ? WIDE_RASTER : RASTER)}
                 title="one frame, example"
                 lanes={[
                   {
