@@ -52,18 +52,18 @@
   <body>
     <h1>Character generator faults</h1>
     <p>
-      The character generator that keys the lower third over a cartoon. A
-      counter walks the page memory that holds the words, the character codes
-      address a font ROM, and the ROM hands one row of dots at a time to the
-      keyer. Hold a page line and the words repeat and walk, hold a low ROM
-      address line for a seam through every letter, or a data line for a stripe
-      down every character. Crossing two address lines shuffles the rows inside
-      each letter. Type your own caption to see the faults on other text.
+      A character generator keys a two-row caption over a cartoon. A counter
+      walks the page RAM that holds the words, each character code addresses a
+      font ROM, and the ROM sends one row of dots at a time to the keyer. A held
+      page line reads the wrong cells, so the letters come out in repeated
+      pairs. A held low ROM address line puts a seam through every letter, a
+      data line stripes one dot column down every character, and crossing two
+      address lines shuffles the rows inside each letter.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
       <label for="words">Caption</label>
-      <input id="words" type="text" value="SATURDAY MORNING" />
+      <input id="words" type="text" value="SATURDAY MORNING" maxlength="20" />
       <output id="wordsOut"></output>
       <button id="wordsReset" type="button">Reset</button>
       <label for="page">Page address line</label>
@@ -83,7 +83,7 @@
       <select id="rom">
         <option value="0">none</option>
         <option value="1">A0</option>
-        <option value="2" selected>A1</option>
+        <option value="2">A1</option>
         <option value="3">A2</option>
         <option value="4">A3</option>
         <option value="5">A4</option>
@@ -134,6 +134,7 @@
       <output id="crossOut"></output>
       <button id="crossReset" type="button">Reset</button>
     </div>
+    <p><button id="free" type="button">Free all lines</button></p>
     <p id="status"></p>
 
     <script type="module">
@@ -149,19 +150,33 @@
         chromaGain: 1.25,
         crtBloom: 0.4,
         cgMix: 1,
-        cgY: 0.5,
-        cgScale: 4,
-        cgEdgeX: 3,
-        cgEdgeY: 2,
-        cgSat: 0.45,
-        cgHueDeg: 40,
-        cgFill: 90,
+        cgY: 0.25,
+        cgScale: 6,
+        cgEdgeX: 6,
+        cgEdgeY: 4,
+        cgSat: 0.6,
+        cgHueDeg: 165,
+        cgFill: 75,
         cgPageAddr: 2,
         cgRomAddr: 0,
         cgRomData: 0,
         cgRomCross: 0,
       }
       const WORDS = 'SATURDAY MORNING'
+
+      // Twelve cells of six-sample dots fill most of the active line, so the
+      // words go up as rows of at most twelve characters.
+      const ROW_CELLS = 12
+      const caption = text => {
+        const rows = []
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+          const last = rows.at(-1)
+          if (last !== undefined && last.length + 1 + word.length <= ROW_CELLS)
+            rows[rows.length - 1] = `${last} ${word}`
+          else rows.push(word)
+        }
+        return rows.join('\n')
+      }
 
       const canvas = document.getElementById('screen')
       const status = document.getElementById('status')
@@ -222,19 +237,46 @@
       }
 
       engine.applyControls(START)
-      engine.setCaption(WORDS)
+      engine.setCaption(caption(WORDS))
 
-      words.addEventListener('input', () => engine.setCaption(words.value))
+      words.addEventListener('input', () =>
+        engine.setCaption(caption(words.value)),
+      )
       document.getElementById('wordsReset').addEventListener('click', () => {
         words.value = WORDS
-        engine.setCaption(WORDS)
+        engine.setCaption(caption(WORDS))
       })
+      // Free all lines lets go of every held line and remembers them, and
+      // Bend again puts the same lines back. Touching a line forgets them.
+      const free = document.getElementById('free')
+      const lines = [page, rom, data, cross]
+      let bent = null
+      const forget = () => {
+        bent = null
+        free.textContent = 'Free all lines'
+      }
+      free.addEventListener('click', () => {
+        if (bent === null) {
+          bent = lines.map(line => line.value)
+          for (const line of lines) line.value = '0'
+          free.textContent = 'Bend again'
+        } else {
+          lines.forEach((line, i) => (line.value = bent[i]))
+          forget()
+        }
+        update()
+      })
+
       const resets = { page: '0', rom: '0', data: '0', level: '1', cross: '0' }
       for (const [id, value] of Object.entries(resets)) {
         const input = document.getElementById(id)
-        input.addEventListener('input', update)
+        input.addEventListener('input', () => {
+          forget()
+          update()
+        })
         document.getElementById(`${id}Reset`).addEventListener('click', () => {
           input.value = value
+          forget()
           update()
         })
       }

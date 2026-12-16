@@ -112,7 +112,7 @@ function Bus({
           {`${prefix}${cross}⇄${prefix}${cross + 1}`}
         </Label>
       )}
-      <Label x={x + len * 0.62} y={bottom + 12} anchor="middle">
+      <Label x={x + len / 2} y={bottom + 12} anchor="middle">
         {`${prefix}0–${prefix}${n - 1}`}
       </Label>
     </Pressable>
@@ -322,7 +322,7 @@ function CharGen({
                   : `M${DOTS_X} ${SHIFT.y + SHIFT.h} V${CC_C2} H${CAPTION.x + CAPTION.w / 2} V${CC_R - ONE / 2}`
               }
             />
-            <Label x={DOTS_X + 5} y={SHIFT.y + SHIFT.h + 11}>
+            <Label x={DOTS_X - 4} y={SHIFT.y + SHIFT.h + 8} anchor="end">
               dots
             </Label>
             <Bus
@@ -402,10 +402,10 @@ function CharGen({
                 />
                 <Label
                   x={(KEYER.x + MIX.x + MIX.w) / 2}
-                  y={KEY_R + 12}
+                  y={KEY_R - 4}
                   anchor="middle"
                 >
-                  key and fill
+                  key
                 </Label>
                 <Wire
                   arrow={arrow}
@@ -436,6 +436,8 @@ function CharGen({
       </Diagram>
       {zoom === 'page bus' ? (
         <BusZoom
+          title="page RAM address"
+          chip="page"
           prefix="A"
           n={7}
           hold={held(b.pageAddr)}
@@ -444,6 +446,8 @@ function CharGen({
         />
       ) : zoom === 'address bus' ? (
         <BusZoom
+          title="font ROM address"
+          chip="ROM"
           prefix="A"
           n={11}
           hold={held(b.romAddr)}
@@ -453,7 +457,15 @@ function CharGen({
           onCross={low => tie(b.romCross, low)}
         />
       ) : zoom === 'data bus' ? (
-        <BusZoom prefix="D" n={8} hold={dataHold} toGround onLine={tieData} />
+        <BusZoom
+          title="font ROM data"
+          chip="ROM"
+          prefix="D"
+          n={8}
+          hold={dataHold}
+          toGround
+          onLine={tieData}
+        />
       ) : null}
       <BoxRows
         keys={open !== undefined && (!rows || isBus(pick.selected)) ? [] : open}
@@ -474,8 +486,12 @@ export function ChyronDiagram() {
 // still opens wide, so a page outside the panel can bend the box by hand. The
 // last bus opened stays open while other boxes are pressed, because its lines
 // are the only controls on the page.
-export function ChyronBends() {
-  return <CharGen cg rows={false} first="address bus" />
+export function ChyronBends({
+  first = 'address bus',
+}: {
+  first?: 'page bus' | 'address bus' | 'data bus'
+}) {
+  return <CharGen cg rows={false} first={first} />
 }
 
 export function CaptionDiagram() {

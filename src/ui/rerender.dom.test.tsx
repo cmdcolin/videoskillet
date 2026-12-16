@@ -666,11 +666,13 @@ describe('a stage in the panel', () => {
       const bus = screen.getByRole('button', { name: 'address bus controls' })
       expect(bus.getAttribute('aria-pressed')).toBe('true')
       await inAsyncAct(() => {
-        fireEvent.click(screen.getByRole('button', { name: 'hold A3' }))
+        fireEvent.click(screen.getByRole('button', { name: 'hold ROM A3' }))
       })
       expect(engine().getControls().cgRomAddr).toBe(4)
       await inAsyncAct(() => {
-        fireEvent.click(screen.getByRole('button', { name: 'cross A3 and A4' }))
+        fireEvent.click(
+          screen.getByRole('button', { name: 'cross ROM A3 and A4' }),
+        )
       })
       expect(engine().getControls().cgRomCross).toBe(4)
     } finally {

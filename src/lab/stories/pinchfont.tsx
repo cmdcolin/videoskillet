@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { wrapText } from '../../core/signal/captionwrap'
 import { ChyronBends, LabDrawing } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { between, either, useJolt } from '../jolt'
@@ -16,6 +17,9 @@ import type { StoryProps } from '../story'
 const STATION = 2
 const WORDS = 'SATURDAY MORNING'
 const MAX_WORDS = 20
+// Twelve cells of six-sample dots fill most of the active line, so the caption
+// goes up as a two-row lower third.
+const ROW_CELLS = 12
 
 const CAPTION: Codec<string> = {
   read: text => text.slice(0, MAX_WORDS),
@@ -26,13 +30,13 @@ const START = {
   ...DEFAULT_CONTROLS,
   ...BROADCAST.patch,
   cgMix: 1,
-  cgY: 0.5,
-  cgScale: 4,
-  cgEdgeX: 3,
-  cgEdgeY: 2,
-  cgSat: 0.45,
-  cgHueDeg: 40,
-  cgFill: 90,
+  cgY: 0.25,
+  cgScale: 6,
+  cgEdgeX: 6,
+  cgEdgeY: 4,
+  cgSat: 0.6,
+  cgHueDeg: 165,
+  cgFill: 75,
   cgPageAddr: 2,
 }
 
@@ -48,8 +52,10 @@ const SETUP: readonly ControlKey[] = [
 
 const RESETS: readonly LabReset[] = [
   {
-    label: 'all lines',
+    label: 'Free all lines',
+    again: 'Bend again',
     keys: ['cgPageAddr', 'cgRomAddr', 'cgRomData', 'cgRomCross'],
+    to: { cgPageAddr: 0, cgRomAddr: 0, cgRomData: 0, cgRomCross: 0 },
   },
 ]
 
@@ -72,7 +78,7 @@ export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
   }, [])
 
   useEffect(() => {
-    engine.setCaption(words)
+    engine.setCaption(wrapText(words, ROW_CELLS).join('\n'))
     return () => engine.setCaption('')
   }, [engine, words])
 
@@ -99,7 +105,7 @@ export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
           keepBench(START, controls)
         }}
       >
-        <ChyronBends />
+        <ChyronBends first="page bus" />
       </LabDrawing>
     </div>
   )

@@ -64,3 +64,25 @@ describe('the standalone example for each lab story', () => {
     })
   }
 })
+
+describe('the character generator example', () => {
+  const html = read('pinchfont')
+  const start = (key: string) =>
+    Number(new RegExp(`${key}:\\s*(-?\\d+)`).exec(html)?.[1] ?? '0')
+  const selected = (id: string) => {
+    const select = html.slice(html.indexOf(`<select id="${id}">`))
+    const options = select.slice(0, select.indexOf('</select>'))
+    return Number(/<option value="(-?\d+)" selected>/.exec(options)?.[1] ?? '0')
+  }
+
+  test('opens each line menu on the line the engine holds', () => {
+    expect(selected('page')).toBe(start('cgPageAddr'))
+    expect(selected('rom')).toBe(start('cgRomAddr'))
+    expect(selected('data')).toBe(start('cgRomData'))
+    expect(selected('cross')).toBe(start('cgRomCross'))
+  })
+
+  test('caps the caption at the story length', () => {
+    expect(html).toContain('maxlength="20"')
+  })
+})

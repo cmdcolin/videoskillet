@@ -35,19 +35,28 @@ describe('the chyron drawing on a lab page', () => {
   test('holds a data line high, then low, then lets it go', () => {
     const last = mount(<ChyronBends />, { cgMix: 1 })
     fireEvent.click(screen.getByRole('button', { name: 'data bus controls' }))
-    fireEvent.click(screen.getByRole('button', { name: 'hold D3' }))
+    fireEvent.click(screen.getByRole('button', { name: 'hold ROM D3' }))
     expect(last()?.cgRomData).toBe(4)
-    fireEvent.click(screen.getByRole('button', { name: 'D3 held high' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ROM D3 held high' }))
     expect(last()?.cgRomData).toBe(-4)
-    fireEvent.click(screen.getByRole('button', { name: 'D3 held low' }))
+    fireEvent.click(screen.getByRole('button', { name: 'ROM D3 held low' }))
     expect(last()?.cgRomData).toBe(0)
   })
 
   test('fades the generator up when a line is held behind its gate', () => {
     const last = mount(<ChyronBends />)
-    fireEvent.click(screen.getByRole('button', { name: 'hold A9' }))
+    fireEvent.click(screen.getByRole('button', { name: 'hold ROM A9' }))
     expect(last()?.cgRomAddr).toBe(10)
     expect(last()?.cgMix).toBeGreaterThan(0)
+  })
+
+  test('opens on the bus a story names, with its lines named by chip', () => {
+    mount(<ChyronBends first="page bus" />, { cgMix: 1, cgPageAddr: 2 })
+    expect(screen.getByText('page RAM address')).toBeDefined()
+    expect(
+      screen.getByRole('button', { name: 'page A1 held high' }),
+    ).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'hold ROM A9' })).toBeNull()
   })
 
   test('keeps a bus pressed when it is pressed again', () => {
@@ -56,7 +65,7 @@ describe('the chyron drawing on a lab page', () => {
     fireEvent.click(bus)
     fireEvent.click(bus)
     expect(bus.getAttribute('aria-pressed')).toBe('true')
-    expect(screen.getByRole('button', { name: 'hold A9' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'hold ROM A9' })).toBeDefined()
   })
 })
 
@@ -182,7 +191,7 @@ describe('the stage boxes on a lab drawing', () => {
       screen.getByRole('button', { name: 'address bus controls' }),
     )
     fireEvent.click(screen.getByRole('switch', { name: 'mix' }))
-    expect(screen.getByRole('button', { name: 'hold A9' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'hold ROM A9' })).toBeDefined()
   })
 
   test('leave the story setup out of the stage lamps', () => {
@@ -302,5 +311,37 @@ describe('the reset buttons under a lab drawing', () => {
     fireEvent.click(reset)
     expect(writes.at(-1)?.hDetuneHz).toBe(40)
     expect(reset).toHaveProperty('disabled', true)
+  })
+
+  test('free every line, then bend the same lines again', () => {
+    const writes: Controls[] = []
+    const start = { ...DEFAULT_CONTROLS, cgMix: 1, cgPageAddr: 2 }
+    render(
+      <LabDrawing
+        name={String(Math.random())}
+        start={start}
+        resets={[
+          {
+            label: 'Free all lines',
+            again: 'Bend again',
+            keys: ['cgPageAddr', 'cgRomAddr'],
+            to: { cgPageAddr: 0, cgRomAddr: 0 },
+          },
+        ]}
+        onChange={c => writes.push(c)}
+      >
+        <ChyronBends first="address bus" />
+      </LabDrawing>,
+    )
+    const free = screen.getByRole('button', { name: 'Free all lines' })
+    expect(free).toHaveProperty('disabled', false)
+    fireEvent.click(screen.getByRole('button', { name: 'hold ROM A9' }))
+    fireEvent.click(free)
+    expect(writes.at(-1)?.cgPageAddr).toBe(0)
+    expect(writes.at(-1)?.cgRomAddr).toBe(0)
+    fireEvent.click(screen.getByRole('button', { name: 'Bend again' }))
+    expect(writes.at(-1)?.cgPageAddr).toBe(2)
+    expect(writes.at(-1)?.cgRomAddr).toBe(10)
+    expect(screen.getByRole('button', { name: 'Free all lines' })).toBeDefined()
   })
 })

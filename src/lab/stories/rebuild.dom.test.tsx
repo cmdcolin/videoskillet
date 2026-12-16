@@ -63,7 +63,7 @@ const bench = (engine: FakeEngine) => (
 
 const holdD3 = () => {
   fireEvent.click(screen.getByRole('button', { name: 'data bus controls' }))
-  fireEvent.click(screen.getByRole('button', { name: 'hold D3' }))
+  fireEvent.click(screen.getByRole('button', { name: 'hold ROM D3' }))
 }
 
 const switchedOff = (engine: FakeEngine) => {

@@ -90,9 +90,14 @@ function bench(start: Controls) {
   return { store, api, follow }
 }
 
+// A reset puts its keys back where the story started them. One given `to`
+// frees its keys to those values, and its button then reads `again` and puts
+// back the values it freed.
 export interface LabReset {
   label: string
   keys: readonly ControlKey[]
+  to?: Partial<Controls>
+  again?: string
 }
 
 const ResetIcon = () => (
@@ -241,7 +246,7 @@ export const ResetButton = ({
     onClick={onClick}
   >
     <ResetIcon />
-    Reset {label}
+    {label}
   </button>
 )
 
@@ -295,9 +300,30 @@ export function LabDrawing({
       api.writeControls(next)
     },
   }
+  const [freed, setFreed] = useState<ReadonlyMap<string, Controls>>(
+    () => new Map(),
+  )
   const restore = (keys: readonly ControlKey[]) => {
     const next = { ...store.get() }
     for (const key of keys) next[key] = start[key]
+    api.writeControls(next)
+  }
+  const isFree = ({ keys, to = {} }: LabReset) =>
+    keys.every(key => board[key] === (to[key] ?? DEFAULT_CONTROLS[key]))
+  const flip = (reset: LabReset) => {
+    const now = store.get()
+    const next = { ...now }
+    const rest = new Map(freed)
+    if (isFree(reset)) {
+      const saved = freed.get(reset.label) ?? start
+      for (const key of reset.keys) next[key] = saved[key]
+      rest.delete(reset.label)
+    } else {
+      for (const key of reset.keys)
+        next[key] = reset.to?.[key] ?? DEFAULT_CONTROLS[key]
+      rest.set(reset.label, now)
+    }
+    setFreed(rest)
     api.writeControls(next)
   }
   return (
@@ -317,14 +343,25 @@ export function LabDrawing({
       </ControlStoreContext>
       {resets.length === 0 ? null : (
         <div className={own.resets}>
-          {resets.map(reset => (
-            <ResetButton
-              key={reset.label}
-              label={reset.label}
-              disabled={reset.keys.every(key => board[key] === start[key])}
-              onClick={() => restore(reset.keys)}
-            />
-          ))}
+          {resets.map(reset =>
+            reset.to === undefined ? (
+              <ResetButton
+                key={reset.label}
+                label={`Reset ${reset.label}`}
+                disabled={reset.keys.every(key => board[key] === start[key])}
+                onClick={() => restore(reset.keys)}
+              />
+            ) : (
+              <ResetButton
+                key={reset.label}
+                label={
+                  isFree(reset) ? (reset.again ?? reset.label) : reset.label
+                }
+                disabled={false}
+                onClick={() => flip(reset)}
+              />
+            ),
+          )}
         </div>
       )}
     </div>

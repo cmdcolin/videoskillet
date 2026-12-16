@@ -9,17 +9,22 @@ export interface Hold {
 
 const WIDTH = 340
 const LEFT = 30
-const RAIL = 12
-const TOP = 22
-const BOTTOM = 48
-const GROUND = 56
-const NAMES = 66
+const HEAD = 8
+const RAIL = 22
+const TOP = 32
+const BOTTOM = 58
+const GROUND = 66
+const NAMES = 76
 
 // One bus of the character generator drawn wide, one line per column, so a
 // finger can take hold of a single line: press it to tie it to the rail, and
 // on a data bus press again to tie it to ground. Where neighbouring lines can
-// be crossed, the node between them crosses them.
+// be crossed, the node between them crosses them. The strip is headed with the
+// chip and bus it belongs to, and every line is named with its chip, because
+// two of the buses number their lines A0 up.
 export function BusZoom({
+  title,
+  chip,
   prefix,
   n,
   hold,
@@ -28,6 +33,8 @@ export function BusZoom({
   onLine,
   onCross,
 }: {
+  title: string
+  chip: string
   prefix: string
   n: number
   hold: Hold | null
@@ -48,15 +55,14 @@ export function BusZoom({
     return `M${at(bit)} ${TOP} V${TOP + 6} L${at(other)} ${BOTTOM - 6} V${BOTTOM}`
   }
   const last = at(n - 1) + pitch / 2
-  const name = (bit: number) => `${prefix}${bit}`
+  const name = (bit: number) => `${chip} ${prefix}${bit}`
   return (
-    <Diagram
-      width={WIDTH}
-      height={NAMES + 4}
-      label={`${prefix}0–${prefix}${n - 1} lines`}
-    >
+    <Diagram width={WIDTH} height={NAMES + 4} label={`${title} lines`}>
       {() => (
         <>
+          <Label x={0} y={HEAD}>
+            {title}
+          </Label>
           <Wire d={`M${LEFT} ${RAIL} H${last}`} />
           <Label x={0} y={RAIL + 3}>
             +5 V
@@ -111,7 +117,7 @@ export function BusZoom({
                   </>
                 ) : null}
                 <Label x={x} y={NAMES} anchor="middle" on={held !== null}>
-                  {name(bit)}
+                  {`${prefix}${bit}`}
                 </Label>
               </Press>
             )
@@ -124,7 +130,7 @@ export function BusZoom({
                 return (
                   <Press
                     key={`x${low}`}
-                    label={`cross ${name(low)} and ${name(low + 1)}`}
+                    label={`cross ${name(low)} and ${prefix}${low + 1}`}
                     pressed={on}
                     onPress={() => onCross(low)}
                   >
