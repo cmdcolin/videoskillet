@@ -938,6 +938,99 @@
 .dragSideways {
   display: none;
 }
+/* What is on the picture, in place of the tip once two or more things are:
+   a pill for each, outlined white for the look and yellow for a look stacked
+   on it, with a fill along its foot for how much of it is in. */
+.onRow {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 4px;
+  padding: 0 16px;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.onRow::-webkit-scrollbar {
+  display: none;
+}
+.on1 {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  border: 1px solid #ffffff70;
+  border-radius: 13px;
+  overflow: hidden;
+  --fill: #fff;
+}
+.on1::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--fill) var(--w),
+    transparent var(--w)
+  );
+  pointer-events: none;
+}
+.on1Mixed {
+  border-color: #fc3;
+  --fill: #fc3;
+}
+.on1Name {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  height: 100%;
+  padding: 0 2px 0 10px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.on1Pct {
+  color: #ffffffa0;
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+.on1Off {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 100%;
+  padding: 0 2px 0 0;
+  border: 0;
+  background: none;
+  color: #ffffffb0;
+  cursor: pointer;
+}
+.on1Off svg {
+  width: 13px;
+  height: 13px;
+}
+/* A tab holding a look that is in carries a yellow dot, as its tile carries a
+   yellow frame. */
+.tabHolds {
+  position: relative;
+}
+.tabHolds::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: calc(50% - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fc3;
+}
 .strip::-webkit-scrollbar {
   display: none;
 }
@@ -1267,7 +1360,8 @@
   .tray {
     min-height: 150px;
   }
-  .stripTip {
+  .stripTip,
+  .onRow {
     justify-content: center;
   }
   .strip {
@@ -1330,6 +1424,11 @@
   }
   .stripTip {
     margin: 0 10px 8px 0;
+  }
+  .onRow {
+    flex-wrap: wrap;
+    margin: 0 10px 8px 0;
+    padding: 0;
   }
   .tile::after {
     top: calc(var(--tile) + 1px);

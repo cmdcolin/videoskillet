@@ -37,6 +37,7 @@ import { LookStrip } from './LookStrip'
 import { LOOP_KEYS } from './Loops'
 import { Mixer } from './Mixer'
 import { Modes } from './Modes'
+import { onList } from './onList'
 import { PanelSwitches } from './PanelSwitches'
 import { CLEAN, FIRST_MIX, boardOf, mixerOwned, sliceOf } from './scene'
 import { SetSwitches } from './SetSwitches'
@@ -62,6 +63,7 @@ import type { Transition } from '../ui/transitions'
 import type { Failure } from './failure'
 import type { KeyBy } from './keyed'
 import type { CamLink } from './link'
+import type { On } from './onList'
 import type { Panel } from './PanelSwitches'
 import type { Scene } from './scene'
 import type { Part } from './Tune'
@@ -274,6 +276,33 @@ export function CamPage(props: { link: CamLink | null }) {
           setKeyingTo(null)
         })
     }
+  }
+
+  // A chip on the row of what is on goes to where that thing is set, and its
+  // cross takes that one thing off.
+  const goTo = (item: On) => {
+    if ((item.kind === 'look' || item.kind === 'layer') && item.name !== null) {
+      const name = item.name
+      const home = shelves.find(sh => sh.looks.includes(name))
+      if (home !== undefined) {
+        setShelfName(home.name)
+        setFaults(false)
+        requestAnimationFrame(() => scrollToChip(name))
+      }
+    } else if (item.kind === 'b') {
+      setPanel('mix')
+    } else {
+      setPanel('tune')
+      setPart(item.kind === 'key' ? 'key' : 'look')
+    }
+  }
+  const takeOff = (item: On) => {
+    if (item.kind === 'look') sc.lift()
+    else if (item.kind === 'base') sc.land(null)
+    else if (item.kind === 'layer') sc.drop(item.name)
+    else if (item.kind === 'knobs') sc.resetKnobs(() => false)
+    else if (item.kind === 'b') picks.putOnB('none')
+    else switchKeyer(null)
   }
 
   const share = () => {
@@ -547,6 +576,11 @@ export function CamPage(props: { link: CamLink | null }) {
               onNormal={() => sc.land(null)}
               onPick={name => pick(name)}
               onWeigh={(name, w) => sc.weigh(name, w)}
+              on={{
+                items: onList(scene, second),
+                onGo: goTo,
+                onOff: takeOff,
+              }}
             >
               <Deck onHit={hit} />
             </LookStrip>

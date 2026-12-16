@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 
-import { lookKnobs, rollLook } from './looks'
+import { lookKnobs, rollLook, stacked } from './looks'
 import { pickRoll, rollStack, rollTweaks } from './roll'
 import { CLEAN, boardOf, mixerOwned, without } from './scene'
 import { banked, changesStep, restored } from './undo'
@@ -115,6 +115,26 @@ export function useScene(
   const drop = (name: string) =>
     paint({ layers: without(ref.current.layers, name) })
 
+  // Takes the look off and puts the first look stacked on it up in its place,
+  // at the weight it had. With nothing stacked, the picture goes to normal.
+  const lift = () => {
+    const cur = ref.current
+    const next = stacked(cur.layers).find(n => n !== cur.look?.name)
+    paint(
+      next === undefined
+        ? CLEAN
+        : {
+            look: {
+              name: next,
+              strength: cur.layers[next] ?? 1,
+              rolled: false,
+            },
+            layers: without(cur.layers, next),
+            hue: null,
+          },
+    )
+  }
+
   const roll = (pool: readonly string[]) => {
     const cur = ref.current
     const kind = pickRoll(cur.look !== null, rand)
@@ -180,6 +200,7 @@ export function useScene(
     weigh,
     layer,
     drop,
+    lift,
     roll,
     turnKnob,
     resetKnobs,

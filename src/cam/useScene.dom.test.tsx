@@ -107,4 +107,18 @@ describe('the camera scene', () => {
     act(() => hook.result.current.mixWith(null))
     expect(holdA.mock.calls).toEqual([[true], [false]])
   })
+
+  it('takes the look off and puts the first stacked look up at its weight', () => {
+    const { hook } = mount()
+    act(() => hook.result.current.weigh('trackingBand', 0.4))
+    act(() => hook.result.current.lift())
+    expect(hook.result.current.scene.look).toEqual({
+      name: 'trackingBand',
+      strength: 0.4,
+      rolled: false,
+    })
+    expect(hook.result.current.scene.layers).toEqual({})
+    act(() => hook.result.current.lift())
+    expect(hook.result.current.scene.look).toBeNull()
+  })
 })

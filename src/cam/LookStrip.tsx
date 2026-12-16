@@ -4,8 +4,10 @@ import styles from './cam.module.css'
 import { BulbIcon, ShuffleIcon } from './icons'
 import { LookChip, TileFace } from './LookChip'
 import { lookLabel } from './looks'
+import { OnRow } from './OnRow'
 
 import type { Layers, Look, Shelf } from './looks'
+import type { On } from './onList'
 import type { ReactNode } from 'react'
 
 // The strip mounts afresh for each tab and scrolls to the look that is up.
@@ -33,9 +35,23 @@ export function LookStrip(props: {
   onNormal: () => void
   onPick: (name: string) => void
   onWeigh: (name: string, weight: number) => void
+  // What is on the picture. Two or more things show as a row of chips in
+  // place of the tip, and a tab holding a look that is in gets a dot.
+  on?: {
+    items: readonly On[]
+    onGo: (item: On) => void
+    onOff: (item: On) => void
+  }
   children: ReactNode
 }) {
-  const { look, shelf, faults, names } = props
+  const { look, shelf, faults, names, on } = props
+  const holds = (s: Shelf) =>
+    s.looks.some(
+      n =>
+        (look !== null && !look.rolled && look.name === n) ||
+        (props.layers[n] ?? 0) > 0,
+    )
+  const showOn = on !== undefined && on.items.length >= 2
   return (
     <>
       <div className={styles.tabRow}>
@@ -49,7 +65,12 @@ export function LookStrip(props: {
               key={s.name}
               role="tab"
               aria-selected={!faults && s === shelf}
-              className={cx(styles.tab, !faults && s === shelf && styles.tabOn)}
+              className={cx(
+                styles.tab,
+                !faults && s === shelf && styles.tabOn,
+                holds(s) && styles.tabHolds,
+              )}
+              aria-description={holds(s) ? 'has a preset in' : undefined}
               onClick={() => props.onShelf(s.name)}
             >
               {s.name}
@@ -94,14 +115,18 @@ export function LookStrip(props: {
         props.children
       ) : (
         <>
-          <p className={styles.stripTip}>
-            <BulbIcon />
-            <span>
-              drag a preset <span className={styles.dragUp}>up</span>
-              <span className={styles.dragSideways}>sideways</span> to fade it
-              in
-            </span>
-          </p>
+          {showOn ? (
+            <OnRow items={on.items} onGo={on.onGo} onOff={on.onOff} />
+          ) : (
+            <p className={styles.stripTip}>
+              <BulbIcon />
+              <span>
+                drag a preset <span className={styles.dragUp}>up</span>
+                <span className={styles.dragSideways}>sideways</span> to fade it
+                in
+              </span>
+            </p>
+          )}
           <nav
             key={shelf.name}
             className={cx(styles.strip, names && styles.names)}

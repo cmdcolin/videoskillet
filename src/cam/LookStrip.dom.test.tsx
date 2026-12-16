@@ -9,7 +9,12 @@ afterEach(cleanup)
 const [shelf] = SHELVES
 if (shelf === undefined) throw new Error('no shelves')
 
-const strip = (names: boolean, onNames = vi.fn()) =>
+const strip = (
+  names: boolean,
+  onNames = vi.fn(),
+  on?: Parameters<typeof LookStrip>[0]['on'],
+  layers: Record<string, number> = {},
+) =>
   render(
     <LookStrip
       shelves={SHELVES}
@@ -17,7 +22,7 @@ const strip = (names: boolean, onNames = vi.fn()) =>
       faults={false}
       normal
       look={null}
-      layers={{}}
+      layers={layers}
       tweaked={false}
       names={names}
       onNames={onNames}
@@ -27,6 +32,7 @@ const strip = (names: boolean, onNames = vi.fn()) =>
       onNormal={() => {}}
       onPick={() => {}}
       onWeigh={() => {}}
+      on={on}
     >
       {null}
     </LookStrip>,
@@ -59,4 +65,37 @@ it('switches between pictures and names', () => {
   expect(names.getAttribute('aria-checked')).toBe('false')
   fireEvent.click(names)
   expect(onNames).toHaveBeenCalledWith(true)
+})
+
+it('shows what is on in place of the tip, and takes one thing off', () => {
+  const onOff = vi.fn()
+  const items = [
+    { kind: 'look', name: 'pictureSearch', label: 'picture search', weight: 1 },
+    { kind: 'knobs', label: 'knobs' },
+  ] as const
+  strip(false, vi.fn(), { items, onGo: () => {}, onOff })
+  expect(screen.queryByText(/to fade it in/)).toBeNull()
+  fireEvent.click(screen.getByRole('button', { name: 'take knobs off' }))
+  expect(onOff).toHaveBeenCalledWith(items[1])
+})
+
+it('keeps the tip while one thing is on', () => {
+  strip(false, vi.fn(), {
+    items: [{ kind: 'knobs', label: 'knobs' }],
+    onGo: () => {},
+    onOff: () => {},
+  })
+  expect(screen.getByText(/to fade it in/)).toBeTruthy()
+})
+
+it('marks a tab that holds a stacked look', () => {
+  const other = SHELVES.find(s => s !== shelf)
+  const name = other?.looks[0]
+  if (other === undefined || name === undefined) throw new Error('no shelf')
+  strip(false, vi.fn(), undefined, { [name]: 0.5 })
+  expect(
+    screen
+      .getByRole('tab', { name: other.name })
+      .getAttribute('aria-description'),
+  ).toBe('has a preset in')
 })
