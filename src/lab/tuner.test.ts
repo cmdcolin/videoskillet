@@ -8,6 +8,7 @@ const response = () => new Response(new Blob(['clip']))
 
 describe('tuner', () => {
   const fetched: string[] = []
+  const revoked: string[] = []
 
   beforeEach(() => {
     fetched.length = 0
@@ -15,9 +16,10 @@ describe('tuner', () => {
       fetched.push(url)
       return Promise.resolve(response())
     })
+    revoked.length = 0
     vi.stubGlobal('URL', {
       createObjectURL: () => 'blob:clip',
-      revokeObjectURL: () => {},
+      revokeObjectURL: (src: string) => revoked.push(src),
     })
   })
 
@@ -45,6 +47,29 @@ describe('tuner', () => {
   it('has nothing to fetch on a channel without cuts', () => {
     const tapes = tuner(STATIONS)
     expect(tapes.once(9)).toBeUndefined()
+    tapes.dispose()
+  })
+
+  it('streams a channel with nothing fetched, and fetches nothing for it', async () => {
+    const tapes = tuner(STATIONS)
+    const tape = await tapes.tune(2)
+    expect(tape?.src).toBe(tape?.url)
+    expect(fetched).toHaveLength(0)
+    tapes.release(tape!)
+    expect(revoked).toHaveLength(0)
+    tapes.dispose()
+  })
+
+  it('plays a fetched cut when one is ready, and a different cut from the stream', async () => {
+    const tapes = tuner(STATIONS)
+    const streamed = await tapes.tune(2)
+    tapes.prime([2])
+    await new Promise(resolve => setTimeout(resolve, 0))
+    const fetchedTape = await tapes.tune(2)
+    expect(fetchedTape?.src).toBe('blob:clip')
+    expect(fetchedTape?.url).not.toBe(streamed?.url)
+    tapes.release(fetchedTape!)
+    expect(revoked).toEqual(['blob:clip'])
     tapes.dispose()
   })
 })

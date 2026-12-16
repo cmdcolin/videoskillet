@@ -1,6 +1,8 @@
+// A cut ready to play. `src` is an object URL for a cut fetched whole, or the
+// cut's own URL for one that streams.
 export interface Tape {
   url: string
-  blob: string
+  src: string
 }
 
 const nextCut = (cuts: readonly string[], last: string | undefined) => {
@@ -18,9 +20,9 @@ export function tuner(stations: ReadonlyMap<number, readonly string[]>) {
   const load = async (url: string): Promise<Tape> => {
     const r = await fetch(url, { signal: abort.signal })
     if (!r.ok) throw new Error(`${r.status} for ${url}`)
-    const blob = URL.createObjectURL(await r.blob())
-    blobs.add(blob)
-    return { url, blob }
+    const src = URL.createObjectURL(await r.blob())
+    blobs.add(src)
+    return { url, src }
   }
 
   const fill = (channel: number) => {
@@ -57,9 +59,19 @@ export function tuner(stations: ReadonlyMap<number, readonly string[]>) {
     return tape
   }
 
+  // A channel with nothing fetched yet streams its cut, so the first picture
+  // arrives as soon as the opening seconds have, rather than after the whole
+  // cut. Fetched cuts still serve the channel changes after it.
+  const tune = (channel: number): Promise<Tape> | undefined => {
+    if (ready.has(channel)) return take(channel)
+    const url = nextCut(stations.get(channel) ?? [], last.get(channel))
+    if (url === undefined) return undefined
+    last.set(channel, url)
+    return Promise.resolve({ url, src: url })
+  }
+
   const release = (tape: Tape) => {
-    URL.revokeObjectURL(tape.blob)
-    blobs.delete(tape.blob)
+    if (blobs.delete(tape.src)) URL.revokeObjectURL(tape.src)
   }
 
   const dispose = () => {
@@ -68,5 +80,5 @@ export function tuner(stations: ReadonlyMap<number, readonly string[]>) {
     blobs.clear()
   }
 
-  return { once, take, prime, release, dispose }
+  return { once, take, tune, prime, release, dispose }
 }

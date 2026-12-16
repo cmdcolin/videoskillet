@@ -8,13 +8,14 @@ import { DARK } from '../power'
 import { ClickerPanel } from './clicker'
 
 const tapes = vi.hoisted(() => ({
-  take: (_channel: number): Promise<{ url: string; blob: string }> =>
+  tune: (_channel: number): Promise<{ url: string; src: string }> =>
     new Promise(() => {}),
 }))
 
 vi.mock('../tuner', () => ({
   tuner: () => ({
-    take: (channel: number) => tapes.take(channel),
+    tune: (channel: number) => tapes.tune(channel),
+    take: () => new Promise(() => {}),
     once: () => new Promise(() => {}),
     prime: () => {},
     release: () => {},
@@ -33,7 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
-  tapes.take = () => new Promise(() => {})
+  tapes.tune = () => new Promise(() => {})
   cleanup()
   vi.restoreAllMocks()
 })
@@ -106,7 +107,7 @@ describe('the remote keyboard', () => {
 describe('the notice over the picture', () => {
   test('clears when a channel comes in after one that failed', async () => {
     const notice = vi.fn<(message: string | null) => void>()
-    tapes.take = () => Promise.reject(new Error('offline'))
+    tapes.tune = () => Promise.reject(new Error('offline'))
     render(
       <NoticeContext value={notice}>
         <ClickerPanel {...storyProps(fakeEngine())} />
@@ -114,8 +115,8 @@ describe('the notice over the picture', () => {
     )
     await act(() => Promise.resolve())
     expect(notice).toHaveBeenLastCalledWith(PICTURE_FAILED)
-    tapes.take = () =>
-      Promise.resolve({ url: 'cartoon.mp4', blob: 'blob:cartoon' })
+    tapes.tune = () =>
+      Promise.resolve({ url: 'cartoon.mp4', src: 'blob:cartoon' })
     press({ key: 'ArrowUp' })
     await act(() => Promise.resolve())
     expect(notice).toHaveBeenLastCalledWith(null)

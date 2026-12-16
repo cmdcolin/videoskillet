@@ -435,16 +435,27 @@ export function ClickerPanel({
         }
         last = now
       }
+      // The next cuts download once this one plays, so they never share the
+      // line with a cut that is still streaming in.
+      const primeNext = () =>
+        tapes.prime([number, stepFrom(number, 1), stepFrom(number, -1)])
+      const failed = () => {
+        if (tuned) notice(PICTURE_FAILED)
+      }
       video.addEventListener('loadedmetadata', tuneIn, { once: true })
       video.addEventListener('playing', settle, { once: true })
+      video.addEventListener('playing', primeNext, { once: true })
       video.addEventListener('timeupdate', caption)
+      video.addEventListener('error', failed)
       stops.push(() => {
         video.removeEventListener('loadedmetadata', tuneIn)
         video.removeEventListener('playing', settle)
+        video.removeEventListener('playing', primeNext)
         video.removeEventListener('timeupdate', caption)
+        video.removeEventListener('error', failed)
       })
-      const tape = station === undefined ? undefined : tapes.take(number)
-      tapes.prime([stepFrom(number, 1), stepFrom(number, -1)])
+      const tape = station === undefined ? undefined : tapes.tune(number)
+      if (tape === undefined) primeNext()
       tape?.then(
         t => {
           if (tuned) {
@@ -452,7 +463,7 @@ export function ClickerPanel({
             playing.current = t
             setShowing({ channel: number, url: t.url })
             cues = CAPTIONS.get(cutName(t.url)) ?? []
-            video.src = t.blob
+            video.src = t.src
             showPicture({ kind: 'video', el: video })
             notice(null)
             if (was !== null) tapes.release(was)
