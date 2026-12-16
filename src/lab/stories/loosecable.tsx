@@ -6,6 +6,7 @@ import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { between, useJolt } from '../jolt'
+import styles from '../lab.module.css'
 import { CARTOONS, DrawingBench } from './DrawingPanel'
 
 import type { Controls } from '../../core/controls'
@@ -16,6 +17,7 @@ const LEADS = [
   {
     slug: 'svideo',
     name: 'S-video pin',
+    says: 'The luma pin is half out of its springs, so the set gets full colour over a dim picture and weak sync.',
     start: {
       ...DEFAULT_CONTROLS,
       aChromaPin: 0.5,
@@ -27,13 +29,16 @@ const LEADS = [
       { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz'] },
     ] satisfies LabReset[],
     Drawing: FeedPlugBends,
+    // The bounce seats the loose pin half the time and pops it out of its
+    // springs the other half.
     bounced: ({ aChromaPin }: Controls) => ({
-      aChromaPin: aChromaPin < 0 ? -1 : 1,
+      aChromaPin: Math.random() < 0.5 ? 0 : aChromaPin < 0 ? -1 : 1,
     }),
   },
   {
     slug: 'rca',
     name: 'RCA plug',
+    says: 'The plug hangs on its own weight, so bands of lines lose the centre pin and go black.',
     start: { ...DEFAULT_CONTROLS, aConnector: 0.5, aConnectorMode: 0 },
     resets: [
       { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
@@ -65,6 +70,7 @@ export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
           setPick(index)
         }}
       />
+      <p className={styles.padReading}>{lead.says}</p>
       <DrawingBench
         key={lead.name}
         engine={engine}

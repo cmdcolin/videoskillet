@@ -88,11 +88,16 @@ describe('a whack on the set', () => {
     expect(engine.getControls()).toEqual(rest)
   })
 
-  test('bounces the plug of whichever lead is picked', () => {
+  test('seats or pops the pin, or bounces the plug, of the picked lead', () => {
     const engine = fakeEngine()
     const { whack } = mount(LoosecablePanel, engine)
+    const coin = vi.spyOn(Math, 'random').mockReturnValue(0.9)
     whack()
     expect(lastPeak(engine).aChromaPin).toBe(1)
+    coin.mockReturnValue(0.1)
+    whack()
+    expect(lastPeak(engine).aChromaPin).toBe(0)
+    coin.mockRestore()
     fireEvent.click(screen.getByRole('radio', { name: 'RCA plug' }))
     whack()
     expect(lastPeak(engine).aConnector).toBeGreaterThan(
