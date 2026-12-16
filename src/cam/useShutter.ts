@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { useCapture } from '../ui/useCapture'
 import { useToast } from '../ui/useToast'
@@ -9,6 +9,8 @@ import type { Shot } from './deliver'
 import type { Failure } from './failure'
 import type { Mode } from './Modes'
 import type { RefObject } from 'react'
+
+const DOUBLE_TAP_MS = 600
 
 // The shutter: a still or a take of the canvas, the last one held as a shot.
 export function useShutter(
@@ -53,15 +55,37 @@ export function useShutter(
     return () => URL.revokeObjectURL(url)
   }, [shot])
 
+  // A second tap on record close behind the first is a doubled tap, which
+  // would cancel the take before it starts or stop it at once.
+  const lastRecordPress = useRef(-Infinity)
   const press = () => {
     onError(null)
     if (mode === 'photo') {
       capture.grabStill()
     } else {
-      if (!capture.recording) setRecSince(performance.now())
+      const at = performance.now()
+      if (at - lastRecordPress.current < DOUBLE_TAP_MS) return
+      lastRecordPress.current = at
+      if (!capture.recording) setRecSince(at)
       capture.toggleRecord()
     }
   }
+
+  // A take ends when the page is hidden, so locking the phone saves what was
+  // shot instead of holding a frozen frame for as long as it is locked.
+  const recording = useRef(capture.recording)
+  const toggle = useRef(capture.toggleRecord)
+  useEffect(() => {
+    recording.current = capture.recording
+    toggle.current = capture.toggleRecord
+  })
+  useEffect(() => {
+    const onHide = () => {
+      if (document.hidden && recording.current) toggle.current()
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
 
   return {
     toast,

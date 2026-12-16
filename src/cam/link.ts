@@ -104,16 +104,23 @@ export function writeLink(
     q.set('mod', modParam(base.mod))
     q.set('name', base.name)
   } else {
-    if (look !== null) q.set('look', look.name)
-    if (look !== null && look.strength !== 1) q.set('w', short(look.strength))
-    const stack = Object.entries(layers).filter(([, w]) => w > 0)
+    // A look that sets the mixer needs B, so it goes in only with a pattern
+    // on B that the link can carry.
+    const linkable = (name: string) => b !== null || !mixesItself(name)
+    const named = look !== null && linkable(look.name) ? look : null
+    if (named !== null) q.set('look', named.name)
+    if (named !== null && named.strength !== 1)
+      q.set('w', short(named.strength))
+    const stack = Object.entries(layers).filter(
+      ([n, w]) => w > 0 && linkable(n),
+    )
     if (stack.length > 0)
       q.set('stack', stack.map(([n, w]) => `${n}:${short(w)}`).join(','))
     const set = CONTROL_KEYS.filter(k => tweaks[k] !== undefined).map(
       k => `${k}:${short(tweaks[k] ?? 0)}`,
     )
     if (set.length > 0) q.set('tweak', set.join(','))
-    if (look !== null && scene.hue !== null) q.set('hue', short(scene.hue))
+    if (named !== null && scene.hue !== null) q.set('hue', short(scene.hue))
   }
   if (b !== null && (q.size > 0 || mix !== null)) {
     q.set('srcb', b)

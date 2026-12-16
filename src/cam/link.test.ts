@@ -68,6 +68,20 @@ describe('a camera link', () => {
     expect(roundTrip(link)?.hue).toBe(120)
   })
 
+  it('leaves out a look that sets the mixer when B cannot go in the link', () => {
+    const mixLook = MIX_SHELF.looks[0] ?? ''
+    const q = writeLink(
+      {
+        ...BLANK,
+        look: { name: mixLook, strength: 1, rolled: false },
+        layers: { pictureSearch: 0.5 },
+      },
+      null,
+    )
+    expect(q.get('look')).toBeNull()
+    expect(q.get('stack')).toBe('pictureSearch:0.5')
+  })
+
   it('drops a name that is no preset, and a mix look while B is empty', () => {
     const mixLook = MIX_SHELF.looks[0]
     const got = readLink(`?look=noSuchLook&stack=${mixLook}:0.5,runaway:2`)

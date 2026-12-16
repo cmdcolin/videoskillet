@@ -11,6 +11,10 @@ export interface Shot {
 const isAbort = (e: unknown) =>
   e instanceof DOMException && e.name === 'AbortError'
 
+// A share sheet that is already open turns a second share away.
+const isBusy = (e: unknown) =>
+  e instanceof DOMException && e.name === 'InvalidStateError'
+
 // A phone saves to its photo library through the share sheet; anything without
 // one downloads the file.
 export async function deliver(shot: Shot) {
@@ -19,7 +23,7 @@ export async function deliver(shot: Shot) {
     try {
       await navigator.share({ files: [file] })
     } catch (e) {
-      if (!isAbort(e)) save(shot.blob, shot.name)
+      if (!isAbort(e) && !isBusy(e)) save(shot.blob, shot.name)
     }
   } else {
     save(shot.blob, shot.name)
