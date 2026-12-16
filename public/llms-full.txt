@@ -1036,6 +1036,14 @@ decoderSkewUs  (box timing)
   -6..6 step 0.1 µs  default 0
   How late the decoder box opens its gate against the head-end's. A box out of alignment restores the carrier over the wrong 13 µs: part of the sync tip stays suppressed, and the strip of picture the gate overruns is raised by the same dB, which drives it far below black. The set takes that strip for sync, so the line start follows the picture's content at the edge, and the AGC turns the gain down to the strip's depth. Negative opens the gate early, over the right edge of the line before.
 
+decoderInvert  (box inverter)
+  0=off 1=on  default 0
+  The decoder box's video inverter, for the SSAVI systems. Switched on, it turns the picture back over on the fields the head-end sent as a negative: every field on SSAVI, and on keyed SSAVI the fields the key marks. It acts only while the box hears the key. On a system that sends the picture upright it turns every field into a negative.
+
+decoderKeyKHz  (key receiver tuning)
+  -400..400 step 5 kHz  default 0
+  How far the decoder box's key receiver is tuned off the sound carrier, which carries the key. Within 40 kHz the box hears every pulse. Further off it misses a growing share of the pulses that open its gate, and those lines come through scrambled, and it misses the packets that name each field's mode. Past 200 kHz it hears nothing.
+
 macrovision  (agc pulses (macrovision))
   0..1 step 0.01  default 0
   Macrovision's AGC poisoning, stamped on vertical-interval lines 12-19, exactly the window this receiver averages its sync depth over. A pulse parked on the back porch makes the measured depth balloon, so with agc up the set crushes gain on a signal that was never hot.

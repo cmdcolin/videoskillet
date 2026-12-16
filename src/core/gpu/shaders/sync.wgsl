@@ -96,6 +96,55 @@ const SERVO_LANE = 128u;
 // lines per field an untriggered vertical oscillator gains: about 58.6 Hz
 const V_FREE_RUN_LINES = 12.0;
 
+// A line counts toward a field pulse when more than a seventh of it separates
+// as sync. 64 taps put a line sync or an equalizing pulse at 5 and a full-depth
+// sine broad pulse at 13, so 9 leaves four taps of margin either side.
+const BROAD_DUTY = 8.0 / 64.0;
+
+// The vertical integrator is an RC on the separated sync. It keeps half its
+// charge across a line, so broad pulses take it past the threshold on the
+// second line, and a line sync or an equalizing pulse never gets it there.
+const V_INTEGRATOR_KEEP = 0.5;
+const V_TRIGGER_THRESHOLD = 0.5;
+// The charge a run of broad pulses settles at.
+const BROAD_CHARGE = 0.85;
+// How many lines before its free-running retrace the oscillator can be fired
+// by a full broad-pulse charge at full hold: a hold range of about 5 Hz. The
+// ramp approaches its firing point gradually, so a weaker trigger can fire it
+// only closer to the end of the field, and the reach scales with the charge.
+const V_TRIGGER_REACH = 45.0;
+
+// Where in the source the vertical oscillator fires before the field pulses
+// arrive, or -1 if it does not. The integrator charges on whatever the
+// separator passes, and on a scrambled channel the AC-coupled separator passes
+// the picture's dark areas. Dark picture near the end of the field charges it
+// past the threshold while the ramp is within reach, the oscillator retraces
+// there, and the frame slips so that line starts the next field. The walk
+// follows the oscillator from the line it last fired on, and the field pulses
+// end it when they arrive inside the reach. Earlier than that the oscillator
+// cannot fire, and it ignores them.
+fn earlyTrigger(vroll: f32, vsync: bool) -> i32 {
+  let period = f32(NLINES) + V_FREE_RUN_LINES + P.vRollRate;
+  let reachFull = V_TRIGGER_REACH * P.vHold;
+  let lastFire = i32(floor(vroll)) + i32(VSYNC_FIRST);
+  var charge = 0.0;
+  var fired = -1;
+  for (var p = 1; p < i32(period); p = p + 1) {
+    let row = wrapRow(lastFire + p);
+    charge = mix(measure[row * 2u].w, charge, V_INTEGRATOR_KEEP);
+    let late = f32(p) >= period - reachFull * charge / BROAD_CHARGE;
+    let fieldPulses = row >= VSYNC_FIRST && row <= VSYNC_LAST;
+    if (fieldPulses && vsync && f32(p) >= period - reachFull) {
+      break;
+    }
+    if (!fieldPulses && row >= FIRST_BURST_LINE && charge > V_TRIGGER_THRESHOLD && late) {
+      fired = i32(row);
+      break;
+    }
+  }
+  return fired;
+}
+
 @compute @workgroup_size(192, 1, 1)
 fn main(@builtin(local_invocation_id) lid: vec3u) {
   var vroll = timing[V_PHASE];
@@ -103,15 +152,18 @@ fn main(@builtin(local_invocation_id) lid: vec3u) {
   // vertical sync check: broad pulses should sit at sync level mid-line
   var vscore = 0.0;
   for (var r = VSYNC_FIRST; r <= VSYNC_LAST; r = r + 1u) {
-    vscore = vscore + measure[r * 2u].w;
+    vscore = vscore + select(0.0, 1.0, measure[r * 2u].w > BROAD_DUTY);
   }
+  let fired = earlyTrigger(vroll, vscore >= 3.0);
 
   // Free-running vertical oscillator. The deflection generator runs at its own
   // rate and an incoming vsync pulse only *triggers* it early — it is not a
   // servo. Detuning the oscillator off the field rate (the vertical hold pot)
   // therefore drifts the raster start by vRollRate lines every frame.
   vroll = wrapLines(vroll + P.vRollRate);
-  if (vscore < 3.0) {
+  if (fired >= 0) {
+    vroll = wrapLines(f32(fired) - f32(VSYNC_FIRST));
+  } else if (vscore < 3.0) {
     // No recognizable vsync in the waveform, so nothing triggers the
     // oscillator and it runs at its own frequency. A triggered oscillator is
     // set to free-run below the field rate, because a trigger can only fire it

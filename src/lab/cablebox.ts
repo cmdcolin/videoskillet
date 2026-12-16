@@ -32,12 +32,14 @@ const lockFaults = (from: Partial<Controls>) => ({
   killThresh: from.killThresh ?? DEFAULT_CONTROLS.killThresh,
 })
 
+// The box is built for the carrier systems, so on any other channel it passes
+// the signal through.
 export const boxControls = (
   powered: boolean,
   skewUs: number,
   look: Partial<Controls>,
 ): Partial<Controls> => ({
-  decoderDb: powered ? RATING_DB : 0,
+  decoderDb: powered && decodesLook(look) ? RATING_DB : 0,
   decoderSkewUs: clamp(skewUs, -SKEW_LIMIT_US, SKEW_LIMIT_US),
   ...(decodesLook(look) ? lockFaults(powered ? {} : look) : {}),
 })

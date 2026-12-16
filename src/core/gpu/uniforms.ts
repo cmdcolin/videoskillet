@@ -15,6 +15,7 @@ import {
   SAMPLES_PER_LINE,
 } from '../signal/constants'
 import { demodReach } from '../signal/filters'
+import { keyMiss } from '../signal/keyreceiver'
 import { valueNoise } from '../signal/noise'
 import { cochannelAgc } from '../signal/rfstate'
 
@@ -249,6 +250,8 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     scrambleMode: busScrambleSystem(c.scrambleMode),
     decoderDb: c.decoderDb,
     decoderSkew: Math.round(c.decoderSkewUs * 1e-6 * SAMPLE_RATE),
+    decoderInvert: c.decoderInvert,
+    decoderKeyMiss: keyMiss(c.decoderKeyKHz),
     mvAgcIre: 160 * c.macrovision,
     mvStripe: (c.mvStripeDeg * Math.PI) / 180,
     vbi: c.vbi,

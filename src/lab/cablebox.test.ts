@@ -31,5 +31,6 @@ describe('the decoder box', () => {
     const on = boxControls(true, 2, SCRAMBLED_INVERTED.patch)
     expect(on).not.toHaveProperty('hvSagUs')
     expect(on).not.toHaveProperty('syncSlicer')
+    expect(on.decoderDb).toBe(0)
   })
 })

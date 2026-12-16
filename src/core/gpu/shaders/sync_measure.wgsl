@@ -13,8 +13,8 @@
 // measure[2*row]     = (edge sample or -1000 if not found, porch - tip depth
 //                       at the found edge, or for the AC-coupled separator
 //                       the level ahead of the IF gain at the AGC's key,
-//                       mean active-picture level (beam load), 1 if mid-line
-//                       sits at sync level)
+//                       mean active-picture level (beam load), the fraction
+//                       of the line the separator passes as sync)
 // measure[2*row + 1] = (deepest excursion inside active video, separated
 //                       sync's first harmonic re and im, separated sync's
 //                       total width in samples) — the first is
@@ -191,21 +191,22 @@ fn main(
   load = load * separatorGain();
 
   // The vertical integrator: an RC on the separated sync charges for as long as
-  // the line sits below the slice, so it fires on a line that spends a good
-  // part of its length there. A broad pulse holds sync for 85% of the line and
-  // an equalizing pulse or a line sync for 7%; a seventh separates them, and
-  // keeps a broad pulse that a sine-wave scrambler has lifted near the line
-  // start but left at full depth mid-line.
-  // Only the field-sync lines are scored, so only they are integrated.
-  var below = 0.0;
-  if (row >= VSYNC_FIRST && row <= VSYNC_LAST) {
-    for (var k = 0; k < 64; k = k + 1) {
-      below = below + select(0.0, 1.0, levelAt(base + k * i32(SPL / 64u)) < SLICE);
-    }
+  // the line sits below the slice. A broad pulse holds sync for 85% of the line
+  // and an equalizing pulse or a line sync for 7%. The integrator sees whatever
+  // the separator passes, so every line is scored, and on a scrambled channel
+  // the dark picture an AC-coupled separator passes charges it too. The
+  // vertical interval is over twenty lines long, which is time enough for the
+  // AC-coupled separator's capacitor to recharge to the interval's own levels,
+  // so it slices those lines from their own deepest level and finds field
+  // pulses a carrier scrambler has greyed out.
+  let vertical = row < ACTIVE_TOP || row >= ACTIVE_TOP + ACTIVE_H;
+  let fieldSlice = select(slice, max(slice, activeMin + AC_SLICE_ABOVE_PEAK), acCoupled && vertical);
+  var duty = 0.0;
+  for (var k = 0; k < 64; k = k + 1) {
+    let level = levelAt(base + k * i32(SPL / 64u));
+    let separated = clamp(0.5 + (fieldSlice - level) / (2.0 * AC_SLICE_SOFT), 0.0, 1.0);
+    duty = duty + select(select(0.0, 1.0, level < max(slice, SLICE)), separated, acCoupled);
   }
-  // 64 taps put a line sync or an equalizing pulse at 5 and a full-depth sine
-  // broad pulse at 13, so 9 leaves four taps of margin either side.
-  let broad = select(0.0, 1.0, below > 8.0);
-  measure[row * 2u] = vec4f(edge, depth, load / 24.0, broad);
+  measure[row * 2u] = vec4f(edge, depth, load / 24.0, duty / 64.0);
   measure[row * 2u + 1u] = vec4f(activeMin, separatedSum);
 }

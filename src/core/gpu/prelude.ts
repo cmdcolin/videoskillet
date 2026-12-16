@@ -353,6 +353,8 @@ export const PARAM_DEFS = [
   ['scramble', 'f32'], // head-end sync suppression depth: sync tip lifted toward blanking
   ['decoderDb', 'f32'], // descrambler box gain inside the carrier gate, dB
   ['decoderSkew', 'f32'], // how late the box opens its gate, samples
+  ['decoderInvert', 'f32'], // the box's video inverter: 1 turns the inverted fields back over
+  ['decoderKeyMiss', 'f32'], // share of key pulses the box's detuned key receiver misses
   ['scrambleMode', 'f32'], // 0 gated, 1 line-alternate, 2 SSAVI (suppression + video inversion), 3 carrier (RF attenuation over H blanking + VBI), 4 tri-mode, 5 sine, 6 keyed SSAVI, 7 line delay (feeds), 8 Oak Sigma, 9 VideoCipher II
   // copy protection authored onto the source tape's vertical interval
   ['mvAgcIre', 'f32'], // Macrovision AGC-pulse level at full cycle, IRE (0 = unprotected)
@@ -902,9 +904,10 @@ fn chromaPin(v: f32, chroma: f32, pin: f32) -> f32 {
 //
 // mode 3 is the scrambler as the RF stage builds it (GI/Jerrold): the carrier
 // is attenuated by up to 10 dB through a 13 us gate around each line start, from
-// 2.44 us before the sync edge to 10.56 us after it. Sync, both porches and the
-// burst go with it, and
-// the gate overruns the picture by about a microsecond either side. Negative
+// 2.44 us before the sync edge to 10.56 us after it, and through the whole of
+// every line in the vertical interval, field pulses included. Sync, both
+// porches and the burst go with it, and the gate overruns the picture by about
+// a microsecond either side. Negative
 // modulation puts sync at full carrier, so the attenuated interval detects as
 // grey (6 dB: tip +40 IRE, porch +60) or near white (10 dB: +69 and +82). The
 // tip then sits above picture black, so the darkest thing on a line is picture
@@ -995,9 +998,11 @@ fn scrambleKey(frame: u32, seed: u32) -> f32 {
 }
 
 // The carrier scramblers' gate: 2.44 us before the sync edge to 10.56 us after
-// it, on every line.
-fn inCarrierGate(s: u32) -> bool {
-  return s < SCRAMBLE_GATE_END || s >= SPL - SCRAMBLE_GATE_LEAD;
+// it on a picture line, and the whole line in the vertical interval
+// (https://www.philpem.me.uk/hacktv/analogcable/gi_scrambling).
+fn inCarrierGate(row: u32, s: u32) -> bool {
+  let vertical = row < ACTIVE_TOP || row >= ACTIVE_TOP + ACTIVE_H;
+  return vertical || s < SCRAMBLE_GATE_END || s >= SPL - SCRAMBLE_GATE_LEAD;
 }
 
 fn triModeLevel(frame: u32) -> f32 {
@@ -1029,7 +1034,7 @@ fn scrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32) -> f3
   var out = v;
   if (!skipped) {
     if (system == 3u || system == 4u) {
-      if (inCarrierGate(s)) {
+      if (inCarrierGate(row, s)) {
         var level = depth;
         if (system == 4u) {
           level = depth * triModeLevel(frame);
@@ -1085,11 +1090,19 @@ fn scrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32) -> f3
 }
 
 // A descrambler box at the end of the drop cable, ahead of the set's tuner. It
-// reads the head-end's key, so its gate is the carrier scramblers' gate and it
-// knows how many dB each field was sent with, and it raises the carrier there
-// by that much, up to what it was built for. The cheap boxes handled 6 dB and
-// clear: on a tri-mode channel a 6 dB box restores the clear and 6 dB fields
-// and leaves 4 dB on the 10 dB fields. The other systems need other boxes, so
+// reads the head-end's key, so it knows where each line's gate falls and how
+// each field was sent, and it undoes what the system did there.
+//
+// On the carrier systems the gate is the carrier scramblers' gate, and the box
+// raises the carrier there by as many dB as the field was cut, up to what it
+// was built for. The cheap boxes handled 6 dB and clear: on a tri-mode channel
+// a 6 dB box restores the clear and 6 dB fields and leaves 4 dB on the 10 dB
+// fields. On the baseband systems (gated, alternate, SSAVI and keyed SSAVI)
+// the box's gate is the line sync's own place, and it stamps a fresh sync tip
+// there. Its video inverter turns the picture back over on the fields the
+// system inverted: every field on SSAVI, and on keyed SSAVI the fields the key
+// marks. Switched in on a system that sends the picture upright, the inverter
+// turns every field into a negative. The data systems need other boxes, so
 // this one passes them through.
 //
 // The key rides the sound carrier, as amplitude modulation on its FM (Radio-
@@ -1098,27 +1111,53 @@ fn scrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32) -> f3
 // names the field's mode. The sound carrier is well below the picture carrier,
 // so as snow rises the box misses pulses first, and those lines go through
 // unrestored, and then misreads packets, and restores whole fields by the
-// wrong amount.
+// wrong amount. A key receiver tuned off the sound carrier loses pulses the
+// same way, by the share uniforms.ts works out from its detune. An SSAVI box
+// turns the picture over only while it hears the packets, and it reads them
+// once per key period, so a box that misses one leaves the picture as it came
+// until the next.
 const KEY_MISS_PER_SNOW = 3.0;
 const KEY_MISS_ONSET = 0.12;
 const KEY_MISREAD_SHARE = 0.5;
 
-fn descrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32, boxDb: f32, skew: f32, snow: f32) -> f32 {
+fn descrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32, boxDb: f32, skew: f32, snow: f32, invert: f32, keyMiss: f32) -> f32 {
   let system = u32(mode + 0.5);
+  if (boxDb <= 0.0 || depth <= 0.0) {
+    return v;
+  }
   let gateS = u32(i32(s) - i32(skew) + i32(SPL)) % SPL;
   let keyedRow = select(row, row + 1u, gateS >= SPL - SCRAMBLE_GATE_LEAD);
-  let miss = clamp(KEY_MISS_PER_SNOW * (snow - KEY_MISS_ONSET), 0.0, 0.95);
+  let snowMiss = clamp(KEY_MISS_PER_SNOW * (snow - KEY_MISS_ONSET), 0.0, 0.95);
+  let miss = 1.0 - (1.0 - snowMiss) * (1.0 - keyMiss);
+  let misread = 1.0 - (1.0 - KEY_MISREAD_SHARE * snowMiss) * (1.0 - keyMiss);
   let pulseHeard = rand01(pcg(keyedRow * 2654435761u + frame * 40503u + 0x6b3u)) >= miss;
+  let packetHeard = rand01(pcg(frame * 2246822519u + 0x9a7u)) >= misread;
   var out = v;
-  if (boxDb > 0.0 && depth > 0.0 && (system == 3u || system == 4u) && inCarrierGate(gateS) && pulseHeard) {
+  if ((system == 3u || system == 4u) && inCarrierGate(keyedRow, gateS) && pulseHeard) {
     var level = depth;
     if (system == 4u) {
-      let misread = rand01(pcg(frame * 2246822519u + 0x9a7u)) < KEY_MISREAD_SHARE * miss;
       let g = rand01(pcg(frame * 3266489917u + 0x51u));
       let guess = select(select(1.0, 0.6, g < 0.67), 0.0, g < 0.33);
-      level = depth * select(triModeLevel(frame), guess, misread);
+      level = depth * select(guess, triModeLevel(frame), packetHeard);
     }
     out = carrierScaled(v, -min(10.0 * level, boxDb));
+  }
+  let baseband = system <= 2u || system == 6u;
+  let fieldPulses = row >= VSYNC_FIRST && row <= VSYNC_LAST;
+  if (baseband && gateS < SYNC_LEN && pulseHeard && !fieldPulses) {
+    out = IRE_SYNC;
+  }
+  let picture = s >= ACTIVE_START && s < ACTIVE_START + ACTIVE_W && row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H;
+  let cell = frame / SCRAMBLE_KEY_FIELDS;
+  let modeHeard = rand01(pcg(cell * 3266489917u + 0x2c5u)) >= misread;
+  var turned = system <= 5u;
+  if (system == 2u) {
+    turned = modeHeard;
+  } else if (system == 6u) {
+    turned = modeHeard && fract(scrambleKey(frame, 0x55a1u) * 2.0) < 0.5;
+  }
+  if (picture && invert > 0.5 && turned) {
+    out = 2.0 * IRE_BLACK + VIDEO_RANGE - out;
   }
   return out;
 }

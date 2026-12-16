@@ -357,6 +357,8 @@
 371 bHeadClog step=0.01 default=0
 372 rfCochannel step=0.01 default=0
 373 rfCochannelKHz step=0.01 default=0.6
+374 decoderInvert step=1 default=0 choices=off|on
+375 decoderKeyKHz step=5 default=0
 
 # ?mod= sources, by name
 sine

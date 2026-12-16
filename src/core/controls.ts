@@ -128,6 +128,8 @@ export const DEFAULT_CONTROLS = {
   scrambleMode: 0, // 0 gated (every line), 1 line-alternate, 2 SSAVI (+ video inversion), 3 carrier (RF attenuation), 4 tri-mode, 5 sine, 6 keyed SSAVI, 7 Oak Sigma, 8 VideoCipher II
   decoderDb: 0, // descrambler box at the set: gain inside the carrier gate, dB
   decoderSkewUs: 0, // how late the box opens its gate against the head-end's, us
+  decoderInvert: 0, // the box's video inverter: 0 passes the picture, 1 turns the fields the system inverts back over
+  decoderKeyKHz: 0, // how far the box's key receiver is tuned off the sound carrier, kHz
   // copy protection authored onto the source's vertical interval
   macrovision: 0, // Macrovision pseudo-sync/AGC pulse depth on VBI lines 12-19
   mvStripeDeg: 0, // colorstripe: burst rotation on walking line bands, degrees
