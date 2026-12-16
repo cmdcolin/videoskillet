@@ -27,8 +27,6 @@ import {
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
-import { MixerDesk } from './mixerDesk'
-import { PhotoCredits } from './photoCredits'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -411,17 +409,27 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           <ThrowButtons engine={engine} throws={patch.throws ?? []} />
         </div>
       )}
-      <MixerDesk
-        amount={amount}
-        setAmount={setAmount}
-        gain={lap.gain}
-        onSlam={
-          patch.knob === undefined
-            ? undefined
-            : () => engine.fireMod(SLAM_THE_GAIN.slot.id)
-        }
-      />
-      <PhotoCredits only={['Vision mixer']} />
+      <label className={styles.fader}>
+        Feedback
+        <input
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value={amount}
+          onChange={e => setAmount(Number(e.currentTarget.value))}
+        />
+      </label>
+      {patch.knob !== undefined && (
+        <div className={styles.row}>
+          <button
+            type="button"
+            onClick={() => engine.fireMod(SLAM_THE_GAIN.slot.id)}
+          >
+            Slam the GAIN knob
+          </button>
+        </div>
+      )}
     </div>
   )
 }

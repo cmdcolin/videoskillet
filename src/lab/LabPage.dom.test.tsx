@@ -88,17 +88,16 @@ describe('the mallet', () => {
 })
 
 describe('photo credits', () => {
-  test.each([
-    ['feedback', ['grm_wnr', 'Metoc']],
-    ['slantroll', ['Metoc']],
-  ])('name the author of every photo the %s story shows', (story, authors) => {
-    location.hash = `#story=${story}`
-    render(<LabPage />)
-    for (const author of authors)
-      expect(screen.getAllByRole('link', { name: author })).toHaveLength(1)
-    if (story !== 'feedback')
+  test.each([['slantroll', ['Metoc']]])(
+    'name the author of every photo the %s story shows',
+    (story, authors) => {
+      location.hash = `#story=${story}`
+      render(<LabPage />)
+      for (const author of authors)
+        expect(screen.getAllByRole('link', { name: author })).toHaveLength(1)
       expect(screen.queryByRole('link', { name: 'grm_wnr' })).toBeNull()
-  })
+    },
+  )
 
   test.each(['feedback', 'dirtymixer', 'slantroll'])(
     'gather every credit of the %s story in one line at the foot of the column',

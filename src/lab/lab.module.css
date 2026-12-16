@@ -650,82 +650,8 @@
   }
 }
 
-.photoDevice {
-  position: relative;
-}
-
-.photoDevice > img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  filter: drop-shadow(0 6px 9px rgb(0 0 0 / 0.55));
-  user-select: none;
-}
-
-.lab .hot {
-  position: absolute;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lab .hot:hover {
-  background: rgb(255 255 255 / 0.16);
-}
-
-.lab .hot:active {
-  background: rgb(0 0 0 / 0.38);
-  box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.6);
-  transform: translateY(1px);
-}
-
-.lab .hot[aria-pressed='true'] {
-  box-shadow: inset 0 0 0 2px var(--accent);
-}
-
-.lab .hot:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-
-@media (pointer: coarse) {
-  .lab .hot::after {
-    content: '';
-    position: absolute;
-    inset: -6px;
-  }
-}
-
-/* A photo key that strikes a hit rings like the ears until first used. */
-.lab .hot[data-touched='false']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  animation: grab-ping 2.4s ease-out infinite;
-  pointer-events: none;
-}
-
-@keyframes grab-ping {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
-  }
-
-  70%,
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  [data-ears-touched='false'] .ears circle,
-  .lab .hot[data-touched='false']::before {
+  [data-ears-touched='false'] .ears circle {
     animation: none;
   }
 }
@@ -952,13 +878,6 @@
   align-items: center;
   gap: var(--space-2xs) var(--space-sm);
   margin: 0;
-}
-
-.photoHelp {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  z-index: 3;
 }
 
 .help {
@@ -1282,41 +1201,6 @@
   .pad[data-touched='false'] .puck::after {
     animation: none;
   }
-}
-
-.mixerBox {
-  width: min(100%, 16rem);
-}
-
-.photoDevice > .mixerPart {
-  position: absolute;
-  width: auto;
-  height: auto;
-  filter: none;
-  pointer-events: none;
-}
-
-.tBar {
-  position: absolute;
-  cursor: grab;
-  touch-action: none;
-  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.5));
-}
-
-.tBar[data-held='true'] {
-  cursor: grabbing;
-}
-
-.tBar img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-}
-
-.tBar:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 /* A touch held on a throw belongs to the throw: the browser does not scroll,

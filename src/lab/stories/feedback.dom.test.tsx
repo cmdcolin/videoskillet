@@ -63,14 +63,12 @@ describe('the held frame', () => {
   })
 })
 
-describe('the vision mixer photo', () => {
+describe('the slam button', () => {
   test('the GAIN knob strikes a one-shot the colour wire is wearing', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const knob = screen.getByRole('button', { name: 'Slam the GAIN knob' })
-    expect(knob.dataset.touched).toBe('false')
     fireEvent.click(knob)
-    expect(knob.dataset.touched).toBe('true')
     const [id] = engine.fireMod.mock.calls[0] ?? []
     const struck = engine.getModSlots().find(slot => slot.id === id)
     expect(struck?.target).toBe('cfbGain')

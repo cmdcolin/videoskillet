@@ -9,18 +9,8 @@ const BY_SA_2_5 = {
   name: 'CC BY-SA 2.5',
   url: 'https://creativecommons.org/licenses/by-sa/2.5',
 }
-const BY_SA_3 = {
-  name: 'CC BY-SA 3.0',
-  url: 'https://creativecommons.org/licenses/by-sa/3.0',
-}
 
 const PHOTOS = [
-  {
-    what: 'Vision mixer',
-    author: 'grm_wnr',
-    page: 'https://commons.wikimedia.org/wiki/File:Sony_BVS-3200CP_vision_mixer.jpg',
-    licence: BY_SA_3,
-  },
   {
     what: 'Mallet',
     author: 'Metoc',
