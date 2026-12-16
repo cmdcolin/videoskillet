@@ -19,7 +19,11 @@ export function PictureChoice({ own }: { own: OwnPicture }) {
         ? own.camera()
         : input.current?.click()
   return (
-    <div className={styles.setChoice} role="radiogroup" aria-label="Picture">
+    <div
+      className={styles.pictureChoice}
+      role="radiogroup"
+      aria-label="Picture"
+    >
       {CHOICES.map(({ from, label }) => (
         <button
           key={from}

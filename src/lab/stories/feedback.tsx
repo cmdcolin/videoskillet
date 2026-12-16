@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { LapLadder } from '../../ui/LabDiagram'
+import { LapLadder, ResetButton } from '../../ui/LabDiagram'
 import { useBroadcast } from '../broadcast'
 import { ChoiceGroup } from '../ChoiceGroup'
 import {
@@ -280,15 +280,11 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
         at={at}
         onMove={setAt}
       />
-      <div className={styles.row}>
-        <button
-          type="button"
-          disabled={at.x === home.x && at.y === home.y}
-          onClick={() => setAt(home)}
-        >
-          Reset pad
-        </button>
-      </div>
+      <ResetButton
+        label="Reset pad"
+        disabled={at.x === home.x && at.y === home.y}
+        onClick={() => setAt(home)}
+      />
       <LapLadder tBar={lap.tBar} gain={lap.gain} what={patch.laps} />
       <div className={styles.row} role="group" aria-label="Hit the loop">
         {patch.hits.map(hit => (

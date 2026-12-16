@@ -16,7 +16,7 @@ const plotY = (g: number) =>
 
 const verdict = (trip: number, what: string) =>
   trip < 0.98
-    ? `under unity: the ${what} fades out`
+    ? `under unity: each lap is fainter than the one before`
     : trip <= 1.02
       ? `at unity: the ${what} holds where it is`
       : trip < 1.25

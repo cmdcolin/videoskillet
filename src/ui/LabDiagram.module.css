@@ -35,9 +35,10 @@
   color: var(--fg);
 }
 
+/* A reset with nothing to undo keeps its place but does not show, so the row
+   does not jump when the first change brings it in. */
 .reset:disabled {
-  opacity: 0.4;
-  cursor: default;
+  visibility: hidden;
 }
 
 .reset svg {

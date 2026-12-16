@@ -651,7 +651,7 @@
   }
 }
 
-.lab button:not(:where(.drawing *)) {
+.lab button:not(:where(.drawing *, [data-pill])) {
   padding: var(--btn-pad-y) var(--space-sm);
   border: 1px solid var(--border);
   border-radius: var(--ctl-radius);
@@ -664,7 +664,12 @@
 @media (hover: hover) {
   .lab
     button:not(
-      :where(.drawing *, [aria-pressed='true'], [aria-checked='true'])
+      :where(
+        .drawing *,
+        [data-pill],
+        [aria-pressed='true'],
+        [aria-checked='true']
+      )
     ):hover {
     background: var(--ctl-bg-hover);
   }
@@ -1146,27 +1151,73 @@
   display: none;
 }
 
-.setChoice {
+.pictureChoice {
   display: flex;
   gap: 2px;
 }
 
-.lab .setChoice button {
+.lab .pictureChoice button {
   min-width: 4.5rem;
   border-color: var(--border-quiet);
   background: none;
   color: var(--fg3);
 }
 
-.lab .setChoice button:hover {
+.lab .pictureChoice button:hover {
   border-color: var(--border-hover);
   color: var(--fg);
 }
 
-.lab .setChoice button[aria-checked='true'] {
+.lab .pictureChoice button[aria-checked='true'] {
   border-color: var(--border);
   background: var(--chosen-bg);
   color: var(--fg);
+}
+
+.pictureRow {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+}
+
+/* The cabinet is a quiet choice, so it reads as a line of text under the
+   picture row, with the photo's credit after it. */
+.setLine {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-sm);
+  margin: 0;
+}
+
+.setChoice {
+  display: inline-flex;
+  gap: var(--space-xs);
+}
+
+.lab .setChoice button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg3);
+  font-size: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.lab .setChoice button:hover {
+  background: none;
+  color: var(--fg);
+}
+
+.lab .setChoice button[aria-checked='true'] {
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 600;
 }
 
 .photoHelp {

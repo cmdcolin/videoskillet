@@ -77,9 +77,9 @@
 }
 
 .pad {
-  fill: var(--surface);
+  fill: color-mix(in srgb, var(--accent) 35%, var(--surface));
   stroke: var(--accent);
-  stroke-width: 0.6;
+  stroke-width: 0.7;
 }
 
 .line:hover path,

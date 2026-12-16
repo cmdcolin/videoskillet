@@ -144,7 +144,7 @@ function Bus({
               className={own.lineHit}
             />
             <Wire d={line(bit)} look={crossed(bit) || held ? 'on' : 'plain'} />
-            <circle cx={hx} cy={at(bit)} r={0.9} className={own.pad} />
+            <circle cx={hx} cy={at(bit)} r={1.25} className={own.pad} />
           </g>
         )
       })}
@@ -189,7 +189,7 @@ function Bus({
                 <circle
                   cx={cx}
                   cy={mid}
-                  r={0.9}
+                  r={1.25}
                   className={on ? own.junction : own.pad}
                 />
               </g>

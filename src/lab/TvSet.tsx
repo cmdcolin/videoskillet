@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
@@ -170,6 +170,7 @@ export function TvSet({
   children,
 }: TvSetProps) {
   const [set, setSet] = useState(startingSet)
+  const setLabel = useId()
   const credit = set === 'none' ? null : CREDITS[set]
   useEffect(() => {
     const onHash = () => setSet(startingSet())
@@ -204,42 +205,51 @@ export function TvSet({
         )}
       </div>
       <div className={styles.credit}>
-        {picker}
-        <div className={styles.setChoice} role="radiogroup" aria-label="TV set">
-          {SETS.map(({ name, label }) => (
-            <button
-              key={name}
-              type="button"
-              role="radio"
-              aria-checked={set === name}
-              onClick={() => choose(name)}
-            >
-              {label}
-            </button>
-          ))}
+        <div className={styles.pictureRow}>
+          {picker}
+          <a
+            href="../app/"
+            target="_blank"
+            rel="noreferrer"
+            onPointerDown={follow}
+            onFocus={follow}
+            onContextMenu={follow}
+            onClick={follow}
+          >
+            Open in the app
+          </a>
         </div>
         <span ref={onNote} className={styles.nowShowing} hidden={ownPicture} />
-        <a
-          href="../app/"
-          target="_blank"
-          rel="noreferrer"
-          onPointerDown={follow}
-          onFocus={follow}
-          onContextMenu={follow}
-          onClick={follow}
-        >
-          Open in the app
-        </a>
-        {credit === null ? null : (
-          <span>
-            Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
-            {credit.licenceUrl === undefined ? (
-              credit.licence
-            ) : (
-              <a href={credit.licenceUrl}>{credit.licence}</a>
-            )}
+        <p className={styles.setLine}>
+          <span id={setLabel}>Set</span>
+          <span
+            className={styles.setChoice}
+            role="radiogroup"
+            aria-labelledby={setLabel}
+          >
+            {SETS.map(({ name, label }) => (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={set === name}
+                onClick={() => choose(name)}
+              >
+                {label}
+              </button>
+            ))}
           </span>
-        )}
+          {credit === null ? null : (
+            <span>
+              photo <a href={credit.page}>{credit.author}</a>,{' '}
+              {credit.licenceUrl === undefined ? (
+                credit.licence
+              ) : (
+                <a href={credit.licenceUrl}>{credit.licence}</a>
+              )}
+            </span>
+          )}
+        </p>
       </div>
     </div>
   )

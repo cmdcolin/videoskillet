@@ -324,6 +324,7 @@ export const ResetButton = ({
   <button
     type="button"
     className={own.reset}
+    data-pill
     disabled={disabled}
     onClick={onClick}
   >
