@@ -41,7 +41,7 @@ const BACK_Y = 34
 
 const PLOT = { top: 76, bottom: 116 }
 const LEFT_PLOT = { left: 24, right: 164 }
-const RIGHT_PLOT = { left: 200, right: 336 }
+const RIGHT_PLOT = { left: 200, right: 326 }
 const RAIL_Y = PLOT.bottom + 20
 const HEIGHT = RAIL_Y + 20
 const H_RAIL_HZ = { lo: -400, hi: 400 }
