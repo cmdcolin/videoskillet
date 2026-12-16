@@ -247,7 +247,7 @@ export function LabPage() {
             ))}
           </div>
         </nav>
-        <main className={styles.main}>
+        <main id="experiment" className={styles.main} tabIndex={-1}>
           <header className={styles.storyHead}>
             <h1>{story.name}</h1>
             <CodeToggle open={code} onToggle={toggleCode} />

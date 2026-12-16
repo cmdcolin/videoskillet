@@ -8,6 +8,25 @@ import tokens from '../../styles/tokens.css?raw'
 import { SITE } from '../../lib/site'
 
 const fullWidthBar = '.barIn { max-width: none; }'
+
+// The skip link moves focus by script, because a #experiment hash would replace
+// the story the lab keeps in the hash.
+const skip = `
+.skip {
+  position: absolute;
+  top: -3rem;
+  left: 8px;
+  z-index: 20;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  text-decoration: none;
+}
+.skip:focus {
+  top: 8px;
+}`
 ---
 
 <!doctype html>
@@ -30,10 +49,17 @@ const fullWidthBar = '.barIn { max-width: none; }'
     <link rel="canonical" href="https://videoskillet.com/lab/" />
     <style
       is:inline
-      set:html={designTokens + base + tokens + site + fullWidthBar}
+      set:html={designTokens + base + tokens + site + fullWidthBar + skip}
     ></style>
   </head>
   <body>
+    <a
+      class="skip"
+      href="#experiment"
+      onclick="event.preventDefault(); document.getElementById('experiment')?.focus()"
+    >
+      Skip to the experiment
+    </a>
     <SiteBar site={SITE} account={false} current="/lab/" />
     <div id="root">
       <Island client:only="react" />

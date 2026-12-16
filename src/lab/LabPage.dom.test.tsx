@@ -172,3 +172,11 @@ describe('the lab address', () => {
     },
   )
 })
+
+test('gives the skip link a focusable experiment to land on', () => {
+  location.hash = '#story=feedback'
+  render(<LabPage />)
+  const main = screen.getByRole('main')
+  expect(main.id).toBe('experiment')
+  expect(main.tabIndex).toBe(-1)
+})
