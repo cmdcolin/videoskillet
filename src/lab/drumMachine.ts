@@ -177,8 +177,8 @@ export function useDrumMachine(
   // Device names are readable only once the page holds a microphone, so the
   // list is read after each input opens.
   const readInputs = () =>
-    navigator.mediaDevices
-      .enumerateDevices()
+    Promise.resolve()
+      .then(() => navigator.mediaDevices.enumerateDevices())
       .then(all =>
         setInputs(
           all
