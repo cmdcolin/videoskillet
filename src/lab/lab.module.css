@@ -1632,6 +1632,14 @@
   bottom: calc(100% + 6px);
 }
 
+/* A touch held on a throw belongs to the throw: the browser does not scroll,
+   select text or open its long-press menu under it. */
+.throw {
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
 /* A throw lights while it is held in. */
 .lab .throw.thrown {
   border-color: var(--accent);
@@ -1643,4 +1651,11 @@
   font: inherit;
   font-size: var(--fs-xs);
   color: var(--muted);
+}
+
+/* A touch screen has no key to press. */
+@media (pointer: coarse) {
+  .throw kbd {
+    display: none;
+  }
 }

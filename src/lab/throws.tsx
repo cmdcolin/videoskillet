@@ -141,11 +141,15 @@ export function ThrowButtons({
       aria-keyshortcuts={t.key.toUpperCase()}
       className={`${styles.throw} ${held === t.name ? styles.thrown : ''}`}
       onPointerDown={e => {
-        if (e.button === 0) press(t)
+        if (e.button !== 0) return
+        // The press stays with the button while the finger drifts, so a held
+        // throw lets go only when the finger lifts.
+        e.currentTarget.setPointerCapture(e.pointerId)
+        press(t)
       }}
+      onContextMenu={e => e.preventDefault()}
       onPointerUp={() => release(t.name)}
       onPointerCancel={() => release(t.name)}
-      onPointerLeave={() => release(t.name)}
       onClick={(e: MouseEvent) => {
         // A click from Enter or Space carries no pointer press of its own.
         if (e.detail === 0) {
