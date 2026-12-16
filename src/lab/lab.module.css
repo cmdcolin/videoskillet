@@ -155,6 +155,7 @@
   flex: 1;
   gap: var(--space-2xs);
   min-width: 0;
+  overflow-x: auto;
 }
 
 .lab .codeTabs button {
@@ -244,6 +245,29 @@
 
 .main:has([data-set='walnut'] .ears) {
   --set-w: calc((100svh - 11rem) / 1.01);
+}
+
+/* The mallet rests on the cabinet, so a set without ears keeps the room above
+   it that the ears would take, and the window budget counts that room. */
+.main:has(.mallet):not(:has(.ears)) {
+  --set-w: calc((100svh - 11rem) / 1.03);
+}
+
+.main:has([data-set='walnut'] .mallet):not(:has(.ears)) {
+  --set-w: calc((100svh - 11rem) / 0.95);
+}
+
+.set:not([data-set='none']):not(:has(.ears)):has(.mallet) > .tv {
+  margin-top: 14%;
+}
+
+.set:not(:has(.ears)) .perch {
+  top: auto;
+  bottom: 97%;
+}
+
+.set[data-set='none'] .perch {
+  display: none;
 }
 
 .set {
@@ -418,7 +442,7 @@
       minmax(18rem, 32rem);
   }
 
-  .body:has(.clicker) > .set {
+  .body > .set {
     position: sticky;
     top: var(--space-md);
   }
@@ -427,6 +451,38 @@
     grid-template-columns:
       minmax(0, max(20rem, var(--set-w)))
       minmax(0, 44rem);
+  }
+}
+
+/* In one column the tube stays at the top of the window while the reader
+   scrolls to the controls; the set's rows and credits scroll past under it. */
+@media (min-height: 560px) {
+  @container (max-width: 45.99rem) {
+    .body:has(> .set) {
+      row-gap: 0;
+    }
+
+    .body > .set {
+      display: contents;
+    }
+
+    .body > .set > .ears {
+      align-self: center;
+    }
+
+    .body > .set > .credit {
+      margin-bottom: var(--space-xl);
+    }
+
+    .body > .set > .tv {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      align-self: center;
+      width: 100%;
+      max-width: max(20rem, var(--set-w));
+      background: var(--bg);
+    }
   }
 }
 
@@ -453,7 +509,9 @@
   }
 }
 
-@media (max-width: 720px) {
+/* The sidebar folds into the Experiments menu below 1000 px, which leaves an
+   820 px window enough width for the set and its controls side by side. */
+@media (max-width: 1000px) {
   .lab {
     grid-template-columns: 1fr;
     align-content: start;
@@ -498,8 +556,13 @@
   }
 
   .main {
-    padding: var(--space-lg) var(--space-sm);
     border-left: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .main {
+    padding: var(--space-lg) var(--space-sm);
   }
 
   .storyHead h1 {
@@ -517,8 +580,13 @@
   cursor: pointer;
 }
 
-.lab button:not(:where(.drawing *)):hover {
-  background: var(--ctl-bg-hover);
+@media (hover: hover) {
+  .lab
+    button:not(
+      :where(.drawing *, [aria-pressed='true'], [aria-checked='true'])
+    ):hover {
+    background: var(--ctl-bg-hover);
+  }
 }
 
 .clicker {

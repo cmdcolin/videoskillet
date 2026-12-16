@@ -44,17 +44,22 @@ const PHOTOS = [
     page: 'https://commons.wikimedia.org/wiki/File:Gummihammer.png',
     licence: BY_SA_2_5,
   },
-]
+] as const
 
-export function PhotoCredits() {
+export type PhotoName = (typeof PHOTOS)[number]['what']
+
+// Each page credits the photos it shows, and only those.
+export function PhotoCredits({ only }: { only: readonly PhotoName[] }) {
   return (
     <p className={styles.credit}>
-      {PHOTOS.map(({ what, author, page, licence }) => (
-        <span key={what}>
-          {what}: <a href={page}>{author}</a>,{' '}
-          <a href={licence.url}>{licence.name}</a>
-        </span>
-      ))}
+      {PHOTOS.filter(({ what }) => only.includes(what)).map(
+        ({ what, author, page, licence }) => (
+          <span key={what}>
+            {what}: <a href={page}>{author}</a>,{' '}
+            <a href={licence.url}>{licence.name}</a>
+          </span>
+        ),
+      )}
     </p>
   )
 }

@@ -68,6 +68,21 @@ describe('the mallet', () => {
   )
 })
 
+describe('photo credits', () => {
+  test.each([
+    ['clicker', ['Singh852', 'OddityArchive', 'BrokenSphere', 'Metoc']],
+    ['feedback', ['grm_wnr', 'Metoc']],
+    ['slantroll', ['Metoc']],
+  ])('name the author of every photo the %s story shows', (story, authors) => {
+    location.hash = `#story=${story}`
+    render(<LabPage />)
+    for (const author of authors)
+      expect(screen.getAllByRole('link', { name: author })).toHaveLength(1)
+    if (story !== 'feedback')
+      expect(screen.queryByRole('link', { name: 'grm_wnr' })).toBeNull()
+  })
+})
+
 describe('the lab address', () => {
   test('drops one story’s settings when another story opens', () => {
     location.hash = '#story=loosecable&lead=svideo&set=walnut&code=closed'

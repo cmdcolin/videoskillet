@@ -13,12 +13,13 @@ import {
   writeParam,
 } from './hashParams'
 import styles from './lab.module.css'
-import { NoticeContext } from './notice'
+import { NoticeContext, PICTURE_FAILED } from './notice'
 import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { switchOff, switchOn } from './power'
 import { STORIES } from './stories'
 import { useMallet } from './stories/mallet'
+import { PhotoCredits } from './stories/photoCredits'
 import { resolveStory } from './storyAliases'
 import { TvSet } from './TvSet'
 import { useHashState } from './useHashState'
@@ -50,10 +51,13 @@ const storyFromHash = () => {
   return shown
 }
 
+// The panel covers the page below 1200 px, so a saved "open" from a wide
+// window is not carried over to a narrow one; an explicit #code=open still is.
 const codeOpenAtStart = () => {
   const asked = readParam('code')
   return asked === null
-    ? localStorage.getItem(CODE_KEY) === 'open'
+    ? localStorage.getItem(CODE_KEY) === 'open' &&
+        window.matchMedia('(min-width: 1200px)').matches
     : asked === 'open'
 }
 
@@ -310,7 +314,22 @@ export function LabPage() {
                 )}
                 {warning === null ? null : (
                   <p className={styles.notice} role="status">
-                    {warning}
+                    {warning}{' '}
+                    {warning === PICTURE_FAILED ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWarning(null)
+                          setVisit(v => v + 1)
+                        }}
+                      >
+                        Try again
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => setWarning(null)}>
+                        OK
+                      </button>
+                    )}
                   </p>
                 )}
                 {fatal === null ? null : (
@@ -357,6 +376,7 @@ export function LabPage() {
                   </>
                 )}
               </details>
+              {drives ? null : <PhotoCredits only={['Mallet']} />}
             </div>
           </div>
         </main>

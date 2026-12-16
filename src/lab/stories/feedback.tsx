@@ -24,6 +24,7 @@ import {
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
 import { MixerDesk } from './mixerDesk'
+import { PhotoCredits } from './photoCredits'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -298,6 +299,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
         ))}
       </div>
       <MixerDesk amount={amount} setAmount={setAmount} trim={lap.trim} />
+      <PhotoCredits only={['Vision mixer']} />
     </div>
   )
 }

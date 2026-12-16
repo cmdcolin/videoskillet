@@ -726,7 +726,7 @@ export function ClickerPanel({
           </li>
         ))}
       </ul>
-      <PhotoCredits />
+      <PhotoCredits only={['Remote', 'Decoder', 'Dimmer', 'Mallet']} />
       {mallet.element}
       {note === null || onAir === undefined
         ? null

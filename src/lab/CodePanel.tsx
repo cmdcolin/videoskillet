@@ -133,6 +133,19 @@ export function CodePanel({
     }
   }, [scriptAt, rawKey])
 
+  useEffect(() => {
+    // Below 1200 px the panel lies over the page, so Escape closes it.
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key === 'Escape' &&
+        !window.matchMedia('(min-width: 1200px)').matches
+      )
+        onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
   return (
     <aside id="lab-code" className={styles.code} aria-label="Code">
       <div className={styles.codeHead}>
