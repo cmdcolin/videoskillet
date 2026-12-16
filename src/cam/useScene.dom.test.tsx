@@ -150,4 +150,17 @@ describe('the camera scene', () => {
     expect(scene.layers).toEqual({ trackingBand: 0.4 })
     expect(scene.tweaks).toEqual({ aNoiseIre: 3 })
   })
+
+  it("lets go of the keyer's own knobs when the keyer goes off", () => {
+    const { hook } = mount()
+    act(() =>
+      hook.result.current.paint({
+        keyer: { by: 'colour', hue: 120, backing: null },
+      }),
+    )
+    act(() => hook.result.current.turnKnob('bKeyClip', 0.2))
+    act(() => hook.result.current.turnKnob('aNoiseIre', 3))
+    act(() => hook.result.current.mixWith(null))
+    expect(hook.result.current.scene.tweaks).toEqual({ aNoiseIre: 3 })
+  })
 })

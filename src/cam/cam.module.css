@@ -1395,9 +1395,11 @@
   .tray {
     min-height: 150px;
   }
-  .stripTip,
-  .onRow {
+  .stripTip {
     justify-content: center;
+  }
+  .onRow {
+    justify-content: safe center;
   }
   .strip {
     flex-wrap: wrap;

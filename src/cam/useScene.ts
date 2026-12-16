@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 
 import { lookKnobs, mixesItself, rollLook, stacked } from './looks'
+import { PART_OF_KEY } from './Loops'
 import { pickRoll, rollStack, rollTweaks } from './roll'
 import { CLEAN, boardOf, mixerOwned, without } from './scene'
 import { banked, changesStep, restored } from './undo'
@@ -183,8 +184,18 @@ export function useScene(
   // rest of the stack and the knobs stay.
   const mixWith = (mix: Mix | null) => {
     const cur = ref.current
+    // The keyer's own knobs go with it, so none is left moved with no key
+    // on to show it.
+    const tweaks =
+      cur.keyer === null
+        ? cur.tweaks
+        : Object.fromEntries(
+            Object.entries(cur.tweaks).filter(
+              ([k]) => PART_OF_KEY.get(k) !== 'key',
+            ),
+          )
     if (!mixerOwned(cur)) {
-      paint({ mix, keyer: null })
+      paint({ mix, keyer: null, tweaks })
       return
     }
     const lookOff = cur.look !== null && mixesItself(cur.look.name)
@@ -194,6 +205,7 @@ export function useScene(
         Object.entries(cur.layers).filter(([n]) => !mixesItself(n)),
       ),
       hue: lookOff ? null : cur.hue,
+      tweaks,
       mix,
       keyer: null,
     })

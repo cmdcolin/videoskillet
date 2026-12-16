@@ -301,7 +301,7 @@ export function CamPage(props: { link: CamLink | null }) {
   }
   const takeOff = (item: On) => {
     if (item.kind === 'look') sc.lift()
-    else if (item.kind === 'base') sc.land(null)
+    else if (item.kind === 'base') sc.paint({ base: null })
     else if (item.kind === 'layer') sc.drop(item.name)
     else if (item.kind === 'knobs') sc.resetKnobs(() => false)
     else if (item.kind === 'b') picks.putOnB('none')
