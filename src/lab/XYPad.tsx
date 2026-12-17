@@ -5,6 +5,8 @@ import styles from './lab.module.css'
 import type { ControlKey } from '../core/controls'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
+// `min` is the left or bottom edge. It is the larger number on an axis whose
+// control runs the other way to the picture.
 export interface PadAxis {
   key: ControlKey
   low: string
@@ -68,7 +70,13 @@ export function XYPad({
     setTouched(true)
     const by = e.shiftKey ? 10 : 1
     const step = (axis: PadAxis, value: number, d: number) =>
-      valueAt(axis, along(axis, value + d * by * axis.step))
+      valueAt(
+        axis,
+        along(
+          axis,
+          value + d * by * axis.step * Math.sign(axis.max - axis.min),
+        ),
+      )
     onMove({ x: step(x, at.x, arrow[0]), y: step(y, at.y, arrow[1]) })
   }
 
@@ -79,8 +87,8 @@ export function XYPad({
       aria-roledescription="pad"
       tabIndex={0}
       aria-label={label}
-      aria-valuemin={x.min}
-      aria-valuemax={x.max}
+      aria-valuemin={Math.min(x.min, x.max)}
+      aria-valuemax={Math.max(x.min, x.max)}
       aria-valuenow={at.x}
       aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
       data-touched={touched}

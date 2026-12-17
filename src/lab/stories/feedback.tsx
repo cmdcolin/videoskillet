@@ -12,13 +12,12 @@ import {
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import {
-  BLINKING_ZEBRA,
   CAMERA_DRIFT,
   COLOUR_IN_THE_DARK,
   COMET_TAILS,
   HELD_GHOSTS,
   HIGHLIGHT_WARP,
-  HUNTING_SERVOS,
+  SCRAMBLED_LOOP,
   WARM_TORN_SHADOWS,
   wear,
   wobble,
@@ -157,80 +156,48 @@ const PATCHES: readonly {
   {
     slug: 'scrambler',
     name: 'Scrambler',
-    look: {
-      ...BLINKING_ZEBRA,
-      patch: { ...BLINKING_ZEBRA.patch, chromaGain: 2 },
-    },
+    look: SCRAMBLED_LOOP,
     laps: 'echo',
-    says: 'The loop returns each line the scrambler inverts a few lines further on.',
+    says: 'The channel arrives with its sync suppressed, and the loop feeds the torn lines back into the shadows.',
     x: {
-      key: 'cfbLines',
-      low: 'drifts down',
-      high: 'drifts up',
-      min: -8,
-      max: 8,
+      key: 'hDetuneHz',
+      low: 'leans right',
+      high: 'leans left',
+      min: -30,
+      max: 30,
       step: 1,
     },
     y: {
-      key: 'scramble',
-      low: 'light scrambling',
-      high: 'heavy scrambling',
-      min: 0.5,
-      max: 1,
+      key: 'cfbGain',
+      low: 'soft colour',
+      high: 'hard colour',
+      min: 0.9,
+      max: 1.8,
       step: 0.01,
     },
     hits: [knockTheDelay(6, 2.5, 0.02)],
-  },
-  {
-    slug: 'servos',
-    name: 'Hunting servos',
-    look: HUNTING_SERVOS,
-    laps: 'echo',
-    says: 'The beam limiter and the camera iris each meter the loop, and neither can settle.',
-    x: {
-      key: 'fbIris',
-      low: 'iris steady',
-      high: 'iris hunts',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    y: {
-      key: 'abl',
-      low: 'limiter off',
-      high: 'limiter clamps',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    hits: [
-      {
-        name: 'Flash the lens',
-        slot: wobble(9, 'fbGain', 'trig', 1.5, 0.6, [1, 1.6]),
-      },
-    ],
   },
   {
     slug: 'comets',
     name: 'Comet tails',
     look: COMET_TAILS,
     laps: 'echo',
-    says: 'A tube camera drags a trail behind each highlight, and each lap shoots it again.',
+    says: 'A tube camera drags a tail behind each highlight, and a tint error turns the tail\u2019s hue on every lap.',
     x: {
-      key: 'fbComet',
-      low: 'short trails',
-      high: 'long trails',
-      min: 0.3,
-      max: 1,
-      step: 0.01,
+      key: 'fbShiftX',
+      low: 'stream left',
+      high: 'stream right',
+      min: 0.02,
+      max: -0.02,
+      step: 0.001,
     },
     y: {
-      key: 'fbLag',
-      low: 'clean shadows',
-      high: 'smeared shadows',
-      min: 0,
-      max: 0.6,
-      step: 0.01,
+      key: 'fbShiftY',
+      low: 'stream down',
+      high: 'stream up',
+      min: -0.02,
+      max: 0.02,
+      step: 0.001,
     },
     hits: [
       {
@@ -244,7 +211,7 @@ const PATCHES: readonly {
     name: 'Camera drift',
     look: CAMERA_DRIFT,
     laps: 'echo',
-    says: 'The camera sits slightly off square, so each lap turns and magnifies the picture.',
+    says: 'The camera sits off square to a monitor with its tint off, so each lap turns the picture and its hue.',
     x: {
       key: 'fbRotateDeg',
       low: 'turns left',
@@ -254,12 +221,12 @@ const PATCHES: readonly {
       step: 0.01,
     },
     y: {
-      key: 'fbZoom',
-      low: 'sinks inward',
-      high: 'opens outward',
-      min: 0.98,
-      max: 1.03,
-      step: 0.001,
+      key: 'tintDeg',
+      low: 'hue creeps',
+      high: 'hue races',
+      min: 8,
+      max: 60,
+      step: 1,
     },
     hits: [
       {
@@ -272,28 +239,28 @@ const PATCHES: readonly {
     slug: 'warp',
     name: 'Highlight warp',
     look: HIGHLIGHT_WARP,
-    laps: 'echo',
-    says: 'A varactor pulls the loop delay by the brightness passing through, so lit shapes tear into ribbons.',
+    laps: 'colour',
+    says: 'Brightness pulls the delay of a colour loop, so every shade in the highlights runs through the rainbow at its own speed.',
     x: {
       key: 'cfbServoUs',
-      low: 'no pull',
-      high: 'hard pull',
-      min: 0,
-      max: 60,
-      step: 1,
+      low: 'in step',
+      high: 'split apart',
+      min: 0.02,
+      max: 0.12,
+      step: 0.01,
     },
     y: {
       key: 'cfbKeyLevel',
-      low: 'most of the picture',
+      low: 'whole picture',
       high: 'only the brightest',
-      min: 30,
-      max: 70,
+      min: 8,
+      max: 45,
       step: 1,
     },
     hits: [
       {
-        name: 'Jerk the varactor',
-        slot: wobble(13, 'cfbServoUs', 'trig', 1.5, 0.5, [-60, 60]),
+        name: 'Flood the key',
+        slot: wobble(13, 'cfbKeyLevel', 'trig', 0.8, -1, [0, 60]),
       },
     ],
   },
@@ -344,8 +311,11 @@ const loopFromHash = () => {
   return found < 0 ? 0 : found
 }
 
+const spanCodec = ({ min, max }: PadAxis) =>
+  numberCodec(Math.min(min, max), Math.max(min, max))
+
 const padCodec = ({ x, y }: (typeof PATCHES)[number]) =>
-  pointCodec(numberCodec(x.min, x.max), numberCodec(y.min, y.max))
+  pointCodec(spanCodec(x), spanCodec(y))
 
 const fed = ({ patch }: Look, amount: number) => ({
   cfbMix: (patch.cfbMix ?? 0) * amount,

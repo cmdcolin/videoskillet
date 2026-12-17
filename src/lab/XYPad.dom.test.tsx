@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { XYPad } from './XYPad'
 
@@ -77,4 +77,22 @@ test('leaves other keys to the page', () => {
   const pad = screen.getByRole('slider', { name: 'Colour loop' })
   expect(fireEvent.keyDown(pad, { key: 'w' })).toBe(true)
   expect(last).toBe(START)
+})
+
+test('moves right on an axis that counts down', () => {
+  const onMove = vi.fn<(at: PadPoint) => void>()
+  const axis = { low: 'left', high: 'right', step: 0.001 }
+  render(
+    <XYPad
+      label="tails"
+      x={{ ...axis, key: 'fbShiftX', min: 0.02, max: -0.02 }}
+      y={{ ...axis, key: 'fbShiftY', min: -0.02, max: 0.02 }}
+      at={{ x: 0, y: 0 }}
+      onMove={onMove}
+    />,
+  )
+  const pad = screen.getByRole('slider')
+  fireEvent.keyDown(pad, { key: 'ArrowRight' })
+  expect(onMove.mock.lastCall?.[0].x).toBeCloseTo(-0.001)
+  expect(pad.getAttribute('aria-valuemin')).toBe('-0.02')
 })
