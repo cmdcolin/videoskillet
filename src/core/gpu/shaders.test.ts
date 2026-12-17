@@ -214,6 +214,8 @@ describe('WGSL shaders compile in Chrome', () => {
       args: [
         '--enable-unsafe-webgpu',
         '--use-webgpu-adapter=swiftshader',
+        // Chrome 159 hands out no software adapter without this.
+        '--enable-unsafe-swiftshader',
         '--no-sandbox',
       ],
     })
