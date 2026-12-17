@@ -123,32 +123,33 @@ export const BROADCAST: Look = {
   },
 }
 
-export const IRIS_HUNT: Look = {
+export const HUNTING_SERVOS: Look = {
   patch: {
-    fbMix: 0.6,
-    fbGain: 1.2,
-    fbZoom: 0.985,
+    abl: 0.8,
     fbIris: 0.9,
-    fbFocus: 1.2,
-    fbKnee: 0.5,
-    fbBlack: 0.04,
-    crtSat: 1.15,
+    fbMix: 0.6,
+    fbZoom: 1.04,
+    agc: 0.6,
+    hvSagUs: 4,
+    hvRing: 0.45,
+    crtBloom: 0.3,
+    fbGain: 1.1,
   },
 }
 
 export const COMET_TAILS: Look = {
   patch: {
-    fbMix: 0.5,
-    fbGain: 1.35,
-    fbZoom: 1.005,
+    fbMix: 0.72,
+    fbGain: 1.55,
+    fbZoom: 1.01,
     fbFocus: 0.8,
-    fbLag: 0.35,
-    fbComet: 0.7,
+    fbLag: 0.5,
+    fbComet: 1,
     fbKnee: 0.5,
     fbBlack: 0.05,
-    crtCutoff: 0.12,
-    crtGamma: 1.6,
-    crtSat: 1.2,
+    crtCutoff: 0.04,
+    crtGamma: 1.1,
+    crtSat: 1.3,
     crtBloom: 2,
     crtHalation: 3,
   },
@@ -166,15 +167,17 @@ export const CAMERA_DRIFT: Look = {
   },
 }
 
-export const SPECTRUM_EDGES: Look = {
+export const HIGHLIGHT_WARP: Look = {
   patch: {
-    fbMix: 0.62,
-    fbGain: 1.09,
-    fbZoom: 1.004,
-    fbFocus: 1,
-    fbKnee: 0.5,
-    fbBlack: 0.02,
-    fbRegShiftPx: 0.6,
-    fbRegSizePct: 0.4,
+    cfbMix: 0.8,
+    cfbGain: 1.06,
+    cfbDelayUs: 1,
+    cfbLines: 1,
+    cfbServoUs: 44,
+    cfbKey: 1,
+    cfbKeyLevel: 50,
+    cfbKeySoft: 12,
+    chromaGain: 1.3,
+    cfbGenlock: 1,
   },
 }
