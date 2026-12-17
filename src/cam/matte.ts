@@ -12,11 +12,15 @@ export async function matteCamera(
   onFrame: (canvas: OffscreenCanvas) => void,
   onFail: () => void,
 ) {
-  const { canvas, cut } = await personCut(onFrame, onFail)
+  const { canvas, cut, stop: release } = await personCut(onFrame, onFail)
   const laid = document.createElement('canvas')
-  const stop = followCamera(source, layout, laid, () =>
+  const halt = followCamera(source, layout, laid, () =>
     cut(laid, laid.width, laid.height),
   )
+  const stop = () => {
+    halt()
+    release()
+  }
   return { canvas, stop }
 }
 
