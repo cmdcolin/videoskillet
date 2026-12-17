@@ -122,7 +122,7 @@
     "firebase-tools": "^15.40.0",
     "git-cliff": "^2.14.2",
     "husky": "^9.1.7",
-    "jsdom": "^31.3.0",
+    "jsdom": "31.2.0",
     "lint-staged": "^17.7.0",
     "markdown-it": "^15.1.0",
     "oxc-transform-react": "~0.158.0",
