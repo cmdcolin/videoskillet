@@ -266,7 +266,7 @@ type Cutout = 'loading' | 'ready' | 'failed'
 
 const PERSON_READINGS = {
   loading:
-    'Loading the person cutout, about 15 MB. Deck B shows the picture whole until it arrives.',
+    'Loading the person cutout, about 4.5 MB. Deck B shows the picture whole until it arrives.',
   ready:
     'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The wheel does nothing to this key.',
   failed:
