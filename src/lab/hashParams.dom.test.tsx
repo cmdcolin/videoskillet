@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
@@ -18,7 +25,7 @@ afterEach(() => {
 const loopOpened = (hash: string) => {
   location.hash = hash
   render(<FeedbackPanel {...storyProps(fakeEngine())} />)
-  const checked = screen
+  const checked = within(screen.getByRole('radiogroup', { name: 'Loop' }))
     .getAllByRole('radio')
     .find(radio => radio.getAttribute('aria-checked') === 'true')
   cleanup()
@@ -89,7 +96,8 @@ describe('lab hash params', () => {
     vi.useFakeTimers()
     location.hash = '#story=enhancer&bend=snapping&fault=0.4'
     render(<EnhancerPanel {...storyProps(fakeEngine())} />)
-    expect(screen.getByRole('radio', { checked: true }).textContent).toBe(
+    const bends = within(screen.getByRole('radiogroup', { name: 'Bend' }))
+    expect(bends.getByRole('radio', { checked: true }).textContent).toBe(
       'Snapping',
     )
     const fader = screen.getByRole('slider')

@@ -50,10 +50,8 @@ const unload = (video: HTMLVideoElement) => {
   video.load()
 }
 
-const anyCut = (channel: number, only?: string) => {
-  const all = CUTS.get(channel) ?? []
-  const named = only === undefined ? all : all.filter(c => c.includes(only))
-  const cuts = named.length > 0 ? named : all
+const anyCut = (channel: number) => {
+  const cuts = CUTS.get(channel) ?? []
   return cuts[Math.floor(Math.random() * cuts.length)]
 }
 
@@ -61,9 +59,8 @@ const tuneIn = (
   video: HTMLVideoElement,
   channel: number,
   failed: () => void,
-  only?: string,
 ) => {
-  const cut = anyCut(channel, only)
+  const cut = anyCut(channel)
   const start = () => playFromMiddle(video)
   video.addEventListener('loadedmetadata', start, { once: true })
   video.addEventListener('error', failed)
@@ -196,19 +193,18 @@ export function useBroadcast(
   engine: Engine,
   channel: number,
   showPicture: (picture: Picture) => void,
-  only?: string,
 ) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
 
   useEffect(() => {
-    const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED), only)
+    const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED))
     showPicture({ kind: 'video', el: video })
     return () => {
       tuneOut()
     }
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, channel, video, only])
+  }, [engine, channel, video])
 
   return video
 }

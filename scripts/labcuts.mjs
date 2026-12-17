@@ -49,6 +49,45 @@ const CHANNELS = [
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
   },
+  // Colour fashion films from 1940 to 1948.
+  {
+    number: 4,
+    shows: ['FashionH1940', 'Aristocr1940', 'Patternf1948'],
+  },
+  // Saturated, hallucinatory picture: a psychedelic collage,
+  // liquid light-show oil, a drive-in intermission, and kaleidoscopes and
+  // bokeh from a public-domain pack of VJ clips.
+  {
+    number: 5,
+    shows: [
+      'VjClipsForPsychedelicVideosOrWhat-ever-Have-fun-AndIMeanThat::MazameCut12_512kb.mp4',
+      'Liquid-projection-clips::blue1.mp4',
+      'Liquid-projection-clips::red1.mp4',
+      'PsychedelicBicLighters::psychedelic_bic_lighters.mp4',
+      'Architects_of_Tomorrow::2007-07-04-19-17-26_512kb.mp4',
+      'Architects_of_Tomorrow::NewPsy13_512kb.mp4',
+      'Architects_of_Tomorrow::NewPsy2_512kb.mp4',
+      'Architects_of_Tomorrow::Psy2-14_512kb.mp4',
+      'Architects_of_Tomorrow::Psy-16_512kb.mp4',
+      'Architects_of_Tomorrow::Psy-20_512kb.mp4',
+      'Architects_of_Tomorrow::2007-12-11-04-11-54_512kb.mp4',
+      'Architects_of_Tomorrow::2007-10-20-21-41-56_512kb.mp4',
+    ],
+  },
+  // A log fire, a burnt-out car, a sunset, and recoloured leaves, flowers and roads from the
+  // same VJ pack.
+  {
+    number: 6,
+    shows: [
+      'fireplace::FireplaceGlenLakeMi.11-06-07_512kb.mp4',
+      'burningcar::burning car.mp4',
+      'Architects_of_Tomorrow::2007-12-10-03-07-04_512kb.mp4',
+      'Architects_of_Tomorrow::2007-12-10-03-13-00_512kb.mp4',
+      'Architects_of_Tomorrow::2008-02-18-21-16-44_512kb.mp4',
+      'Architects_of_Tomorrow::2007-01-23-02-11-17_512kb.mp4',
+      'Architects_of_Tomorrow::2007-02-10-16-38-17_512kb.mp4',
+    ],
+  },
 ]
 
 const CUT_S = 300
@@ -103,7 +142,12 @@ const seconds = raw =>
     .split(':')
     .reduce((total, part) => total * 60 + Number(part), 0)
 
-const original = (id, files) => {
+const original = (id, files, name) => {
+  if (name !== undefined) {
+    const named = files.find(f => f.name === name)
+    if (named === undefined) throw new Error(`no ${name} in ${id}`)
+    return named
+  }
   const videos = files.filter(
     f => VIDEO_FORMATS.has(f.format) && Number(f.height ?? 0) <= 576,
   )
@@ -190,11 +234,13 @@ const shows = {}
 const channels = []
 for (const channel of CHANNELS) {
   const cuts = []
-  for (const id of channel.shows) {
+  for (const entry of channel.shows) {
+    // An item that holds several videos names the one to cut as `id::file`.
+    const [id, named] = entry.split('::')
     const m = await meta(id)
-    const file = original(id, m.files)
+    const file = original(id, m.files, named)
     const remote = `https://archive.org/download/${id}/${encodeURIComponent(file.name)}`
-    const fetched = join(outDir, `source-${slug(id)}`)
+    const fetched = join(outDir, `source-${slug(entry)}`)
     const length =
       file.length === undefined
         ? Number(
@@ -218,7 +264,9 @@ for (const channel of CHANNELS) {
       url: `https://archive.org/details/${id}`,
     }
     for (const [k, start] of starts.entries()) {
-      const name = `${slug(id)}-${k + 1}`
+      const stem =
+        named === undefined ? id : `${id}-${named.replace(/\.[^.]+$/, '')}`
+      const name = `${slug(stem)}-${k + 1}`
       const base = join(outDir, name)
       const cut = length <= WHOLE_S ? Math.max(1, length - 1) : CUT_S
       if (!existsSync(`${base}.h264.mp4`)) {

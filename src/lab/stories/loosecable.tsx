@@ -6,11 +6,11 @@ import {
   FeedPlugBends,
   ToggleButtonGroup,
 } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { CARTOONS, DrawingBench } from './DrawingPanel'
+import { DrawingBench } from './DrawingPanel'
+import { useShow } from './shows'
 
 import type { Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
@@ -52,7 +52,7 @@ const LEADS = [
 ]
 
 export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture)
+  const picture = useShow(engine, showPicture)
   const [pick, setPick] = useState(() =>
     Math.max(
       0,
@@ -63,6 +63,7 @@ export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, lead.bounced)
   return (
     <>
+      {picture}
       <ToggleButtonGroup
         label="Lead"
         options={LEADS.map(l => l.name)}

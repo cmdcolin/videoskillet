@@ -2,12 +2,11 @@ import { useEffect } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { useHashState } from '../useHashState'
-import { CARTOONS } from './DrawingPanel'
+import { useShow } from './shows'
 
 import type { Controls } from '../../core/controls'
 import type { StoryProps } from '../story'
@@ -74,7 +73,7 @@ const howling = ({ enhPeakQ, enhPeakBoost }: Controls) => ({
 })
 
 export function EnhancerPanel({ engine, showPicture, onWhack }: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture)
+  const picture = useShow(engine, showPicture)
   useJolt({ engine, onWhack }, howling)
   const [chosen, setChosen] = useHashState(
     'bend',
@@ -96,6 +95,7 @@ export function EnhancerPanel({ engine, showPicture, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
+      {picture}
       <ToggleButtonGroup
         label="Bend"
         options={BENDS.map(b => b.name)}

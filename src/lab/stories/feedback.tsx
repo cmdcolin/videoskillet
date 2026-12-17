@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LapLadder, ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
 import {
   dropParam,
   numberCodec,
   pointCodec,
   readParam,
-  slugCodec,
   writeParam,
 } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
@@ -28,6 +26,7 @@ import {
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
+import { useShow } from './shows'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -35,14 +34,6 @@ import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
-
-const SHOWS = [
-  { slug: 'popeye', name: 'Popeye', channel: 2, only: 'popeye' },
-  { slug: 'woody', name: 'Woody Woodpecker', channel: 2, only: 'woody' },
-  { slug: 'mouse', name: 'Mighty Mouse', channel: 2, only: 'mighty' },
-  { slug: 'felix', name: 'Felix the Cat', channel: 2, only: 'felix' },
-  { slug: 'superman', name: 'Superman', channel: 7, only: 'superman' },
-] as const
 
 const SHADOW_KEY = { key: 'cfbKeyLevel', step: 1 } as const
 
@@ -388,13 +379,7 @@ const colourSurge = () => ({
 })
 
 export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
-  const [show, setShow] = useHashState(
-    'show',
-    slugCodec(SHOWS.map(s => s.slug)),
-    0,
-  )
-  const cartoon = SHOWS[show]!
-  useBroadcast(engine, cartoon.channel, showPicture, cartoon.only)
+  const picture = useShow(engine, showPicture)
   const [chosen, setChosen] = useState(loopFromHash)
   const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1)
   const patch = PATCHES[chosen]!
@@ -422,6 +407,7 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
+      {picture}
       <ToggleButtonGroup
         label="Loop"
         options={PATCHES.map(p => p.name)}
@@ -432,12 +418,6 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
           setChosen(index)
           setAt(rest(PATCHES[index]!))
         }}
-      />
-      <ToggleButtonGroup
-        label="Cartoon"
-        options={SHOWS.map(s => s.name)}
-        value={show}
-        onChange={setShow}
       />
       <p className={styles.padReading}>{patch.says}</p>
       <XYPad

@@ -66,6 +66,117 @@
           "base": "https://myloveydove.com/videoskillet/lab/nightofthelivingdead1968-restored-2"
         }
       ]
+    },
+    {
+      "number": 4,
+      "cuts": [
+        {
+          "show": "FashionH1940",
+          "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-1"
+        },
+        {
+          "show": "FashionH1940",
+          "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-2"
+        },
+        {
+          "show": "Aristocr1940",
+          "base": "https://myloveydove.com/videoskillet/lab/aristocr1940-1"
+        },
+        {
+          "show": "Patternf1948",
+          "base": "https://myloveydove.com/videoskillet/lab/patternf1948-1"
+        },
+        {
+          "show": "Patternf1948",
+          "base": "https://myloveydove.com/videoskillet/lab/patternf1948-2"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "cuts": [
+        {
+          "show": "VjClipsForPsychedelicVideosOrWhat-ever-Have-fun-AndIMeanThat",
+          "base": "https://myloveydove.com/videoskillet/lab/vjclipsforpsychedelicvideosorwhat-ever-have-fun-andimeanthat-mazamecut12-512kb-1"
+        },
+        {
+          "show": "Liquid-projection-clips",
+          "base": "https://myloveydove.com/videoskillet/lab/liquid-projection-clips-blue1-1"
+        },
+        {
+          "show": "Liquid-projection-clips",
+          "base": "https://myloveydove.com/videoskillet/lab/liquid-projection-clips-red1-1"
+        },
+        {
+          "show": "PsychedelicBicLighters",
+          "base": "https://myloveydove.com/videoskillet/lab/psychedelicbiclighters-psychedelic-bic-lighters-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-07-04-19-17-26-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-newpsy13-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-newpsy2-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-psy2-14-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-psy-16-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-psy-20-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-12-11-04-11-54-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-10-20-21-41-56-512kb-1"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "cuts": [
+        {
+          "show": "fireplace",
+          "base": "https://myloveydove.com/videoskillet/lab/fireplace-fireplaceglenlakemi-11-06-07-512kb-1"
+        },
+        {
+          "show": "burningcar",
+          "base": "https://myloveydove.com/videoskillet/lab/burningcar-burning-car-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-12-10-03-07-04-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-12-10-03-13-00-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2008-02-18-21-16-44-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-01-23-02-11-17-512kb-1"
+        },
+        {
+          "show": "Architects_of_Tomorrow",
+          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-02-10-16-38-17-512kb-1"
+        }
+      ]
     }
   ],
   "shows": {
@@ -105,12 +216,6 @@
       "licence": "Not stated by the Internet Archive",
       "url": "https://archive.org/details/felix_the_cat_the_goos_that_laid_the_golden_egg"
     },
-    "superman_the_mechanical_monsters": {
-      "title": "Superman: The Mechanical Monsters",
-      "creator": "Max Fleischer",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/superman_the_mechanical_monsters"
-    },
     "superman_electric_earthquake": {
       "title": "Superman: Electric Earthquake",
       "creator": "Max Fleischer",
@@ -123,6 +228,12 @@
       "licence": "Not stated by the Internet Archive",
       "url": "https://archive.org/details/superman_eleventh_hour"
     },
+    "superman_the_mechanical_monsters": {
+      "title": "Superman: The Mechanical Monsters",
+      "creator": "Max Fleischer",
+      "licence": "Not stated by the Internet Archive",
+      "url": "https://archive.org/details/superman_the_mechanical_monsters"
+    },
     "reefer_madness1938": {
       "title": "Reefer Madness",
       "creator": "George A. Hirliman",
@@ -134,6 +245,60 @@
       "creator": "Unknown",
       "licence": "Public domain",
       "url": "https://archive.org/details/NightOfTheLivingDead1968-Restored"
+    },
+    "FashionH1940": {
+      "title": "Fashion Horizons",
+      "creator": "Donahue (Harry D.)",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/FashionH1940"
+    },
+    "Aristocr1940": {
+      "title": "Aristocrats of Fashion",
+      "creator": "Reed (Roland) Productions",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Aristocr1940"
+    },
+    "Patternf1948": {
+      "title": "Pattern for Smartness",
+      "creator": "Hartley Productions",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Patternf1948"
+    },
+    "VjClipsForPsychedelicVideosOrWhat-ever-Have-fun-AndIMeanThat": {
+      "title": "VJ Clips For Psychedelic Videos Or What-Ever- Have -Fun- And I Mean That",
+      "creator": "Many People, Not Me, I Just Cut It Up...",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/VjClipsForPsychedelicVideosOrWhat-ever-Have-fun-AndIMeanThat"
+    },
+    "Liquid-projection-clips": {
+      "title": "Free VJ clips",
+      "creator": "NickToone",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Liquid-projection-clips"
+    },
+    "PsychedelicBicLighters": {
+      "title": "Psychedelic Bic Lighters (from Drive-In Movie Ads)",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/PsychedelicBicLighters"
+    },
+    "Architects_of_Tomorrow": {
+      "title": "168 VJ Clips -  320x240 avi",
+      "creator": "Architects of Tomorrow",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Architects_of_Tomorrow"
+    },
+    "fireplace": {
+      "title": "fireplace",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/fireplace"
+    },
+    "burningcar": {
+      "title": "Burning car on side of road in Minnesota, circa 1955",
+      "creator": "Arden Gunderson",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/burningcar"
     }
   }
 }

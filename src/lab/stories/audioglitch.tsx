@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 
 import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
 import { DrumKeys } from '../DrumKeys'
 import { useDrumMachine } from '../drumMachine'
 import { flagCodec, readParam, writeParam } from '../hashParams'
@@ -9,12 +8,12 @@ import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
+import { useShow } from './shows'
 
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 
-const CARTOONS = 2
 const SUPPRESSED_SYNC = 3
 
 const PATCHES: readonly {
@@ -116,7 +115,7 @@ export function AudioglitchPanel({
   onWhack,
   onSoundFile,
 }: StoryProps) {
-  useBroadcast(engine, CARTOONS, showPicture)
+  const picture = useShow(engine, showPicture)
   const [chosen, setChosen] = useState(patchFromHash)
   const drums = useDrumMachine(engine, on ? 1 : 0)
   const [fixed, setFixed] = useHashState('fix', flagCodec, false)
@@ -137,6 +136,7 @@ export function AudioglitchPanel({
 
   return (
     <div className={styles.booth}>
+      {picture}
       <DrumKeys drums={drums} />
       <div className={styles.intoRow}>
         <span className={styles.lineLabel} aria-hidden="true">
