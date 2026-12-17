@@ -9,8 +9,7 @@ import {
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { DrawingBench } from './DrawingPanel'
-import { useShow } from './shows'
+import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
@@ -51,8 +50,7 @@ const LEADS = [
   },
 ]
 
-export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
-  const picture = useShow(engine, showPicture)
+export function LoosecablePanel({ engine, onWhack }: StoryProps) {
   const [pick, setPick] = useState(() =>
     Math.max(
       0,
@@ -63,7 +61,6 @@ export function LoosecablePanel({ engine, showPicture, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, lead.bounced)
   return (
     <>
-      {picture}
       <ToggleButtonGroup
         label="Lead"
         options={LEADS.map(l => l.name)}

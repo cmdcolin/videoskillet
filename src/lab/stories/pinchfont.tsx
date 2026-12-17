@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ChyronBends, LabDrawing } from '../../ui/LabDiagram'
-import { useBroadcast } from '../broadcast'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
@@ -14,8 +13,7 @@ import type { LabReset } from '../../ui/LabDiagram'
 import type { Codec } from '../hashParams'
 import type { StoryProps } from '../story'
 
-const STATION = 2
-const WORDS = 'SATURDAY MORNING'
+const WORDS = 'TONIGHT AT ELEVEN'
 const MAX_WORDS = 20
 
 const CAPTION: Codec<string> = {
@@ -62,8 +60,7 @@ const counterSlipped = () => ({
   cgRomLineSlip: either() * between(0.03, 0.1),
 })
 
-export function PinchfontPanel({ engine, showPicture, onWhack }: StoryProps) {
-  useBroadcast(engine, STATION, showPicture)
+export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, counterSlipped)
 
   const [words, setWords] = useHashState('caption', CAPTION, WORDS)

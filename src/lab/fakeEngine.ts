@@ -84,6 +84,7 @@ export const storyProps = (
 ): StoryProps => ({
   engine: asEngine(fake),
   showPicture: () => {},
+  channel: 4,
   ears: { left: 0, right: 0 },
   on: true,
   onWhack: () => () => {},

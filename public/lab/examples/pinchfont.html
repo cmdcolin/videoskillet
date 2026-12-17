@@ -52,18 +52,18 @@
   <body>
     <h1>Character generator faults</h1>
     <p>
-      A character generator keys a two-row caption over a cartoon. A counter
-      walks the page RAM that holds the words, each character code addresses a
-      font ROM, and the ROM sends one row of dots at a time to the keyer. A held
-      page line reads the wrong cells, so the letters come out in repeated
-      pairs. A held low ROM address line puts a seam through every letter, a
-      data line stripes one dot column down every character, and crossing two
-      address lines shuffles the rows inside each letter.
+      A character generator keys a two-row caption over a fashion film. A
+      counter walks the page RAM that holds the words, each character code
+      addresses a font ROM, and the ROM sends one row of dots at a time to the
+      keyer. A held page line reads the wrong cells, so the letters come out in
+      repeated pairs. A held low ROM address line puts a seam through every
+      letter, a data line stripes one dot column down every character, and
+      crossing two address lines shuffles the rows inside each letter.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
       <label for="words">Caption</label>
-      <input id="words" type="text" value="SATURDAY MORNING" maxlength="20" />
+      <input id="words" type="text" value="TONIGHT AT ELEVEN" maxlength="20" />
       <output id="wordsOut"></output>
       <button id="wordsReset" type="button">Reset</button>
       <label for="page">Page address line</label>
@@ -140,8 +140,8 @@
     <script type="module">
       import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
       const START = {
         rfSnow: 0.08,
@@ -163,7 +163,7 @@
         cgRomData: 0,
         cgRomCross: 0,
       }
-      const WORDS = 'SATURDAY MORNING'
+      const WORDS = 'TONIGHT AT ELEVEN'
 
       // Twelve cells of six-sample dots fill most of the active line, so the
       // words go up as rows of at most twelve characters.
@@ -195,7 +195,7 @@
       video.muted = true
       video.loop = true
       video.playsInline = true
-      video.src = CARTOON
+      video.src = FILM
       void video.play()
 
       const fit = () => {

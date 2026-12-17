@@ -6,6 +6,8 @@ import type { ComponentType } from 'react'
 export interface StoryProps {
   engine: Engine
   showPicture: (picture: Picture) => void
+  // The TV guide channel the set is playing.
+  channel: number
   ears: Ears
   on: boolean
   onWhack: (heard: () => void) => () => void
@@ -23,6 +25,8 @@ export interface Story {
   reading?: readonly { title: string; url: string }[]
   aerial?: boolean
   ownOnB?: boolean
+  // Names the picture a story brings itself, in place of the stations.
+  backdrop?: string
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }

@@ -63,7 +63,7 @@
     <h1>Video feedback</h1>
     <p>
       A vision mixer with its output patched back into its own input, over a
-      cartoon. Every frame the mixer adds the frame before it to the live
+      fashion film. Every frame the mixer adds the frame before it to the live
       picture, so whatever the loop does it does again on the next lap. Pick a
       loop, and pull the Feedback fader down to open the loop and see the
       picture that goes in. The button under the sliders strikes the rig once,
@@ -96,8 +96,8 @@
         DEFAULT_CONTROLS,
       } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-taxi-turvey-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/fashionh1940-2.h264.mp4'
 
       const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
         id,
@@ -338,7 +338,7 @@
       video.muted = true
       video.loop = true
       video.playsInline = true
-      video.src = CARTOON
+      video.src = FILM
       void video.play()
 
       const fit = () => {

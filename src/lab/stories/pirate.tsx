@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
 import { CochannelBends } from '../../ui/LabDiagram'
-import { usePictureOnB, useSecondPicture } from '../broadcast'
+import { usePictureOnB } from '../broadcast'
 import { aimed, passed, PIRATE_START } from '../cochannel'
-import { DrawingPanel } from './DrawingPanel'
+import { DrawingBench, SecondPicture } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -17,11 +17,6 @@ const RESETS: readonly LabReset[] = [
   { label: 'distance', keys: ['rfCochannel'] },
   { label: 'offset', keys: ['rfCochannelKHz'] },
 ]
-
-function PirateFilm({ engine }: { engine: Engine }) {
-  useSecondPicture(engine, PIRATE_CHANNEL)
-  return null
-}
 
 function PirateOwn({ engine, picture }: { engine: Engine; picture: Picture }) {
   usePictureOnB(engine, picture)
@@ -43,19 +38,19 @@ export function PiratePanel(props: StoryProps) {
   return (
     <>
       {own === null || own === undefined ? (
-        <PirateFilm engine={engine} />
+        <SecondPicture engine={engine} channel={PIRATE_CHANNEL} />
       ) : (
         <PirateOwn engine={engine} picture={own} />
       )}
-      <DrawingPanel
-        {...props}
+      <DrawingBench
+        engine={engine}
         name="pirate"
         start={PIRATE_START}
         resets={RESETS}
         adapt={adapt}
       >
         <CochannelBends passed={passed(ears)} />
-      </DrawingPanel>
+      </DrawingBench>
     </>
   )
 }

@@ -1,4 +1,4 @@
-const PAGE_KEYS = ['set', 'code']
+const PAGE_KEYS = ['set', 'code', 'show']
 
 const paramsOf = (hash: string) => new URLSearchParams(hash.slice(1))
 

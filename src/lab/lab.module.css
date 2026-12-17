@@ -852,12 +852,30 @@
 }
 
 .pictureChoice {
-  display: flex;
+  display: grid;
   gap: 2px;
 }
 
+.pictureLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--space-sm);
+}
+
+.lab .nextClip {
+  border-color: transparent;
+  background: none;
+  min-width: 5.5rem;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  text-align: left;
+}
+
 .pictureChoice [role='radio'] {
+  flex: 1 0 auto;
   min-width: 4.5rem;
+  white-space: nowrap;
 }
 
 .pictureRow {

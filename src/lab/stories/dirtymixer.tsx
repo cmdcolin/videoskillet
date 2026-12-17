@@ -1,13 +1,13 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ClipLeadsBends, LabSwitch, TapeKeys } from '../../ui/LabDiagram'
 import { between, useJolt } from '../jolt'
-import { DrawingPanel } from './DrawingPanel'
+import { otherChannel } from '../shows'
+import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 
-const SECOND_STATION = 7
 const HAND_ON_POT = 1
 const WIGGLED_CLIP = 2
 const TWO_ON_ONE_TERMINATOR = 2 / 3
@@ -64,17 +64,17 @@ const rattled = ({ aConnector, bConnector, aPotOhms, bPotOhms }: Controls) => {
 export function DirtymixerPanel(props: StoryProps) {
   useJolt(props, rattled)
   return (
-    <DrawingPanel
-      {...props}
+    <DrawingBench
+      engine={props.engine}
       name="dirtymixer"
       start={START}
       resets={RESETS}
-      second={SECOND_STATION}
+      second={otherChannel(props.channel)}
       adapt={withHands}
     >
       <ClipLeadsBends />
       <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
       <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
-    </DrawingPanel>
+    </DrawingBench>
   )
 }

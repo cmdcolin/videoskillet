@@ -35,7 +35,7 @@ vi.mock('./useLabEngine', async () => {
 
 vi.mock('./broadcast', async importOriginal => ({
   ...(await importOriginal<typeof Broadcast>()),
-  useBroadcast: () => {},
+  useBroadcast: (channel: number, take: number) => ({ channel, take }),
   useSecondPicture: () => {},
 }))
 
@@ -109,7 +109,7 @@ describe('photo credits', () => {
       expect(
         within(line).getByRole('link', { name: 'SarniaMD2002' }),
       ).toBeDefined()
-      expect(line.textContent).toMatch(/^Set photo: SarniaMD2002, CC0/)
+      expect(line.textContent).toMatch(/Set photo: SarniaMD2002, CC0/)
       expect(
         document.querySelectorAll('a[href*="commons.wikimedia"]'),
       ).toHaveLength(
@@ -223,7 +223,7 @@ describe('a dropped file', () => {
     expect(screen.getByRole('button', { name: 'song.ogg' })).toBeTruthy()
     expect(
       screen
-        .getByRole('radio', { name: 'Station' })
+        .getByRole('radio', { name: 'Fashion' })
         .getAttribute('aria-checked'),
     ).toBe('true')
   })
@@ -258,5 +258,53 @@ describe('the pirate on your channel', () => {
     expect(lab.shown).not.toContainEqual(own)
     navigate('#story=loosecable')
     expect(lab.shown).toContainEqual(own)
+  })
+})
+
+describe('the picture row', () => {
+  const checked = (name: string) =>
+    screen.getByRole('radio', { name }).getAttribute('aria-checked')
+
+  test('carries the chosen station from one story to the next', () => {
+    location.hash = '#story=feedback&show=fire'
+    render(<LabPage />)
+    expect(checked('Fire and nature')).toBe('true')
+    const next = screen.getByRole('link', { name: 'Loose cable' })
+    navigate(next.getAttribute('href') ?? '')
+    expect(checked('Fire and nature')).toBe('true')
+  })
+
+  test('credits the clip on the set, and another one after Next clip', () => {
+    location.hash = '#story=feedback&show=fire'
+    const { container } = render(<LabPage />)
+    const clip = () => /Clip: [^,]+/.exec(container.textContent)?.[0]
+    const before = clip()
+    expect(before).toBeDefined()
+    fireEvent.click(screen.getByRole('button', { name: 'Next clip' }))
+    expect(clip()).toBeDefined()
+    expect(clip()).not.toBe(before)
+  })
+
+  test('offers the nebula in place of the stations on the chroma key', () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    expect(checked('Nebula')).toBe('true')
+    expect(screen.queryByRole('radio', { name: 'Fashion' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Next clip' })).toBeNull()
+  })
+
+  test('gives the pirate its own row, beside the station it jams', () => {
+    location.hash = '#story=pirate'
+    render(<LabPage />)
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Pirate' }))
+        .getAllByRole('radio')
+        .map(r => r.textContent),
+    ).toEqual(['Film', 'Your file', 'Camera'])
+    expect(
+      within(screen.getByRole('radiogroup', { name: 'Station' })).getAllByRole(
+        'radio',
+      ),
+    ).toHaveLength(2)
   })
 })

@@ -52,13 +52,13 @@
   <body>
     <h1>Loose cable</h1>
     <p>
-      A cartoon arrives over a lead whose plug is half out of the jack. With the
-      RCA plug, bands of lines lose contact: a breaking centre pin blacks them
-      out, and a breaking shield lands mains hum on them while the picture
-      holds. With the S-video lead in a composite jack, a half-seated luma pin
-      leaves hot colour over a dark picture, and pulling the chroma pin instead
-      fades the colour. A mirrored lead puts the luma through the adapter's
-      capacitor, which passes only the edges.
+      A fashion film arrives over a lead whose plug is half out of the jack.
+      With the RCA plug, bands of lines lose contact: a breaking centre pin
+      blacks them out, and a breaking shield lands mains hum on them while the
+      picture holds. With the S-video lead in a composite jack, a half-seated
+      luma pin leaves hot colour over a dark picture, and pulling the chroma pin
+      instead fades the colour. A mirrored lead puts the luma through the
+      adapter's capacitor, which passes only the edges.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -106,8 +106,8 @@
         DEFAULT_CONTROLS,
       } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
       const RCA = { aConnector: 0.5, aConnectorMode: 0 }
       const SVIDEO = {
@@ -130,7 +130,7 @@
       video.muted = true
       video.loop = true
       video.playsInline = true
-      video.src = CARTOON
+      video.src = FILM
       void video.play()
 
       const fit = () => {

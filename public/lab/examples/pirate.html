@@ -46,11 +46,11 @@
   <body>
     <h1>Pirate on your channel</h1>
     <p>
-      A cartoon on the station's channel, and a second transmitter on the same
-      channel sending a film. The two carriers beat into bars that drift through
-      the picture, and the film shows through them. Bring the second transmitter
-      closer and the set locks to its sync, so the film takes over. Aim the ears
-      toward the station and the second carrier falls away.
+      A fashion film on the station's channel, and a second transmitter on the
+      same channel sending a film. The two carriers beat into bars that drift
+      through the picture, and the film shows through them. Bring the second
+      transmitter closer and the set locks to its sync, so the film takes over.
+      Aim the ears toward the station and the second carrier falls away.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -81,8 +81,8 @@
     <script type="module">
       import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const STATION_FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
       const FILM =
         'https://myloveydove.com/videoskillet/lab/nightofthelivingdead1968-restored-1.h264.mp4'
 
@@ -181,7 +181,7 @@
         status.textContent = `This example needs a browser with WebGPU: ${error}`
         throw error
       })
-      engine.setVideoSource(playing(CARTOON))
+      engine.setVideoSource(playing(STATION_FILM))
       engine.setVideoSourceB(playing(FILM))
       engine.setSourceBEnabled(true)
       engine.applyControls({ ...START, ...tuning() })

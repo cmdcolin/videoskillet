@@ -57,9 +57,9 @@
   <body>
     <h1>Circuit-bent enhancer</h1>
     <p>
-      A cartoon through a video enhancer with jumpers soldered across it. Pick a
-      bend, and pull the Fault fader left to the stock box to compare the bent
-      picture with the clean one.
+      A fashion film through a video enhancer with jumpers soldered across it.
+      Pick a bend, and pull the Fault fader left to the stock box to compare the
+      bent picture with the clean one.
     </p>
     <canvas id="screen"></canvas>
     <div id="bends" class="row"></div>
@@ -78,8 +78,8 @@
         DEFAULT_CONTROLS,
       } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
       const SET = { chromaGain: 1.4, noiseIre: 1.5 }
 
@@ -122,7 +122,7 @@
       video.muted = true
       video.loop = true
       video.playsInline = true
-      video.src = CARTOON
+      video.src = FILM
       void video.play()
 
       const fit = () => {

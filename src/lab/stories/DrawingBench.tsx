@@ -1,30 +1,30 @@
 import { useEffect, useState } from 'react'
 
 import { LabDrawing } from '../../ui/LabDiagram'
-import { useBroadcast, useSecondPicture } from '../broadcast'
+import { useSecondPicture } from '../broadcast'
+import { ClipCredit } from '../footage'
 import { onJolt } from '../jolt'
 import styles from '../lab.module.css'
+import { anyTake } from '../shows'
 import { benchFromHash, keepBench } from '../useHashState'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { LabReset } from '../../ui/LabDiagram'
-import type { StoryProps } from '../story'
 import type { ReactNode } from 'react'
-
-export const CARTOONS = 2
 
 const same = (controls: Controls) => controls
 
-function SecondPicture({
+export function SecondPicture({
   engine,
   channel,
 }: {
   engine: Engine
   channel: number
 }) {
-  useSecondPicture(engine, channel)
-  return null
+  const [take] = useState(anyTake)
+  useSecondPicture(engine, channel, take)
+  return <ClipCredit channel={channel} take={take} />
 }
 
 type Bench = {
@@ -37,13 +37,8 @@ type Bench = {
   children: ReactNode
 }
 
-// A story that is one of the app's diagrams over a cartoon, and over a second
-// station on the B input when `second` names one.
-export function DrawingPanel({ showPicture, ...bench }: StoryProps & Bench) {
-  useBroadcast(bench.engine, CARTOONS, showPicture)
-  return <DrawingBench {...bench} />
-}
-
+// A story that is one of the app's diagrams, with a second station on the B
+// input when `second` names one.
 export function DrawingBench({
   engine,
   name,

@@ -26,7 +26,6 @@ import {
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
-import { useShow } from './shows'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -378,8 +377,7 @@ const colourSurge = () => ({
   cfbLines: either() * between(3, 6),
 })
 
-export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
-  const picture = useShow(engine, showPicture)
+export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   const [chosen, setChosen] = useState(loopFromHash)
   const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1)
   const patch = PATCHES[chosen]!
@@ -407,7 +405,6 @@ export function FeedbackPanel({ engine, showPicture, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      {picture}
       <ToggleButtonGroup
         label="Loop"
         options={PATCHES.map(p => p.name)}

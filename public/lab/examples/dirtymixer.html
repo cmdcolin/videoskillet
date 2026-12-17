@@ -133,10 +133,10 @@
     <script type="module">
       import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
-      const SECOND_CARTOON =
-        'https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+      const SECOND_FILM =
+        'https://myloveydove.com/videoskillet/lab/fireplace-fireplaceglenlakemi-11-06-07-512kb-1.h264.mp4'
 
       const WIGGLED_CLIP = 2
       const TWO_ON_ONE_TERMINATOR = 2 / 3
@@ -185,7 +185,7 @@
       video.muted = true
       video.loop = true
       video.playsInline = true
-      video.src = CARTOON
+      video.src = FILM
       void video.play()
 
       const second = document.createElement('video')
@@ -193,7 +193,7 @@
       second.muted = true
       second.loop = true
       second.playsInline = true
-      second.src = SECOND_CARTOON
+      second.src = SECOND_FILM
       void second.play()
 
       const fit = () => {

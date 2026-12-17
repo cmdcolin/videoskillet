@@ -1,52 +1,6 @@
 {
   "channels": [
     {
-      "number": 2,
-      "cuts": [
-        {
-          "show": "popeye_patriotic_popeye",
-          "base": "https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1"
-        },
-        {
-          "show": "popeye_shuteye_popeye",
-          "base": "https://myloveydove.com/videoskillet/lab/popeye-shuteye-popeye-1"
-        },
-        {
-          "show": "popeye_taxi-turvey",
-          "base": "https://myloveydove.com/videoskillet/lab/popeye-taxi-turvey-1"
-        },
-        {
-          "show": "woody_woodpecker_pantry_panic",
-          "base": "https://myloveydove.com/videoskillet/lab/woody-woodpecker-pantry-panic-1"
-        },
-        {
-          "show": "mighty_mouse_wolf_wolf",
-          "base": "https://myloveydove.com/videoskillet/lab/mighty-mouse-wolf-wolf-1"
-        },
-        {
-          "show": "felix_the_cat_the_goos_that_laid_the_golden_egg",
-          "base": "https://myloveydove.com/videoskillet/lab/felix-the-cat-the-goos-that-laid-the-golden-egg-1"
-        }
-      ]
-    },
-    {
-      "number": 7,
-      "cuts": [
-        {
-          "show": "superman_electric_earthquake",
-          "base": "https://myloveydove.com/videoskillet/lab/superman-electric-earthquake-1"
-        },
-        {
-          "show": "superman_eleventh_hour",
-          "base": "https://myloveydove.com/videoskillet/lab/superman-eleventh-hour-1"
-        },
-        {
-          "show": "superman_the_mechanical_monsters",
-          "base": "https://myloveydove.com/videoskillet/lab/superman-the-mechanical-monsters-1"
-        }
-      ]
-    },
-    {
       "number": 13,
       "cuts": [
         {
@@ -122,73 +76,11 @@
         {
           "show": "las-vegas-strip-at-night-may-1980",
           "base": "https://myloveydove.com/videoskillet/lab/las-vegas-strip-at-night-may-1980-las-vegas-strip-at-night-may-1980-ia-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-12-10-03-07-04-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2008-02-18-21-16-44-512kb-1"
         }
       ]
     }
   ],
   "shows": {
-    "popeye_patriotic_popeye": {
-      "title": "Patriotic Popeye",
-      "creator": "Unknown",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/popeye_patriotic_popeye"
-    },
-    "popeye_shuteye_popeye": {
-      "title": "Shuteye Popeye",
-      "creator": "Unknown",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/popeye_shuteye_popeye"
-    },
-    "popeye_taxi-turvey": {
-      "title": "Popeye: Taxi-Turvy",
-      "creator": "Unknown",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/popeye_taxi-turvey"
-    },
-    "woody_woodpecker_pantry_panic": {
-      "title": "Woody Woodpecker in Pantry Panic",
-      "creator": "Unknown",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/woody_woodpecker_pantry_panic"
-    },
-    "mighty_mouse_wolf_wolf": {
-      "title": "Mighty Mouse: Wolf! Wolf!",
-      "creator": "Unknown",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/mighty_mouse_wolf_wolf"
-    },
-    "felix_the_cat_the_goos_that_laid_the_golden_egg": {
-      "title": "Felix the Cat: The Goose That Laid the Golden Egg",
-      "creator": "Unknown",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/felix_the_cat_the_goos_that_laid_the_golden_egg"
-    },
-    "superman_electric_earthquake": {
-      "title": "Superman: Electric Earthquake",
-      "creator": "Max Fleischer",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/superman_electric_earthquake"
-    },
-    "superman_eleventh_hour": {
-      "title": "Superman: Eleventh Hour",
-      "creator": "Max Fleischer",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/superman_eleventh_hour"
-    },
-    "superman_the_mechanical_monsters": {
-      "title": "Superman: The Mechanical Monsters",
-      "creator": "Max Fleischer",
-      "licence": "Not stated by the Internet Archive",
-      "url": "https://archive.org/details/superman_the_mechanical_monsters"
-    },
     "reefer_madness1938": {
       "title": "Reefer Madness",
       "creator": "George A. Hirliman",
@@ -260,12 +152,6 @@
       "creator": "Las Vegas",
       "licence": "Public domain",
       "url": "https://archive.org/details/las-vegas-strip-at-night-may-1980"
-    },
-    "Architects_of_Tomorrow": {
-      "title": "168 VJ Clips -  320x240 avi",
-      "creator": "Architects of Tomorrow",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/Architects_of_Tomorrow"
     }
   }
 }

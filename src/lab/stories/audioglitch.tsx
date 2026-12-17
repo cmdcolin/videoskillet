@@ -8,7 +8,6 @@ import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
-import { useShow } from './shows'
 
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
@@ -110,12 +109,10 @@ const patchFromHash = () =>
 
 export function AudioglitchPanel({
   engine,
-  showPicture,
   on,
   onWhack,
   onSoundFile,
 }: StoryProps) {
-  const picture = useShow(engine, showPicture)
   const [chosen, setChosen] = useState(patchFromHash)
   const drums = useDrumMachine(engine, on ? 1 : 0)
   const [fixed, setFixed] = useHashState('fix', flagCodec, false)
@@ -136,7 +133,6 @@ export function AudioglitchPanel({
 
   return (
     <div className={styles.booth}>
-      {picture}
       <DrumKeys drums={drums} />
       <div className={styles.intoRow}>
         <span className={styles.lineLabel} aria-hidden="true">

@@ -17,7 +17,7 @@ import { COLOUR_IN_THE_DARK, wobble } from '../looks'
 import { useNotice } from '../notice'
 import { benchFromHash, useHashState } from '../useHashState'
 import { CLIPS, NEBULA_CREDIT, NEBULA_FILE } from './chromakeyClips'
-import { DrawingBench } from './DrawingPanel'
+import { DrawingBench } from './DrawingBench'
 import { Credit } from './photoCredits'
 
 import type { Controls, ModSlot } from '../../core/controls'

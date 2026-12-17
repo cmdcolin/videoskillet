@@ -27,25 +27,6 @@ import { join } from 'node:path'
 
 const CHANNELS = [
   {
-    number: 2,
-    shows: [
-      'popeye_patriotic_popeye',
-      'popeye_shuteye_popeye',
-      'popeye_taxi-turvey',
-      'woody_woodpecker_pantry_panic',
-      'mighty_mouse_wolf_wolf',
-      'felix_the_cat_the_goos_that_laid_the_golden_egg',
-    ],
-  },
-  {
-    number: 7,
-    shows: [
-      'superman_electric_earthquake',
-      'superman_eleventh_hour',
-      'superman_the_mechanical_monsters',
-    ],
-  },
-  {
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
   },
@@ -60,8 +41,7 @@ const CHANNELS = [
     ],
   },
   // Real fire and lights: a log fire, a bonfire, a Theyyam fire ritual, lava,
-  // a burnt-out car, the Las Vegas Strip at night, and two leaves from a
-  // public-domain pack of VJ clips.
+  // a burnt-out car and the Las Vegas Strip at night.
   {
     number: 5,
     shows: [
@@ -71,8 +51,6 @@ const CHANNELS = [
       'SF105::SF105_512kb.mp4',
       'burningcar::burning car.mp4',
       'las-vegas-strip-at-night-may-1980::Las Vegas Strip At Night May (1980).ia.mp4',
-      'Architects_of_Tomorrow::2007-12-10-03-07-04_512kb.mp4',
-      'Architects_of_Tomorrow::2008-02-18-21-16-44_512kb.mp4',
     ],
   },
 ]

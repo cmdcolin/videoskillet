@@ -6,7 +6,6 @@ import { numberCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { useHashState } from '../useHashState'
-import { useShow } from './shows'
 
 import type { Controls } from '../../core/controls'
 import type { StoryProps } from '../story'
@@ -72,8 +71,7 @@ const howling = ({ enhPeakQ, enhPeakBoost }: Controls) => ({
   enhPeakBoost: Math.max(enhPeakBoost, 1),
 })
 
-export function EnhancerPanel({ engine, showPicture, onWhack }: StoryProps) {
-  const picture = useShow(engine, showPicture)
+export function EnhancerPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, howling)
   const [chosen, setChosen] = useHashState(
     'bend',
@@ -95,7 +93,6 @@ export function EnhancerPanel({ engine, showPicture, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      {picture}
       <ToggleButtonGroup
         label="Bend"
         options={BENDS.map(b => b.name)}

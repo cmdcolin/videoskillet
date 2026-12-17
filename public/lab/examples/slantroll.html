@@ -46,7 +46,7 @@
   <body>
     <h1>Rolling and tearing picture</h1>
     <p>
-      A cartoon on a set whose sync has grown too weak to pull its two
+      A fashion film on a set whose sync has grown too weak to pull its two
       oscillators in, so the picture tears and rolls. The set draws the picture
       with two oscillators of its own, and the sync pulses pull each one into
       step. Retune one past the range the sync can pull in and the picture
@@ -84,8 +84,8 @@
     <script type="module">
       import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
-      const CARTOON =
-        'https://myloveydove.com/videoskillet/lab/popeye-patriotic-popeye-1.h264.mp4'
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
       const START = {
         rfSnow: 0.08,
@@ -111,7 +111,7 @@
       video.muted = true
       video.loop = true
       video.playsInline = true
-      video.src = CARTOON
+      video.src = FILM
       void video.play()
 
       const fit = () => {

@@ -4,11 +4,13 @@ import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
+import { Footage } from './footage'
 import {
   numberCodec,
   pointCodec,
   readParam,
   readParamAs,
+  slugCodec,
   storyHash,
   storyParams,
   writeParam,
@@ -19,6 +21,7 @@ import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { usePictureKeys } from './pictureKeys'
 import { switchOff, switchOn } from './power'
+import { anyTake, SHOWS } from './shows'
 import { STORIES } from './stories'
 import { useMallet } from './stories/mallet'
 import { PhotoCredits } from './stories/photoCredits'
@@ -39,6 +42,8 @@ const CODE_KEY = 'lab-code'
 const EAR = numberCodec(-EAR_LIMIT, EAR_LIMIT)
 const EARS = pointCodec(EAR, EAR)
 const EARS_HOME = { x: EARS_AT_REST.left, y: EARS_AT_REST.right }
+
+const SHOW = slugCodec(SHOWS.map(s => s.slug))
 
 const storyFromHash = () => {
   const asked = readParam('story')
@@ -75,6 +80,10 @@ export function LabPage() {
     setEarsTouched(true)
     setRods({ x: left, y: right })
   }
+  const [station, setStation] = useHashState('show', SHOW, 0)
+  const [clip, setClip] = useState(anyTake)
+  const [loading, setLoading] = useState(false)
+  const { channel } = SHOWS[station]!
   const [on, setOn] = useState(true)
   const [perch, setPerch] = useState<HTMLElement | null>(null)
   const [credits, setCredits] = useState<HTMLElement | null>(null)
@@ -174,7 +183,8 @@ export function LabPage() {
   }
 
   useEffect(() => {
-    if (!ownOnB && mine.current !== null) put(mine.current)
+    const next = ownOnB ? offered.current : mine.current
+    if (next !== null) put(next)
     // oxlint-disable-next-line react/exhaustive-deps
   }, [ownOnB])
 
@@ -290,7 +300,17 @@ export function LabPage() {
                   story.aerial === true ? { ears, onEars: setEars } : undefined
                 }
                 onPerch={setPerch}
-                picker={<PictureChoice own={own} keys={pictureKeys} />}
+                picker={
+                  <PictureChoice
+                    story={story}
+                    own={own}
+                    keys={pictureKeys}
+                    station={station}
+                    loading={loading}
+                    onStation={setStation}
+                    onNext={() => setClip(t => t + 1)}
+                  />
+                }
                 appHref={() =>
                   engine === null
                     ? null
@@ -308,12 +328,21 @@ export function LabPage() {
               >
                 <div className={styles.stage}>
                   <canvas ref={canvasRef} className={styles.canvas} />
+                  {engine === null || story.backdrop !== undefined ? null : (
+                    <Footage
+                      channel={channel}
+                      take={clip}
+                      onLoading={setLoading}
+                      showPicture={show}
+                    />
+                  )}
                   {mallet.element}
                   {engine !== null && story.Stage !== undefined ? (
                     <story.Stage
                       key={`${story.id}-${visit}`}
                       engine={engine}
                       showPicture={show}
+                      channel={channel}
                       ears={ears}
                       on={on}
                       onWhack={onWhack}
@@ -333,6 +362,7 @@ export function LabPage() {
                           onClick={() => {
                             setWarning(null)
                             setVisit(v => v + 1)
+                            setClip(t => t + 1)
                           }}
                         >
                           Try again
@@ -358,6 +388,7 @@ export function LabPage() {
                     key={`${story.id}-${visit}-panel`}
                     engine={engine}
                     showPicture={show}
+                    channel={channel}
                     ears={ears}
                     on={on}
                     onWhack={onWhack}

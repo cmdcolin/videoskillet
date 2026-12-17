@@ -2,7 +2,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { SyncBends } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { BROADCAST } from '../looks'
-import { DrawingPanel } from './DrawingPanel'
+import { DrawingBench } from './DrawingBench'
 
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
@@ -36,8 +36,13 @@ const reseated = () => ({
 export function SlantrollPanel(props: StoryProps) {
   useJolt(props, reseated, RESEAT_FRAMES)
   return (
-    <DrawingPanel {...props} name="slantroll" start={START} resets={RESETS}>
+    <DrawingBench
+      engine={props.engine}
+      name="slantroll"
+      start={START}
+      resets={RESETS}
+    >
       <SyncBends />
-    </DrawingPanel>
+    </DrawingBench>
   )
 }

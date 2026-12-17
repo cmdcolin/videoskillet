@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { PICTURE_FAILED, useNotice } from './notice'
 import guide from './tvGuide.json'
@@ -32,8 +32,12 @@ function tvVideo() {
   return el
 }
 
+// Starts past the title cards that open some of the films.
+const startOf = (video: HTMLVideoElement) =>
+  video.duration * (0.2 + Math.random() * 0.6)
+
 const playFromMiddle = (video: HTMLVideoElement) => {
-  video.currentTime = video.duration * (0.05 + Math.random() * 0.7)
+  video.currentTime = startOf(video)
   void video.play().catch(() => {})
 }
 
@@ -50,17 +54,18 @@ const unload = (video: HTMLVideoElement) => {
   video.load()
 }
 
-const anyCut = (channel: number) => {
+const cutOn = (channel: number, take: number) => {
   const cuts = CUTS.get(channel) ?? []
-  return cuts[Math.floor(Math.random() * cuts.length)]
+  return cuts[take % cuts.length]
 }
 
 const tuneIn = (
   video: HTMLVideoElement,
   channel: number,
+  take: number,
   failed: () => void,
 ) => {
-  const cut = anyCut(channel)
+  const cut = cutOn(channel, take)
   const start = () => playFromMiddle(video)
   video.addEventListener('loadedmetadata', start, { once: true })
   video.addEventListener('error', failed)
@@ -75,12 +80,16 @@ const tuneIn = (
 }
 
 // A second picture on the engine's B input, for stories that mix two sources.
-export function useSecondPicture(engine: Engine, channel: number) {
+export function useSecondPicture(
+  engine: Engine,
+  channel: number,
+  take: number,
+) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
 
   useEffect(() => {
-    const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED))
+    const tuneOut = tuneIn(video, channel, take, () => notice(PICTURE_FAILED))
     const patchIn = () => {
       engine.setVideoSourceB(video)
       engine.setSourceBEnabled(true)
@@ -92,7 +101,7 @@ export function useSecondPicture(engine: Engine, channel: number) {
       engine.setVideoSourceB(null)
       tuneOut()
     }
-  }, [engine, channel, video, notice])
+  }, [engine, channel, take, video, notice])
 }
 
 // The reader's own picture on the engine's B input.
@@ -189,22 +198,85 @@ export function useForeground(
   return video
 }
 
+// Loads a cut and parks it, paused, at the place it will play from.
+const warmUp = (channel: number, take: number) => {
+  const video = tvVideo()
+  const cut = cutOn(channel, take)
+  video.preload = 'auto'
+  video.addEventListener(
+    'loadedmetadata',
+    () => {
+      video.currentTime = startOf(video)
+    },
+    { once: true },
+  )
+  if (cut !== undefined) video.src = cut
+  return video
+}
+
+interface Warm {
+  channel: number
+  take: number
+  video: HTMLVideoElement
+}
+
+// Plays a station's clip on the set. The clip before it stays on the set until
+// this one can play, and then the clip after it is loaded, so asking for the
+// next clip rarely waits. Returns the clip that is on the set.
 export function useBroadcast(
-  engine: Engine,
   channel: number,
+  take: number,
   showPicture: (picture: Picture) => void,
 ) {
-  const [video] = useState(tvVideo)
+  const onAir = useRef<HTMLVideoElement | null>(null)
+  const spare = useRef<Warm | null>(null)
+  const [shown, setShown] = useState<{ channel: number; take: number } | null>(
+    null,
+  )
   const notice = useNotice()
 
   useEffect(() => {
-    const tuneOut = tuneIn(video, channel, () => notice(PICTURE_FAILED))
-    showPicture({ kind: 'video', el: video })
+    const warm = spare.current
+    spare.current = null
+    const warmed = warm?.channel === channel && warm.take === take
+    if (warm !== null && !warmed) unload(warm.video)
+    const video = warmed ? warm.video : warmUp(channel, take)
+
+    const failed = () => notice(PICTURE_FAILED)
+    const air = () => {
+      const before = onAir.current
+      onAir.current = video
+      void video.play().catch(() => {})
+      showPicture({ kind: 'video', el: video })
+      setShown({ channel, take })
+      if (before !== null) unload(before)
+      spare.current = {
+        channel,
+        take: take + 1,
+        video: warmUp(channel, take + 1),
+      }
+    }
+    video.addEventListener('error', failed)
+    if (video.error !== null) failed()
+    else if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) air()
+    else video.addEventListener('canplay', air, { once: true })
     return () => {
-      tuneOut()
+      video.removeEventListener('error', failed)
+      video.removeEventListener('canplay', air)
+      if (onAir.current !== video) unload(video)
     }
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, channel, video])
+  }, [channel, take])
 
-  return video
+  useEffect(
+    () => () => {
+      if (onAir.current !== null) unload(onAir.current)
+      if (spare.current !== null) unload(spare.current.video)
+      onAir.current = null
+      spare.current = null
+    },
+    [],
+  )
+
+  return shown
 }

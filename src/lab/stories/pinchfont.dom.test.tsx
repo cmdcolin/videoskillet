@@ -28,12 +28,12 @@ const onScreen = (page: Uint32Array, line: number | null) =>
   ).join('\n')
 
 describe('the character generator page', () => {
-  const page = buildPage(pageRows('SATURDAY MORNING').join('\n'))
+  const page = buildPage(pageRows('TONIGHT AT ELEVEN').join('\n'))
   const rest = onScreen(page, null)
 
   test('shows the caption once at rest', () => {
-    expect(rest.match(/SATURDAY/g)).toHaveLength(1)
-    expect(rest.match(/MORNING/g)).toHaveLength(1)
+    expect(rest.match(/TONIGHT/g)).toHaveLength(1)
+    expect(rest.match(/ELEVEN/g)).toHaveLength(1)
   })
 
   test.each([0, 1, 2, 3, 4, 5, 6])(
