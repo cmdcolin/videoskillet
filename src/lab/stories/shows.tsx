@@ -10,8 +10,7 @@ import type { Picture } from '../useLabEngine'
 // guide; every pick plays a random cut from that station.
 const SHOWS = [
   { slug: 'fashion', name: 'Fashion', channel: 4 },
-  { slug: 'psychedelic', name: 'Psychedelic', channel: 5 },
-  { slug: 'fire', name: 'Fire and nature', channel: 6 },
+  { slug: 'fire', name: 'Fire and nature', channel: 5 },
 ] as const
 
 // Runs the picture the reader chose on the engine and draws the row that

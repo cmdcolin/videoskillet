@@ -49,42 +49,30 @@ const CHANNELS = [
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
   },
-  // Colour fashion films from 1940 to 1948.
+  // Colour fashion films from 1940 to 1948, and a modern fashion film.
   {
     number: 4,
-    shows: ['FashionH1940', 'Aristocr1940', 'Patternf1948'],
+    shows: [
+      'FashionH1940',
+      'Aristocr1940',
+      'Patternf1948',
+      'commons:ARTIFACTS_-_Fashion_Film.webm@30+30',
+    ],
   },
-  // Saturated, hallucinatory picture: a psychedelic collage,
-  // liquid light-show oil, a drive-in intermission, and kaleidoscopes and
-  // bokeh from a public-domain pack of VJ clips.
+  // Real fire and lights: a log fire, a bonfire, a Theyyam fire ritual, lava,
+  // a burnt-out car, the Las Vegas Strip at night, and two leaves from a
+  // public-domain pack of VJ clips.
   {
     number: 5,
     shows: [
-      'Liquid-projection-clips::blue1.mp4',
-      'Liquid-projection-clips::red1.mp4',
-      'PsychedelicBicLighters::psychedelic_bic_lighters.mp4',
-      'Architects_of_Tomorrow::2007-07-04-19-17-26_512kb.mp4',
-      'Architects_of_Tomorrow::NewPsy13_512kb.mp4',
-      'Architects_of_Tomorrow::NewPsy2_512kb.mp4',
-      'Architects_of_Tomorrow::Psy2-14_512kb.mp4',
-      'Architects_of_Tomorrow::Psy-16_512kb.mp4',
-      'Architects_of_Tomorrow::Psy-20_512kb.mp4',
-      'Architects_of_Tomorrow::2007-12-11-04-11-54_512kb.mp4',
-      'Architects_of_Tomorrow::2007-10-20-21-41-56_512kb.mp4',
-    ],
-  },
-  // A log fire, a burnt-out car, a sunset, and recoloured leaves, flowers and roads from the
-  // same VJ pack.
-  {
-    number: 6,
-    shows: [
       'fireplace::FireplaceGlenLakeMi.11-06-07_512kb.mp4',
+      'commons:Feuer.webm',
+      'commons:Theyyam_-_Kandanarkelan.webm',
+      'SF105::SF105_512kb.mp4',
       'burningcar::burning car.mp4',
+      'las-vegas-strip-at-night-may-1980::Las Vegas Strip At Night May (1980).ia.mp4',
       'Architects_of_Tomorrow::2007-12-10-03-07-04_512kb.mp4',
-      'Architects_of_Tomorrow::2007-12-10-03-13-00_512kb.mp4',
       'Architects_of_Tomorrow::2008-02-18-21-16-44_512kb.mp4',
-      'Architects_of_Tomorrow::2007-01-23-02-11-17_512kb.mp4',
-      'Architects_of_Tomorrow::2007-02-10-16-38-17_512kb.mp4',
     ],
   },
 ]
@@ -229,12 +217,71 @@ const encode = (source, start, length, base) => {
   renameSync(`${base}.tmp.h264.mp4`, `${base}.h264.mp4`)
 }
 
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php'
+const WIKIMEDIA = { 'User-Agent': 'videoskillet-labcuts/1.0 (lab footage)' }
+const plain = html => html.replaceAll(/<[^>]+>/g, '').trim()
+
+// A Commons file's address, and the credit its page records. Commons throttles
+// clients that ask fast, so each lookup and download waits first.
+const commonsFile = async name => {
+  await new Promise(r => setTimeout(r, 6000))
+  const query = new URLSearchParams({
+    action: 'query',
+    titles: `File:${name}`,
+    prop: 'imageinfo',
+    iiprop: 'url|extmetadata',
+    format: 'json',
+  })
+  const r = await fetch(`${COMMONS_API}?${query}`, { headers: WIKIMEDIA })
+  if (!r.ok) throw new Error(`commons ${r.status} for ${name}`)
+  const [page] = Object.values((await r.json()).query.pages)
+  const info = page.imageinfo?.[0]
+  if (info === undefined) throw new Error(`no ${name} on Commons`)
+  const { Artist, LicenseShortName } = info.extmetadata
+  return {
+    source: info.url,
+    show: {
+      title: name.replace(/\.[^.]+$/, '').replaceAll('_', ' '),
+      creator: plain(Artist?.value ?? 'Unknown'),
+      licence: LicenseShortName?.value ?? 'Not stated',
+      url: info.descriptionurl,
+    },
+  }
+}
+
 const shows = {}
 const channels = []
 for (const channel of CHANNELS) {
   const cuts = []
   for (const entry of channel.shows) {
     // An item that holds several videos names the one to cut as `id::file`.
+    if (entry.startsWith('commons:')) {
+      // `commons:File_name.webm@start+length` cuts a stretch of a Commons file.
+      const [name, range] = entry.slice('commons:'.length).split('@')
+      const [from, span] = (range ?? '0.5+300').split('+').map(Number)
+      const id = `commons-${slug(name.replace(/\.[^.]+$/, ''))}`
+      const base = join(outDir, `${id}-1`)
+      const found = await commonsFile(name)
+      shows[id] = found.show
+      if (!existsSync(`${base}.h264.mp4`)) {
+        const fetched = join(outDir, `source-${id}`)
+        console.log(`${id}: ${name} from ${from}s for ${span}s`)
+        await retried(id, async () => {
+          execFileSync('curl', [
+            '-fsSL',
+            '-A',
+            WIKIMEDIA['User-Agent'],
+            '-o',
+            fetched,
+            found.source,
+          ])
+          encode(fetched, from, span, base)
+        })
+        rmSync(fetched, { force: true })
+      }
+      cuts.push({ show: id, base: `${HOSTED}${id}-1` })
+      continue
+    }
     const [id, named] = entry.split('::')
     const m = await meta(id)
     const file = original(id, m.files, named)

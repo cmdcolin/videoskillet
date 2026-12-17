@@ -89,6 +89,10 @@
         {
           "show": "Patternf1948",
           "base": "https://myloveydove.com/videoskillet/lab/patternf1948-2"
+        },
+        {
+          "show": "commons-artifacts-fashion-film",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-1"
         }
       ]
     },
@@ -96,61 +100,28 @@
       "number": 5,
       "cuts": [
         {
-          "show": "Liquid-projection-clips",
-          "base": "https://myloveydove.com/videoskillet/lab/liquid-projection-clips-blue1-1"
-        },
-        {
-          "show": "Liquid-projection-clips",
-          "base": "https://myloveydove.com/videoskillet/lab/liquid-projection-clips-red1-1"
-        },
-        {
-          "show": "PsychedelicBicLighters",
-          "base": "https://myloveydove.com/videoskillet/lab/psychedelicbiclighters-psychedelic-bic-lighters-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-07-04-19-17-26-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-newpsy13-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-newpsy2-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-psy2-14-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-psy-16-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-psy-20-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-12-11-04-11-54-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-10-20-21-41-56-512kb-1"
-        }
-      ]
-    },
-    {
-      "number": 6,
-      "cuts": [
-        {
           "show": "fireplace",
           "base": "https://myloveydove.com/videoskillet/lab/fireplace-fireplaceglenlakemi-11-06-07-512kb-1"
         },
         {
+          "show": "commons-feuer",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-feuer-1"
+        },
+        {
+          "show": "commons-theyyam-kandanarkelan",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-theyyam-kandanarkelan-1"
+        },
+        {
+          "show": "SF105",
+          "base": "https://myloveydove.com/videoskillet/lab/sf105-sf105-512kb-1"
+        },
+        {
           "show": "burningcar",
           "base": "https://myloveydove.com/videoskillet/lab/burningcar-burning-car-1"
+        },
+        {
+          "show": "las-vegas-strip-at-night-may-1980",
+          "base": "https://myloveydove.com/videoskillet/lab/las-vegas-strip-at-night-may-1980-las-vegas-strip-at-night-may-1980-ia-1"
         },
         {
           "show": "Architects_of_Tomorrow",
@@ -158,19 +129,7 @@
         },
         {
           "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-12-10-03-13-00-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
           "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2008-02-18-21-16-44-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-01-23-02-11-17-512kb-1"
-        },
-        {
-          "show": "Architects_of_Tomorrow",
-          "base": "https://myloveydove.com/videoskillet/lab/architects-of-tomorrow-2007-02-10-16-38-17-512kb-1"
         }
       ]
     }
@@ -260,23 +219,11 @@
       "licence": "Public domain",
       "url": "https://archive.org/details/Patternf1948"
     },
-    "Liquid-projection-clips": {
-      "title": "Free VJ clips",
-      "creator": "NickToone",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/Liquid-projection-clips"
-    },
-    "PsychedelicBicLighters": {
-      "title": "Psychedelic Bic Lighters (from Drive-In Movie Ads)",
-      "creator": "Unknown",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/PsychedelicBicLighters"
-    },
-    "Architects_of_Tomorrow": {
-      "title": "168 VJ Clips -  320x240 avi",
-      "creator": "Architects of Tomorrow",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/Architects_of_Tomorrow"
+    "commons-artifacts-fashion-film": {
+      "title": "ARTIFACTS - Fashion Film",
+      "creator": "Tiffany Frances",
+      "licence": "CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:ARTIFACTS_-_Fashion_Film.webm"
     },
     "fireplace": {
       "title": "fireplace",
@@ -284,11 +231,41 @@
       "licence": "Public domain",
       "url": "https://archive.org/details/fireplace"
     },
+    "commons-feuer": {
+      "title": "Feuer",
+      "creator": "Brützlschnätz",
+      "licence": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Feuer.webm"
+    },
+    "commons-theyyam-kandanarkelan": {
+      "title": "Theyyam - Kandanarkelan",
+      "creator": "Athulvis",
+      "licence": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Theyyam_-_Kandanarkelan.webm"
+    },
+    "SF105": {
+      "title": "Hot Lava Flows Into The Ocean (Standard 4:3)",
+      "creator": "Art Carter",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/SF105"
+    },
     "burningcar": {
       "title": "Burning car on side of road in Minnesota, circa 1955",
       "creator": "Arden Gunderson",
       "licence": "Public domain",
       "url": "https://archive.org/details/burningcar"
+    },
+    "las-vegas-strip-at-night-may-1980": {
+      "title": "Las Vegas Strip At Night May (1980) : Kodak 35mm Film Reel 4K.",
+      "creator": "Las Vegas",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/las-vegas-strip-at-night-may-1980"
+    },
+    "Architects_of_Tomorrow": {
+      "title": "168 VJ Clips -  320x240 avi",
+      "creator": "Architects of Tomorrow",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Architects_of_Tomorrow"
     }
   }
 }
