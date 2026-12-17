@@ -60,7 +60,6 @@ const CHANNELS = [
   {
     number: 5,
     shows: [
-      'VjClipsForPsychedelicVideosOrWhat-ever-Have-fun-AndIMeanThat::MazameCut12_512kb.mp4',
       'Liquid-projection-clips::blue1.mp4',
       'Liquid-projection-clips::red1.mp4',
       'PsychedelicBicLighters::psychedelic_bic_lighters.mp4',

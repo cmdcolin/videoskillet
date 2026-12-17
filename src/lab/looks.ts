@@ -139,28 +139,28 @@ export const HUNTING_SERVOS: Look = {
 
 export const COMET_TAILS: Look = {
   patch: {
-    fbMix: 0.72,
-    fbGain: 1.55,
+    fbMix: 0.7,
+    fbGain: 1.3,
     fbZoom: 1.01,
     fbFocus: 0.8,
-    fbLag: 0.5,
+    fbLag: 0.4,
     fbComet: 1,
     fbKnee: 0.5,
-    fbBlack: 0.05,
-    crtCutoff: 0.04,
+    fbBlack: 0.08,
+    crtCutoff: 0.05,
     crtGamma: 1.1,
-    crtSat: 1.3,
-    crtBloom: 2,
-    crtHalation: 3,
+    crtSat: 1.4,
+    crtBloom: 1.2,
+    crtHalation: 2,
   },
 }
 
 export const CAMERA_DRIFT: Look = {
   patch: {
-    fbMix: 0.6,
+    fbMix: 0.68,
     fbGain: 1.03,
-    fbZoom: 1.012,
-    fbRotateDeg: 0.6,
+    fbZoom: 1.015,
+    fbRotateDeg: 0.8,
     fbFocus: 0.9,
     fbKnee: 0.5,
     fbBlack: 0.04,
