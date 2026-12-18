@@ -54,14 +54,17 @@ const RESETS: readonly LabReset[] = [
   },
 ]
 
-// A loose connector on the drop cable weakens the whole channel. The picture
-// fills with snow and the box's key receiver misses most of its pulses, so a
-// tuned box lets lines through scrambled.
+// A loose connector on the drop cable weakens the channel and lifts the
+// shield's ground. Snow comes up and the box's key receiver misses some of its
+// pulses, so a tuned box lets lines through scrambled. Mains hum rides on the
+// channel's level, so the set's AGC and holds chase it and torn bands roll
+// through the picture. More snow than this pulls the whites down to black and
+// the picture goes dark.
 const THROWS: readonly Throw[] = [
   {
     name: 'Wiggle the drop cable',
     key: 'a',
-    peak: { rfSnow: 0.35 },
+    peak: { rfSnow: 0.15, humMod: 0.25 },
     frames: 12,
   },
 ]

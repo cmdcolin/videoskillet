@@ -75,6 +75,7 @@ describe('the cable scrambler', () => {
     const plan = engine.startFault.mock.calls.at(-1)![0]
     expect(plan.held).toBe(true)
     expect(plan.peak.rfSnow).toBeGreaterThan(0.12)
+    expect(plan.peak.humMod).toBeGreaterThan(0)
     expect(letGo).not.toHaveBeenCalled()
   })
 

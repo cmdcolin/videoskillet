@@ -180,10 +180,13 @@
         show()
         engine.applyControls(decoder())
       }
-      // A loose drop connector weakens the channel while it is held, so the
-      // picture fills with snow and the key receiver misses its pulses.
+      // A loose drop connector weakens the channel and lifts the shield's
+      // ground while it is held. Snow comes up and the key receiver misses
+      // some pulses, and mains hum rides on the channel's level, so the set's
+      // AGC and holds chase it and torn bands roll through the picture.
       const wiggle = document.getElementById('wiggle')
-      const loose = on => () => engine.applyControls({ rfSnow: on ? 0.35 : 0 })
+      const loose = on => () =>
+        engine.applyControls({ rfSnow: on ? 0.15 : 0, humMod: on ? 0.25 : 0 })
       wiggle.addEventListener('pointerdown', loose(true))
       wiggle.addEventListener('pointerup', loose(false))
       wiggle.addEventListener('pointerleave', loose(false))
