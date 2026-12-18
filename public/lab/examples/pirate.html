@@ -50,7 +50,8 @@
       same channel sending a film. The two carriers beat into bars that drift
       through the picture, and the film shows through them. Bring the second
       transmitter closer and the set locks to its sync, so the film takes over.
-      Aim the ears toward the station and the second carrier falls away.
+      Its cheap oscillator drifts, so the bars stall and reverse. Aim the ears
+      toward the station and the second carrier falls away.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -70,6 +71,11 @@
       />
       <output id="offsetOut"></output>
       <button id="offsetReset" type="button">Reset</button>
+
+      <label for="drift">Oscillator drift</label>
+      <input id="drift" type="range" min="0" max="8" step="0.1" value="1.5" />
+      <output id="driftOut"></output>
+      <button id="driftReset" type="button">Reset</button>
 
       <label for="aim">Ears</label>
       <input id="aim" type="range" min="-1" max="1" step="0.01" value="0" />
@@ -102,6 +108,7 @@
         chromaGain: 1.25,
         crtBloom: 0.4,
         rfCochannelKHz: 0.42,
+        rfCochannelDriftKHz: 1.5,
         bLineHz: 0.05,
         bRollLps: 0.05,
         bDetuneHz: 15,
@@ -139,6 +146,7 @@
       const canvas = document.getElementById('screen')
       const distance = document.getElementById('distance')
       const offset = document.getElementById('offset')
+      const drift = document.getElementById('drift')
       const aim = document.getElementById('aim')
       const status = document.getElementById('status')
 
@@ -164,6 +172,7 @@
       const tuning = () => ({
         ...reception(Number(distance.value), Number(aim.value)),
         rfCochannelKHz: Number(offset.value),
+        rfCochannelDriftKHz: Number(drift.value),
       })
 
       const show = () => {
@@ -173,6 +182,8 @@
           `${distance.value} km`
         document.getElementById('offsetOut').textContent =
           `${Number(offset.value).toFixed(2)} kHz`
+        document.getElementById('driftOut').textContent =
+          `± ${Number(drift.value).toFixed(1)} kHz`
         document.getElementById('aimOut').textContent =
           `${db > 0 ? '+' : ''}${Math.round(db)} dB`
       }
@@ -191,7 +202,7 @@
         engine.applyControls(tuning())
       }
 
-      for (const input of [distance, offset, aim])
+      for (const input of [distance, offset, drift, aim])
         input.addEventListener('input', retune)
       const reset = (input, value) => () => {
         input.value = value
@@ -203,6 +214,9 @@
       document
         .getElementById('offsetReset')
         .addEventListener('click', reset(offset, '0.42'))
+      document
+        .getElementById('driftReset')
+        .addEventListener('click', reset(drift, '1.5'))
       document
         .getElementById('aimReset')
         .addEventListener('click', reset(aim, '0'))

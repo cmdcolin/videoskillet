@@ -2992,6 +2992,16 @@ export const GROUPS: Group[] = [
         unit: 'kHz',
         help: "How far the second transmitter's carrier sits off ours. The beat puts this many cycles per second into the picture, so 0.6 kHz is about 20 bars, and an offset near a multiple of the line rate, 15.7 kHz, tilts the bars into slants.",
       },
+      {
+        key: 'rfCochannelDriftKHz',
+        id: 376,
+        label: 'co-channel drift',
+        min: 0,
+        max: 8,
+        step: 0.1,
+        unit: 'kHz',
+        help: "How far the second transmitter's carrier wanders off its offset. A cheap transmitter runs on a free-running oscillator that drifts as it warms, so the beat speeds up, stops, and runs the other way, and the bars race, stall and reverse.",
+      },
     ],
   },
   // The program bus: the wire the mixed signal travels down, and what the

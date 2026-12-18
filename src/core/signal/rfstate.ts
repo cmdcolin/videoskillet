@@ -51,7 +51,7 @@ export class RfState {
   private phI = 0
   private phC = 0
 
-  update(frame: number, cochannelKHz = 0): RfUniforms {
+  update(frame: number, cochannelKHz = 0, cochannelDriftKHz = 0): RfUniforms {
     const t = frame / 60
     // Their line rate off ours, as a fraction. Biased off zero — a neighbour's
     // crystal has some fixed error — with a wander wide enough to swing
@@ -97,10 +97,17 @@ export class RfState {
     // time, a frame of it each frame, so its bars stand still at a whole
     // number of cycles a frame and creep up or down the picture as the wander
     // takes it off one.
+    // A cheap transmitter runs on a free-running LC oscillator, and it wanders
+    // kilohertz as its coil and supply warm, sag and recover. The offset then
+    // swings through zero, so the bars thin out, stop, crowd back in the
+    // other way and race.
     const coHz =
       cochannelKHz * 1000 +
       1.2 * valueNoise(t * 0.13, 41) +
-      0.4 * valueNoise(t * 0.7, 42)
+      0.4 * valueNoise(t * 0.7, 42) +
+      cochannelDriftKHz *
+        1000 *
+        (0.7 * valueNoise(t * 0.23, 43) + 0.3 * valueNoise(t * 1.4, 44))
     const coCps = coHz / SAMPLE_RATE
     this.phC = wrap(this.phC + TAU * (coCps * N - Math.floor(coCps * N)), TAU)
     return {

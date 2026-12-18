@@ -19,6 +19,7 @@ const PLOT = { left: 224, right: 336, top: 20, bottom: 88 }
 const KHZ = { lo: 0.1, hi: 20 }
 const DB = { lo: -50, hi: 25 }
 const DB_TICKS = [-40, -20, 0, 20]
+const DRIFT = { lo: 0, hi: 8 }
 const LINE_HZ = 15734.26
 const FRAME_S = 525 / LINE_HZ
 
@@ -42,6 +43,8 @@ const plotX = (khz: number) =>
   PLOT.left + (PLOT.right - PLOT.left) * logPos(khz, KHZ.lo, KHZ.hi)
 const khzAt = (x: number) =>
   fromLog((x - PLOT.left) / (PLOT.right - PLOT.left), KHZ.lo, KHZ.hi)
+const dbAt = (y: number) =>
+  DB.lo + ((PLOT.bottom - y) * (DB.hi - DB.lo)) / (PLOT.bottom - PLOT.top)
 const plotY = (db: number) =>
   PLOT.bottom -
   ((PLOT.bottom - PLOT.top) * (clamp(db, DB.lo, DB.hi) - DB.lo)) /
@@ -75,12 +78,15 @@ function Tower({ x, y, look }: { x: number; y: number; look: 'on' | 'alarm' }) {
 // Two transmitters on one channel and the set between them. The second
 // transmitter's mast slides along its road, nearer or further, and its
 // carrier stands on the plot beside ours at the strength the ears pass and the
-// offset that sets the beat. `passed` is what the ears make of the two towers,
+// offset that sets the beat. Dragging the carrier up or down moves the
+// second tower nearer or further, and the bar under the plot is the span its
+// oscillator wanders over. `passed` is what the ears make of the two towers,
 // the second's gain over ours.
 export function CochannelBends({ passed }: { passed: number }) {
   const { beginHand, writeControl } = useControlsApi()
   const level = useControlValue('rfCochannel')
   const khz = useControlValue('rfCochannelKHz')
+  const drift = useControlValue('rfCochannelDriftKHz')
   const km = clamp(kmOf(level), KM.near, KM.far)
   const received = level * passed
   const db = dbOf(received)
@@ -100,6 +106,16 @@ export function CochannelBends({ passed }: { passed: number }) {
       'rfCochannel',
       Number(levelAt(clamp(next, KM.near, KM.far)).toFixed(4)),
     )
+  // The strength at the set is the tower's level through the ears, so a
+  // carrier dragged up brings its tower nearer.
+  const moveReceived = (next: number) => moveTower(kmOf(next / passed))
+  const moveDrift = (next: number) =>
+    writeControl(
+      'rfCochannelDriftKHz',
+      Number(clamp(next, DRIFT.lo, DRIFT.hi).toFixed(1)),
+    )
+  const driftLoX = plotX(khz - drift)
+  const driftHiX = plotX(khz + drift)
   const moveOffset = (next: number) =>
     writeControl(
       'rfCochannelKHz',
@@ -200,6 +216,15 @@ export function CochannelBends({ passed }: { passed: number }) {
           <Label x={PLOT.right} y={PLOT.bottom + 11} anchor="end">
             {`${KHZ.hi}`}
           </Label>
+          {drift > 0 ? (
+            <line
+              x1={driftLoX}
+              x2={driftHiX}
+              y1={PLOT.bottom}
+              y2={PLOT.bottom}
+              className={loud ? styles.curveAlarm : styles.curve}
+            />
+          ) : null}
           <line
             x1={spikeX}
             x2={spikeX}
@@ -215,7 +240,7 @@ export function CochannelBends({ passed }: { passed: number }) {
             {signedDb(db)}
           </Label>
           <Label x={PLOT.left} y={PLOT.bottom + 24}>
-            {`${khz.toFixed(2)} kHz off · ${Math.round(bars)} ${cycles === 0 ? 'bars' : 'slanted bars'}`}
+            {`${khz.toFixed(2)}${drift > 0 ? ` ± ${drift.toFixed(1)}` : ''} kHz off · ${Math.round(bars)} ${cycles === 0 ? 'bars' : 'slanted bars'}`}
           </Label>
 
           <PlotHandle
@@ -232,17 +257,36 @@ export function CochannelBends({ passed }: { passed: number }) {
             onNudge={dx => moveTower(km * 1.15 ** dx)}
           />
           <PlotHandle
+            x={driftHiX}
+            y={PLOT.bottom}
+            label="pirate oscillator’s drift"
+            reading={`${drift.toFixed(1)} kHz`}
+            readout={false}
+            value={drift}
+            range={{ min: DRIFT.lo, max: DRIFT.hi }}
+            axis="x"
+            onGrab={beginHand}
+            onMove={at => moveDrift(khzAt(at.x) - khz)}
+            onNudge={dx => moveDrift(drift + 0.5 * dx)}
+          />
+          <PlotHandle
             x={spikeX}
             y={spikeY}
             label="pirate carrier’s offset"
-            reading={`${khz.toFixed(2)} kHz`}
+            reading={`${khz.toFixed(2)} kHz, ${signedDb(db)}`}
             readout={false}
             value={khz}
             range={{ min: KHZ.lo, max: KHZ.hi }}
-            axis="x"
+            axis="xy"
             onGrab={beginHand}
-            onMove={at => moveOffset(khzAt(at.x))}
-            onNudge={dx => moveOffset(khz * 1.1 ** dx)}
+            onMove={at => {
+              moveOffset(khzAt(at.x))
+              moveReceived(10 ** (dbAt(at.y) / 20))
+            }}
+            onNudge={(dx, dy) => {
+              if (dx !== 0) moveOffset(khz * 1.1 ** dx)
+              if (dy !== 0) moveReceived(received * 10 ** (dy / 10))
+            }}
           />
         </>
       )}

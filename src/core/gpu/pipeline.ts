@@ -3002,7 +3002,11 @@ export class Engine implements EngineApi {
       Object.assign(
         this.uniformValues(),
         mixU,
-        this.rfState.update(this.frame, c.rfCochannelKHz),
+        this.rfState.update(
+          this.frame,
+          c.rfCochannelKHz,
+          c.rfCochannelDriftKHz,
+        ),
       ),
       this.captionState.update({ vbi: c.vbi }),
       this.synthState.update({

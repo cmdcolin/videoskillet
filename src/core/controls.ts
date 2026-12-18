@@ -214,6 +214,7 @@ export const DEFAULT_CONTROLS = {
   // A second transmitter on our channel, carrying input B's picture
   rfCochannel: 0, // its carrier at the detector against ours, as an amplitude ratio
   rfCochannelKHz: 0.6, // how far its carrier sits off ours; the beat's rate
+  rfCochannelDriftKHz: 0, // how far its free-running oscillator wanders off that offset
   agc: 0,
   ghostDelayUs: 0,
   ghostGain: 0,

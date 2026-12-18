@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 
 import { CochannelBends } from '../../ui/LabDiagram'
 import { usePictureOnB } from '../broadcast'
-import { aimed, passed, PIRATE_START } from '../cochannel'
+import { aimed, keyedUp, passed, PIRATE_START } from '../cochannel'
+import { Throws } from '../throws'
 import { DrawingBench, SecondPicture } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
@@ -16,6 +17,7 @@ const PIRATE_CHANNEL = 13
 const RESETS: readonly LabReset[] = [
   { label: 'distance', keys: ['rfCochannel'] },
   { label: 'offset', keys: ['rfCochannelKHz'] },
+  { label: 'drift', keys: ['rfCochannelDriftKHz'] },
 ]
 
 function PirateOwn({ engine, picture }: { engine: Engine; picture: Picture }) {
@@ -25,14 +27,15 @@ function PirateOwn({ engine, picture }: { engine: Engine; picture: Picture }) {
 
 export function PiratePanel(props: StoryProps) {
   const { engine, ears, own } = props
-  const bench = useRef<Controls | null>(null)
+  const [board, setBoard] = useState<Controls | null>(null)
   const adapt = (controls: Controls) => {
-    bench.current = controls
+    setBoard(controls)
     return aimed(ears, controls)
   }
 
   useEffect(() => {
-    if (bench.current !== null) engine.applyControls(aimed(ears, bench.current))
+    if (board !== null) engine.applyControls(aimed(ears, board))
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, ears])
 
   return (
@@ -51,6 +54,11 @@ export function PiratePanel(props: StoryProps) {
       >
         <CochannelBends passed={passed(ears)} />
       </DrawingBench>
+      <Throws
+        engine={engine}
+        label="Key the pirate"
+        throws={[keyedUp(ears, board ?? PIRATE_START)]}
+      />
     </>
   )
 }

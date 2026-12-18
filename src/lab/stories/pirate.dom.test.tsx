@@ -2,7 +2,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import { EARS_AT_REST } from '../aerial'
-import { aimed, PIRATE_START, PIRATE_TOWER, STATION_TOWER } from '../cochannel'
+import {
+  aimed,
+  FULL_POWER,
+  PIRATE_START,
+  PIRATE_TOWER,
+  STATION_TOWER,
+} from '../cochannel'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { PiratePanel } from './pirate'
 
@@ -82,6 +88,42 @@ describe('the pirate on your channel', () => {
     })
     fireEvent.keyDown(spike, { key: 'ArrowRight' })
     expect(engine.getControls().rfCochannelKHz).toBe(0.46)
+  })
+
+  test('brings the pirate nearer when its carrier is dragged up', () => {
+    const { engine } = open()
+    const before = engine.getControls().rfCochannel
+    const spike = screen.getByRole('slider', {
+      name: 'pirate carrier’s offset',
+    })
+    fireEvent.keyDown(spike, { key: 'ArrowUp' })
+    expect(engine.getControls().rfCochannel).toBeCloseTo(before * 10 ** 0.1, 2)
+    expect(engine.getControls().rfCochannelKHz).toBe(0.42)
+  })
+
+  test('widens the span the pirate’s oscillator wanders over', () => {
+    const { engine } = open()
+    expect(engine.getControls().rfCochannelDriftKHz).toBe(1.5)
+    const drift = screen.getByRole('slider', {
+      name: 'pirate oscillator’s drift',
+    })
+    fireEvent.keyDown(drift, { key: 'ArrowRight' })
+    expect(engine.getControls().rfCochannelDriftKHz).toBe(2)
+  })
+
+  test('throws the pirate to full power while its key is held', () => {
+    const { engine, aim } = open()
+    fireEvent.keyDown(window, { key: 'a' })
+    const shown = engine.getControls().rfCochannel
+    expect(engine.startFault.mock.calls[0]![0].peak.rfCochannel).toBeCloseTo(
+      shown * FULL_POWER,
+    )
+    fireEvent.keyUp(window, { key: 'a' })
+    act(() => aim(STATION_TOWER))
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(
+      engine.startFault.mock.calls.at(-1)![0].peak.rfCochannel,
+    ).toBeLessThan(0.1)
   })
 
   test('sends your own picture from the pirate in place of the film', () => {

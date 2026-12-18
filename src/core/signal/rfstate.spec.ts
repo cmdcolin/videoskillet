@@ -94,4 +94,21 @@ describe('the co-channel beat', () => {
       expect(u.rfCoCps * N).toBeLessThan((0.6 * 1.06 * 1000 * N) / 14318181.8)
     }
   })
+
+  it('swings a drifting co-channel beat through zero and back', () => {
+    const steady = new RfState()
+    const drifting = new RfState()
+    let steadyLow = Infinity
+    let lo = Infinity
+    let hi = -Infinity
+    for (let f = 0; f < 60 * 120; f++) {
+      steadyLow = Math.min(steadyLow, steady.update(f, 0.42).rfCoCps)
+      const { rfCoCps } = drifting.update(f, 0.42, 4)
+      lo = Math.min(lo, rfCoCps)
+      hi = Math.max(hi, rfCoCps)
+    }
+    expect(steadyLow).toBeGreaterThan(0)
+    expect(lo).toBeLessThan(0)
+    expect(hi).toBeGreaterThan(2000 / 14318180)
+  })
 })
