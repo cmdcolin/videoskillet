@@ -1236,7 +1236,7 @@
   margin-left: var(--space-xs);
   font: inherit;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--fg4);
 }
 
 /* A touch screen has no key to press. */
@@ -1280,7 +1280,7 @@
   height: 0.55em;
   margin-right: 0.4em;
   border-radius: 50%;
-  background: var(--muted);
+  background: var(--fg4);
   vertical-align: 0.05em;
 }
 
@@ -1333,7 +1333,7 @@
 }
 
 .headDrawing text {
-  fill: var(--muted);
+  fill: var(--fg4);
   font-size: 7px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1487,7 +1487,7 @@
 
 .nowPlaying b {
   margin-right: 0.3em;
-  color: var(--muted, #9aa0a6);
+  color: var(--fg3);
   font-weight: 600;
 }
 

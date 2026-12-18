@@ -669,7 +669,7 @@
   align-items: baseline;
   gap: var(--space-md);
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--fg3);
   margin-bottom: 3px;
 }
 .vernierHead > :first-child {
@@ -677,7 +677,7 @@
 }
 .vernierClose {
   composes: bare from './ui.module.css';
-  color: var(--muted);
+  color: var(--fg4);
 }
 .vernierClose:hover {
   color: var(--fg);
@@ -711,5 +711,5 @@
 .vernierCents {
   text-align: right;
   font-size: var(--fs-xs);
-  color: var(--muted);
+  color: var(--fg3);
 }

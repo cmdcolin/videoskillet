@@ -25,6 +25,14 @@ function sourceFiles(dir: string): string[] {
   })
 }
 
+function cssFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const path = join(dir, e.name)
+    if (e.isDirectory()) return cssFiles(path)
+    return e.name.endsWith('.css') ? [path] : []
+  })
+}
+
 function siteFiles(dir = join(SRC, '..', 'site')): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
     const path = join(dir, e.name)
@@ -191,6 +199,40 @@ describe('css modules', () => {
       [...readers.matchAll(/var\(\s*(--[\w-]+)/g)].map(m => m[1]),
     )
     expect(declared.filter(t => !uses.has(t))).toEqual([])
+  })
+
+  // The reverse drift: a sheet reads a token that nothing declares. The
+  // declaration is invalid at computed-value time, so a colour inherits and a
+  // background or fill draws nothing, with no error anywhere. --muted was read
+  // in seven places this way. A `var()` with a fallback is exempt, and so is a
+  // property a component sets in an inline style, which shows up in TSX as the
+  // quoted name or as `--name:`.
+  it('reads no token nothing declares', () => {
+    const css = [
+      ...cssFiles(SRC),
+      join(SRC, '..', 'node_modules/skillet-shared/dist/tokens.css'),
+      join(SRC, '..', 'node_modules/skillet-shared/css/base.css'),
+    ].map(path => readFileSync(path, 'utf8'))
+    // Comments come out of the sheets only: in TSX a glob such as 'src/**/x'
+    // opens what the pattern reads as a comment and swallows the code after it.
+    const declarers = [
+      css.join('\n').replaceAll(/\/\*[\s\S]*?\*\//g, ''),
+      ...files.map(f => readFileSync(f, 'utf8')),
+    ].join('\n')
+    const declared = new Set(
+      [...declarers.matchAll(/['"`]?(--[\w-]+)['"`]?\s*[:,\]]/g)].map(
+        m => m[1],
+      ),
+    )
+    const undeclared = new Set(
+      css
+        .join('\n')
+        .replaceAll(/\/\*[\s\S]*?\*\//g, '')
+        .matchAll(/var\(\s*(--[\w-]+)\s*\)/g)
+        .map(m => m[1]!)
+        .filter(t => !declared.has(t)),
+    )
+    expect([...undeclared]).toEqual([])
   })
 
   // The third thing a stylesheet can drift from: a number some TypeScript is
