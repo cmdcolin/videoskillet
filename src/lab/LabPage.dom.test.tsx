@@ -261,8 +261,11 @@ describe('the pirate on your channel', () => {
   })
 })
 
-describe('the rack', () => {
-  test('keeps the chroma key running under video feedback', () => {
+describe('the session', () => {
+  const onTheSet = () =>
+    screen.getByRole('paragraph', { name: 'On the set' }).textContent
+
+  test('keeps the keyed dancer on the set under video feedback', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
     navigate('#story=feedback')
@@ -271,20 +274,54 @@ describe('the rack', () => {
     )
     expect(lab.engine?.getControls().bKey).toBe(1)
     expect(lab.engine?.getControls().cfbMix).toBeGreaterThan(0)
+    expect(onTheSet()).toMatch(/A\s*Nebula/)
+    expect(onTheSet()).toMatch(/B\s*ribbon/)
+  })
+
+  test('mounts only the experiment on screen', () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    navigate('#story=feedback')
+    expect(screen.queryByRole('radiogroup', { name: 'Deck B' })).toBeNull()
+  })
+
+  test('brings an experiment back with the settings it left', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    navigate('#story=chromakey')
+    navigate(
+      screen
+        .getByRole('link', { name: 'Video feedback' })
+        .getAttribute('href') ?? '',
+    )
     expect(
       screen
-        .getByRole('radio', { name: 'Nebula' })
+        .getByRole('radio', { name: 'comet tails' })
         .getAttribute('aria-checked'),
     ).toBe('true')
   })
 
-  test('takes a running experiment out from the sidebar', () => {
+  test('a click on the experiment on screen keeps its settings', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    fireEvent.click(screen.getByRole('link', { name: 'Video feedback' }))
+    expect(
+      screen
+        .getByRole('radio', { name: 'comet tails' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+  })
+
+  test('starts over from stock with deck B empty', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
     navigate('#story=feedback')
-    fireEvent.click(screen.getByRole('button', { name: 'Take Chroma key out' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(lab.engine?.getControls().bKey).toBe(0)
-    expect(screen.queryByRole('radio', { name: 'Nebula' })).toBeNull()
+    expect(onTheSet()).toMatch(/B\s*off/)
+    expect(location.hash).toBe('#story=feedback')
   })
 })
 

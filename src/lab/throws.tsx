@@ -1,7 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import styles from './lab.module.css'
-import { useOnScreen } from './onScreen'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
@@ -69,10 +68,8 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
     }, wait)
   }
 
-  const onScreen = useOnScreen()
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (!onScreen || typing(e.target) || e.metaKey || e.ctrlKey || e.altKey)
-      return
+    if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
     const key = e.key.toLowerCase()
     if (e.type === 'keyup') {
       const running = live.current?.throw

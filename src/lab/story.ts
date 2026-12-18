@@ -25,7 +25,11 @@ export interface Story {
   ownOnB?: boolean
   // The picture a story brings itself for input A. It goes on the set the
   // first time the story is opened, and stays a choice beside the stations.
-  backdrop?: { name: string; url: string }
+  backdrop?: {
+    name: string
+    url: string
+    credit: { title: string; author: string; url: string }
+  }
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }

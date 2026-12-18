@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
-import { useDrumMachine } from '../drumMachine'
+import { withDrums } from '../drumMachine'
 import {
   dropParam,
   flagCodec,
@@ -18,6 +18,7 @@ import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
 
+import type { Drums } from '../drumMachine'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
@@ -257,14 +258,13 @@ const patchFromHash = () =>
     PATCHES.findIndex(p => p.slug === readParam('patch')),
   )
 
-export function AudioglitchPanel({
+export const AudioglitchPanel = withDrums(function AudioglitchBooth({
   engine,
-  on,
   onWhack,
   onSoundFile,
-}: StoryProps) {
+  drums,
+}: StoryProps & { drums: Drums }) {
   const [chosen, setChosen] = useState(patchFromHash)
-  const drums = useDrumMachine(engine, on ? 1 : 0)
   const [fixed, setFixed] = useHashState('fix', flagCodec, false)
   const patch = PATCHES[chosen]!
   const fix = patch.fix
@@ -316,4 +316,4 @@ export function AudioglitchPanel({
       <Throws engine={engine} throws={THROWS} />
     </div>
   )
-}
+})

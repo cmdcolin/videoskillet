@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import {
+  createContext,
+  createElement,
+  use,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
@@ -7,6 +14,7 @@ import { bassHit, breakbeatLoop, technoLoop } from './techno'
 import { useHashState } from './useHashState'
 
 import type { Engine } from '../core/gpu/pipeline'
+import type { ComponentType } from 'react'
 
 export const TRACKS = [
   { name: 'Techno', make: technoLoop },
@@ -273,5 +281,27 @@ export function useDrumMachine(engine: Engine, level: number) {
       if (ready) void hit.play().catch(() => {})
       else hitWaiting.current = true
     },
+  }
+}
+
+export type Drums = ReturnType<typeof useDrumMachine>
+
+// The lab's own drum machine, which keeps playing as the reader moves from one
+// experiment to the next. An experiment rendered on its own gets a machine of
+// its own.
+export const DrumsContext = createContext<Drums | null>(null)
+
+export function withDrums<P extends { engine: Engine; on: boolean }>(
+  Inner: ComponentType<P & { drums: Drums }>,
+) {
+  function OwnDrums(props: P) {
+    const drums = useDrumMachine(props.engine, props.on ? 1 : 0)
+    return createElement(Inner, { ...props, drums })
+  }
+  return function WithLabDrums(props: P) {
+    const shared = use(DrumsContext)
+    return shared === null
+      ? createElement(OwnDrums, props)
+      : createElement(Inner, { ...props, drums: shared })
   }
 }

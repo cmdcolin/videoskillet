@@ -22,7 +22,6 @@ import {
   wear,
   wobble,
 } from '../looks'
-import { STACKED_AMOUNT, useStacked } from '../onScreen'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -291,12 +290,7 @@ const colourSurge = () => ({
 
 export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   const [chosen, setChosen] = useState(loopFromHash)
-  const stacked = useStacked()
-  const [amount, setAmount] = useHashState(
-    'fader',
-    numberCodec(0, 1),
-    stacked ? STACKED_AMOUNT : 1,
-  )
+  const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1)
   const patch = PATCHES[chosen]!
   const home = rest(patch)
   const [at, setAt] = useHashState('pad', padCodec(patch), home)

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { LabDrawing } from '../../ui/LabDiagram'
-import { useSecondPicture } from '../broadcast'
-import { ClipCredit } from '../footage'
+import { useDeckB } from '../deckB'
 import { onJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { anyTake } from '../shows'
@@ -15,16 +14,15 @@ import type { ReactNode } from 'react'
 
 const same = (controls: Controls) => controls
 
-export function SecondPicture({
-  engine,
-  channel,
-}: {
-  engine: Engine
-  channel: number
-}) {
-  const [take] = useState(anyTake)
-  useSecondPicture(engine, channel, take)
-  return <ClipCredit channel={channel} take={take} />
+// A second station on deck B, put there when the experiment opens on an empty
+// deck B. Once there it is the lab's, and stays when the reader moves on.
+export function useSecondStation(channel: number | undefined) {
+  const deck = useDeckB()
+  useEffect(() => {
+    if (channel !== undefined && deck.spec === null)
+      deck.set({ kind: 'station', channel, take: anyTake() })
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
 }
 
 type Bench = {
@@ -49,6 +47,7 @@ export function DrawingBench({
   children,
 }: Bench) {
   const [from] = useState(() => benchFromHash(start))
+  useSecondStation(second)
 
   useEffect(() => {
     engine.applyControls(adapt(from))
@@ -58,9 +57,6 @@ export function DrawingBench({
 
   return (
     <div className={styles.drawing}>
-      {second === undefined ? null : (
-        <SecondPicture engine={engine} channel={second} />
-      )}
       <LabDrawing
         name={name}
         start={start}

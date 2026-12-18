@@ -1,4 +1,4 @@
-const PAGE_KEYS = ['set', 'code', 'show']
+const PAGE_KEYS = ['set', 'code', 'show', 'sound']
 
 const paramsOf = (hash: string) => new URLSearchParams(hash.slice(1))
 
@@ -13,9 +13,35 @@ export const hashWith = (name: string, value: string) => {
 export const writeParam = (name: string, value: string) =>
   history.replaceState(null, '', hashWith(name, value))
 
+// What each experiment last left in the address bar, so going back to it puts
+// its settings back: the experiment then shows what it set up on the board.
+const remembered = new Map<string, URLSearchParams>()
+
+// Called with the address the page is leaving.
+export const rememberStory = (url: string) => {
+  const params = paramsOf(new URL(url).hash)
+  const story = params.get('story')
+  if (story === null) return
+  // Writes still queued for the story being left belong to it.
+  if (queuedFor === story) {
+    for (const [name, value] of queued) {
+      if (value === null) params.delete(name)
+      else params.set(name, value)
+    }
+    queued.clear()
+    clearTimeout(timer)
+    timer = undefined
+  }
+  for (const key of ['story', ...PAGE_KEYS]) params.delete(key)
+  remembered.set(story, params)
+}
+
+export const forgetStories = () => remembered.clear()
+
 export const storyHash = (id: string) => {
   const kept = paramsOf(location.hash)
   const params = new URLSearchParams({ story: id })
+  for (const [key, value] of remembered.get(id) ?? []) params.set(key, value)
   for (const key of PAGE_KEYS) {
     const value = kept.get(key)
     if (value !== null) params.set(key, value)
@@ -54,6 +80,20 @@ const flush = () => {
 }
 
 addEventListener('pagehide', flush)
+
+// Writes what is queued now, so the address the page leaves has it.
+export const flushParams = () => flush()
+
+// The experiment with none of its own settings, for starting over.
+export const bareStoryHash = (id: string) => {
+  const kept = paramsOf(location.hash)
+  const params = new URLSearchParams({ story: id })
+  for (const key of PAGE_KEYS) {
+    const value = kept.get(key)
+    if (value !== null) params.set(key, value)
+  }
+  return `#${params}`
+}
 
 export const keepParam = (name: string, value: string | null) => {
   if (timer === undefined) {

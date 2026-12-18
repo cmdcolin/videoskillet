@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 
 import { CONTROL_KEYS } from '../core/controls'
 import { keepParamAs, readParamAs } from './hashParams'
-import { useOnScreen } from './onScreen'
 
 import type { Controls } from '../core/controls'
 import type { Codec } from './hashParams'
@@ -10,19 +9,11 @@ import type { Codec } from './hashParams'
 // State that starts from the hash param `name` and writes each change back to
 // it, so the address bar always links to what is on screen. A hash that changes
 // under the page, from Back, Forward or an edited address, sets the state too.
-// An experiment running behind the one on screen keeps its state and leaves the
-// hash alone, and writes its state back when it comes on screen again.
 export function useHashState<T>(name: string, codec: Codec<T>, fallback: T) {
   const [value, setValue] = useState(() => readParamAs(name, codec, fallback))
   const mounted = useRef(false)
-  const onScreen = useOnScreen()
-  const shown = useRef(onScreen)
-  useEffect(() => {
-    shown.current = onScreen
-  }, [onScreen])
   useEffect(() => {
     const follow = () => {
-      if (!shown.current) return
       const asked = readParamAs(name, codec, fallback)
       setValue(now => (codec.write(now) === codec.write(asked) ? now : asked))
     }
@@ -31,10 +22,10 @@ export function useHashState<T>(name: string, codec: Codec<T>, fallback: T) {
     // oxlint-disable-next-line react/exhaustive-deps
   }, [name])
   useEffect(() => {
-    if (mounted.current && onScreen) keepParamAs(name, codec, fallback, value)
+    if (mounted.current) keepParamAs(name, codec, fallback, value)
     mounted.current = true
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [value, onScreen])
+  }, [value])
   return [value, setValue] as const
 }
 

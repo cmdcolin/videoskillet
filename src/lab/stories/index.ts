@@ -1,7 +1,7 @@
 import { AudioglitchPanel } from './audioglitch'
 import { CameraPanel, CameraStage } from './camera'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
-import { NEBULA_URL } from './chromakeyClips'
+import { NEBULA_CREDIT, NEBULA_URL } from './chromakeyClips'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
@@ -54,7 +54,7 @@ export const STORIES: readonly Story[] = [
     group: 'Studio equipment',
     Panel: ChromakeyPanel,
     Stage: ChromakeyStage,
-    backdrop: { name: 'Nebula', url: NEBULA_URL },
+    backdrop: { name: 'Nebula', url: NEBULA_URL, credit: NEBULA_CREDIT },
   },
   {
     id: 'audioglitch',

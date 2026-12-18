@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
@@ -8,8 +8,7 @@ import {
   PatchBench,
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
-import { SUFFIX, useForeground } from '../broadcast'
-import { cutOutPerson } from '../cutout'
+import { useDeckB } from '../deckB'
 import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -18,20 +17,15 @@ import { useNotice } from '../notice'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
-import { CLIPS, NEBULA_CREDIT } from './chromakeyClips'
+import { CLIPS } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
-import { Credit } from './photoCredits'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
-import type { Cutter } from '../cutout'
+import type { CutBy } from '../deckB'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
-
-const LAB = 'https://myloveydove.com/videoskillet/lab'
-
-type Clip = (typeof CLIPS)[number]
 
 const OWN = ['your file', 'your camera']
 const FILE = CLIPS.length
@@ -253,26 +247,8 @@ const colourLockSlipped = () => ({
   scDetuneKHz: either() * between(0.08, 0.2),
 })
 
-function useCamera() {
-  const [stream, setStream] = useState<MediaStream | null>(null)
-  const notice = useNotice()
-
-  useEffect(() => () => stream?.getTracks().forEach(t => t.stop()), [stream])
-
-  const open = () => {
-    if (!window.isSecureContext) notice(NEEDS_SECURE)
-    else
-      navigator.mediaDevices
-        .getUserMedia({ video: true })
-        .then(setStream, () => notice(CAMERA_FAILED))
-  }
-
-  return { stream, open, close: () => setStream(null) }
-}
-
 type Backing = ReturnType<typeof backingOf>
 
-type CutBy = 'person' | 'colour'
 const CUT_BY: readonly CutBy[] = ['person', 'colour']
 
 const sampled = (video: HTMLVideoElement) => {
@@ -301,8 +277,6 @@ const CLIP_KEY = {
 
 const PERSON_KEY = { bKeySource: 1, bKeyClip: 0.6, bKeySoft: 0.02 }
 
-type Cutout = 'loading' | 'ready' | 'failed'
-
 const PERSON_READINGS = {
   loading:
     'Loading the person cutout, about 4.5 MB. Deck B shows the picture whole until it arrives.',
@@ -315,51 +289,38 @@ const PERSON_READINGS = {
 const reading = ({ hueDeg, saturation }: Backing) =>
   `The keyer took its backing from the edges of your picture: hue ${hueDeg}°, saturation ${saturation.toFixed(2)}.${saturation < NEARLY_GREY ? ' That is nearly grey, so the picture’s noise flickers in and out of the key. Cut by person needs no backing.' : ''}`
 
-interface Cut {
-  by: CutBy
-  backing: Backing | null
-}
-
-function DeckB({
-  video,
-  camera,
-  clip,
+function DeckBChoice({
+  backing,
+  onBacking,
   onClip,
-  file,
-  onFile,
-  cut,
-  onCut,
-  cutout,
   patchBench,
 }: {
-  video: HTMLVideoElement
-  camera: ReturnType<typeof useCamera>
-  clip: Clip
-  onClip: (clip: Clip) => void
-  file: string | null
-  onFile: (file: string | null) => void
-  cut: Cut
-  onCut: (cut: Cut) => void
-  cutout: Cutout
+  backing: Backing | null
+  onBacking: (backing: Backing | null) => void
+  onClip: (clip: number) => void
   patchBench: (patch: Partial<Controls>) => void
 }) {
+  const deck = useDeckB()
+  const { spec, video } = deck
+  const notice = useNotice()
   const [sampling, setSampling] = useState(0)
   const input = useRef<HTMLInputElement>(null)
-  const live = camera.stream !== null
-  const own = live || file !== null
+  const own = spec?.kind === 'camera' || spec?.kind === 'file' ? spec : null
+  const cutBy: CutBy = own?.cut ?? 'person'
 
   useEffect(() => {
     let timer = 0
     const sample = () => {
-      const found = video.videoWidth > 0 ? sampled(video) : null
+      const found =
+        video !== null && video.videoWidth > 0 ? sampled(video) : null
       if (found === null) timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
       else {
         patchBench(keyedTo(found))
-        onCut({ by: 'colour', backing: found })
+        onBacking(found)
       }
     }
-    if (own) {
-      if (cut.by === 'person') patchBench(PERSON_KEY)
+    if (own !== null) {
+      if (own.cut === 'person') patchBench(PERSON_KEY)
       else {
         patchBench({ ...HUE_KEY, bKeyClip: START.bKeyClip })
         timer = window.setTimeout(sample, SAMPLE_RETRY_MS)
@@ -367,7 +328,19 @@ function DeckB({
     }
     return () => clearTimeout(timer)
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [camera.stream, file, cut.by, sampling])
+  }, [own, video, sampling])
+
+  const openCamera = () => {
+    if (!window.isSecureContext) notice(NEEDS_SECURE)
+    else
+      navigator.mediaDevices.getUserMedia({ video: true }).then(
+        stream => {
+          onBacking(null)
+          deck.set({ kind: 'camera', stream, cut: cutBy })
+        },
+        () => notice(CAMERA_FAILED),
+      )
+  }
 
   return (
     <>
@@ -377,23 +350,19 @@ function DeckB({
           options={[...CLIPS.map(c => c.label), ...OWN]}
           focusOnly={[FILE, CAMERA]}
           pressed={index =>
-            live
+            spec?.kind === 'camera'
               ? index === CAMERA
-              : file !== null
+              : spec?.kind === 'file'
                 ? index === FILE
-                : CLIPS[index] === clip
+                : spec?.kind === 'clip' && spec.clip === index
           }
           onPick={index => {
-            const picked = CLIPS[index]
             if (index === FILE) input.current?.click()
-            else if (picked === undefined) {
-              onFile(null)
-              camera.open()
-            } else {
-              camera.close()
-              onFile(null)
-              onClip(picked)
-              onCut({ by: cut.by, backing: null })
+            else if (index === CAMERA) openCamera()
+            else {
+              onClip(index)
+              onBacking(null)
+              deck.set({ kind: 'clip', clip: index })
               patchBench(CLIP_KEY)
             }
           }}
@@ -409,26 +378,32 @@ function DeckB({
           const picked = e.currentTarget.files?.[0]
           e.currentTarget.value = ''
           if (picked !== undefined) {
-            camera.close()
-            onCut({ by: cut.by, backing: null })
-            onFile(URL.createObjectURL(picked))
+            onBacking(null)
+            deck.set({
+              kind: 'file',
+              url: URL.createObjectURL(picked),
+              cut: cutBy,
+            })
           }
         }}
       />
-      {own && (
+      {own !== null && (
         <>
           <LabChoice
             name="Cut by"
             options={CUT_BY}
-            pressed={index => CUT_BY[index] === cut.by}
-            onPick={index => onCut({ by: CUT_BY[index]!, backing: null })}
+            pressed={index => CUT_BY[index] === cutBy}
+            onPick={index => {
+              onBacking(null)
+              deck.set({ ...own, cut: CUT_BY[index]! })
+            }}
           />
           <p className={styles.padReading}>
-            {cut.by === 'person'
-              ? PERSON_READINGS[cutout]
-              : cut.backing !== null && (
+            {cutBy === 'person'
+              ? PERSON_READINGS[deck.cutout]
+              : backing !== null && (
                   <>
-                    {reading(cut.backing)}{' '}
+                    {reading(backing)}{' '}
                     <button
                       type="button"
                       onClick={() => setSampling(count => count + 1)}
@@ -544,98 +519,33 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
     },
     [],
   )
-  const camera = useCamera()
+  const deck = useDeckB()
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
-  const clip = CLIPS[clipAt]!
-  const [cut, setCut] = useState<Cut>({ by: 'person', backing: null })
-  const [file, setFile] = useState<string | null>(null)
-  const own = camera.stream ?? file
-  const [cutout, setCutout] = useState<{
-    of: typeof own
-    state: Cutout
-  }>({ of: null, state: 'loading' })
-  const cutter = useMemo<Cutter | null>(
-    () =>
-      own !== null && cut.by === 'person'
-        ? (video, onFrame, onFail) => {
-            let told = false
-            return cutOutPerson(
-              video,
-              canvas => {
-                if (!told) setCutout({ of: own, state: 'ready' })
-                told = true
-                onFrame(canvas)
-              },
-              () => {
-                setCutout({ of: own, state: 'failed' })
-                onFail()
-              },
-            ).catch((e: unknown) => {
-              setCutout({ of: own, state: 'failed' })
-              throw e
-            })
-          }
-        : null,
-    [own, cut.by],
-  )
-  const video = useForeground(
-    engine,
-    own ?? `${LAB}/${clip.file}${SUFFIX}`,
-    cutter,
-  )
+  const [backing, setBacking] = useState<Backing | null>(null)
   useEffect(() => {
+    if (deck.spec === null) deck.set({ kind: 'clip', clip: clipAt })
     const mod = linkedMod()
     if (mod.length > 0) engine.setModSlots([...mod])
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
   useEffect(() => {
     engine.retakeFreeze()
-  }, [engine, own, clip])
-  useEffect(
-    () => () => {
-      if (file !== null) URL.revokeObjectURL(file)
-    },
-    [file],
-  )
-  const credits = (
-    <>
-      {own === null && (
-        <span>
-          {clip.credit.what} <a href={clip.credit.href}>{clip.credit.title}</a>{' '}
-          by {clip.credit.by},{' '}
-          <a href={clip.credit.licenceHref}>{clip.credit.licence}</a>, cut out
-          with a matting model and set against a lit green backing.
-        </span>
-      )}{' '}
-      <span>
-        Cosmic Cliffs in the Carina Nebula:{' '}
-        <a href={NEBULA_CREDIT.url}>{NEBULA_CREDIT.author}</a>
-      </span>
-    </>
-  )
+  }, [engine, deck.spec])
   return (
     <>
       <DrawingBench
         engine={engine}
         name="chromakey"
-        start={
-          cut.backing === null ? START : { ...START, ...keyedTo(cut.backing) }
-        }
+        start={backing === null ? START : { ...START, ...keyedTo(backing) }}
         resets={RESETS}
         adapt={withPlace}
       >
         <PatchBench>
           {patchBench => (
-            <DeckB
-              video={video}
-              camera={camera}
-              clip={clip}
-              onClip={picked => setClipAt(CLIPS.indexOf(picked))}
-              file={file}
-              onFile={setFile}
-              cut={cut}
-              onCut={setCut}
-              cutout={cutout.of === own ? cutout.state : 'loading'}
+            <DeckBChoice
+              backing={backing}
+              onBacking={setBacking}
+              onClip={setClipAt}
               patchBench={patchBench}
             />
           )}
@@ -673,7 +583,6 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
           )}
         </PatchBench>
       </DrawingBench>
-      <Credit>{credits}</Credit>
     </>
   )
 }

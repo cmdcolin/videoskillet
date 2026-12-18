@@ -9,7 +9,8 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CreditsLine } from '../creditsLine'
-import { fakeEngine, storyProps } from '../fakeEngine'
+import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
+import { WithDeckB } from '../testDeck'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
 
 import type { Cutter } from '../cutout'
@@ -58,7 +59,9 @@ const opened = () => {
   document.body.append(credits)
   render(
     <CreditsLine value={credits}>
-      <ChromakeyPanel {...storyProps(engine)} />
+      <WithDeckB engine={asEngine(engine)}>
+        <ChromakeyPanel {...storyProps(engine)} />
+      </WithDeckB>
     </CreditsLine>,
   )
   return engine
@@ -365,11 +368,12 @@ describe('the chroma key story', () => {
     document.body.append(credits)
     render(
       <CreditsLine value={credits}>
-        <ChromakeyPanel {...storyProps(fakeEngine())} />
+        <WithDeckB engine={asEngine(fakeEngine())}>
+          <ChromakeyPanel {...storyProps(fakeEngine())} />
+        </WithDeckB>
       </CreditsLine>,
     )
     expect(credits.textContent).toMatch(/Ribbon gymnast from/)
-    expect(credits.textContent).toMatch(/Cosmic Cliffs/)
     credits.remove()
   })
 
@@ -400,7 +404,9 @@ describe('dragging deck B', () => {
     document.body.append(credits)
     render(
       <CreditsLine value={credits}>
-        <ChromakeyPanel {...storyProps(engine)} />
+        <WithDeckB engine={asEngine(engine)}>
+          <ChromakeyPanel {...storyProps(engine)} />
+        </WithDeckB>
         <ChromakeyStage {...storyProps(engine)} />
       </CreditsLine>,
     )

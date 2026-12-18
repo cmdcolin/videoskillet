@@ -1464,36 +1464,26 @@
   font-size: var(--fs-xs);
 }
 
-.onScreen {
-  display: contents;
+.nowPlaying {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em var(--space-lg);
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs-sm);
 }
 
-.behind {
-  display: none;
+.nowPlaying b {
+  margin-right: 0.3em;
+  color: var(--muted, #9aa0a6);
+  font-weight: 600;
 }
 
-.storyItem {
-  position: relative;
-}
-
-.racked {
-  position: absolute;
-  top: 50%;
-  right: 8px;
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--accent, #6fcf97);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.racked:hover,
-.racked:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+.startOver {
+  padding: 0.15em 0.6em;
+  font-size: var(--fs-xs);
 }
 
 .dragStage {

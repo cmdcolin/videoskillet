@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { ResetButton } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
-import { useDrumMachine } from '../drumMachine'
+import { withDrums } from '../drumMachine'
 import { numberCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
@@ -10,6 +10,7 @@ import { useHashState } from '../useHashState'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { ModSource } from '../../core/signal/modstate'
+import type { Drums } from '../drumMachine'
 import type { Codec } from '../hashParams'
 import type { StoryProps } from '../story'
 import type { CSSProperties, KeyboardEvent } from 'react'
@@ -229,8 +230,11 @@ const STEPS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [1, 0],
 }
 
-export function PinmatrixPanel({ engine, on, onWhack }: StoryProps) {
-  const drums = useDrumMachine(engine, on ? 1 : 0)
+export const PinmatrixPanel = withDrums(function PinmatrixBooth({
+  engine,
+  onWhack,
+  drums,
+}: StoryProps & { drums: Drums }) {
   const [pins, setPins] = useHashState('pins', pinsCodec, START_PINS)
   const [rates, setRates] = useHashState('rates', ratesCodec, START_RATES)
   const [depth, setDepth] = useHashState('depth', numberCodec(0, 1.5), 1)
@@ -372,4 +376,4 @@ export function PinmatrixPanel({ engine, on, onWhack }: StoryProps) {
       />
     </div>
   )
-}
+})

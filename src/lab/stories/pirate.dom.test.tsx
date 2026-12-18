@@ -10,6 +10,7 @@ import {
   STATION_TOWER,
 } from '../cochannel'
 import { fakeEngine, storyProps } from '../fakeEngine'
+import { WithDeckB } from '../testDeck'
 import { PiratePanel } from './pirate'
 
 import type { Ears } from '../aerial'
@@ -39,10 +40,15 @@ afterEach(() => {
 const open = (ears: Ears = EARS_AT_REST, own: Picture | null = null) => {
   const engine = fakeEngine()
   const props = (at: Ears) => storyProps(engine, { ears: at, own })
-  const view = render(<PiratePanel {...props(ears)} />)
+  const panel = (at: Ears) => (
+    <WithDeckB engine={props(at).engine}>
+      <PiratePanel {...props(at)} />
+    </WithDeckB>
+  )
+  const view = render(panel(ears))
   return {
     engine,
-    aim: (at: Ears) => view.rerender(<PiratePanel {...props(at)} />),
+    aim: (at: Ears) => view.rerender(panel(at)),
   }
 }
 
