@@ -51,23 +51,17 @@
     <div class="controls">
       <label for="patch">Patch</label>
       <select id="patch">
-        <option value="0" selected>Delay line</option>
-        <option value="1">Rings</option>
-        <option value="2">False sync</option>
-        <option value="3">Bars</option>
+        <option value="0" selected>Sway</option>
+        <option value="1">Torn bands</option>
+        <option value="2">Crushed bars</option>
+        <option value="3">Contours</option>
+        <option value="4">Colour fields</option>
+        <option value="5">Heat map</option>
       </select>
-      <label for="shape">Shape</label>
-      <select id="shape">
-        <option value="2" selected>Disc</option>
-        <option value="1">Diamond</option>
-        <option value="3">Box</option>
-      </select>
-      <label for="disc">Disc size</label>
-      <input id="disc" type="range" min="0" max="1" step="0.01" value="0.5" />
-      <label for="trails">Colour loop</label>
-      <input id="trails" type="range" min="0" max="1" step="0.01" value="0.7" />
     </div>
-    <p id="status"></p>
+    <p id="status">
+      Drag on the picture. Across and up are two knobs of the chosen patch.
+    </p>
 
     <script type="module">
       import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
@@ -75,21 +69,19 @@
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
-      // The mixer's colour loop that keeps the turned hue on the screen,
-      // with the disc parked right of centre and a little above it.
-      const START = {
+      // The set turned up for the synth's colour.
+      const VIVID = { chromaGain: 2.2, crtSat: 1.3, noiseIre: 1.2 }
+
+      // The mixer's colour loop a little over unity, behind the patches that
+      // want the hue they turn to pile up.
+      const LOOP = {
         cfbMix: 0.88,
         cfbLines: 2,
-        chromaGain: 2.2,
-        crtSat: 1.3,
-        noiseIre: 1.2,
+        ...VIVID,
         cfbGenlock: 1,
-        cfbGain: 1.224,
+        cfbGain: 1.11,
         cfbDelayUs: 0.419,
         cfbReturn: 1,
-        synthShapeX: 0.3,
-        synthShapeY: -0.25,
-        synthShapeSize: 5.75,
       }
 
       // The loop's delay walks a little, so the hues it returns keep moving.
@@ -105,55 +97,139 @@
         },
       ]
 
-      // Each patch names every box the disc can drive, so a change of patch
-      // takes the last one out.
+      // Every control a patch sets, at rest, so a change of patch takes the
+      // last one out.
       const CLEAR = {
-        synthBSrc: 2,
-        synthAHz: 0,
+        synthAHz: 15834,
+        synthBHz: 60,
+        synthDriftPct: 0,
+        synthJitterUs: 0,
         synthShape: 2,
-        synthMix: 3,
+        synthMix: 0,
         synthLevel: 1,
-        synthShapeFold: 1,
-        synthDirt: 0,
         synthDelayUs: 0,
-        synthSyncIre: 0,
-        syncSlicer: 0,
+        synthVca: 0,
+        synthOver: 0,
+        synthColor: 0,
+        synthHueDeg: 0,
+        synthFm: 0,
+        synthColorSrc: 0,
+        synthColorSoftPx: 0,
+        demodMHz: 0.6,
+        lumaPeak: 0,
+        chromaGain: 1,
+        crtSat: 1,
+        noiseIre: 0,
+        cfbMix: 0,
+        cfbLines: 0,
+        cfbGain: 1,
+        cfbDelayUs: 0.15,
+        cfbReturn: 0,
+        cfbGenlock: 0,
       }
 
+      // Each patch is the whole picture, and the stick plays two of its knobs:
+      // `across` left to right and `up` bottom to top.
       const PATCHES = [
-        { name: 'delay line', patch: { ...CLEAR, synthDelayUs: 2 } },
         {
-          name: 'rings',
-          patch: {
-            ...CLEAR,
-            synthMix: 1,
-            synthLevel: -1,
-            synthShapeFold: 5,
-            synthDelayUs: 1.5,
-          },
+          name: 'sway',
+          patch: { ...VIVID, synthDriftPct: 3, synthJitterUs: 8 },
+          across: { key: 'synthAHz', min: 30, max: 240, log: true },
+          up: { key: 'synthDelayUs', min: 2, max: 12 },
+          loop: true,
         },
         {
-          name: 'false sync',
-          patch: { ...CLEAR, synthDirt: 0.5, synthSyncIre: 45, syncSlicer: 2 },
-        },
-        {
-          name: 'bars',
+          name: 'torn bands',
           patch: {
-            ...CLEAR,
-            synthMix: 1,
-            synthAHz: 31498,
+            ...VIVID,
+            synthBHz: 15770,
             synthShape: 0,
-            synthLevel: -1,
-            synthDelayUs: 3,
+            synthMix: 3,
+            synthJitterUs: 12,
+            synthDriftPct: 3,
           },
+          across: { key: 'synthAHz', min: 15800, max: 64000, log: true },
+          up: { key: 'synthDelayUs', min: 0.8, max: 3 },
+          loop: true,
+        },
+        {
+          name: 'crushed bars',
+          patch: {
+            ...VIVID,
+            synthDriftPct: 2,
+            synthJitterUs: 8,
+            synthShape: 3,
+          },
+          across: { key: 'synthAHz', min: 15500, max: 16300 },
+          up: { key: 'synthVca', min: 0.4, max: 1 },
+          loop: true,
+        },
+        {
+          name: 'contours',
+          patch: {
+            ...VIVID,
+            synthOver: 0.6,
+            synthShape: 1,
+            synthAHz: 32000,
+            synthColor: 0.75,
+            synthLevel: 1.4,
+            lumaPeak: 1.1,
+          },
+          across: { key: 'synthFm', min: 50000, max: 160000, log: true },
+          up: { key: 'synthHueDeg', min: 0, max: 360 },
+          loop: false,
+        },
+        {
+          name: 'colour fields',
+          patch: {
+            synthOver: 0.8,
+            synthMix: 2,
+            synthShape: 1,
+            synthColor: 1,
+            synthLevel: 1.8,
+            synthHueDeg: 180,
+            demodMHz: 0.4,
+            chromaGain: 4,
+            crtSat: 1.6,
+          },
+          across: { key: 'synthAHz', min: 8, max: 120, log: true },
+          up: { key: 'synthBHz', min: 8, max: 120, log: true },
+          loop: false,
+        },
+        {
+          name: 'heat map',
+          patch: {
+            synthOver: 0.9,
+            synthColor: 1,
+            synthColorSrc: 1,
+            demodMHz: 0.4,
+            chromaGain: 3,
+            crtSat: 1.6,
+          },
+          across: { key: 'synthHueDeg', min: 0, max: 360 },
+          up: { key: 'synthColorSoftPx', min: 0, max: 30 },
+          loop: false,
         },
       ]
 
+      // The stick runs from -1 to 1 across the picture and down it.
+      const HOME = { x: 0, y: 0 }
+
+      const along = ({ min, max, log }, t) =>
+        log ? min * (max / min) ** t : min + (max - min) * t
+
+      const playAt = (p, at) => ({
+        [p.across.key]: along(p.across, (at.x + 1) / 2),
+        [p.up.key]: along(p.up, (1 - at.y) / 2),
+      })
+
+      const look = (p, at) => ({
+        controls: { ...(p.loop ? LOOP : {}), ...p.patch, ...playAt(p, at) },
+        mod: p.loop ? MOD : [],
+      })
+
       const canvas = document.getElementById('screen')
       const patch = document.getElementById('patch')
-      const shape = document.getElementById('shape')
-      const disc = document.getElementById('disc')
-      const trails = document.getElementById('trails')
       const status = document.getElementById('status')
 
       const video = document.createElement('video')
@@ -178,29 +254,23 @@
       })
       engine.setVideoSource(video)
 
-      const knobs = () => ({
-        synthShapeSize: 9 - 6.5 * Number(disc.value),
-        cfbMix: 0.88 * Math.min(1, Number(trails.value) * 3),
-        cfbGain: 1 + 0.32 * Number(trails.value),
-      })
-      const repatch = () =>
-        engine.applyControls({
-          ...PATCHES[Number(patch.value)].patch,
-          synthBSrc: Number(shape.value),
-          ...knobs(),
-        })
-      engine.applyControls(START)
-      engine.setModSlots(MOD)
+      let at = HOME
+      const chosen = () => PATCHES[Number(patch.value)]
+      const repatch = () => {
+        const { controls, mod } = look(chosen(), at)
+        engine.applyControls({ ...CLEAR, ...controls })
+        engine.setModSlots(mod)
+      }
       repatch()
 
-      // The disc's centre runs from -1 to 1 across the picture and down it.
       let held = false
       const steer = e => {
         const r = canvas.getBoundingClientRect()
-        engine.applyControls({
-          synthShapeX: ((e.clientX - r.left) / r.width) * 2 - 1,
-          synthShapeY: ((e.clientY - r.top) / r.height) * 2 - 1,
-        })
+        at = {
+          x: ((e.clientX - r.left) / r.width) * 2 - 1,
+          y: ((e.clientY - r.top) / r.height) * 2 - 1,
+        }
+        engine.applyControls(playAt(chosen(), at))
       }
       canvas.addEventListener('pointerdown', e => {
         canvas.setPointerCapture(e.pointerId)
@@ -214,9 +284,6 @@
       canvas.addEventListener('pointercancel', () => (held = false))
 
       patch.addEventListener('change', repatch)
-      shape.addEventListener('change', repatch)
-      disc.addEventListener('input', () => engine.applyControls(knobs()))
-      trails.addEventListener('input', () => engine.applyControls(knobs()))
     </script>
   </body>
 </html>

@@ -79,11 +79,10 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   joystick: {
-    opens: '{ controls: { ...START, ...PATCHES[0].patch }, mod: MOD }',
+    opens: 'look(PATCHES[0], HOME)',
     choices: {
       names: 'PATCHES.map(p => p.name)',
-      state: i =>
-        `{ controls: { ...START, ...PATCHES[${i}].patch }, mod: MOD }`,
+      state: i => `look(PATCHES[${i}], HOME)`,
     },
   },
   loosecable: {

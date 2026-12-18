@@ -46,54 +46,47 @@ const fakeFrames = () =>
   })
 
 describe('the video synth joystick', () => {
-  test('opens on the delay line with the disc right of centre', () => {
+  test('opens on the sway with the stick in the middle of both knobs', () => {
     const c = open().getControls()
-    expect(c.synthDelayUs).toBe(2)
-    expect(c.synthBSrc).toBe(2)
-    expect(c.synthShapeX).toBeCloseTo(0.3)
+    expect(c.synthAHz).toBeCloseTo(30 * Math.sqrt(8))
+    expect(c.synthDelayUs).toBeCloseTo(7)
+    expect(c.synthBSrc).toBe(0)
     expect(c.cfbMix).toBeGreaterThan(0.8)
   })
 
-  test('puts the disc wherever the picture is grabbed and dragged', () => {
+  test('turns the two knobs wherever the picture is grabbed and dragged', () => {
     const engine = open()
-    grab(100, 225)
-    expect(engine.getControls().synthShapeX).toBeCloseTo(-0.5)
-    expect(engine.getControls().synthShapeY).toBeCloseTo(0.5)
+    grab(0, 300)
+    expect(engine.getControls().synthAHz).toBeCloseTo(30)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(2)
     fireEvent.pointerMove(stick(), { clientX: 400, clientY: 0, pointerId: 1 })
-    expect(engine.getControls().synthShapeX).toBeCloseTo(1)
-    expect(engine.getControls().synthShapeY).toBeCloseTo(-1)
+    expect(engine.getControls().synthAHz).toBeCloseTo(240)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(12)
     fireEvent.pointerUp(stick(), { pointerId: 1 })
     fireEvent.pointerMove(stick(), { clientX: 200, clientY: 150, pointerId: 1 })
-    expect(engine.getControls().synthShapeX).toBeCloseTo(1)
+    expect(engine.getControls().synthAHz).toBeCloseTo(240)
   })
 
-  test('keeps the disc where it is when the patch changes', () => {
+  test('plays the next patch from where the stick is and lets go of the last', () => {
     const engine = open()
-    grab(100, 225)
-    fireEvent.click(screen.getByRole('radio', { name: 'false sync' }))
+    grab(400, 0)
+    fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 1000 })
+    fireEvent.click(screen.getByRole('radio', { name: 'contours' }))
     const c = engine.getControls()
-    expect(c.synthSyncIre).toBe(45)
+    expect(c.synthFm).toBeCloseTo(160000)
+    expect(c.synthHueDeg).toBeCloseTo(360)
     expect(c.synthDelayUs).toBe(0)
-    expect(c.synthShapeX).toBeCloseTo(-0.5)
+    expect(c.cfbMix).toBe(0)
+    expect(screen.queryByText(/how close the contour lines run/)).not.toBe(null)
   })
 
-  test('moves the disc with the arrow keys', () => {
+  test('moves the stick with the arrow keys', () => {
     const engine = open()
-    fireEvent.keyDown(stick(), { key: 'ArrowLeft' })
-    expect(engine.getControls().synthShapeX).toBeCloseTo(0.25)
+    fireEvent.keyDown(stick(), { key: 'ArrowUp' })
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(7.25)
   })
 
-  test('takes the trails out at the bottom of the fader', () => {
-    const engine = open()
-    act(() => {
-      fireEvent.change(screen.getByLabelText('Colour loop'), {
-        target: { value: '0' },
-      })
-    })
-    expect(engine.getControls().cfbMix).toBe(0)
-  })
-
-  test('throws the disc when the hand lets go mid-move', () => {
+  test('throws the stick when the hand lets go mid-move', () => {
     fakeFrames()
     const engine = open()
     grab(200, 150, 0)
@@ -104,40 +97,18 @@ describe('the video synth joystick', () => {
       timeStamp: 40,
     })
     fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 40 })
-    const letGo = engine.getControls().synthShapeX
+    const letGo = engine.getControls().synthAHz
     frames(10)
-    expect(engine.getControls().synthShapeX).toBeGreaterThan(letGo + 0.2)
+    expect(engine.getControls().synthAHz).toBeGreaterThan(letGo * 1.2)
     expect(stick().dataset.flying).toBe('true')
   })
 
-  test('leaves the disc where a still hand lets go', () => {
+  test('leaves the stick where a still hand lets go', () => {
     fakeFrames()
     const engine = open()
     grab(200, 150, 0)
     fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 500 })
     frames(10)
-    expect(engine.getControls().synthShapeX).toBeCloseTo(0)
-  })
-
-  test('blooms rings while the disc is held still, and folds them away after', () => {
-    fakeFrames()
-    const engine = open()
-    grab(200, 150)
-    frames(60)
-    expect(engine.getControls().synthShapeFold).toBeGreaterThan(2)
-    fireEvent.pointerUp(stick(), { pointerId: 1 })
-    frames(60)
-    expect(engine.getControls().synthShapeFold).toBe(1)
-  })
-
-  test('changes the shape and keeps it across patches', () => {
-    const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'box' }))
-    expect(engine.getControls().synthBSrc).toBe(3)
-    fireEvent.click(screen.getByRole('radio', { name: 'bars' }))
-    const c = engine.getControls()
-    expect(c.synthBSrc).toBe(3)
-    expect(c.synthAHz).toBeGreaterThan(31468)
-    expect(c.synthDelayUs).toBe(3)
+    expect(engine.getControls().synthAHz).toBeCloseTo(30 * Math.sqrt(8))
   })
 })

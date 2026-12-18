@@ -44,7 +44,15 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'joystick',
-    owns: ['synth*', 'cfb*', 'chromaGain', 'crtSat', 'noiseIre', 'syncSlicer'],
+    owns: [
+      'synth*',
+      'cfb*',
+      'chromaGain',
+      'crtSat',
+      'noiseIre',
+      'demodMHz',
+      'lumaPeak',
+    ],
     name: 'Video synth joystick',
     group: 'Studio equipment',
     Panel: JoystickPanel,

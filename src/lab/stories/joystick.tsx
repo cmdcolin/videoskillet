@@ -1,94 +1,194 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { createGestureLoop } from '../gestureLoop'
-import { numberCodec, pointCodec } from '../hashParams'
+import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
 import { useHashState } from '../useHashState'
 
-import type { Controls } from '../../core/controls'
+import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { GestureLoop } from '../gestureLoop'
 import type { StoryProps } from '../story'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
-// The synth's shape generator makes a disc out of two ramps locked to the
-// set's drive, and a comparator cuts it hard. The disc never reaches the
-// screen as a picture: it is a control voltage into one box on A's cable.
-const DISC = { synthBSrc: 2, synthMix: 3, synthAHz: 0 }
+// One of the stick's two travels: the control it turns and the range it
+// turns it through. A frequency moves on a log scale, so equal travel is an
+// equal musical step.
+interface Axis {
+  key: ControlKey
+  min: number
+  max: number
+  log?: boolean
+}
 
-const PATCHES: readonly {
+interface SynthPatch {
+  slug: string
   label: string
+  // What the stick does, in one sentence under the patch choice.
+  hint: string
   patch: Partial<Controls>
-}[] = [
+  across: Axis
+  up: Axis
+  // Whether the mixer's colour loop runs behind the synth.
+  loop: boolean
+}
+
+// The set turned up for the synth's colour.
+const VIVID = { chromaGain: 2.2, crtSat: 1.3, noiseIre: 1.2 }
+
+// The mixer's colour loop at a little over unity, so the hue the synth turns
+// piles up lap after lap and drifts.
+const LOOP = { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.11 }
+
+// Every patch is the whole picture: the stick plays two knobs of one synth
+// patch, and nothing on the screen is a shape the stick moves around.
+const PATCHES: readonly SynthPatch[] = [
+  // An oscillator at a few times field rate sweeps a delay line in A's cable,
+  // so the picture sways down the frame and its hue turns with the sway.
   {
-    label: 'delay line',
-    patch: { ...DISC, synthDelayUs: 2 },
+    slug: 'sway',
+    label: 'sway',
+    hint: 'Across sets how many bends run down the picture, and up sets how far they swing.',
+    patch: { ...VIVID, synthDriftPct: 3, synthJitterUs: 8 },
+    across: { key: 'synthAHz', min: 30, max: 240, log: true },
+    up: { key: 'synthDelayUs', min: 2, max: 12 },
+    loop: true,
   },
+  // A ramp near twice line rate against a second ramp near line rate, through
+  // the comparator, steps the delay line between two values, so the picture
+  // splits into bands at two positions and two hues.
   {
-    label: 'rings',
+    slug: 'bands',
+    label: 'torn bands',
+    hint: 'Across sets how many bands the picture splits into, and up sets how far apart they tear.',
     patch: {
-      synthBSrc: 2,
-      synthMix: 1,
-      synthAHz: 0,
-      synthLevel: -1,
-      synthShapeFold: 5,
-      synthDelayUs: 1.5,
-    },
-  },
-  {
-    label: 'false sync',
-    patch: { ...DISC, synthDirt: 0.5, synthSyncIre: 45, syncSlicer: 2 },
-  },
-  // Osc A runs a ramp just over twice line rate, so its bars lean and creep,
-  // and the summing amplifier stands them on the disc's cone. The delay line
-  // turns the hue along every bar that crosses the disc.
-  {
-    label: 'bars',
-    patch: {
-      synthBSrc: 2,
-      synthMix: 1,
-      synthAHz: 31498,
+      ...VIVID,
+      synthBHz: 15770,
       synthShape: 0,
-      synthLevel: -1,
-      synthDelayUs: 3,
+      synthMix: 3,
+      synthJitterUs: 12,
+      synthDriftPct: 3,
     },
+    across: { key: 'synthAHz', min: 15800, max: 64000, log: true },
+    up: { key: 'synthDelayUs', min: 0.8, max: 3 },
+    loop: true,
+  },
+  // A pulse oscillator near line rate on a VCA in A's cable turns the picture
+  // down along bars. On line rate the bars stand upright, and off it every
+  // line starts later or earlier than the last, so they lean.
+  {
+    slug: 'bars',
+    label: 'crushed bars',
+    hint: 'Across leans the bars one way or the other, and up sets how dark they get.',
+    patch: { ...VIVID, synthDriftPct: 2, synthJitterUs: 8, synthShape: 3 },
+    across: { key: 'synthAHz', min: 15500, max: 16300 },
+    up: { key: 'synthVca', min: 0.4, max: 1 },
+    loop: true,
+  },
+  // The picture's brightness drives the oscillator's frequency, so equal
+  // brightness falls into step and the picture draws itself as contour lines.
+  {
+    slug: 'contours',
+    label: 'contours',
+    hint: 'Across sets how close the contour lines run, and up turns their colours round the wheel.',
+    patch: {
+      ...VIVID,
+      synthOver: 0.6,
+      synthShape: 1,
+      synthAHz: 32000,
+      synthColor: 0.75,
+      synthLevel: 1.4,
+      lumaPeak: 1.1,
+    },
+    across: { key: 'synthFm', min: 50000, max: 160000, log: true },
+    up: { key: 'synthHueDeg', min: 0, max: 360 },
+    loop: false,
+  },
+  // Both oscillators run down the frame at a few cycles, and their product is
+  // a slow beat that the colorizer turns into a few huge fields of hue.
+  {
+    slug: 'fields',
+    label: 'colour fields',
+    hint: 'Across and up tune the two oscillators whose beat makes the colour fields.',
+    patch: {
+      synthOver: 0.8,
+      synthMix: 2,
+      synthShape: 1,
+      synthColor: 1,
+      synthLevel: 1.8,
+      synthHueDeg: 180,
+      demodMHz: 0.4,
+      chromaGain: 4,
+      crtSat: 1.6,
+    },
+    across: { key: 'synthAHz', min: 8, max: 120, log: true },
+    up: { key: 'synthBHz', min: 8, max: 120, log: true },
+    loop: false,
+  },
+  // The colorizer reads the picture instead of an oscillator, so every area
+  // of equal brightness comes back the same hue.
+  {
+    slug: 'heatmap',
+    label: 'heat map',
+    hint: 'Across turns the palette, and up softens the picture the colours are read from.',
+    patch: {
+      synthOver: 0.9,
+      synthColor: 1,
+      synthColorSrc: 1,
+      demodMHz: 0.4,
+      chromaGain: 3,
+      crtSat: 1.6,
+    },
+    across: { key: 'synthHueDeg', min: 0, max: 360 },
+    up: { key: 'synthColorSoftPx', min: 0, max: 30 },
+    loop: false,
   },
 ]
 
-// The shape generator's three ways of mixing its two ramps.
-const SHAPES: readonly { label: string; bSrc: number }[] = [
-  { label: 'disc', bSrc: 2 },
-  { label: 'diamond', bSrc: 1 },
-  { label: 'box', bSrc: 3 },
-]
+const along = ({ min, max, log }: Axis, t: number) =>
+  log ? min * (max / min) ** t : min + (max - min) * t
 
-const LOOP = COLOUR_IN_THE_DARK.patch
-const MIX = LOOP.cfbMix ?? 0.88
-
-// Trails opens the loop over its first third, then turns its gain up. Past a
-// round trip of about 1.25 the colour piles up faster than it fades, and the
-// hue the disc turned spreads across the picture.
-const lapFor = (trails: number) => ({
-  cfbMix: MIX * Math.min(1, trails * 3),
-  cfbGain: 1 + 0.32 * trails,
+// The stick's travel runs from -1 to 1 across the picture and down it, and
+// up the picture turns its knob up.
+const playAt = (p: SynthPatch, at: { x: number; y: number }) => ({
+  [p.across.key]: along(p.across, (at.x + 1) / 2),
+  [p.up.key]: along(p.up, (1 - at.y) / 2),
 })
 
-// The slider runs from a small disc to a big one, and the generator's ramp
-// gain runs the other way: more gain reaches the comparator's level sooner.
-const SIZE = { small: 9, big: 2.5 }
-const gainFor = (size: number) => SIZE.small + (SIZE.big - SIZE.small) * size
+// Every knob any patch puts on the stick, at rest. A look starts from these,
+// so a knob the stick turned for one patch does not stay turned under the next.
+const STICK_KEYS = Object.fromEntries(
+  PATCHES.flatMap(p => [p.across.key, p.up.key]).map(k => [
+    k,
+    DEFAULT_CONTROLS[k],
+  ]),
+)
 
-const HOME = { x: 0.3, y: -0.25 }
+const lookOf = (p: SynthPatch, at: { x: number; y: number }) => ({
+  patch: {
+    ...STICK_KEYS,
+    ...(p.loop ? LOOP : {}),
+    ...p.patch,
+    ...playAt(p, at),
+  },
+  mod: p.loop ? COLOUR_IN_THE_DARK.mod : [],
+})
+
+const HOME = { x: 0, y: 0 }
 const KEY_STEP = 0.05
 
 const clampUnit = (v: number) => Math.min(1, Math.max(-1, v))
 
-// A thrown disc keeps the hand's speed, in picture half-widths a second, and
-// bounces off the edges of the raster. It loses a little at each bounce and a
+const AT = pointCodec(numberCodec(-1, 1), numberCodec(-1, 1))
+const PATCH = slugCodec(PATCHES.map(p => p.slug))
+
+// A thrown stick keeps the hand's speed, in half picture widths a second, and
+// bounces off the edges of its travel. It loses a little at each bounce and a
 // little more every second, so a throw settles after a few seconds.
 const THROW = {
   minSpeed: 0.6,
@@ -97,17 +197,6 @@ const THROW = {
   bounce: 0.92,
   dragPerS: 0.35,
   sampleMs: 80,
-}
-
-// A disc held still for a moment grows folds in the wavefolder, so rings
-// bloom out of it.
-// Moving the hand or letting go folds them away again quickly.
-const BLOOM = {
-  afterS: 0.3,
-  stillSpeed: 0.3,
-  growPerS: 3,
-  fallPerS: 12,
-  most: 8,
 }
 
 // Seconds since the last frame. A frame's timestamp can come before the clock
@@ -123,142 +212,65 @@ const reflect = (p: number, v: number) =>
       ? { p: -2 - p, v: Math.abs(v) * THROW.bounce }
       : { p, v }
 
-const AT = pointCodec(numberCodec(-1, 1), numberCodec(-1, 1))
-
-// The disc stays where the hand left it when the patch changes. Whichever of
-// the stage and the panel sets the board first, the other one keeps it.
-const placed = (engine: Engine) => {
-  const { synthShapeX, synthShapeY } = engine.getControls()
-  return { synthShapeX, synthShapeY }
+// The stage holds the stick and the panel holds the patch, and each needs the
+// other's to set the synth, so they share one record per engine.
+interface Stick {
+  patch: number
+  at: { x: number; y: number }
+  loop: GestureLoop
 }
-
-// A whack knocks the stick, so the disc jumps and springs back to the hand.
-const knocked = ({ synthShapeX, synthShapeY }: Controls) => ({
-  synthShapeX: clampUnit(synthShapeX + between(-0.5, 0.5)),
-  synthShapeY: clampUnit(synthShapeY + between(-0.5, 0.5)),
-})
-
-// The wavefolder setting the patch rests at, which the bloom adds to.
-const restFolds = new WeakMap<Engine, number>()
-
-// The stage records the hand and the panel holds the button, so the two share
-// one recorder per engine.
-const recorders = new WeakMap<Engine, GestureLoop>()
-const recorderFor = (engine: Engine) => {
-  const found = recorders.get(engine)
+const sticks = new WeakMap<Engine, Stick>()
+const stickFor = (engine: Engine) => {
+  const found = sticks.get(engine)
   if (found !== undefined) return found
-  const made = createGestureLoop()
-  recorders.set(engine, made)
+  const made = { patch: 0, at: HOME, loop: createGestureLoop() }
+  sticks.set(engine, made)
   return made
 }
 
-// How far the shape reaches from its centre, in half picture heights, across
-// and down. The comparator cuts where the generator's level passes osc A, held
-// at mid level, and a summed ramp runs out where it reaches full level. The
-// disc's level is (h² + v²) / 2, the diamond's (h + v) / 2, and the box's the
-// larger of 0.75 h and v.
-const reach = ({ synthShapeSize, synthMix, synthBSrc }: Controls) => {
-  const level = (synthMix === 3 ? 0.5 : 1) / Math.max(synthShapeSize, 0.01)
-  if (synthBSrc === 1) return { across: 2 * level, down: 2 * level }
-  if (synthBSrc === 3) return { across: level / 0.75, down: level }
-  const r = Math.sqrt(2 * level)
-  return { across: r, down: r }
-}
-
 // The joystick is the picture itself: wherever the hand is on the screen, the
-// disc's centre follows.
+// stick is there, and the patch's two knobs follow it.
 export function JoystickStage({ engine }: StoryProps) {
   const [at, setAt] = useHashState('at', AT, HOME)
   const [held, setHeld] = useState(false)
   const [flying, setFlying] = useState(false)
-  const loop = recorderFor(engine)
-  const ring = useRef<HTMLSpanElement>(null)
+  const stick = stickFor(engine)
+  const { loop } = stick
+  const dot = useRef<HTMLSpanElement>(null)
   const trail = useRef<{ x: number; y: number; t: number }[]>([])
   const fling = useRef(0)
-  const hand = useRef({ held: false, at, still: at })
-
-  // The outline follows the disc the engine is drawing, so it shows a
-  // recorded move, a knock and a change of size as well as the hand.
-  useEffect(() => {
-    let frame = requestAnimationFrame(function follow() {
-      const el = ring.current
-      const box = el?.parentElement?.getBoundingClientRect()
-      if (el && box) {
-        const c = engine.getControls()
-        const { across, down } = reach(c)
-        const diamond = c.synthBSrc === 1
-        // A diamond is a square stood on its corner, its side √2 of its reach.
-        const w = ((diamond ? Math.SQRT2 : 2) * across * box.height) / 2
-        const h = ((diamond ? Math.SQRT2 : 2) * down * box.height) / 2
-        el.style.width = `${w}px`
-        el.style.height = `${h}px`
-        el.style.left = `${((c.synthShapeX + 1) / 2) * box.width - w / 2}px`
-        el.style.top = `${((c.synthShapeY + 1) / 2) * box.height - h / 2}px`
-        el.dataset.shape = SHAPES.find(s => s.bSrc === c.synthBSrc)?.label
-      }
-      frame = requestAnimationFrame(follow)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [engine])
 
   useEffect(() => {
-    hand.current.at = at
-    engine.applyControls({ synthShapeX: at.x, synthShapeY: at.y })
-  }, [engine, at])
+    stick.at = at
+    engine.applyControls(playAt(PATCHES[stick.patch]!, at))
+    const el = dot.current
+    if (el) {
+      el.style.left = `${((at.x + 1) / 2) * 100}%`
+      el.style.top = `${((at.y + 1) / 2) * 100}%`
+    }
+  }, [engine, stick, at])
 
   useEffect(() => {
     loop.drive(to => setAt({ x: to.x * 2 - 1, y: to.y * 2 - 1 }))
     return () => loop.stop()
   }, [loop, setAt])
 
-  // Folds bloom while the hand holds the disc still and fall away when it
-  // moves or lets go. The loop writes the wavefolder only while a bloom is up.
-  useEffect(() => {
-    let bloom = 0
-    let stillFor = 0
-    let last = performance.now()
-    let frame = requestAnimationFrame(function grow(now) {
-      const dt = frameStep(now, last)
-      last = now
-      const h = hand.current
-      if (dt === 0) {
-        frame = requestAnimationFrame(grow)
-        return
-      }
-      const moved = Math.hypot(h.at.x - h.still.x, h.at.y - h.still.y) / dt
-      h.still = h.at
-      stillFor = h.held && moved < BLOOM.stillSpeed ? stillFor + dt : 0
-      const growing = stillFor > BLOOM.afterS
-      const next = growing
-        ? Math.min(BLOOM.most, bloom + BLOOM.growPerS * dt)
-        : Math.max(0, bloom - BLOOM.fallPerS * dt)
-      if (next !== bloom) {
-        bloom = next
-        engine.applyControls({
-          synthShapeFold: (restFolds.get(engine) ?? 1) + bloom,
-        })
-      }
-      frame = requestAnimationFrame(grow)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [engine])
-
   const land = () => {
     cancelAnimationFrame(fling.current)
     fling.current = 0
     setFlying(false)
   }
-  useEffect(() => land, [])
+  useEffect(() => () => cancelAnimationFrame(fling.current), [])
 
   const byHand = (to: { x: number; y: number }) => {
     loop.hand({ x: (to.x + 1) / 2, y: (to.y + 1) / 2 })
     setAt(to)
   }
 
-  // Letting go mid-move throws the disc; a hand that stopped before letting go
-  // leaves it where it is. The flight goes through the recorder
-  // like the hand does, so a recorded throw plays back, and a loop set playing
-  // takes the disc back from it.
+  // Letting go mid-move throws the stick; a hand that stopped before letting
+  // go leaves it where it is. The flight goes through the recorder like the
+  // hand does, so a recorded throw plays back, and a loop set playing takes
+  // the stick back from it.
   const throwFrom = (t: number) => {
     const moves = trail.current
     trail.current = []
@@ -314,12 +326,6 @@ export function JoystickStage({ engine }: StoryProps) {
     byHand(to)
   }
 
-  const letGo = (e: PointerEvent<HTMLDivElement>) => {
-    hand.current.held = false
-    setHeld(false)
-    throwFrom(e.timeStamp)
-  }
-
   const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
     const d = {
       ArrowLeft: [-1, 0],
@@ -347,71 +353,55 @@ export function JoystickStage({ engine }: StoryProps) {
       aria-valuemin={-1}
       aria-valuemax={1}
       aria-valuenow={at.x}
-      aria-valuetext={`across ${at.x.toFixed(2)}, down ${at.y.toFixed(2)}`}
+      aria-valuetext={`across ${at.x.toFixed(2)}, up ${(-at.y).toFixed(2)}`}
       data-held={held}
       data-flying={flying}
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId)
         land()
         trail.current = []
-        hand.current.held = true
         setHeld(true)
         point(e)
       }}
       onPointerMove={e => {
         if (held) point(e)
       }}
-      onPointerUp={letGo}
+      onPointerUp={e => {
+        setHeld(false)
+        throwFrom(e.timeStamp)
+      }}
       onPointerCancel={() => {
-        hand.current.held = false
         trail.current = []
         setHeld(false)
       }}
       onKeyDown={nudge}
     >
-      <span ref={ring} className={styles.discRing} />
+      <span ref={dot} className={styles.stickDot} />
     </div>
   )
 }
 
 export function JoystickPanel(props: StoryProps) {
   const { engine } = props
-  const [chosen, setChosen] = useHashState(
-    'patch',
-    numberCodec(0, PATCHES.length - 1),
-    0,
+  const [chosen, setChosen] = useHashState('patch', PATCH, 0)
+  const stick = stickFor(engine)
+  const playing = PATCHES[chosen]!
+
+  // A whack knocks the stick, so the patch's two knobs jump and spring back.
+  useJolt(
+    props,
+    () =>
+      playAt(PATCHES[stick.patch]!, {
+        x: clampUnit(stick.at.x + between(-0.5, 0.5)),
+        y: clampUnit(stick.at.y + between(-0.5, 0.5)),
+      }),
+    20,
   )
-  const [shape, setShape] = useHashState(
-    'shape',
-    numberCodec(0, SHAPES.length - 1),
-    0,
-  )
-  const [trails, setTrails] = useHashState('trails', numberCodec(0, 1), 0.7)
-  const [size, setSize] = useHashState('disc', numberCodec(0, 1), 0.5)
-  useJolt(props, knocked, 20)
 
   useEffect(() => {
-    const { patch } = PATCHES[chosen]!
-    restFolds.set(engine, patch.synthShapeFold ?? 1)
-    wear(engine, {
-      patch: {
-        ...LOOP,
-        ...patch,
-        synthBSrc: SHAPES[shape]!.bSrc,
-        ...placed(engine),
-      },
-      mod: COLOUR_IN_THE_DARK.mod,
-    })
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [chosen, shape])
-
-  useEffect(() => {
-    engine.applyControls({
-      ...lapFor(trails),
-      synthShapeSize: gainFor(size),
-    })
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [chosen, shape, trails, size])
+    stick.patch = chosen
+    wear(engine, lookOf(PATCHES[chosen]!, stick.at))
+  }, [engine, stick, chosen])
 
   return (
     <div className={styles.booth}>
@@ -421,35 +411,8 @@ export function JoystickPanel(props: StoryProps) {
         value={chosen}
         onChange={i => setChosen(i)}
       />
-      <ToggleButtonGroup
-        label="Shape"
-        options={SHAPES.map(s => s.label)}
-        value={shape}
-        onChange={i => setShape(i)}
-      />
-      <LoopButton loop={recorderFor(engine)} of="joystick" />
-      <label className={styles.fader}>
-        Disc size
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={size}
-          onChange={e => setSize(Number(e.currentTarget.value))}
-        />
-      </label>
-      <label className={styles.fader}>
-        Colour loop
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={trails}
-          onChange={e => setTrails(Number(e.currentTarget.value))}
-        />
-      </label>
+      <p className={styles.stickHint}>{playing.hint}</p>
+      <LoopButton loop={stick.loop} of="joystick" />
     </div>
   )
 }
