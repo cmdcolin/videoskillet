@@ -360,6 +360,7 @@
 374 decoderInvert step=1 default=0 choices=off|on
 375 decoderKeyKHz step=5 default=0
 376 rfCochannelDriftKHz step=0.1 default=0
+377 enhScrapeMHz step=0.01 default=0
 
 # ?mod= sources, by name
 sine

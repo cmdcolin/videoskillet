@@ -67,14 +67,20 @@ const bent = ({ patch, from }: Bend, amount: number): Partial<Controls> => {
 const faultText = (amount: number) =>
   amount === 0 ? 'stock' : `bent ${Math.round(amount * 100)}%`
 
-// A screwdriver across the regeneration jumper drives the resonator far past
-// unity and shorts a few turns of the detail coil, which tunes it up past the
-// colour subcarrier. The howl sweeps through bands of colour on the way in and
-// on the way out.
+// A screwdriver across the regeneration jumper drives the resonator just past
+// unity, so the howl grows along each line without reaching the rails. Its tip
+// scrapes across the detail coil's turns and shorts more of them and then
+// fewer, so the tuning wanders either side of the colour subcarrier and the
+// howl's colour bands change width and turn through the hues while it is held.
 const SHORT: Throw = {
   name: 'Short the regeneration',
   key: 'a',
-  peak: { enhPeakMHz: 4.2, enhPeakQ: 0.84, enhPeakBoost: 1.4 },
+  peak: {
+    enhPeakMHz: 3.7,
+    enhPeakQ: 0.78,
+    enhPeakBoost: 1.3,
+    enhScrapeMHz: 0.6,
+  },
   frames: 40,
 }
 

@@ -189,6 +189,7 @@ export const DEFAULT_CONTROLS = {
   enhPeakMHz: 0, // detail resonator center (0 = off)
   enhPeakQ: 0.5, // resonator feedback: ring length, and past 0.75 it howls
   enhPeakBoost: 0, // resonator mixed back into the video
+  enhScrapeMHz: 0, // a screwdriver scraping the detail coil: how far its tuning wanders
   enhSync: 0, // sync regenerator mix (0 = box bypassed)
   enhSliceIre: -20, // regenerator slice level
   enhLoopGain: 0, // output fed back around both stages (0 = loop open)

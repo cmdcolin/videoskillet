@@ -54,6 +54,9 @@ export const impulseStorm = (t: number): number => {
 // The correlation length a bandwidth implies, in active pixels: a path that
 // stops at B Hz cannot change faster than one half-cycle of B, and the source
 // raster is 754 px across the 910 samples of a line.
+export const coilScrape = (t: number): number =>
+  0.7 * valueNoise(t * 0.9, 61) + 0.3 * valueNoise(t * 3.7, 62)
+
 export const noiseGrainPx = (bwMHz: number): number =>
   ((SAMPLE_RATE / (2 * Math.max(bwMHz, 0.05) * 1e6)) * ACTIVE_WIDTH) /
   SAMPLES_PER_LINE
@@ -309,7 +312,12 @@ export function uniformValues(c: Controls, env: UniformEnv) {
       c.enhDroopUs > 0
         ? 1 - Math.exp(-1 / (c.enhDroopUs * 1e-6 * SAMPLE_RATE))
         : 0,
-    enhPeakFc: (c.enhPeakMHz * 1e6) / SAMPLE_RATE,
+    // A screwdriver across the coil shorts a few turns and then a few more as
+    // the hand slips, so the tuning wanders on a hand's time scale with a
+    // scrape of fast jitter on top.
+    enhPeakFc:
+      ((c.enhPeakMHz + c.enhScrapeMHz * coilScrape(env.frame / 60)) * 1e6) /
+      SAMPLE_RATE,
     // Pole radius: 0.85 rings for a handful of samples, 1.0 rings forever,
     // and above it the stage is regenerative and climbs to the rails.
     enhPeakR: 0.85 + 0.2 * c.enhPeakQ,

@@ -3514,6 +3514,16 @@ export const GROUPS: Group[] = [
         help: 'How much of the peaking stage is mixed back into the video. With the regen low it is a sharpness control; past unity it is how loud the howl is.',
       },
       {
+        key: 'enhScrapeMHz',
+        id: 377,
+        label: 'detail coil scrape',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        unit: 'MHz',
+        help: "A screwdriver scraping across the detail coil's turns. It shorts more turns and then fewer, so the resonator's tuning wanders this far either side of the detail frequency, and a howl near the subcarrier sweeps its colours through the hues.",
+      },
+      {
         key: 'enhLoopGain',
         id: 332,
         label: 'loop feedback',
