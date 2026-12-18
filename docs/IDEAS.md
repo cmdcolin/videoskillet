@@ -10,19 +10,16 @@ described feature rather than trusting a line number.
 ## Lab: what the shared session left open
 
 The lab became one session in d4655334: each experiment edits one board, and
-deck B and the drums belong to the page. These are the gaps it left.
+deck B and the drums belong to the page. Since 996832cd each experiment writes
+only the controls it lists in `owns` (`src/lab/stories/index.ts`) and, when it
+opens again, puts back only its `needs`. These are the gaps left.
 
-- **Stacked experiments wash out.** Feedback's "runaway colour" loop and the
-  enhancer's "ringing" bend at full strength turn whatever is built under them
-  grey. Each experiment writes through the filter in `src/lab/session.ts`, which
-  lets a control go back to stock only if that experiment set it. Give each
-  experiment a short list of controls it needs at stock, or retune the two
-  starting settings, and gate the result on measured saturation with
-  `scripts/colourcheck.mjs`.
-- **The filter groups controls by name.** A family is the lower-case letters a
-  control's name starts with. That works for `cfb*` and `fb*`, but it groups
-  unrelated controls that share a prefix. Replace it with explicit groups if a
-  write starts reaching a control it should not.
+- **Stacked experiments may still wash out.** Before 996832cd, feedback's
+  "runaway colour" loop and the enhancer's "ringing" bend at full strength
+  turned whatever was built under them grey. Nobody has checked the stack since
+  `owns` and `needs` replaced the name-prefix filter. Stack the two over another
+  experiment, measure saturation with `scripts/colourcheck.mjs`, and add to
+  `needs` or retune the two starting settings if it still greys.
 - **A lab link opens one experiment.** The address bar carries the settings of
   the experiment on screen, not the whole setup. Write the board, the patches
   and deck B into the link so a shared lab link reopens what the sender built.
@@ -52,16 +49,16 @@ for bounded-aperiodic drift is **`signal/noise.ts`** (`valueNoise`, `Lorenz`,
 `Wow`); reuse it rather than rolling a new sine. Tape wow, the modulation LFOs
 and intercarrier buzz are converted. One is left.
 
-**Mains-frequency roll drift (hum), `channel.wgsl` — deferred.** The 60 Hz
-fundamental is a clean sine and should stay one; it is mains, it really is that
-periodic. The boring part is the fixed roll rate (the `f32(P.frame) * 0.0037`
-term): real mains frequency wanders with grid load, so the beat against field
-rate should breathe. Replace the constant with a slowly-drifting phase
-accumulated CPU-side (the `Engine.advanceScPhase` pattern) driven by an
-OU/`valueNoise` slow term, and optionally add a 120 Hz full-wave harmonic.
-Deferred because it is the only one of these needing a new uniform and phase
-plumbing (`PARAM_DEFS`, `DEFAULT_CONTROLS`, `uniformValues`) for the
-least-visible win.
+**Mains-frequency roll drift (hum), `humPhase` in `prelude.ts` — deferred.** The
+60 Hz fundamental is a clean sine and should stay one; it is mains, it really is
+that periodic. The boring part is the fixed roll rate (the
+`f32(P.frame) * 0.0037` term): real mains frequency wanders with grid load, so
+the beat against field rate should breathe. Replace the constant with a
+slowly-drifting phase accumulated CPU-side (the `advancePhases` pattern in
+`pipeline.ts`) driven by an OU/`valueNoise` slow term, and optionally add a 120
+Hz full-wave harmonic. Deferred because it is the only one of these needing a
+new uniform and phase plumbing (`PARAM_DEFS`, `DEFAULT_CONTROLS`,
+`uniformValues`) for the least-visible win.
 
 **Not worth aperiodic-ising.** These read like naked periodic waves and are
 physically correct: the hum fundamental (mains is a clean sine — only its _roll
@@ -92,7 +89,7 @@ Two things the last pass here established, for whoever adds the next one. A
 (∝ f⁴), so the honest FM shape is the cheaper kernel. And when two arms share
 taps, holding the floor's level constant across a tilt needs the covariance, not
 just the weights — without it the knob reads as a noise-amount control with a
-side effect. The algebra is in `noiseTiltWeights` (`pipeline.ts`), CPU-side.
+side effect. The algebra is in `noiseTiltWeights` (`gpu/uniforms.ts`), CPU-side.
 
 What is left, in rough payoff order:
 
@@ -929,14 +926,15 @@ Words considered and set aside: **patch** already means signal routing here;
 **snapshot** fits a stored state and not the live one; **scene** suggests the
 picture's content; **E-MEM**, the vision-mixer term, is too obscure.
 
-## Agent interface: `window.vf` first, an eval before anything more
+## Agent interface: an eval before anything more
 
 `AgentDialog` and [`AI-USAGE.md`](AI-USAGE.md) send a coding agent to
-`window.vf.applyControls`, whose writes are checked and reported as
-`AI-USAGE.md` describes. The sibling repo `~/src/jbrowse-components` gives
-agents a separate facade, `window.jb` (`packages/app-core/src/JbApi/`), with
-evals in `scripts/agent-evals/`. A second global here, `window.vs`, was set
-aside for two reasons:
+`window.vf.applyControls` for single controls and to `window.vfBoard` for a
+whole board. `vfBoard.apply` takes a link or a board text, lands it in one step
+that ctrl+z undoes, and reports what it left out. The sibling repo
+`~/src/jbrowse-components` gives agents a facade, `window.jb`
+(`packages/app-core/src/JbApi/`), with evals in `scripts/agent-evals/`. A facade
+that wraps the whole engine was set aside for two reasons:
 
 - **`window.vf` is replaced on every device-loss rebuild and hot update**
   (`useEngine.ts`, `cam/useCamEngine.ts`), which matters only to code that holds
@@ -945,11 +943,12 @@ aside for two reasons:
 - **It is the concrete `Engine`**, typed as unstable. That is a documentation
   problem, and a second global does not change it.
 
-What `window.vf` still lacks, all of which needs the app layer:
+What the agent surface still lacks, all of which needs the app layer:
 
-- **Undo.** The ctrl+z walk banks the app's own gestures (`beginHand`,
-  `landCard` in `ControlsContext.ts`), so an engine write is probably not one
-  step on it. Unverified.
+- **Undo for `applyControls`.** `vfBoard.apply` is one ctrl+z step. An engine
+  write through `window.vf.applyControls` is probably not one, because the walk
+  banks the app's own gestures (`beginHand`, `landCard` in
+  `ControlsContext.ts`). Unverified.
 - **Discovery.** There is no `find` or `describe`; an agent reads
   `llms-full.txt`. `find` would reuse `score()` from `paletteQuery.ts`.
 - **Health.** There is no single call that says the picture is advancing. It
@@ -982,8 +981,6 @@ engine. Also left out until then:
 - A pixel `capture()` with statistics. Claude in Chrome has a screenshot tool,
   its JS tool returns text so a PNG arrives as base64, and counting dropouts
   from pixels detects the artifact where the repo models the mechanism.
-- A `load(link)`. The reload in `useUrlState.ts` was chosen to avoid a second
-  copy of the mount path, and ADR 0004 makes a reload cheap.
 - CLI `--frame=N out.png` and `controls --json`. `llms-full.txt` lists every
   key, and `videoskillet in out -` already writes raw frames to a pipe.
 
@@ -994,9 +991,6 @@ engine. Also left out until then:
   height each. Folding one away until a knob moves saves that height, but the
   flat line also shows what the plot measures, and folding conflicts with
   drawing plots side by side. Ask before building it.
-- **One list of group names.** The names repeat in `schematicKeys.ts`,
-  `SCHEMATIC_FRAMES` and `HEADING`. The `Record<SchematicGroup, ...>` type
-  already catches a missing entry, so this is low value.
 - A shared `box()` factory for the diagrams was tried and dropped: the 22
   closures take five different signatures, so a helper needs as many options as
   it saves lines.
