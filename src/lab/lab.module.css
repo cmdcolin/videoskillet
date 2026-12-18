@@ -1503,3 +1503,21 @@
   cursor: grab;
   touch-action: none;
 }
+
+.onSet {
+  padding: 0.15em 0.5em;
+  border: 1px solid transparent;
+  border-radius: var(--ctl-radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.onSet:hover:not(:disabled) {
+  border-color: var(--border-quiet);
+}
+
+.onSet[aria-pressed='false'] {
+  color: var(--fg4);
+}

@@ -266,6 +266,25 @@ describe('the session', () => {
   const onTheSet = () =>
     screen.getByRole('paragraph', { name: 'On the set' }).textContent
 
+  test('switches deck B and the sound off and back on from the header', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    const b = screen.getByRole('button', { name: /^B\s/ })
+    const audio = screen.getByRole('button', { name: /^Audio\s/ })
+    expect(b.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(b)
+    expect(b.getAttribute('aria-pressed')).toBe('true')
+    const shown = b.textContent
+    fireEvent.click(b)
+    expect(onTheSet()).toMatch(/B\s*off/)
+    fireEvent.click(b)
+    expect(b.textContent).toBe(shown)
+    fireEvent.click(audio)
+    expect(onTheSet()).toMatch(/Audio\s*Techno/)
+    fireEvent.click(audio)
+    expect(onTheSet()).toMatch(/Audio\s*off/)
+  })
+
   test('keeps the keyed dancer on the set under video feedback', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)

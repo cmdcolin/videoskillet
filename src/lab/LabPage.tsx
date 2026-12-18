@@ -53,6 +53,7 @@ import { useLabEngine } from './useLabEngine'
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 import type { Ears } from './aerial'
+import type { DeckBSpec } from './deckB'
 import type { Drums } from './drumMachine'
 import type { SourceKind } from './engineCode'
 import type { Story } from './story'
@@ -111,19 +112,19 @@ function WithDrums({
   engine,
   level,
   onSound,
-  onStop,
+  onDrums,
   children,
 }: {
   engine: Engine
   level: number
   onSound: (name: string | null) => void
-  onStop: (stop: () => void) => void
+  onDrums: (drums: Drums) => void
   children: (drums: Drums) => ReactNode
 }) {
   const drums = useDrumMachine(engine, level)
   const name = soundName(drums)
   useEffect(() => onSound(name), [name, onSound])
-  useEffect(() => onStop(drums.stop))
+  useEffect(() => onDrums(drums))
   return children(drums)
 }
 
@@ -177,7 +178,11 @@ export function LabPage() {
   // puts it on the set the first time it is opened.
   const Panel = story.Panel
   const [sound, setSound] = useState<string | null>(null)
-  const stopSound = useRef(() => {})
+  const drumsRef = useRef<Drums | null>(null)
+  const lastB = useRef<DeckBSpec | null>(null)
+  useEffect(() => {
+    if (deck.spec !== null) lastB.current = deck.spec
+  }, [deck.spec])
   const [link] = useState(linkAtLoad)
   const [seen, setSeen] = useState<readonly string[]>(() =>
     link === null ? [story.id] : [story.id, ...link.others],
@@ -256,6 +261,25 @@ export function LabPage() {
       }
     }
     setOn(o => !o)
+  }
+
+  // Deck B and the sound switch off and back on to what they last carried, as
+  // the source line in the app does. B that has never been on comes up on a
+  // clip from the station on A.
+  const toggleB = () => {
+    if (deck.spec !== null) deck.set(null)
+    else
+      deck.set(lastB.current ?? { kind: 'station', channel, take: anyTake() })
+  }
+
+  const toggleSound = () => {
+    const drums = drumsRef.current
+    if (drums === null) return
+    if (drums.playing !== null) drums.stop()
+    else
+      drums.toggleTrack(
+        drums.chosen === OWN && drums.ownName === '' ? 0 : drums.chosen,
+      )
   }
 
   const toggleCode = () => {
@@ -393,7 +417,7 @@ export function LabPage() {
     stopGlides()
     session.startOver()
     deck.set(null)
-    stopSound.current()
+    drumsRef.current?.stop()
     own.station()
     setRods(EARS_HOME)
     setSeen([story.id])
@@ -497,12 +521,30 @@ export function LabPage() {
                 <span>
                   <b>A</b> {pictureName}
                 </span>
-                <span>
+                <button
+                  type="button"
+                  className={styles.onSet}
+                  aria-pressed={deck.spec !== null}
+                  title={
+                    deck.spec === null ? 'Turn deck B on' : 'Turn deck B off'
+                  }
+                  disabled={!on || engine === null}
+                  onClick={toggleB}
+                >
                   <b>B</b> {deckBName(deck.spec) ?? 'off'}
-                </span>
-                <span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.onSet}
+                  aria-pressed={sound !== null}
+                  title={
+                    sound === null ? 'Turn the sound on' : 'Turn the sound off'
+                  }
+                  disabled={!on || engine === null || Panel === undefined}
+                  onClick={toggleSound}
+                >
                   <b>Audio</b> {sound ?? 'off'}
-                </span>
+                </button>
                 <button
                   type="button"
                   className={styles.startOver}
@@ -648,8 +690,8 @@ export function LabPage() {
                     engine={engine}
                     level={on ? 1 : 0}
                     onSound={setSound}
-                    onStop={stop => {
-                      stopSound.current = stop
+                    onDrums={drums => {
+                      drumsRef.current = drums
                     }}
                   >
                     {drums => (
