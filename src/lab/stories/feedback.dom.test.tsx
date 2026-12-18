@@ -71,7 +71,7 @@ describe('the held frame', () => {
 })
 
 describe('the slam button', () => {
-  test('the slam button strikes a one-shot the colour wire is wearing', () => {
+  test('the slam button strikes a one-shot runaway colour is wearing', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const knob = screen.getByRole('button', { name: 'Slam the gain' })
@@ -88,17 +88,6 @@ describe('the slam button', () => {
       location.hash = `#story=feedback&loop=${slug}`
       render(<FeedbackPanel {...storyProps(fakeEngine())} />)
       expect(screen.queryByRole('button', { name: 'Slam the gain' })).toBe(null)
-    },
-  )
-})
-
-describe('the lap plot', () => {
-  test.each(LOOP_SLUGS)(
-    'the %s loop draws it, so the panel keeps its height',
-    slug => {
-      location.hash = `#story=feedback&loop=${slug}`
-      render(<FeedbackPanel {...storyProps(fakeEngine())} />)
-      expect(screen.getByRole('img', { name: /after each lap/ })).toBeTruthy()
     },
   )
 })

@@ -298,10 +298,12 @@
   outline: none;
 }
 
-.rod:focus-visible line,
-.rod:focus-visible circle {
+.rod:focus-visible line {
   stroke: var(--accent);
-  fill: var(--accent);
+}
+
+.rod:focus-visible .earKnob {
+  stroke: var(--fg);
 }
 
 .ears line {
@@ -310,12 +312,40 @@
   stroke-linecap: round;
 }
 
-.ears circle {
-  fill: #e2ddd2;
+/* The tips are drawn as the plot handles are, because they are grabbed the
+   same way: a green knob in a halo, with a chevron each side for the turn. */
+.earHalo {
+  fill: color-mix(in srgb, var(--accent) 18%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1;
 }
 
-/* Until the reader first moves the ears, each tip sends out a slow ring. */
-[data-ears-touched='false'] .ears circle {
+.earKnob {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 1.5;
+}
+
+.earArrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+
+.ears:hover .earHalo {
+  fill: color-mix(in srgb, var(--accent) 32%, transparent);
+  stroke: var(--accent);
+}
+
+.ears:active {
+  cursor: grabbing;
+}
+
+/* Until the reader first moves the ears, each halo sends out a slow ring. */
+[data-ears-touched='false'] .earHalo {
   paint-order: stroke;
   stroke: var(--accent);
   animation: ear-ping 2.4s ease-out infinite;
@@ -647,7 +677,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-ears-touched='false'] .ears circle {
+  [data-ears-touched='false'] .earHalo {
     animation: none;
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { LapLadder, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import {
   dropParam,
   numberCodec,
@@ -26,8 +26,7 @@ import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
 
-import type { ControlKey, Controls, ModSlot } from '../../core/controls'
-import type { Engine } from '../../core/gpu/pipeline'
+import type { Controls, ModSlot } from '../../core/controls'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
@@ -65,7 +64,6 @@ const PATCHES: readonly {
   slug: string
   name: string
   look: Look
-  laps: string
   x: PadAxis
   y: PadAxis
   hits: readonly Hit[]
@@ -73,12 +71,11 @@ const PATCHES: readonly {
 }[] = [
   {
     slug: 'colour',
-    name: 'colour wire',
+    name: 'runaway colour',
     look: {
       ...COLOUR_IN_THE_DARK,
       patch: { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.28 },
     },
-    laps: 'colour',
     x: {
       key: 'cfbLines',
       low: 'drifts down',
@@ -99,9 +96,8 @@ const PATCHES: readonly {
   },
   {
     slug: 'held',
-    name: 'held frame',
+    name: 'frozen ghosts',
     look: HELD_GHOSTS,
-    laps: 'echo',
     x: {
       key: 'cfbHold',
       low: 'short hold',
@@ -124,11 +120,10 @@ const PATCHES: readonly {
     slug: 'two-loops',
     name: 'torn shadows',
     look: WARM_TORN_SHADOWS,
-    laps: 'echo',
     x: {
       key: 'cfbCarrierKHz',
-      low: 'oscillator flat',
-      high: 'oscillator sharp',
+      low: 'calm',
+      high: 'busy',
       min: -60,
       max: 60,
       step: 1,
@@ -151,7 +146,6 @@ const PATCHES: readonly {
     slug: 'scrambler',
     name: 'scrambled channel',
     look: SCRAMBLED_LOOP,
-    laps: 'echo',
     x: {
       key: 'hDetuneHz',
       low: 'leans right',
@@ -174,7 +168,6 @@ const PATCHES: readonly {
     slug: 'comets',
     name: 'comet tails',
     look: COMET_TAILS,
-    laps: 'echo',
     x: {
       key: 'fbShiftX',
       low: 'stream left',
@@ -200,9 +193,8 @@ const PATCHES: readonly {
   },
   {
     slug: 'drift',
-    name: 'camera drift',
+    name: 'turning picture',
     look: CAMERA_DRIFT,
-    laps: 'echo',
     x: {
       key: 'fbRotateDeg',
       low: 'turns left',
@@ -228,12 +220,11 @@ const PATCHES: readonly {
   },
   {
     slug: 'warp',
-    name: 'highlight warp',
+    name: 'swirling highlights',
     look: HIGHLIGHT_WARP,
-    laps: 'colour',
     x: {
       key: 'cfbServoUs',
-      low: 'in step',
+      low: 'together',
       high: 'split apart',
       min: 0.02,
       max: 0.12,
@@ -258,43 +249,6 @@ const PATCHES: readonly {
 
 export const LOOP_SLUGS = PATCHES.map(p => p.slug)
 export const LOOP_NAMES = PATCHES.map(p => p.name)
-
-const liveValue = (engine: Engine, key: ControlKey) => {
-  const { slots, values } = engine.readModLive()
-  return slots.reduce((value, slot, i) => {
-    const swing = slot.depth * (slot.max - slot.min) * values[i]!
-    return slot.bay === undefined && slot.target === key
-      ? Math.min(Math.max(value + swing, slot.min), slot.max)
-      : value
-  }, engine.getControls()[key])
-}
-
-// The camera loops run on the monitor-and-camera path, so the ladder reads
-// that path's mix and gain whenever the mixer loop is shut.
-const liveLap = (engine: Engine, onMixer: boolean) => {
-  const [mix, gain]: [ControlKey, ControlKey] = onMixer
-    ? ['cfbMix', 'cfbGain']
-    : ['fbMix', 'fbGain']
-  return {
-    tBar: Math.round(liveValue(engine, mix) * 100) / 100,
-    gain: Math.round(liveValue(engine, gain) * 100) / 100,
-  }
-}
-
-function useLiveLap(engine: Engine, onMixer: boolean) {
-  const [lap, setLap] = useState(() => liveLap(engine, onMixer))
-  useEffect(() => {
-    let frame = requestAnimationFrame(function read() {
-      const next = liveLap(engine, onMixer)
-      setLap(was =>
-        was.tBar === next.tBar && was.gain === next.gain ? was : next,
-      )
-      frame = requestAnimationFrame(read)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [engine, onMixer])
-  return lap
-}
 
 const loopFromHash = () => {
   const found = PATCHES.findIndex(p => p.slug === readParam('loop'))
@@ -340,7 +294,6 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   const patch = PATCHES[chosen]!
   const home = rest(patch)
   const [at, setAt] = useHashState('pad', padCodec(patch), home)
-  const lap = useLiveLap(engine, (patch.look.patch.cfbMix ?? 0) > 0)
   useJolt(
     { engine, onWhack },
     patch.slug === 'colour' ? colourSurge : loopKnockedOpen,
@@ -381,7 +334,6 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         home={home}
         onMove={setAt}
       />
-      <LapLadder tBar={lap.tBar} gain={lap.gain} what={patch.laps} />
       <div className={styles.row} role="group" aria-label="Hit the loop">
         {patch.hits.map(hit => (
           <button

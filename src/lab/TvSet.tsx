@@ -36,6 +36,18 @@ const tip = (angle: number) => ({
   y: BASE.y - ROD * Math.cos(angle),
 })
 
+// A chevron on either side of a rod's tip, pointing the way it turns, as the
+// plot handles draw their axis.
+const turnArrow = (angle: number, side: 1 | -1) => {
+  const end = tip(angle)
+  const t = { x: Math.cos(angle) * side, y: Math.sin(angle) * side }
+  const n = { x: -t.y, y: t.x }
+  const p = { x: end.x + t.x * 12, y: end.y + t.y * 12 }
+  const wing = (k: number) =>
+    `${(p.x - t.x * 3 + n.x * 3 * k).toFixed(1)} ${(p.y - t.y * 3 + n.y * 3 * k).toFixed(1)}`
+  return `M${wing(1)}L${p.x.toFixed(1)} ${p.y.toFixed(1)}L${wing(-1)}`
+}
+
 const angleAt = (e: PointerEvent<SVGSVGElement>) => {
   const r = e.currentTarget.getBoundingClientRect()
   const x = ((e.clientX - r.left) / r.width) * 200
@@ -73,7 +85,12 @@ function Rod({ name, angle, onTurn }: RodProps) {
       onKeyDown={onKeyDown}
     >
       <line x1={BASE.x} y1={BASE.y} x2={end.x} y2={end.y} />
-      <circle cx={end.x} cy={end.y} r={3.2} />
+      <circle className={styles.earHalo} cx={end.x} cy={end.y} r={7.5} />
+      <path
+        className={styles.earArrow}
+        d={turnArrow(angle, 1) + turnArrow(angle, -1)}
+      />
+      <circle className={styles.earKnob} cx={end.x} cy={end.y} r={3.6} />
     </g>
   )
 }

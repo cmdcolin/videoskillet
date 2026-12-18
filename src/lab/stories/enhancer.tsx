@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { EnhancerLine, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -113,9 +113,6 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
         options={BENDS.map(b => b.name)}
         value={chosen}
         onChange={setChosen}
-      />
-      <EnhancerLine
-        controls={{ ...DEFAULT_CONTROLS, ...SET, ...bent(bend, amount) }}
       />
       <label className={`${styles.fader} ${styles.faultFader}`}>
         Fault
