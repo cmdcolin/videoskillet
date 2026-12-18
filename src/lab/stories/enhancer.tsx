@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { EnhancerLine, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -19,7 +19,6 @@ const SET = { chromaGain: 1.4, noiseIre: 1.5 }
 interface Bend {
   slug: string
   name: string
-  says: string
   patch: Partial<Controls>
   from: Partial<Controls>
 }
@@ -27,8 +26,7 @@ interface Bend {
 const BENDS: readonly Bend[] = [
   {
     slug: 'ringing',
-    name: 'Ringing',
-    says: 'A jumper feeds the detail resonator back on itself, and its coil is tuned up near the colour subcarrier, so every edge rings in colour.',
+    name: 'ringing',
     patch: {
       enhPeakMHz: 3.2,
       enhPeakQ: 0.8,
@@ -39,15 +37,13 @@ const BENDS: readonly Bend[] = [
   },
   {
     slug: 'sync',
-    name: 'Sync from picture',
-    says: 'The sync slicer is bent up into the picture, so every dark shape counts as sync.',
+    name: 'sync from picture',
     patch: { enhSync: 1, enhSliceIre: 45 },
     from: { enhSliceIre: 10 },
   },
   {
     slug: 'snapping',
-    name: 'Snapping',
-    says: 'Positive feedback from the output snaps the picture to black or white.',
+    name: 'snapping',
     patch: { enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
     from: { enhLoopGain: 0.6 },
   },
@@ -118,9 +114,9 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
         value={chosen}
         onChange={setChosen}
       />
-      <p className={`${styles.padReading} ${styles.bendReading}`}>
-        {bend.says}
-      </p>
+      <EnhancerLine
+        controls={{ ...DEFAULT_CONTROLS, ...SET, ...bent(bend, amount) }}
+      />
       <label className={`${styles.fader} ${styles.faultFader}`}>
         Fault
         <input

@@ -56,14 +56,8 @@
   </head>
   <body>
     <h1>Circuit-bent enhancer</h1>
-    <p>
-      A fashion film through a video enhancer with jumpers soldered across it.
-      Pick a bend, and pull the Fault fader left to the stock box to compare the
-      bent picture with the clean one.
-    </p>
     <canvas id="screen"></canvas>
     <div id="bends" class="row"></div>
-    <p id="says"></p>
     <div class="controls">
       <label for="fault">Fault</label>
       <input id="fault" type="range" min="0" max="100" step="1" value="100" />
@@ -87,8 +81,7 @@
       // the fader sweeps only the values in `from`, up to the full bend.
       const BENDS = [
         {
-          name: 'Ringing',
-          says: 'The detail resonator is fed back on itself, so every edge rings for longer, and its coil is tuned up near the colour subcarrier, so the set decodes the ring as colour. The ring grows by itself all along the fader: the sync pulse at the start of each line sets off bars of colour that build across the picture from the left, and they start further left the further the fader goes.',
+          name: 'ringing',
           patch: {
             enhPeakMHz: 3.2,
             enhPeakQ: 0.8,
@@ -98,14 +91,12 @@
           from: { enhPeakQ: 0.775, enhPeakBoost: 1 },
         },
         {
-          name: 'Sync from picture',
-          says: 'The stabilizer half of the box slices the signal for sync and stamps a fresh pulse wherever it finds one. With the slice level bent up into the picture, every dark shape counts as sync, so the box stamps black pulses through the picture and the dark shapes tear off to the right.',
+          name: 'sync from picture',
           patch: { enhSync: 1, enhSliceIre: 45 },
           from: { enhSliceIre: 10 },
         },
         {
-          name: 'Snapping',
-          says: 'The output is fed back to the input through two stages that each invert, so the feedback is positive. The picture snaps to black or white wherever it crosses a threshold and holds until the coupling capacitor lets go. Toward the right end of the fader the loop oscillates by itself, and the picture sets where the bars fall.',
+          name: 'snapping',
           patch: { enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
           from: { enhLoopGain: 0.6 },
         },
@@ -113,7 +104,6 @@
 
       const canvas = document.getElementById('screen')
       const status = document.getElementById('status')
-      const says = document.getElementById('says')
       const fault = document.getElementById('fault')
       const bends = document.getElementById('bends')
 
@@ -174,7 +164,6 @@
         buttons.forEach((button, i) =>
           button.setAttribute('aria-pressed', String(BENDS[i] === bend)),
         )
-        says.textContent = bend.says
         engine.setModSlots([])
         apply()
       }

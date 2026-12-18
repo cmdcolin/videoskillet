@@ -8,7 +8,6 @@ import {
 } from '../../ui/LabDiagram'
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { between, useJolt } from '../jolt'
-import styles from '../lab.module.css'
 import { wobble } from '../looks'
 import { Throws } from '../throws'
 import { DrawingBench } from './DrawingBench'
@@ -35,7 +34,6 @@ const LEADS = [
   {
     slug: 'svideo',
     name: 'S-video pin',
-    says: 'The luma pin is half out of its springs.',
     start: {
       ...DEFAULT_CONTROLS,
       ...SET,
@@ -65,7 +63,6 @@ const LEADS = [
   {
     slug: 'rca',
     name: 'RCA plug',
-    says: 'The plug hangs half out of the jack on its own weight.',
     start: {
       ...DEFAULT_CONTROLS,
       ...SET,
@@ -110,7 +107,6 @@ export function LoosecablePanel({ engine, onWhack }: StoryProps) {
           setPick(index)
         }}
       />
-      <p className={styles.padReading}>{lead.says}</p>
       <Throws engine={engine} throws={lead.throws} label="Tug" />
       <DrawingBench
         key={lead.name}

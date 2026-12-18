@@ -426,10 +426,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bendReading {
-  min-height: 2lh;
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;

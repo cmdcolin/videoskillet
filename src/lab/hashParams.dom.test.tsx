@@ -98,12 +98,12 @@ describe('lab hash params', () => {
     render(<EnhancerPanel {...storyProps(fakeEngine())} />)
     const bends = within(screen.getByRole('radiogroup', { name: 'Bend' }))
     expect(bends.getByRole('radio', { checked: true }).textContent).toBe(
-      'Snapping',
+      'snapping',
     )
     const fader = screen.getByRole('slider')
     expect((fader as HTMLInputElement).value).toBe('0.4')
     fireEvent.change(fader, { target: { value: '1' } })
-    fireEvent.click(screen.getByRole('radio', { name: 'Ringing' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))
     act(() => {
       vi.advanceTimersByTime(300)
     })

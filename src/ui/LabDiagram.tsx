@@ -41,6 +41,7 @@ export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
 export { CochannelBends } from './CochannelDiagram'
 export { DescramblerDiagram as DescramblerBends } from './DescramblerDiagram'
 export { FeedContactBends, FeedPlugBends } from './FeedCableDiagram'
+export { EnhancerLine } from './EnhancerLine'
 export { LapLadder } from './LapLadder'
 export { SyncBends } from './SyncDiagram'
 // The app's segmented choice and lone switch, so every toggle in the lab is the
