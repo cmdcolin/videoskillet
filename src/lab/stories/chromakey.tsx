@@ -161,8 +161,10 @@ const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
 ]
 
 // The controls that tell the patches apart. The store pad's two controls are
-// left out, so a patch stays lit while the pad moves them.
-const PATCH_IS = ['bKeyFill', 'synthCvSrc', 'synthAHz'] as const
+// left out, so a patch stays lit while the pad moves them. The store's loop
+// level is in: while another experiment runs its loop through the frame store,
+// no patch is lit, and picking one takes the store back.
+const PATCH_IS = ['bKeyFill', 'synthCvSrc', 'synthAHz', 'cfbMix'] as const
 
 // The frame store's two knobs while it is the fill: how many frames it holds
 // each recording for, kept odd so every recording lands on one colour frame,

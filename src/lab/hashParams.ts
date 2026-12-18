@@ -1,4 +1,12 @@
-const PAGE_KEYS = ['set', 'code', 'show', 'sound']
+const PAGE_KEYS = ['set', 'code', 'show', 'sound', 'board', 'a', 'b']
+
+// The session's own keys: the page's, and each experiment's settings (`s.`)
+// and modulation (`m.`) carried for the experiments not on screen.
+const pageKey = (key: string) =>
+  PAGE_KEYS.includes(key) || key.startsWith('s.') || key.startsWith('m.')
+
+const pageKeysOf = (params: URLSearchParams) =>
+  [...params.keys()].filter(pageKey)
 
 const paramsOf = (hash: string) => new URLSearchParams(hash.slice(1))
 
@@ -32,26 +40,37 @@ export const rememberStory = (url: string) => {
     clearTimeout(timer)
     timer = undefined
   }
-  for (const key of ['story', ...PAGE_KEYS]) params.delete(key)
+  params.delete('story')
+  for (const key of pageKeysOf(params)) params.delete(key)
   remembered.set(story, params)
 }
 
 export const forgetStories = () => remembered.clear()
 
+// The settings each experiment not on screen last showed, as `s.<id>` params.
+export const rememberedParams = (onScreen: string) =>
+  [...remembered]
+    .filter(([id]) => id !== onScreen)
+    .map(([id, params]) => [`s.${id}`, `${params}`] as const)
+
+// Fills the remembered settings from a link's `s.<id>` params.
+export const recallStories = (hash: string) => {
+  for (const [key, value] of paramsOf(hash))
+    if (key.startsWith('s.'))
+      remembered.set(key.slice(2), new URLSearchParams(value))
+}
+
 export const storyHash = (id: string) => {
   const kept = paramsOf(location.hash)
   const params = new URLSearchParams({ story: id })
   for (const [key, value] of remembered.get(id) ?? []) params.set(key, value)
-  for (const key of PAGE_KEYS) {
-    const value = kept.get(key)
-    if (value !== null) params.set(key, value)
-  }
+  for (const key of pageKeysOf(kept)) params.set(key, kept.get(key)!)
   return `#${params}`
 }
 
 export const storyParams = (url: string) => {
   const params = paramsOf(new URL(url).hash)
-  for (const key of PAGE_KEYS) params.delete(key)
+  for (const key of pageKeysOf(params)) params.delete(key)
   return `${params}`
 }
 
@@ -88,7 +107,7 @@ export const flushParams = () => flush()
 export const bareStoryHash = (id: string) => {
   const kept = paramsOf(location.hash)
   const params = new URLSearchParams({ story: id })
-  for (const key of PAGE_KEYS) {
+  for (const key of ['set', 'code', 'show', 'sound']) {
     const value = kept.get(key)
     if (value !== null) params.set(key, value)
   }

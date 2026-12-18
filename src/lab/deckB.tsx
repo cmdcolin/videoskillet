@@ -56,8 +56,8 @@ export const deckBName = (spec: DeckBSpec | null): string | null => {
   return names[spec.take % Math.max(names.length, 1)] ?? 'a station'
 }
 
-export function useDeckBState() {
-  const [spec, set] = useState<DeckBSpec | null>(null)
+export function useDeckBState(start: () => DeckBSpec | null = () => null) {
+  const [spec, set] = useState<DeckBSpec | null>(start)
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)
   const [cutout, setCutout] = useState<Cutout>('loading')
   const deck = useMemo<DeckB>(

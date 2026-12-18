@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine } from './fakeEngine'
+import { flushParams, forgetStories } from './hashParams'
 import { LabPage } from './LabPage'
 
 import type * as Broadcast from './broadcast'
@@ -309,6 +310,67 @@ describe('the session', () => {
     await settled()
     expect(lab.engine?.getControls().bKey).toBe(1)
     expect(lab.engine?.getControls().bKeyFill).toBe(2)
+  })
+
+  test('a reload of the address brings the whole session back', async () => {
+    location.hash = '#story=chromakey'
+    const first = render(<LabPage />)
+    await settled()
+    navigate('#story=feedback')
+    await settled()
+    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    lab.engine?.applyControls({ bHPosUs: 12 })
+    flushParams()
+    const link = location.hash
+    first.unmount()
+    forgetStories()
+    lab.engine = fakeEngine()
+    location.hash = link
+    render(<LabPage />)
+    await settled()
+    const board = lab.engine.getControls()
+    expect(board.bKey).toBe(1)
+    expect(board.bHPosUs).toBe(12)
+    expect(board.fbComet).toBe(1)
+    expect(onTheSet()).toMatch(/B\s*ribbon/)
+    navigate(
+      screen.getByRole('link', { name: 'Chroma key' }).getAttribute('href') ??
+        '',
+    )
+    await settled()
+    expect(lab.engine.getControls().fbComet).toBe(1)
+    expect(lab.engine.getControls().bKey).toBe(1)
+  })
+
+  test('the chroma key shows when another loop holds the frame store, and takes it back', async () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    await settled()
+    navigate('#story=feedback')
+    await settled()
+    navigate('#story=chromakey')
+    await settled()
+    const lit = () =>
+      within(screen.getByRole('radiogroup', { name: 'Patch' }))
+        .getAllByRole('radio')
+        .filter(r => r.getAttribute('aria-checked') === 'true')
+    expect(lit()).toHaveLength(0)
+    fireEvent.click(screen.getByRole('radio', { name: 'ghosts' }))
+    expect(lit().map(r => r.textContent)).toEqual(['ghosts'])
+    expect(lab.engine?.getControls().cfbMix).toBe(0)
+  })
+
+  test('a feedback look leaves the frame store hold it did not set', async () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    await settled()
+    navigate('#story=feedback')
+    await settled()
+    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    expect(lab.engine?.getControls().cfbHold).toBe(29)
+    fireEvent.click(screen.getByRole('radio', { name: 'frozen ghosts' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    expect(lab.engine?.getControls().cfbHold).toBe(0)
   })
 
   test('mounts only the experiment on screen', () => {

@@ -12,7 +12,8 @@ described feature rather than trusting a line number.
 The lab became one session in d4655334: each experiment edits one board, and
 deck B and the drums belong to the page. Since 996832cd each experiment writes
 only the controls it lists in `owns` (`src/lab/stories/index.ts`) and, when it
-opens again, puts back only its `needs`. These are the gaps left.
+opens again, puts back only its `needs`. The address carries the whole session.
+These are the gaps left.
 
 - **Stacked experiments may still wash out.** Before 996832cd, feedback's
   "runaway colour" loop and the enhancer's "ringing" bend at full strength
@@ -20,9 +21,15 @@ opens again, puts back only its `needs`. These are the gaps left.
   `owns` and `needs` replaced the name-prefix filter. Stack the two over another
   experiment, measure saturation with `scripts/colourcheck.mjs`, and add to
   `needs` or retune the two starting settings if it still greys.
-- **A lab link opens one experiment.** The address bar carries the settings of
-  the experiment on screen, not the whole setup. Write the board, the patches
-  and deck B into the link so a shared lab link reopens what the sender built.
+- **The frame store has one owner at a time.** Video feedback, the dirty mixer,
+  the joystick and the chroma key's ghosts all run through `cfb*`. The
+  experiment that set it up last holds it; the chroma key lights no patch while
+  another loop runs there, and a patch takes the store back. The other
+  experiments do not show it yet.
+- **Only drawing experiments show the board on reopening.** `DrawingBench`
+  starts from the live board when an experiment opens again. The feedback,
+  enhancer, joystick and audio panels show their remembered settings, which go
+  stale if another experiment changed a control they share.
 - **"Open in the app" leaves things behind.** It carries the controls and the
   modulation (`labmod=`, read by `src/ui/labMod.ts`). It drops deck B, the drum
   beat, the source picture, and any routing on a control the app has no slider
@@ -36,9 +43,6 @@ opens again, puts back only its `needs`. These are the gaps left.
 - **Nobody has announced it.** A short post leads with one clip of a setup built
   across three experiments and then opened in the app. Recording that clip
   uploads it to the public bucket, so it waits for a go-ahead.
-- **The landed work has had one review.** The fresh review started after
-  d4655334 never reported. Review d4655334..5d7ca90f again before building on
-  the filter.
 
 ## Modulation: the remaining naked periodic wave
 

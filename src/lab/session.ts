@@ -66,6 +66,12 @@ export class Session {
     if (needs !== undefined) this.engine?.applyControls(this.kept(owns, needs))
   }
 
+  // Whether the experiment is mounting over a board it set up before, so it
+  // should show the board as it stands.
+  reopening(id: string) {
+    return this.quiet === id
+  }
+
   // The experiment on screen has mounted; what it writes from now on is the
   // reader's.
   settle() {
@@ -81,6 +87,23 @@ export class Session {
     this.quiet = null
     this.current = null
     this.engine?.applyControls(DEFAULT_CONTROLS)
+    this.patchBay()
+  }
+
+  // Each experiment's modulation, for the session's link.
+  modsByExperiment() {
+    return this.ids.map(id => [id, this.modsOf(id)] as const)
+  }
+
+  // A linked session: the experiments it names count as set up already, with
+  // the modulation they patched.
+  restore(
+    seen: readonly string[],
+    mods: readonly (readonly [string, ModSlot[]])[],
+  ) {
+    for (const id of seen) this.seen.add(id)
+    for (const [id, slots] of mods)
+      this.modsOf(id).splice(0, Infinity, ...slots)
     this.patchBay()
   }
 

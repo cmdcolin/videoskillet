@@ -107,6 +107,7 @@ export const STORIES: readonly Story[] = [
       'bHPosUs',
       'bVPosLines',
       'cfbHold',
+      'cfbMix',
       'synth*',
       'chromaGain',
       'crtSat',

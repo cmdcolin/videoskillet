@@ -12,6 +12,9 @@ import {
   bareStoryHash,
   flushParams,
   forgetStories,
+  keepParam,
+  recallStories,
+  rememberedParams,
   rememberStory,
   numberCodec,
   pointCodec,
@@ -28,7 +31,16 @@ import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { usePictureKeys } from './pictureKeys'
 import { switchOff, switchOn } from './power'
+import { Reopened } from './reopened'
 import { Session } from './session'
+import {
+  boardFrom,
+  boardParam,
+  deckFrom,
+  deckParam,
+  modsFrom,
+  modsParam,
+} from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
 import { STORIES } from './stories'
 import { useMallet } from './stories/mallet'
@@ -118,6 +130,21 @@ function WithDrums({
 const backdropOf = (story: Story) =>
   story.backdrop === undefined ? null : BACKDROPS.indexOf(story.backdrop)
 
+// What a session link put in the address the page opened on.
+const linkAtLoad = () => {
+  if (readParam('board') === null) return null
+  const params = new URLSearchParams(location.hash.slice(1))
+  const b = params.get('b')
+  const at = BACKDROPS.findIndex(x => x.name.toLowerCase() === params.get('a'))
+  return {
+    others: [...params.keys()]
+      .filter(k => k.startsWith('s.'))
+      .map(k => k.slice(2)),
+    deck: b === null ? null : deckFrom(b),
+    backdrop: at < 0 ? null : at,
+  }
+}
+
 // The panel covers the page below 1200 px, so a saved "open" from a wide
 // window is not carried over to a narrow one; an explicit #code=open still is.
 const codeOpenAtStart = () => {
@@ -143,14 +170,21 @@ export function LabPage() {
     session.attach(engine)
     session.open(story, retries[story.id] ?? 0)
   }
-  const { deck, setVideo, setCutout } = useDeckBState()
+  const { deck, setVideo, setCutout } = useDeckBState(
+    () => linkAtLoad()?.deck ?? null,
+  )
   // The experiments the reader has opened. One that brings its own picture
   // puts it on the set the first time it is opened.
   const Panel = story.Panel
   const [sound, setSound] = useState<string | null>(null)
   const stopSound = useRef(() => {})
-  const [seen, setSeen] = useState<readonly string[]>([story.id])
-  const [backdrop, setBackdrop] = useState(() => backdropOf(story))
+  const [link] = useState(linkAtLoad)
+  const [seen, setSeen] = useState<readonly string[]>(() =>
+    link === null ? [story.id] : [story.id, ...link.others],
+  )
+  const [backdrop, setBackdrop] = useState(() =>
+    link === null ? backdropOf(story) : link.backdrop,
+  )
   const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
   const ears = useMemo(() => ({ left: rods.x, right: rods.y }), [rods])
   const [earsTouched, setEarsTouched] = useState(false)
@@ -291,6 +325,50 @@ export function LabPage() {
 
   // The experiment on screen has mounted and written what it sets up; what it
   // writes from here on is the reader's.
+  // A session link: the board, each experiment's settings and modulation,
+  // deck B and picture A, read once as the engine comes up. The experiment on
+  // screen has already set itself up from its own settings by then, and the
+  // board goes over it.
+  const linked = useRef(false)
+  useEffect(() => {
+    if (engine === null || linked.current) return
+    linked.current = true
+    const board = readParam('board')
+    if (board === null) return
+    const params = new URLSearchParams(location.hash.slice(1))
+    const keys = [...params.keys()]
+    const others = keys.filter(k => k.startsWith('s.')).map(k => k.slice(2))
+    recallStories(location.hash)
+    session.restore(
+      [story.id, ...others],
+      [...params]
+        .filter(([k]) => k.startsWith('m.'))
+        .map(([k, v]) => [k.slice(2), modsFrom(v)] as const),
+    )
+    engine.applyControls(boardFrom(board))
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [engine])
+
+  // The address bar keeps the whole session, so a reload or a shared link
+  // brings back what the reader built.
+  useEffect(() => {
+    if (engine === null) return undefined
+    const write = () => {
+      keepParam('board', boardParam(engine.getControls()))
+      keepParam('b', deckParam(deck.spec))
+      keepParam(
+        'a',
+        backdrop === null ? null : BACKDROPS[backdrop]!.name.toLowerCase(),
+      )
+      for (const [name, value] of rememberedParams(story.id))
+        keepParam(name, value)
+      for (const [id, slots] of session.modsByExperiment())
+        keepParam(`m.${id}`, slots.length === 0 ? null : modsParam(slots))
+    }
+    write()
+    return engine.subscribeControls(write)
+  }, [engine, session, deck.spec, backdrop, story.id])
+
   const openKey = `${story.id}-${retries[story.id] ?? 0}`
   useEffect(() => {
     const timer = setTimeout(() => session.settle(), 0)
@@ -575,21 +653,23 @@ export function LabPage() {
                     }}
                   >
                     {drums => (
-                      <DrumsContext value={drums}>
-                        <DeckBContext value={deck}>
-                          <Panel
-                            key={`${story.id}-${retries[story.id] ?? 0}-panel`}
-                            engine={session.editorFor(story)}
-                            showPicture={show}
-                            channel={channel}
-                            ears={ears}
-                            on={on}
-                            onWhack={onWhack}
-                            onSoundFile={onSoundFile}
-                            own={ownOnB ? onB : null}
-                          />
-                        </DeckBContext>
-                      </DrumsContext>
+                      <Reopened value={session.reopening(story.id)}>
+                        <DrumsContext value={drums}>
+                          <DeckBContext value={deck}>
+                            <Panel
+                              key={`${story.id}-${retries[story.id] ?? 0}-panel`}
+                              engine={session.editorFor(story)}
+                              showPicture={show}
+                              channel={channel}
+                              ears={ears}
+                              on={on}
+                              onWhack={onWhack}
+                              onSoundFile={onSoundFile}
+                              own={ownOnB ? onB : null}
+                            />
+                          </DeckBContext>
+                        </DrumsContext>
+                      </Reopened>
                     )}
                   </WithDrums>
                 ) : null}

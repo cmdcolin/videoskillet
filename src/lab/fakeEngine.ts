@@ -25,7 +25,14 @@ export const fakeEngine = (audioState = fakeAudio()) => {
   let gun = 1
   let caption = ''
   let display = { corner: '', line: '' }
+  const heard = new Set<() => void>()
   return {
+    subscribeControls: (fn: () => void) => {
+      heard.add(fn)
+      return () => {
+        heard.delete(fn)
+      }
+    },
     audioState,
     onDeviceLost: (_message: string) => {},
     onHang: () => {},
@@ -36,6 +43,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     soundOutOn: false,
     applyControls: vi.fn((patch: Partial<Controls>) => {
       controls = { ...controls, ...patch }
+      for (const fn of heard) fn()
     }),
     getControls: () => controls,
     getStats: () => ({ fps: 60, lock: 1 }),

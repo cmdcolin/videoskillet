@@ -1,4 +1,4 @@
-import { DEFAULT_CONTROLS } from '../core/controls'
+import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 
 import type { ControlKey, Controls, ModSlot } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
@@ -18,8 +18,17 @@ export const wobble = (
   [min, max]: readonly [number, number],
 ): ModSlot => ({ id, target, source, rateHz, depth, min, max })
 
+// The look an experiment last wore on its editor, so the next look takes off
+// only what this one put on and leaves the rest of the session alone.
+const worn = new WeakMap<Engine, Partial<Controls>>()
+
 export function wear(engine: Engine, look: Look) {
-  engine.applyControls({ ...DEFAULT_CONTROLS, ...look.patch })
+  const before = worn.get(engine) ?? {}
+  const off: Partial<Controls> = {}
+  for (const key of CONTROL_KEYS)
+    if (key in before && !(key in look.patch)) off[key] = DEFAULT_CONTROLS[key]
+  worn.set(engine, look.patch)
+  engine.applyControls({ ...off, ...look.patch })
   engine.setModSlots([...(look.mod ?? [])])
 }
 
