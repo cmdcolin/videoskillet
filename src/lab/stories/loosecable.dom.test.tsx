@@ -43,4 +43,14 @@ describe('the tug on the lead', () => {
       aConnector: 1,
     })
   })
+
+  test('lets the half-seated luma pin sag and grip again, and holds a seated one', () => {
+    const engine = fakeEngine()
+    render(<LoosecablePanel {...storyProps(engine)} />)
+    const [sag] = engine.getModSlots()
+    expect(sag).toMatchObject({ target: 'aChromaPin', source: 'walk' })
+    expect(sag!.depth).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('radio', { name: 'RCA plug' }))
+    expect(engine.getModSlots()).toEqual([])
+  })
 })

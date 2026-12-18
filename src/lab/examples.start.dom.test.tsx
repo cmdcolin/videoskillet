@@ -87,10 +87,11 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   loosecable: {
-    opens: '{ controls: SVIDEO }',
+    opens: '{ controls: SVIDEO, mod: sag(SVIDEO.aChromaPin) }',
     choices: {
       names: "['S-video pin', 'RCA plug']",
-      state: i => `{ controls: [SVIDEO, RCA][${i}] }`,
+      state: i =>
+        `{ controls: [SVIDEO, RCA][${i}], mod: [sag(SVIDEO.aChromaPin), []][${i}] }`,
     },
   },
   pinmatrix: { opens: '{ controls: START, mod: MOD }' },
