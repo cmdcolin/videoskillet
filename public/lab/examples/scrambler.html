@@ -77,6 +77,9 @@
       <input id="invert" type="checkbox" />
       <output id="invertOut"></output>
     </div>
+    <fieldset>
+      <button id="wiggle" type="button">Wiggle the drop cable</button>
+    </fieldset>
     <p id="status"></p>
 
     <script type="module">
@@ -88,7 +91,7 @@
       const SYSTEMS = [
         {
           label: 'sync suppression',
-          patch: { scramble: 0.6, scrambleMode: 3 },
+          patch: { scramble: 1, scrambleMode: 3 },
         },
         { label: 'inverted video', patch: { scramble: 1, scrambleMode: 2 } },
         { label: 'keyed modes', patch: { scramble: 1, scrambleMode: 6 } },
@@ -99,7 +102,11 @@
         syncSlicer: 2,
         hHold: 0.08,
         hvSagUs: 4,
-        killThresh: 8,
+        killThresh: 0,
+        chromaGain: 2.2,
+        crtSat: 1.5,
+        accLagLines: 30,
+        afpcLagLines: 40,
         noiseIre: 2,
         ...SYSTEMS[0].patch,
         decoderDb: 10,
@@ -173,6 +180,14 @@
         show()
         engine.applyControls(decoder())
       }
+      // A loose drop connector weakens the channel while it is held, so the
+      // picture fills with snow and the key receiver misses its pulses.
+      const wiggle = document.getElementById('wiggle')
+      const loose = on => () => engine.applyControls({ rfSnow: on ? 0.35 : 0 })
+      wiggle.addEventListener('pointerdown', loose(true))
+      wiggle.addEventListener('pointerup', loose(false))
+      wiggle.addEventListener('pointerleave', loose(false))
+
       key.addEventListener('input', retune)
       gate.addEventListener('input', retune)
       invert.addEventListener('change', retune)

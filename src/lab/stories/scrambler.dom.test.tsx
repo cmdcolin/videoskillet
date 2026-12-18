@@ -23,6 +23,8 @@ describe('the cable scrambler', () => {
     const engine = open()
     const c = engine.getControls()
     expect(c.scrambleMode).toBe(3)
+    expect(c.scramble).toBe(1)
+    expect(c.killThresh).toBe(0)
     expect(c.decoderDb).toBeGreaterThan(0)
     expect(c.decoderKeyKHz).toBe(260)
     expect(c.decoderSkewUs).toBe(2.5)
@@ -62,6 +64,18 @@ describe('the cable scrambler', () => {
     const gate = screen.getByRole('slider', { name: 'gate timing' })
     fireEvent.keyDown(gate, { key: 'ArrowLeft' })
     expect(engine.getControls().decoderSkewUs).toBeCloseTo(2.4)
+  })
+
+  test('wiggles the drop cable while the button is held', () => {
+    const engine = open()
+    const letGo = vi.fn()
+    engine.startFault.mockImplementation(() => letGo)
+    const cable = screen.getByRole('button', { name: /Wiggle the drop cable/ })
+    fireEvent.pointerDown(cable, { button: 0, pointerId: 1 })
+    const plan = engine.startFault.mock.calls.at(-1)![0]
+    expect(plan.held).toBe(true)
+    expect(plan.peak.rfSnow).toBeGreaterThan(0.12)
+    expect(letGo).not.toHaveBeenCalled()
   })
 
   test('puts the decoder back where it started', () => {
