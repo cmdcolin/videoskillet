@@ -27,21 +27,21 @@ deck B and the drums belong to the page. These are the gaps it left.
   the experiment on screen, not the whole setup. Write the board, the patches
   and deck B into the link so a shared lab link reopens what the sender built.
 - **"Open in the app" leaves things behind.** It carries the controls and the
-  modulation (`labmod=`, read by `src/ui/labMod.ts`). It drops deck B, the
-  drum beat, the source picture, and any routing on a control the app has no
-  slider for.
-- **Nobody has measured a full setup.** Measure the frame rate with four or
-  five experiments stacked, and try the lab on a phone. Dragging the keyed
-  dancer may block scrolling when a finger lands on the TV.
+  modulation (`labmod=`, read by `src/ui/labMod.ts`). It drops deck B, the drum
+  beat, the source picture, and any routing on a control the app has no slider
+  for.
+- **Nobody has measured a full setup.** Measure the frame rate with four or five
+  experiments stacked, and try the lab on a phone. Dragging the keyed dancer may
+  block scrolling when a finger lands on the TV.
 - **The app does not point back.** The app's demos dialog could open the
-  matching lab experiment, so the lab is reachable from inside the app as
-  well as from its menu.
-- **Nobody has announced it.** A short post leads with one clip of a setup
-  built across three experiments and then opened in the app. Recording that
-  clip uploads it to the public bucket, so it waits for a go-ahead.
+  matching lab experiment, so the lab is reachable from inside the app as well
+  as from its menu.
+- **Nobody has announced it.** A short post leads with one clip of a setup built
+  across three experiments and then opened in the app. Recording that clip
+  uploads it to the public bucket, so it waits for a go-ahead.
 - **The landed work has had one review.** The fresh review started after
-  d4655334 never reported. Review d4655334..5d7ca90f again before building
-  on the filter.
+  d4655334 never reported. Review d4655334..5d7ca90f again before building on
+  the filter.
 
 ## Modulation: the remaining naked periodic wave
 
