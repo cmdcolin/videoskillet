@@ -7,6 +7,42 @@ feature's gaps. The rest of the working-out is in the commits, so an entry here
 is cut once it is built or once it stops being worth the page. Grep the
 described feature rather than trusting a line number.
 
+## Lab: what the shared session left open
+
+The lab became one session in d4655334: each experiment edits one board, and
+deck B and the drums belong to the page. These are the gaps it left.
+
+- **Stacked experiments wash out.** Feedback's "runaway colour" loop and the
+  enhancer's "ringing" bend at full strength turn whatever is built under them
+  grey. Each experiment writes through the filter in `src/lab/session.ts`, which
+  lets a control go back to stock only if that experiment set it. Give each
+  experiment a short list of controls it needs at stock, or retune the two
+  starting settings, and gate the result on measured saturation with
+  `scripts/colourcheck.mjs`.
+- **The filter groups controls by name.** A family is the lower-case letters a
+  control's name starts with. That works for `cfb*` and `fb*`, but it groups
+  unrelated controls that share a prefix. Replace it with explicit groups if a
+  write starts reaching a control it should not.
+- **A lab link opens one experiment.** The address bar carries the settings of
+  the experiment on screen, not the whole setup. Write the board, the patches
+  and deck B into the link so a shared lab link reopens what the sender built.
+- **"Open in the app" leaves things behind.** It carries the controls and the
+  modulation (`labmod=`, read by `src/ui/labMod.ts`). It drops deck B, the
+  drum beat, the source picture, and any routing on a control the app has no
+  slider for.
+- **Nobody has measured a full setup.** Measure the frame rate with four or
+  five experiments stacked, and try the lab on a phone. Dragging the keyed
+  dancer may block scrolling when a finger lands on the TV.
+- **The app does not point back.** The app's demos dialog could open the
+  matching lab experiment, so the lab is reachable from inside the app as
+  well as from its menu.
+- **Nobody has announced it.** A short post leads with one clip of a setup
+  built across three experiments and then opened in the app. Recording that
+  clip uploads it to the public bucket, so it waits for a go-ahead.
+- **The landed work has had one review.** The fresh review started after
+  d4655334 never reported. Review d4655334..5d7ca90f again before building
+  on the filter.
+
 ## Modulation: the remaining naked periodic wave
 
 The premise (see `ARCHITECTURE.md`) is that a fault should be _mechanistic_, and
