@@ -163,6 +163,49 @@ describe('the audio story', () => {
   })
 })
 
+describe('the pad', () => {
+  test('turns the amplifier draw across and the roll up on the supply', () => {
+    location.hash = '#story=audioglitch'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const pad = view.getByRole('slider', { name: 'Power supply patch' })
+    fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
+    fireEvent.keyDown(pad, { key: 'ArrowUp' })
+    expect(engine.getControls()).toMatchObject({
+      audioLoad: 3.2,
+      audioRoll: 5.5,
+    })
+    fireEvent.click(view.getByRole('button', { name: 'Reset pad' }))
+    expect(engine.getControls()).toMatchObject({ audioLoad: 2.2, audioRoll: 5 })
+  })
+
+  test('sets how hard the kick reaches the loop gain on the colour loop', () => {
+    location.hash = '#story=audioglitch&patch=loop'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const kick = () => engine.getModSlots().find(m => m.source === 'hit')
+    expect(kick()).toMatchObject({ target: 'cfbGain', depth: 0.1 })
+    const pad = view.getByRole('slider', { name: 'Colour loop patch' })
+    fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
+    expect(kick()?.depth).toBeCloseTo(0.15)
+    fireEvent.keyDown(pad, { key: 'ArrowDown' })
+    expect(engine.getControls().cfbGain).toBeCloseTo(1.07)
+  })
+
+  test('goes back to rest when another patch is picked', () => {
+    location.hash = '#story=audioglitch&patch=deflection&pad=60,30'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    expect(engine.getControls()).toMatchObject({
+      audioBendUs: 60,
+      audioHueDeg: 30,
+    })
+    fireEvent.click(view.getByRole('radio', { name: 'Subcarrier' }))
+    expect(engine.getControls().audioBendUs).toBe(0)
+    expect(location.hash).not.toContain('pad=')
+  })
+})
+
 describe('the throws', () => {
   test('A pulls the colour crystal and S flips the polarity, held while the key is down', () => {
     const engine = fakeEngine()

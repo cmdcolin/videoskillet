@@ -135,18 +135,42 @@
         {
           name: 'Subcarrier',
           says: 'Each kick pulls the colour oscillator off frequency, so the hue runs along every line.',
-          patch: { chromaGain: 1.8, crtSat: 1.3 },
-          mod: [wobble(1, 'scDetuneKHz', 'hit', 1, 0.15, [-200, 200])],
+          patch: { chromaGain: 2.6, crtSat: 1.6, killThresh: 0 },
+          mod: [wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200])],
         },
         {
           name: 'Scrambler',
           says: 'An envelope follower turns up a cable scrambler’s sync suppression on each kick.',
           patch: {
-            chromaGain: 1.6,
+            chromaGain: 2.4,
+            crtSat: 1.5,
+            killThresh: 0,
+            accLagLines: 30,
+            afpcLagLines: 40,
             hHold: 0.3,
             scrambleMode: SUPPRESSED_SYNC,
           },
           mod: [wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+        },
+        {
+          name: 'Colour loop',
+          says: 'An envelope follower opens the gain of a colour feedback loop and lengthens its delay on each kick, so the colour builds on itself and turns with the drum.',
+          patch: {
+            cfbMix: 0.9,
+            cfbLines: 2,
+            chromaGain: 2.8,
+            crtSat: 1.7,
+            noiseIre: 1.2,
+            cfbGenlock: 1,
+            cfbGain: 1.08,
+            cfbDelayUs: 0.419,
+            cfbReturn: 1,
+            killThresh: 0,
+          },
+          mod: [
+            wobble(1, 'cfbGain', 'hit', 1, 0.1, [-3, 3]),
+            wobble(2, 'cfbDelayUs', 'hit', 1, 0.02, [0, 63]),
+          ],
         },
       ]
 
