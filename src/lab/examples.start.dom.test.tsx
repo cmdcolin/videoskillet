@@ -93,6 +93,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: [SVIDEO, RCA][${i}] }`,
     },
   },
+  pinmatrix: { opens: '{ controls: START, mod: MOD }' },
   pinchfont: {
     opens: '{ controls: START, mod: [] }',
     choices: {

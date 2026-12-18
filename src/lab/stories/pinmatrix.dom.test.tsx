@@ -1,0 +1,129 @@
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+
+import { fakeEngine, storyProps } from '../fakeEngine'
+import { PinmatrixPanel } from './pinmatrix'
+
+vi.mock('../techno', () => ({
+  technoLoop: () => Promise.resolve('blob:techno'),
+  breakbeatLoop: () => Promise.resolve('blob:break'),
+  bassHit: () => Promise.resolve('blob:hit'),
+}))
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+})
+
+afterEach(() => {
+  cleanup()
+  location.hash = ''
+  vi.restoreAllMocks()
+})
+
+const open = (hash = '#story=pinmatrix') => {
+  location.hash = hash
+  const engine = fakeEngine()
+  const props = storyProps(engine)
+  render(<PinmatrixPanel {...props} />)
+  return { engine, props }
+}
+
+const hole = (name: string) => screen.getByRole('button', { name })
+
+const routed = (engine: ReturnType<typeof fakeEngine>) =>
+  engine
+    .getModSlots()
+    .filter(s => s.id >= 20)
+    .map(s => `${s.source}>${s.target}`)
+
+describe('the pin matrix', () => {
+  test('opens with three pins in over the colour loop', () => {
+    const { engine } = open()
+    expect(routed(engine)).toEqual([
+      'walk>fbMix',
+      'hold>vFreqHz',
+      'lorenz>tintDeg',
+    ])
+    expect(engine.getControls().cfbMix).toBeGreaterThan(0.8)
+    expect(hole('Chaos into Tint').getAttribute('aria-pressed')).toBe('true')
+    expect(hole('Chaos into Camera').getAttribute('aria-pressed')).toBe('false')
+  })
+
+  test('inserts a pin as a routing and pulls it out again', () => {
+    const { engine } = open()
+    fireEvent.click(hole('Sample and hold into Scrambler'))
+    expect(routed(engine)).toContain('hold>scramble')
+    expect(
+      hole('Sample and hold into Scrambler').getAttribute('aria-pressed'),
+    ).toBe('true')
+    fireEvent.click(hole('Sample and hold into Scrambler'))
+    expect(routed(engine)).not.toContain('hold>scramble')
+  })
+
+  test('keeps the colour loop running after every pin is pulled', () => {
+    const { engine } = open()
+    fireEvent.click(screen.getByRole('button', { name: 'Pull all pins' }))
+    expect(routed(engine)).toEqual([])
+    expect(engine.getModSlots().length).toBeGreaterThan(0)
+    expect(
+      screen.getByRole('button', { name: 'Pull all pins' }),
+    ).toHaveProperty('disabled', true)
+  })
+
+  test('opens the patch a link names', () => {
+    const { engine } = open('#story=pinmatrix&pins=kick-scramble,env-gain')
+    expect(routed(engine)).toEqual(['trig>cfbGain', 'hit>scramble'])
+  })
+
+  test('ignores a link with a hole it does not know', () => {
+    const { engine } = open('#story=pinmatrix&pins=kick-nowhere')
+    expect(routed(engine)).toHaveLength(3)
+  })
+
+  test('sets a row’s rate and every pin’s depth', () => {
+    const { engine } = open()
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Chaos rate'), {
+        target: { value: '1.5' },
+      })
+    })
+    const chaos = () =>
+      engine.getModSlots().find(s => s.source === 'lorenz' && s.id >= 20)
+    expect(chaos()?.rateHz).toBe(1.5)
+    const before = chaos()?.depth ?? 0
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Depth'), {
+        target: { value: '0.5' },
+      })
+    })
+    expect(chaos()?.depth).toBeCloseTo(before / 2)
+  })
+
+  test('strikes only the envelope’s pins', () => {
+    const { engine } = open()
+    const strike = screen.getByRole('button', { name: 'Strike' })
+    expect(strike).toHaveProperty('disabled', true)
+    fireEvent.click(hole('Envelope into Loop gain'))
+    fireEvent.click(strike)
+    const ids = engine.fireMod.mock.calls.map(([id]) => id)
+    const envelope = engine.getModSlots().find(s => s.source === 'trig')
+    expect(ids).toEqual([envelope?.id])
+  })
+
+  test('moves between holes with the arrow keys', () => {
+    open()
+    const start = hole('Random walk into Camera')
+    expect(start.tabIndex).toBe(0)
+    start.focus()
+    fireEvent.keyDown(start, { key: 'ArrowDown' })
+    const below = hole('Sample and hold into Camera')
+    expect(document.activeElement).toBe(below)
+    expect(below.tabIndex).toBe(0)
+    expect(start.tabIndex).toBe(-1)
+    fireEvent.keyDown(below, { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(
+      hole('Sample and hold into Camera turn'),
+    )
+  })
+})

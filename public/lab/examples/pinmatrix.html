@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pin matrix · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      table {
+        margin-top: 1rem;
+        border-collapse: collapse;
+        font-size: 0.8rem;
+      }
+      th {
+        font-weight: normal;
+        text-align: left;
+        padding-right: 0.5rem;
+      }
+      thead th {
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        padding: 0.3rem 0;
+      }
+      td {
+        padding: 2px;
+      }
+      .hole {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 1px solid #444;
+        border-radius: 50%;
+        background: radial-gradient(circle, #000 0 32%, #2a2a31 36% 100%);
+      }
+      .hole[aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--pin);
+        box-shadow: 0 2px 3px #000a;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pin matrix</h1>
+    <p>
+      A Synthi-style pin board: each pin patches one modulation source into one
+      knob on a colour feedback rig.
+    </p>
+    <canvas id="screen"></canvas>
+    <table id="board"></table>
+    <div class="controls">
+      <label
+        >Depth
+        <input id="depth" type="range" min="0" max="1.5" step="0.01" value="1"
+      /></label>
+      <button id="strike" type="button">Strike</button>
+      <button id="techno" type="button" aria-pressed="false">Techno</button>
+      <button id="hit" type="button">Bass hit</button>
+      <button id="pull" type="button">Pull all pins</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      // A colour loop that sends the picture's colour back round the mixer
+      // stronger than it left, and a camera on the set with its fader nearly
+      // down. The scrambler and the holds rest until a pin moves them.
+      const START = {
+        cfbMix: 0.88,
+        cfbLines: 2,
+        chromaGain: 2.2,
+        crtSat: 1.3,
+        noiseIre: 1.2,
+        cfbGenlock: 1,
+        cfbGain: 1.22,
+        cfbDelayUs: 0.419,
+        cfbReturn: 1,
+        killThresh: 0,
+        hHold: 0.3,
+        scrambleMode: 3,
+        fbGain: 1.04,
+        fbFocus: 0.9,
+        fbRotateDeg: 0.4,
+        fbZoom: 1.01,
+        fbMix: 0.05,
+      }
+
+      // The loop's delay walks a little, so the hues it returns keep moving.
+      const LOOP_WALKS = [
+        {
+          id: 2,
+          target: 'cfbDelayUs',
+          source: 'lorenz',
+          rateHz: 0.3,
+          depth: 0.0006,
+          min: 0,
+          max: 63,
+        },
+      ]
+
+      // Sources down the side, each with its pin colour. The kick follows the
+      // drum, so it has no rate of its own.
+      const SOURCES = [
+        { name: 'Random walk', source: 'walk', rateHz: 0.5, pin: '#ece6d6' },
+        { name: 'Sample and hold', source: 'hold', rateHz: 1, pin: '#d8392b' },
+        { name: 'Chaos', source: 'lorenz', rateHz: 0.4, pin: '#3d9a4f' },
+        { name: 'Envelope', source: 'trig', rateHz: 1.5, pin: '#e7b324' },
+        { name: 'Kick', source: 'hit', rateHz: 1, pin: '#3f6fd6' },
+      ]
+
+      // Knobs along the top. Depth is the share of the knob's travel one pin
+      // swings it.
+      const KNOBS = [
+        { name: 'Loop gain', target: 'cfbGain', depth: 0.05, min: -3, max: 3 },
+        { name: 'Camera', target: 'fbMix', depth: 0.9, min: 0, max: 1 },
+        {
+          name: 'Camera turn',
+          target: 'fbRotateDeg',
+          depth: 0.01,
+          min: -180,
+          max: 180,
+        },
+        { name: 'Tint', target: 'tintDeg', depth: 0.3, min: -180, max: 180 },
+        {
+          name: 'Subcarrier',
+          target: 'scDetuneKHz',
+          depth: 0.1,
+          min: -200,
+          max: 200,
+        },
+        {
+          name: 'Line hold',
+          target: 'hDetuneHz',
+          depth: 0.04,
+          min: -3000,
+          max: 3000,
+        },
+        {
+          name: 'Field hold',
+          target: 'vFreqHz',
+          depth: 0.04,
+          min: 10,
+          max: 180,
+        },
+        { name: 'Scrambler', target: 'scramble', depth: 0.7, min: 0, max: 1 },
+      ]
+
+      const FIRST_PIN = 20
+      const cellAt = (row, col) => row * KNOBS.length + col
+
+      // Random walk into Camera, Sample and hold into Field hold, Chaos into
+      // Tint.
+      const START_PINS = [cellAt(0, 1), cellAt(1, 6), cellAt(2, 3)]
+
+      const slotsFor = (pins, depth) => [
+        ...LOOP_WALKS,
+        ...pins.map(at => {
+          const source = SOURCES[Math.floor(at / KNOBS.length)]
+          const knob = KNOBS[at % KNOBS.length]
+          return {
+            id: FIRST_PIN + at,
+            target: knob.target,
+            source: source.source,
+            rateHz: source.rateHz,
+            depth: knob.depth * depth,
+            min: knob.min,
+            max: knob.max,
+          }
+        }),
+      ]
+
+      const MOD = slotsFor(START_PINS, 1)
+
+      const RATE = 44100
+      const BARS = 4
+      const ROOM = { dry: 1, reverb: 0 }
+
+      const canvas = document.getElementById('screen')
+      const board = document.getElementById('board')
+      const depth = document.getElementById('depth')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls(START)
+
+      let pins = [...START_PINS]
+      const holes = []
+      const repatch = () => {
+        engine.setModSlots(slotsFor(pins, Number(depth.value)))
+        holes.forEach((hole, at) =>
+          hole.setAttribute('aria-pressed', String(pins.includes(at))),
+        )
+      }
+
+      const head = board.createTHead().insertRow()
+      head.append(document.createElement('td'))
+      for (const knob of KNOBS) {
+        const th = document.createElement('th')
+        th.textContent = knob.name
+        head.append(th)
+      }
+      const body = board.createTBody()
+      SOURCES.forEach((source, row) => {
+        const tr = body.insertRow()
+        tr.style.setProperty('--pin', source.pin)
+        const th = document.createElement('th')
+        th.textContent = source.name
+        tr.append(th)
+        KNOBS.forEach((knob, col) => {
+          const at = cellAt(row, col)
+          const hole = document.createElement('button')
+          hole.type = 'button'
+          hole.className = 'hole'
+          hole.setAttribute('aria-label', `${source.name} into ${knob.name}`)
+          hole.addEventListener('click', () => {
+            pins = pins.includes(at)
+              ? pins.filter(p => p !== at)
+              : [...pins, at].sort((a, b) => a - b)
+            repatch()
+          })
+          holes[at] = hole
+          tr.insertCell().append(hole)
+        })
+      })
+      repatch()
+
+      depth.addEventListener('input', repatch)
+      document.getElementById('pull').addEventListener('click', () => {
+        pins = []
+        repatch()
+      })
+      document.getElementById('strike').addEventListener('click', () => {
+        for (const at of pins)
+          if (SOURCES[Math.floor(at / KNOBS.length)].source === 'trig')
+            engine.fireMod(FIRST_PIN + at)
+      })
+
+      // A kick drum the browser synthesizes. The engine hears every sound
+      // routed through it, and the Kick row follows the beat.
+      const kick = (ctx, at) => {
+        const osc = ctx.createOscillator()
+        const amp = ctx.createGain()
+        osc.frequency.setValueAtTime(150, at)
+        osc.frequency.exponentialRampToValueAtTime(42, at + 0.12)
+        amp.gain.setValueAtTime(1, at)
+        amp.gain.exponentialRampToValueAtTime(0.001, at + 0.45)
+        osc.connect(amp).connect(ctx.destination)
+        osc.start(at)
+        osc.stop(at + 0.5)
+      }
+
+      const wav = buffer => {
+        const samples = buffer.getChannelData(0)
+        const bytes = new DataView(new ArrayBuffer(44 + samples.length * 2))
+        const text = (at, word) =>
+          [...word].forEach((c, i) => bytes.setUint8(at + i, c.charCodeAt(0)))
+        text(0, 'RIFF')
+        bytes.setUint32(4, 36 + samples.length * 2, true)
+        text(8, 'WAVEfmt ')
+        bytes.setUint32(16, 16, true)
+        bytes.setUint16(20, 1, true)
+        bytes.setUint16(22, 1, true)
+        bytes.setUint32(24, RATE, true)
+        bytes.setUint32(28, RATE * 2, true)
+        bytes.setUint16(32, 2, true)
+        bytes.setUint16(34, 16, true)
+        text(36, 'data')
+        bytes.setUint32(40, samples.length * 2, true)
+        samples.forEach((v, i) =>
+          bytes.setInt16(
+            44 + i * 2,
+            Math.max(-1, Math.min(1, v)) * 0x7fff,
+            true,
+          ),
+        )
+        return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+      }
+
+      const render = async (seconds, draw) => {
+        const ctx = new OfflineAudioContext(1, Math.ceil(seconds * RATE), RATE)
+        draw(ctx)
+        const el = new Audio(wav(await ctx.startRendering()))
+        el.preload = 'auto'
+        return el
+      }
+
+      const beat = 60 / 128
+      const [techno, hit] = await Promise.all([
+        render(BARS * 4 * beat, ctx => {
+          for (let n = 0; n < BARS * 4; n++) kick(ctx, n * beat)
+        }),
+        render(0.6, ctx => kick(ctx, 0)),
+      ])
+      techno.loop = true
+      const wire = () => engine.audioState.routeMedia([techno, hit], ROOM)
+
+      const technoButton = document.getElementById('techno')
+      technoButton.addEventListener('click', () => {
+        wire()
+        const playing = !techno.paused
+        if (playing) techno.pause()
+        else void techno.play()
+        technoButton.setAttribute('aria-pressed', String(!playing))
+      })
+      document.getElementById('hit').addEventListener('click', () => {
+        wire()
+        hit.currentTime = 0
+        void hit.play()
+      })
+    </script>
+  </body>
+</html>

@@ -7,6 +7,7 @@ import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
+import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
 import { ScramblerPanel } from './scrambler'
 import { SlantrollPanel } from './slantroll'
@@ -33,6 +34,12 @@ export const STORIES: readonly Story[] = [
     group: 'Studio equipment',
     Panel: CameraPanel,
     Stage: CameraStage,
+  },
+  {
+    id: 'pinmatrix',
+    name: 'Pin matrix',
+    group: 'Studio equipment',
+    Panel: PinmatrixPanel,
   },
   {
     id: 'dirtymixer',
