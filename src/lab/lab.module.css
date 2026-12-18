@@ -1363,7 +1363,8 @@
   fill: var(--accent);
 }
 
-/* The joystick's disc, outlined on the picture while a hand is on it. */
+/* The joystick's shape, outlined on the picture while a hand is on it or it
+   is flying. */
 .discRing {
   position: absolute;
   border: 1.5px dashed rgb(255 255 255 / 0.7);
@@ -1375,8 +1376,18 @@
 
 .joystick:hover .discRing,
 .joystick:focus-visible .discRing,
-.joystick[data-held='true'] .discRing {
+.joystick[data-held='true'] .discRing,
+.joystick[data-flying='true'] .discRing {
   opacity: 1;
+}
+
+.discRing[data-shape='box'] {
+  border-radius: 0;
+}
+
+.discRing[data-shape='diamond'] {
+  border-radius: 0;
+  transform: rotate(45deg);
 }
 
 /* The pin matrix: a board of holes, sources down the side and knobs along the
