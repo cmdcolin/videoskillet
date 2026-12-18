@@ -10,6 +10,7 @@
    anchoring the left edge to the trigger's right and pulling back a full width,
    which every engine that has anchor() gets right. */
 .menu {
+  composes: float from './ui.module.css';
   position: fixed;
   inset: auto;
   top: anchor(bottom);
@@ -29,9 +30,6 @@
   min-width: 170px;
   max-width: min(340px, 90vw);
   padding: var(--space-xs);
-  background: rgba(22, 22, 26, 0.95);
-  border: 1px solid var(--border);
-  border-radius: 4px;
 }
 /* `display` has to be set on the open state, never on .menu itself. What hides
    a closed popover is a UA rule — [popover]:not(:popover-open) { display: none }

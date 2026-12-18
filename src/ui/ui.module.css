@@ -209,6 +209,16 @@
     cursor: default;
   }
 
+  /* A box that floats over the panel: a menu, a hover card, a fine-adjust card.
+     Every one of them has the same ground, edge, corner and shadow, so they
+     read as one kind of thing wherever they open. */
+  .float {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    box-shadow: var(--shadow-pop);
+  }
+
   /* The deck's key at the deck's size: the transport stops, the cue row and the
      feed's step buttons. Text goes accent green under a mouse; touch has no
      hover to leave, so it would stay lit after a tap and read as the on state.

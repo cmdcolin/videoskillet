@@ -131,6 +131,7 @@
 }
 /* the ? icon's hover card: the same text as the dialog, skimmable in place */
 .helpPop {
+  composes: float from './ui.module.css';
   position: absolute;
   z-index: 5;
   left: 0;
@@ -138,14 +139,10 @@
   top: 100%;
   margin-top: var(--space-2xs);
   pointer-events: none;
-  background: #1a1a22;
-  border: 1px solid var(--border);
-  border-radius: 4px;
   padding: 7px 9px;
   font-size: var(--fs-sm);
   line-height: var(--prose-lh);
   color: var(--fg);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
 }
 .sliderTop {
   display: flex;
@@ -638,6 +635,7 @@
    but honours neither (see the fuller note in Popover.module.css), so an
    anchored `right` silently loses to the content's shrink-to-fit width. */
 .vernier {
+  composes: float from './ui.module.css';
   position: fixed;
   inset: auto;
   top: anchor(bottom);
@@ -645,11 +643,7 @@
   width: anchor-size(width);
   margin-top: var(--space-2xs);
   max-width: 34rem;
-  background: #1a1a22;
-  border: 1px solid var(--border);
-  border-radius: 4px;
   padding: 5px var(--space-md) var(--space-sm);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.5);
 }
 .vernier:popover-open {
   display: block;
