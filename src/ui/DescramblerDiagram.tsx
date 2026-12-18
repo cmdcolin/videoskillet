@@ -237,7 +237,7 @@ export function DescramblerDiagram() {
 
           <TracePlot
             {...LINE}
-            title="line leaving the box, IRE"
+            title="line out of the box"
             values={windowOf(descrambledLine(d))}
             scale={{ lo: -60, hi: 140, ticks: [0, 100], reference: 0 }}
             format={ire}

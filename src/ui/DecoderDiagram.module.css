@@ -9,7 +9,7 @@
 }
 
 .chroma {
-  stroke: var(--accent);
+  stroke: var(--fg);
 }
 
 .sent {
@@ -23,7 +23,7 @@
 }
 
 .fsc {
-  stroke: var(--accent);
+  stroke: var(--fg3);
   stroke-width: 1;
   stroke-dasharray: 2 2;
   opacity: 0.6;

@@ -280,9 +280,7 @@ export function MixerLoopDiagram() {
               {...PLOT}
               right={right}
               title={
-                pick.selected === 'ring'
-                  ? 'gain and ring products'
-                  : 'loop gain per lap'
+                pick.selected === 'ring' ? 'gain and ringing' : 'gain each lap'
               }
               grid={[0]}
               xs={CURVE_MHZ.map(x)}

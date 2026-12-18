@@ -3,7 +3,7 @@
 .catch {
   fill: transparent;
   touch-action: pan-y pinch-zoom;
-  cursor: crosshair;
+  cursor: default;
 }
 
 .cross {
@@ -13,7 +13,7 @@
 }
 
 .dot {
-  fill: var(--accent);
+  fill: var(--fg);
   pointer-events: none;
 }
 

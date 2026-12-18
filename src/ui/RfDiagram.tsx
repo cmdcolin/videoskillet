@@ -131,7 +131,7 @@ export function RfDiagram() {
 
             <TracePlot
               {...SNOW}
-              title="detector out, IRE"
+              title="detector out"
               values={detector.mean}
               spread={detector.rms}
               scale={{ lo: -100, hi: 160, ticks: [0, 100], reference: 0 }}

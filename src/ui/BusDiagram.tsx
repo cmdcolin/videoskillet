@@ -197,7 +197,7 @@ export function BusDiagram() {
 
             <TracePlot
               {...IN_PLOT}
-              title="bus out, IRE"
+              title="bus out"
               values={transfer}
               scale={OUT}
               format={ire}

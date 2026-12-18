@@ -230,7 +230,7 @@ export function LeakDiagram() {
               title={
                 echoShown
                   ? `echo +${r.read('ghostDelayUs')} ×${signed(l.ghostGain)}`
-                  : 'one line, IRE'
+                  : 'one scan line'
               }
               values={line}
               scale={IRE_SCALE}

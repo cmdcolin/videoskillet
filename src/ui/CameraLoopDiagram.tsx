@@ -180,7 +180,7 @@ function CameraLoop({ initial }: { initial: Part | null }) {
 
             <LapPlot
               {...PLOT}
-              title="loop gain per lap, by level"
+              title="gain each lap, by brightness"
               grid={[0, 2]}
               xs={LEVEL_X}
               gains={gains}

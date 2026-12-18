@@ -13,7 +13,7 @@
 
 .boxOn {
   fill: none;
-  stroke: var(--accent);
+  stroke: var(--fg);
 }
 
 .name,
@@ -44,7 +44,7 @@
 }
 
 .noteOn {
-  fill: var(--accent);
+  fill: var(--fg);
 }
 
 .wire,
@@ -57,7 +57,7 @@
 }
 
 .wireOn {
-  stroke: var(--accent);
+  stroke: var(--fg);
   stroke-width: 1.5;
 }
 
@@ -76,7 +76,7 @@
 }
 
 .headOn {
-  fill: var(--accent);
+  fill: var(--fg);
 }
 
 .headAlarm {
@@ -118,7 +118,7 @@
 
 .bendPick:hover path:not(.wireHit),
 .bendPick:focus-visible path:not(.wireHit) {
-  stroke: var(--fg);
+  stroke: var(--accent);
 }
 /* CROSS_REPO_SYNC_END(diagram-core) */
 
@@ -180,8 +180,11 @@
   stroke-width: 1.5;
 }
 
+/* A trace is a reading, so it is white and never the accent: the accent is the
+   colour of what a press or drag changes. A green line on a plot read as a
+   handle that did nothing. */
 .curveOn {
-  stroke: var(--accent);
+  stroke: var(--fg);
 }
 
 /* A plot's unity line, and the part of its curve above it. */
@@ -244,7 +247,7 @@
 }
 
 .sumOn {
-  stroke: var(--accent);
+  stroke: var(--fg);
 }
 
 /* The lap a feedback loop would make with the fader up, drawn while it is

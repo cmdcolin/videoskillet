@@ -344,7 +344,7 @@ export function EnhancerDiagram() {
 
             <TracePlot
               {...LINE}
-              title="one line, IRE"
+              title="one scan line"
               values={line}
               scale={{ lo: -60, hi: 140, ticks: [0, 100], reference: 0 }}
               format={ire}

@@ -12,5 +12,5 @@
 }
 
 .gateOn {
-  stroke: var(--accent);
+  stroke: var(--fg);
 }

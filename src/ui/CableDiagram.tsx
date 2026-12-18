@@ -144,7 +144,7 @@ export function CableDiagram() {
 
             <TracePlot
               {...LINE}
-              title="one line, IRE"
+              title="one scan line"
               values={cableLine(cable)}
               scale={IRE_SCALE}
               format={ire}

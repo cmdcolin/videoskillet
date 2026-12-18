@@ -231,7 +231,7 @@ function FeedCableDiagram({
             {narrow ? null : (
               <TracePlot
                 {...(raster ? LINE : WIDE_LINE)}
-                title="one line, IRE"
+                title="one scan line"
                 values={cableLine({
                   polarityFlip: flip,
                   termination: load,
