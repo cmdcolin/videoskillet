@@ -207,7 +207,7 @@ const SOUND_OUT_KEY = 'videoskillet_sound_out'
 // a lost device untouched — the <video> is the browser's — so the whole recovery
 // for them is one setter. Only a still or a noise field has to be re-issued, and
 // re-issuing goes back through the slot's own setters, so the record stays true.
-const restoreSlot = (slot: VideoSlot, last: SlotSource): void => {
+export const restoreSlot = (slot: VideoSlot, last: SlotSource): void => {
   const el = slot.ref.current
   if (el !== null) slot.attach(el)
   else if (last.kind === 'still') {
@@ -218,8 +218,15 @@ const restoreSlot = (slot: VideoSlot, last: SlotSource): void => {
     // falls back to bars.
     try {
       slot.setImage(last.source, last.aspect)
-    } catch {
-      slot.setImage(smpteBars())
+    } catch (e) {
+      reportError('gpu', `restoring a still failed: ${String(e)}`, false)
+      // Bars go through the same copy, so on a driver that refuses both, noise
+      // (which copies nothing) is the last fallback.
+      try {
+        slot.setImage(smpteBars())
+      } catch {
+        slot.setNoise(0)
+      }
     }
   } else if (last.kind === 'noise') slot.setNoise(last.noise)
 }
