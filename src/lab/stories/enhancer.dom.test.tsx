@@ -44,3 +44,14 @@ describe('the enhancer’s Fault fader', () => {
     expect(screen.getByRole('status').textContent).toBe('bent 100%')
   })
 })
+
+describe('shorting the regeneration jumper', () => {
+  test('A drives the resonator past unity and up past the subcarrier while held', () => {
+    const { engine } = open('#story=enhancer&bend=sync&fault=1')
+    fireEvent.keyDown(window, { key: 'a' })
+    const plan = engine.startFault.mock.lastCall?.[0]
+    expect(plan).toMatchObject({ held: true })
+    expect(plan?.peak.enhPeakQ).toBeGreaterThan(0.75)
+    expect(plan?.peak.enhPeakMHz).toBeGreaterThan(3.58)
+  })
+})
