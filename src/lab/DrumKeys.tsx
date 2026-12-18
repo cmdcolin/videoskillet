@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { ToggleButtonGroup } from '../ui/LabDiagram'
-import { CAN_SHARE_SOUND, MIC, OWN, TRACKS } from './drumMachine'
+import { CAN_SHARE_SOUND, MIC } from './drumMachine'
 import styles from './lab.module.css'
 
 import type { useDrumMachine } from './drumMachine'
@@ -30,10 +30,6 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
-const SOUNDS = ['Off', ...TRACKS.map(t => t.name), 'Audio file', 'Mic']
-const OFF = 0
-const FILE_KEY = OWN + 1
-
 export function DrumKeys({
   drums,
 }: {
@@ -46,25 +42,7 @@ export function DrumKeys({
   const showComputer = computer || playing === MIC
   const pick = () => picker.current?.click()
   return (
-    <div
-      className={`${styles.drumKeys} ${drums.started ? '' : styles.calling}`}
-      data-calls={drums.chosen + 2}
-    >
-      <span className={styles.lineLabel} aria-hidden="true">
-        Sound
-      </span>
-      <ToggleButtonGroup
-        label="Sound"
-        options={SOUNDS}
-        value={playing === null ? OFF : playing + 1}
-        focusOnly={drums.ownName === '' ? [FILE_KEY] : []}
-        onChange={i => {
-          if (i === OFF) {
-            if (playing !== null) drums.toggleTrack(playing)
-          } else if (i === FILE_KEY && drums.ownName === '') pick()
-          else if (playing !== i - 1) drums.toggleTrack(i - 1)
-        }}
-      />
+    <div className={styles.drumKeys}>
       <button
         ref={lamp}
         type="button"
@@ -143,7 +121,8 @@ function LoopbackSteps({ system }: { system: System }) {
           free VB-CABLE and set CABLE Input as your speakers.
         </li>
         <li>
-          Press Mic above and choose Stereo Mix (or CABLE Output) as the input.
+          Pick Microphone in the Audio menu and choose Stereo Mix (or CABLE
+          Output) as the input.
         </li>
       </ol>
     )
@@ -155,7 +134,10 @@ function LoopbackSteps({ system }: { system: System }) {
           In Audio MIDI Setup, press +, create a Multi-Output Device, and tick
           your speakers and BlackHole 2ch. Choose it as the sound output.
         </li>
-        <li>Press Mic above and choose BlackHole 2ch as the input.</li>
+        <li>
+          Pick Microphone in the Audio menu and choose BlackHole 2ch as the
+          input.
+        </li>
       </ol>
     )
   return (
@@ -174,7 +156,9 @@ function LoopbackSteps({ system }: { system: System }) {
           {copied ? 'Copied' : 'Copy'}
         </button>
       </li>
-      <li>Press Mic above and choose system_audio as the input.</li>
+      <li>
+        Pick Microphone in the Audio menu and choose system_audio as the input.
+      </li>
     </ol>
   )
 }

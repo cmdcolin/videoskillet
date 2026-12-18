@@ -68,6 +68,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pinmatrix',
+    playsSound: true,
     owns: [
       'fb*',
       'cfb*',
@@ -130,6 +131,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'audioglitch',
+    playsSound: true,
     owns: [
       'audio*',
       'cfb*',

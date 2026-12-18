@@ -1,8 +1,13 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { fakeEngine, storyProps } from '../fakeEngine'
+import { DrumsContext, MIC, OWN, useDrumMachine } from '../drumMachine'
+import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { AudioglitchPanel } from './audioglitch'
+
+import type { Drums } from '../drumMachine'
+import type { FakeEngine } from '../fakeEngine'
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
@@ -27,6 +32,25 @@ afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
 })
+
+let drums: Drums
+function WithDrums({
+  engine,
+  props,
+}: {
+  engine: FakeEngine
+  props?: Parameters<typeof storyProps>[1]
+}) {
+  const own = useDrumMachine(asEngine(engine), 1)
+  useEffect(() => {
+    drums = own
+  })
+  return (
+    <DrumsContext value={own}>
+      <AudioglitchPanel {...storyProps(engine, props)} />
+    </DrumsContext>
+  )
+}
 
 const settle = () => act(() => Promise.resolve())
 
@@ -105,14 +129,14 @@ describe('the audio story', () => {
     location.hash = '#story=audioglitch'
     const engine = fakeEngine()
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
-    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const view = render(<WithDrums engine={engine} />)
     const input =
       view.container.querySelector<HTMLInputElement>('input[type=file]')!
     expect(input.accept).toBe('audio/*,video/*')
     const song = new File(['x'], 'song.mp3', { type: 'audio/mpeg' })
     fireEvent.change(input, { target: { files: [song] } })
-    const key = view.getByRole('radio', { name: 'Audio file' })
-    expect(key.getAttribute('aria-checked')).toBe('true')
+    expect(drums.chosen).toBe(OWN)
+    expect(drums.playing).toBe(OWN)
     expect(view.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
     const routed = engine.audioState.routeMedia.mock.lastCall?.[0] ?? []
     const own = play.mock.contexts.at(-1) as HTMLMediaElement
@@ -123,43 +147,39 @@ describe('the audio story', () => {
     expect(location.hash).not.toContain('song')
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause')
     pause.mockClear()
-    fireEvent.click(view.getByRole('radio', { name: 'Off' }))
+    act(() => drums.stop())
     expect(pause.mock.contexts).toContain(own)
-    expect(key.getAttribute('aria-checked')).toBe('false')
+    expect(drums.playing).toBeNull()
   })
 
   test('takes a sound file dropped on the page', () => {
     let take: ((file: File) => void) | null = null
     const view = render(
-      <AudioglitchPanel
-        {...storyProps(fakeEngine(), {
+      <WithDrums
+        engine={fakeEngine()}
+        props={{
           onSoundFile: t => {
             take = t
             return () => {}
           },
-        })}
+        }}
       />,
     )
     act(() => take?.(new File(['x'], 'drop.wav', { type: 'audio/wav' })))
-    expect(
-      view
-        .getByRole('radio', { name: 'Audio file' })
-        .getAttribute('aria-checked'),
-    ).toBe('true')
+    expect(drums.playing).toBe(OWN)
     expect(view.getByRole('button', { name: 'drop.wav' })).toBeTruthy()
   })
 
   test('listens to the microphone and lets it go', async () => {
     const engine = fakeEngine()
-    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
-    const mic = view.getByRole('radio', { name: 'Mic' })
-    fireEvent.click(mic)
+    render(<WithDrums engine={engine} />)
+    act(() => drums.toggleTrack(MIC))
     await settle()
     expect(engine.audioState.enableMic).toHaveBeenCalledTimes(1)
-    expect(mic.getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(view.getByRole('radio', { name: 'Techno' }))
+    expect(drums.playing).toBe(MIC)
+    act(() => drums.toggleTrack(0))
     expect(engine.audioState.disconnect).toHaveBeenCalledTimes(1)
-    expect(mic.getAttribute('aria-checked')).toBe('false')
+    expect(drums.playing).toBe(0)
   })
 })
 

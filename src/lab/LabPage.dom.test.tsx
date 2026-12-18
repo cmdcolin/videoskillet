@@ -216,7 +216,7 @@ const onTheSet = () =>
   [
     ...screen
       .getByRole('group', { name: 'On the set' })
-      .querySelectorAll('button[popovertarget]'),
+      .querySelectorAll(':scope > button[popovertarget]'),
   ]
     .map(b => b.textContent)
     .join(' ')
@@ -249,7 +249,8 @@ describe('a dropped file', () => {
     })
     expect(screen.getByRole('button', { name: 'song.ogg' })).toBeTruthy()
     expect(chosenOn('A')).toContain('Fashion')
-    expect(chosenOn('Audio')).toEqual(['Audio file…'])
+    expect(chosenOn('Audio')).toEqual(['song.ogg'])
+    expect(onTheSet()).toMatch(/Audio\s*song\.ogg/)
   })
 })
 
@@ -296,6 +297,20 @@ describe('the session', () => {
     expect(chosenOn('B')).toEqual(['Fashion'])
     pickOn('B', 'off')
     expect(onTheSet()).toMatch(/B\s*off/)
+  })
+
+  test('calls for a sound on an experiment driven by one, until a sound starts', () => {
+    location.hash = '#story=audioglitch'
+    render(<LabPage />)
+    const audio = () =>
+      screen
+        .getByRole('group', { name: 'On the set' })
+        .querySelectorAll(':scope > button[popovertarget]')[2]!
+    const calling = audio().className
+    pickOn('Audio', 'Techno')
+    expect(audio().className).not.toBe(calling)
+    navigate('#story=feedback')
+    expect(audio().className).not.toBe(calling)
   })
 
   test('plays a loop and stops it from the header', () => {

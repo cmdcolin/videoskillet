@@ -1,8 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ChyronBends } from '../../ui/LabDiagram'
+import { DrumsContext, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeAudio, fakeEngine, storyProps } from '../fakeEngine'
 import { COLOUR_IN_THE_DARK } from '../looks'
 import { DARK, switchOff } from '../power'
@@ -13,8 +15,22 @@ import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
 import { PinchfontPanel } from './pinchfont'
 
+import type { Drums } from '../drumMachine'
 import type { FakeEngine } from '../fakeEngine'
 import type { ReactElement } from 'react'
+
+let drums: Drums
+function WithDrums({ engine }: { engine: FakeEngine }) {
+  const own = useDrumMachine(asEngine(engine), 1)
+  useEffect(() => {
+    drums = own
+  })
+  return (
+    <DrumsContext value={own}>
+      <AudioglitchPanel {...storyProps(engine)} />
+    </DrumsContext>
+  )
+}
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
@@ -134,23 +150,19 @@ describe('a GPU device rebuild under a story', () => {
   test('keeps the drum loop playing on the same audio element', async () => {
     const audio = fakeAudio()
     const first = fakeEngine(audio)
-    const view = render(<AudioglitchPanel {...storyProps(first)} />)
+    const view = render(<WithDrums engine={first} />)
     await settle()
-    fireEvent.click(screen.getByRole('radio', { name: 'Techno' }))
+    act(() => drums.toggleTrack(0))
     const pause = vi
       .spyOn(HTMLMediaElement.prototype, 'pause')
       .mockImplementation(() => {})
     pause.mockClear()
     audio.routeMedia.mockClear()
-    view.rerender(<AudioglitchPanel {...storyProps(rebuilt(first))} />)
+    view.rerender(<WithDrums engine={rebuilt(first)} />)
     await settle()
     expect(pause).not.toHaveBeenCalled()
     expect(audio.releaseMedia).not.toHaveBeenCalled()
     expect(audio.routeMedia).not.toHaveBeenCalled()
-    expect(
-      screen
-        .getByRole('radio', { name: 'Techno' })
-        .getAttribute('aria-checked'),
-    ).toBe('true')
+    expect(drums.playing).toBe(0)
   })
 })

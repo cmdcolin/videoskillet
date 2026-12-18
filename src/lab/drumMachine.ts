@@ -33,7 +33,7 @@ const SOUND = slugCodec(['techno', 'breakbeat', 'own', 'mic'])
 
 const FILE_FAILED = 'That file has no sound this browser can play.'
 const MIC_FAILED =
-  'The microphone did not open. Allow this page to use a microphone and pick Mic again.'
+  'The microphone did not open. Allow this page to use a microphone and pick Microphone again.'
 const SHARE_SILENT =
   'That share carried no sound. Share a tab and tick "Also share tab audio".'
 const MIC_KEY = 'videoskillet-lab-mic'

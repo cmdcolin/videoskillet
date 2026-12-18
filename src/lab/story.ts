@@ -27,6 +27,9 @@ export interface Story {
   // The reader's own video on B comes up cut out by person rather than keyed
   // by colour.
   cutsOwnB?: boolean
+  // The experiment is driven by sound, so the header's Audio menu calls for
+  // one until the reader starts it.
+  playsSound?: boolean
   // The picture a story brings itself for input A. It goes on the set the
   // first time the story is opened, and stays a choice beside the stations.
   backdrop?: {

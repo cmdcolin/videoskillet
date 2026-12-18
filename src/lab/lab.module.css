@@ -1040,26 +1040,6 @@
   font-size: var(--fs-xs);
 }
 
-.lab
-  .calling[data-calls='2']
-  > [role='radiogroup']
-  > [role='radio']:nth-child(2),
-.lab
-  .calling[data-calls='3']
-  > [role='radiogroup']
-  > [role='radio']:nth-child(3),
-.lab
-  .calling[data-calls='4']
-  > [role='radiogroup']
-  > [role='radio']:nth-child(4),
-.lab
-  .calling[data-calls='5']
-  > [role='radiogroup']
-  > [role='radio']:nth-child(5) {
-  border-color: var(--accent);
-  animation: calling 1.6s ease-in-out infinite;
-}
-
 @keyframes calling {
   50% {
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
@@ -1067,7 +1047,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lab .calling [role='radio'] {
+  .setCalling {
     animation: none;
   }
 }
@@ -1519,6 +1499,11 @@
 .setCaret {
   color: var(--fg4);
   font-size: var(--fs-xs);
+}
+
+.setCalling {
+  border-color: var(--accent);
+  animation: calling 1.6s ease-in-out infinite;
 }
 
 .setOff .setName {

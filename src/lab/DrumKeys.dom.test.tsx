@@ -23,42 +23,24 @@ const drums = (playing: number | null, ownName = '') => ({
   thump: vi.fn(),
 })
 
-test('stops the playing loop from Off and leaves a chosen loop playing', () => {
-  const machine = drums(0)
-  render(<DrumKeys drums={machine} />)
-  const radio = (name: string) => screen.getByRole('radio', { name })
-  expect(radio('Techno').getAttribute('aria-checked')).toBe('true')
-  fireEvent.click(radio('Techno'))
-  expect(machine.toggleTrack).not.toHaveBeenCalled()
-  fireEvent.click(radio('Breakbeat'))
-  expect(machine.toggleTrack).toHaveBeenLastCalledWith(1)
-  fireEvent.click(radio('Off'))
-  expect(machine.toggleTrack).toHaveBeenLastCalledWith(0)
-})
-
-test('leaves the loops stopped when Off is chosen again', () => {
-  const machine = drums(null)
-  render(<DrumKeys drums={machine} />)
-  fireEvent.click(screen.getByRole('radio', { name: 'Off' }))
-  expect(machine.toggleTrack).not.toHaveBeenCalled()
-})
-
-test('asks for a file before Audio file can play', () => {
-  const machine = drums(null)
+test('re-opens its file picker from the file name once a file is loaded', () => {
+  const machine = drums(null, 'song.mp3')
   const view = render(<DrumKeys drums={machine} />)
   const input = view.container.querySelector('input[type=file]')!
   const asked = vi.spyOn(input as HTMLInputElement, 'click')
-  fireEvent.click(screen.getByRole('radio', { name: 'Audio file' }))
+  fireEvent.click(screen.getByRole('button', { name: 'song.mp3' }))
   expect(asked).toHaveBeenCalledTimes(1)
-  expect(machine.toggleTrack).not.toHaveBeenCalled()
 })
 
-test('plays a picked file from its key and names it', () => {
-  const machine = drums(null, 'song.mp3')
-  render(<DrumKeys drums={machine} />)
-  fireEvent.click(screen.getByRole('radio', { name: 'Audio file' }))
-  expect(machine.toggleTrack).toHaveBeenLastCalledWith(2)
-  expect(screen.getByRole('button', { name: 'song.mp3' })).toBeTruthy()
+test('hands a picked file to the drum machine', () => {
+  const machine = drums(null)
+  const view = render(<DrumKeys drums={machine} />)
+  const input =
+    view.container.querySelector<HTMLInputElement>('input[type=file]')!
+  expect(input.accept).toBe('audio/*,video/*')
+  const song = new File(['x'], 'song.mp3', { type: 'audio/mpeg' })
+  fireEvent.change(input, { target: { files: [song] } })
+  expect(machine.openOwn).toHaveBeenCalledWith(song)
 })
 
 test("shows how to get the computer's own sound while Mic is on", () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
@@ -6,7 +6,14 @@ import { useBackdrop } from './broadcast'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
 import { DeckBContext, DeckBSource, deckBName, useDeckBState } from './deckB'
-import { DrumsContext, MIC, OWN, TRACKS, useDrumMachine } from './drumMachine'
+import {
+  CAN_SHARE_SOUND,
+  DrumsContext,
+  MIC,
+  OWN,
+  TRACKS,
+  useDrumMachine,
+} from './drumMachine'
 import { Footage } from './footage'
 import {
   bareStoryHash,
@@ -109,6 +116,15 @@ const soundName = (drums: Drums) =>
         ? drums.ownName || 'your sound'
         : (TRACKS[drums.playing]?.name ?? null)
 
+interface Sound {
+  name: string | null
+  playing: number | null
+  started: boolean
+  ownName: string
+}
+
+const SILENT: Sound = { name: null, playing: null, started: false, ownName: '' }
+
 // The drums belong to the lab, so a beat started on one experiment keeps
 // driving the picture on the next.
 function WithDrums({
@@ -120,14 +136,17 @@ function WithDrums({
 }: {
   engine: Engine
   level: number
-  onSound: (name: string | null, playing: number | null) => void
+  onSound: (sound: Sound) => void
   onDrums: (drums: Drums) => void
   children: (drums: Drums) => ReactNode
 }) {
   const drums = useDrumMachine(engine, level)
   const name = soundName(drums)
-  const { playing } = drums
-  useEffect(() => onSound(name, playing), [name, playing, onSound])
+  const { playing, started, ownName } = drums
+  useEffect(
+    () => onSound({ name, playing, started, ownName }),
+    [name, playing, started, ownName, onSound],
+  )
   useEffect(() => onDrums(drums))
   return children(drums)
 }
@@ -181,15 +200,7 @@ export function LabPage() {
   // The experiments the reader has opened. One that brings its own picture
   // puts it on the set the first time it is opened.
   const Panel = story.Panel
-  const [sound, setSound] = useState<{
-    name: string | null
-    playing: number | null
-  }>({ name: null, playing: null })
-  const onSound = useCallback(
-    (name: string | null, playing: number | null) =>
-      setSound({ name, playing }),
-    [],
-  )
+  const [sound, onSound] = useState<Sound>(SILENT)
   const drumsRef = useRef<Drums | null>(null)
   const bFile = useRef<HTMLInputElement>(null)
   const soundFile = useRef<HTMLInputElement>(null)
@@ -458,9 +469,20 @@ export function LabPage() {
     {
       head: 'yours',
       choices: [
+        ...(sound.ownName === ''
+          ? []
+          : [
+              {
+                label: sound.ownName,
+                chosen: sound.playing === OWN,
+                pick: drumsDo(d => {
+                  if (d.playing !== OWN) d.toggleTrack(OWN)
+                }),
+              },
+            ]),
         {
           label: 'Audio file…',
-          chosen: sound.playing === OWN,
+          chosen: false,
           pick: () => soundFile.current?.click(),
         },
         {
@@ -470,6 +492,15 @@ export function LabPage() {
             if (d.playing !== MIC) d.toggleTrack(MIC)
           }),
         },
+        ...(CAN_SHARE_SOUND
+          ? [
+              {
+                label: 'Shared tab…',
+                chosen: false,
+                pick: drumsDo(d => d.shareTab()),
+              },
+            ]
+          : []),
       ],
     },
   ]
@@ -690,6 +721,7 @@ export function LabPage() {
                   off={sound.name === null}
                   disabled={!on || engine === null || Panel === undefined}
                   bands={audioBands}
+                  calling={on && story.playsSound === true && !sound.started}
                 />
                 <button
                   type="button"

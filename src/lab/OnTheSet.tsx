@@ -23,6 +23,7 @@ export function SetMenu({
   off,
   disabled,
   bands,
+  calling = false,
   align = 'start',
 }: {
   tag: string
@@ -30,6 +31,8 @@ export function SetMenu({
   off: boolean
   disabled: boolean
   bands: readonly SetBand[]
+  // Pulses until the reader picks something, on an experiment that needs it.
+  calling?: boolean
   align?: 'start' | 'end'
 }) {
   return (
@@ -38,9 +41,11 @@ export function SetMenu({
       trigger={attrs => (
         <button
           type="button"
-          className={
-            off ? `${styles.setPick} ${styles.setOff}` : styles.setPick
-          }
+          className={[
+            styles.setPick,
+            off ? styles.setOff : '',
+            calling ? styles.setCalling : '',
+          ].join(' ')}
           popoverTarget={attrs.popoverTarget}
           style={attrs.style}
           disabled={disabled}
