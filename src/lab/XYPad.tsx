@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
-import { useGestureLoop } from './gestureLoop'
+import { ResetButton } from '../ui/LabDiagram'
+import { useGestureLoop, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
 import { LoopButton } from './LoopButton'
 
@@ -46,12 +47,15 @@ export function XYPad({
   x,
   y,
   at,
+  home,
   onMove,
 }: {
   label: string
   x: PadAxis
   y: PadAxis
   at: PadPoint
+  // Where Reset pad puts the puck. Left off, the pad has no reset.
+  home?: PadPoint
   onMove: (at: PadPoint) => void
 }) {
   const [held, setHeld] = useState(false)
@@ -59,6 +63,7 @@ export function XYPad({
   const loop = useGestureLoop(h =>
     onMove({ x: valueAt(x, h.x), y: valueAt(y, h.y) }),
   )
+  const looping = useLoopState(loop) !== 'idle'
 
   // Every move of the hand goes to the recorder as well, as a share of each
   // axis, so a recorded move plays back on whatever this pad steers next.
@@ -138,7 +143,19 @@ export function XYPad({
           }}
         />
       </div>
-      <LoopButton loop={loop} of={label} />
+      <div className={styles.row}>
+        <LoopButton loop={loop} of={label} />
+        {home === undefined ? null : (
+          <ResetButton
+            label="Reset pad"
+            disabled={!looping && at.x === home.x && at.y === home.y}
+            onClick={() => {
+              loop.stop()
+              onMove(home)
+            }}
+          />
+        )}
+      </div>
     </>
   )
 }

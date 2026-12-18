@@ -130,3 +130,52 @@ test('records a move and plays it back until the hand takes the pad', () => {
     screen.getByRole('button', { name: 'Record a move on the Colour loop' }),
   ).toBeTruthy()
 })
+
+test('Reset pad stops a recorded move and puts the puck home', () => {
+  const frames: FrameRequestCallback[] = []
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(f => {
+    frames.push(f)
+    return frames.length
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+    frames.length = 0
+  })
+  const HOME: PadPoint = { x: 0, y: 1.3 }
+  function Homed() {
+    const [at, setAt] = useState<PadPoint>({ x: 3, y: 1.5 })
+    return (
+      <XYPad
+        label="Colour loop"
+        x={X}
+        y={Y}
+        at={at}
+        home={HOME}
+        onMove={p => {
+          last = p
+          setAt(p)
+        }}
+      />
+    )
+  }
+  render(<Homed />)
+  const pad = screen.getByRole('slider', { name: 'Colour loop' })
+  pad.setPointerCapture = vi.fn()
+  pad.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Record a move on the Colour loop' }),
+  )
+  fireEvent.pointerDown(pad, { clientX: 0, clientY: 100, pointerId: 1 })
+  fireEvent.pointerMove(pad, { clientX: 100, clientY: 0, pointerId: 1 })
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Stop recording on the Colour loop' }),
+  )
+  fireEvent.click(screen.getByRole('button', { name: 'Reset pad' }))
+  expect(last).toEqual(HOME)
+  expect(
+    screen.getByRole('button', { name: 'Record a move on the Colour loop' }),
+  ).toBeTruthy()
+  last = START
+  for (const f of frames.splice(0)) f(0)
+  expect(last).toBe(START)
+})

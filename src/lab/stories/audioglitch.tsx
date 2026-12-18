@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import {
-  ResetButton,
-  ToggleButton,
-  ToggleButtonGroup,
-} from '../../ui/LabDiagram'
+import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
 import { useDrumMachine } from '../drumMachine'
 import {
@@ -314,12 +310,8 @@ export function AudioglitchPanel({
         x={patch.x}
         y={patch.y}
         at={at}
+        home={home}
         onMove={setAt}
-      />
-      <ResetButton
-        label="Reset pad"
-        disabled={at.x === home.x && at.y === home.y}
-        onClick={() => setAt(home)}
       />
       <Throws engine={engine} throws={THROWS} />
     </div>

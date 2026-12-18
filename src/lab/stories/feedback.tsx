@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { LapLadder, ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { LapLadder, ToggleButtonGroup } from '../../ui/LabDiagram'
 import {
   dropParam,
   numberCodec,
@@ -378,12 +378,8 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         x={patch.x}
         y={patch.y}
         at={at}
+        home={home}
         onMove={setAt}
-      />
-      <ResetButton
-        label="Reset pad"
-        disabled={at.x === home.x && at.y === home.y}
-        onClick={() => setAt(home)}
       />
       <LapLadder tBar={lap.tBar} gain={lap.gain} what={patch.laps} />
       <div className={styles.row} role="group" aria-label="Hit the loop">
