@@ -92,7 +92,7 @@ button.stageName:hover {
 .group {
   margin: var(--space-xs) 0 var(--space-sm);
   padding: 0 var(--space-sm) var(--space-xs);
-  border-radius: 4px;
+  border-radius: var(--surface-radius);
   background: var(--surface);
 }
 /* A group's name, in the panel's group-header face (Section.module.css
@@ -103,7 +103,7 @@ button.stageName:hover {
   gap: var(--space-xs);
   margin: 0 calc(-1 * var(--space-sm)) var(--space-2xs);
   padding: 4px var(--space-sm);
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--surface-radius) var(--surface-radius) 0 0;
   background: var(--surface-raised);
   font-size: var(--fs-sm);
   font-weight: 600;

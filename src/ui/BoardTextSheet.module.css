@@ -14,7 +14,7 @@
   overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: var(--surface-radius);
   color: var(--fg);
   font-family: var(--mono);
   font-size: var(--fs-sm);

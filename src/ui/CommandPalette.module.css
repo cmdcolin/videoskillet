@@ -18,7 +18,7 @@
   min-height: 0;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   overflow: hidden;
 }
 .paletteInput {

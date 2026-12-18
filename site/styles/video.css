@@ -4,7 +4,7 @@
   aspect-ratio: var(--video-aspect, 16 / 9);
   margin: 0 0 1.2rem;
   background: #000;
-  border-radius: 4px;
+  border-radius: var(--surface-radius);
   overflow: hidden;
 }
 .video-frame video {

@@ -99,7 +99,7 @@
   max-width: min(420px, 80%);
   padding: var(--space-xl) 18px;
   border: 1px solid #a86;
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   background: #000000d8;
   color: #fc9;
   font-size: 13px;
@@ -130,7 +130,7 @@
   max-width: min(560px, 92%);
   padding: var(--space-md) 10px;
   border: 1px solid #a86;
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   background: #000000d8;
   color: #fc9;
   font-size: 12px;

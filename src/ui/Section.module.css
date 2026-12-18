@@ -27,7 +27,7 @@
    lid over its own rows and the rows end where the fill does. */
 .sec {
   margin: var(--space-xs) 0;
-  border-radius: 4px;
+  border-radius: var(--surface-radius);
   background: var(--surface);
 }
 /* The open block's rows sit inside the fill, and the header spans back out over
@@ -49,7 +49,7 @@
   margin: 0;
   padding: 5px var(--space-md);
   border-bottom: 0;
-  border-radius: 4px;
+  border-radius: var(--surface-radius);
   background: var(--surface-raised);
   letter-spacing: var(--caps-track);
   text-transform: uppercase;
@@ -76,7 +76,7 @@
   margin: 0 -6px;
   color: var(--fg);
   background: color-mix(in srgb, var(--fg4) 36%, var(--surface-raised));
-  border-radius: 4px 4px 0 0;
+  border-radius: var(--surface-radius) var(--surface-radius) 0 0;
 }
 .sec.secOpen .headSub:hover {
   background: color-mix(in srgb, var(--fg4) 46%, var(--surface-raised));

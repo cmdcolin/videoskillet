@@ -10,7 +10,7 @@
   gap: 3px;
   padding: 0;
   border: 1px solid var(--border-quiet);
-  border-radius: 4px;
+  border-radius: var(--surface-radius);
   background: var(--ctl-bg);
   color: var(--fg2);
   font: inherit;

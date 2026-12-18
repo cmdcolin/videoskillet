@@ -26,7 +26,7 @@
   overscroll-behavior: contain;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   box-shadow: var(--shadow-modal);
   padding: 20px var(--space-2xl);
   line-height: var(--prose-lh);

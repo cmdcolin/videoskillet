@@ -247,7 +247,7 @@ code {
 pre {
   background: var(--surface);
   border: 1px solid var(--border-faint);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   padding: 0.85rem 0.95rem;
   overflow-x: auto;
 }
@@ -266,7 +266,7 @@ img,
 video {
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: var(--card-radius);
 }
 figure {
   margin: 1.6rem 0;
@@ -325,7 +325,7 @@ video {
      covers everything. */
   padding: 0 0 2.5rem;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   background: rgba(0, 0, 0, 0.15);
   transition: background 0.15s ease;
 }
@@ -414,7 +414,7 @@ video {
 .tablewrap {
   overflow-x: auto;
   margin: 1.3rem 0;
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   border: 1px solid var(--border-faint);
   background:
     linear-gradient(90deg, var(--bg) 30%, transparent) left / 34px 100%
@@ -490,7 +490,7 @@ hr {
 .toc {
   margin: 1.25rem 0 0;
   border: 1px solid var(--border-faint);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
 }
 .toc > summary {
   cursor: pointer;
@@ -553,7 +553,7 @@ hr {
   gap: 0.15rem;
   padding: 0.7rem 0.9rem;
   border: 1px solid var(--border-faint);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   text-decoration: none;
   background: var(--surface);
 }

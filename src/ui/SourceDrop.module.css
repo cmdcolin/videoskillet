@@ -10,7 +10,7 @@
 }
 .card {
   padding: 18px 26px;
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   background: var(--surface-raised);
   color: var(--fg);
   font-size: 18px;
