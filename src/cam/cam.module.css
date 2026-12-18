@@ -7,6 +7,14 @@
   inset: 0;
   display: flex;
   flex-direction: column;
+  /* The page draws its controls over live video, so it keeps its own colours
+     rather than the panel's. A mixed or active control lights in --cam-hi, a
+     control's outline is --cam-line and its fill is --cam-wash, and text over
+     the picture sits on --cam-scrim so it stays readable. */
+  --cam-hi: #fc3;
+  --cam-line: #ffffff40;
+  --cam-wash: #ffffff20;
+  --cam-scrim: #000000b0;
   background: #000;
   color: var(--fg);
   font-family: var(--font);
@@ -238,7 +246,7 @@
   padding: 0 6px;
   border: 0;
   border-radius: var(--pill-radius);
-  background: #ffffff20;
+  background: var(--cam-wash);
   color: #fff;
   font: inherit;
   font-size: 12px;
@@ -253,7 +261,7 @@
 .zoomOn {
   min-width: 40px;
   background: #000c;
-  color: #fc3;
+  color: var(--cam-hi);
 }
 
 /* The gestures and switches, named over the picture and over the switches
@@ -287,7 +295,7 @@
   align-items: baseline;
 }
 .hints dt {
-  color: #fc3;
+  color: var(--cam-hi);
   font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -325,7 +333,7 @@
 .badge {
   padding: 3px 10px;
   border-radius: var(--pill-radius);
-  background: #000000b0;
+  background: var(--cam-scrim);
   color: #fff;
   font-size: var(--fs-sm);
   letter-spacing: 0.08em;
@@ -339,7 +347,7 @@
   transform: translate(-50%, -50%);
   padding: 8px 16px;
   border-radius: 10px;
-  background: #000000a8;
+  background: var(--cam-scrim);
   color: #fff;
   font-size: var(--fs-lg);
   font-weight: 600;
@@ -358,7 +366,7 @@
   gap: 4px;
   padding: 12px 18px 10px;
   border-radius: 16px;
-  background: #000000b0;
+  background: var(--cam-scrim);
   color: #fff;
   font-size: var(--fs-sm);
   white-space: nowrap;
@@ -494,7 +502,7 @@
   margin: 0;
   padding: 6px 12px;
   border-radius: 10px;
-  background: #000000a8;
+  background: var(--cam-scrim);
   color: #fc9;
   font-size: var(--fs-sm);
   text-align: center;
@@ -622,7 +630,7 @@
 .sheetButton {
   position: relative;
   padding: 5px 12px;
-  border: 1px solid #ffffff40;
+  border: 1px solid var(--cam-line);
   border-radius: var(--pill-radius);
   background: none;
   color: #fff;
@@ -648,7 +656,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffff20;
+  background: var(--cam-wash);
   color: #fff;
   cursor: pointer;
 }
@@ -684,7 +692,7 @@
 .place {
   position: relative;
   padding: 5px 11px;
-  border: 1px solid #ffffff40;
+  border: 1px solid var(--cam-line);
   border-radius: var(--pill-radius);
   background: none;
   color: var(--fg2);
@@ -731,7 +739,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffff20;
+  background: var(--cam-wash);
   color: #fff;
   cursor: pointer;
 }
@@ -767,7 +775,7 @@
 .choice {
   position: relative;
   padding: 4px 10px;
-  border: 1px solid #ffffff40;
+  border: 1px solid var(--cam-line);
   border-radius: var(--pill-radius);
   background: none;
   color: var(--fg2);
@@ -815,7 +823,7 @@
   touch-action: manipulation;
 }
 .hit:active {
-  background: #fc3;
+  background: var(--cam-hi);
   color: #000;
 }
 .hitGlyph {
@@ -903,7 +911,8 @@
   cursor: pointer;
 }
 .tabOn {
-  background: linear-gradient(#fc3, #fc3) left 0 bottom 6px / 100% 2px no-repeat;
+  background: linear-gradient(var(--cam-hi), var(--cam-hi)) left 0 bottom 6px /
+    100% 2px no-repeat;
   color: #fff;
 }
 /* The pads are a different kind of control from the looks, so a rule sets
@@ -919,7 +928,7 @@
   bottom: 14px;
   left: -7px;
   width: 1px;
-  background: #ffffff38;
+  background: var(--cam-line);
 }
 
 /* The looks sit in one row that scrolls sideways. A tile snaps to the right
@@ -950,7 +959,7 @@
 }
 .stripTip svg {
   flex: none;
-  color: #fc3;
+  color: var(--cam-hi);
 }
 .dragSideways {
   display: none;
@@ -980,7 +989,7 @@
   height: 26px;
   border: 1px solid transparent;
   border-radius: 13px;
-  background: #ffffff24;
+  background: var(--cam-wash);
   overflow: hidden;
   --fill: #fff;
 }
@@ -999,8 +1008,8 @@
   pointer-events: none;
 }
 .on1Mixed {
-  border-color: #fc3;
-  --fill: #fc3;
+  border-color: var(--cam-hi);
+  --fill: var(--cam-hi);
 }
 .on1Name {
   display: flex;
@@ -1050,7 +1059,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #fc3;
+  background: var(--cam-hi);
 }
 .strip::-webkit-scrollbar {
   display: none;
@@ -1062,7 +1071,7 @@
   justify-content: center;
   height: var(--tile);
   padding: 0 14px;
-  border: 1px solid #ffffff38;
+  border: 1px solid var(--cam-line);
   border-radius: 12px;
   background: transparent;
   color: var(--fg2);
@@ -1162,7 +1171,7 @@
   color: #fff;
 }
 .tileMixed .tilePic::after {
-  border-color: #fc3;
+  border-color: var(--cam-hi);
 }
 /* How much of a look is in the picture, on a thin slider beside its still that
    every look carries, so the gesture shows before it is used: white for the
@@ -1176,7 +1185,11 @@
   width: 3px;
   height: var(--tile);
   border-radius: 2px;
-  background: linear-gradient(to top, var(--fill) var(--w), #ffffff40 var(--w));
+  background: linear-gradient(
+    to top,
+    var(--fill) var(--w),
+    var(--cam-line) var(--w)
+  );
 }
 .tileOn {
   --fill: #fff;
@@ -1185,7 +1198,7 @@
   content: none;
 }
 .tileMixed {
-  --fill: #fc3;
+  --fill: var(--cam-hi);
 }
 /* With names only, a look is its name in an outlined box the height of the
    random chip, and the outline takes the colour the still's frame had. */
@@ -1197,14 +1210,14 @@
   height: var(--tile);
   justify-content: center;
   padding: 0 12px;
-  border: 1px solid #ffffff38;
+  border: 1px solid var(--cam-line);
   border-radius: 10px;
 }
 .names .tileOn {
   border-color: #fff;
 }
 .names .tileMixed {
-  border-color: #fc3;
+  border-color: var(--cam-hi);
 }
 .names .tileName {
   white-space: nowrap;
@@ -1220,7 +1233,7 @@
   z-index: 1;
   padding: 1px 5px;
   border-radius: 8px;
-  background: #000000b0;
+  background: var(--cam-scrim);
   color: #fff;
   font-family: var(--mono);
   font-size: var(--fs-xs);
@@ -1283,7 +1296,7 @@
   height: 9px;
   border: 1.5px solid #000;
   border-radius: 50%;
-  background: #ffcf3f;
+  background: var(--cam-hi);
 }
 .thumbShare {
   position: absolute;
@@ -1294,7 +1307,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #000000b0;
+  background: var(--cam-scrim);
   color: #fff;
 }
 
@@ -1356,7 +1369,7 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffff24;
+  background: var(--cam-wash);
   color: #fff;
   cursor: pointer;
 }
@@ -1383,7 +1396,7 @@
   cursor: pointer;
 }
 .modeOn {
-  color: #fc3;
+  color: var(--cam-hi);
 }
 .mode:disabled {
   cursor: default;
@@ -1507,7 +1520,7 @@
     background: linear-gradient(
       to right,
       var(--fill) var(--w),
-      #ffffff40 var(--w)
+      var(--cam-line) var(--w)
     );
   }
   .names .tile::after {
