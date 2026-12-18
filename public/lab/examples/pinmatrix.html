@@ -112,7 +112,7 @@
         fbFocus: 0.9,
         fbRotateDeg: 0.4,
         fbZoom: 1.01,
-        fbMix: 0.05,
+        fbMix: 0.4,
       }
 
       // The loop's delay walks a little, so the hues it returns keep moving.
@@ -142,7 +142,13 @@
       // swings it.
       const KNOBS = [
         { name: 'Loop gain', target: 'cfbGain', depth: 0.05, min: -3, max: 3 },
-        { name: 'Camera', target: 'fbMix', depth: 0.9, min: 0, max: 1 },
+        {
+          name: 'Camera pan',
+          target: 'fbShiftX',
+          depth: 0.25,
+          min: -1,
+          max: 1,
+        },
         {
           name: 'Camera turn',
           target: 'fbRotateDeg',

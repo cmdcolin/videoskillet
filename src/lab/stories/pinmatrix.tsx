@@ -77,7 +77,13 @@ const DESTINATIONS: readonly Destination[] = [
     depth: 0.05,
     range: [-3, 3],
   },
-  { slug: 'camera', name: 'Camera', key: 'fbMix', depth: 0.9, range: [0, 1] },
+  {
+    slug: 'camera',
+    name: 'Camera pan',
+    key: 'fbShiftX',
+    depth: 0.25,
+    range: [-1, 1],
+  },
   {
     slug: 'turn',
     name: 'Camera turn',
@@ -123,8 +129,8 @@ const DESTINATIONS: readonly Destination[] = [
 ]
 
 // The rig under the board: a colour loop sends the picture's colour back round
-// the mixer stronger than it left, and a camera on the set waits with its fader
-// nearly down. The scrambler and the set's holds sit at rest until a pin moves them.
+// the mixer stronger than it left, and a camera films the set at a slight
+// turn, so a pin on its pan streams the trails. The scrambler and the set's holds sit at rest until a pin moves them.
 const RIG: Partial<Controls> = {
   ...COLOUR_IN_THE_DARK.patch,
   cfbGain: 1.22,
@@ -135,7 +141,7 @@ const RIG: Partial<Controls> = {
   fbFocus: 0.9,
   fbRotateDeg: 0.4,
   fbZoom: 1.01,
-  fbMix: 0.05,
+  fbMix: 0.4,
 }
 
 const LOOP_WALKS = COLOUR_IN_THE_DARK.mod ?? []

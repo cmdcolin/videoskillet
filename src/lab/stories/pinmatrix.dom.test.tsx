@@ -41,13 +41,15 @@ describe('the pin matrix', () => {
   test('opens with three pins in over the colour loop', () => {
     const { engine } = open()
     expect(routed(engine)).toEqual([
-      'walk>fbMix',
+      'walk>fbShiftX',
       'hold>vFreqHz',
       'lorenz>tintDeg',
     ])
     expect(engine.getControls().cfbMix).toBeGreaterThan(0.8)
     expect(hole('Chaos into Tint').getAttribute('aria-pressed')).toBe('true')
-    expect(hole('Chaos into Camera').getAttribute('aria-pressed')).toBe('false')
+    expect(hole('Chaos into Camera pan').getAttribute('aria-pressed')).toBe(
+      'false',
+    )
   })
 
   test('inserts a pin as a routing and pulls it out again', () => {
@@ -113,11 +115,11 @@ describe('the pin matrix', () => {
 
   test('moves between holes with the arrow keys', () => {
     open()
-    const start = hole('Random walk into Camera')
+    const start = hole('Random walk into Camera pan')
     expect(start.tabIndex).toBe(0)
     start.focus()
     fireEvent.keyDown(start, { key: 'ArrowDown' })
-    const below = hole('Sample and hold into Camera')
+    const below = hole('Sample and hold into Camera pan')
     expect(document.activeElement).toBe(below)
     expect(below.tabIndex).toBe(0)
     expect(start.tabIndex).toBe(-1)
