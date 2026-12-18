@@ -115,10 +115,7 @@
 /* the readout's left half when the miniature's own gate is shut — same offer the
    `needs` note on a slider row makes, in the one spot this frame has for prose */
 .fix {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
+  composes: bare from './ui.module.css';
   color: var(--gate);
   text-align: left;
 }

@@ -15,24 +15,14 @@
 .topic {
   font-size: var(--fs-xs);
 }
-/* The deck's button, at the deck's size, matching the cue row in
-   Scrub.module.css and the transport stops in Deck.module.css. */
+/* The deck's key at the deck's size, like the cue row in Scrub.module.css and
+   the transport stops in Deck.module.css. */
 .btn {
-  padding: var(--space-2xs) var(--space-sm);
-  font-family: inherit;
-  font-size: var(--fs-xs);
-  line-height: 1.2;
-  color: var(--fg2);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--ctl-radius);
-}
-.btn:hover:enabled {
-  color: var(--accent);
-  border-color: var(--border-hover);
+  composes: key from './ui.module.css';
 }
 .btn:disabled {
   color: var(--fg4);
+  opacity: 1;
 }
 .btnOn {
   color: var(--accent);

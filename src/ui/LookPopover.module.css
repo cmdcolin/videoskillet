@@ -17,13 +17,10 @@
    headers it names, because it is a caption on borrowed rows rather than a
    division of the panel. */
 .from {
+  composes: bare from './ui.module.css';
   display: block;
   width: 100%;
   margin: var(--space-md) 0 1px;
-  padding: 0;
-  background: none;
-  border: none;
-  font: inherit;
   font-size: var(--fs-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;

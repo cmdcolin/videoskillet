@@ -68,11 +68,9 @@
 /* The face, and the drag handle, and the fire button — all the same surface,
    because firing the row is what the card is for. */
 .fire {
+  composes: bare from './ui.module.css';
   appearance: none;
-  background: none;
-  border: 0;
   color: inherit;
-  font: inherit;
   text-align: left;
   display: flex;
   flex-direction: column;

@@ -209,6 +209,23 @@
     cursor: default;
   }
 
+  /* The deck's key at the deck's size: the transport stops, the cue row and the
+     feed's step buttons. Text goes accent green under a mouse; touch has no
+     hover to leave, so it would stay lit after a tap and read as the on state.
+     A lit key sets its own colours unlayered, which beat this. */
+  .key {
+    composes: filled;
+    padding: var(--space-2xs) var(--space-sm);
+    font-size: var(--fs-xs);
+    line-height: 1.2;
+    color: var(--fg2);
+  }
+  @media (hover: hover) {
+    .key:hover:not(:disabled) {
+      color: var(--accent);
+    }
+  }
+
   /* CROSS_REPO_SYNC(outline-kind) */
   .outline {
     display: inline-flex;

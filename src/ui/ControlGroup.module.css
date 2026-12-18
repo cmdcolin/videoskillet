@@ -148,17 +148,9 @@
 }
 
 .cardChip {
-  background: var(--surface-raised);
-  color: var(--fg);
-  border: 1px solid var(--border);
-  border-radius: var(--ctl-radius);
+  composes: filled from './ui.module.css';
   padding: var(--space-2xs) 7px;
-  font: inherit;
   font-size: var(--fs-sm);
-}
-
-.cardChip:hover {
-  border-color: var(--border-hover);
 }
 
 /* Lit when the card is standing exactly on this chip. Border and text rather

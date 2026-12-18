@@ -16,28 +16,15 @@
   gap: var(--space-xs);
   margin: 0 0 var(--space-xs) 19px;
 }
-/* The deck's button, at the deck's size — this is the same kind of thing as the
-   transport stops in Deck.module.css, and two button shapes for two transports
-   would be a difference that means nothing. Not `composes`, because that would
-   couple this sheet to the deck's file for four declarations. */
+/* The deck's key, narrower. The cue row is the same kind of control as the
+   transport stops in Deck.module.css, so it wears the same key. */
 .cueBtn {
+  composes: key from './ui.module.css';
   padding: var(--space-2xs) 5px;
   min-width: 22px;
-  font-family: inherit;
-  font-size: var(--fs-xs);
-  line-height: 1.2;
-  color: var(--fg2);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--ctl-radius);
-}
-.cueBtn:hover:not(:disabled) {
-  color: var(--accent);
-  border-color: var(--border-hover);
 }
 .cueBtn:disabled {
   opacity: 0.4;
-  cursor: default;
 }
 /* Lit while a loop is running, in the same violet the span on the bar is drawn
    in, so the button and the marking are visibly the same fact. */
@@ -45,9 +32,6 @@
   color: var(--cue-fg);
   background: var(--cue);
   border-color: var(--cue);
-}
-.cueBtnOn:hover:not(:disabled) {
-  color: var(--cue-fg);
 }
 /* Wider than the rest: it is the one that gets hit repeatedly and in a hurry. */
 .cueStab {
