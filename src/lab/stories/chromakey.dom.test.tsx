@@ -83,7 +83,11 @@ const frames = (count: number) =>
     vi.advanceTimersByTime(count * 17)
   })
 
-const PATCHES = ['ghosts', 'swaying', 'delay by B', 'colour loop', 'clean']
+const PATCHES = ['ghosts', 'swaying', 'ghosts by B', 'delay by B', 'clean']
+
+const pad = () => screen.queryByRole('slider', { name: 'Frame store' })
+
+const smear = () => screen.queryByRole('button', { name: /Smear/ })
 
 describe('the chroma key story', () => {
   test('opens on ghosts: the store as the fill, a long odd hold and a border', () => {
@@ -104,8 +108,11 @@ describe('the chroma key story', () => {
 
   test('every patch replaces the one before it', () => {
     const engine = opened()
-    pickIn('Patch', 'colour loop')
-    expect(engine.getModSlots().length).toBeGreaterThan(0)
+    pickIn('Patch', 'ghosts by B')
+    const bent = engine.getControls()
+    expect([bent.bKeyFill, bent.synthCvSrc, bent.cfbMix]).toEqual([2, 2, 0])
+    expect(bent.bKeyFillMixA).toBeGreaterThan(0)
+    expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
     pickIn('Patch', 'delay by B')
     const driven = engine.getControls()
     expect([driven.cfbMix, driven.cfbReturn, driven.synthCvSrc]).toEqual([
@@ -297,7 +304,7 @@ describe('the chroma key story', () => {
 
   test('Stamp from a patch with no store freezes the picture as it stands', () => {
     const engine = opened()
-    pickIn('Patch', 'colour loop')
+    pickIn('Patch', 'delay by B')
     stamp()
     const { bKeyFill, cfbMix } = engine.getControls()
     expect([bKeyFill, cfbMix]).toEqual([3, 0])
@@ -310,6 +317,41 @@ describe('the chroma key story', () => {
     pickIn('Patch', 'clean')
     frames(4)
     expect(engine.getControls().bKeyFill).toBe(0)
+  })
+
+  test('the store pad sets the hold and the hue turn, and the patch stays lit', () => {
+    const engine = opened()
+    const at = pad()!
+    fireEvent.keyDown(at, { key: 'ArrowRight' })
+    fireEvent.keyDown(at, { key: 'ArrowUp', shiftKey: true })
+    const { cfbHold, bKeyFillHueDeg } = engine.getControls()
+    expect([cfbHold, bKeyFillHueDeg]).toEqual([27, 30])
+    expect(chosenIn('Patch')).toEqual(['ghosts'])
+    pickIn('Patch', 'ghosts by B')
+    fireEvent.keyDown(pad()!, { key: 'ArrowLeft' })
+    expect(chosenIn('Patch')).toEqual(['ghosts by B'])
+  })
+
+  test('the store pad and Smear show only while the store is the fill', () => {
+    opened()
+    expect([pad(), smear()]).not.toContain(null)
+    pickIn('Patch', 'delay by B')
+    expect([pad(), smear()]).toEqual([null, null])
+    stamp()
+    expect(pad()).toBeNull()
+    frames(4)
+    expect(smear()).not.toBeNull()
+  })
+
+  test('Smear records every frame while held and leaves the board as it was', () => {
+    const engine = opened()
+    const before = engine.getControls()
+    fireEvent.pointerDown(smear()!, { button: 0, pointerId: 1 })
+    const [plan] = engine.startFault.mock.calls.at(-1)!
+    expect(plan.peak).toMatchObject({ bKeyFill: 2, cfbHold: 0 })
+    expect(plan.peak.bKeyFillFraming).toBe(1)
+    expect(plan.held).toBe(true)
+    expect(engine.getControls()).toEqual(before)
   })
 
   test('the clip credits go in the page credits', () => {

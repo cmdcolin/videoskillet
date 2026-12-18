@@ -13,9 +13,11 @@ import { cutOutPerson } from '../cutout'
 import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK, wobble } from '../looks'
+import { wobble } from '../looks'
 import { useNotice } from '../notice'
+import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
+import { XYPad } from '../XYPad'
 import { CLIPS, NEBULA_CREDIT, NEBULA_FILE } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
 import { Credit } from './photoCredits'
@@ -24,6 +26,8 @@ import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { Cutter } from '../cutout'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
 
 const LAB = 'https://myloveydove.com/videoskillet/lab'
 const NEBULA = `${LAB}/${NEBULA_FILE}`
@@ -87,6 +91,10 @@ const SWAY = {
 
 const FROM_B = 2
 
+const FRAME_STORE = 2
+const FREEZE = 3
+const STAMP_FRAMES = 3
+
 const DELAY_SWINGS = wobble(2, 'synthDelayUs', 'lorenz', 0.25, 0.3, [0, 20])
 
 const MIXER_AT_REST = {
@@ -136,36 +144,72 @@ const KEY_ON = { bKey: 1 }
 const GHOSTS = { ...MIXER_AT_REST, ...FILLS.ghosts, ...BORDER, ...KEY_ON }
 const FROZEN = { ...MIXER_AT_REST, ...FILLS.freeze, ...BORDER, ...KEY_ON }
 
+const DELAY_BY_B = {
+  synthCvSrc: FROM_B,
+  synthDelayUs: 8,
+  chromaGain: 2.2,
+  crtSat: 1.4,
+}
+
 const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'ghosts', patch: GHOSTS, mod: [] },
   { label: 'swaying', patch: { ...GHOSTS, ...SWAY }, mod: [] },
   {
-    label: 'colour loop',
-    patch: { ...MIXER_AT_REST, ...COLOUR_IN_THE_DARK.patch, bGain: 0.7 },
-    mod: COLOUR_IN_THE_DARK.mod ?? [],
+    label: 'ghosts by B',
+    patch: { ...GHOSTS, ...DELAY_BY_B, bKeyFillMixA: 0.3 },
+    mod: [DELAY_SWINGS],
   },
   {
     label: 'delay by B',
-    patch: {
-      ...MIXER_AT_REST,
-      ...KEY_ON,
-      synthCvSrc: FROM_B,
-      synthDelayUs: 8,
-      chromaGain: 2.2,
-      crtSat: 1.4,
-    },
+    patch: { ...MIXER_AT_REST, ...KEY_ON, ...DELAY_BY_B },
     mod: [DELAY_SWINGS],
   },
   { label: 'clean', patch: MIXER_AT_REST, mod: [] },
 ]
 
-const PATCH_IS = [
-  'bKeyFill',
-  'cfbHold',
-  'cfbReturn',
-  'synthDelayUs',
-  'synthCvSrc',
-] as const
+// The controls that tell the patches apart. The store pad's two controls are
+// left out, so a patch stays lit while the pad moves them.
+const PATCH_IS = ['bKeyFill', 'synthCvSrc', 'synthAHz'] as const
+
+// The frame store's two knobs while it is the fill: how many frames it holds
+// each recording for, kept odd so every recording lands on one colour frame,
+// and how far its hue trim turns what it holds at each recording. The turn
+// stops at 45° because the whole fill jumps hue at every recording, up to 15
+// times a second.
+const STORE_PAD: { x: PadAxis; y: PadAxis } = {
+  x: {
+    key: 'cfbHold',
+    low: 'few copies',
+    high: 'many copies',
+    min: 59,
+    max: 3,
+    step: 2,
+  },
+  y: {
+    key: 'bKeyFillHueDeg',
+    low: 'colour holds',
+    high: 'colour turns',
+    min: 0,
+    max: 45,
+    step: 1,
+  },
+}
+
+// While Smear is held the store records every frame and turns a little each
+// time, so the dancer paints a rainbow smear into the fill. When it is let go
+// the store goes back to its patch and keeps the smear: a held frame holds it,
+// and ghosts record over it.
+const SMEAR: Throw = {
+  name: 'Smear',
+  key: 'a',
+  peak: {
+    bKeyFill: FRAME_STORE,
+    cfbHold: 0,
+    bKeyFillHueDeg: 6,
+    bKeyFillFraming: 1,
+  },
+  frames: 1,
+}
 
 const START = {
   ...DEFAULT_CONTROLS,
@@ -197,10 +241,6 @@ const KEYER: readonly LabOption[] = [
   { label: 'on', patch: KEY_ON },
   { label: 'inverted', patch: { bKey: -1 } },
 ]
-
-const FRAME_STORE = 2
-const FREEZE = 3
-const STAMP_FRAMES = 3
 
 const RESETS: readonly LabReset[] = [
   { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
@@ -408,9 +448,10 @@ function DeckB({
 const stamping = ({ bKeyFill, cfbHold }: Controls) =>
   bKeyFill === FRAME_STORE && cfbHold === FILLS.freeze.cfbHold
 
-// Stamp and Clear are actions on the frame store, so they sit on a line of
-// their own under the patches and never light. Clear keeps its place while the
-// store is not the fill and there is nothing to clear.
+// Stamp, Smear and Clear are actions on the frame store, so they sit on a line
+// of their own under the patches and never light. Smear and Clear work only
+// while the store is the fill, and Clear keeps its place while there is
+// nothing to clear.
 function StoreKeys({
   engine,
   patchBench,
@@ -452,6 +493,10 @@ function StoreKeys({
         >
           Stamp
         </button>
+        <ThrowButtons
+          engine={engine}
+          throws={board.bKeyFill >= FRAME_STORE ? [SMEAR] : []}
+        />
         <button
           type="button"
           className={styles.storeKey}
@@ -466,6 +511,28 @@ function StoreKeys({
         </button>
       </div>
     </div>
+  )
+}
+
+// The store pad shows while the store records the keyed picture as the fill,
+// which a held frame does not.
+function StorePad({
+  patchBench,
+  board,
+}: {
+  patchBench: (patch: Partial<Controls>) => void
+  board: Controls
+}) {
+  if (board.bKeyFill !== FRAME_STORE || stamping(board)) return null
+  const { x, y } = STORE_PAD
+  return (
+    <XYPad
+      label="Frame store"
+      x={x}
+      y={y}
+      at={{ x: board[x.key], y: board[y.key] }}
+      onMove={at => patchBench({ [x.key]: at.x, [y.key]: at.y })}
+    />
   )
 }
 
@@ -595,6 +662,7 @@ export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
                 patchBench={patchBench}
                 board={board}
               />
+              <StorePad patchBench={patchBench} board={board} />
             </>
           )}
         </PatchBench>

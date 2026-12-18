@@ -54,10 +54,11 @@
       fill. Twice a second the store records the keyed picture, border and all,
       and turns the colour of everything it already holds, so outlined ghosts of
       her and her ribbon pile up behind the live gymnast. The Patch choice swaps
-      in a feedback loop on the colour path, or a delay line that deck B's level
-      drives. Stamp holds a frame as the fill and records the live picture into
-      it, so each press leaves another copy of her behind the live one. Inverted
-      puts the nebula inside her outline.
+      in a delay line that deck B's level drives, on the nebula behind her or on
+      the nebula the store records with each copy of her. Stamp holds a frame as
+      the fill and records the live picture into it, so each press leaves
+      another copy of her behind the live one. Inverted puts the nebula inside
+      her outline.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -187,6 +188,22 @@
 
       const KEY_ON = { bKey: 1 }
 
+      const DELAY_BY_B = {
+        synthCvSrc: 2,
+        synthDelayUs: 8,
+        chromaGain: 2.2,
+        crtSat: 1.4,
+      }
+
+      const DELAY_SWINGS = wobble(
+        2,
+        'synthDelayUs',
+        'lorenz',
+        0.25,
+        0.3,
+        [0, 20],
+      )
+
       const PATCHES = [
         {
           name: 'ghosts',
@@ -210,33 +227,25 @@
           mod: [],
         },
         {
-          name: 'colour loop',
+          name: 'ghosts by B',
           patch: {
             ...MIXER_AT_REST,
-            cfbMix: 0.88,
-            cfbLines: 2,
-            chromaGain: 2.2,
-            crtSat: 1.3,
-            noiseIre: 1.2,
-            cfbGenlock: 1,
-            cfbGain: 1.2,
-            cfbDelayUs: 0.419,
-            cfbReturn: 1,
-            bGain: 0.7,
+            ...FILLS.ghosts,
+            ...BORDER,
+            ...KEY_ON,
+            ...DELAY_BY_B,
+            bKeyFillMixA: 0.3,
           },
-          mod: [wobble(2, 'cfbDelayUs', 'lorenz', 0.3, 0.0006, [0, 63])],
+          mod: [DELAY_SWINGS],
         },
         {
           name: 'delay by B',
           patch: {
             ...MIXER_AT_REST,
             ...KEY_ON,
-            synthCvSrc: 2,
-            synthDelayUs: 8,
-            chromaGain: 2.2,
-            crtSat: 1.4,
+            ...DELAY_BY_B,
           },
-          mod: [wobble(2, 'synthDelayUs', 'lorenz', 0.25, 0.3, [0, 20])],
+          mod: [DELAY_SWINGS],
         },
         { name: 'clean', patch: MIXER_AT_REST, mod: [] },
       ]

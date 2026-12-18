@@ -1260,3 +1260,12 @@
 .joystick[data-held='true'] {
   cursor: grabbing;
 }
+
+/* The chroma key's Smear is a throw in the chip style of the store line. */
+.storeKeys .throw {
+  padding: 4px 8px;
+  font-size: var(--fs-xs);
+  color: var(--fg3);
+  background: none;
+  border-color: var(--border-quiet);
+}
