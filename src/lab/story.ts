@@ -21,8 +21,6 @@ export interface Story {
   id: string
   name: string
   group: string
-  says: string
-  reading?: readonly { title: string; url: string }[]
   aerial?: boolean
   ownOnB?: boolean
   // Names the picture a story brings itself, in place of the stations.

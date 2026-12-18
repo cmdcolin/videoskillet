@@ -396,26 +396,6 @@ export function LabPage() {
                     own={ownOnB ? onB : null}
                   />
                 ) : null}
-                <details key={story.id} className={styles.about}>
-                  <summary>How it works</summary>
-                  {story.says.split('\n\n').map(paragraph => (
-                    <p key={paragraph}>{paragraph}</p>
-                  ))}
-                  {story.reading === undefined ? null : (
-                    <>
-                      <h3 className={styles.readingTitle}>Read more</h3>
-                      <ul className={styles.reading}>
-                        {story.reading.map(r => (
-                          <li key={r.url}>
-                            <a href={r.url} target="_blank" rel="noreferrer">
-                              {r.title}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  )}
-                </details>
                 <PhotoCredits only={['Mallet']} />
                 <p ref={setCredits} className={styles.credits} />
               </div>
