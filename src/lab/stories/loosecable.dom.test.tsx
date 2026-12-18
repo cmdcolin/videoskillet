@@ -1,0 +1,46 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
+
+import { fakeEngine, storyProps } from '../fakeEngine'
+import { LoosecablePanel } from './loosecable'
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  location.hash = ''
+})
+
+describe('the tug on the lead', () => {
+  test('draws the luma pin out while A is held, and lets it back on release', () => {
+    vi.useFakeTimers()
+    const engine = fakeEngine()
+    render(<LoosecablePanel {...storyProps(engine)} />)
+    const release = vi.fn()
+    engine.startFault.mockImplementation(() => release)
+    fireEvent.keyDown(window, { key: 'a' })
+    const plan = engine.startFault.mock.lastCall?.[0]
+    expect(plan).toMatchObject({ held: true })
+    expect(plan?.peak.aChromaPin).toBeGreaterThan(
+      engine.getControls().aChromaPin,
+    )
+    fireEvent.keyUp(window, { key: 'a' })
+    vi.runAllTimers()
+    expect(release).toHaveBeenCalled()
+  })
+
+  test('works the RCA plug loose', () => {
+    const engine = fakeEngine()
+    render(<LoosecablePanel {...storyProps(engine)} />)
+    fireEvent.click(screen.getByRole('radio', { name: 'RCA plug' }))
+    fireEvent.pointerDown(
+      screen.getByRole('button', { name: /Tug the plug/ }),
+      {
+        button: 0,
+        pointerId: 1,
+      },
+    )
+    expect(engine.startFault.mock.lastCall?.[0].peak).toEqual({
+      aConnector: 1,
+    })
+  })
+})

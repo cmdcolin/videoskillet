@@ -58,7 +58,9 @@
       picture holds. With the S-video lead in a composite jack, a half-seated
       luma pin leaves hot colour over a dark picture, and pulling the chroma pin
       instead fades the colour. A mirrored lead puts the luma through the
-      adapter's capacitor, which passes only the edges.
+      adapter's capacitor, which passes only the edges. Hold Tug, or the A key,
+      to pull the lead: the S-video picture loses lock under its colour, and the
+      RCA plug works loose.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -67,7 +69,7 @@
         <option value="svideo">S-video pin</option>
         <option value="rca">RCA plug</option>
       </select>
-      <span></span>
+      <button id="tug" type="button">Tug (A)</button>
       <span></span>
     </div>
     <div id="rca" class="controls" hidden>
@@ -109,14 +111,11 @@
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
-      const RCA = { aConnector: 0.5, aConnectorMode: 0 }
-      const SVIDEO = {
-        aChromaPin: 0.5,
-        aSeriesCapMHz: 0,
-        chromaGain: 2.6,
-        hHold: 0.15,
-        noiseIre: 2,
-      }
+      // One set takes both leads, with its colour turned up and its
+      // horizontal hold off centre.
+      const SET = { chromaGain: 2.6, hHold: 0.15, noiseIre: 2 }
+      const RCA = { ...SET, aConnector: 0.5, aConnectorMode: 0 }
+      const SVIDEO = { ...SET, aChromaPin: 0.5, aSeriesCapMHz: 0 }
       const ADAPTER_MHZ = 3
       // The set's colour gain holds the chroma until the burst is nearly gone,
       // so the chroma slider is cubed to spread the fade over its travel.
@@ -232,6 +231,44 @@
         mirror.checked = false
         sendSvideo()
       })
+
+      // A tug is held in while the button or the A key is down and springs
+      // back when it is let go; a tap holds it for one beat. On the S-video
+      // lead it draws the luma pin most of the way out, so the set loses lock
+      // under the colour. On the RCA plug it works the plug loose.
+      const BEAT_MS = 220
+      const TUG = { svideo: { aChromaPin: 0.85 }, rca: { aConnector: 1 } }
+      let letGo = null
+      let at = 0
+      const press = () => {
+        if (letGo !== null) return
+        at = performance.now()
+        letGo = engine.startFault({
+          peak: TUG[lead.value],
+          frames: 30,
+          cut: 0.5,
+          held: true,
+          onCut: () => {},
+        })
+      }
+      const release = () => {
+        const go = letGo
+        letGo = null
+        if (go !== null)
+          setTimeout(go, Math.max(0, BEAT_MS - (performance.now() - at)))
+      }
+      const tug = document.getElementById('tug')
+      tug.addEventListener('pointerdown', press)
+      tug.addEventListener('pointerup', release)
+      tug.addEventListener('pointercancel', release)
+      window.addEventListener('keydown', e => {
+        const typing = e.target instanceof HTMLInputElement
+        if (e.key.toLowerCase() === 'a' && !e.repeat && !typing) press()
+      })
+      window.addEventListener('keyup', e => {
+        if (e.key.toLowerCase() === 'a') release()
+      })
+      lead.addEventListener('input', release)
       pick()
     </script>
   </body>
