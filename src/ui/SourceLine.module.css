@@ -43,9 +43,19 @@
   height: 14px;
 }
 
+.under {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
 .modes {
   display: flex;
+  flex: 1;
   gap: 2px;
+}
+.sound {
+  flex: 0 1 auto;
+  max-width: 40%;
 }
 .mode {
   composes: bare from './ui.module.css';

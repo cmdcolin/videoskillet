@@ -1641,7 +1641,16 @@ export function App() {
         </div>
       </div>
 
-      <SourceLine a={eng.a} b={eng.b} offered={A_MODES} />
+      <SourceLine
+        a={eng.a}
+        b={eng.b}
+        offered={A_MODES}
+        sound={{
+          mode: audio.mode,
+          name: audio.name,
+          select: audio.select,
+        }}
+      />
       {/* Acts on the whole board, so it sits above the sections rather than
           inside any one of them — and stays reachable with Presets folded. */}
       <LookBar

@@ -18,6 +18,7 @@ import { SourceLine } from './SourceLine'
 import type { ControlKey, Controls } from '../core/controls'
 import type { SourceBMode, SourceMode } from '../sources/modes'
 import type { ControlsApi } from './ControlsContext'
+import type { AudioMode } from './useAudio'
 
 afterEach(cleanup)
 
@@ -58,6 +59,7 @@ function Decks(props: {
 }) {
   const [a, setA] = useState<SourceMode>(props.a)
   const [b, setB] = useState<SourceBMode>(props.b)
+  const [sound, setSound] = useState<AudioMode>('off')
   return (
     <SourceLine
       a={{
@@ -79,6 +81,14 @@ function Decks(props: {
         },
       }}
       offered={SOURCE_MODES}
+      sound={{
+        mode: sound,
+        name: '',
+        select: m => {
+          props.log.push(`sound:${m}`)
+          setSound(m)
+        },
+      }}
     />
   )
 }
@@ -136,6 +146,21 @@ const mode = (name: string) => {
 }
 
 describe('the source line', () => {
+  test('picks the audio input from a menu beside the mix', () => {
+    const { log } = mount()
+    const sound = () => screen.getByRole('button', { name: 'sound' })
+    expect(sound().textContent).toContain('off')
+    const id = sound().getAttribute('popovertarget') ?? ''
+    fireEvent.click(
+      within(document.getElementById(id)!).getByRole('button', {
+        name: /microphone/,
+        hidden: true,
+      }),
+    )
+    expect(log).toContain('sound:mic')
+    expect(sound().textContent).toContain('microphone')
+  })
+
   test('shows what each deck is playing', () => {
     mount({ a: 'webcam' })
     expect(deck('A').textContent).toBe('Acamera▾')
