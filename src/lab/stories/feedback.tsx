@@ -71,7 +71,6 @@ const PATCHES: readonly {
   y: PadAxis
   hits: readonly Hit[]
   throws?: readonly Throw[]
-  knob?: Hit
 }[] = [
   {
     slug: 'colour',
@@ -98,8 +97,7 @@ const PATCHES: readonly {
       max: 1.8,
       step: 0.01,
     },
-    hits: [],
-    knob: SLAM_THE_GAIN,
+    hits: [SLAM_THE_GAIN],
   },
   {
     slug: 'held',
@@ -182,7 +180,7 @@ const PATCHES: readonly {
     name: 'Comet tails',
     look: COMET_TAILS,
     laps: 'echo',
-    says: 'A tube camera drags a tail behind each highlight, and a tint error turns the tail\u2019s hue on every lap.',
+    says: 'A tube camera drags a tail behind each highlight, and a worn tint pot turns the tail\u2019s hue by a wandering amount on every lap.',
     x: {
       key: 'fbShiftX',
       low: 'stream left',
@@ -327,12 +325,9 @@ const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
   y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
 })
 
-const withHits = ({ look, hits, knob }: (typeof PATCHES)[number]) => ({
+const withHits = ({ look, hits }: (typeof PATCHES)[number]) => ({
   patch: look.patch,
-  mod: [
-    ...(look.mod ?? []),
-    ...[...hits, ...(knob === undefined ? [] : [knob])].map(hit => hit.slot),
-  ],
+  mod: [...(look.mod ?? []), ...hits.map(hit => hit.slot)],
 })
 
 const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
@@ -400,20 +395,18 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         onClick={() => setAt(home)}
       />
       <LapLadder tBar={lap.tBar} gain={lap.gain} what={patch.laps} />
-      {patch.hits.length > 0 && (
-        <div className={styles.row} role="group" aria-label="Hit the loop">
-          {patch.hits.map(hit => (
-            <button
-              key={hit.name}
-              type="button"
-              onClick={() => engine.fireMod(hit.slot.id)}
-            >
-              {hit.name}
-            </button>
-          ))}
-          <ThrowButtons engine={engine} throws={patch.throws ?? []} />
-        </div>
-      )}
+      <div className={styles.row} role="group" aria-label="Hit the loop">
+        {patch.hits.map(hit => (
+          <button
+            key={hit.name}
+            type="button"
+            onClick={() => engine.fireMod(hit.slot.id)}
+          >
+            {hit.name}
+          </button>
+        ))}
+        <ThrowButtons engine={engine} throws={patch.throws ?? []} />
+      </div>
       <label className={styles.fader}>
         Feedback
         <input
@@ -425,16 +418,6 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
           onChange={e => setAmount(Number(e.currentTarget.value))}
         />
       </label>
-      {patch.knob !== undefined && (
-        <div className={styles.row}>
-          <button
-            type="button"
-            onClick={() => engine.fireMod(SLAM_THE_GAIN.slot.id)}
-          >
-            Slam the gain
-          </button>
-        </div>
-      )}
     </div>
   )
 }

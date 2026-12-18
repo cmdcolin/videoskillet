@@ -16,7 +16,7 @@ afterEach(() => {
 const oneShots = new Set(['trig', 'pull', 'ring'])
 
 describe('the feedback loop’s hits', () => {
-  test.each(LOOP_SLUGS.filter(slug => slug !== 'colour'))(
+  test.each(LOOP_SLUGS)(
     'every %s hit strikes a one-shot the loop is wearing',
     slug => {
       location.hash = `#story=feedback&loop=${slug}`
@@ -43,10 +43,16 @@ describe('the feedback loop’s hits', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Slam the gain' }))
     expect(engine.getControls()).toEqual(before)
   })
+})
 
-  test('the colour wire draws no hit row, because the slam button is its hit', () => {
-    render(<FeedbackPanel {...storyProps(fakeEngine())} />)
-    expect(screen.queryByRole('group', { name: 'Hit the loop' })).toBe(null)
+describe('the comet tails', () => {
+  test('a worn tint pot keeps the hue of the tails moving', () => {
+    location.hash = '#story=feedback&loop=comets'
+    const engine = fakeEngine()
+    render(<FeedbackPanel {...storyProps(engine)} />)
+    const pot = engine.getModSlots().find(slot => slot.target === 'tintDeg')
+    expect(pot?.source).toBe('lorenz')
+    expect(pot?.depth).toBeGreaterThan(0)
   })
 })
 

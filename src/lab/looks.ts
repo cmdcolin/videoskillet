@@ -124,7 +124,8 @@ export const BROADCAST: Look = {
 }
 
 // The set's tint knob sits inside a camera loop, so a tint error turns the hue
-// again on every lap and a trail runs through the rainbow.
+// again on every lap and a trail runs through the rainbow. The pot's wiper is
+// worn, so the error wanders and the colours keep moving through the tails.
 export const COMET_TAILS: Look = {
   patch: {
     fbMix: 0.82,
@@ -134,13 +135,14 @@ export const COMET_TAILS: Look = {
     fbLag: 0.3,
     fbComet: 1,
     fbKnee: 0.5,
-    fbBlack: 0.08,
+    fbBlack: 0.03,
     fbShiftX: 0.003,
     fbShiftY: 0.012,
     tintDeg: 20,
-    chromaGain: 1.8,
-    crtSat: 1.4,
+    chromaGain: 2.4,
+    crtSat: 1.6,
   },
+  mod: [wobble(14, 'tintDeg', 'lorenz', 0.6, 0.3, [-180, 180])],
 }
 
 export const CAMERA_DRIFT: Look = {

@@ -238,7 +238,7 @@
         },
         {
           name: 'Comet tails',
-          says: 'A tube camera drags a tail behind each highlight, and a tint error in the set turns the hue of the tail on every lap. The two sliders steer the tails.',
+          says: 'A tube camera drags a tail behind each highlight, and a tint error in the set turns the hue of the tail on every lap. The tint pot is worn, so the error wanders and the colours keep moving. The two sliders steer the tails.',
           pad: [
             ['fbShiftX', 'Stream right or left', -0.02, 0.02, 0.001],
             ['fbShiftY', 'Stream down or up', -0.02, 0.02, 0.001],
@@ -251,15 +251,18 @@
             fbLag: 0.3,
             fbComet: 1,
             fbKnee: 0.5,
-            fbBlack: 0.08,
+            fbBlack: 0.03,
             fbShiftX: 0.003,
             fbShiftY: 0.012,
             tintDeg: 20,
-            chromaGain: 1.8,
-            crtSat: 1.4,
+            chromaGain: 2.4,
+            crtSat: 1.6,
           },
           hits: [['Flare the tube', 10]],
-          mod: [wobble(10, 'fbGain', 'trig', 1.2, 0.6, [1.1, 1.7])],
+          mod: [
+            wobble(14, 'tintDeg', 'lorenz', 0.6, 0.3, [-180, 180]),
+            wobble(10, 'fbGain', 'trig', 1.2, 0.6, [1.1, 1.7]),
+          ],
         },
         {
           name: 'Camera drift',
