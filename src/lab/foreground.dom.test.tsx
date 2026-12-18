@@ -1,10 +1,13 @@
 import { act, renderHook } from '@testing-library/react'
+import { createElement } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { useForeground } from './broadcast'
+import { useForeground, usePictureOnB } from './broadcast'
 import { asEngine, fakeEngine } from './fakeEngine'
+import { OnScreen } from './onScreen'
 
 import type { Cutter } from './cutout'
+import type { ReactNode } from 'react'
 
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
@@ -74,4 +77,28 @@ test('a cutter that fails to open leaves the clip whole on deck B', async () => 
   await act(() => Promise.resolve())
   expect(engine.setVideoSourceB).toHaveBeenLastCalledWith(result.current)
   expect(engine.setImageSourceB).not.toHaveBeenCalled()
+})
+
+test('deck B goes back to the clip when its experiment comes back on screen', () => {
+  const engine = fakeEngine()
+  const props: { here: boolean } = { here: true }
+  const { result, rerender } = renderHook(
+    () => useForeground(asEngine(engine), CLIP),
+    {
+      wrapper: ({ children }: { children: ReactNode }) =>
+        createElement(OnScreen, { value: props.here }, children),
+    },
+  )
+  props.here = false
+  rerender()
+  const other = document.createElement('video')
+  const pirate = renderHook(() =>
+    usePictureOnB(asEngine(engine), { kind: 'video', el: other }),
+  )
+  expect(engine.setVideoSourceB).toHaveBeenLastCalledWith(other)
+  props.here = true
+  rerender()
+  expect(engine.setVideoSourceB).toHaveBeenLastCalledWith(result.current)
+  pirate.unmount()
+  expect(engine.setVideoSourceB).toHaveBeenLastCalledWith(result.current)
 })

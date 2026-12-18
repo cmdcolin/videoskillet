@@ -7,6 +7,7 @@ import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
+import { STACKED_AMOUNT, useStacked } from '../onScreen'
 import { useHashState } from '../useHashState'
 
 import type { Controls } from '../../core/controls'
@@ -199,7 +200,12 @@ export function JoystickPanel(props: StoryProps) {
     numberCodec(0, PATCHES.length - 1),
     0,
   )
-  const [trails, setTrails] = useHashState('trails', numberCodec(0, 1), 0.7)
+  const stacked = useStacked()
+  const [trails, setTrails] = useHashState(
+    'trails',
+    numberCodec(0, 1),
+    stacked ? 0.7 * STACKED_AMOUNT : 0.7,
+  )
   const [size, setSize] = useHashState('disc', numberCodec(0, 1), 0.5)
   useJolt(props, knocked, 20)
 
