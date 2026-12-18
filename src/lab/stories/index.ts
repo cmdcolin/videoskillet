@@ -3,6 +3,7 @@ import { ChromakeyPanel } from './chromakey'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
+import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { PiratePanel } from './pirate'
@@ -18,6 +19,14 @@ export const STORIES: readonly Story[] = [
     group: 'Studio equipment',
     says: 'A vision mixer with its output patched back into its own input. Each frame the mixer adds the last frame to the live picture, so whatever the loop does, it does again on the next lap. The fader sets how much goes back in, and the gain sets its level. Above a round trip of 1 the picture grows every lap, and below it the picture fades.\n\nEach mixer patch has its delay trimmed so every lap returns on the right phase of the colour subcarrier. A lap a quarter turn off would cancel the colour to grey.\n\nThe colour wire takes the separator\u2019s chroma output, so brightness never goes round and the edges stay sharp. The held frame stops the store for 29 frames at a time and lets it back where the live picture is dark, so moving things leave ghosts. Two loops adds a camera on its monitor and an oscillator that multiplies the shadows, so they tear sideways in rainbow fringes. The scrambler suppresses the channel\u2019s sync, so the set tears the picture and loses its colour reference, and the loop stacks the torn lines in the shadows.\n\nComet tails and camera drift film the set with a camera. Its tint knob is off, so every lap turns the hue again and a trail runs through the rainbow. Highlight warp sends only the colour round and lets the picture\u2019s own brightness pull the loop delay. A quarter of a microsecond is nearly a whole turn of hue, so each shade changes colour at its own speed.\n\nWhacking the set knocks the patch lead: the colour wire\u2019s gain surges and the other loops open and build again. The button under each pad jolts the rig once, and the loop repeats the jolt until it fades.',
     Panel: FeedbackPanel,
+  },
+  {
+    id: 'joystick',
+    name: 'Video synth joystick',
+    group: 'Studio equipment',
+    says: "A video synth's joystick, with the picture on the set as the joystick's travel. The synth's shape generator builds a disc out of two ramps locked to the set's drive, and a comparator cuts its edge hard. The joystick moves the disc's centre, so the disc goes wherever you drag on the picture. The disc is never shown. It is a control voltage patched into one box on the picture's cable.\n\nOn the delay line the picture inside the disc arrives two microseconds late. It shifts right, and its colour subcarrier slides against the burst, so the set decodes it in other hues. Rings folds the disc's ramp back on itself five times, so the delay rises and falls in rings and each ring turns the hue its own way.\n\nFalse sync subtracts the disc from the cable. The picture inside it drops below the set's sync slicer and arrives as sync, so every line that crosses the disc tears.\n\nThe colour loop under it sends the picture's colour back round the mixer stronger than it left, so the hue the disc turned stays on the screen and keeps turning after the disc moves on. Trails opens the loop, then turns its gain up until the colour spreads over the whole picture. Whacking the set knocks the stick, so the disc jumps and comes back to your hand.",
+    Panel: JoystickPanel,
+    Stage: JoystickStage,
   },
   {
     id: 'dirtymixer',

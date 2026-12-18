@@ -75,6 +75,14 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: PATCHES[${i}].patch, mod: PATCHES[${i}].mod }`,
     },
   },
+  joystick: {
+    opens: '{ controls: { ...START, ...PATCHES[0].patch }, mod: MOD }',
+    choices: {
+      names: 'PATCHES.map(p => p.name)',
+      state: i =>
+        `{ controls: { ...START, ...PATCHES[${i}].patch }, mod: MOD }`,
+    },
+  },
   loosecable: {
     opens: '{ controls: SVIDEO }',
     choices: {

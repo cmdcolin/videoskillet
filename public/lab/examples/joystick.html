@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Video synth joystick · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        cursor: crosshair;
+        touch-action: none;
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Video synth joystick</h1>
+    <p>
+      A video synth's shape generator makes a disc, and the picture is the
+      joystick: drag on it and the disc follows. The disc is a control voltage
+      into one box on the picture's cable. On the delay line the picture inside
+      it arrives late and the set decodes it in other hues, and a colour loop
+      keeps that hue turning after the disc moves on. False sync turns the disc
+      into sync, so the lines that cross it tear.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="patch">Patch</label>
+      <select id="patch">
+        <option value="0" selected>Delay line</option>
+        <option value="1">Rings</option>
+        <option value="2">False sync</option>
+      </select>
+      <label for="disc">Disc</label>
+      <input id="disc" type="range" min="0" max="1" step="0.01" value="0.5" />
+      <label for="trails">Trails</label>
+      <input id="trails" type="range" min="0" max="1" step="0.01" value="0.7" />
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      // The mixer's colour loop that keeps the turned hue on the screen,
+      // with the disc parked right of centre and a little above it.
+      const START = {
+        cfbMix: 0.88,
+        cfbLines: 2,
+        chromaGain: 2.2,
+        crtSat: 1.3,
+        noiseIre: 1.2,
+        cfbGenlock: 1,
+        cfbGain: 1.224,
+        cfbDelayUs: 0.419,
+        cfbReturn: 1,
+        synthShapeX: 0.3,
+        synthShapeY: -0.25,
+        synthShapeSize: 5.75,
+      }
+
+      // The loop's delay walks a little, so the hues it returns keep moving.
+      const MOD = [
+        {
+          id: 2,
+          target: 'cfbDelayUs',
+          source: 'lorenz',
+          rateHz: 0.3,
+          depth: 0.0006,
+          min: 0,
+          max: 63,
+        },
+      ]
+
+      // Each patch names every box the disc can drive, so a change of patch
+      // takes the last one out.
+      const CLEAR = {
+        synthBSrc: 2,
+        synthAHz: 0,
+        synthMix: 3,
+        synthLevel: 1,
+        synthShapeFold: 1,
+        synthDirt: 0,
+        synthDelayUs: 0,
+        synthSyncIre: 0,
+        syncSlicer: 0,
+      }
+
+      const PATCHES = [
+        { name: 'delay line', patch: { ...CLEAR, synthDelayUs: 2 } },
+        {
+          name: 'rings',
+          patch: {
+            ...CLEAR,
+            synthMix: 1,
+            synthLevel: -1,
+            synthShapeFold: 5,
+            synthDelayUs: 1.5,
+          },
+        },
+        {
+          name: 'false sync',
+          patch: { ...CLEAR, synthDirt: 0.5, synthSyncIre: 45, syncSlicer: 2 },
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const patch = document.getElementById('patch')
+      const disc = document.getElementById('disc')
+      const trails = document.getElementById('trails')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const knobs = () => ({
+        synthShapeSize: 9 - 6.5 * Number(disc.value),
+        cfbMix: 0.88 * Math.min(1, Number(trails.value) * 3),
+        cfbGain: 1 + 0.32 * Number(trails.value),
+      })
+      const repatch = () =>
+        engine.applyControls({
+          ...PATCHES[Number(patch.value)].patch,
+          ...knobs(),
+        })
+      engine.applyControls(START)
+      engine.setModSlots(MOD)
+      repatch()
+
+      // The disc's centre runs from -1 to 1 across the picture and down it.
+      let held = false
+      const steer = e => {
+        const r = canvas.getBoundingClientRect()
+        engine.applyControls({
+          synthShapeX: ((e.clientX - r.left) / r.width) * 2 - 1,
+          synthShapeY: ((e.clientY - r.top) / r.height) * 2 - 1,
+        })
+      }
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId)
+        held = true
+        steer(e)
+      })
+      canvas.addEventListener('pointermove', e => {
+        if (held) steer(e)
+      })
+      canvas.addEventListener('pointerup', () => (held = false))
+      canvas.addEventListener('pointercancel', () => (held = false))
+
+      patch.addEventListener('change', repatch)
+      disc.addEventListener('input', () => engine.applyControls(knobs()))
+      trails.addEventListener('input', () => engine.applyControls(knobs()))
+    </script>
+  </body>
+</html>

@@ -1248,3 +1248,15 @@
     display: none;
   }
 }
+
+/* The joystick story takes the whole picture as the stick's travel. */
+.joystick {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.joystick[data-held='true'] {
+  cursor: grabbing;
+}
