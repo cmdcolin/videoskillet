@@ -108,6 +108,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'chromakey',
+    cutsOwnB: true,
     owns: [
       'bKey*',
       'bGain',

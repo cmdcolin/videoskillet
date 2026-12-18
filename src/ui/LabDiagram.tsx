@@ -45,6 +45,7 @@ export { SyncBends } from './SyncDiagram'
 // The app's segmented choice and lone switch, so every toggle in the lab is the
 // panel's own.
 export { ToggleButton, ToggleButtonGroup } from './ToggleButtonGroup'
+export { MenuItem, Popover } from './Popover'
 
 // A board from a hand-edited link, held to each control's slider range.
 const inRange = (board: Controls) => {

@@ -6,14 +6,18 @@ import {
   screen,
   within,
 } from '@testing-library/react'
+import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CreditsLine } from '../creditsLine'
+import { deckBName, useDeckB } from '../deckB'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { WithDeckB } from '../testDeck'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
+import { CLIPS } from './chromakeyClips'
 
 import type { Cutter } from '../cutout'
+import type { DeckB, DeckBSpec } from '../deckB'
 
 const playing = vi.hoisted(() => ({
   from: '' as unknown,
@@ -36,6 +40,29 @@ vi.mock('../broadcast', () => ({
 vi.mock('../cutout', () => ({ cutOutPerson: () => cutting.opens() }))
 
 const stream = { getTracks: () => [] }
+
+let deck: DeckB | null = null
+function Grab() {
+  const here = useDeckB()
+  useEffect(() => {
+    deck = here
+  })
+  return null
+}
+
+const setB = (spec: DeckBSpec) => act(() => deck!.set(spec))
+
+const onB = () => [deckBName(deck!.spec)]
+
+const clipB = (name: string) =>
+  setB({ kind: 'clip', clip: CLIPS.findIndex(c => c.label === name) })
+
+const cameraB = () =>
+  setB({
+    kind: 'camera',
+    stream: stream as unknown as MediaStream,
+    cut: 'person',
+  })
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -60,6 +87,7 @@ const opened = () => {
   render(
     <CreditsLine value={credits}>
       <WithDeckB engine={asEngine(engine)}>
+        <Grab />
         <ChromakeyPanel {...storyProps(engine)} />
       </WithDeckB>
     </CreditsLine>,
@@ -217,7 +245,7 @@ describe('the chroma key story', () => {
 
   test('your camera is cut by the person in it, on the external key input', async () => {
     const engine = opened()
-    pickIn('Deck B', 'your camera')
+    cameraB()
     await act(() => Promise.resolve())
     expect(chosenIn('Cut by')).toEqual(['person'])
     const person = engine.getControls()
@@ -229,8 +257,8 @@ describe('the chroma key story', () => {
       0, 0.06, 0.05,
     ])
     pickIn('Cut by', 'person')
-    pickIn('Deck B', 'dervish')
-    expect(chosenIn('Deck B')).toEqual(['dervish'])
+    clipB('dervish')
+    expect(onB()).toEqual(['dervish'])
     const { bKeySource, bKeyHueDeg } = engine.getControls()
     expect([bKeySource, bKeyHueDeg]).toEqual([0, 252])
     expect(screen.queryByRole('radiogroup', { name: 'Cut by' })).toBeNull()
@@ -239,7 +267,7 @@ describe('the chroma key story', () => {
   test('a cutout that fails to load says so under Cut by', async () => {
     cutting.opens = () => Promise.reject(new Error('no model'))
     opened()
-    pickIn('Deck B', 'your camera')
+    cameraB()
     await act(() => Promise.resolve())
     await act(() =>
       playing
@@ -255,12 +283,12 @@ describe('the chroma key story', () => {
 
   test('a new picture on deck B clears the ghosts of the last one', async () => {
     const engine = opened()
-    expect(chosenIn('Deck B')).toEqual(['ribbon'])
+    expect(onB()).toEqual(['ribbon'])
     engine.retakeFreeze.mockClear()
-    pickIn('Deck B', 'dervish')
+    clipB('dervish')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
     engine.retakeFreeze.mockClear()
-    pickIn('Deck B', 'your camera')
+    cameraB()
     await act(() => Promise.resolve())
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
   })
@@ -271,14 +299,12 @@ describe('the chroma key story', () => {
       revokeObjectURL: () => {},
     })
     const engine = opened()
-    fireEvent.change(screen.getByLabelText('Your video for deck B'), {
-      target: { files: [new File([''], 'mine.mp4', { type: 'video/mp4' })] },
-    })
-    expect(chosenIn('Deck B')).toEqual(['your file'])
+    setB({ kind: 'file', url: 'blob:mine', cut: 'person' })
+    expect(onB()).toEqual(['your file'])
     expect(playing.from).toBe('blob:mine')
     expect(engine.getControls().bKeySource).toBe(1)
     expect(screen.queryByText(/Ribbon gymnast from/)).toBeNull()
-    pickIn('Deck B', 'dervish')
+    clipB('dervish')
     expect(engine.getControls().bKeySource).toBe(0)
     expect(playing.from).toMatch(/dervish-green-screen/)
   })
@@ -379,7 +405,7 @@ describe('the chroma key story', () => {
 
   test('deck B opens on the ribbon gymnast and credits her clip', () => {
     opened()
-    expect(chosenIn('Deck B')).toEqual(['ribbon'])
+    expect(onB()).toEqual(['ribbon'])
     expect(playing.from).toMatch(/gymnast-green-screen\.h264\.mp4$/)
     expect(screen.getByText(/Ribbon gymnast from/)).toBeTruthy()
   })
@@ -390,8 +416,8 @@ describe('the chroma key story', () => {
     ['dervish', /dervish-green-screen/, /Whirling dervish from/],
   ])('picking %s plays and credits that clip', (name, file, credit) => {
     opened()
-    pickIn('Deck B', name)
-    expect(chosenIn('Deck B')).toEqual([name])
+    clipB(name)
+    expect(onB()).toEqual([name])
     expect(playing.from).toMatch(file)
     expect(screen.getByText(credit)).toBeTruthy()
   })
@@ -405,6 +431,7 @@ describe('dragging deck B', () => {
     render(
       <CreditsLine value={credits}>
         <WithDeckB engine={asEngine(engine)}>
+          <Grab />
           <ChromakeyPanel {...storyProps(engine)} />
         </WithDeckB>
         <ChromakeyStage {...storyProps(engine)} />

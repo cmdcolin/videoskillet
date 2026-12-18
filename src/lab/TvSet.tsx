@@ -141,7 +141,6 @@ interface TvSetProps {
   antenna?: { ears: Ears; onEars: (ears: Ears) => void }
   power?: { on: boolean; onPower: () => void }
   onPerch: (perch: HTMLElement | null) => void
-  picker: ReactNode
   appHref: () => string | null
   children: ReactNode
 }
@@ -180,7 +179,6 @@ export function TvSet({
   antenna,
   power,
   onPerch,
-  picker,
   appHref,
   children,
 }: TvSetProps) {
@@ -220,7 +218,6 @@ export function TvSet({
       </div>
       <div className={styles.credit}>
         <div className={styles.pictureRow}>
-          {picker}
           <a
             href="../app/"
             target="_blank"

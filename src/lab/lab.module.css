@@ -649,15 +649,22 @@
   }
 }
 
-/* The app's segments (ToggleButtonGroup, Bass hit) and the photo hardware
-   keep their own look. */
+/* The app's segments (ToggleButtonGroup, Bass hit), the header's menus and
+   the photo hardware keep their own look. */
 .lab button {
   cursor: pointer;
 }
 
 .lab
   button:not(
-    :where(.drawing *, [data-pill], [role='radio'], [aria-pressed], .kickLamp)
+    :where(
+      .drawing *,
+      .setList *,
+      [data-pill],
+      [role='radio'],
+      [aria-pressed],
+      .kickLamp
+    )
   ) {
   padding: var(--btn-pad-y) var(--space-sm);
   border: 1px solid var(--border);
@@ -670,7 +677,14 @@
 @media (hover: hover) {
   .lab
     button:not(
-      :where(.drawing *, [data-pill], [role='radio'], [aria-pressed], .kickLamp)
+      :where(
+        .drawing *,
+        .setList *,
+        [data-pill],
+        [role='radio'],
+        [aria-pressed],
+        .kickLamp
+      )
     ):hover {
     background: var(--ctl-bg-hover);
   }
@@ -859,24 +873,6 @@
   position: absolute;
   top: 10%;
   left: -0.4rem;
-}
-
-.pictureChoice {
-  display: grid;
-  gap: 2px;
-}
-
-.pictureLine {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px var(--space-sm);
-}
-
-.pictureChoice [role='radio'] {
-  flex: 1 0 auto;
-  min-width: 4.5rem;
-  white-space: nowrap;
 }
 
 .pictureRow {
@@ -1507,21 +1503,25 @@
   touch-action: none;
 }
 
-.onSet {
-  padding: 0.15em 0.5em;
-  border: 1px solid transparent;
-  border-radius: var(--ctl-radius);
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
+.setPick {
+  composes: outline from '../ui/ui.module.css';
+  gap: 0.35em;
+  max-width: 22em;
 }
 
-.onSet:hover:not(:disabled) {
-  border-color: var(--border-quiet);
+.setName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.onSet[aria-pressed='false'] {
+.setCaret {
+  color: var(--fg4);
+  font-size: var(--fs-xs);
+}
+
+.setOff .setName {
   color: var(--fg4);
 }
 
@@ -1530,4 +1530,23 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.setList {
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 520px);
+  overflow-y: auto;
+}
+
+.setBand + .setBand {
+  margin-top: var(--space-xs);
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--border-quiet);
+}
+
+.setHead {
+  padding: 2px var(--space-md);
+  color: var(--fg4);
+  font-size: var(--fs-xs);
 }

@@ -211,6 +211,32 @@ test('gives the skip link a focusable experiment to land on', () => {
   expect(main.tabIndex).toBe(-1)
 })
 
+// The header's three menus, A, B and Audio, as the reader reads and picks them.
+const onTheSet = () =>
+  [
+    ...screen
+      .getByRole('group', { name: 'On the set' })
+      .querySelectorAll('button[popovertarget]'),
+  ]
+    .map(b => b.textContent)
+    .join(' ')
+
+const choices = (tag: string) =>
+  within(screen.getByRole('menu', { name: tag, hidden: true })).getAllByRole(
+    'button',
+    { hidden: true },
+  )
+
+const label = (item: HTMLElement) => item.textContent.replace(/^✓/, '')
+
+const pickOn = (tag: string, name: string) =>
+  fireEvent.click(choices(tag).find(item => label(item) === name)!)
+
+const chosenOn = (tag: string) =>
+  choices(tag)
+    .filter(item => item.textContent.startsWith('✓'))
+    .map(label)
+
 describe('a dropped file', () => {
   test('goes to the audio story\u2019s own sound when it is audio', () => {
     URL.createObjectURL = vi.fn(() => 'blob:own')
@@ -222,11 +248,8 @@ describe('a dropped file', () => {
       dataTransfer: { files: [song] },
     })
     expect(screen.getByRole('button', { name: 'song.ogg' })).toBeTruthy()
-    expect(
-      screen
-        .getByRole('radio', { name: 'Fashion' })
-        .getAttribute('aria-checked'),
-    ).toBe('true')
+    expect(chosenOn('A')).toContain('Fashion')
+    expect(chosenOn('Audio')).toEqual(['Audio file…'])
   })
 })
 
@@ -263,25 +286,25 @@ describe('the pirate on your channel', () => {
 })
 
 describe('the session', () => {
-  const onTheSet = () =>
-    screen.getByRole('paragraph', { name: 'On the set' }).textContent
-
-  test('switches deck B and the sound off and back on from the header', () => {
+  test('puts a station, a keyed clip or nothing on deck B from the header', () => {
     location.hash = '#story=feedback'
     render(<LabPage />)
-    const b = screen.getByRole('button', { name: /^B\s/ })
-    const audio = screen.getByRole('button', { name: /^Audio\s/ })
-    expect(b.getAttribute('aria-pressed')).toBe('false')
-    fireEvent.click(b)
-    expect(b.getAttribute('aria-pressed')).toBe('true')
-    const shown = b.textContent
-    fireEvent.click(b)
+    expect(chosenOn('B')).toEqual(['off'])
+    pickOn('B', 'dervish')
+    expect(onTheSet()).toMatch(/B\s*dervish/)
+    pickOn('B', 'Fashion')
+    expect(chosenOn('B')).toEqual(['Fashion'])
+    pickOn('B', 'off')
     expect(onTheSet()).toMatch(/B\s*off/)
-    fireEvent.click(b)
-    expect(b.textContent).toBe(shown)
-    fireEvent.click(audio)
-    expect(onTheSet()).toMatch(/Audio\s*Techno/)
-    fireEvent.click(audio)
+  })
+
+  test('plays a loop and stops it from the header', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    pickOn('Audio', 'Breakbeat')
+    expect(onTheSet()).toMatch(/Audio\s*Breakbeat/)
+    expect(chosenOn('Audio')).toEqual(['Breakbeat'])
+    pickOn('Audio', 'off')
     expect(onTheSet()).toMatch(/Audio\s*off/)
   })
 
@@ -396,7 +419,8 @@ describe('the session', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
     navigate('#story=feedback')
-    expect(screen.queryByRole('radiogroup', { name: 'Deck B' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Cut by' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Keyer' })).toBeNull()
   })
 
   test('brings an experiment back with the settings it left', () => {
@@ -439,17 +463,14 @@ describe('the session', () => {
   })
 })
 
-describe('the picture row', () => {
-  const checked = (name: string) =>
-    screen.getByRole('radio', { name }).getAttribute('aria-checked')
-
+describe('the picture on A', () => {
   test('carries the chosen station from one story to the next', () => {
     location.hash = '#story=feedback&show=fire'
     render(<LabPage />)
-    expect(checked('Fire and nature')).toBe('true')
+    expect(chosenOn('A')).toContain('Fire and nature')
     const next = screen.getByRole('link', { name: 'Loose cable' })
     navigate(next.getAttribute('href') ?? '')
-    expect(checked('Fire and nature')).toBe('true')
+    expect(chosenOn('A')).toContain('Fire and nature')
   })
 
   test('lists every clip on the station, and credits the one picked', () => {
@@ -458,10 +479,11 @@ describe('the picture row', () => {
     const clip = () => /Clip: [^,]+/.exec(container.textContent)?.[0]
     const before = clip()
     expect(before).toBeDefined()
-    const reel = within(screen.getByRole('radiogroup', { name: 'Clip' }))
-    const names = reel.getAllByRole('radio')
-    expect(names.length).toBeGreaterThan(1)
-    const other = names.find(n => n.getAttribute('aria-checked') !== 'true')
+    const clips = within(screen.getByRole('menu', { name: 'A', hidden: true }))
+      .getByText('clips')
+      .parentElement!.querySelectorAll('button')
+    expect(clips.length).toBeGreaterThan(1)
+    const other = [...clips].find(n => !n.textContent.startsWith('✓'))
     fireEvent.click(other!)
     expect(clip()).toBeDefined()
     expect(clip()).not.toBe(before)
@@ -470,23 +492,18 @@ describe('the picture row', () => {
   test('puts the nebula on the chroma key, beside the stations', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
-    expect(checked('Nebula')).toBe('true')
-    expect(checked('Fashion')).toBe('false')
-    expect(screen.queryByRole('radiogroup', { name: 'Clip' })).toBeNull()
+    expect(chosenOn('A')).toEqual(['Nebula'])
+    expect(onTheSet()).toMatch(/A\s*Nebula/)
+    pickOn('A', 'Fashion')
+    expect(chosenOn('A')[0]).toBe('Fashion')
   })
 
-  test('gives the pirate its own row, beside the station it jams', () => {
+  test('sends your own picture from the pirate on B, and keeps A on the station it jams', () => {
     location.hash = '#story=pirate'
     render(<LabPage />)
-    expect(
-      within(screen.getByRole('radiogroup', { name: 'Pirate' }))
-        .getAllByRole('radio')
-        .map(r => r.textContent),
-    ).toEqual(['Film', 'Your file', 'Camera'])
-    expect(
-      within(screen.getByRole('radiogroup', { name: 'Station' })).getAllByRole(
-        'radio',
-      ),
-    ).toHaveLength(2)
+    const named = (tag: string) => choices(tag).map(label)
+    expect(named('A')).not.toContain('Your file…')
+    expect(named('B')).toContain('Your file…')
+    expect(named('B')).toContain('Camera')
   })
 })

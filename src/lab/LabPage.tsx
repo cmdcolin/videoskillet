@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
@@ -27,8 +27,8 @@ import {
 } from './hashParams'
 import styles from './lab.module.css'
 import { NoticeContext, PICTURE_FAILED } from './notice'
+import { OnTheSet, SetMenu } from './OnTheSet'
 import { useOwnPicture } from './ownPicture'
-import { PictureChoice } from './PictureChoice'
 import { usePictureKeys } from './pictureKeys'
 import { switchOff, switchOn } from './power'
 import { Reopened } from './reopened'
@@ -43,6 +43,7 @@ import {
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
 import { STORIES } from './stories'
+import { CLIPS } from './stories/chromakeyClips'
 import { useMallet } from './stories/mallet'
 import { Credit, PhotoCredits } from './stories/photoCredits'
 import { resolveStory } from './storyAliases'
@@ -53,9 +54,11 @@ import { useLabEngine } from './useLabEngine'
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 import type { Ears } from './aerial'
-import type { DeckBSpec } from './deckB'
+import type { CutBy } from './deckB'
 import type { Drums } from './drumMachine'
 import type { SourceKind } from './engineCode'
+import type { SetBand } from './OnTheSet'
+import type { PictureFrom } from './ownPicture'
 import type { Story } from './story'
 import type { Picture } from './useLabEngine'
 import type { ReactNode } from 'react'
@@ -117,13 +120,14 @@ function WithDrums({
 }: {
   engine: Engine
   level: number
-  onSound: (name: string | null) => void
+  onSound: (name: string | null, playing: number | null) => void
   onDrums: (drums: Drums) => void
   children: (drums: Drums) => ReactNode
 }) {
   const drums = useDrumMachine(engine, level)
   const name = soundName(drums)
-  useEffect(() => onSound(name), [name, onSound])
+  const { playing } = drums
+  useEffect(() => onSound(name, playing), [name, playing, onSound])
   useEffect(() => onDrums(drums))
   return children(drums)
 }
@@ -177,12 +181,18 @@ export function LabPage() {
   // The experiments the reader has opened. One that brings its own picture
   // puts it on the set the first time it is opened.
   const Panel = story.Panel
-  const [sound, setSound] = useState<string | null>(null)
+  const [sound, setSound] = useState<{
+    name: string | null
+    playing: number | null
+  }>({ name: null, playing: null })
+  const onSound = useCallback(
+    (name: string | null, playing: number | null) =>
+      setSound({ name, playing }),
+    [],
+  )
   const drumsRef = useRef<Drums | null>(null)
-  const lastB = useRef<DeckBSpec | null>(null)
-  useEffect(() => {
-    if (deck.spec !== null) lastB.current = deck.spec
-  }, [deck.spec])
+  const bFile = useRef<HTMLInputElement>(null)
+  const soundFile = useRef<HTMLInputElement>(null)
   const [link] = useState(linkAtLoad)
   const [seen, setSeen] = useState<readonly string[]>(() =>
     link === null ? [story.id] : [story.id, ...link.others],
@@ -263,25 +273,6 @@ export function LabPage() {
     setOn(o => !o)
   }
 
-  // Deck B and the sound switch off and back on to what they last carried, as
-  // the source line in the app does. B that has never been on comes up on a
-  // clip from the station on A.
-  const toggleB = () => {
-    if (deck.spec !== null) deck.set(null)
-    else
-      deck.set(lastB.current ?? { kind: 'station', channel, take: anyTake() })
-  }
-
-  const toggleSound = () => {
-    const drums = drumsRef.current
-    if (drums === null) return
-    if (drums.playing !== null) drums.stop()
-    else
-      drums.toggleTrack(
-        drums.chosen === OWN && drums.ownName === '' ? 0 : drums.chosen,
-      )
-  }
-
   const toggleCode = () => {
     const next = code ? 'closed' : 'open'
     localStorage.setItem(CODE_KEY, next)
@@ -321,6 +312,167 @@ export function LabPage() {
           ? BACKDROPS[backdrop]!.name
           : (stationClips[clip % Math.max(stationClips.length, 1)] ??
             SHOWS[station]!.name)
+
+  // What the header's menus offer. A takes a station and one of its clips, a
+  // picture an experiment brought, or the reader's file or camera. B takes the
+  // keyed clips, a station, or the reader's own; on a story with a second
+  // transmitter the reader's own goes to B through the same picker as A's.
+  const mineFrom = own.from
+  const ownCut: CutBy =
+    deck.spec?.kind === 'file' || deck.spec?.kind === 'camera'
+      ? deck.spec.cut
+      : story.cutsOwnB === true
+        ? 'person'
+        : 'colour'
+  const onAir = backdrop === null && (ownOnB || mineFrom === 'station')
+  const clipAt = clip % Math.max(stationClips.length, 1)
+  const yours = (is: (from: PictureFrom) => boolean) => [
+    {
+      label: 'Your file…',
+      chosen: is('file'),
+      pick: () => pictureKeys.press('file'),
+    },
+    {
+      label: 'Camera',
+      chosen: is('camera'),
+      pick: () => pictureKeys.press('camera'),
+    },
+  ]
+  const aBands: SetBand[] = [
+    {
+      head: 'stations',
+      choices: SHOWS.map((tv, i) => ({
+        label: tv.name,
+        chosen: onAir && station === i,
+        pick: () => {
+          if (!ownOnB) {
+            own.station()
+            setBackdrop(null)
+          }
+          setStation(i)
+        },
+      })),
+    },
+    {
+      head: 'clips',
+      choices: onAir
+        ? stationClips.map((name, i) => ({
+            label: name,
+            chosen: clipAt === i,
+            pick: () => setClip(i),
+          }))
+        : [],
+    },
+    {
+      head: 'pictures',
+      choices: BACKDROPS.map((b, i) => ({
+        label: b.name,
+        chosen: (ownOnB || mineFrom === 'station') && backdrop === i,
+        pick: () => {
+          if (!ownOnB) own.station()
+          setBackdrop(i)
+        },
+      })),
+    },
+    { head: 'yours', choices: ownOnB ? [] : yours(from => mineFrom === from) },
+  ]
+  const spec = deck.spec
+  const bCamera = () => {
+    if (!window.isSecureContext)
+      setWarning('This page needs a secure connection to use a camera.')
+    else
+      navigator.mediaDevices.getUserMedia({ video: true }).then(
+        stream => deck.set({ kind: 'camera', stream, cut: ownCut }),
+        () =>
+          setWarning(
+            'The camera did not open. Allow this page to use a camera and pick Camera again.',
+          ),
+      )
+  }
+  const bBands: SetBand[] = [
+    {
+      head: null,
+      choices: [
+        { label: 'off', chosen: spec === null, pick: () => deck.set(null) },
+      ],
+    },
+    {
+      head: 'keyed clips',
+      choices: CLIPS.map((c, i) => ({
+        label: c.label,
+        chosen: spec?.kind === 'clip' && spec.clip === i,
+        pick: () => deck.set({ kind: 'clip', clip: i }),
+      })),
+    },
+    {
+      head: 'stations',
+      choices: SHOWS.map(tv => ({
+        label: tv.name,
+        chosen: spec?.kind === 'station' && spec.channel === tv.channel,
+        pick: () =>
+          deck.set({ kind: 'station', channel: tv.channel, take: anyTake() }),
+      })),
+    },
+    {
+      head: 'yours',
+      choices: ownOnB
+        ? yours(from => spec?.kind === 'picture' && mineFrom === from)
+        : [
+            {
+              label: 'Your file…',
+              chosen: spec?.kind === 'file',
+              pick: () => bFile.current?.click(),
+            },
+            {
+              label: 'Camera',
+              chosen: spec?.kind === 'camera',
+              pick: bCamera,
+            },
+          ],
+    },
+  ]
+  const drumsDo = (act: (drums: Drums) => void) => () => {
+    if (drumsRef.current !== null) act(drumsRef.current)
+  }
+  const audioBands: SetBand[] = [
+    {
+      head: null,
+      choices: [
+        {
+          label: 'off',
+          chosen: sound.playing === null,
+          pick: drumsDo(d => d.stop()),
+        },
+      ],
+    },
+    {
+      head: 'loops',
+      choices: TRACKS.map((t, i) => ({
+        label: t.name,
+        chosen: sound.playing === i,
+        pick: drumsDo(d => {
+          if (d.playing !== i) d.toggleTrack(i)
+        }),
+      })),
+    },
+    {
+      head: 'yours',
+      choices: [
+        {
+          label: 'Audio file…',
+          chosen: sound.playing === OWN,
+          pick: () => soundFile.current?.click(),
+        },
+        {
+          label: 'Microphone',
+          chosen: sound.playing === MIC,
+          pick: drumsDo(d => {
+            if (d.playing !== MIC) d.toggleTrack(MIC)
+          }),
+        },
+      ],
+    },
+  ]
 
   const openFile = (file: File) => {
     const take = soundTaker.current
@@ -517,34 +669,28 @@ export function LabPage() {
           <main id="experiment" className={styles.main} tabIndex={-1}>
             <header className={styles.storyHead}>
               <h1>{story.name}</h1>
-              <p className={styles.nowPlaying} aria-label="On the set">
-                <span>
-                  <b>A</b> {pictureName}
-                </span>
-                <button
-                  type="button"
-                  className={styles.onSet}
-                  aria-pressed={deck.spec !== null}
-                  title={
-                    deck.spec === null ? 'Turn deck B on' : 'Turn deck B off'
-                  }
+              <OnTheSet>
+                <SetMenu
+                  tag="A"
+                  name={loading ? `${pictureName}…` : pictureName}
+                  off={false}
+                  disabled={!on}
+                  bands={aBands}
+                />
+                <SetMenu
+                  tag="B"
+                  name={deckBName(deck.spec) ?? 'off'}
+                  off={deck.spec === null}
                   disabled={!on || engine === null}
-                  onClick={toggleB}
-                >
-                  <b>B</b> {deckBName(deck.spec) ?? 'off'}
-                </button>
-                <button
-                  type="button"
-                  className={styles.onSet}
-                  aria-pressed={sound !== null}
-                  title={
-                    sound === null ? 'Turn the sound on' : 'Turn the sound off'
-                  }
+                  bands={bBands}
+                />
+                <SetMenu
+                  tag="Audio"
+                  name={sound.name ?? 'off'}
+                  off={sound.name === null}
                   disabled={!on || engine === null || Panel === undefined}
-                  onClick={toggleSound}
-                >
-                  <b>Audio</b> {sound ?? 'off'}
-                </button>
+                  bands={audioBands}
+                />
                 <button
                   type="button"
                   className={styles.startOver}
@@ -553,7 +699,37 @@ export function LabPage() {
                 >
                   Start over
                 </button>
-              </p>
+                {pictureKeys.fileInput}
+                <input
+                  ref={bFile}
+                  type="file"
+                  accept="video/*"
+                  aria-label="Your video for deck B"
+                  hidden
+                  onChange={e => {
+                    const picked = e.currentTarget.files?.[0]
+                    e.currentTarget.value = ''
+                    if (picked !== undefined)
+                      deck.set({
+                        kind: 'file',
+                        url: URL.createObjectURL(picked),
+                        cut: ownCut,
+                      })
+                  }}
+                />
+                <input
+                  ref={soundFile}
+                  type="file"
+                  accept="audio/*,video/*"
+                  aria-label="Your sound"
+                  hidden
+                  onChange={e => {
+                    const picked = e.currentTarget.files?.[0]
+                    e.currentTarget.value = ''
+                    if (picked !== undefined) drumsRef.current?.openOwn(picked)
+                  }}
+                />
+              </OnTheSet>
               <CodeToggle open={code} onToggle={toggleCode} />
             </header>
             <div
@@ -573,21 +749,6 @@ export function LabPage() {
                   story.aerial === true ? { ears, onEars: setEars } : undefined
                 }
                 onPerch={setPerch}
-                picker={
-                  <PictureChoice
-                    story={story}
-                    own={own}
-                    keys={pictureKeys}
-                    station={station}
-                    clip={clip}
-                    backdrops={BACKDROPS.map(b => b.name)}
-                    backdrop={backdrop}
-                    loading={loading}
-                    onStation={setStation}
-                    onClip={setClip}
-                    onBackdrop={setBackdrop}
-                  />
-                }
                 appHref={() =>
                   engine === null
                     ? null
@@ -689,7 +850,7 @@ export function LabPage() {
                   <WithDrums
                     engine={engine}
                     level={on ? 1 : 0}
-                    onSound={setSound}
+                    onSound={onSound}
                     onDrums={drums => {
                       drumsRef.current = drums
                     }}

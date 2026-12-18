@@ -13,7 +13,6 @@ import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wobble } from '../looks'
-import { useNotice } from '../notice'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -27,19 +26,11 @@ import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
-const OWN = ['your file', 'your camera']
-const FILE = CLIPS.length
-const CAMERA = CLIPS.length + 1
-
 const BACKING_HUE = 252
 const CAMERA_WEDGE = 25
 const SAMPLE = { width: 96, height: 72 }
 const SAMPLE_RETRY_MS = 300
 const NEARLY_GREY = 0.03
-
-const CAMERA_FAILED =
-  'The camera did not open. Allow this page to use a camera and pick Your camera again.'
-const NEEDS_SECURE = 'This page needs a secure connection to use a camera.'
 
 const FILLS = {
   backdrop: {
@@ -304,9 +295,7 @@ function DeckBChoice({
 }) {
   const deck = useDeckB()
   const { spec, video } = deck
-  const notice = useNotice()
   const [sampling, setSampling] = useState(0)
-  const input = useRef<HTMLInputElement>(null)
   const own = spec?.kind === 'camera' || spec?.kind === 'file' ? spec : null
   const cutBy: CutBy = own?.cut ?? 'person'
 
@@ -332,63 +321,22 @@ function DeckBChoice({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [own, video, sampling])
 
-  const openCamera = () => {
-    if (!window.isSecureContext) notice(NEEDS_SECURE)
-    else
-      navigator.mediaDevices.getUserMedia({ video: true }).then(
-        stream => {
-          onBacking(null)
-          deck.set({ kind: 'camera', stream, cut: cutBy })
-        },
-        () => notice(CAMERA_FAILED),
-      )
-  }
+  // B is picked in the header. A keyed clip brings its own key with it, and
+  // any new picture drops the backing read off the one before.
+  const shown = useRef(spec)
+  useEffect(() => {
+    if (shown.current === spec) return
+    shown.current = spec
+    onBacking(null)
+    if (spec?.kind === 'clip') {
+      onClip(spec.clip)
+      patchBench(CLIP_KEY)
+    }
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [spec])
 
   return (
     <>
-      <div>
-        <LabChoice
-          name="Deck B"
-          options={[...CLIPS.map(c => c.label), ...OWN]}
-          focusOnly={[FILE, CAMERA]}
-          pressed={index =>
-            spec?.kind === 'camera'
-              ? index === CAMERA
-              : spec?.kind === 'file'
-                ? index === FILE
-                : spec?.kind === 'clip' && spec.clip === index
-          }
-          onPick={index => {
-            if (index === FILE) input.current?.click()
-            else if (index === CAMERA) openCamera()
-            else {
-              onClip(index)
-              onBacking(null)
-              deck.set({ kind: 'clip', clip: index })
-              patchBench(CLIP_KEY)
-            }
-          }}
-        />
-      </div>
-      <input
-        ref={input}
-        type="file"
-        accept="video/*"
-        aria-label="Your video for deck B"
-        hidden
-        onChange={e => {
-          const picked = e.currentTarget.files?.[0]
-          e.currentTarget.value = ''
-          if (picked !== undefined) {
-            onBacking(null)
-            deck.set({
-              kind: 'file',
-              url: URL.createObjectURL(picked),
-              cut: cutBy,
-            })
-          }
-        }}
-      />
       {own !== null && (
         <>
           <LabChoice
