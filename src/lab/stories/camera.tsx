@@ -387,6 +387,48 @@ export function CameraStage({ engine }: StoryProps) {
   )
 }
 
+// The pan head seen from above: the box is its travel between the stops, the
+// dot is where the pan sits, and the needle is the turn. It follows the
+// controls the engine is running, so a swing shows ringing down.
+function HeadDrawing({ engine }: { engine: Engine }) {
+  const dot = useRef<SVGCircleElement>(null)
+  const needle = useRef<SVGLineElement>(null)
+  useEffect(() => {
+    let frame = requestAnimationFrame(function read() {
+      const c = engine.getControls()
+      const x = 50 + 40 * clamp(c.fbShiftX / TRAVEL.pan, -1, 1)
+      const y = 50 + 40 * clamp(c.fbShiftY / TRAVEL.pan, -1, 1)
+      const a =
+        ((clamp(c.fbRotateDeg / TRAVEL.turn, -1, 1) * 60 - 90) * Math.PI) / 180
+      dot.current?.setAttribute('cx', `${x}`)
+      dot.current?.setAttribute('cy', `${y}`)
+      needle.current?.setAttribute('x1', `${x}`)
+      needle.current?.setAttribute('y1', `${y}`)
+      needle.current?.setAttribute('x2', `${x + 14 * Math.cos(a)}`)
+      needle.current?.setAttribute('y2', `${y + 14 * Math.sin(a)}`)
+      frame = requestAnimationFrame(read)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [engine])
+  return (
+    <svg
+      className={styles.headDrawing}
+      viewBox="0 0 100 100"
+      role="img"
+      aria-label="Pan head between its stops"
+    >
+      <rect x="10" y="10" width="80" height="80" className={styles.headStops} />
+      <line x1="50" y1="10" x2="50" y2="90" className={styles.headSquare} />
+      <line x1="10" y1="50" x2="90" y2="50" className={styles.headSquare} />
+      <text x="50" y="99" textAnchor="middle">
+        pan head
+      </text>
+      <line ref={needle} className={styles.headNeedle} />
+      <circle ref={dot} r="4" className={styles.headDot} />
+    </svg>
+  )
+}
+
 export function CameraPanel({ engine, onWhack }: StoryProps) {
   const head = headOn(engine)
   const [mode, setMode] = useHashState('head', slugCodec(HEADS), 0)
@@ -416,6 +458,7 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
           Knock the tripod
         </button>
       </div>
+      <HeadDrawing engine={engine} />
     </div>
   )
 }

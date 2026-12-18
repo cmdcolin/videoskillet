@@ -36,7 +36,6 @@ type Knob = PadAxis & { slot?: number }
 interface Patch {
   slug: string
   name: string
-  says: string
   look: Look
   x: Knob
   y: Knob
@@ -46,8 +45,7 @@ interface Patch {
 const PATCHES: readonly Patch[] = [
   {
     slug: 'supply',
-    name: 'Power supply',
-    says: 'Each kick pulls down the supply that the sound amplifier shares with the scan circuits.',
+    name: 'power supply',
     look: {
       patch: {
         audioRoll: 5,
@@ -80,7 +78,7 @@ const PATCHES: readonly Patch[] = [
       step: 0.5,
     },
     fix: {
-      name: 'Regulated',
+      name: 'Regulated supply',
       patch: {
         audioLoad: 0,
         audioSagUs: 0,
@@ -92,8 +90,7 @@ const PATCHES: readonly Patch[] = [
   },
   {
     slug: 'deflection',
-    name: 'Deflection',
-    says: 'The audio waveform drives the horizontal deflection and the tint, one sample per scan line.',
+    name: 'deflection',
     look: {
       patch: {
         audioBendUs: 25,
@@ -121,8 +118,7 @@ const PATCHES: readonly Patch[] = [
   },
   {
     slug: 'subcarrier',
-    name: 'Subcarrier',
-    says: 'Each kick pulls the colour oscillator off frequency, so the hue runs along every line.',
+    name: 'subcarrier',
     look: {
       patch: { chromaGain: 2.6, crtSat: 1.6, killThresh: 0 },
       mod: [wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200])],
@@ -147,8 +143,7 @@ const PATCHES: readonly Patch[] = [
   },
   {
     slug: 'scrambler',
-    name: 'Scrambler',
-    says: 'An envelope follower turns up a cable scrambler\u2019s sync suppression on each kick.',
+    name: 'scrambler',
     look: {
       patch: {
         chromaGain: 2.4,
@@ -181,8 +176,7 @@ const PATCHES: readonly Patch[] = [
   },
   {
     slug: 'loop',
-    name: 'Colour loop',
-    says: 'An envelope follower opens the gain of a colour feedback loop and lengthens its delay on each kick, so the colour builds on itself and turns with the drum.',
+    name: 'colour loop',
     look: {
       patch: {
         cfbMix: 0.9,
@@ -315,7 +309,6 @@ export function AudioglitchPanel({
           <ToggleButton label={fix.name} pressed={fixed} onChange={setFixed} />
         ) : null}
       </div>
-      <p className={styles.padReading}>{patch.says}</p>
       <XYPad
         label={`${patch.name} patch`}
         x={patch.x}

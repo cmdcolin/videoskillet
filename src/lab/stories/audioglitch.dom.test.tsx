@@ -77,7 +77,7 @@ describe('the audio story', () => {
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().audioLoad).toBeGreaterThan(0)
-    const fix = view.getByRole('button', { name: 'Regulated' })
+    const fix = view.getByRole('button', { name: 'Regulated supply' })
     fireEvent.click(fix)
     expect(fix.getAttribute('aria-pressed')).toBe('true')
     expect(engine.getControls()).toMatchObject({
@@ -89,8 +89,8 @@ describe('the audio story', () => {
       vi.advanceTimersByTime(300)
     })
     expect(location.hash).toContain('fix=1')
-    fireEvent.click(view.getByRole('radio', { name: 'Deflection' }))
-    expect(view.queryByRole('button', { name: 'Regulated' })).toBeNull()
+    fireEvent.click(view.getByRole('radio', { name: 'deflection' }))
+    expect(view.queryByRole('button', { name: 'Regulated supply' })).toBeNull()
     vi.useRealTimers()
   })
 
@@ -168,7 +168,7 @@ describe('the pad', () => {
     location.hash = '#story=audioglitch'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
-    const pad = view.getByRole('slider', { name: 'Power supply patch' })
+    const pad = view.getByRole('slider', { name: 'power supply patch' })
     fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
     fireEvent.keyDown(pad, { key: 'ArrowUp' })
     expect(engine.getControls()).toMatchObject({
@@ -185,7 +185,7 @@ describe('the pad', () => {
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kick = () => engine.getModSlots().find(m => m.source === 'hit')
     expect(kick()).toMatchObject({ target: 'cfbGain', depth: 0.1 })
-    const pad = view.getByRole('slider', { name: 'Colour loop patch' })
+    const pad = view.getByRole('slider', { name: 'colour loop patch' })
     fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
     expect(kick()?.depth).toBeCloseTo(0.15)
     fireEvent.keyDown(pad, { key: 'ArrowDown' })
@@ -200,7 +200,7 @@ describe('the pad', () => {
       audioBendUs: 60,
       audioHueDeg: 30,
     })
-    fireEvent.click(view.getByRole('radio', { name: 'Subcarrier' }))
+    fireEvent.click(view.getByRole('radio', { name: 'subcarrier' }))
     expect(engine.getControls().audioBendUs).toBe(0)
     expect(location.hash).not.toContain('pad=')
   })

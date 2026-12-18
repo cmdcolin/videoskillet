@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { createGestureLoop } from '../gestureLoop'
@@ -92,12 +92,38 @@ const recorderFor = (engine: Engine) => {
   return made
 }
 
+// How far the disc reaches from its centre, in half picture heights. The
+// generator's level is (h² + v²) / 2 times the ramp gain. The comparator cuts
+// where it passes osc A, held at mid level, and the folded ramp of the rings
+// runs out where it reaches full level.
+const discRadius = ({ synthShapeSize, synthMix }: Controls) =>
+  Math.sqrt((synthMix === 3 ? 1 : 2) / Math.max(synthShapeSize, 0.01))
+
 // The joystick is the picture itself: wherever the hand is on the screen, the
 // disc's centre follows.
 export function JoystickStage({ engine }: StoryProps) {
   const [at, setAt] = useHashState('at', AT, HOME)
   const [held, setHeld] = useState(false)
   const loop = recorderFor(engine)
+  const ring = useRef<HTMLSpanElement>(null)
+
+  // The outline follows the disc the engine is drawing, so it shows a
+  // recorded move, a knock and a change of size as well as the hand.
+  useEffect(() => {
+    let frame = requestAnimationFrame(function follow() {
+      const el = ring.current
+      const box = el?.parentElement?.getBoundingClientRect()
+      if (el && box) {
+        const c = engine.getControls()
+        const r = (discRadius(c) * box.height) / 2
+        el.style.width = el.style.height = `${2 * r}px`
+        el.style.left = `${((c.synthShapeX + 1) / 2) * box.width - r}px`
+        el.style.top = `${((c.synthShapeY + 1) / 2) * box.height - r}px`
+      }
+      frame = requestAnimationFrame(follow)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [engine])
 
   useEffect(() => {
     engine.applyControls({ synthShapeX: at.x, synthShapeY: at.y })
@@ -160,7 +186,9 @@ export function JoystickStage({ engine }: StoryProps) {
       onPointerUp={() => setHeld(false)}
       onPointerCancel={() => setHeld(false)}
       onKeyDown={nudge}
-    />
+    >
+      <span ref={ring} className={styles.discRing} />
+    </div>
   )
 }
 
@@ -201,7 +229,7 @@ export function JoystickPanel(props: StoryProps) {
       />
       <LoopButton loop={recorderFor(engine)} of="joystick" />
       <label className={styles.fader}>
-        Disc
+        Disc size
         <input
           type="range"
           min="0"
@@ -212,7 +240,7 @@ export function JoystickPanel(props: StoryProps) {
         />
       </label>
       <label className={styles.fader}>
-        Trails
+        Colour loop
         <input
           type="range"
           min="0"

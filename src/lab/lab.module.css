@@ -1312,3 +1312,52 @@
 .cameraHead[data-held='true'] {
   cursor: grabbing;
 }
+
+/* The camera story's pan head, drawn from above between its stops. */
+.headDrawing {
+  width: min(100%, 10rem);
+  overflow: visible;
+}
+
+.headDrawing text {
+  fill: var(--muted);
+  font-size: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.headStops {
+  fill: var(--surface);
+  stroke: var(--border);
+}
+
+.headSquare {
+  stroke: var(--border);
+  stroke-dasharray: 2 2;
+}
+
+.headNeedle {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.headDot {
+  fill: var(--accent);
+}
+
+/* The joystick's disc, outlined on the picture while a hand is on it. */
+.discRing {
+  position: absolute;
+  border: 1.5px dashed rgb(255 255 255 / 0.7);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.joystick:hover .discRing,
+.joystick:focus-visible .discRing,
+.joystick[data-held='true'] .discRing {
+  opacity: 1;
+}

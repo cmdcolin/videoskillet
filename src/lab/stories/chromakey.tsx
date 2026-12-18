@@ -153,14 +153,14 @@ const DELAY_BY_B = {
 
 const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'ghosts', patch: GHOSTS, mod: [] },
-  { label: 'swaying', patch: { ...GHOSTS, ...SWAY }, mod: [] },
+  { label: 'swaying ghosts', patch: { ...GHOSTS, ...SWAY }, mod: [] },
   {
-    label: 'ghosts by B',
+    label: 'bent ghosts',
     patch: { ...GHOSTS, ...DELAY_BY_B, bKeyFillMixA: 0.3 },
     mod: [DELAY_SWINGS],
   },
   {
-    label: 'delay by B',
+    label: 'B bends the nebula',
     patch: { ...MIXER_AT_REST, ...KEY_ON, ...DELAY_BY_B },
     mod: [DELAY_SWINGS],
   },

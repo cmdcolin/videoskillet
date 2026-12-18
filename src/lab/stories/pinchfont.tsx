@@ -62,10 +62,10 @@ const RESETS: readonly LabReset[] = [
 // Where the keyer takes the letters' fill from. Each look sets only controls
 // the drawing leaves alone, so the lines held in the drawing stay held.
 const FILLS: readonly { slug: string; name: string; look: Look }[] = [
-  { slug: 'own', name: 'Own colour', look: { patch: {} } },
+  { slug: 'own', name: 'own colour', look: { patch: {} } },
   {
     slug: 'loop',
-    name: 'Loop bus',
+    name: 'colour loop',
     look: {
       ...COLOUR_IN_THE_DARK,
       patch: { ...COLOUR_IN_THE_DARK.patch, cgFillFrom: 1 },

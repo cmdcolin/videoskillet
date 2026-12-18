@@ -66,8 +66,8 @@
     <div class="controls">
       <label for="fill">Fill</label>
       <select id="fill">
-        <option value="0" selected>Own colour</option>
-        <option value="1">Loop bus</option>
+        <option value="0" selected>own colour</option>
+        <option value="1">colour loop</option>
       </select>
       <output id="fillOut"></output>
       <button id="fillReset" type="button">Reset</button>
@@ -184,9 +184,9 @@
       // vision mixer's frame store, with only the colour going round the loop
       // and the loop delay walking, so the hue keeps turning.
       const FILLS = [
-        { name: 'Own colour', patch: {}, mod: [] },
+        { name: 'own colour', patch: {}, mod: [] },
         {
-          name: 'Loop bus',
+          name: 'colour loop',
           patch: {
             cfbMix: 0.88,
             cfbLines: 2,

@@ -63,7 +63,7 @@ describe('the character generator panel', () => {
 
   test('fills the letters from the loop bus and keeps the held page line', () => {
     const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'Loop bus' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
     expect(engine.getControls().cgFillFrom).toBe(1)
     expect(engine.getControls().cfbMix).toBeGreaterThan(0)
     expect(engine.getControls().cgPageAddr).toBe(2)
@@ -72,8 +72,8 @@ describe('the character generator panel', () => {
 
   test('takes the loop out again on its own colour', () => {
     const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'Loop bus' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'Own colour' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'own colour' }))
     expect(engine.getControls().cgFillFrom).toBe(0)
     expect(engine.getControls().cfbMix).toBe(0)
     expect(engine.getModSlots()).toHaveLength(0)

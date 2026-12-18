@@ -117,7 +117,7 @@ export function DirtymixerPanel(props: StoryProps) {
       >
         <ClipLeadsBends />
         <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
-        <LabSwitch name="Loop" by={['cfbMix']} options={LOOP} />
+        <LabSwitch name="Loop lead" by={['cfbMix']} options={LOOP} />
         <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
       </DrawingBench>
       <Throws

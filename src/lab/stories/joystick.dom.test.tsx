@@ -73,7 +73,7 @@ describe('the video synth joystick', () => {
   test('takes the trails out at the bottom of the fader', () => {
     const engine = open()
     act(() => {
-      fireEvent.change(screen.getByLabelText('Trails'), {
+      fireEvent.change(screen.getByLabelText('Colour loop'), {
         target: { value: '0' },
       })
     })

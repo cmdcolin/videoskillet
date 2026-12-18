@@ -132,7 +132,7 @@
 
       const LOOPS = [
         {
-          name: 'Colour wire',
+          name: 'colour wire',
           says: 'Only the colour goes round the loop. The brightness stays live, so colour piles up lap after lap on a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
           pad: [
             ['cfbLines', 'Colour drifts down or up', -6, 6, 1],
@@ -148,7 +148,7 @@
           mod: [DELAY_WALKS, wobble(5, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3])],
         },
         {
-          name: 'Held frame',
+          name: 'held frame',
           says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. The two sliders hold each frame longer and let the ghosts into brighter parts.',
           pad: [
             ['cfbHold', 'Hold, frames', 3, 60, 1],
@@ -172,7 +172,7 @@
           mod: [DELAY_WALKS, knockTheDelay(1, 1, 0.12)],
         },
         {
-          name: 'Two loops',
+          name: 'torn shadows',
           says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes. The two sliders tune the oscillator and let the loop into more of the picture.',
           pad: [
             ['cfbCarrierKHz', 'Oscillator tuning', -60, 60, 1],
@@ -205,7 +205,7 @@
           ],
         },
         {
-          name: 'Scrambler',
+          name: 'scrambled channel',
           says: 'The channel arrives with its sync suppressed, so the set tears the picture and loses its colour reference, and the loop feeds the torn lines back into the shadows. The two sliders lean the torn picture and turn the loop gain up.',
           pad: [
             ['hDetuneHz', 'Line oscillator, Hz off', -30, 30, 1],
@@ -237,7 +237,7 @@
           mod: [DELAY_WALKS, knockTheDelay(6, 2.5, 0.02)],
         },
         {
-          name: 'Comet tails',
+          name: 'comet tails',
           says: 'A tube camera drags a tail behind each highlight, and a tint error in the set turns the hue of the tail on every lap. The tint pot is worn, so the error wanders and the colours keep moving. The two sliders steer the tails.',
           pad: [
             ['fbShiftX', 'Stream right or left', -0.02, 0.02, 0.001],
@@ -265,7 +265,7 @@
           ],
         },
         {
-          name: 'Camera drift',
+          name: 'camera drift',
           says: 'The camera sits off square to a monitor with its tint off, so each lap turns the picture and its hue. The two sliders turn the camera and the tint.',
           pad: [
             ['fbRotateDeg', 'Camera turn, degrees', -2, 2, 0.01],
@@ -287,7 +287,7 @@
           mod: [wobble(12, 'fbShiftX', 'ring', 2, 0.02, [-0.05, 0.05])],
         },
         {
-          name: 'Highlight warp',
+          name: 'highlight warp',
           says: 'Only the colour goes round, and the brightness of the picture pulls the loop delay, so every shade in the highlights runs through the rainbow at its own speed. The two sliders set the pull and how much of the picture the key lets back.',
           pad: [
             ['cfbServoUs', 'Delay pull', 0.02, 0.12, 0.01],

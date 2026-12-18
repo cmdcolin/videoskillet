@@ -83,7 +83,13 @@ const frames = (count: number) =>
     vi.advanceTimersByTime(count * 17)
   })
 
-const PATCHES = ['ghosts', 'swaying', 'ghosts by B', 'delay by B', 'clean']
+const PATCHES = [
+  'ghosts',
+  'swaying ghosts',
+  'bent ghosts',
+  'B bends the nebula',
+  'clean',
+]
 
 const pad = () => screen.queryByRole('slider', { name: 'Frame store' })
 
@@ -108,18 +114,18 @@ describe('the chroma key story', () => {
 
   test('every patch replaces the one before it', () => {
     const engine = opened()
-    pickIn('Patch', 'ghosts by B')
+    pickIn('Patch', 'bent ghosts')
     const bent = engine.getControls()
     expect([bent.bKeyFill, bent.synthCvSrc, bent.cfbMix]).toEqual([2, 2, 0])
     expect(bent.bKeyFillMixA).toBeGreaterThan(0)
     expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
-    pickIn('Patch', 'delay by B')
+    pickIn('Patch', 'B bends the nebula')
     const driven = engine.getControls()
     expect([driven.cfbMix, driven.cfbReturn, driven.synthCvSrc]).toEqual([
       0, 0, 2,
     ])
     expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
-    pickIn('Patch', 'swaying')
+    pickIn('Patch', 'swaying ghosts')
     expect(engine.getControls().synthCvSrc).toBe(0)
     expect(engine.getModSlots()).toEqual([])
     pickIn('Patch', 'clean')
@@ -175,7 +181,7 @@ describe('the chroma key story', () => {
   test('a patch retakes the backdrop, and a frozen fill keeps what it holds', () => {
     const engine = opened()
     engine.retakeFreeze.mockClear()
-    pickIn('Patch', 'delay by B')
+    pickIn('Patch', 'B bends the nebula')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
     stamp()
     pickIn('Keyer', 'off')
@@ -304,7 +310,7 @@ describe('the chroma key story', () => {
 
   test('Stamp from a patch with no store freezes the picture as it stands', () => {
     const engine = opened()
-    pickIn('Patch', 'delay by B')
+    pickIn('Patch', 'B bends the nebula')
     stamp()
     const { bKeyFill, cfbMix } = engine.getControls()
     expect([bKeyFill, cfbMix]).toEqual([3, 0])
@@ -327,15 +333,15 @@ describe('the chroma key story', () => {
     const { cfbHold, bKeyFillHueDeg } = engine.getControls()
     expect([cfbHold, bKeyFillHueDeg]).toEqual([27, 30])
     expect(chosenIn('Patch')).toEqual(['ghosts'])
-    pickIn('Patch', 'ghosts by B')
+    pickIn('Patch', 'bent ghosts')
     fireEvent.keyDown(pad()!, { key: 'ArrowLeft' })
-    expect(chosenIn('Patch')).toEqual(['ghosts by B'])
+    expect(chosenIn('Patch')).toEqual(['bent ghosts'])
   })
 
   test('the store pad and Smear show only while the store is the fill', () => {
     opened()
     expect([pad(), smear()]).not.toContain(null)
-    pickIn('Patch', 'delay by B')
+    pickIn('Patch', 'B bends the nebula')
     expect([pad(), smear()]).toEqual([null, null])
     stamp()
     expect(pad()).toBeNull()

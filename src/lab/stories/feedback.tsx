@@ -65,7 +65,6 @@ const PATCHES: readonly {
   slug: string
   name: string
   look: Look
-  says: string
   laps: string
   x: PadAxis
   y: PadAxis
@@ -74,12 +73,11 @@ const PATCHES: readonly {
 }[] = [
   {
     slug: 'colour',
-    name: 'Colour wire',
+    name: 'colour wire',
     look: {
       ...COLOUR_IN_THE_DARK,
       patch: { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.28 },
     },
-    says: 'Only the colour goes round the loop.',
     laps: 'colour',
     x: {
       key: 'cfbLines',
@@ -101,10 +99,9 @@ const PATCHES: readonly {
   },
   {
     slug: 'held',
-    name: 'Held frame',
+    name: 'held frame',
     look: HELD_GHOSTS,
     laps: 'echo',
-    says: 'The frame store holds a frame and lets it back where the picture is dark.',
     x: {
       key: 'cfbHold',
       low: 'short hold',
@@ -125,10 +122,9 @@ const PATCHES: readonly {
   },
   {
     slug: 'two-loops',
-    name: 'Two loops',
+    name: 'torn shadows',
     look: WARM_TORN_SHADOWS,
     laps: 'echo',
-    says: 'A camera films the monitor over a loop that multiplies the shadows by an oscillator.',
     x: {
       key: 'cfbCarrierKHz',
       low: 'oscillator flat',
@@ -153,10 +149,9 @@ const PATCHES: readonly {
   },
   {
     slug: 'scrambler',
-    name: 'Scrambler',
+    name: 'scrambled channel',
     look: SCRAMBLED_LOOP,
     laps: 'echo',
-    says: 'The channel arrives with its sync suppressed, and the loop feeds the torn lines back into the shadows.',
     x: {
       key: 'hDetuneHz',
       low: 'leans right',
@@ -177,10 +172,9 @@ const PATCHES: readonly {
   },
   {
     slug: 'comets',
-    name: 'Comet tails',
+    name: 'comet tails',
     look: COMET_TAILS,
     laps: 'echo',
-    says: 'A tube camera drags a tail behind each highlight, and a worn tint pot turns the tail\u2019s hue by a wandering amount on every lap.',
     x: {
       key: 'fbShiftX',
       low: 'stream left',
@@ -206,10 +200,9 @@ const PATCHES: readonly {
   },
   {
     slug: 'drift',
-    name: 'Camera drift',
+    name: 'camera drift',
     look: CAMERA_DRIFT,
     laps: 'echo',
-    says: 'The camera sits off square to a monitor with its tint off, so each lap turns the picture and its hue.',
     x: {
       key: 'fbRotateDeg',
       low: 'turns left',
@@ -235,10 +228,9 @@ const PATCHES: readonly {
   },
   {
     slug: 'warp',
-    name: 'Highlight warp',
+    name: 'highlight warp',
     look: HIGHLIGHT_WARP,
     laps: 'colour',
-    says: 'Brightness pulls the delay of a colour loop, so every shade in the highlights runs through the rainbow at its own speed.',
     x: {
       key: 'cfbServoUs',
       low: 'in step',
@@ -381,7 +373,6 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
           setAt(rest(PATCHES[index]!))
         }}
       />
-      <p className={styles.padReading}>{patch.says}</p>
       <XYPad
         label={`${patch.name} loop`}
         x={patch.x}
