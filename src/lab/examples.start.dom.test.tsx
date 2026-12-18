@@ -39,6 +39,9 @@ interface Check {
 }
 
 const CHECKS: Readonly<Record<string, Check>> = {
+  camera: {
+    opens: '{ controls: START, mod: [] }',
+  },
   chromakey: {
     opens: '{ controls: START, mod: [] }',
     choices: {

@@ -1316,3 +1316,15 @@
     animation: none;
   }
 }
+
+/* The camera story takes the whole picture as the camera to grab. */
+.cameraHead {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}
+
+.cameraHead[data-held='true'] {
+  cursor: grabbing;
+}

@@ -1,4 +1,5 @@
 import { AudioglitchPanel } from './audioglitch'
+import { CameraPanel, CameraStage } from './camera'
 import { ChromakeyPanel } from './chromakey'
 import { DirtymixerPanel } from './dirtymixer'
 import { EnhancerPanel } from './enhancer'
@@ -27,6 +28,14 @@ export const STORIES: readonly Story[] = [
     says: "A video synth's joystick, with the picture on the set as the joystick's travel. The synth's shape generator builds a disc out of two ramps locked to the set's drive, and a comparator cuts its edge hard. The joystick moves the disc's centre, so the disc goes wherever you drag on the picture. The disc is never shown. It is a control voltage patched into one box on the picture's cable.\n\nOn the delay line the picture inside the disc arrives two microseconds late. It shifts right, and its colour subcarrier slides against the burst, so the set decodes it in other hues. Rings folds the disc's ramp back on itself five times, so the delay rises and falls in rings and each ring turns the hue its own way.\n\nFalse sync subtracts the disc from the cable. The picture inside it drops below the set's sync slicer and arrives as sync, so every line that crosses the disc tears.\n\nThe colour loop under it sends the picture's colour back round the mixer stronger than it left, so the hue the disc turned stays on the screen and keeps turning after the disc moves on. Trails opens the loop, then turns its gain up until the colour spreads over the whole picture. Whacking the set knocks the stick, so the disc jumps and comes back to your hand.",
     Panel: JoystickPanel,
     Stage: JoystickStage,
+  },
+  {
+    id: 'camera',
+    name: 'Camera on the monitor',
+    group: 'Studio equipment',
+    says: "A tube camera on a pan head, pointed at the monitor that shows its own picture. The camera's picture is mixed back into the monitor's, so each frame films the last one and every move of the camera repeats on every lap. The monitor's tint knob is off, so each lap turns the hue again and the trails run through the rainbow.\n\nThe picture is the camera. Drag it to pan the head, and the trails stream the other way. Drag with Shift or two fingers to turn the camera, and scroll or pinch to zoom the lens a little in or out.\n\nThe sprung head pulls the camera back to square with the monitor. Let it go and it swings past the middle and rings down, and the trails keep bending until it stops. A camera let go while it moves is thrown and swings further. The head's friction pad is worn, so it grips and slips and the swing dies away unevenly. Locked, the head stays wherever you leave it, and the trails hold that bend.\n\nKnocking the tripod shakes its legs, so even a locked head rings about where it points. Whacking the set knocks the tripod too.",
+    Panel: CameraPanel,
+    Stage: CameraStage,
   },
   {
     id: 'dirtymixer',

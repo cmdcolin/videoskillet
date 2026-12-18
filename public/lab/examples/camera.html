@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Camera on the monitor · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        cursor: grab;
+        touch-action: none;
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      canvas:active {
+        cursor: grabbing;
+      }
+      .controls {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      button,
+      select {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Camera on the monitor</h1>
+    <p>
+      A camera on a sprung pan head films the monitor that shows its own
+      picture, and the monitor's tint knob is off, so every lap turns the hue.
+      Drag the picture to pan the camera and drag with Shift to turn it. Let go
+      and the head swings past the middle and rings down while the trails bend
+      with it.
+    </p>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <label for="head">Head</label>
+      <select id="head">
+        <option value="sprung" selected>Sprung</option>
+        <option value="locked">Locked</option>
+      </select>
+      <button id="knock" type="button">Knock the tripod</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/fashionh1940-2.h264.mp4'
+
+      // A tube camera pointed at its own monitor, with the tint knob off.
+      const START = {
+        fbMix: 0.85,
+        fbGain: 1.08,
+        fbZoom: 1.01,
+        fbRotateDeg: 0.3,
+        fbFocus: 0.95,
+        fbLag: 0.15,
+        fbKnee: 0.5,
+        fbBlack: 0.03,
+        tintDeg: 35,
+        chromaGain: 2.8,
+        crtSat: 1.8,
+      }
+
+      // The head's travel: a pan in screen widths per lap, a turn in degrees.
+      const LIMITS = [0.03, 0.03, 3]
+      // Each axis rings at its own rate, so a swing traces a loop.
+      const RATES = [1.15, 1.6, 0.85]
+      const DAMPING = 0.09
+
+      const canvas = document.getElementById('screen')
+      const headMode = document.getElementById('head')
+      const knock = document.getElementById('knock')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls(START)
+
+      // Smooth random wander, so the worn friction pad grips and slips.
+      const lattice = (i, seed) => {
+        const s = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453
+        return (s - Math.floor(s)) * 2 - 1
+      }
+      const wander = (t, seed) => {
+        const i = Math.floor(t)
+        const f = t - i
+        const u = f * f * (3 - 2 * f)
+        return lattice(i, seed) * (1 - u) + lattice(i + 1, seed) * u
+      }
+
+      let pos = [0, 0, 0]
+      let vel = [0, 0, 0]
+      let aim = [0, 0, 0]
+      let held = false
+      let clock = 0
+      let last = performance.now()
+      const clampAxis = (v, i) => Math.min(LIMITS[i], Math.max(-LIMITS[i], v))
+
+      const show = () =>
+        engine.applyControls({
+          fbShiftX: pos[0],
+          fbShiftY: pos[1],
+          fbRotateDeg: START.fbRotateDeg + pos[2],
+        })
+
+      // Each axis is a spring toward its rest, with damping that wanders and a
+      // stop at each end of its travel that bounces it back.
+      const tick = now => {
+        const dt = Math.min((now - last) / 1000, 1 / 30)
+        last = now
+        clock += dt
+        if (!held) {
+          const rest = headMode.value === 'sprung' ? [0, 0, 0] : aim
+          for (let i = 0; i < 3; i++) {
+            const w =
+              2 * Math.PI * RATES[i] * (1 + 0.12 * wander(clock * 0.9, i))
+            const grip = 1.1 + 0.7 * wander(clock * 1.7, i + 7)
+            const a =
+              -w * w * (pos[i] - rest[i]) - 2 * DAMPING * grip * w * vel[i]
+            vel[i] += a * dt
+            pos[i] += vel[i] * dt
+            if (Math.abs(pos[i]) > LIMITS[i]) {
+              pos[i] = clampAxis(pos[i], i)
+              vel[i] *= -0.5
+            }
+          }
+          show()
+        }
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+
+      // Panning the camera right moves the picture it films left, so a drag
+      // to the right pans the head left.
+      let from = null
+      let movedAt = 0
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId)
+        held = true
+        vel = [0, 0, 0]
+        from = { x: e.clientX, y: e.clientY, t: performance.now() }
+        movedAt = from.t
+      })
+      canvas.addEventListener('pointermove', e => {
+        if (!held || from === null) return
+        const now = performance.now()
+        const dt = Math.max((now - from.t) / 1000, 0.001)
+        const span = 2 / canvas.clientWidth
+        const dx = (e.clientX - from.x) * span
+        const dy = (e.clientY - from.y) * span
+        const step = e.shiftKey
+          ? [0, 0, dx * LIMITS[2]]
+          : [-dx * LIMITS[0], -dy * LIMITS[1], 0]
+        const next = pos.map((v, i) => clampAxis(v + step[i], i))
+        vel = next.map((v, i) => 0.5 * vel[i] + (0.5 * (v - pos[i])) / dt)
+        pos = next
+        from = { x: e.clientX, y: e.clientY, t: now }
+        movedAt = now
+        show()
+      })
+      const letGo = () => {
+        if (!held) return
+        held = false
+        if (performance.now() - movedAt > 80) vel = [0, 0, 0]
+        if (headMode.value === 'locked') {
+          aim = [...pos]
+          vel = [0, 0, 0]
+        }
+      }
+      canvas.addEventListener('pointerup', letGo)
+      canvas.addEventListener('pointercancel', letGo)
+
+      headMode.addEventListener('change', () => {
+        aim = [...pos]
+        vel = [0, 0, 0]
+      })
+      knock.addEventListener('click', () => {
+        vel = vel.map(
+          (v, i) =>
+            v +
+            (Math.random() < 0.5 ? -1 : 1) *
+              (1.5 + 1.5 * Math.random()) *
+              LIMITS[i],
+        )
+      })
+    </script>
+  </body>
+</html>
