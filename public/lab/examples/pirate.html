@@ -105,12 +105,17 @@
         rfSnow: 0.08,
         ghostDelayUs: 1.6,
         ghostGain: 0.18,
-        chromaGain: 2.2,
+        chromaGain: 3,
+        crtSat: 1.3,
         crtBloom: 0.4,
         rfCochannelKHz: 0.42,
         rfCochannelDriftKHz: 1.5,
-        bLineHz: 0.05,
-        bRollLps: 0.05,
+        // The pirate's sync is locked to the station's, so its burst sits
+        // on the station's, and the set's colour lock chases their sum.
+        bLineHz: 0,
+        bRollLps: 0,
+        afpcLagLines: 20,
+        accLagLines: 20,
         bDetuneHz: 15,
       }
 

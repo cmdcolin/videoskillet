@@ -20,13 +20,24 @@ export const PIRATE_START: Controls = {
   ...BROADCAST.patch,
   rfCochannel: (25 / 32) ** 2,
   rfCochannelKHz: 0.42,
-  bLineHz: 0.05,
-  bRollLps: 0.05,
+  // The pirate locks its sync generator to the station off the air, so its
+  // picture lands frame on frame and its colour burst sits in the set's burst
+  // gate on top of the station's. In the bars where the carriers cancel, the
+  // film's burst comes through turned over, and the sum of the two bursts
+  // swings in phase and size from bar to bar.
+  bLineHz: 0,
+  bRollLps: 0,
   bDetuneHz: 15,
   rfCochannelDriftKHz: 1.5,
+  // The set's colour reference and its colour gain follow the burst through
+  // a filter twenty lines long, so they chase that swing down each bar and
+  // turn the hue and push the colour as they go.
+  afpcLagLines: 20,
+  accLagLines: 20,
   // The set's colour knob turned well up, so the film's colour shows
   // through the bars and turns over between them.
-  chromaGain: 2.2,
+  chromaGain: 3,
+  crtSat: 1.3,
 }
 
 // The second carrier's gain through the ears over the station's.
