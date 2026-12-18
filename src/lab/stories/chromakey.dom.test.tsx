@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CreditsLine } from '../creditsLine'
 import { fakeEngine, storyProps } from '../fakeEngine'
-import { ChromakeyPanel } from './chromakey'
+import { ChromakeyPanel, ChromakeyStage } from './chromakey'
 
 import type { Cutter } from '../cutout'
 
@@ -390,5 +390,33 @@ describe('the chroma key story', () => {
     expect(chosenIn('Deck B')).toEqual([name])
     expect(playing.from).toMatch(file)
     expect(screen.getByText(credit)).toBeTruthy()
+  })
+})
+
+describe('dragging deck B', () => {
+  test('moves B by the genlock phase, keeps it through a patch, and a double click brings it home', () => {
+    const engine = fakeEngine()
+    const credits = document.createElement('p')
+    document.body.append(credits)
+    render(
+      <CreditsLine value={credits}>
+        <ChromakeyPanel {...storyProps(engine)} />
+        <ChromakeyStage {...storyProps(engine)} />
+      </CreditsLine>,
+    )
+    const stage = screen.getByLabelText('Drag deck B')
+    stage.setPointerCapture = () => {}
+    stage.getBoundingClientRect = () =>
+      DOMRect.fromRect({ width: 400, height: 300 })
+    fireEvent.pointerDown(stage, { clientX: 200, clientY: 150, pointerId: 1 })
+    fireEvent.pointerMove(stage, { clientX: 300, clientY: 90, pointerId: 1 })
+    fireEvent.pointerUp(stage, { pointerId: 1 })
+    expect(engine.getControls().bHPosUs).toBeCloseTo(52.66 / 4)
+    expect(engine.getControls().bVPosLines).toBe(-96)
+    pickIn('Patch', 'clean')
+    expect(engine.getControls().bVPosLines).toBe(-96)
+    fireEvent.doubleClick(stage)
+    expect(engine.getControls().bHPosUs).toBe(0)
+    expect(engine.getControls().bVPosLines).toBe(0)
   })
 })

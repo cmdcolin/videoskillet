@@ -1495,3 +1495,10 @@
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.dragStage {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+}

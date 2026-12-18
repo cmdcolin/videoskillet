@@ -530,8 +530,17 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
       var fill = bComp[n];
       // Where B's picture is for this sample, on B's raster, which the keyer
       // reads from as well as the fill.
-      var at = i32(n);
+      // The genlock's H and V phase: where B's raster sits against the house,
+      // in whole samples and lines, so B's picture and its key move together.
+      // B's raster stops at its own edges, so past them there is no picture
+      // to key.
+      let lockS = i32(s) - i32(P.bLockH);
+      let lockR = i32(row) - i32(P.bLockRows);
+      let offRaster = lockS < 0 || lockS >= i32(SPL) || lockR < 0 || lockR >= i32(NLINES);
+      let lockRow = u32(clamp(lockR, 0, i32(NLINES) - 1));
+      var at = i32(lockRow * SPL) + clamp(lockS, 0, i32(SPL) - 1);
       var frac = 0.0;
+      fill = bComp[clampIdx(at)];
       // The genlock's capture range. B's own clock wanders, and the lock pulls
       // it back onto the house raster only while the error is inside the range
       // — a TBC has a window, not infinite reach. Where the error is past it
@@ -545,10 +554,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
         let e = mix(P.bWanderTop, P.bWanderBottom, v);
         if (abs(e) > P.bCapture) {
           let spl = f32(SPL);
-          let sp = f32(s) - e;
+          let sp = f32(lockS) - e;
           let su = sp - floor(sp / spl) * spl;
           let si = u32(su);
-          at = i32(row * SPL + si);
+          at = i32(lockRow * SPL + si);
           frac = su - f32(si);
           fill = catmull(bComp[clampIdx(at - 1)], bComp[clampIdx(at)], bComp[clampIdx(at + 1)], bComp[clampIdx(at + 2)], frac);
         }
@@ -567,7 +576,13 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
         // the suppressor can null it flat. On a line that has lost lock the key
         // tears sideways with the picture.
         let phase = busPhase(at, n, frac, P.bHue);
-        let k = keyOf(at, phase, true);
+        var k = keyOf(at, phase, true);
+        // The keyer's mask cuts to B's active picture, so B's blanking and
+        // whatever lies past its raster, moved into the frame by the phase
+        // controls, are keyed away with the backing.
+        if ((offRaster || !inActiveB(clampIdx(at))) && P.bKey > 0.0) {
+          k.gate = 0.0;
+        }
         behind = keyFill(a, n);
         if (P.bKeyEdge > 0.5) {
           let edge = keyEdge(at, phase);

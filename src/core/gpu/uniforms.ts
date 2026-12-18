@@ -113,6 +113,15 @@ export interface UniformEnv {
   dbgView: number
 }
 
+// The genlock's H and V phase as the mixer reads them. They step in whole
+// subcarrier cycles (four samples) and in line pairs, because the composite
+// carries its colour on the subcarrier and the subcarrier turns half a cycle
+// from one line to the next. Any other step decodes B in the wrong hue.
+export const genlockPhase = (hPosUs: number, vPosLines: number) => ({
+  bLockH: 4 * Math.round((hPosUs * 1e-6 * SAMPLE_RATE) / 4),
+  bLockRows: 2 * Math.round(vPosLines / 2),
+})
+
 export function uniformValues(c: Controls, env: UniformEnv) {
   const [noiseLoW, noiseHiW] = noiseTiltWeights(c.noiseTilt)
   return {
@@ -366,6 +375,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     busBounce: c.busBounce,
     bLeak: c.bLeak,
     bCapture: c.bCaptureUs * 1e-6 * SAMPLE_RATE,
+    ...genlockPhase(c.bHPosUs, c.bVPosLines),
     bHue: (c.bHueDeg * Math.PI) / 180,
     bVidGain: c.bVidGain,
     bInv: c.bInv,

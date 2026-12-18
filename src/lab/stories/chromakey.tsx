@@ -537,6 +537,13 @@ function StorePad({
 
 export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
+  useEffect(
+    () => () => {
+      placed.h = 0
+      placed.v = 0
+    },
+    [],
+  )
   const camera = useCamera()
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
   const clip = CLIPS[clipAt]!
@@ -615,6 +622,7 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
           cut.backing === null ? START : { ...START, ...keyedTo(cut.backing) }
         }
         resets={RESETS}
+        adapt={withPlace}
       >
         <PatchBench>
           {patchBench => (
@@ -667,5 +675,58 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
       </DrawingBench>
       <Credit>{credits}</Credit>
     </>
+  )
+}
+
+const ACTIVE_US = 52.66
+const ACTIVE_LINES = 480
+
+// Where the reader has dragged deck B to. The picture and the panel both write
+// the keyer's board, so the panel lays this over every board it writes.
+const placed = { h: 0, v: 0 }
+
+const withPlace = (controls: Controls) => ({
+  ...controls,
+  bHPosUs: placed.h,
+  bVPosLines: placed.v,
+})
+
+// Dragging the picture turns the genlock's H and V phase, so deck B and its key
+// move together across the house raster and the frame store keeps every place
+// the dancer has been. A double click brings deck B home.
+export function ChromakeyStage({ engine }: StoryProps) {
+  const held = useRef<{ x: number; y: number; h: number; v: number } | null>(
+    null,
+  )
+  const place = (h: number, v: number) => {
+    placed.h = h
+    placed.v = v
+    engine.applyControls({ bHPosUs: h, bVPosLines: v })
+  }
+  return (
+    <div
+      className={styles.dragStage}
+      aria-label="Drag deck B"
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        held.current = { x: e.clientX, y: e.clientY, ...placed }
+      }}
+      onPointerMove={e => {
+        const from = held.current
+        if (from === null) return
+        const r = e.currentTarget.getBoundingClientRect()
+        place(
+          from.h + ((e.clientX - from.x) / r.width) * ACTIVE_US,
+          Math.round(from.v + ((e.clientY - from.y) / r.height) * ACTIVE_LINES),
+        )
+      }}
+      onPointerUp={() => {
+        held.current = null
+      }}
+      onPointerCancel={() => {
+        held.current = null
+      }}
+      onDoubleClick={() => place(0, 0)}
+    />
   )
 }

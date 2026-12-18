@@ -464,7 +464,7 @@ bLineHz  (line offset)
 
 bHPosUs  (B h position)
   -32..32 step 0.1 µs  default 0
-  Where B's line starts against A's, as a delay on B's sync generator. With the line offset at 0 this is where B's picture and its blanking bar stand: at 0 the two line starts coincide and the bar stays in A's own blanking. With B sliding it moves the point the slide passes through. It acts on the dirty sum only.
+  Where B's line starts against A's, as a delay on B's sync generator. With the line offset at 0 this is where B's picture and its blanking bar stand: at 0 the two line starts coincide and the bar stays in A's own blanking. With B sliding it moves the point the slide passes through. Genlocked, it is the genlock's H phase and steps in whole subcarrier cycles, so B and its key move together and the keyer cuts away whatever lies past B's picture.
 
 bDetuneHz  (sc detune)
   -3000..3000 step 0.01 Hz  default 40
@@ -476,7 +476,7 @@ bRollLps  (frame roll)
 
 bVPosLines  (B v position)
   -262..262 step 1 lines  default 0
-  Where B's frame starts against A's, in lines. With the frame roll at 0 this is where B's picture and its vertical interval stand: at 0 the two frames coincide. It acts on the dirty sum only.
+  Where B's frame starts against A's, in lines. With the frame roll at 0 this is where B's picture and its vertical interval stand: at 0 the two frames coincide. Genlocked, it is the genlock's V phase and steps in line pairs.
 
 ## Pot crossfader
 

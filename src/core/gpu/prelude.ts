@@ -177,6 +177,8 @@ export const PARAM_DEFS = [
   ['bWanderTop', 'f32'], // B's own clock error at the top of the frame, samples
   ['bWanderBottom', 'f32'], // and at the bottom, samples
   ['bCapture', 'f32'], // the genlock's capture range, samples
+  ['bLockH', 'f32'], // the genlock's H phase: B's line start against the house, whole samples
+  ['bLockRows', 'f32'], // the genlock's V phase: B's frame start against the house, whole lines
   ['bRowOff', 'f32'], // vertical slip, lines (accumulated)
   ['bShift0', 'f32'], // horizontal slip, samples (accumulated)
   ['bShiftLine', 'f32'], // horizontal skew per line (line-frequency offset)
