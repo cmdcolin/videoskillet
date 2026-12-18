@@ -147,4 +147,15 @@ describe('the video synth joystick', () => {
     frames(10)
     expect(engine.getControls().synthAHz).toBe(still)
   })
+
+  test('cuts into sync on lost sync and lets go of it on the next patch', () => {
+    const engine = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'lost sync' }))
+    expect(engine.getControls().synthSyncIre).toBeCloseTo(29)
+    fireEvent.click(screen.getByRole('radio', { name: 'oil slick' }))
+    const c = engine.getControls()
+    expect(c.synthSyncIre).toBe(0)
+    expect(c.synthCvSrc).toBe(1)
+    expect(c.cfbMix).toBeGreaterThan(0.8)
+  })
 })

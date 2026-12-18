@@ -53,10 +53,12 @@
       <select id="patch">
         <option value="0" selected>Sway</option>
         <option value="1">Torn bands</option>
-        <option value="2">Crushed bars</option>
-        <option value="3">Contours</option>
-        <option value="4">Colour fields</option>
-        <option value="5">Heat map</option>
+        <option value="2">Lost sync</option>
+        <option value="3">Crushed bars</option>
+        <option value="4">Oil slick</option>
+        <option value="5">Contours</option>
+        <option value="6">Colour fields</option>
+        <option value="7">Heat map</option>
       </select>
     </div>
     <p id="status">
@@ -109,6 +111,8 @@
         synthLevel: 1,
         synthDelayUs: 0,
         synthVca: 0,
+        synthSyncIre: 0,
+        synthCvSrc: 0,
         synthOver: 0,
         synthColor: 0,
         synthHueDeg: 0,
@@ -153,6 +157,18 @@
           loop: true,
         },
         {
+          name: 'lost sync',
+          patch: {
+            ...VIVID,
+            synthShape: 2,
+            synthJitterUs: 20,
+            synthDriftPct: 3,
+          },
+          across: { key: 'synthAHz', min: 120, max: 600, log: true },
+          up: { key: 'synthSyncIre', min: 22, max: 36 },
+          loop: false,
+        },
+        {
           name: 'crushed bars',
           patch: {
             ...VIVID,
@@ -162,6 +178,18 @@
           },
           across: { key: 'synthAHz', min: 15500, max: 16300 },
           up: { key: 'synthVca', min: 0.4, max: 1 },
+          loop: true,
+        },
+        {
+          name: 'oil slick',
+          patch: {
+            ...VIVID,
+            synthCvSrc: 1,
+            synthJitterUs: 8,
+            synthDriftPct: 3,
+          },
+          across: { key: 'synthDelayUs', min: 1.5, max: 5 },
+          up: { key: 'cfbGain', min: 1.12, max: 1.22 },
           loop: true,
         },
         {

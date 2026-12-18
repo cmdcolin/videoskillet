@@ -80,6 +80,19 @@ const PATCHES: readonly SynthPatch[] = [
     up: { key: 'synthDelayUs', min: 0.8, max: 3 },
     loop: true,
   },
+  // The synth is subtracted from A's cable, which pulls the picture down
+  // toward sync level along each of its troughs. There the sync separator
+  // takes picture for sync pulses, so those lines start at the wrong time and
+  // tear sideways, and the picture under them sinks toward black.
+  {
+    slug: 'lostsync',
+    label: 'lost sync',
+    hint: 'Across sets how many tears run down the picture, and up sets how deep the synth cuts into sync.',
+    patch: { ...VIVID, synthShape: 2, synthJitterUs: 20, synthDriftPct: 3 },
+    across: { key: 'synthAHz', min: 120, max: 600, log: true },
+    up: { key: 'synthSyncIre', min: 22, max: 36 },
+    loop: false,
+  },
   // A pulse oscillator near line rate on a VCA in A's cable turns the picture
   // down along bars. On line rate the bars stand upright, and off it every
   // line starts later or earlier than the last, so they lean.
@@ -90,6 +103,19 @@ const PATCHES: readonly SynthPatch[] = [
     patch: { ...VIVID, synthDriftPct: 2, synthJitterUs: 8, synthShape: 3 },
     across: { key: 'synthAHz', min: 15500, max: 16300 },
     up: { key: 'synthVca', min: 0.4, max: 1 },
+    loop: true,
+  },
+  // The picture's own brightness sweeps the delay line in A's cable, so the
+  // bright parts arrive late. The colour subcarrier arrives late by a
+  // different share of its cycle at each brightness and decodes as a
+  // different hue, so the picture runs round the rainbow like oil on water.
+  {
+    slug: 'oilslick',
+    label: 'oil slick',
+    hint: 'Across sets how far the bright parts slide and how often their colour runs round the rainbow, and up feeds the colour back on itself.',
+    patch: { ...VIVID, synthCvSrc: 1, synthJitterUs: 8, synthDriftPct: 3 },
+    across: { key: 'synthDelayUs', min: 1.5, max: 5 },
+    up: { key: 'cfbGain', min: 1.12, max: 1.22 },
     loop: true,
   },
   // The picture's brightness drives the oscillator's frequency, so equal
