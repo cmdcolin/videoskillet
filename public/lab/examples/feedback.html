@@ -61,18 +61,8 @@
   </head>
   <body>
     <h1>Video feedback</h1>
-    <p>
-      A vision mixer with its output patched back into its own input, over a
-      fashion film. Every frame the mixer adds the frame before it to the live
-      picture, so whatever the loop does it does again on the next lap. Pick a
-      loop, and pull the Feedback fader down to open the loop and see the
-      picture that goes in. The button under the sliders strikes the rig once,
-      and the strike comes round again on every lap until it fades. Hit freeze
-      holds the stored frame over the picture for as long as it is held.
-    </p>
     <canvas id="screen"></canvas>
     <div id="loops" class="row"></div>
-    <p id="says"></p>
     <div id="pad" class="controls"></div>
     <div id="hits" class="row"></div>
     <div class="controls">
@@ -133,7 +123,6 @@
       const LOOPS = [
         {
           name: 'colour wire',
-          says: 'Only the colour goes round the loop. The brightness stays live, so colour piles up lap after lap on a picture that stays sharp. The two sliders send the colour up or down the screen and turn the loop gain up.',
           pad: [
             ['cfbLines', 'Colour drifts down or up', -6, 6, 1],
             ['cfbGain', 'Loop gain', 1.1, 1.8, 0.01],
@@ -149,7 +138,6 @@
         },
         {
           name: 'held frame',
-          says: 'The frame store grabs a frame and holds it, and the loop lets it back only where the live picture is dark, so anything that moves leaves a ghost. The two sliders hold each frame longer and let the ghosts into brighter parts.',
           pad: [
             ['cfbHold', 'Hold, frames', 3, 60, 1],
             ['cfbKeyLevel', 'Key level', 30, 80, 1],
@@ -173,7 +161,6 @@
         },
         {
           name: 'torn shadows',
-          says: 'A camera filming the monitor sits over a mixer loop that multiplies the shadows by an oscillator, so the shadows tear sideways in rainbow fringes. The two sliders tune the oscillator and let the loop into more of the picture.',
           pad: [
             ['cfbCarrierKHz', 'Oscillator tuning', -60, 60, 1],
             ['cfbKeyLevel', 'Key level', 15, 60, 1],
@@ -206,7 +193,6 @@
         },
         {
           name: 'scrambled channel',
-          says: 'The channel arrives with its sync suppressed, so the set tears the picture and loses its colour reference, and the loop feeds the torn lines back into the shadows. The two sliders lean the torn picture and turn the loop gain up.',
           pad: [
             ['hDetuneHz', 'Line oscillator, Hz off', -30, 30, 1],
             ['cfbGain', 'Loop gain', 0.9, 1.8, 0.01],
@@ -238,7 +224,6 @@
         },
         {
           name: 'comet tails',
-          says: 'A tube camera drags a tail behind each highlight, and a tint error in the set turns the hue of the tail on every lap. The tint pot is worn, so the error wanders and the colours keep moving. The two sliders steer the tails.',
           pad: [
             ['fbShiftX', 'Stream right or left', -0.02, 0.02, 0.001],
             ['fbShiftY', 'Stream down or up', -0.02, 0.02, 0.001],
@@ -266,7 +251,6 @@
         },
         {
           name: 'camera drift',
-          says: 'The camera sits off square to a monitor with its tint off, so each lap turns the picture and its hue. The two sliders turn the camera and the tint.',
           pad: [
             ['fbRotateDeg', 'Camera turn, degrees', -2, 2, 0.01],
             ['tintDeg', 'Hue turn a lap, degrees', 8, 60, 1],
@@ -288,7 +272,6 @@
         },
         {
           name: 'highlight warp',
-          says: 'Only the colour goes round, and the brightness of the picture pulls the loop delay, so every shade in the highlights runs through the rainbow at its own speed. The two sliders set the pull and how much of the picture the key lets back.',
           pad: [
             ['cfbServoUs', 'Delay pull', 0.02, 0.12, 0.01],
             ['cfbKeyLevel', 'Key level', 8, 45, 1],
@@ -319,7 +302,6 @@
 
       const canvas = document.getElementById('screen')
       const status = document.getElementById('status')
-      const says = document.getElementById('says')
       const feedback = document.getElementById('feedback')
       const loops = document.getElementById('loops')
 
@@ -411,7 +393,6 @@
         buttons.forEach((button, i) =>
           button.setAttribute('aria-pressed', String(LOOPS[i] === loop)),
         )
-        says.textContent = loop.says
         engine.applyControls({ ...DEFAULT_CONTROLS, ...loop.patch })
         engine.setModSlots([...loop.mod])
         pad.replaceChildren(
