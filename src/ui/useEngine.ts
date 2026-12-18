@@ -210,8 +210,18 @@ const SOUND_OUT_KEY = 'videoskillet_sound_out'
 const restoreSlot = (slot: VideoSlot, last: SlotSource): void => {
   const el = slot.ref.current
   if (el !== null) slot.attach(el)
-  else if (last.kind === 'still') slot.setImage(last.source, last.aspect)
-  else if (last.kind === 'noise') slot.setNoise(last.noise)
+  else if (last.kind === 'still') {
+    // A bitmap made before the loss can refuse to copy once the GPU process has
+    // been rebuilt ("Failed to copy content from external image", seen on
+    // Adreno 610). That must not abort the rest of the swap, which would leave
+    // the other slot, the cue regions and the frame store unsettled, so the slot
+    // falls back to bars.
+    try {
+      slot.setImage(last.source, last.aspect)
+    } catch {
+      slot.setImage(smpteBars())
+    }
+  } else if (last.kind === 'noise') slot.setNoise(last.noise)
 }
 
 // Print a card on a slot. A patch, not a whole card, because the two ways in
