@@ -96,3 +96,37 @@ test('moves right on an axis that counts down', () => {
   expect(onMove.mock.lastCall?.[0].x).toBeCloseTo(-0.001)
   expect(pad.getAttribute('aria-valuemin')).toBe('-0.02')
 })
+
+test('records a move and plays it back until the hand takes the pad', () => {
+  const frames: FrameRequestCallback[] = []
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(f => {
+    frames.push(f)
+    return frames.length
+  })
+  render(<Held />)
+  const pad = screen.getByRole('slider', { name: 'Colour loop' })
+  pad.setPointerCapture = vi.fn()
+  pad.getBoundingClientRect = () =>
+    ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Record a move on the Colour loop' }),
+  )
+  fireEvent.pointerDown(pad, { clientX: 0, clientY: 100, pointerId: 1 })
+  fireEvent.pointerMove(pad, { clientX: 100, clientY: 0, pointerId: 1 })
+  fireEvent.pointerUp(pad, { pointerId: 1 })
+  const button = screen.getByRole('button', {
+    name: 'Stop recording on the Colour loop',
+  })
+  expect(button.ariaPressed).toBe('true')
+  fireEvent.click(button)
+  expect(
+    screen.getByRole('button', { name: 'Stop the loop on the Colour loop' }),
+  ).toBeTruthy()
+  last = START
+  frames.shift()?.(0)
+  expect(last).not.toBe(START)
+  fireEvent.pointerDown(pad, { clientX: 50, clientY: 50, pointerId: 1 })
+  expect(
+    screen.getByRole('button', { name: 'Record a move on the Colour loop' }),
+  ).toBeTruthy()
+})

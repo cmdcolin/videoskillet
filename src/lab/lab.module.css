@@ -1269,3 +1269,50 @@
   background: none;
   border-color: var(--border-quiet);
 }
+
+/* The move recorder under a pad: a red dot while it records, and the accent
+   while the recorded move plays. */
+.loopButton {
+  align-self: flex-start;
+}
+
+.loopButton::before {
+  content: '';
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--muted);
+  vertical-align: 0.05em;
+}
+
+.lab .loopButton[data-state='recording'] {
+  border-color: #d33;
+}
+
+.loopButton[data-state='recording']::before {
+  background: #e33;
+  animation: loopBlink 0.8s steps(2) infinite;
+}
+
+.lab .loopButton[data-state='playing'] {
+  border-color: var(--accent);
+  background: var(--ctl-bg-hover);
+}
+
+.loopButton[data-state='playing']::before {
+  background: var(--accent);
+}
+
+@keyframes loopBlink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loopButton[data-state='recording']::before {
+    animation: none;
+  }
+}

@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { createGestureLoop } from '../gestureLoop'
 import { numberCodec, pointCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wear } from '../looks'
+import { LoopButton } from '../LoopButton'
 import { useHashState } from '../useHashState'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
+import type { GestureLoop } from '../gestureLoop'
 import type { StoryProps } from '../story'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
@@ -78,19 +81,41 @@ const knocked = ({ synthShapeX, synthShapeY }: Controls) => ({
   synthShapeY: clampUnit(synthShapeY + between(-0.5, 0.5)),
 })
 
+// The stage records the hand and the panel holds the button, so the two share
+// one recorder per engine.
+const recorders = new WeakMap<Engine, GestureLoop>()
+const recorderFor = (engine: Engine) => {
+  const found = recorders.get(engine)
+  if (found !== undefined) return found
+  const made = createGestureLoop()
+  recorders.set(engine, made)
+  return made
+}
+
 // The joystick is the picture itself: wherever the hand is on the screen, the
 // disc's centre follows.
 export function JoystickStage({ engine }: StoryProps) {
   const [at, setAt] = useHashState('at', AT, HOME)
   const [held, setHeld] = useState(false)
+  const loop = recorderFor(engine)
 
   useEffect(() => {
     engine.applyControls({ synthShapeX: at.x, synthShapeY: at.y })
   }, [engine, at])
 
+  useEffect(() => {
+    loop.drive(to => setAt({ x: to.x * 2 - 1, y: to.y * 2 - 1 }))
+    return () => loop.stop()
+  }, [loop, setAt])
+
+  const byHand = (to: { x: number; y: number }) => {
+    loop.hand({ x: (to.x + 1) / 2, y: (to.y + 1) / 2 })
+    setAt(to)
+  }
+
   const point = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
-    setAt({
+    byHand({
       x: clampUnit(((e.clientX - r.left) / r.width) * 2 - 1),
       y: clampUnit(((e.clientY - r.top) / r.height) * 2 - 1),
     })
@@ -106,7 +131,10 @@ export function JoystickStage({ engine }: StoryProps) {
     if (d === undefined) return
     e.preventDefault()
     const by = KEY_STEP * (e.shiftKey ? 4 : 1)
-    setAt({ x: clampUnit(at.x + d[0]! * by), y: clampUnit(at.y + d[1]! * by) })
+    byHand({
+      x: clampUnit(at.x + d[0]! * by),
+      y: clampUnit(at.y + d[1]! * by),
+    })
   }
 
   return (
@@ -171,6 +199,7 @@ export function JoystickPanel(props: StoryProps) {
         value={chosen}
         onChange={i => setChosen(i)}
       />
+      <LoopButton loop={recorderFor(engine)} of="joystick" />
       <label className={styles.fader}>
         Disc
         <input

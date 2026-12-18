@@ -1,6 +1,8 @@
 import { useState } from 'react'
 
+import { useGestureLoop } from './gestureLoop'
 import styles from './lab.module.css'
+import { LoopButton } from './LoopButton'
 
 import type { ControlKey } from '../core/controls'
 import type { KeyboardEvent, PointerEvent } from 'react'
@@ -54,10 +56,20 @@ export function XYPad({
 }) {
   const [held, setHeld] = useState(false)
   const [touched, setTouched] = useState(false)
+  const loop = useGestureLoop(h =>
+    onMove({ x: valueAt(x, h.x), y: valueAt(y, h.y) }),
+  )
+
+  // Every move of the hand goes to the recorder as well, as a share of each
+  // axis, so a recorded move plays back on whatever this pad steers next.
+  const byHand = (to: PadPoint) => {
+    loop.hand({ x: along(x, to.x), y: along(y, to.y) })
+    onMove(to)
+  }
 
   const point = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
-    onMove({
+    byHand({
       x: valueAt(x, (e.clientX - r.left) / r.width),
       y: valueAt(y, 1 - (e.clientY - r.top) / r.height),
     })
@@ -77,53 +89,56 @@ export function XYPad({
           value + d * by * axis.step * Math.sign(axis.max - axis.min),
         ),
       )
-    onMove({ x: step(x, at.x, arrow[0]), y: step(y, at.y, arrow[1]) })
+    byHand({ x: step(x, at.x, arrow[0]), y: step(y, at.y, arrow[1]) })
   }
 
   return (
-    <div
-      className={styles.pad}
-      role="slider"
-      aria-roledescription="pad"
-      tabIndex={0}
-      aria-label={label}
-      aria-valuemin={Math.min(x.min, x.max)}
-      aria-valuemax={Math.max(x.min, x.max)}
-      aria-valuenow={at.x}
-      aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
-      data-touched={touched}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        setHeld(true)
-        setTouched(true)
-        point(e)
-      }}
-      onPointerMove={e => {
-        if (held) point(e)
-      }}
-      onPointerUp={() => setHeld(false)}
-      onPointerCancel={() => setHeld(false)}
-      onKeyDown={nudge}
-    >
-      <span className={styles.axis} data-edge="top">
-        {y.high}
-      </span>
-      <span className={styles.axis} data-edge="bottom">
-        {y.low}
-      </span>
-      <span className={styles.axis} data-edge="left">
-        {x.low}
-      </span>
-      <span className={styles.axis} data-edge="right">
-        {x.high}
-      </span>
-      <span
-        className={styles.puck}
-        style={{
-          left: `${along(x, at.x) * 100}%`,
-          top: `${(1 - along(y, at.y)) * 100}%`,
+    <>
+      <div
+        className={styles.pad}
+        role="slider"
+        aria-roledescription="pad"
+        tabIndex={0}
+        aria-label={label}
+        aria-valuemin={Math.min(x.min, x.max)}
+        aria-valuemax={Math.max(x.min, x.max)}
+        aria-valuenow={at.x}
+        aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
+        data-touched={touched}
+        onPointerDown={e => {
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setHeld(true)
+          setTouched(true)
+          point(e)
         }}
-      />
-    </div>
+        onPointerMove={e => {
+          if (held) point(e)
+        }}
+        onPointerUp={() => setHeld(false)}
+        onPointerCancel={() => setHeld(false)}
+        onKeyDown={nudge}
+      >
+        <span className={styles.axis} data-edge="top">
+          {y.high}
+        </span>
+        <span className={styles.axis} data-edge="bottom">
+          {y.low}
+        </span>
+        <span className={styles.axis} data-edge="left">
+          {x.low}
+        </span>
+        <span className={styles.axis} data-edge="right">
+          {x.high}
+        </span>
+        <span
+          className={styles.puck}
+          style={{
+            left: `${along(x, at.x) * 100}%`,
+            top: `${(1 - along(y, at.y)) * 100}%`,
+          }}
+        />
+      </div>
+      <LoopButton loop={loop} of={label} />
+    </>
   )
 }
