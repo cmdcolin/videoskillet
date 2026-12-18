@@ -1,3 +1,4 @@
+import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 import type { Ears } from './aerial'
 import type { Picture } from './useLabEngine'
@@ -30,6 +31,12 @@ export interface Story {
     url: string
     credit: { title: string; author: string; url: string }
   }
+  // The controls the experiment edits, by name or by a prefix ending in `*`.
+  // It writes only these, so it never resets what another experiment set up.
+  owns: readonly string[]
+  // What its circuit has to have to work at all, put back each time the
+  // reader comes back to it. The rest of its look is set up the first time.
+  needs?: Partial<Controls>
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }

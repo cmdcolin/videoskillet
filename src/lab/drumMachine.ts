@@ -262,6 +262,10 @@ export function useDrumMachine(engine: Engine, level: number) {
     kick: () => Math.min(engine.audioState.hit, 1),
     // One key per sound: a press starts that sound and stops the others, and
     // a second press stops it. The file key needs a file first (`openOwn`).
+    stop: () => {
+      quiet()
+      setPlaying(null)
+    },
     toggleTrack: (i: number) => {
       if (playing === i) {
         quiet()

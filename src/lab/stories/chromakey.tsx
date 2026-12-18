@@ -512,13 +512,6 @@ function StorePad({
 
 export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
-  useEffect(
-    () => () => {
-      placed.h = 0
-      placed.v = 0
-    },
-    [],
-  )
   const deck = useDeckB()
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
   const [backing, setBacking] = useState<Backing | null>(null)
@@ -538,7 +531,10 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
         name="chromakey"
         start={backing === null ? START : { ...START, ...keyedTo(backing) }}
         resets={RESETS}
-        adapt={withPlace}
+        adapt={controls => {
+          const { bHPosUs, bVPosLines } = engine.getControls()
+          return { ...controls, bHPosUs, bVPosLines }
+        }}
       >
         <PatchBench>
           {patchBench => (
@@ -590,16 +586,6 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
 const ACTIVE_US = 52.66
 const ACTIVE_LINES = 480
 
-// Where the reader has dragged deck B to. The picture and the panel both write
-// the keyer's board, so the panel lays this over every board it writes.
-const placed = { h: 0, v: 0 }
-
-const withPlace = (controls: Controls) => ({
-  ...controls,
-  bHPosUs: placed.h,
-  bVPosLines: placed.v,
-})
-
 // Dragging the picture turns the genlock's H and V phase, so deck B and its key
 // move together across the house raster and the frame store keeps every place
 // the dancer has been. A double click brings deck B home.
@@ -607,18 +593,16 @@ export function ChromakeyStage({ engine }: StoryProps) {
   const held = useRef<{ x: number; y: number; h: number; v: number } | null>(
     null,
   )
-  const place = (h: number, v: number) => {
-    placed.h = h
-    placed.v = v
+  const place = (h: number, v: number) =>
     engine.applyControls({ bHPosUs: h, bVPosLines: v })
-  }
   return (
     <div
       className={styles.dragStage}
       aria-label="Drag deck B"
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId)
-        held.current = { x: e.clientX, y: e.clientY, ...placed }
+        const { bHPosUs, bVPosLines } = engine.getControls()
+        held.current = { x: e.clientX, y: e.clientY, h: bHPosUs, v: bVPosLines }
       }}
       onPointerMove={e => {
         const from = held.current

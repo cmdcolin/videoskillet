@@ -278,6 +278,39 @@ describe('the session', () => {
     expect(onTheSet()).toMatch(/B\s*ribbon/)
   })
 
+  const settled = () => act(() => new Promise(r => setTimeout(r, 0)))
+
+  test('keeps the key, its ghosts and the dragged dancer through feedback and the dirty mixer', async () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    await settled()
+    lab.engine?.applyControls({ bHPosUs: 12 })
+    for (const hash of [
+      '#story=feedback',
+      '#story=dirtymixer',
+      '#story=chromakey',
+    ]) {
+      navigate(hash)
+      await settled()
+    }
+    const board = lab.engine?.getControls()
+    expect(board?.bKey).toBe(1)
+    expect(board?.bKeyFill).toBe(2)
+    expect(board?.bHPosUs).toBe(12)
+    expect(board?.bGenlock).toBe(1)
+    expect(onTheSet()).toMatch(/B\s*ribbon/)
+  })
+
+  test('opening feedback over the key leaves the keyer alone', async () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    await settled()
+    navigate('#story=feedback')
+    await settled()
+    expect(lab.engine?.getControls().bKey).toBe(1)
+    expect(lab.engine?.getControls().bKeyFill).toBe(2)
+  })
+
   test('mounts only the experiment on screen', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)

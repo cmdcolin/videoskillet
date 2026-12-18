@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { CochannelBends } from '../../ui/LabDiagram'
 import { aimed, keyedUp, passed, PIRATE_START } from '../cochannel'
@@ -28,6 +28,18 @@ export function PiratePanel(props: StoryProps) {
   }
 
   const deck = useDeckB()
+  // The reader's picture goes back to A when the pirate is left.
+  const sending = own !== null && own !== undefined
+  const setDeck = useRef(deck.set)
+  useEffect(() => {
+    setDeck.current = deck.set
+  })
+  useEffect(
+    () => () => {
+      if (sending) setDeck.current(null)
+    },
+    [sending],
+  )
   useEffect(() => {
     if (own !== null && own !== undefined)
       deck.set({ kind: 'picture', picture: own })

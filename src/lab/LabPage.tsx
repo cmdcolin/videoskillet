@@ -99,16 +99,19 @@ function WithDrums({
   engine,
   level,
   onSound,
+  onStop,
   children,
 }: {
   engine: Engine
   level: number
   onSound: (name: string | null) => void
+  onStop: (stop: () => void) => void
   children: (drums: Drums) => ReactNode
 }) {
   const drums = useDrumMachine(engine, level)
   const name = soundName(drums)
   useEffect(() => onSound(name), [name, onSound])
+  useEffect(() => onStop(drums.stop))
   return children(drums)
 }
 
@@ -136,12 +139,16 @@ export function LabPage() {
     shownId.current = story.id
   }, [story.id])
   const [session] = useState(() => new Session())
-  if (engine !== null) session.attach(engine)
+  if (engine !== null) {
+    session.attach(engine)
+    session.open(story, retries[story.id] ?? 0)
+  }
   const { deck, setVideo, setCutout } = useDeckBState()
   // The experiments the reader has opened. One that brings its own picture
   // puts it on the set the first time it is opened.
   const Panel = story.Panel
   const [sound, setSound] = useState<string | null>(null)
+  const stopSound = useRef(() => {})
   const [seen, setSeen] = useState<readonly string[]>([story.id])
   const [backdrop, setBackdrop] = useState(() => backdropOf(story))
   const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
@@ -282,6 +289,14 @@ export function LabPage() {
     document.title = `${story.name} · videoskillet lab`
   }, [story.name])
 
+  // The experiment on screen has mounted and written what it sets up; what it
+  // writes from here on is the reader's.
+  const openKey = `${story.id}-${retries[story.id] ?? 0}`
+  useEffect(() => {
+    const timer = setTimeout(() => session.settle(), 0)
+    return () => clearTimeout(timer)
+  }, [openKey, session])
+
   const open = (id: string) => {
     if (seen.includes(id)) return
     setSeen(ids => [...ids, id])
@@ -300,6 +315,11 @@ export function LabPage() {
     stopGlides()
     session.startOver()
     deck.set(null)
+    stopSound.current()
+    own.station()
+    setRods(EARS_HOME)
+    setSeen([story.id])
+    setBackdrop(backdropOf(story))
     flushParams()
     forgetStories()
     history.replaceState(null, '', bareStoryHash(story.id))
@@ -499,7 +519,7 @@ export function LabPage() {
                   {engine !== null && story.Stage !== undefined ? (
                     <story.Stage
                       key={`${story.id}-${retries[story.id] ?? 0}`}
-                      engine={session.editorFor(story.id)}
+                      engine={session.editorFor(story)}
                       showPicture={show}
                       channel={channel}
                       ears={ears}
@@ -550,13 +570,16 @@ export function LabPage() {
                     engine={engine}
                     level={on ? 1 : 0}
                     onSound={setSound}
+                    onStop={stop => {
+                      stopSound.current = stop
+                    }}
                   >
                     {drums => (
                       <DrumsContext value={drums}>
                         <DeckBContext value={deck}>
                           <Panel
                             key={`${story.id}-${retries[story.id] ?? 0}-panel`}
-                            engine={session.editorFor(story.id)}
+                            engine={session.editorFor(story)}
                             showPicture={show}
                             channel={channel}
                             ears={ears}
