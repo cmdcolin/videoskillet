@@ -1,8 +1,19 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { JoystickPanel, JoystickStage } from './joystick'
+
+vi.mock('../techno', () => ({
+  technoLoop: () => Promise.resolve('blob:techno'),
+  breakbeatLoop: () => Promise.resolve('blob:break'),
+  bassHit: () => Promise.resolve('blob:hit'),
+}))
+
+beforeEach(() => {
+  vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
+  vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+})
 
 afterEach(() => {
   vi.useRealTimers()
@@ -110,5 +121,30 @@ describe('the video synth joystick', () => {
     fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 500 })
     frames(10)
     expect(engine.getControls().synthAHz).toBeCloseTo(30 * Math.sqrt(8))
+  })
+
+  test('throws the stick on each kick once the beat is on', () => {
+    fakeFrames()
+    const engine = open()
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+    fireEvent.click(screen.getByRole('button', { name: 'Throw on the beat' }))
+    expect(play).toHaveBeenCalled()
+    const audio = engine.audioState as { hit: number }
+    const still = engine.getControls().synthAHz
+    frames(5)
+    expect(engine.getControls().synthAHz).toBe(still)
+    audio.hit = 1
+    frames(10)
+    expect(engine.getControls().synthAHz).not.toBeCloseTo(still)
+    expect(stick().dataset.flying).toBe('true')
+  })
+
+  test('leaves the stick alone on a kick while the beat is off', () => {
+    fakeFrames()
+    const engine = open()
+    const still = engine.getControls().synthAHz
+    ;(engine.audioState as { hit: number }).hit = 1
+    frames(10)
+    expect(engine.getControls().synthAHz).toBe(still)
   })
 })

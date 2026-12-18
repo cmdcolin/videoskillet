@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { OWN, withDrums } from '../drumMachine'
 import { createGestureLoop } from '../gestureLoop'
-import { numberCodec, pointCodec, slugCodec } from '../hashParams'
+import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, wear } from '../looks'
@@ -12,6 +13,7 @@ import { useHashState } from '../useHashState'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
+import type { Drums } from '../drumMachine'
 import type { GestureLoop } from '../gestureLoop'
 import type { StoryProps } from '../story'
 import type { KeyboardEvent, PointerEvent } from 'react'
@@ -186,6 +188,7 @@ const clampUnit = (v: number) => Math.min(1, Math.max(-1, v))
 
 const AT = pointCodec(numberCodec(-1, 1), numberCodec(-1, 1))
 const PATCH = slugCodec(PATCHES.map(p => p.slug))
+const BEAT = flagCodec
 
 // A thrown stick keeps the hand's speed, in half picture widths a second, and
 // bounces off the edges of its travel. It loses a little at each bounce and a
@@ -198,6 +201,11 @@ const THROW = {
   dragPerS: 0.35,
   sampleMs: 80,
 }
+
+// A kick throws the stick at this speed in a direction picked at random, on
+// top of the speed it already has. The onset envelope has to rise past `on`
+// to count as a kick and fall back under `off` before the next one counts.
+const KICK = { speed: 2.4, on: 0.6, off: 0.3 }
 
 // Seconds since the last frame. A frame's timestamp can come before the clock
 // read that started the animation, and a long stall is taken as one frame.
@@ -218,12 +226,14 @@ interface Stick {
   patch: number
   at: { x: number; y: number }
   loop: GestureLoop
+  // Throws the stick by this velocity; the stage sets it while it is shown.
+  push?: (vx: number, vy: number) => void
 }
 const sticks = new WeakMap<Engine, Stick>()
 const stickFor = (engine: Engine) => {
   const found = sticks.get(engine)
   if (found !== undefined) return found
-  const made = { patch: 0, at: HOME, loop: createGestureLoop() }
+  const made: Stick = { patch: 0, at: HOME, loop: createGestureLoop() }
   sticks.set(engine, made)
   return made
 }
@@ -255,9 +265,18 @@ export function JoystickStage({ engine }: StoryProps) {
     return () => loop.stop()
   }, [loop, setAt])
 
+  // The stick in flight, which a throw starts and a kick adds speed to.
+  const flight = useRef<{
+    x: number
+    y: number
+    vx: number
+    vy: number
+  } | null>(null)
+
   const land = () => {
     cancelAnimationFrame(fling.current)
     fling.current = 0
+    flight.current = null
     setFlying(false)
   }
   useEffect(() => () => cancelAnimationFrame(fling.current), [])
@@ -267,10 +286,50 @@ export function JoystickStage({ engine }: StoryProps) {
     setAt(to)
   }
 
+  // The flight goes through the recorder like the hand does, so a recorded
+  // throw plays back, and a loop set playing takes the stick back from it.
+  const launch = (from: { x: number; y: number }, vx: number, vy: number) => {
+    const going = flight.current
+    if (going !== null) {
+      going.vx += vx
+      going.vy += vy
+      return
+    }
+    const f = { ...from, vx, vy }
+    flight.current = f
+    let last = performance.now()
+    setFlying(true)
+    fling.current = requestAnimationFrame(function fly(now) {
+      if (loop.state === 'playing') {
+        land()
+        return
+      }
+      const step = frameStep(now, last)
+      last = now
+      const drag = Math.exp(-THROW.dragPerS * step)
+      const across = reflect(f.x + f.vx * drag * step, f.vx * drag)
+      const down = reflect(f.y + f.vy * drag * step, f.vy * drag)
+      f.x = across.p
+      f.vx = across.v
+      f.y = down.p
+      f.vy = down.v
+      byHand({ x: f.x, y: f.y })
+      if (Math.hypot(f.vx, f.vy) < THROW.stopSpeed) land()
+      else fling.current = requestAnimationFrame(fly)
+    })
+  }
+
+  useEffect(() => {
+    stick.push = (vx, vy) => {
+      if (!held && loop.state !== 'playing') launch(stick.at, vx, vy)
+    }
+    return () => {
+      stick.push = undefined
+    }
+  })
+
   // Letting go mid-move throws the stick; a hand that stopped before letting
-  // go leaves it where it is. The flight goes through the recorder like the
-  // hand does, so a recorded throw plays back, and a loop set playing takes
-  // the stick back from it.
+  // go leaves it where it is.
   const throwFrom = (t: number) => {
     const moves = trail.current
     trail.current = []
@@ -283,36 +342,12 @@ export function JoystickStage({ engine }: StoryProps) {
     if (a === undefined || b.t - a.t > 2 * THROW.sampleMs) return
     const dt = (b.t - a.t) / 1000
     if (dt <= 0) return
-    let vx = (b.x - a.x) / dt
-    let vy = (b.y - a.y) / dt
+    const vx = (b.x - a.x) / dt
+    const vy = (b.y - a.y) / dt
     const speed = Math.hypot(vx, vy)
     if (speed < THROW.minSpeed) return
     const k = Math.min(1, THROW.maxSpeed / speed)
-    vx *= k
-    vy *= k
-    let { x, y } = b
-    let last = performance.now()
-    setFlying(true)
-    fling.current = requestAnimationFrame(function fly(now) {
-      if (loop.state === 'playing') {
-        land()
-        return
-      }
-      const step = frameStep(now, last)
-      last = now
-      const drag = Math.exp(-THROW.dragPerS * step)
-      vx *= drag
-      vy *= drag
-      const across = reflect(x + vx * step, vx)
-      const down = reflect(y + vy * step, vy)
-      x = across.p
-      vx = across.v
-      y = down.p
-      vy = down.v
-      byHand({ x, y })
-      if (Math.hypot(vx, vy) < THROW.stopSpeed) land()
-      else fling.current = requestAnimationFrame(fly)
-    })
+    launch(b, vx * k, vy * k)
   }
 
   const point = (e: PointerEvent<HTMLDivElement>) => {
@@ -381,11 +416,55 @@ export function JoystickStage({ engine }: StoryProps) {
   )
 }
 
-export function JoystickPanel(props: StoryProps) {
-  const { engine } = props
+// Watches the sound's onset envelope while `on`, and calls `kicked` once on
+// each kick.
+function useKicks(drums: Drums, on: boolean, kicked: () => void) {
+  const { wired, kick } = drums
+  const heard = useRef(kicked)
+  useEffect(() => {
+    heard.current = kicked
+  })
+  useEffect(() => {
+    if (!on || !wired) return undefined
+    let frame = 0
+    let armed = true
+    const tick = () => {
+      const level = kick()
+      if (armed && level > KICK.on) {
+        armed = false
+        heard.current()
+      } else if (level < KICK.off) armed = true
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [on, wired])
+}
+
+export const JoystickPanel = withDrums(function JoystickBooth(
+  props: StoryProps & { drums: Drums },
+) {
+  const { engine, drums } = props
   const [chosen, setChosen] = useHashState('patch', PATCH, 0)
+  const [beat, setBeat] = useHashState('beat', BEAT, false)
   const stick = stickFor(engine)
   const playing = PATCHES[chosen]!
+
+  useKicks(drums, beat, () => {
+    const a = Math.random() * 2 * Math.PI
+    stick.push?.(KICK.speed * Math.cos(a), KICK.speed * Math.sin(a))
+  })
+
+  // Turning the beat on with the sound off starts the sound the page last
+  // played, so one press sets the stick going.
+  const toggleBeat = () => {
+    if (!beat && drums.playing === null)
+      drums.toggleTrack(
+        drums.chosen === OWN && drums.ownName === '' ? 0 : drums.chosen,
+      )
+    setBeat(!beat)
+  }
 
   // A whack knocks the stick, so the patch's two knobs jump and spring back.
   useJolt(
@@ -412,7 +491,18 @@ export function JoystickPanel(props: StoryProps) {
         onChange={i => setChosen(i)}
       />
       <p className={styles.stickHint}>{playing.hint}</p>
-      <LoopButton loop={stick.loop} of="joystick" />
+      <div className={styles.stickButtons}>
+        <button
+          type="button"
+          className={styles.loopButton}
+          aria-pressed={beat}
+          data-state={beat ? 'playing' : 'idle'}
+          onClick={toggleBeat}
+        >
+          Throw on the beat
+        </button>
+        <LoopButton loop={stick.loop} of="joystick" />
+      </div>
     </div>
   )
-}
+})

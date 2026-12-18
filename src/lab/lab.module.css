@@ -1524,3 +1524,10 @@
 .onSet[aria-pressed='false'] {
   color: var(--fg4);
 }
+
+/* The joystick's beat and recorder buttons, side by side. */
+.stickButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
