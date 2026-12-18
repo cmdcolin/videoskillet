@@ -38,6 +38,9 @@ const CHANNELS = [
       'commons:Mama_Cax_at_Chromat_AW19_Climatic.webm@0+27=Chromat runway',
       'commons:ARTIFACTS_-_Fashion_Film.webm@30+30=Fashion film: portraits',
       'commons:ARTIFACTS_-_Fashion_Film.webm@0+30=Fashion film: opening',
+      'FashionH1940=Fashion Horizons (1940)',
+      'Aristocr1940=Aristocrats of Fashion (1940)',
+      'Patternf1948=Pattern for Smartness (1948)',
     ],
   },
   // Lava, fire and fireworks, filmed from 2007 to 2026.
@@ -51,6 +54,10 @@ const CHANNELS = [
       'commons:Theyyam_-_Kandanarkelan.webm=Theyyam fire ritual',
       'commons:Feuer.webm=Bonfire',
       'commons:Alaskan_Aurora_Time_Lapse_(SVS15077).webm@0+24=Alaskan aurora',
+      'fireplace::FireplaceGlenLakeMi.11-06-07_512kb.mp4=Fireplace',
+      'SF105::SF105_512kb.mp4=Lava flowing into the ocean',
+      'burningcar::burning car.mp4=Burning car, 1955',
+      'las-vegas-strip-at-night-may-1980::Las Vegas Strip At Night May (1980).ia.mp4=Las Vegas Strip, 1980',
     ],
   },
 ]
@@ -277,7 +284,8 @@ for (const channel of CHANNELS) {
       cuts.push({ show: id, base: `${HOSTED}${id}-${nth}`, label })
       continue
     }
-    const [id, named] = entry.split('::')
+    const [archive, shownAs] = entry.split('=')
+    const [id, named] = archive.split('::')
     const m = await meta(id)
     const file = original(id, m.files, named)
     const remote = `https://archive.org/download/${id}/${encodeURIComponent(file.name)}`
@@ -318,7 +326,14 @@ for (const channel of CHANNELS) {
           encode(download ? fetched : remote, start, cut, base)
         })
       }
-      cuts.push({ show: id, base: `${HOSTED}${name}` })
+      cuts.push({
+        show: id,
+        base: `${HOSTED}${name}`,
+        label:
+          shownAs === undefined || starts.length === 1
+            ? shownAs
+            : `${shownAs}, part ${k + 1}`,
+      })
     }
     rmSync(fetched, { force: true })
   }

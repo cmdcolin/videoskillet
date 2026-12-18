@@ -38,6 +38,31 @@
           "show": "commons-artifacts-fashion-film",
           "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-2",
           "label": "Fashion film: opening"
+        },
+        {
+          "show": "FashionH1940",
+          "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-1",
+          "label": "Fashion Horizons (1940), part 1"
+        },
+        {
+          "show": "FashionH1940",
+          "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-2",
+          "label": "Fashion Horizons (1940), part 2"
+        },
+        {
+          "show": "Aristocr1940",
+          "base": "https://myloveydove.com/videoskillet/lab/aristocr1940-1",
+          "label": "Aristocrats of Fashion (1940)"
+        },
+        {
+          "show": "Patternf1948",
+          "base": "https://myloveydove.com/videoskillet/lab/patternf1948-1",
+          "label": "Pattern for Smartness (1948), part 1"
+        },
+        {
+          "show": "Patternf1948",
+          "base": "https://myloveydove.com/videoskillet/lab/patternf1948-2",
+          "label": "Pattern for Smartness (1948), part 2"
         }
       ]
     },
@@ -78,6 +103,26 @@
           "show": "commons-alaskan-aurora-time-lapse-svs15077-",
           "base": "https://myloveydove.com/videoskillet/lab/commons-alaskan-aurora-time-lapse-svs15077--1",
           "label": "Alaskan aurora"
+        },
+        {
+          "show": "fireplace",
+          "base": "https://myloveydove.com/videoskillet/lab/fireplace-fireplaceglenlakemi-11-06-07-512kb-1",
+          "label": "Fireplace"
+        },
+        {
+          "show": "SF105",
+          "base": "https://myloveydove.com/videoskillet/lab/sf105-sf105-512kb-1",
+          "label": "Lava flowing into the ocean"
+        },
+        {
+          "show": "burningcar",
+          "base": "https://myloveydove.com/videoskillet/lab/burningcar-burning-car-1",
+          "label": "Burning car, 1955"
+        },
+        {
+          "show": "las-vegas-strip-at-night-may-1980",
+          "base": "https://myloveydove.com/videoskillet/lab/las-vegas-strip-at-night-may-1980-las-vegas-strip-at-night-may-1980-ia-1",
+          "label": "Las Vegas Strip, 1980"
         }
       ]
     }
@@ -106,6 +151,24 @@
       "creator": "Tiffany Frances",
       "licence": "CC BY 3.0",
       "url": "https://commons.wikimedia.org/wiki/File:ARTIFACTS_-_Fashion_Film.webm"
+    },
+    "FashionH1940": {
+      "title": "Fashion Horizons",
+      "creator": "Donahue (Harry D.)",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/FashionH1940"
+    },
+    "Aristocr1940": {
+      "title": "Aristocrats of Fashion",
+      "creator": "Reed (Roland) Productions",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Aristocr1940"
+    },
+    "Patternf1948": {
+      "title": "Pattern for Smartness",
+      "creator": "Hartley Productions",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/Patternf1948"
     },
     "commons-007-volcano-eruption-of-litli-hr-tur-in-iceland-in-2023-video-by-giles-laurent": {
       "title": "007 Volcano eruption of Litli-Hrútur in Iceland in 2023 Video by Giles Laurent",
@@ -148,6 +211,30 @@
       "creator": "NASA's Scientific Visualization Studio - Amentum Services, Inc./Mike Toillion",
       "licence": "Public domain",
       "url": "https://commons.wikimedia.org/wiki/File:Alaskan_Aurora_Time_Lapse_(SVS15077).webm"
+    },
+    "fireplace": {
+      "title": "fireplace",
+      "creator": "Unknown",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/fireplace"
+    },
+    "SF105": {
+      "title": "Hot Lava Flows Into The Ocean (Standard 4:3)",
+      "creator": "Art Carter",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/SF105"
+    },
+    "burningcar": {
+      "title": "Burning car on side of road in Minnesota, circa 1955",
+      "creator": "Arden Gunderson",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/burningcar"
+    },
+    "las-vegas-strip-at-night-may-1980": {
+      "title": "Las Vegas Strip At Night May (1980) : Kodak 35mm Film Reel 4K.",
+      "creator": "Las Vegas",
+      "licence": "Public domain",
+      "url": "https://archive.org/details/las-vegas-strip-at-night-may-1980"
     }
   }
 }
