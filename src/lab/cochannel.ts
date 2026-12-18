@@ -24,6 +24,9 @@ export const PIRATE_START: Controls = {
   bRollLps: 0.05,
   bDetuneHz: 15,
   rfCochannelDriftKHz: 1.5,
+  // The set's colour knob turned well up, so the film's colour shows
+  // through the bars and turns over between them.
+  chromaGain: 2.2,
 }
 
 // The second carrier's gain through the ears over the station's.
