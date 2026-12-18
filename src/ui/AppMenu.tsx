@@ -242,6 +242,14 @@ export function AppMenu(props: {
             closes={id}
             onClick={() => location.assign(publicUrl('cam/'))}
           />
+          <MenuItem
+            icon="⚗"
+            label="lab"
+            hint=""
+            title="small TVs to play with: a feedback loop, a chroma key, a dirty mixer and a pirate transmitter, all on one set"
+            closes={id}
+            onClick={() => location.assign(publicUrl('lab/'))}
+          />
           <div className={popoverStyles.menuSep} />
           {/* The other half of the frame-lock row above: this is where a
               stutter gets noticed, and the readout badges the divisor the loop

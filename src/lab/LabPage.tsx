@@ -362,7 +362,8 @@ export function LabPage() {
               </button>
             </div>
             <p className={styles.lede}>
-              Standalone uses of the videoskillet engine.
+              Every experiment works on the same set, so what you build in one
+              stays on for the next.
             </p>
             <div id="lab-stories" className={styles.groups} data-open={menu}>
               {GROUPS.map(group => (
