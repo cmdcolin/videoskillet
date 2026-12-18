@@ -25,28 +25,19 @@
       "number": 4,
       "cuts": [
         {
-          "show": "FashionH1940",
-          "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-1"
-        },
-        {
-          "show": "FashionH1940",
-          "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-2"
-        },
-        {
-          "show": "Aristocr1940",
-          "base": "https://myloveydove.com/videoskillet/lab/aristocr1940-1"
-        },
-        {
-          "show": "Patternf1948",
-          "base": "https://myloveydove.com/videoskillet/lab/patternf1948-1"
-        },
-        {
-          "show": "Patternf1948",
-          "base": "https://myloveydove.com/videoskillet/lab/patternf1948-2"
+          "show": "commons-mama-cax-at-chromat-aw19-climatic",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-mama-cax-at-chromat-aw19-climatic-1",
+          "label": "Chromat runway"
         },
         {
           "show": "commons-artifacts-fashion-film",
-          "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-1"
+          "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-1",
+          "label": "Fashion film: portraits"
+        },
+        {
+          "show": "commons-artifacts-fashion-film",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-2",
+          "label": "Fashion film: opening"
         }
       ]
     },
@@ -54,28 +45,39 @@
       "number": 5,
       "cuts": [
         {
-          "show": "fireplace",
-          "base": "https://myloveydove.com/videoskillet/lab/fireplace-fireplaceglenlakemi-11-06-07-512kb-1"
+          "show": "commons-007-volcano-eruption-of-litli-hr-tur-in-iceland-in-2023-video-by-giles-laurent",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-007-volcano-eruption-of-litli-hr-tur-in-iceland-in-2023-video-by-giles-laurent-1",
+          "label": "Iceland lava lake from a drone"
         },
         {
-          "show": "commons-feuer",
-          "base": "https://myloveydove.com/videoskillet/lab/commons-feuer-1"
+          "show": "commons-erta-ale-volcano-ethiopia",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-erta-ale-volcano-ethiopia-1",
+          "label": "Erta Ale lava lake"
+        },
+        {
+          "show": "commons-halema-uma-u-lava-lake-usgs-multimediafile-1585",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-halema-uma-u-lava-lake-usgs-multimediafile-1585-1",
+          "label": "Kīlauea lava crust"
+        },
+        {
+          "show": "commons-close-up-fireworks-during-lunar-new-year-celebration-in-zhongshan-china-2026",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-close-up-fireworks-during-lunar-new-year-celebration-in-zhongshan-china-2026-1",
+          "label": "Fireworks overhead"
         },
         {
           "show": "commons-theyyam-kandanarkelan",
-          "base": "https://myloveydove.com/videoskillet/lab/commons-theyyam-kandanarkelan-1"
+          "base": "https://myloveydove.com/videoskillet/lab/commons-theyyam-kandanarkelan-1",
+          "label": "Theyyam fire ritual"
         },
         {
-          "show": "SF105",
-          "base": "https://myloveydove.com/videoskillet/lab/sf105-sf105-512kb-1"
+          "show": "commons-feuer",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-feuer-1",
+          "label": "Bonfire"
         },
         {
-          "show": "burningcar",
-          "base": "https://myloveydove.com/videoskillet/lab/burningcar-burning-car-1"
-        },
-        {
-          "show": "las-vegas-strip-at-night-may-1980",
-          "base": "https://myloveydove.com/videoskillet/lab/las-vegas-strip-at-night-may-1980-las-vegas-strip-at-night-may-1980-ia-1"
+          "show": "commons-alaskan-aurora-time-lapse-svs15077-",
+          "base": "https://myloveydove.com/videoskillet/lab/commons-alaskan-aurora-time-lapse-svs15077--1",
+          "label": "Alaskan aurora"
         }
       ]
     }
@@ -93,23 +95,11 @@
       "licence": "Public domain",
       "url": "https://archive.org/details/NightOfTheLivingDead1968-Restored"
     },
-    "FashionH1940": {
-      "title": "Fashion Horizons",
-      "creator": "Donahue (Harry D.)",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/FashionH1940"
-    },
-    "Aristocr1940": {
-      "title": "Aristocrats of Fashion",
-      "creator": "Reed (Roland) Productions",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/Aristocr1940"
-    },
-    "Patternf1948": {
-      "title": "Pattern for Smartness",
-      "creator": "Hartley Productions",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/Patternf1948"
+    "commons-mama-cax-at-chromat-aw19-climatic": {
+      "title": "Mama Cax at Chromat AW19 Climatic",
+      "creator": "CHROMAT",
+      "licence": "CC BY-SA 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Mama_Cax_at_Chromat_AW19_Climatic.webm"
     },
     "commons-artifacts-fashion-film": {
       "title": "ARTIFACTS - Fashion Film",
@@ -117,17 +107,29 @@
       "licence": "CC BY 3.0",
       "url": "https://commons.wikimedia.org/wiki/File:ARTIFACTS_-_Fashion_Film.webm"
     },
-    "fireplace": {
-      "title": "fireplace",
-      "creator": "Unknown",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/fireplace"
-    },
-    "commons-feuer": {
-      "title": "Feuer",
-      "creator": "Brützlschnätz",
+    "commons-007-volcano-eruption-of-litli-hr-tur-in-iceland-in-2023-video-by-giles-laurent": {
+      "title": "007 Volcano eruption of Litli-Hrútur in Iceland in 2023 Video by Giles Laurent",
+      "creator": "Giles Laurent",
       "licence": "CC BY-SA 4.0",
-      "url": "https://commons.wikimedia.org/wiki/File:Feuer.webm"
+      "url": "https://commons.wikimedia.org/wiki/File:007_Volcano_eruption_of_Litli-Hr%C3%BAtur_in_Iceland_in_2023_Video_by_Giles_Laurent.webm"
+    },
+    "commons-erta-ale-volcano-ethiopia": {
+      "title": "Erta Ale Volcano, Ethiopia",
+      "creator": "Alton Chang",
+      "licence": "CC BY 3.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Erta_Ale_Volcano,_Ethiopia.webm"
+    },
+    "commons-halema-uma-u-lava-lake-usgs-multimediafile-1585": {
+      "title": "Halemaʻumaʻu lava lake USGS multimediaFile-1585",
+      "creator": "United States Geological Survey",
+      "licence": "Public domain",
+      "url": "https://commons.wikimedia.org/wiki/File:Halema%CA%BBuma%CA%BBu_lava_lake_USGS_multimediaFile-1585.webm"
+    },
+    "commons-close-up-fireworks-during-lunar-new-year-celebration-in-zhongshan-china-2026": {
+      "title": "Close-up fireworks during Lunar New Year celebration in Zhongshan, China, 2026",
+      "creator": "JaydenChao",
+      "licence": "CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Close-up_fireworks_during_Lunar_New_Year_celebration_in_Zhongshan,_China,_2026.webm"
     },
     "commons-theyyam-kandanarkelan": {
       "title": "Theyyam - Kandanarkelan",
@@ -135,23 +137,17 @@
       "licence": "CC BY-SA 4.0",
       "url": "https://commons.wikimedia.org/wiki/File:Theyyam_-_Kandanarkelan.webm"
     },
-    "SF105": {
-      "title": "Hot Lava Flows Into The Ocean (Standard 4:3)",
-      "creator": "Art Carter",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/SF105"
+    "commons-feuer": {
+      "title": "Feuer",
+      "creator": "Brützlschnätz",
+      "licence": "CC BY-SA 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Feuer.webm"
     },
-    "burningcar": {
-      "title": "Burning car on side of road in Minnesota, circa 1955",
-      "creator": "Arden Gunderson",
+    "commons-alaskan-aurora-time-lapse-svs15077-": {
+      "title": "Alaskan Aurora Time Lapse (SVS15077)",
+      "creator": "NASA's Scientific Visualization Studio - Amentum Services, Inc./Mike Toillion",
       "licence": "Public domain",
-      "url": "https://archive.org/details/burningcar"
-    },
-    "las-vegas-strip-at-night-may-1980": {
-      "title": "Las Vegas Strip At Night May (1980) : Kodak 35mm Film Reel 4K.",
-      "creator": "Las Vegas",
-      "licence": "Public domain",
-      "url": "https://archive.org/details/las-vegas-strip-at-night-may-1980"
+      "url": "https://commons.wikimedia.org/wiki/File:Alaskan_Aurora_Time_Lapse_(SVS15077).webm"
     }
   }
 }

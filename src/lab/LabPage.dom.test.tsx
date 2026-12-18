@@ -274,13 +274,17 @@ describe('the picture row', () => {
     expect(checked('Fire and nature')).toBe('true')
   })
 
-  test('credits the clip on the set, and another one after Next clip', () => {
+  test('lists every clip on the station, and credits the one picked', () => {
     location.hash = '#story=feedback&show=fire'
     const { container } = render(<LabPage />)
     const clip = () => /Clip: [^,]+/.exec(container.textContent)?.[0]
     const before = clip()
     expect(before).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: 'Next clip' }))
+    const reel = within(screen.getByRole('radiogroup', { name: 'Clip' }))
+    const names = reel.getAllByRole('radio')
+    expect(names.length).toBeGreaterThan(1)
+    const other = names.find(n => n.getAttribute('aria-checked') !== 'true')
+    fireEvent.click(other!)
     expect(clip()).toBeDefined()
     expect(clip()).not.toBe(before)
   })
@@ -290,7 +294,7 @@ describe('the picture row', () => {
     render(<LabPage />)
     expect(checked('Nebula')).toBe('true')
     expect(screen.queryByRole('radio', { name: 'Fashion' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Next clip' })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Clip' })).toBeNull()
   })
 
   test('gives the pirate its own row, beside the station it jams', () => {

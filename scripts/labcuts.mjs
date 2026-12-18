@@ -30,27 +30,27 @@ const CHANNELS = [
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
   },
-  // Colour fashion films from 1940 to 1948, and a modern fashion film.
+  // Modern colour footage from Wikimedia Commons: a runway show and a fashion
+  // film. `=Name` is the name the clip goes under in the lab's clip list.
   {
     number: 4,
     shows: [
-      'FashionH1940',
-      'Aristocr1940',
-      'Patternf1948',
-      'commons:ARTIFACTS_-_Fashion_Film.webm@30+30',
+      'commons:Mama_Cax_at_Chromat_AW19_Climatic.webm@0+27=Chromat runway',
+      'commons:ARTIFACTS_-_Fashion_Film.webm@30+30=Fashion film: portraits',
+      'commons:ARTIFACTS_-_Fashion_Film.webm@0+30=Fashion film: opening',
     ],
   },
-  // Real fire and lights: a log fire, a bonfire, a Theyyam fire ritual, lava,
-  // a burnt-out car and the Las Vegas Strip at night.
+  // Lava, fire and fireworks, filmed from 2007 to 2026.
   {
     number: 5,
     shows: [
-      'fireplace::FireplaceGlenLakeMi.11-06-07_512kb.mp4',
-      'commons:Feuer.webm',
-      'commons:Theyyam_-_Kandanarkelan.webm',
-      'SF105::SF105_512kb.mp4',
-      'burningcar::burning car.mp4',
-      'las-vegas-strip-at-night-may-1980::Las Vegas Strip At Night May (1980).ia.mp4',
+      'commons:007_Volcano_eruption_of_Litli-Hrútur_in_Iceland_in_2023_Video_by_Giles_Laurent.webm@0+24=Iceland lava lake from a drone',
+      'commons:Erta_Ale_Volcano,_Ethiopia.webm@8+80=Erta Ale lava lake',
+      'commons:Halemaʻumaʻu_lava_lake_USGS_multimediaFile-1585.webm@6+34=Kīlauea lava crust',
+      'commons:Close-up_fireworks_during_Lunar_New_Year_celebration_in_Zhongshan,_China,_2026.webm@0+60=Fireworks overhead',
+      'commons:Theyyam_-_Kandanarkelan.webm=Theyyam fire ritual',
+      'commons:Feuer.webm=Bonfire',
+      'commons:Alaskan_Aurora_Time_Lapse_(SVS15077).webm@0+24=Alaskan aurora',
     ],
   },
 ]
@@ -235,29 +235,46 @@ for (const channel of CHANNELS) {
     // An item that holds several videos names the one to cut as `id::file`.
     if (entry.startsWith('commons:')) {
       // `commons:File_name.webm@start+length` cuts a stretch of a Commons file.
-      const [name, range] = entry.slice('commons:'.length).split('@')
+      const [spec, label] = entry.slice('commons:'.length).split('=')
+      const [name, range] = spec.split('@')
       const [from, span] = (range ?? '0.5+300').split('+').map(Number)
       const id = `commons-${slug(name.replace(/\.[^.]+$/, ''))}`
-      const base = join(outDir, `${id}-1`)
+      const nth = 1 + cuts.filter(c => c.show === id).length
+      const base = join(outDir, `${id}-${nth}`)
       const found = await commonsFile(name)
       shows[id] = found.show
       if (!existsSync(`${base}.h264.mp4`)) {
         const fetched = join(outDir, `source-${id}`)
         console.log(`${id}: ${name} from ${from}s for ${span}s`)
         await retried(id, async () => {
-          execFileSync('curl', [
-            '-fsSL',
-            '-A',
-            WIKIMEDIA['User-Agent'],
-            '-o',
-            fetched,
-            found.source,
-          ])
+          // The 480p copy Commons keeps is all the encode needs, and a 4K
+          // original takes minutes to download.
+          const small = found.source
+            .split('?')[0]
+            .replace(
+              /\/commons\/(\w\/\w\w)\/([^/]+)$/,
+              '/commons/transcoded/$1/$2/$2.480p.vp9.webm',
+            )
+          for (const url of [small, found.source]) {
+            try {
+              execFileSync('curl', [
+                '-fsSL',
+                '-A',
+                WIKIMEDIA['User-Agent'],
+                '-o',
+                fetched,
+                url,
+              ])
+              break
+            } catch (e) {
+              if (url === found.source) throw e
+            }
+          }
           encode(fetched, from, span, base)
         })
         rmSync(fetched, { force: true })
       }
-      cuts.push({ show: id, base: `${HOSTED}${id}-1` })
+      cuts.push({ show: id, base: `${HOSTED}${id}-${nth}`, label })
       continue
     }
     const [id, named] = entry.split('::')

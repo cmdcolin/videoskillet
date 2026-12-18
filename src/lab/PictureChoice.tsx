@@ -1,6 +1,6 @@
 import { ToggleButtonGroup } from '../ui/LabDiagram'
 import styles from './lab.module.css'
-import { SHOWS } from './shows'
+import { clipNames, SHOWS } from './shows'
 
 import type { OwnPicture, PictureFrom } from './ownPicture'
 import type { PictureKeys } from './pictureKeys'
@@ -21,22 +21,26 @@ export function PictureChoice({
   own,
   keys,
   station,
+  clip,
   loading,
   onStation,
-  onNext,
+  onClip,
 }: {
   story: Story
   own: OwnPicture
   keys: PictureKeys
   station: number
+  clip: number
   loading: boolean
   onStation: (station: number) => void
-  onNext: () => void
+  onClip: (clip: number) => void
 }) {
   const { backdrop } = story
   const second = story.ownOnB === true
   const before =
     backdrop !== undefined ? [backdrop] : second ? ['Film'] : STATIONS
+  const names = clipNames(SHOWS[station]?.channel ?? SHOWS[0].channel)
+  const at = clip % Math.max(names.length, 1)
   const ownAt = OWN.findIndex(o => o.from === own.from)
   const onAir = backdrop === undefined && (second || ownAt < 0)
   return (
@@ -52,7 +56,6 @@ export function PictureChoice({
             value={station}
             onChange={onStation}
           />
-          <NextClip loading={loading} onNext={onNext} />
         </div>
       ) : null}
       <div className={styles.pictureLine}>
@@ -81,30 +84,21 @@ export function PictureChoice({
             }
           }}
         />
-        {onAir && !second ? (
-          <NextClip loading={loading} onNext={onNext} />
-        ) : null}
       </div>
+      {onAir ? (
+        <div className={styles.pictureLine}>
+          <span className={styles.lineLabel} aria-hidden="true">
+            Clip
+          </span>
+          <ToggleButtonGroup
+            label="Clip"
+            options={names.map((n, i) => (loading && i === at ? `${n}…` : n))}
+            value={at}
+            onChange={onClip}
+          />
+        </div>
+      ) : null}
       {keys.fileInput}
     </div>
-  )
-}
-
-function NextClip({
-  loading,
-  onNext,
-}: {
-  loading: boolean
-  onNext: () => void
-}) {
-  return (
-    <button
-      type="button"
-      className={styles.nextClip}
-      aria-busy={loading}
-      onClick={onNext}
-    >
-      {loading ? 'Loading…' : 'Next clip'}
-    </button>
   )
 }

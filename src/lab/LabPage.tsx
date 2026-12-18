@@ -306,9 +306,10 @@ export function LabPage() {
                     own={own}
                     keys={pictureKeys}
                     station={station}
+                    clip={clip}
                     loading={loading}
                     onStation={setStation}
-                    onNext={() => setClip(t => t + 1)}
+                    onClip={setClip}
                   />
                 }
                 appHref={() =>
