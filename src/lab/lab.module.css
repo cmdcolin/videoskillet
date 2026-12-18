@@ -1463,3 +1463,35 @@
   padding: 2px 8px;
   font-size: var(--fs-xs);
 }
+
+.onScreen {
+  display: contents;
+}
+
+.behind {
+  display: none;
+}
+
+.storyItem {
+  position: relative;
+}
+
+.racked {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent, #6fcf97);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.racked:hover,
+.racked:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

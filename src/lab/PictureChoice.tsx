@@ -13,7 +13,7 @@ const OWN: readonly { from: PictureFrom; label: string }[] = [
 
 const STATIONS = SHOWS.map(s => s.name)
 
-// What is on the set: a station or the story's own backdrop, the reader's file,
+// What is on the set: a station or a story's own backdrop, the reader's file,
 // or their camera. On a story with a second transmitter the file and the camera
 // go to that one, so it gets a row of its own.
 export function PictureChoice({
@@ -22,27 +22,31 @@ export function PictureChoice({
   keys,
   station,
   clip,
+  backdrops,
+  backdrop,
   loading,
   onStation,
   onClip,
+  onBackdrop,
 }: {
   story: Story
   own: OwnPicture
   keys: PictureKeys
   station: number
   clip: number
+  backdrops: readonly string[]
+  backdrop: number | null
   loading: boolean
   onStation: (station: number) => void
   onClip: (clip: number) => void
+  onBackdrop: (backdrop: number | null) => void
 }) {
-  const { backdrop } = story
   const second = story.ownOnB === true
-  const before =
-    backdrop !== undefined ? [backdrop] : second ? ['Film'] : STATIONS
+  const before = second ? ['Film'] : [...backdrops, ...STATIONS]
   const names = clipNames(SHOWS[station]?.channel ?? SHOWS[0].channel)
   const at = clip % Math.max(names.length, 1)
   const ownAt = OWN.findIndex(o => o.from === own.from)
-  const onAir = backdrop === undefined && (second || ownAt < 0)
+  const onAir = backdrop === null && (second || ownAt < 0)
   return (
     <div className={styles.pictureChoice}>
       {second ? (
@@ -70,9 +74,9 @@ export function PictureChoice({
           value={
             ownAt >= 0
               ? before.length + ownAt
-              : before === STATIONS
-                ? station
-                : 0
+              : second
+                ? 0
+                : (backdrop ?? backdrops.length + station)
           }
           focusOnly={OWN.map((_, i) => before.length + i)}
           onChange={i => {
@@ -80,7 +84,12 @@ export function PictureChoice({
             if (mine !== undefined) keys.press(mine.from)
             else {
               own.station()
-              if (before === STATIONS) onStation(i)
+              if (second) return
+              if (i < backdrops.length) onBackdrop(i)
+              else {
+                onBackdrop(null)
+                onStation(i - backdrops.length)
+              }
             }
           }}
         />

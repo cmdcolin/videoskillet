@@ -8,7 +8,7 @@ import {
   PatchBench,
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
-import { SUFFIX, useBackdrop, useForeground } from '../broadcast'
+import { SUFFIX, useForeground } from '../broadcast'
 import { cutOutPerson } from '../cutout'
 import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
@@ -18,7 +18,7 @@ import { useNotice } from '../notice'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
-import { CLIPS, NEBULA_CREDIT, NEBULA_FILE } from './chromakeyClips'
+import { CLIPS, NEBULA_CREDIT } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
 import { Credit } from './photoCredits'
 
@@ -30,7 +30,6 @@ import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
 const LAB = 'https://myloveydove.com/videoskillet/lab'
-const NEBULA = `${LAB}/${NEBULA_FILE}`
 
 type Clip = (typeof CLIPS)[number]
 
@@ -536,8 +535,7 @@ function StorePad({
   )
 }
 
-export function ChromakeyPanel({ engine, showPicture, onWhack }: StoryProps) {
-  useBackdrop(NEBULA, showPicture)
+export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const camera = useCamera()
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)

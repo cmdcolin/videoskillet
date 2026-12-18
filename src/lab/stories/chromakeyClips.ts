@@ -1,5 +1,7 @@
 export const NEBULA_FILE = 'cosmic-cliffs.jpg'
 
+export const NEBULA_URL = `https://myloveydove.com/videoskillet/lab/${NEBULA_FILE}`
+
 export const NEBULA_CREDIT = {
   title: 'Cosmic Cliffs in the Carina Nebula (NIRCam Image)',
   author: 'NASA, ESA, CSA and STScI',

@@ -5,6 +5,7 @@ import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
+import { STACKED_AMOUNT, useStacked } from '../onScreen'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 
@@ -93,7 +94,12 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
     slugCodec(BENDS.map(b => b.slug)),
     0,
   )
-  const [amount, setAmount] = useHashState('fault', numberCodec(0, 1), 1)
+  const stacked = useStacked()
+  const [amount, setAmount] = useHashState(
+    'fault',
+    numberCodec(0, 1),
+    stacked ? STACKED_AMOUNT : 1,
+  )
   const bend = BENDS[chosen]!
 
   useEffect(() => {

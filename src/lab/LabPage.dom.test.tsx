@@ -261,6 +261,33 @@ describe('the pirate on your channel', () => {
   })
 })
 
+describe('the rack', () => {
+  test('keeps the chroma key running under video feedback', () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    navigate('#story=feedback')
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Video feedback',
+    )
+    expect(lab.engine?.getControls().bKey).toBe(1)
+    expect(lab.engine?.getControls().cfbMix).toBeGreaterThan(0)
+    expect(
+      screen
+        .getByRole('radio', { name: 'Nebula' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+  })
+
+  test('takes a running experiment out from the sidebar', () => {
+    location.hash = '#story=chromakey'
+    render(<LabPage />)
+    navigate('#story=feedback')
+    fireEvent.click(screen.getByRole('button', { name: 'Take Chroma key out' }))
+    expect(lab.engine?.getControls().bKey).toBe(0)
+    expect(screen.queryByRole('radio', { name: 'Nebula' })).toBeNull()
+  })
+})
+
 describe('the picture row', () => {
   const checked = (name: string) =>
     screen.getByRole('radio', { name }).getAttribute('aria-checked')
@@ -289,11 +316,11 @@ describe('the picture row', () => {
     expect(clip()).not.toBe(before)
   })
 
-  test('offers the nebula in place of the stations on the chroma key', () => {
+  test('puts the nebula on the chroma key, beside the stations', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
     expect(checked('Nebula')).toBe('true')
-    expect(screen.queryByRole('radio', { name: 'Fashion' })).toBeNull()
+    expect(checked('Fashion')).toBe('false')
     expect(screen.queryByRole('radiogroup', { name: 'Clip' })).toBeNull()
   })
 

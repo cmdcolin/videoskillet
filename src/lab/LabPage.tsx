@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
+import { useBackdrop } from './broadcast'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
 import { Footage } from './footage'
@@ -17,10 +18,12 @@ import {
 } from './hashParams'
 import styles from './lab.module.css'
 import { NoticeContext, PICTURE_FAILED } from './notice'
+import { OnScreen, Stacked } from './onScreen'
 import { useOwnPicture } from './ownPicture'
 import { PictureChoice } from './PictureChoice'
 import { usePictureKeys } from './pictureKeys'
 import { switchOff, switchOn } from './power'
+import { Rack } from './rack'
 import { anyTake, SHOWS } from './shows'
 import { STORIES } from './stories'
 import { useMallet } from './stories/mallet'
@@ -33,6 +36,7 @@ import { useLabEngine } from './useLabEngine'
 import type { Controls } from '../core/controls'
 import type { Ears } from './aerial'
 import type { SourceKind } from './engineCode'
+import type { Story } from './story'
 import type { Picture } from './useLabEngine'
 
 const GROUPS = [...new Set(STORIES.map(s => s.group))]
@@ -57,6 +61,24 @@ const storyFromHash = () => {
   return shown
 }
 
+const BACKDROPS = STORIES.flatMap(s =>
+  s.backdrop === undefined ? [] : [s.backdrop],
+)
+
+function Backdrop({
+  url,
+  showPicture,
+}: {
+  url: string
+  showPicture: (picture: Picture) => void
+}) {
+  useBackdrop(url, showPicture)
+  return null
+}
+
+const backdropOf = (story: Story) =>
+  story.backdrop === undefined ? null : BACKDROPS.indexOf(story.backdrop)
+
 // The panel covers the page below 1200 px, so a saved "open" from a wide
 // window is not carried over to a narrow one; an explicit #code=open still is.
 const codeOpenAtStart = () => {
@@ -71,8 +93,26 @@ export function LabPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const { engine, fatal, rebuilding, showPicture } = useLabEngine(canvasRef)
   const [storyId, setStoryId] = useState(storyFromHash)
-  const [visit, setVisit] = useState(0)
+  const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
+  const shownId = useRef(story.id)
+  useEffect(() => {
+    shownId.current = story.id
+  }, [story.id])
+  const rack = useMemo(
+    () => (engine === null ? null : new Rack(engine)),
+    [engine],
+  )
+  // The experiments running, in the order the reader opened them, each marked
+  // with whether others were running when it joined.
+  const [joined, setJoined] = useState<
+    readonly { id: string; over: boolean }[]
+  >([{ id: story.id, over: false }])
+  const racked = joined.map(j => j.id)
+  const [backdrop, setBackdrop] = useState(() => backdropOf(story))
+  const shownBackdrops = BACKDROPS.filter((_, i) =>
+    STORIES.some(s => racked.includes(s.id) && s.backdrop === BACKDROPS[i]),
+  )
   const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
   const ears = useMemo(() => ({ left: rods.x, right: rods.y }), [rods])
   const [earsTouched, setEarsTouched] = useState(false)
@@ -92,11 +132,14 @@ export function LabPage() {
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
   const ownOnB = story.ownOnB === true
-  const whacks = useRef<Set<() => void>>(new Set())
-  const onWhack = (heard: () => void) => {
-    whacks.current.add(heard)
+  // Only the experiment on screen hears the mallet.
+  const whacks = useRef(new Map<string, Set<() => void>>())
+  const onWhackFor = (id: string) => (heard: () => void) => {
+    const heardBy = whacks.current.get(id) ?? new Set()
+    whacks.current.set(id, heardBy)
+    heardBy.add(heard)
     return () => {
-      whacks.current.delete(heard)
+      heardBy.delete(heard)
     }
   }
   const soundTaker = useRef<((file: File) => void) | null>(null)
@@ -107,7 +150,7 @@ export function LabPage() {
     }
   }
   const mallet = useMallet(perch, () => {
-    if (on) for (const heard of whacks.current) heard()
+    if (on) for (const heard of whacks.current.get(storyId) ?? []) heard()
   })
 
   useEffect(() => {
@@ -202,13 +245,45 @@ export function LabPage() {
   }, [story.name])
 
   useEffect(() => {
+    rack?.bringUp(story.id)
+  }, [rack, story.id])
+
+  // Every experiment the reader opens joins the rack and stays running behind
+  // the one on screen, so the picture carries on from one to the next. One
+  // that brings its own picture puts it on the set as it joins.
+  const join = (id: string) => {
+    if (joined.some(j => j.id === id)) return
+    setJoined(js => [...js, { id, over: js.length > 0 }])
+    const brought = STORIES.find(s => s.id === id)
+    const picture = brought === undefined ? null : backdropOf(brought)
+    if (picture !== null) setBackdrop(picture)
+  }
+  const joinRef = useRef(join)
+  useEffect(() => {
+    joinRef.current = join
+  })
+
+  const takeOut = (id: string) => {
+    setJoined(js => js.filter(j => j.id !== id))
+    rack?.drop(id)
+    const brought = STORIES.find(s => s.id === id)?.backdrop
+    if (brought !== undefined && backdrop === BACKDROPS.indexOf(brought))
+      setBackdrop(null)
+  }
+
+  useEffect(() => {
     const onHash = (e: HashChangeEvent) => {
       const asked = readParam('code')
       if (asked !== null) setCode(asked === 'open')
       if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
         stopGlides()
-        setVisit(v => v + 1)
-        setStoryId(storyFromHash())
+        const next = storyFromHash()
+        // An edit of the settings of the experiment on screen opens it afresh
+        // from them; another experiment carries on from where it was left.
+        if (next === shownId.current)
+          setRetries(r => ({ ...r, [next]: (r[next] ?? 0) + 1 }))
+        setStoryId(next)
+        joinRef.current(next)
         setRods(readParamAs('ears', EARS, EARS_HOME))
         setWarning(null)
         setOn(true)
@@ -259,7 +334,7 @@ export function LabPage() {
                   <h2 className={styles.groupTitle}>{group}</h2>
                   <ul className={styles.stories}>
                     {STORIES.filter(s => s.group === group).map(s => (
-                      <li key={s.id}>
+                      <li key={s.id} className={styles.storyItem}>
                         <a
                           href={storyHash(s.id)}
                           aria-current={s.id === story.id ? 'page' : undefined}
@@ -271,6 +346,15 @@ export function LabPage() {
                         >
                           <span className={styles.storyName}>{s.name}</span>
                         </a>
+                        {racked.includes(s.id) && s.id !== story.id ? (
+                          <button
+                            type="button"
+                            className={styles.racked}
+                            aria-label={`Take ${s.name} out`}
+                            title={`Running. Take ${s.name} out`}
+                            onClick={() => takeOut(s.id)}
+                          />
+                        ) : null}
                       </li>
                     ))}
                   </ul>
@@ -307,9 +391,22 @@ export function LabPage() {
                     keys={pictureKeys}
                     station={station}
                     clip={clip}
+                    backdrops={shownBackdrops.map(b => b.name)}
+                    backdrop={
+                      backdrop === null
+                        ? null
+                        : shownBackdrops.indexOf(BACKDROPS[backdrop]!)
+                    }
                     loading={loading}
                     onStation={setStation}
                     onClip={setClip}
+                    onBackdrop={i =>
+                      setBackdrop(
+                        i === null
+                          ? null
+                          : BACKDROPS.indexOf(shownBackdrops[i]!),
+                      )
+                    }
                   />
                 }
                 appHref={() =>
@@ -329,24 +426,29 @@ export function LabPage() {
               >
                 <div className={styles.stage}>
                   <canvas ref={canvasRef} className={styles.canvas} />
-                  {engine === null || story.backdrop !== undefined ? null : (
+                  {engine === null ? null : backdrop === null ? (
                     <Footage
                       channel={channel}
                       take={clip}
                       onLoading={setLoading}
                       showPicture={show}
                     />
+                  ) : (
+                    <Backdrop
+                      url={BACKDROPS[backdrop]!.url}
+                      showPicture={show}
+                    />
                   )}
                   {mallet.element}
-                  {engine !== null && story.Stage !== undefined ? (
+                  {rack !== null && story.Stage !== undefined ? (
                     <story.Stage
-                      key={`${story.id}-${visit}`}
-                      engine={engine}
+                      key={`${story.id}-${retries[story.id] ?? 0}`}
+                      engine={rack.engineFor(story.id)}
                       showPicture={show}
                       channel={channel}
                       ears={ears}
                       on={on}
-                      onWhack={onWhack}
+                      onWhack={onWhackFor(story.id)}
                       onSoundFile={onSoundFile}
                       own={ownOnB ? onB : null}
                     />
@@ -362,7 +464,10 @@ export function LabPage() {
                           type="button"
                           onClick={() => {
                             setWarning(null)
-                            setVisit(v => v + 1)
+                            setRetries(r => ({
+                              ...r,
+                              [story.id]: (r[story.id] ?? 0) + 1,
+                            }))
                             setClip(t => t + 1)
                           }}
                         >
@@ -384,19 +489,38 @@ export function LabPage() {
                 </div>
               </TvSet>
               <div className={styles.docs} inert={!on}>
-                {engine !== null && story.Panel !== undefined ? (
-                  <story.Panel
-                    key={`${story.id}-${visit}-panel`}
-                    engine={engine}
-                    showPicture={show}
-                    channel={channel}
-                    ears={ears}
-                    on={on}
-                    onWhack={onWhack}
-                    onSoundFile={onSoundFile}
-                    own={ownOnB ? onB : null}
-                  />
-                ) : null}
+                {rack === null
+                  ? null
+                  : racked.map(id => {
+                      const s = STORIES.find(t => t.id === id)
+                      if (s?.Panel === undefined) return null
+                      const here = id === story.id
+                      return (
+                        <OnScreen
+                          key={`${id}-${retries[id] ?? 0}`}
+                          value={here}
+                        >
+                          <div
+                            className={here ? styles.onScreen : styles.behind}
+                          >
+                            <Stacked
+                              value={joined.some(j => j.id === id && j.over)}
+                            >
+                              <s.Panel
+                                engine={rack.engineFor(id)}
+                                showPicture={show}
+                                channel={channel}
+                                ears={ears}
+                                on={on}
+                                onWhack={onWhackFor(id)}
+                                onSoundFile={onSoundFile}
+                                own={s.ownOnB === true ? onB : null}
+                              />
+                            </Stacked>
+                          </div>
+                        </OnScreen>
+                      )
+                    })}
                 <PhotoCredits only={['Mallet']} />
                 <p ref={setCredits} className={styles.credits} />
               </div>

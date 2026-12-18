@@ -23,8 +23,9 @@ export interface Story {
   group: string
   aerial?: boolean
   ownOnB?: boolean
-  // Names the picture a story brings itself, in place of the stations.
-  backdrop?: string
+  // The picture a story brings itself for input A. It goes on the set the
+  // first time the story is opened, and stays a choice beside the stations.
+  backdrop?: { name: string; url: string }
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }
