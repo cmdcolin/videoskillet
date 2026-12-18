@@ -1,15 +1,75 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { SyncBends } from '../../ui/LabDiagram'
+import { LabSwitch, PatchBench, SyncBends } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { BROADCAST } from '../looks'
+import { Throws } from '../throws'
+import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
-import type { LabReset } from '../../ui/LabDiagram'
+import type { ControlKey } from '../../core/controls'
+import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
+
+// The camera loop and the colour killer, each set the same way in every
+// choice, so a choice puts back what the one before it changed.
+const NO_CAMERA = {
+  fbMix: 0,
+  fbGain: DEFAULT_CONTROLS.fbGain,
+  fbZoom: DEFAULT_CONTROLS.fbZoom,
+  fbFocus: DEFAULT_CONTROLS.fbFocus,
+  fbKnee: DEFAULT_CONTROLS.fbKnee,
+  fbBlack: DEFAULT_CONTROLS.fbBlack,
+  tintDeg: 0,
+}
+
+// The colour killer is off and the colour is turned up, so on a torn line the
+// burst gate samples picture instead of burst and the colour locks to whatever
+// it finds there.
+const KILLER_OFF = {
+  ...NO_CAMERA,
+  killThresh: 0,
+  chromaGain: 2.4,
+  crtSat: 1.5,
+}
+
+// The factory setting: a line with no burst on it comes out grey.
+const KILLER_ON = {
+  ...NO_CAMERA,
+  killThresh: DEFAULT_CONTROLS.killThresh,
+  chromaGain: BROADCAST.patch.chromaGain ?? 1,
+  crtSat: 1,
+}
+
+// A camera films the screen and its shot is mixed back into the picture the
+// set receives. The picture rolls a little further on every lap, so each lap
+// smears down the screen, and the set's tint error turns the hue a step per lap.
+const CAMERA = {
+  fbMix: 0.82,
+  fbGain: 1.08,
+  fbZoom: 1,
+  fbFocus: 0.9,
+  fbKnee: 0.5,
+  fbBlack: 0.05,
+  tintDeg: 35,
+  killThresh: 0,
+  chromaGain: 2.2,
+  crtSat: 1.5,
+}
+
+const SETS: readonly LabOption[] = [
+  { label: 'killer off', patch: KILLER_OFF },
+  { label: 'killer on', patch: KILLER_ON },
+  { label: 'camera on the set', patch: CAMERA },
+]
+
+const SET_IS: readonly ControlKey[] = ['fbMix', 'killThresh']
 
 const START = {
   ...DEFAULT_CONTROLS,
   ...BROADCAST.patch,
+  ...KILLER_OFF,
   hHold: 0.15,
   vHold: 0.15,
   syncBendUs: 7,
@@ -21,6 +81,38 @@ const START = {
 const RESETS: readonly LabReset[] = [
   { label: 'line oscillator', keys: ['hDetuneHz'] },
   { label: 'field oscillator', keys: ['vFreqHz'] },
+]
+
+// Larger detunes to the left and faster fields at the bottom, so the puck
+// leans and rolls the way the picture does.
+const LINE: PadAxis = {
+  key: 'hDetuneHz',
+  low: 'leans left',
+  high: 'leans right',
+  min: 400,
+  max: -400,
+  step: 10,
+}
+
+const FIELD: PadAxis = {
+  key: 'vFreqHz',
+  low: 'rolls down',
+  high: 'rolls up',
+  min: 65,
+  max: 55,
+  step: 0.05,
+}
+
+// The hold knobs turned hard over while the button is held: both oscillators
+// run far from their rates and the flywheel barely pulls, so the picture
+// shreds into slanting bars and rolls fast.
+const THROWS: readonly Throw[] = [
+  {
+    name: 'Twist the holds',
+    key: 'a',
+    peak: { vFreqHz: 52, hDetuneHz: 900, hHold: 0.02, vHold: 0 },
+    frames: 40,
+  },
 ]
 
 const RESEAT_FRAMES = 60
@@ -36,13 +128,28 @@ const reseated = () => ({
 export function SlantrollPanel(props: StoryProps) {
   useJolt(props, reseated, RESEAT_FRAMES)
   return (
-    <DrawingBench
-      engine={props.engine}
-      name="slantroll"
-      start={START}
-      resets={RESETS}
-    >
-      <SyncBends />
-    </DrawingBench>
+    <>
+      <Throws engine={props.engine} throws={THROWS} label="Hold knobs" />
+      <DrawingBench
+        engine={props.engine}
+        name="slantroll"
+        start={START}
+        resets={RESETS}
+      >
+        <LabSwitch name="Set" by={SET_IS} options={SETS} />
+        <PatchBench>
+          {(patch, board) => (
+            <XYPad
+              label="Oscillators"
+              x={LINE}
+              y={FIELD}
+              at={{ x: board.hDetuneHz, y: board.vFreqHz }}
+              onMove={at => patch({ hDetuneHz: at.x, vFreqHz: at.y })}
+            />
+          )}
+        </PatchBench>
+        <SyncBends />
+      </DrawingBench>
+    </>
   )
 }

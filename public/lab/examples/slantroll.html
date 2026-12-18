@@ -41,6 +41,9 @@
       button {
         font: inherit;
       }
+      button[aria-pressed='true'] {
+        outline: 2px solid #e6e6ee;
+      }
     </style>
   </head>
   <body>
@@ -50,9 +53,11 @@
       oscillators in, so the picture tears and rolls. The set draws the picture
       with two oscillators of its own, and the sync pulses pull each one into
       step. Retune one past the range the sync can pull in and the picture
-      shears into slanting bars, or rolls.
+      shears into slanting bars, or rolls. With the colour killer off, a torn
+      line takes its colour from whatever the burst gate lands on.
     </p>
     <canvas id="screen"></canvas>
+    <p id="sets"></p>
     <div class="controls">
       <label for="line">Line oscillator</label>
       <input
@@ -87,12 +92,48 @@
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
+      const NO_CAMERA = {
+        fbMix: 0,
+        fbGain: 1,
+        fbZoom: 1.05,
+        fbFocus: 0.7,
+        fbKnee: 0.35,
+        fbBlack: 0.03,
+        tintDeg: 0,
+      }
+
+      const SETS = [
+        {
+          label: 'killer off',
+          patch: { ...NO_CAMERA, killThresh: 0, chromaGain: 2.4, crtSat: 1.5 },
+        },
+        {
+          label: 'killer on',
+          patch: { ...NO_CAMERA, killThresh: 2, chromaGain: 1.25, crtSat: 1 },
+        },
+        {
+          label: 'camera on the set',
+          patch: {
+            fbMix: 0.82,
+            fbGain: 1.08,
+            fbZoom: 1,
+            fbFocus: 0.9,
+            fbKnee: 0.5,
+            fbBlack: 0.05,
+            tintDeg: 35,
+            killThresh: 0,
+            chromaGain: 2.2,
+            crtSat: 1.5,
+          },
+        },
+      ]
+
       const START = {
         rfSnow: 0.08,
         ghostDelayUs: 1.6,
         ghostGain: 0.18,
-        chromaGain: 1.25,
         crtBloom: 0.4,
+        ...SETS[0].patch,
         hHold: 0.15,
         vHold: 0.15,
         syncBendUs: 7,
@@ -146,6 +187,20 @@
         show()
         engine.applyControls(tuning())
       }
+
+      const sets = SETS.map((set, i) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = set.label
+        button.setAttribute('aria-pressed', String(i === 0))
+        button.addEventListener('click', () => {
+          for (const b of sets)
+            b.setAttribute('aria-pressed', String(b === button))
+          engine.applyControls(set.patch)
+        })
+        document.getElementById('sets').append(button)
+        return button
+      })
 
       line.addEventListener('input', retune)
       field.addEventListener('input', retune)

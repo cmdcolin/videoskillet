@@ -98,7 +98,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: { ...START, ...SYSTEMS[${i}].patch } }`,
     },
   },
-  slantroll: { opens: '{ controls: START }' },
+  slantroll: {
+    opens: '{ controls: START }',
+    choices: {
+      names: 'SETS.map(s => s.label)',
+      state: i => `{ controls: { ...START, ...SETS[${i}].patch } }`,
+    },
+  },
 }
 
 const OPEN = '<script type="module">'
