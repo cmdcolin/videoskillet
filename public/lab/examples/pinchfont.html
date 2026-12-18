@@ -58,10 +58,19 @@
       keyer. A held page line reads the wrong cells, so the letters come out in
       repeated pairs. A held low ROM address line puts a seam through every
       letter, a data line stripes one dot column down every character, and
-      crossing two address lines shuffles the rows inside each letter.
+      crossing two address lines shuffles the rows inside each letter. Patched
+      to the vision mixer's loop bus, the keyer fills the letters from the
+      loop's frame store while the loop turns the colour on every lap.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
+      <label for="fill">Fill</label>
+      <select id="fill">
+        <option value="0" selected>Own colour</option>
+        <option value="1">Loop bus</option>
+      </select>
+      <output id="fillOut"></output>
+      <button id="fillReset" type="button">Reset</button>
       <label for="words">Caption</label>
       <input id="words" type="text" value="TONIGHT AT ELEVEN" maxlength="20" />
       <output id="wordsOut"></output>
@@ -134,11 +143,17 @@
       <output id="crossOut"></output>
       <button id="crossReset" type="button">Reset</button>
     </div>
-    <p><button id="free" type="button">Free all lines</button></p>
+    <p>
+      <button id="free" type="button">Free all lines</button>
+      <button id="slip" type="button">Slip the counter (A)</button>
+    </p>
     <p id="status"></p>
 
     <script type="module">
-      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
@@ -164,6 +179,44 @@
         cgRomCross: 0,
       }
       const WORDS = 'TONIGHT AT ELEVEN'
+
+      // Where the keyer takes the letters' fill from. The loop bus is the
+      // vision mixer's frame store, with only the colour going round the loop
+      // and the loop delay walking, so the hue keeps turning.
+      const FILLS = [
+        { name: 'Own colour', patch: {}, mod: [] },
+        {
+          name: 'Loop bus',
+          patch: {
+            cfbMix: 0.88,
+            cfbLines: 2,
+            chromaGain: 2.2,
+            crtSat: 1.3,
+            noiseIre: 1.2,
+            cfbGenlock: 1,
+            cfbGain: 1.2,
+            cfbDelayUs: 0.419,
+            cfbReturn: 1,
+            cgFillFrom: 1,
+          },
+          mod: [
+            {
+              id: 2,
+              target: 'cfbDelayUs',
+              source: 'lorenz',
+              rateHz: 0.3,
+              depth: 0.0006,
+              min: 0,
+              max: 63,
+            },
+          ],
+        },
+      ]
+
+      // Held down, the address counters lose count: the letters run through
+      // the font and the block walks down the page.
+      const SLIP = { cgRomSlip: 3, cgRomLineSlip: 0.08, cgPageSlip: 1 }
+      const BEAT_MS = 220
 
       // Twelve cells of six-sample dots fill most of the active line, so the
       // words go up as rows of at most twelve characters.
@@ -212,6 +265,7 @@
       })
       engine.setVideoSource(video)
 
+      const fill = document.getElementById('fill')
       const words = document.getElementById('words')
       const page = document.getElementById('page')
       const rom = document.getElementById('rom')
@@ -242,11 +296,62 @@
 
       const update = () => {
         show()
-        engine.applyControls(controls())
+        const chosen = FILLS[Number(fill.value)]
+        engine.applyControls({
+          ...DEFAULT_CONTROLS,
+          ...START,
+          ...controls(),
+          ...chosen.patch,
+        })
       }
 
       engine.applyControls(START)
       engine.setCaption(caption(WORDS))
+
+      const pickFill = () => {
+        const chosen = FILLS[Number(fill.value)]
+        document.getElementById('fillOut').textContent = chosen.name
+        engine.setModSlots([...chosen.mod])
+        update()
+      }
+      fill.addEventListener('input', pickFill)
+      document.getElementById('fillReset').addEventListener('click', () => {
+        fill.value = '0'
+        pickFill()
+      })
+      document.getElementById('fillOut').textContent = FILLS[0].name
+
+      // The throw holds the slip while the button or A is down, and lets it
+      // spring back when it is let go. A tap holds it for one beat.
+      const slip = document.getElementById('slip')
+      let letGo = null
+      let pressedAt = 0
+      const press = () => {
+        pressedAt = performance.now()
+        letGo = engine.startFault({
+          peak: SLIP,
+          frames: 20,
+          cut: 0.5,
+          held: true,
+          onCut: () => {},
+        })
+      }
+      const release = () => {
+        const go = letGo
+        letGo = null
+        if (go !== null)
+          setTimeout(go, Math.max(0, BEAT_MS - (performance.now() - pressedAt)))
+      }
+      slip.addEventListener('pointerdown', press)
+      slip.addEventListener('pointerup', release)
+      slip.addEventListener('pointercancel', release)
+      window.addEventListener('keydown', e => {
+        if (e.key.toLowerCase() === 'a' && !e.repeat && e.target !== words)
+          press()
+      })
+      window.addEventListener('keyup', e => {
+        if (e.key.toLowerCase() === 'a') release()
+      })
 
       words.addEventListener('input', () =>
         engine.setCaption(caption(words.value)),

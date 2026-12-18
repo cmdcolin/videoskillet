@@ -1,17 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ChyronBends, LabDrawing } from '../../ui/LabDiagram'
+import { ChyronBends, LabDrawing, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { BROADCAST } from '../looks'
+import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
+import { Throws } from '../throws'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
 import { pageRows } from './chyronPage'
 
-import type { ControlKey } from '../../core/controls'
+import type { ControlKey, Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { Codec } from '../hashParams'
+import type { Look } from '../looks'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
 
 const WORDS = 'TONIGHT AT ELEVEN'
 const MAX_WORDS = 20
@@ -55,6 +59,31 @@ const RESETS: readonly LabReset[] = [
   },
 ]
 
+// Where the keyer takes the letters' fill from. Each look sets only controls
+// the drawing leaves alone, so the lines held in the drawing stay held.
+const FILLS: readonly { slug: string; name: string; look: Look }[] = [
+  { slug: 'own', name: 'Own colour', look: { patch: {} } },
+  {
+    slug: 'loop',
+    name: 'Loop bus',
+    look: {
+      ...COLOUR_IN_THE_DARK,
+      patch: { ...COLOUR_IN_THE_DARK.patch, cgFillFrom: 1 },
+    },
+  },
+]
+
+// The address counters lose count while the button is held, so the letters
+// run through the font and the block walks down the page.
+const SLIP: readonly Throw[] = [
+  {
+    name: 'Slip the counter',
+    key: 'a',
+    peak: { cgRomSlip: 3, cgRomLineSlip: 0.08, cgPageSlip: 1 },
+    frames: 20,
+  },
+]
+
 const counterSlipped = () => ({
   cgRomSlip: either() * between(1, 3),
   cgRomLineSlip: either() * between(0.03, 0.1),
@@ -64,13 +93,20 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, counterSlipped)
 
   const [words, setWords] = useHashState('caption', CAPTION, WORDS)
+  const [fill, setFill] = useHashState(
+    'fill',
+    slugCodec(FILLS.map(f => f.slug)),
+    0,
+  )
   const [from] = useState(() => benchFromHash(START))
+  const board = useRef<Controls>(from)
+  const { look } = FILLS[fill]!
 
   useEffect(() => {
-    engine.applyControls(from)
-    engine.setModSlots([])
+    engine.applyControls({ ...board.current, ...look.patch })
+    engine.setModSlots([...(look.mod ?? [])])
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [])
+  }, [look])
 
   useEffect(() => {
     engine.setCaption(pageRows(words).join('\n'))
@@ -79,6 +115,12 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
 
   return (
     <div className={styles.drawing}>
+      <ToggleButtonGroup
+        label="Fill"
+        options={FILLS.map(f => f.name)}
+        value={fill}
+        onChange={setFill}
+      />
       <label className={styles.caption}>
         Caption
         <input
@@ -97,12 +139,14 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
         setup={SETUP}
         jolts={onJolt}
         onChange={controls => {
-          engine.applyControls(controls)
+          board.current = controls
+          engine.applyControls({ ...controls, ...look.patch })
           keepBench(START, controls)
         }}
       >
         <ChyronBends first="page bus" />
       </LabDrawing>
+      <Throws engine={engine} throws={SLIP} />
     </div>
   )
 }

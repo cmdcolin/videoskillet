@@ -1,4 +1,5 @@
-import { describe, expect, test } from 'vitest'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, test } from 'vitest'
 
 import {
   buildPage,
@@ -8,7 +9,9 @@ import {
   GLYPH_W,
 } from '../../core/gpu/captionrom'
 import { ACTIVE_WIDTH } from '../../core/signal/constants'
+import { fakeEngine, storyProps } from '../fakeEngine'
 import { pageRows } from './chyronPage'
+import { PinchfontPanel } from './pinchfont'
 
 const SCALE = 6
 const SHOWN_COLS = Math.ceil(ACTIVE_WIDTH / (GLYPH_W * SCALE))
@@ -44,4 +47,44 @@ describe('the character generator page', () => {
       expect(held).not.toBe(rest)
     },
   )
+})
+
+afterEach(() => {
+  cleanup()
+  location.hash = ''
+})
+
+describe('the character generator panel', () => {
+  const open = () => {
+    const engine = fakeEngine()
+    render(<PinchfontPanel {...storyProps(engine)} />)
+    return engine
+  }
+
+  test('fills the letters from the loop bus and keeps the held page line', () => {
+    const engine = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'Loop bus' }))
+    expect(engine.getControls().cgFillFrom).toBe(1)
+    expect(engine.getControls().cfbMix).toBeGreaterThan(0)
+    expect(engine.getControls().cgPageAddr).toBe(2)
+    expect(engine.getModSlots()).toHaveLength(1)
+  })
+
+  test('takes the loop out again on its own colour', () => {
+    const engine = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'Loop bus' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Own colour' }))
+    expect(engine.getControls().cgFillFrom).toBe(0)
+    expect(engine.getControls().cfbMix).toBe(0)
+    expect(engine.getModSlots()).toHaveLength(0)
+  })
+
+  test('slips both address counters while the throw is held', () => {
+    const engine = open()
+    fireEvent.keyDown(window, { key: 'a' })
+    const plan = engine.startFault.mock.calls.at(-1)?.[0]
+    expect(plan?.held).toBe(true)
+    expect(plan?.peak.cgRomSlip).toBeGreaterThan(0)
+    expect(plan?.peak.cgPageSlip).toBeGreaterThan(0)
+  })
 })

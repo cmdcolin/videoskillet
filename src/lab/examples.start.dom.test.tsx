@@ -90,7 +90,14 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: [SVIDEO, RCA][${i}] }`,
     },
   },
-  pinchfont: { opens: '{ controls: START }' },
+  pinchfont: {
+    opens: '{ controls: START, mod: [] }',
+    choices: {
+      names: 'FILLS.map(f => f.name)',
+      state: i =>
+        `{ controls: { ...START, ...FILLS[${i}].patch }, mod: FILLS[${i}].mod }`,
+    },
+  },
   scrambler: {
     opens: '{ controls: START }',
     choices: {
