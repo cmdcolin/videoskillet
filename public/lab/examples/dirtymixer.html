@@ -52,7 +52,9 @@
       clip hang loose and the contact makes and breaks in bands of lines. A pot
       in a lead divides the signal against the terminator, and a hand on it
       makes it crackle. Genlock times deck B to deck A, so the tape strips line
-      up and a crossed lead cancels the other picture.
+      up and a crossed lead cancels the other picture. The loop lead feeds the
+      mixer's output back onto its own bus through a frame synchronizer, so the
+      colour of every tear stacks up and turns hue on each lap.
     </p>
     <canvas id="screen"></canvas>
     <div class="controls">
@@ -127,6 +129,13 @@
       <label><input id="bGenlock" type="checkbox" /> Deck B timed to A</label>
       <span></span>
       <span></span>
+      <label for="loop">Loop lead</label>
+      <label
+        ><input id="loop" type="checkbox" checked /> Program fed back onto the
+        bus</label
+      >
+      <span></span>
+      <span></span>
     </div>
     <p id="status"></p>
 
@@ -141,6 +150,28 @@
       const WIGGLED_CLIP = 2
       const TWO_ON_ONE_TERMINATOR = 2 / 3
 
+      const LOOP_OUT = {
+        cfbMix: 0,
+        cfbGain: 1,
+        cfbDelayUs: 0.15,
+        cfbLines: 0,
+        cfbReturn: 0,
+        cfbGenlock: 0,
+        chromaGain: 1,
+        crtSat: 1,
+      }
+
+      const LOOP_IN = {
+        cfbMix: 0.88,
+        cfbGain: 1.2,
+        cfbDelayUs: 0.419,
+        cfbLines: 2,
+        cfbReturn: 1,
+        cfbGenlock: 1,
+        chromaGain: 2.2,
+        crtSat: 1.3,
+      }
+
       const START = {
         aGain: TWO_ON_ONE_TERMINATOR,
         bGain: TWO_ON_ONE_TERMINATOR,
@@ -148,6 +179,7 @@
         mixPot: 0,
         aConnectorMode: WIGGLED_CLIP,
         bConnectorMode: WIGGLED_CLIP,
+        ...LOOP_IN,
       }
 
       const GENLOCKED = { ...START, bGenlock: 1 }
@@ -223,6 +255,7 @@
           bPolarity: checked('bPolarity') ? 1 : 0,
           bShuttleX: Number(document.getElementById('bShuttleX').value),
           bGenlock: checked('bGenlock') ? 1 : 0,
+          ...(checked('loop') ? LOOP_IN : LOOP_OUT),
           aPotFiddle: values.aPotOhms > 0 ? 1 : 0,
           bPotFiddle: values.bPotOhms > 0 ? 1 : 0,
         }
@@ -248,7 +281,13 @@
         engine.applyControls(tuning())
       }
 
-      for (const key of ['aPolarity', 'bPolarity', 'bShuttleX', 'bGenlock']) {
+      for (const key of [
+        'aPolarity',
+        'bPolarity',
+        'bShuttleX',
+        'bGenlock',
+        'loop',
+      ]) {
         document.getElementById(key).addEventListener('change', retune)
       }
 

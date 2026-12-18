@@ -41,4 +41,25 @@ describe('the dirty mixer', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Reset deck B' }))
     expect(engine.getControls().bGenlock).toBe(0)
   })
+
+  test('patches the loop lead in and takes it out again', () => {
+    const engine = fakeEngine()
+    render(<DirtymixerPanel {...storyProps(engine)} />)
+    fireEvent.click(screen.getByRole('radio', { name: 'out' }))
+    expect(engine.getControls().cfbMix).toBe(0)
+    fireEvent.click(screen.getByRole('radio', { name: 'in' }))
+    expect(engine.getControls()).toMatchObject({ cfbMix: 0.88, cfbGenlock: 1 })
+  })
+
+  test("holds deck B's clip off its jack and deck A's lead crossed", () => {
+    const engine = fakeEngine()
+    render(<DirtymixerPanel {...storyProps(engine)} />)
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      peak: { bConnector: 1 },
+      held: true,
+    })
+    fireEvent.keyDown(window, { key: 's' })
+    expect(engine.startFault.mock.lastCall?.[0].peak).toEqual({ aPolarity: 1 })
+  })
 })

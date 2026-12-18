@@ -2,23 +2,17 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ClipLeadsBends, LabSwitch, TapeKeys } from '../../ui/LabDiagram'
 import { between, useJolt } from '../jolt'
 import { otherChannel } from '../shows'
+import { Throws } from '../throws'
 import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
 
 const HAND_ON_POT = 1
 const WIGGLED_CLIP = 2
 const TWO_ON_ONE_TERMINATOR = 2 / 3
-
-const START = {
-  ...DEFAULT_CONTROLS,
-  aGain: TWO_ON_ONE_TERMINATOR,
-  bGain: TWO_ON_ONE_TERMINATOR,
-  bGenlock: 0,
-  mixPot: 0,
-}
 
 const DECK_B_KEYS = [
   { label: '❚❚ still', speed: 0 },
@@ -30,6 +24,54 @@ const DECK_B_KEYS = [
 const GENLOCK: readonly LabOption[] = [
   { label: 'off', patch: { bGenlock: 0 } },
   { label: 'on', patch: { bGenlock: 1 } },
+]
+
+// A lead from the mixer's program output, through a frame synchronizer, clipped
+// back onto its own bus. The synchronizer writes fresh sync and burst, so the
+// returned picture lands on the raster and only its colour goes round: the
+// delay turns the hue on every lap, and whatever the decks tear into the bus
+// stacks up in colour.
+const LOOP_OUT = {
+  cfbMix: DEFAULT_CONTROLS.cfbMix,
+  cfbGain: DEFAULT_CONTROLS.cfbGain,
+  cfbDelayUs: DEFAULT_CONTROLS.cfbDelayUs,
+  cfbLines: DEFAULT_CONTROLS.cfbLines,
+  cfbReturn: DEFAULT_CONTROLS.cfbReturn,
+  cfbGenlock: DEFAULT_CONTROLS.cfbGenlock,
+  chromaGain: DEFAULT_CONTROLS.chromaGain,
+  crtSat: DEFAULT_CONTROLS.crtSat,
+}
+
+const LOOP_IN = {
+  cfbMix: 0.88,
+  cfbGain: 1.2,
+  cfbDelayUs: 0.419,
+  cfbLines: 2,
+  cfbReturn: 1,
+  cfbGenlock: 1,
+  chromaGain: 2.2,
+  crtSat: 1.3,
+}
+
+const START = {
+  ...DEFAULT_CONTROLS,
+  aGain: TWO_ON_ONE_TERMINATOR,
+  bGain: TWO_ON_ONE_TERMINATOR,
+  bGenlock: 0,
+  mixPot: 0,
+  ...LOOP_IN,
+}
+
+const LOOP: readonly LabOption[] = [
+  { label: 'out', patch: LOOP_OUT },
+  { label: 'in', patch: LOOP_IN },
+]
+
+// Held by hand: the clip pulled clean off deck B's jack, and deck A's lead
+// crossed for as long as the key is down.
+const THROWS: readonly Throw[] = [
+  { name: "Yank B's clip", key: 'a', peak: { bConnector: 1 }, frames: 12 },
+  { name: "Cross A's lead", key: 's', peak: { aPolarity: 1 }, frames: 8 },
 ]
 
 const RESETS: readonly LabReset[] = [
@@ -64,17 +106,25 @@ const rattled = ({ aConnector, bConnector, aPotOhms, bPotOhms }: Controls) => {
 export function DirtymixerPanel(props: StoryProps) {
   useJolt(props, rattled)
   return (
-    <DrawingBench
-      engine={props.engine}
-      name="dirtymixer"
-      start={START}
-      resets={RESETS}
-      second={otherChannel(props.channel)}
-      adapt={withHands}
-    >
-      <ClipLeadsBends />
-      <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
-      <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
-    </DrawingBench>
+    <>
+      <DrawingBench
+        engine={props.engine}
+        name="dirtymixer"
+        start={START}
+        resets={RESETS}
+        second={otherChannel(props.channel)}
+        adapt={withHands}
+      >
+        <ClipLeadsBends />
+        <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
+        <LabSwitch name="Loop" by={['cfbMix']} options={LOOP} />
+        <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
+      </DrawingBench>
+      <Throws
+        engine={props.engine}
+        throws={THROWS}
+        label="Hands on the leads"
+      />
+    </>
   )
 }
