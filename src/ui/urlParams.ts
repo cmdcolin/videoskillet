@@ -13,6 +13,7 @@ import { isPoolMode } from '../sources/pools'
 import { TELETYPE_DEFAULT, clampCardText } from '../sources/teletype'
 import { SLIDER_BY_KEY } from './controls'
 import { formatCue, parseCue } from './cue'
+import { parseLabMod } from './labMod'
 import {
   N_SLOTS,
   RATE_MAX,
@@ -307,6 +308,7 @@ export function parseSessionParams(search: string): SessionParams {
   const setParam = q.get(NAMED)
   const packedParam = q.get(PACKED)
   const modParam = q.get('mod')
+  const labModParam = q.get('labmod')
   const snowParam = q.get('snow')
   const presetName = q.get('preset')
   const preset =
@@ -357,9 +359,11 @@ export function parseSessionParams(search: string): SessionParams {
     mod:
       modParam !== null
         ? parseMod(modParam)
-        : hit
-          ? null
-          : (preset?.mod?.map(m => ({ ...m })) ?? null),
+        : labModParam !== null
+          ? parseLabMod(labModParam)
+          : hit
+            ? null
+            : (preset?.mod?.map(m => ({ ...m })) ?? null),
   }
 }
 
@@ -486,6 +490,8 @@ export function writeSessionParams(
   // copying a link while the bay is empty would hand the reader whatever their
   // own browser had patched, over a look that was authored still.
   q.set('mod', modParam(state.mod))
+  // The lab's form is read once, on arrival, and `mod` says the same from here.
+  q.delete('labmod')
   // A one-shot instruction, not part of the look: once the roll has happened,
   // `?set=` above IS what it rolled. Leaving it on would make the link reroll
   // over its own recorded look every time someone opened it.

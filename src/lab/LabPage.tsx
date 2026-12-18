@@ -455,6 +455,7 @@ export function LabPage() {
                           ? engine.getControls()
                           : kept.current,
                         document.baseURI,
+                        engine.getModSlots(),
                       )
                 }
                 power={{

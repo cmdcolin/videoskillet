@@ -1,0 +1,133 @@
+import { expect, test } from 'vitest'
+
+import { DEFAULT_CONTROLS } from '../core/controls'
+import { appLink } from '../lab/appLink'
+import { SLIDER_BY_KEY } from './controls'
+import { parseSessionParams, writeSessionParams } from './urlParams'
+
+import type { ModSlot } from '../core/controls'
+
+const opened = (slots: ModSlot[]) =>
+  parseSessionParams(
+    new URL(
+      appLink(
+        { ...DEFAULT_CONTROLS, noiseIre: 9 },
+        'https://example.test/lab/',
+        slots,
+      ),
+    ).hash.slice(1),
+  )
+
+const gain = SLIDER_BY_KEY.get('chromaGain')!
+const noise = SLIDER_BY_KEY.get('noiseIre')!
+
+test("opens the lab's modulation as the app's own routings", () => {
+  const { controls, mod } = opened([
+    {
+      id: 1003,
+      source: 'sine',
+      rateHz: 0.5,
+      depth: 0.5,
+      target: 'chromaGain',
+      min: gain.min,
+      max: gain.min + (gain.max - gain.min) / 2,
+    },
+    {
+      id: 2001,
+      source: 'sine',
+      rateHz: 0.2,
+      depth: 0.4,
+      target: 'bayDepth1',
+      bay: { slot: 1003, field: 'depth' },
+      min: 0,
+      max: 1,
+    },
+  ])
+  expect(controls).toEqual({ noiseIre: 9 })
+  expect(mod).toEqual([
+    { target: 'chromaGain', source: 'sine', rateHz: 0.5, depth: 0.25 },
+    { target: 'bayDepth1', source: 'sine', rateHz: 0.2, depth: 0.4 },
+  ])
+})
+
+test('drops a wire onto a slot the app cannot hold, and renumbers the rest', () => {
+  const { mod } = opened([
+    {
+      id: 1000,
+      source: 'sine',
+      rateHz: 1,
+      depth: 1,
+      target: 'bayDepth1',
+      bay: { slot: 999, field: 'depth' },
+      min: 0,
+      max: 1,
+    },
+    {
+      id: 1001,
+      source: 'sine',
+      rateHz: 1,
+      depth: 0.1,
+      target: 'noiseIre',
+      min: noise.min,
+      max: noise.max,
+    },
+    {
+      id: 1002,
+      source: 'sine',
+      rateHz: 2,
+      depth: 0.3,
+      target: 'bayRate1',
+      bay: { slot: 1001, field: 'rate' },
+      min: 0,
+      max: 1,
+    },
+  ])
+  expect(mod?.map(m => m.target)).toEqual(['noiseIre', 'bayRate1'])
+})
+
+test('ignores a slot it cannot read', () => {
+  expect(
+    parseSessionParams('labmod=1:noiseIre:nonsense:1:1:0:1,2:noiseIre').mod,
+  ).toEqual([])
+})
+
+test('writes mod in place of labmod once the session is running', () => {
+  const { mod } = opened([
+    {
+      id: 1,
+      source: 'sine',
+      rateHz: 1,
+      depth: 0.5,
+      target: 'noiseIre',
+      min: noise.min,
+      max: noise.max,
+    },
+  ])
+  const q = writeSessionParams(
+    new URLSearchParams('labmod=1:noiseIre:sine:1:0.5:0:20'),
+    {
+      controls: DEFAULT_CONTROLS,
+      mod: mod!,
+      sourceMode: 'bars',
+      sourceBMode: 'bars',
+      ytUrlA: '',
+      ytUrlB: '',
+      urlA: '',
+      urlB: '',
+      imgUrlA: '',
+      imgUrlB: '',
+      teletypeA: { text: '', crawl: false, boil: false, garble: false },
+      teletypeB: { text: '', crawl: false, boil: false, garble: false },
+      caption: '',
+      speedA: 1,
+      speedB: 1,
+      reverb: 0.3,
+      dry: 1,
+      cueA: null,
+      cueB: null,
+    },
+    'named',
+  )
+  expect(q.has('labmod')).toBe(false)
+  expect(q.get('mod')).toMatch(/^noiseIre:sine:1:/)
+})
