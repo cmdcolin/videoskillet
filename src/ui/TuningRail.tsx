@@ -14,9 +14,10 @@ const REACH = 18
 // shades the range the receiver can lock to. The arrow keys move the value along
 // the rail and never past its ends, and a value the rows set beyond an end stays
 // put until it is moved back. The reading sits under the rail, clear of the
-// plot's axis labels above it.
+// plot's axis labels above it, or, given `readingWidth`, on the rail's own line
+// in that much room before the track.
 export function TuningRail({
-  left,
+  left: from,
   right,
   y,
   range,
@@ -25,6 +26,7 @@ export function TuningRail({
   label,
   reading,
   nudge,
+  readingWidth,
 }: {
   left: number
   right: number
@@ -35,7 +37,9 @@ export function TuningRail({
   label: string
   reading: string
   nudge: number
+  readingWidth?: number
 }) {
+  const left = from + (readingWidth ?? 0)
   const { beginHand, writeControl } = useControlsApi()
   const value = useControlReading(c => c[control])
   const onSet = (v: number) =>
@@ -84,9 +88,15 @@ export function TuningRail({
             onSet(fromX(pointerIn(e).x))
         }}
       />
-      <Label x={(left + right) / 2} y={y + 18} anchor="middle">
-        {reading}
-      </Label>
+      {readingWidth === undefined ? (
+        <Label x={(left + right) / 2} y={y + 18} anchor="middle">
+          {reading}
+        </Label>
+      ) : (
+        <Label x={from} y={y + 3}>
+          {reading}
+        </Label>
+      )}
       <PlotHandle
         x={x(value)}
         y={y}

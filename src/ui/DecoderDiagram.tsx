@@ -35,7 +35,7 @@ const centre = (s: Column) => s.x + s.w / 2
 const WIDTH = 340
 const LUMA_Y = 6
 const TOP_Y = 30
-const BOT_Y = 64
+const BOT_Y = 58
 const H = 20
 const TAP_X = 54
 const ROW = {
@@ -49,8 +49,8 @@ const ROW = {
 const REF_UP_X = 158
 const ACC_UP_X = 210
 
-const PLOT = { left: 14, right: 334, ceiling: 88, one: 99, zero: 123 }
-const LEGEND_Y = PLOT.zero + 24
+const PLOT = { left: 14, right: 334, ceiling: 82, one: 93, zero: 117 }
+const LEGEND_Y = PLOT.zero + 23
 const HEIGHT = LEGEND_Y + 4
 const MHZ_MAX = 6
 const POINTS = 241
@@ -348,44 +348,32 @@ export function DecoderDiagram() {
               6 MHz
             </Label>
 
-            <line
-              x1={0}
-              x2={10}
-              y1={LEGEND_Y - 3}
-              y2={LEGEND_Y - 3}
-              className={local.luma}
-            />
-            <Label x={13} y={LEGEND_Y}>
-              Y luma
-            </Label>
-            <line
-              x1={56}
-              x2={66}
-              y1={LEGEND_Y - 3}
-              y2={LEGEND_Y - 3}
-              className={local.chroma}
-            />
-            <Label x={69} y={LEGEND_Y}>
-              C to demod
-            </Label>
+            <g className={local.halo}>
+              <Label x={PLOT.left + 3} y={plotY(at[0]!.s.luma) - 4}>
+                Y luma
+              </Label>
+              <Label x={PLOT.left + 3} y={plotY(at[0]!.s.chroma) - 4}>
+                C to demod
+              </Label>
+            </g>
             <rect
-              x={132}
+              x={0}
               y={LEGEND_Y - 8}
               width={9}
               height={9}
               className={local.sent}
             />
-            <Label x={145} y={LEGEND_Y}>
+            <Label x={13} y={LEGEND_Y}>
               chroma sent
             </Label>
             <rect
-              x={214}
+              x={82}
               y={LEGEND_Y - 8}
               width={9}
               height={9}
               className={local.leak}
             />
-            <Label x={227} y={LEGEND_Y}>
+            <Label x={95} y={LEGEND_Y}>
               chroma left in Y
             </Label>
             <PlotProbe

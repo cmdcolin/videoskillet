@@ -28,3 +28,10 @@
   stroke-dasharray: 2 2;
   opacity: 0.6;
 }
+
+.halo text {
+  stroke: var(--bg);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}

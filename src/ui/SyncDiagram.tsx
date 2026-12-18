@@ -39,11 +39,11 @@ const OSC_END = COL.osc.x + COL.osc.w
 const TAP_X = 290
 const BACK_Y = 34
 
-const PLOT = { top: 76, bottom: 116 }
+const PLOT = { top: 74, bottom: 114 }
 const LEFT_PLOT = { left: 24, right: 164 }
 const RIGHT_PLOT = { left: 200, right: 326 }
 const RAIL_Y = PLOT.bottom + 20
-const HEIGHT = RAIL_Y + 20
+const HEIGHT = RAIL_Y + 8
 const H_RAIL_HZ = { lo: -400, hi: 400 }
 const V_RAIL_HZ = { lo: 55, hi: 65 }
 const FRAMES = 60
@@ -207,6 +207,7 @@ function SyncDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               label="line oscillator"
               reading={`${hold.hDetuneHz > 0 ? '+' : ''}${Math.round(hold.hDetuneHz)} Hz`}
               nudge={10}
+              readingWidth={54}
             />
             <TuningRail
               {...RIGHT_PLOT}
@@ -217,6 +218,7 @@ function SyncDrawing({ rows, first }: { rows: boolean; first: Part | null }) {
               label="field oscillator"
               reading={`${hold.vFreqHz.toFixed(2)} Hz`}
               nudge={0.25}
+              readingWidth={56}
             />
           </>
         )}

@@ -27,11 +27,11 @@ const YOKE_X = 240
 const LIMIT_MID = COL.limiter.x + COL.limiter.w / 2
 const MIDDLE_MID = COL.middle.x + COL.middle.w / 2
 
-const PLOT = { top: 76, bottom: 116 }
+const PLOT = { top: 74, bottom: 114 }
 const LEFT_PLOT = { left: 24, right: 164 }
 const RIGHT_PLOT = { left: 200, right: 336 }
 const RAIL_Y = PLOT.bottom + 20
-const HEIGHT = RAIL_Y + 20
+const HEIGHT = RAIL_Y + 8
 const SAG_RAIL_US = { lo: -30, hi: 30 }
 const ABL_RAIL = { lo: 0, hi: 1 }
 const DRIVE_FRAMES = 120
@@ -134,7 +134,7 @@ export function DeflectionDiagram() {
               d={`M${LIMIT_MID} ${TOP_Y + H / 2} V${BOT_Y - 6}`}
               look={ablLook}
             />
-            <Label x={LIMIT_MID} y={BOT_Y + 6} anchor="middle">
+            <Label x={LIMIT_MID - 5} y={BOT_Y - 4} anchor="end">
               to the guns
             </Label>
             <Wire arrow={arrow} d={h.from} look={h.look} />
@@ -203,6 +203,7 @@ export function DeflectionDiagram() {
               label="HV sag"
               reading={`sag ${v('hvSagUs').toFixed(1)} µs`}
               nudge={1}
+              readingWidth={74}
             />
             <TuningRail
               {...RIGHT_PLOT}
@@ -212,6 +213,7 @@ export function DeflectionDiagram() {
               label="beam limiter"
               reading={`limiter ${v('abl').toFixed(2)}`}
               nudge={0.05}
+              readingWidth={78}
             />
           </>
         )}

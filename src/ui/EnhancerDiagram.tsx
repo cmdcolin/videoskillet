@@ -46,8 +46,8 @@ type Part = keyof typeof OPENS
 const WIDTH = 340
 const TOP_Y = 14
 const H = 20
-const LOOP_Y = 44
-const OUTER_Y = 62
+const LOOP_Y = 42
+const OUTER_Y = 58
 const ROW = {
   clamp: { x: 34, w: 46 },
   droop: { x: 98, w: 46 },
@@ -62,15 +62,15 @@ const CURVE_MHZ = Array.from(
   { length: POINTS },
   (_, i) => (BAND_MHZ * i) / (POINTS - 1),
 )
-const PLOT = { top: 86, bottom: 120 }
+const PLOT = { top: 82, bottom: 115 }
 const FREQ = { left: 24, right: 164, ...PLOT }
 const GAIN_LO = 0.25
 const GAIN_HI = 32
 const GAIN_TICKS = [1, 4, 16]
 const MHZ_TICKS = [0, BAND_MHZ]
 const LINE = { left: 200, right: 336, ...PLOT }
-const RAIL_Y = PLOT.bottom + 24
-const HEIGHT = RAIL_Y + 20
+const RAIL_Y = PLOT.bottom + 21
+const HEIGHT = RAIL_Y + 8
 const REGEN_RAIL = { lo: 0, hi: 1 }
 const LOOP_RAIL = { lo: 0, hi: 1.5 }
 const HOWL_Q = 0.75
@@ -289,7 +289,7 @@ export function EnhancerDiagram() {
               y2={FREQ.bottom}
               className={styles.fsc}
             />
-            <Label x={freqX(FSC_MHZ)} y={FREQ.top - 6} anchor="middle">
+            <Label x={freqX(FSC_MHZ) + 3} y={FREQ.top - 6}>
               fsc
             </Label>
             {MHZ_TICKS.map(n => (
@@ -339,6 +339,7 @@ export function EnhancerDiagram() {
               label="regeneration"
               reading={`regen ${e.peakQ.toFixed(2)}`}
               nudge={0.02}
+              readingWidth={68}
             />
 
             <TracePlot
@@ -386,6 +387,7 @@ export function EnhancerDiagram() {
               label="feedback loop"
               reading={`loop ${e.loopGain.toFixed(2)}`}
               nudge={0.05}
+              readingWidth={64}
             />
           </>
         )}
