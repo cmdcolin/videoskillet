@@ -37,6 +37,7 @@ describe('the feedback loop’s hits', () => {
   )
 
   test('a hit leaves the board as the pad set it', () => {
+    location.hash = '#story=feedback&loop=colour'
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const before = engine.getControls()
@@ -72,6 +73,7 @@ describe('the held frame', () => {
 
 describe('the slam button', () => {
   test('the slam button strikes a one-shot the colour trails are wearing', () => {
+    location.hash = '#story=feedback&loop=colour'
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const knob = screen.getByRole('button', { name: 'Slam the gain' })

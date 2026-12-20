@@ -149,28 +149,6 @@ const PATCHES: readonly {
   throws?: readonly Throw[]
 }[] = [
   {
-    slug: 'colour',
-    name: 'colour trails',
-    look: COLOUR_TRAILS,
-    x: {
-      key: 'cfbLines',
-      low: 'drifts up',
-      high: 'drifts down',
-      min: -6,
-      max: 6,
-      step: 1,
-    },
-    y: {
-      key: 'cfbGain',
-      low: 'short trails',
-      high: 'long trails',
-      min: 0.85,
-      max: 1.02,
-      step: 0.01,
-    },
-    hits: [SLAM_THE_GAIN],
-  },
-  {
     slug: 'held',
     name: 'frozen ghosts',
     look: FROZEN_GHOSTS,
@@ -219,6 +197,28 @@ const PATCHES: readonly {
         slot: wobble(10, 'fbGain', 'trig', 1.2, 0.4, [1.1, 1.5]),
       },
     ],
+  },
+  {
+    slug: 'colour',
+    name: 'colour trails',
+    look: COLOUR_TRAILS,
+    x: {
+      key: 'cfbLines',
+      low: 'drifts up',
+      high: 'drifts down',
+      min: -6,
+      max: 6,
+      step: 1,
+    },
+    y: {
+      key: 'cfbGain',
+      low: 'short trails',
+      high: 'long trails',
+      min: 0.85,
+      max: 1.02,
+      step: 0.01,
+    },
+    hits: [SLAM_THE_GAIN],
   },
   {
     slug: 'drift',

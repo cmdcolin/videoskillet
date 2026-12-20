@@ -113,25 +113,6 @@
 
       const LOOPS = [
         {
-          name: 'colour trails',
-          pad: [
-            ['cfbLines', 'Colour drifts up or down', -6, 6, 1],
-            ['cfbGain', 'Loop gain', 0.85, 1.02, 0.01],
-          ],
-          patch: {
-            cfbMix: 0.95,
-            cfbGain: 1,
-            cfbDelayUs: 0.419,
-            cfbReturn: 1,
-            cfbLines: 2,
-            cfbGenlock: 1,
-            chromaGain: 1.35,
-            crtSat: 1.15,
-          },
-          hits: [['Slam the gain', 5]],
-          mod: [wobble(5, 'cfbGain', 'trig', 1.5, 0.05, [-3, 3])],
-        },
-        {
           name: 'frozen ghosts',
           pad: [
             ['cfbHold', 'Hold, frames', 3, 60, 1],
@@ -166,6 +147,25 @@
           },
           hits: [['Flare the tube', 10]],
           mod: [wobble(10, 'fbGain', 'trig', 1.2, 0.4, [1.1, 1.5])],
+        },
+        {
+          name: 'colour trails',
+          pad: [
+            ['cfbLines', 'Colour drifts up or down', -6, 6, 1],
+            ['cfbGain', 'Loop gain', 0.85, 1.02, 0.01],
+          ],
+          patch: {
+            cfbMix: 0.95,
+            cfbGain: 1,
+            cfbDelayUs: 0.419,
+            cfbReturn: 1,
+            cfbLines: 2,
+            cfbGenlock: 1,
+            chromaGain: 1.35,
+            crtSat: 1.15,
+          },
+          hits: [['Slam the gain', 5]],
+          mod: [wobble(5, 'cfbGain', 'trig', 1.5, 0.05, [-3, 3])],
         },
         {
           name: 'turning picture',

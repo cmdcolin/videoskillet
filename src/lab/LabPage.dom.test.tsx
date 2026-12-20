@@ -421,7 +421,7 @@ describe('the session', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
     await settled()
-    navigate('#story=feedback')
+    navigate('#story=feedback&loop=colour')
     await settled()
     fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
     expect(lab.engine?.getControls().cfbHold).toBe(29)
