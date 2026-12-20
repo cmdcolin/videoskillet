@@ -8,12 +8,14 @@ import { useReopened } from '../reopened'
 import { anyTake } from '../shows'
 import { benchFromHash, keepBench } from '../useHashState'
 
-import type { Controls } from '../../core/controls'
+import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { ReactNode } from 'react'
 
 const same = (controls: Controls) => controls
+
+const NONE: readonly ControlKey[] = []
 
 // A second station on deck B, put there when the experiment opens on an empty
 // deck B. Once there it is the lab's, and stays when the reader moves on.
@@ -32,6 +34,9 @@ type Bench = {
   start: Controls
   resets: readonly LabReset[]
   second?: number
+  // Controls the story takes as it finds them the first time it opens, so
+  // what another experiment set on them stays. A link that sets one wins.
+  keeps?: readonly ControlKey[]
   adapt?: (controls: Controls) => Controls
   children: ReactNode
 }
@@ -44,13 +49,20 @@ export function DrawingBench({
   start,
   resets,
   second,
+  keeps = NONE,
   adapt = same,
   children,
 }: Bench) {
   const reopened = useReopened()
-  const [from] = useState(() =>
-    reopened ? engine.getControls() : benchFromHash(start),
-  )
+  const [from] = useState(() => {
+    const live = engine.getControls()
+    if (reopened) return live
+    const linked = benchFromHash(start)
+    const found = keeps.filter(key => linked[key] === start[key])
+    return found.length === 0
+      ? linked
+      : { ...linked, ...Object.fromEntries(found.map(key => [key, live[key]])) }
+  })
   useSecondStation(second)
 
   useEffect(() => {

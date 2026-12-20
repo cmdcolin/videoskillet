@@ -14,8 +14,12 @@ const HAND_ON_POT = 1
 const WIGGLED_CLIP = 2
 const TWO_ON_ONE_TERMINATOR = 2 / 3
 
-const DECK_B_KEYS = [
+// Both decks have the same transport. A deck off play speed hands the mixer
+// its own unsteady sync, so the sum locks to one deck on some strips of the
+// picture and to the other deck on the rest.
+const DECK_KEYS = [
   { label: '❚❚ still', speed: 0 },
+  { label: '▶ slow', speed: 0.25 },
   { label: '▶ play', speed: 1 },
   { label: '▶▶ 3×', speed: 3 },
   { label: '▶▶ 9×', speed: 9 },
@@ -75,12 +79,18 @@ const THROWS: readonly Throw[] = [
 ]
 
 const RESETS: readonly LabReset[] = [
-  { label: 'deck A', keys: ['aPolarity', 'aConnector', 'aPotOhms'] },
+  {
+    label: 'deck A',
+    keys: ['aPolarity', 'aConnector', 'aPotOhms', 'shuttleX'],
+  },
   {
     label: 'deck B',
     keys: ['bPolarity', 'bConnector', 'bPotOhms', 'bShuttleX', 'bGenlock'],
   },
 ]
+
+// Deck A stays in the transport the VHS deck page left it in.
+const KEPT = ['shuttleX'] as const
 
 // A pot with a hand on it, and a clip that is loose on both its contacts.
 const withHands = (controls: Controls) => ({
@@ -113,12 +123,14 @@ export function DirtymixerPanel(props: StoryProps) {
         start={START}
         resets={RESETS}
         second={otherChannel(props.channel)}
+        keeps={KEPT}
         adapt={withHands}
       >
         <ClipLeadsBends />
         <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
         <LabSwitch name="Loop lead" by={['cfbMix']} options={LOOP} />
-        <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_B_KEYS} />
+        <TapeKeys name="Deck A" control="shuttleX" keys={DECK_KEYS} />
+        <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_KEYS} />
       </DrawingBench>
       <Throws
         engine={props.engine}

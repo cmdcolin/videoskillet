@@ -12,6 +12,7 @@ import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
 import { ScramblerPanel } from './scrambler'
 import { SlantrollPanel } from './slantroll'
+import { VhsPanel } from './vhs'
 
 import type { Story } from '../story'
 
@@ -84,6 +85,33 @@ export const STORIES: readonly Story[] = [
     Panel: PinmatrixPanel,
   },
   {
+    id: 'vhs',
+    owns: [
+      'shuttleX',
+      'track*',
+      'tb*',
+      'dropout*',
+      'headSwitch*',
+      'osd',
+      'osdCounter',
+      'chromaGain',
+      'chromaNoiseIre',
+      'colorUnderMix',
+      'crtSat',
+      'demodMHz',
+      'dubGens',
+      'hHold',
+      'killThresh',
+      'lumaMHz',
+      'lumaPeak',
+      'noiseIre',
+      'underJitterDeg',
+    ],
+    name: 'VHS deck',
+    group: 'Studio equipment',
+    Panel: VhsPanel,
+  },
+  {
     id: 'dirtymixer',
     owns: [
       'aConnector*',
@@ -95,6 +123,7 @@ export const STORIES: readonly Story[] = [
       'aPotFiddle',
       'bPotFiddle',
       'bShuttleX',
+      'shuttleX',
       'bGenlock',
       'aGain',
       'bGain',

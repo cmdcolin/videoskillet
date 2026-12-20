@@ -1,0 +1,201 @@
+import { DEFAULT_CONTROLS } from '../../core/controls'
+import { LabSwitch, PatchBench, TapeKeys } from '../../ui/LabDiagram'
+import { between, either, useJolt } from '../jolt'
+import { Throws } from '../throws'
+import { XYPad } from '../XYPad'
+import { DrawingBench } from './DrawingBench'
+
+import type { ControlKey } from '../../core/controls'
+import type { LabOption, LabReset, TapeKey } from '../../ui/LabDiagram'
+import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
+
+// The deck's transport keys. Slow motion pulses the capstan, so the picture
+// steps a frame at a time and the noise bar jumps at every step.
+const KEYS: readonly TapeKey[] = [
+  { label: '◀◀ rev', speed: -2 },
+  { label: '❚❚ pause', speed: 0 },
+  { label: 'slow ⅒', speed: 0.1 },
+  { label: 'slow ¼', speed: 0.25 },
+  { label: '▶ play', speed: 1 },
+  { label: '▶▶ cue', speed: 4 },
+]
+
+// Each tape sets the same controls, so choosing one puts back what the tape
+// before it changed. The deck's sharpness stays at zero on all three. The
+// dirty mixer's loop lead sends the picture through the deck again on every
+// lap, and a sharpened edge gains on each lap until the picture washes out to
+// white.
+const RENTAL = {
+  dubGens: 1,
+  lumaMHz: 2.8,
+  lumaPeak: 0,
+  noiseIre: 3,
+  chromaNoiseIre: 6,
+  underJitterDeg: 4,
+  tbJitterNs: 150,
+  tbWowNs: 300,
+  tbStickNs: 0,
+  headSwitchShiftUs: 0.8,
+  headSwitchNoise: 0.4,
+  dropoutRate: 6,
+  dropoutLenUs: 5,
+  dropoutComp: 0,
+}
+
+// A copy of a copy. Each generation adds its own grain, dropouts and time-base
+// wander.
+const WORN = {
+  dubGens: 2,
+  lumaMHz: 2.2,
+  lumaPeak: 0,
+  noiseIre: 7,
+  chromaNoiseIre: 9,
+  underJitterDeg: 10,
+  tbJitterNs: 400,
+  tbWowNs: 900,
+  tbStickNs: 0,
+  headSwitchShiftUs: 1.6,
+  headSwitchNoise: 0.8,
+  dropoutRate: 25,
+  dropoutLenUs: 9,
+  dropoutComp: 0,
+}
+
+// The binder has broken down. Oxide comes off, so the head reads nothing
+// several times a line, and the tape sticks to the drum and jumps free. The
+// deck's compensator fills each gap from the line above, which arrives half a
+// subcarrier cycle out, so the gaps come out in the complementary colour.
+const SHEDDING = {
+  dubGens: 1,
+  lumaMHz: 2.9,
+  lumaPeak: 0,
+  noiseIre: 2.5,
+  chromaNoiseIre: 14,
+  underJitterDeg: 4,
+  tbJitterNs: 120,
+  tbWowNs: 300,
+  tbStickNs: 2500,
+  headSwitchShiftUs: 0.8,
+  headSwitchNoise: 0.4,
+  dropoutRate: 120,
+  dropoutLenUs: 30,
+  dropoutComp: 1,
+}
+
+const TAPES: readonly LabOption[] = [
+  { label: 'rental', patch: RENTAL },
+  { label: 'worn dub', patch: WORN },
+  { label: 'shedding', patch: SHEDDING },
+]
+
+const TAPE_IS: readonly ControlKey[] = ['dubGens', 'dropoutComp', 'lumaMHz']
+
+// Locked, the head follows its track. Off track it reads part of the
+// neighbouring track, and a band of snow sits where the pad puts it. Hunting,
+// the auto-tracking servo sweeps the band and never settles, and every pulse
+// of slow motion knocks it off again.
+const TRACKING: readonly LabOption[] = [
+  { label: 'locked', patch: { trackAmt: 0, trackHunt: 0, trackKick: 0.6 } },
+  {
+    label: 'off track',
+    patch: { trackAmt: 0.55, trackHunt: 0, trackKick: 0.6 },
+  },
+  { label: 'hunting', patch: { trackAmt: 0, trackHunt: 0.85, trackKick: 0.9 } },
+]
+
+const TRACKING_IS: readonly ControlKey[] = ['trackAmt', 'trackHunt']
+
+// The word the deck keys over its picture, with the tape counter under it.
+const DISPLAY: readonly LabOption[] = [
+  { label: 'off', patch: { osd: 0, osdCounter: 0 } },
+  { label: 'on', patch: { osd: 0.9, osdCounter: 1 } },
+]
+
+// The set has a weak horizontal hold, so it tears under each noise bar, and
+// its colour killer is off, so a torn line keeps its colour.
+const START = {
+  ...DEFAULT_CONTROLS,
+  ...RENTAL,
+  ...TRACKING[0]!.patch,
+  ...DISPLAY[1]!.patch,
+  colorUnderMix: 1,
+  demodMHz: 0.5,
+  hHold: 0.2,
+  killThresh: 0,
+  chromaGain: 1.5,
+  crtSat: 1.2,
+  shuttleX: 0.25,
+}
+
+const RESETS: readonly LabReset[] = [
+  { label: 'deck', keys: ['shuttleX', 'trackPos', 'trackAmt', 'trackHunt'] },
+]
+
+// The shuttle ring across and the tracking control up. Pause sits a third of
+// the way along and play half way, so slow motion has room between them.
+const SHUTTLE: PadAxis = {
+  key: 'shuttleX',
+  low: 'review',
+  high: 'cue',
+  min: -2,
+  max: 4,
+  step: 0.05,
+}
+
+const TRACK: PadAxis = {
+  key: 'trackPos',
+  low: 'bar down',
+  high: 'bar up',
+  min: 1,
+  max: 0,
+  step: 0.005,
+}
+
+// Held by hand: each key holds its transport while it is down and goes back to
+// the one the deck was in.
+const THROWS: readonly Throw[] = [
+  { name: 'Pause', key: 'a', peak: { shuttleX: 0 }, frames: 6 },
+  { name: 'Slow', key: 's', peak: { shuttleX: 0.15 }, frames: 6 },
+  { name: 'Search', key: 'd', peak: { shuttleX: 4 }, frames: 6 },
+]
+
+// A knock on the deck's lid shifts the tape against the drum. The head leaves
+// its track, the tape speed lurches and the head switch lands late.
+const knocked = () => ({
+  trackAmt: between(0.6, 0.9),
+  tbWowNs: between(3000, 6000),
+  headSwitchShiftUs: either() * between(4, 9),
+})
+
+export function VhsPanel(props: StoryProps) {
+  useJolt(props, knocked)
+  return (
+    <>
+      <Throws engine={props.engine} throws={THROWS} label="Hold a transport" />
+      <DrawingBench
+        engine={props.engine}
+        name="vhs"
+        start={START}
+        resets={RESETS}
+      >
+        <TapeKeys name="Deck" control="shuttleX" keys={KEYS} />
+        <PatchBench>
+          {(patch, board) => (
+            <XYPad
+              label="Shuttle and tracking"
+              x={SHUTTLE}
+              y={TRACK}
+              at={{ x: board.shuttleX, y: board.trackPos }}
+              onMove={at => patch({ shuttleX: at.x, trackPos: at.y })}
+            />
+          )}
+        </PatchBench>
+        <LabSwitch name="Tape" by={TAPE_IS} options={TAPES} />
+        <LabSwitch name="Tracking" by={TRACKING_IS} options={TRACKING} />
+        <LabSwitch name="Display" by={['osd']} options={DISPLAY} />
+      </DrawingBench>
+    </>
+  )
+}

@@ -105,9 +105,20 @@
       />
       <output id="bPotOhmsOut"></output>
       <button id="bPotOhmsReset" type="button">Reset</button>
+      <label for="shuttleX">Deck A tape</label>
+      <select id="shuttleX">
+        <option value="0">Still</option>
+        <option value="0.25">Slow</option>
+        <option value="1" selected>Play</option>
+        <option value="3">Cue 3×</option>
+        <option value="9">Cue 9×</option>
+      </select>
+      <span></span>
+      <span></span>
       <label for="bShuttleX">Deck B tape</label>
       <select id="bShuttleX">
         <option value="0">Still</option>
+        <option value="0.25">Slow</option>
         <option value="1" selected>Play</option>
         <option value="3">Cue 3×</option>
         <option value="9">Cue 9×</option>
@@ -242,6 +253,7 @@
           ...values,
           aPolarity: checked('aPolarity') ? 1 : 0,
           bPolarity: checked('bPolarity') ? 1 : 0,
+          shuttleX: Number(document.getElementById('shuttleX').value),
           bShuttleX: Number(document.getElementById('bShuttleX').value),
           bGenlock: checked('bGenlock') ? 1 : 0,
           ...(checked('loop') ? LOOP_IN : LOOP_OUT),
@@ -273,6 +285,7 @@
       for (const key of [
         'aPolarity',
         'bPolarity',
+        'shuttleX',
         'bShuttleX',
         'bGenlock',
         'loop',

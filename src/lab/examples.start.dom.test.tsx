@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { fakeEngine, storyProps } from './fakeEngine'
+import { flushParams } from './hashParams'
 import { STORIES } from './stories'
 
 import type * as Broadcast from './broadcast'
@@ -116,6 +117,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: { ...START, ...SETS[${i}].patch } }`,
     },
   },
+  vhs: {
+    opens: '{ controls: START }',
+    choices: {
+      names: 'TAPES.map(t => t.label)',
+      state: i => `{ controls: { ...START, ...TAPES[${i}].patch } }`,
+    },
+  },
 }
 
 const OPEN = '<script type="module">'
@@ -196,7 +204,10 @@ beforeEach(() => {
   URL.revokeObjectURL = vi.fn()
 })
 
+// A choice queues a write to the address, on a timer that would otherwise
+// fire after the test's window is gone.
 afterEach(() => {
+  flushParams()
   cleanup()
   vi.restoreAllMocks()
 })

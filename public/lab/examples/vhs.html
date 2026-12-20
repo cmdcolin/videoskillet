@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VHS deck · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button {
+        font: inherit;
+      }
+      button[aria-pressed='true'] {
+        outline: 2px solid #e6e6ee;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>VHS deck</h1>
+    <canvas id="screen"></canvas>
+    <p id="keys"></p>
+    <p id="tapes"></p>
+    <div class="controls">
+      <label for="tracking">Tracking</label>
+      <select id="tracking">
+        <option value="0" selected>Locked</option>
+        <option value="1">Off track</option>
+        <option value="2">Hunting</option>
+      </select>
+      <span></span>
+      <span></span>
+
+      <label for="bar">Slow tracking</label>
+      <input id="bar" type="range" min="0" max="1" step="0.005" value="0.85" />
+      <output id="barOut"></output>
+      <button id="barReset" type="button">Reset</button>
+
+      <label for="display">Display</label>
+      <label
+        ><input id="display" type="checkbox" checked /> The word and the tape
+        counter</label
+      >
+      <span></span>
+      <span></span>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      const KEYS = [
+        { label: 'Review', patch: { shuttleX: -2 } },
+        { label: 'Pause', patch: { shuttleX: 0 } },
+        { label: 'Slow 1/10', patch: { shuttleX: 0.1 } },
+        { label: 'Slow 1/4', patch: { shuttleX: 0.25 } },
+        { label: 'Play', patch: { shuttleX: 1 } },
+        { label: 'Cue', patch: { shuttleX: 4 } },
+      ]
+
+      const TAPES = [
+        {
+          label: 'rental',
+          patch: {
+            dubGens: 1,
+            lumaMHz: 2.8,
+            lumaPeak: 0,
+            noiseIre: 3,
+            chromaNoiseIre: 6,
+            underJitterDeg: 4,
+            tbJitterNs: 150,
+            tbWowNs: 300,
+            tbStickNs: 0,
+            headSwitchShiftUs: 0.8,
+            headSwitchNoise: 0.4,
+            dropoutRate: 6,
+            dropoutLenUs: 5,
+            dropoutComp: 0,
+          },
+        },
+        {
+          label: 'worn dub',
+          patch: {
+            dubGens: 2,
+            lumaMHz: 2.2,
+            lumaPeak: 0,
+            noiseIre: 7,
+            chromaNoiseIre: 9,
+            underJitterDeg: 10,
+            tbJitterNs: 400,
+            tbWowNs: 900,
+            tbStickNs: 0,
+            headSwitchShiftUs: 1.6,
+            headSwitchNoise: 0.8,
+            dropoutRate: 25,
+            dropoutLenUs: 9,
+            dropoutComp: 0,
+          },
+        },
+        {
+          label: 'shedding',
+          patch: {
+            dubGens: 1,
+            lumaMHz: 2.9,
+            lumaPeak: 0,
+            noiseIre: 2.5,
+            chromaNoiseIre: 14,
+            underJitterDeg: 4,
+            tbJitterNs: 120,
+            tbWowNs: 300,
+            tbStickNs: 2500,
+            headSwitchShiftUs: 0.8,
+            headSwitchNoise: 0.4,
+            dropoutRate: 120,
+            dropoutLenUs: 30,
+            dropoutComp: 1,
+          },
+        },
+      ]
+
+      const TRACKING = [
+        { trackAmt: 0, trackHunt: 0, trackKick: 0.6 },
+        { trackAmt: 0.55, trackHunt: 0, trackKick: 0.6 },
+        { trackAmt: 0, trackHunt: 0.85, trackKick: 0.9 },
+      ]
+
+      const DISPLAY_ON = { osd: 0.9, osdCounter: 1 }
+      const DISPLAY_OFF = { osd: 0, osdCounter: 0 }
+
+      const START = {
+        ...TAPES[0].patch,
+        ...TRACKING[0],
+        ...DISPLAY_ON,
+        colorUnderMix: 1,
+        demodMHz: 0.5,
+        hHold: 0.2,
+        killThresh: 0,
+        chromaGain: 1.5,
+        crtSat: 1.2,
+        shuttleX: 0.25,
+      }
+
+      const canvas = document.getElementById('screen')
+      const tracking = document.getElementById('tracking')
+      const bar = document.getElementById('bar')
+      const display = document.getElementById('display')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const tuning = () => ({
+        ...TRACKING[Number(tracking.value)],
+        ...(display.checked ? DISPLAY_ON : DISPLAY_OFF),
+        trackPos: Number(bar.value),
+      })
+
+      const show = () => {
+        document.getElementById('barOut').textContent =
+          `${Math.round(Number(bar.value) * 100)}% down`
+      }
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...START, ...tuning() })
+
+      const retune = () => {
+        show()
+        engine.applyControls(tuning())
+      }
+
+      const row = (id, options, first) => {
+        const buttons = options.map((option, i) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.textContent = option.label
+          button.setAttribute('aria-pressed', String(i === first))
+          button.addEventListener('click', () => {
+            for (const b of buttons)
+              b.setAttribute('aria-pressed', String(b === button))
+            engine.applyControls(option.patch)
+          })
+          document.getElementById(id).append(button)
+          return button
+        })
+      }
+
+      row(
+        'keys',
+        KEYS,
+        KEYS.findIndex(key => key.patch.shuttleX === START.shuttleX),
+      )
+      row('tapes', TAPES, 0)
+
+      tracking.addEventListener('change', retune)
+      display.addEventListener('change', retune)
+      bar.addEventListener('input', retune)
+      document.getElementById('barReset').addEventListener('click', () => {
+        bar.value = '0.85'
+        retune()
+      })
+      show()
+    </script>
+  </body>
+</html>

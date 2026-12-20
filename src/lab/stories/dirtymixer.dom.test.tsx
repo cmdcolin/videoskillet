@@ -51,6 +51,29 @@ describe('the dirty mixer', () => {
     expect(engine.getControls()).toMatchObject({ cfbMix: 0.88, cfbGenlock: 1 })
   })
 
+  test('gives both decks the same transport keys', () => {
+    const engine = fakeEngine()
+    render(<DirtymixerPanel {...storyProps(engine)} />)
+    const [a, b] = screen.getAllByRole('radio', { name: '❚❚ still' })
+    fireEvent.click(a!)
+    expect(engine.getControls()).toMatchObject({ shuttleX: 0, bShuttleX: 1 })
+    fireEvent.click(b!)
+    expect(engine.getControls()).toMatchObject({ shuttleX: 0, bShuttleX: 0 })
+    fireEvent.click(screen.getAllByRole('radio', { name: '▶ slow' })[1]!)
+    expect(engine.getControls().bShuttleX).toBe(0.25)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset deck A' }))
+    expect(engine.getControls().shuttleX).toBe(1)
+  })
+
+  test('opens with deck A in the transport it was left in', () => {
+    const engine = fakeEngine()
+    engine.applyControls({ shuttleX: 0.1 })
+    render(<DirtymixerPanel {...storyProps(engine)} />)
+    expect(engine.getControls().shuttleX).toBe(0.1)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset deck A' }))
+    expect(engine.getControls().shuttleX).toBe(1)
+  })
+
   test("holds deck B's clip off its jack and deck A's lead crossed", () => {
     const engine = fakeEngine()
     render(<DirtymixerPanel {...storyProps(engine)} />)

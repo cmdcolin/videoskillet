@@ -10,6 +10,7 @@ import { FeedbackPanel } from './feedback'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
 import { SlantrollPanel } from './slantroll'
+import { VhsPanel } from './vhs'
 
 import type { FakeEngine } from '../fakeEngine'
 import type { StoryProps } from '../story'
@@ -73,6 +74,7 @@ describe('a whack on the set', () => {
     ['character generator', PinchfontPanel, ['cgRomSlip', 'cgRomLineSlip']],
     ['enhancer', EnhancerPanel, ['enhPeakQ', 'enhPeakBoost']],
     ['rolling picture', SlantrollPanel, ['hDetuneHz', 'vFreqHz']],
+    ['VHS deck', VhsPanel, ['trackAmt', 'tbWowNs']],
   ] as const)('jolts the %s story and heals', (_name, Panel, keys) => {
     location.hash = '#loop=scrambler'
     const engine = fakeEngine()
