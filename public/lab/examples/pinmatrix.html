@@ -184,9 +184,9 @@
       const FIRST_PIN = 20
       const cellAt = (row, col) => row * KNOBS.length + col
 
-      // Random walk into Camera, Sample and hold into Field hold, Chaos into
-      // Tint.
-      const START_PINS = [cellAt(0, 1), cellAt(1, 6), cellAt(2, 3)]
+      // Random walk into Camera pan, Chaos into Camera turn, Envelope into
+      // Loop gain.
+      const START_PINS = [cellAt(0, 1), cellAt(2, 2), cellAt(3, 0)]
 
       const slotsFor = (pins, depth) => [
         ...LOOP_WALKS,

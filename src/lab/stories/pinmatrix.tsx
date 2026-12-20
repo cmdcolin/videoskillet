@@ -192,7 +192,7 @@ const ratesCodec: Codec<readonly number[]> = {
   write: rates => rates.map(r => `${+r.toFixed(2)}`).join(','),
 }
 
-const START_PINS: readonly number[] = [cell(0, 1), cell(1, 6), cell(2, 3)]
+const START_PINS: readonly number[] = [cell(0, 1), cell(2, 2), cell(3, 0)]
 
 const START_RATES = RATED.map(r => r.start)
 

@@ -42,13 +42,16 @@ describe('the pin matrix', () => {
     const { engine } = open()
     expect(routed(engine)).toEqual([
       'walk>fbShiftX',
-      'hold>vFreqHz',
-      'lorenz>tintDeg',
+      'lorenz>fbRotateDeg',
+      'trig>cfbGain',
     ])
     const c = engine.getControls()
     expect(c.cfbMix).toBeGreaterThan(0.5)
     expect(c.cfbMix * c.cfbGain).toBeLessThan(1)
-    expect(hole('Chaos into Tint').getAttribute('aria-pressed')).toBe('true')
+    expect(hole('Chaos into Camera turn').getAttribute('aria-pressed')).toBe(
+      'true',
+    )
+    expect(hole('Chaos into Tint').getAttribute('aria-pressed')).toBe('false')
     expect(hole('Chaos into Camera pan').getAttribute('aria-pressed')).toBe(
       'false',
     )
@@ -105,7 +108,7 @@ describe('the pin matrix', () => {
   })
 
   test('strikes only the envelope’s pins', () => {
-    const { engine } = open()
+    const { engine } = open('#story=pinmatrix&pins=walk-camera,hold-field')
     const strike = screen.getByRole('button', { name: 'Strike' })
     expect(strike).toHaveProperty('disabled', true)
     fireEvent.click(hole('Envelope into Loop gain'))
