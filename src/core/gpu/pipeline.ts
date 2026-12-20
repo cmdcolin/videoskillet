@@ -151,8 +151,11 @@ const driftPhase = (phase: number, detuneKHz: number) =>
   (phase + loRadPerSample(detuneKHz) * N) % (2 * Math.PI)
 const LINE_PARAM_BYTES = LINES * 32
 // How hard one pulse of slow motion unseats the tracking servo, against the 1
-// a full change of transport speed gives it.
-const STEP_KICK = 0.35
+// a full change of transport speed gives it. At a quarter of play speed the
+// pulses come 7.5 times a second. A kick of 0.35 held a servo at 0.85 hunt at
+// full severity on 97% of frames. This one leaves it there on 67%, against 48%
+// at play speed, so the band still grows and shrinks between steps.
+const STEP_KICK = 0.08
 
 // frameLock's last choice: pick the divisor from the loop's own cadence —
 // the state machine that does the picking lives in framelock.ts.
