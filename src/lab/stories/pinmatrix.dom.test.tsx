@@ -8,6 +8,7 @@ import { PinmatrixPanel } from './pinmatrix'
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
   breakbeatLoop: () => Promise.resolve('blob:break'),
+  fastTechnoLoop: () => Promise.resolve('blob:fast'),
   bassHit: () => Promise.resolve('blob:hit'),
 }))
 
@@ -162,6 +163,59 @@ describe('the pin matrix', () => {
       labApi.pins!.toggle('hold-line')
     })
     expect(routed(engine)).toEqual(['walk>tintDeg', 'hold>hDetuneHz'])
+  })
+
+  test('opens on the first patch and puts another in at a press', () => {
+    const { engine } = open()
+    const patch = (name: string) => screen.getByRole('radio', { name })
+    expect(patch('Drift').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(patch('Tearing'))
+    expect(routed(engine)).toEqual([
+      'walk>fbShiftX',
+      'hold>hDetuneHz',
+      'hit>tbStickNs',
+    ])
+    expect(patch('Tearing').getAttribute('aria-checked')).toBe('true')
+    fireEvent.click(hole('Kick into Tape tear'))
+    expect(patch('Tearing').getAttribute('aria-checked')).toBe('false')
+  })
+
+  test('starts the fast techno under a patch on the kick', () => {
+    open('#story=pinmatrix&pins=')
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue()
+    fireEvent.click(screen.getByRole('radio', { name: 'Drift' }))
+    expect(play).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('radio', { name: 'Overload' }))
+    expect(play).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('radio', { name: 'Strobe' }))
+    expect(play).toHaveBeenCalledTimes(1)
+  })
+
+  test('puts a patch in for a script', () => {
+    const { engine } = open()
+    const pins = labApi.pins!
+    expect(pins.patches().map(p => p.slug)).toContain('overload')
+    act(() => pins.patch('ghosts'))
+    expect(pins.describe().pins).toEqual([
+      'walk-zoom',
+      'chaos-turn',
+      'kick-ghost',
+    ])
+    expect(routed(engine)).toContain('hit>ghostGain')
+    expect(() => pins.patch('moon')).toThrow(/drift, strobe/)
+  })
+
+  test('names every patch pin after a hole on the board', () => {
+    open()
+    const pins = labApi.pins!
+    for (const patch of pins.patches()) {
+      act(() => pins.set(patch.pins))
+      expect(pins.describe().pins.toSorted(), patch.slug).toEqual(
+        patch.pins.toSorted(),
+      )
+    }
   })
 
   test('lets go of the script verbs when the board closes', () => {

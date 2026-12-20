@@ -48,6 +48,7 @@ export const STORIES: readonly Story[] = [
       'cfb*',
       'chromaGain',
       'crtSat',
+      'ghostDelayUs',
       'hHold',
       'killThresh',
       'noiseIre',

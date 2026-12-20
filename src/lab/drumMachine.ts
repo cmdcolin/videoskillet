@@ -10,7 +10,7 @@ import {
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
-import { bassHit, breakbeatLoop, technoLoop } from './techno'
+import { bassHit, breakbeatLoop, fastTechnoLoop, technoLoop } from './techno'
 import { useHashState } from './useHashState'
 
 import type { Engine } from '../core/gpu/pipeline'
@@ -19,17 +19,19 @@ import type { ComponentType } from 'react'
 export const TRACKS = [
   { name: 'Techno', make: technoLoop },
   { name: 'Breakbeat', make: breakbeatLoop },
+  { name: 'Fast techno', make: fastTechnoLoop },
 ] as const
 
 // The reader's own sounds, after the loops: a file they pick, which plays
 // through the speakers and loops like the loops do, and a microphone, which
 // the engine analyses and keeps off the speakers.
+export const FAST = 2
 export const OWN = TRACKS.length
 export const MIC = OWN + 1
 
 // Only the kind of sound goes in the address bar. A picked file stays on the
 // reader's machine, so a link to it says "own" and asks for a file again.
-const SOUND = slugCodec(['techno', 'breakbeat', 'own', 'mic'])
+const SOUND = slugCodec(['techno', 'breakbeat', 'fast', 'own', 'mic'])
 
 const FILE_FAILED = 'That file has no sound this browser can play.'
 const MIC_FAILED =

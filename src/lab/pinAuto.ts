@@ -2,8 +2,9 @@
 // plays the board as a person at the patch panel would: a new patch on each
 // cut, the random walk as fast as the clip moves, the depth as high as the
 // energy, and a strike on each beat. The patches keep to camera moves, sync
-// and the scrambler. Loop gain is left alone: it swings the colour loop's hue,
-// and the board keeps the subject's colour.
+// and the scrambler, and with a sound playing the kick also strobes the
+// picture, lifts its colour and tears the tape. Loop gain is left alone: it
+// swings the colour loop's hue, and the board keeps the subject's colour.
 
 import { HITS } from './hits'
 
@@ -31,6 +32,21 @@ export const SCENES: readonly Scene[] = [
   {
     name: 'rolling on the kick',
     pins: ['kick-field', 'chaos-camera'],
+    beat: true,
+  },
+  {
+    name: 'strobing on the kick',
+    pins: ['kick-cable', 'kick-punch', 'walk-camera'],
+    beat: true,
+  },
+  {
+    name: 'acid colour on the kick',
+    pins: ['kick-colour', 'hold-tint', 'chaos-zoom'],
+    beat: true,
+  },
+  {
+    name: 'tearing on the kick',
+    pins: ['kick-tear', 'hold-line', 'walk-camera'],
     beat: true,
   },
 ]

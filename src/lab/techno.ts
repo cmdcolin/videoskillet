@@ -92,6 +92,104 @@ export const technoLoop = () => {
   })
 }
 
+// A clap is three short bursts of noise a few milliseconds apart and a tail.
+function clap(ctx: BaseAudioContext, noise: AudioBuffer, at: number) {
+  for (const late of [0, 0.009, 0.018]) {
+    const src = ctx.createBufferSource()
+    const filter = ctx.createBiquadFilter()
+    const amp = ctx.createGain()
+    src.buffer = noise
+    filter.type = 'bandpass'
+    filter.frequency.value = 1200
+    amp.gain.setValueAtTime(late === 0.018 ? 0.3 : 0.2, at + late)
+    amp.gain.exponentialRampToValueAtTime(
+      0.001,
+      at + late + (late === 0.018 ? 0.12 : 0.012),
+    )
+    src.connect(filter).connect(amp).connect(ctx.destination)
+    src.start(at + late)
+    src.stop(at + late + 0.14)
+  }
+}
+
+function openHat(ctx: BaseAudioContext, noise: AudioBuffer, at: number) {
+  const src = ctx.createBufferSource()
+  const filter = ctx.createBiquadFilter()
+  const amp = ctx.createGain()
+  src.buffer = noise
+  filter.type = 'highpass'
+  filter.frequency.value = 6000
+  amp.gain.setValueAtTime(0.09, at)
+  amp.gain.exponentialRampToValueAtTime(0.001, at + 0.16)
+  src.connect(filter).connect(amp).connect(ctx.destination)
+  src.start(at)
+  src.stop(at + 0.18)
+}
+
+// One note of an acid line: a sawtooth through a low-pass that snaps shut.
+function acid(ctx: BaseAudioContext, at: number, hz: number, accent: boolean) {
+  const osc = ctx.createOscillator()
+  const filter = ctx.createBiquadFilter()
+  const amp = ctx.createGain()
+  osc.type = 'sawtooth'
+  osc.frequency.value = hz
+  filter.type = 'lowpass'
+  filter.Q.value = 12
+  filter.frequency.setValueAtTime(accent ? 2600 : 1300, at)
+  filter.frequency.exponentialRampToValueAtTime(220, at + 0.09)
+  amp.gain.setValueAtTime(accent ? 0.16 : 0.1, at)
+  amp.gain.exponentialRampToValueAtTime(0.001, at + 0.1)
+  osc.connect(filter).connect(amp).connect(ctx.destination)
+  osc.start(at)
+  osc.stop(at + 0.11)
+}
+
+const FAST_BPM = 150
+// The acid line, a sixteenth to a step, in semitones above A1. A rest is null.
+const ACID: readonly (number | null)[] = [
+  null,
+  0,
+  12,
+  0,
+  null,
+  0,
+  3,
+  12,
+  null,
+  0,
+  12,
+  7,
+  null,
+  0,
+  15,
+  10,
+]
+
+// Four on the floor at 150, a clap on two and four, closed hats on the
+// sixteenths around an open hat on each offbeat, and an acid line between the
+// kicks. The last bar drops its kicks for a snare roll into the turnaround.
+export const fastTechnoLoop = () => {
+  const step = 60 / FAST_BPM / 4
+  return render(BARS * 16 * step, ctx => {
+    const noise = whiteNoise(ctx)
+    for (let bar = 0; bar < BARS; bar++) {
+      const at = (n: number) => (bar * 16 + n) * step
+      const turnaround = bar === BARS - 1
+      for (let n = 0; n < 16; n++) {
+        const roll = turnaround && n >= 8
+        if (n % 4 === 0 && !roll) kick(ctx, at(n))
+        if (n % 8 === 4) clap(ctx, noise, at(n))
+        if (n % 4 === 2) openHat(ctx, noise, at(n))
+        else hat(ctx, noise, at(n))
+        if (roll) snare(ctx, noise, at(n))
+        const note = ACID[n]
+        if (note !== null && note !== undefined)
+          acid(ctx, at(n), 55 * 2 ** (note / 12), n % 4 === 2)
+      }
+    }
+  })
+}
+
 export const breakbeatLoop = () => {
   const step = 60 / 136 / 4
   return render(BARS * 16 * step, ctx => {

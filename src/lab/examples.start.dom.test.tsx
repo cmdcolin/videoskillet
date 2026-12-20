@@ -24,6 +24,7 @@ vi.mock('./broadcast', async importOriginal => ({
 vi.mock('./techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
   breakbeatLoop: () => Promise.resolve('blob:break'),
+  fastTechnoLoop: () => Promise.resolve('blob:fast'),
   bassHit: () => Promise.resolve('blob:hit'),
 }))
 
@@ -94,7 +95,14 @@ const CHECKS: Readonly<Record<string, Check>> = {
         `{ controls: [SVIDEO, RCA][${i}], mod: [sag(SVIDEO.aChromaPin), []][${i}] }`,
     },
   },
-  pinmatrix: { opens: '{ controls: START, mod: MOD }' },
+  pinmatrix: {
+    opens: '{ controls: START, mod: MOD }',
+    choices: {
+      names: 'PATCHES.map(p => p.name)',
+      state: i =>
+        `{ controls: START, mod: slotsFor(cellsOf(PATCHES[${i}].pins), 1) }`,
+    },
+  },
   pinchfont: {
     opens: '{ controls: START, mod: [] }',
     choices: {

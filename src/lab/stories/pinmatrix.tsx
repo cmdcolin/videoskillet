@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { UNIPOLAR } from '../../core/signal/modstate'
-import { Button, ResetButton } from '../../ui/LabDiagram'
+import { Button, LabChoice, ResetButton } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
-import { withDrums } from '../drumMachine'
+import { FAST, withDrums } from '../drumMachine'
 import { flagCodec, numberCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
 import { autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
+import { followsBeat, PIN_PATCHES } from '../pinPatches'
 import { useHashState } from '../useHashState'
 import { watcherOn } from '../watch'
 
@@ -32,7 +33,7 @@ interface Source {
   pin: string
 }
 
-// The rows are the patch board's voltage sources. Each one has its own pin
+// The columns are the patch board's voltage sources. Each one has its own pin
 // colour, as the Synthi's white, red and green pins told the patcher what a
 // pin carried.
 const SOURCES: readonly Source[] = [
@@ -80,8 +81,11 @@ interface Destination {
   range: readonly [number, number]
 }
 
-// The columns are knobs on the rig. Each depth is set by render so one pin
-// changes the picture hard while the picture mostly holds.
+// The rows are knobs on the rig. Each depth is set by render so one pin
+// changes the picture hard while the picture mostly holds. A pin never takes
+// a knob past its range, so the range also sets which way a knob can go:
+// Punch in only magnifies, and Negative's depth is high enough that the
+// picture flips over at once and spends no time in the grey between.
 const DESTINATIONS: readonly Destination[] = [
   {
     slug: 'gain',
@@ -105,6 +109,20 @@ const DESTINATIONS: readonly Destination[] = [
     range: [-180, 180],
   },
   {
+    slug: 'zoom',
+    name: 'Camera zoom',
+    key: 'fbZoom',
+    depth: 0.012,
+    range: [0.2, 4],
+  },
+  {
+    slug: 'punch',
+    name: 'Punch in',
+    key: 'crtZoom',
+    depth: 0.4,
+    range: [1, 2],
+  },
+  {
     slug: 'tint',
     name: 'Tint',
     key: 'tintDeg',
@@ -117,6 +135,34 @@ const DESTINATIONS: readonly Destination[] = [
     key: 'scDetuneKHz',
     depth: 0.1,
     range: [-200, 200],
+  },
+  {
+    slug: 'colour',
+    name: 'Colour',
+    key: 'chromaGain',
+    depth: 0.8,
+    range: [0, 6],
+  },
+  {
+    slug: 'negative',
+    name: 'Negative',
+    key: 'invert',
+    depth: 40,
+    range: [0, 1],
+  },
+  {
+    slug: 'ghost',
+    name: 'Ghost',
+    key: 'ghostGain',
+    depth: 0.45,
+    range: [-1, 1],
+  },
+  {
+    slug: 'cable',
+    name: 'Open cable',
+    key: 'termination',
+    depth: 0.4,
+    range: [-1, 1],
   },
   {
     slug: 'line',
@@ -133,6 +179,20 @@ const DESTINATIONS: readonly Destination[] = [
     range: [10, 180],
   },
   {
+    slug: 'sag',
+    name: 'Picture sag',
+    key: 'hvSagUs',
+    depth: 0.18,
+    range: [-100, 100],
+  },
+  {
+    slug: 'tear',
+    name: 'Tape tear',
+    key: 'tbStickNs',
+    depth: 0.5,
+    range: [0, 15000],
+  },
+  {
     slug: 'scramble',
     name: 'Scrambler',
     key: 'scramble',
@@ -144,8 +204,9 @@ const DESTINATIONS: readonly Destination[] = [
 // The rig under the board: a colour loop sends part of the picture's colour back
 // round the mixer two lines late, and a camera films the set at a slight turn,
 // so a pin on its pan streams the trails. Both loops lose a little on every
-// lap, so with no pins in the picture holds. The scrambler and the set's holds
-// sit at rest until a pin moves them.
+// lap, so with no pins in the picture holds. The ghost sits nine microseconds
+// behind the picture with no level, and every other knob on the board sits at
+// rest, until a pin moves it.
 const RIG: Partial<Controls> = {
   ...COLOUR_IN_THE_DARK.patch,
   cfbMix: 0.62,
@@ -160,6 +221,7 @@ const RIG: Partial<Controls> = {
   fbRotateDeg: 0.4,
   fbZoom: 1.01,
   fbMix: 0.35,
+  ghostDelayUs: 9,
 }
 
 const LOOP_WALKS = COLOUR_IN_THE_DARK.mod ?? []
@@ -222,7 +284,12 @@ const ratesCodec: Codec<readonly number[]> = {
   write: rates => rates.map(r => `${+r.toFixed(2)}`).join(','),
 }
 
-const START_PINS: readonly number[] = [cell(0, 1), cell(2, 2), cell(3, 0)]
+const cellsOf = (names: readonly string[]) =>
+  [...new Set(names.map(atOf))].toSorted((a, b) => a - b)
+
+const PATCH_CELLS = PIN_PATCHES.map(patch => cellsOf(patch.pins))
+
+const START_PINS = PATCH_CELLS[0]!
 
 const START_RATES = RATED.map(r => r.start)
 
@@ -322,6 +389,18 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     holes.current[next]?.focus()
   }
 
+  const patched = PATCH_CELLS.findIndex(
+    cells =>
+      cells.length === pins.length && cells.every(at => pins.includes(at)),
+  )
+  // A patch on the kick starts the fast techno when the set is silent, so the
+  // press that puts the pins in also gives them a beat to follow.
+  const patch = (index: number) => {
+    setPins(PATCH_CELLS[index]!)
+    if (followsBeat(PIN_PATCHES[index]!) && drums.playing === null)
+      drums.toggleTrack(FAST)
+  }
+
   const setRate = (row: number, value: number) => {
     const rated = SOURCES.slice(0, row).filter(s => s.rate !== undefined).length
     setRates(now => now.map((r, i) => (i === rated ? value : r)))
@@ -351,8 +430,16 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       ),
       depth,
     }),
-    set: names =>
-      setPins([...new Set(names.map(atOf))].toSorted((a, b) => a - b)),
+    set: names => setPins(cellsOf(names)),
+    patches: () => PIN_PATCHES.map(p => ({ ...p, pins: [...p.pins] })),
+    patch: slug => {
+      const index = PIN_PATCHES.findIndex(p => p.slug === slug)
+      if (index < 0)
+        throw new Error(
+          `No patch "${slug}": patches are ${PIN_PATCHES.map(p => p.slug).join(', ')}`,
+        )
+      patch(index)
+    },
     toggle: name => toggle(atOf(name)),
     rate: (slug, hz) => {
       const row = rowOfSource(slug)
@@ -373,6 +460,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     const verbs: PinsApi = {
       describe: () => live.current.describe(),
       set: names => live.current.set(names),
+      patches: () => live.current.patches(),
+      patch: slug => live.current.patch(slug),
       toggle: name => live.current.toggle(name),
       rate: (slug, hz) => live.current.rate(slug, hz),
       depth: d => live.current.depth(d),
@@ -471,6 +560,12 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} />
+      <LabChoice
+        name="Patch"
+        options={PIN_PATCHES.map(p => p.name)}
+        pressed={i => i === patched}
+        onPick={patch}
+      />
       <div className={styles.pinScroll}>
         <table className={styles.pinBoard} aria-label="Pin matrix">
           <thead>

@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { DrumKeys } from './DrumKeys'
+import { MIC } from './drumMachine'
 
 afterEach(cleanup)
 
@@ -45,7 +46,7 @@ test('hands a picked file to the drum machine', () => {
 
 test("shows how to get the computer's own sound while Mic is on", () => {
   const machine = {
-    ...drums(3),
+    ...drums(MIC),
     inputs: [
       { id: 'mic', label: 'Built-in microphone' },
       { id: 'loop', label: 'BlackHole 2ch' },

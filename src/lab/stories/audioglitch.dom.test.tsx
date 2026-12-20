@@ -12,6 +12,7 @@ import type { FakeEngine } from '../fakeEngine'
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
   breakbeatLoop: () => Promise.resolve('blob:break'),
+  fastTechnoLoop: () => Promise.resolve('blob:fast'),
   bassHit: () => Promise.resolve('blob:hit'),
 }))
 

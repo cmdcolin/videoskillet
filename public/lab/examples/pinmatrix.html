@@ -73,6 +73,7 @@
   <body>
     <h1>Pin matrix</h1>
     <canvas id="screen"></canvas>
+    <div class="controls" id="patches"></div>
     <table id="board"></table>
     <div class="controls">
       <label
@@ -94,7 +95,7 @@
 
       // A colour loop that sends part of the picture's colour back round the
       // mixer two lines late, and a camera on the set with its fader well
-      // down. The scrambler and the holds rest until a pin moves them.
+      // down. Every other knob rests until a pin moves it.
       const START = {
         cfbMix: 0.62,
         cfbLines: 2,
@@ -113,6 +114,7 @@
         fbRotateDeg: 0.4,
         fbZoom: 1.01,
         fbMix: 0.35,
+        ghostDelayUs: 9,
       }
 
       // The loop's delay walks a little, so the hues it returns keep moving.
@@ -131,18 +133,56 @@
       // Sources down the side, each with its pin colour. The kick follows the
       // drum, so it has no rate of its own.
       const SOURCES = [
-        { name: 'Random walk', source: 'walk', rateHz: 0.5, pin: '#ece6d6' },
-        { name: 'Sample and hold', source: 'hold', rateHz: 1, pin: '#d65aa8' },
-        { name: 'Chaos', source: 'lorenz', rateHz: 0.4, pin: '#3d9a4f' },
-        { name: 'Envelope', source: 'trig', rateHz: 1.5, pin: '#e7b324' },
-        { name: 'Kick', source: 'hit', rateHz: 1, pin: '#3f6fd6' },
+        {
+          slug: 'walk',
+          name: 'Random walk',
+          source: 'walk',
+          rateHz: 0.5,
+          pin: '#ece6d6',
+        },
+        {
+          slug: 'hold',
+          name: 'Sample and hold',
+          source: 'hold',
+          rateHz: 1,
+          pin: '#d65aa8',
+        },
+        {
+          slug: 'chaos',
+          name: 'Chaos',
+          source: 'lorenz',
+          rateHz: 0.4,
+          pin: '#3d9a4f',
+        },
+        {
+          slug: 'env',
+          name: 'Envelope',
+          source: 'trig',
+          rateHz: 1.5,
+          pin: '#e7b324',
+        },
+        {
+          slug: 'kick',
+          name: 'Kick',
+          source: 'hit',
+          rateHz: 1,
+          pin: '#3f6fd6',
+        },
       ]
 
       // Knobs along the top. Depth is the share of the knob's travel one pin
-      // swings it.
+      // swings it, and a pin never takes a knob past min or max.
       const KNOBS = [
-        { name: 'Loop gain', target: 'cfbGain', depth: 0.05, min: -3, max: 3 },
         {
+          slug: 'gain',
+          name: 'Loop gain',
+          target: 'cfbGain',
+          depth: 0.05,
+          min: -3,
+          max: 3,
+        },
+        {
+          slug: 'camera',
           name: 'Camera pan',
           target: 'fbShiftX',
           depth: 0.05,
@@ -150,14 +190,39 @@
           max: 1,
         },
         {
+          slug: 'turn',
           name: 'Camera turn',
           target: 'fbRotateDeg',
           depth: 0.01,
           min: -180,
           max: 180,
         },
-        { name: 'Tint', target: 'tintDeg', depth: 0.3, min: -180, max: 180 },
         {
+          slug: 'zoom',
+          name: 'Camera zoom',
+          target: 'fbZoom',
+          depth: 0.012,
+          min: 0.2,
+          max: 4,
+        },
+        {
+          slug: 'punch',
+          name: 'Punch in',
+          target: 'crtZoom',
+          depth: 0.4,
+          min: 1,
+          max: 2,
+        },
+        {
+          slug: 'tint',
+          name: 'Tint',
+          target: 'tintDeg',
+          depth: 0.3,
+          min: -180,
+          max: 180,
+        },
+        {
+          slug: 'subcarrier',
           name: 'Subcarrier',
           target: 'scDetuneKHz',
           depth: 0.1,
@@ -165,6 +230,39 @@
           max: 200,
         },
         {
+          slug: 'colour',
+          name: 'Colour',
+          target: 'chromaGain',
+          depth: 0.8,
+          min: 0,
+          max: 6,
+        },
+        {
+          slug: 'negative',
+          name: 'Negative',
+          target: 'invert',
+          depth: 40,
+          min: 0,
+          max: 1,
+        },
+        {
+          slug: 'ghost',
+          name: 'Ghost',
+          target: 'ghostGain',
+          depth: 0.45,
+          min: -1,
+          max: 1,
+        },
+        {
+          slug: 'cable',
+          name: 'Open cable',
+          target: 'termination',
+          depth: 0.4,
+          min: -1,
+          max: 1,
+        },
+        {
+          slug: 'line',
           name: 'Line hold',
           target: 'hDetuneHz',
           depth: 0.04,
@@ -172,21 +270,113 @@
           max: 3000,
         },
         {
+          slug: 'field',
           name: 'Field hold',
           target: 'vFreqHz',
           depth: 0.03,
           min: 10,
           max: 180,
         },
-        { name: 'Scrambler', target: 'scramble', depth: 0.7, min: 0, max: 1 },
+        {
+          slug: 'sag',
+          name: 'Picture sag',
+          target: 'hvSagUs',
+          depth: 0.18,
+          min: -100,
+          max: 100,
+        },
+        {
+          slug: 'tear',
+          name: 'Tape tear',
+          target: 'tbStickNs',
+          depth: 0.5,
+          min: 0,
+          max: 15000,
+        },
+        {
+          slug: 'scramble',
+          name: 'Scrambler',
+          target: 'scramble',
+          depth: 0.7,
+          min: 0,
+          max: 1,
+        },
+      ]
+
+      // Boards of pins that go in together, each pin a source and a knob. The
+      // page opens on the first. A patch with the kick in it follows the beat.
+      const PATCHES = [
+        {
+          slug: 'drift',
+          name: 'Drift',
+          pins: ['walk-camera', 'chaos-turn', 'env-gain'],
+        },
+        {
+          slug: 'strobe',
+          name: 'Strobe',
+          pins: ['kick-cable', 'kick-punch', 'walk-camera'],
+        },
+        {
+          slug: 'acid',
+          name: 'Acid',
+          pins: ['kick-colour', 'hold-tint', 'chaos-zoom', 'walk-camera'],
+        },
+        {
+          slug: 'negative',
+          name: 'Negative',
+          pins: ['hold-negative', 'kick-zoom', 'chaos-turn'],
+        },
+        {
+          slug: 'ghosts',
+          name: 'Ghosts',
+          pins: ['kick-ghost', 'walk-zoom', 'chaos-turn'],
+        },
+        {
+          slug: 'tearing',
+          name: 'Tearing',
+          pins: ['kick-tear', 'hold-line', 'walk-camera'],
+        },
+        {
+          slug: 'melt',
+          name: 'Melt',
+          pins: ['hold-tint', 'kick-sag', 'walk-zoom'],
+        },
+        {
+          slug: 'scrambled',
+          name: 'Scrambled',
+          pins: ['kick-scramble', 'hold-negative', 'walk-turn'],
+        },
+        {
+          slug: 'overload',
+          name: 'Overload',
+          pins: [
+            'kick-punch',
+            'kick-colour',
+            'kick-cable',
+            'kick-tear',
+            'hold-negative',
+            'chaos-sag',
+            'walk-camera',
+            'env-gain',
+          ],
+        },
       ]
 
       const FIRST_PIN = 20
       const cellAt = (row, col) => row * KNOBS.length + col
 
-      // Random walk into Camera pan, Chaos into Camera turn, Envelope into
-      // Loop gain.
-      const START_PINS = [cellAt(0, 1), cellAt(2, 2), cellAt(3, 0)]
+      const cellsOf = names =>
+        names
+          .map(name => {
+            const [source, knob] = name.split('-')
+            return cellAt(
+              SOURCES.findIndex(s => s.slug === source),
+              KNOBS.findIndex(k => k.slug === knob),
+            )
+          })
+          .sort((a, b) => a - b)
+
+      const START_PINS = cellsOf(PATCHES[0].pins)
 
       const slotsFor = (pins, depth) => [
         ...LOOP_WALKS,
@@ -246,7 +436,25 @@
         holes.forEach((hole, at) =>
           hole.setAttribute('aria-pressed', String(pins.includes(at))),
         )
+        patchKeys.forEach((key, i) =>
+          key.setAttribute(
+            'aria-pressed',
+            String(cellsOf(PATCHES[i].pins).join() === pins.join()),
+          ),
+        )
       }
+
+      const patchKeys = PATCHES.map(patch => {
+        const key = document.createElement('button')
+        key.type = 'button'
+        key.textContent = patch.name
+        key.addEventListener('click', () => {
+          pins = cellsOf(patch.pins)
+          repatch()
+        })
+        document.getElementById('patches').append(key)
+        return key
+      })
 
       const head = board.createTHead().insertRow()
       head.append(document.createElement('td'))
