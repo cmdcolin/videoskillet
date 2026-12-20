@@ -92,7 +92,10 @@ export function VhsDiagram() {
   const underOn = v('colorUnderMix') > 0
   const amt = v('trackAmt')
   const pos = v('trackPos')
-  const bars = v('shuttleX') - 1
+  // In slow motion the capstan pulses the tape a frame at a time and holds it
+  // still in between, so the drawing shows the tape standing.
+  const speed = v('shuttleX')
+  const bars = Math.abs(speed) < 1 ? -1 : speed - 1
   const clog = v('headClog')
   const hunt = v('trackHunt')
 
@@ -157,7 +160,7 @@ export function VhsDiagram() {
       ROW.capstan,
       BOT_Y,
       'capstan',
-      'Tape speed as a multiple of play. Off play speed each sweep of the head crosses tracks of the other azimuth, and the RF nulls into a noise bar at each one.',
+      'Tape speed as a multiple of play. Off play speed each sweep of the head crosses tracks of the other azimuth, and the RF nulls into a noise bar at each one. In slow motion the capstan holds the tape still and pulses it on one frame at a time, so the bar parks as it does at a pause and slides off at each step.',
     ),
     box(
       'heads',
