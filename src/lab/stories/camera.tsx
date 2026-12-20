@@ -14,20 +14,22 @@ import type { StoryProps } from '../story'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 // A tube camera on a pan head, pointed at the monitor that shows its own
-// picture. The monitor's tint knob is off, so every lap turns the hue, and the
-// tube's lag smears what moves.
+// picture. The fader keeps most of the live picture in the mix, so the loop
+// leaves ghosts behind what moves and the subject stays on screen. The
+// monitor's tint knob is a little off, so each older ghost is a little warmer,
+// and the tube's lag smears what moves.
 const CAMERA_ON_MONITOR: Partial<Controls> = {
-  fbMix: 0.85,
-  fbGain: 1.08,
+  fbMix: 0.58,
+  fbGain: 1.03,
   fbZoom: 1.01,
   fbRotateDeg: 0.3,
   fbFocus: 0.95,
-  fbLag: 0.15,
-  fbKnee: 0.5,
+  fbLag: 0.2,
+  fbKnee: 0.45,
   fbBlack: 0.03,
-  tintDeg: 35,
-  chromaGain: 2.8,
-  crtSat: 1.8,
+  tintDeg: -4,
+  chromaGain: 1.1,
+  crtSat: 1.1,
 }
 
 const REST_TURN = CAMERA_ON_MONITOR.fbRotateDeg ?? 0

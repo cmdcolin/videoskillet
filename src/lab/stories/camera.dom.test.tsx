@@ -59,10 +59,11 @@ const run = (ms: number) => {
 }
 
 describe('the camera on the monitor', () => {
-  test('opens square to the monitor on a vivid tinted loop', () => {
+  test('opens square to the monitor with the live picture in the mix', () => {
     const c = open().engine.getControls()
-    expect(c.fbMix).toBeGreaterThan(0.8)
-    expect(c.tintDeg).toBe(35)
+    expect(c.fbMix).toBeGreaterThan(0.4)
+    expect(c.fbMix * c.fbGain).toBeLessThan(0.7)
+    expect(Math.abs(c.tintDeg)).toBeLessThan(10)
     expect(c.fbShiftX).toBe(0)
     expect(c.fbRotateDeg).toBeCloseTo(0.3)
     expect(c.fbZoom).toBeCloseTo(1.01)
