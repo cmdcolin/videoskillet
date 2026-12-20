@@ -45,14 +45,14 @@ describe('the feedback loop’s hits', () => {
   })
 })
 
-describe('the comet tails', () => {
-  test('a worn tint pot keeps the hue of the tails moving', () => {
-    location.hash = '#story=feedback&loop=comets'
+describe('the loops keep their hue', () => {
+  test.each(LOOP_SLUGS)('the %s loop leaves the tint knob alone', slug => {
+    location.hash = `#story=feedback&loop=${slug}`
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
-    const pot = engine.getModSlots().find(slot => slot.target === 'tintDeg')
-    expect(pot?.source).toBe('lorenz')
-    expect(pot?.depth).toBeGreaterThan(0)
+    expect(engine.getControls().tintDeg).toBe(0)
+    const walks = engine.getModSlots().filter(slot => slot.source === 'lorenz')
+    expect(walks).toEqual([])
   })
 })
 
@@ -71,7 +71,7 @@ describe('the held frame', () => {
 })
 
 describe('the slam button', () => {
-  test('the slam button strikes a one-shot runaway colour is wearing', () => {
+  test('the slam button strikes a one-shot the colour trails are wearing', () => {
     const engine = fakeEngine()
     render(<FeedbackPanel {...storyProps(engine)} />)
     const knob = screen.getByRole('button', { name: 'Slam the gain' })

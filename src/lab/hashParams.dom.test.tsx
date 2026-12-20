@@ -54,8 +54,8 @@ describe('lab hash params', () => {
 
   test('the feedback loop comes from the hash and falls back to the first', () => {
     expect(loopOpened('#story=feedback&loop=held')).toBe('frozen ghosts')
-    expect(loopOpened('#story=feedback&loop=nonsense')).toBe('runaway colour')
-    expect(loopOpened('#story=feedback')).toBe('runaway colour')
+    expect(loopOpened('#story=feedback&loop=nonsense')).toBe('colour trails')
+    expect(loopOpened('#story=feedback')).toBe('colour trails')
   })
 
   test('kept settings reach the hash in one write after a pause', () => {

@@ -6,7 +6,6 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ChyronBends } from '../../ui/LabDiagram'
 import { DrumsContext, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeAudio, fakeEngine, storyProps } from '../fakeEngine'
-import { COLOUR_IN_THE_DARK } from '../looks'
 import { DARK, switchOff } from '../power'
 import { handOver } from '../useLabEngine'
 import { AudioglitchPanel } from './audioglitch'
@@ -139,9 +138,7 @@ describe('a GPU device rebuild under a story', () => {
     const first = fakeEngine()
     const view = render(<FeedbackPanel {...storyProps(first)} />)
     location.hash = ''
-    expect(first.getModSlots()).toEqual(
-      expect.arrayContaining([...(COLOUR_IN_THE_DARK.mod ?? [])]),
-    )
+    expect(first.getModSlots()).not.toEqual([])
     const second = rebuilt(first)
     view.rerender(<FeedbackPanel {...storyProps(second)} />)
     expect(second.getModSlots()).toEqual(first.getModSlots())

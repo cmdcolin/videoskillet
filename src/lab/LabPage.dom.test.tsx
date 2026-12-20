@@ -388,14 +388,14 @@ describe('the session', () => {
     const board = lab.engine.getControls()
     expect(board.bKey).toBe(1)
     expect(board.bHPosUs).toBe(12)
-    expect(board.fbComet).toBe(1)
+    expect(board.fbComet).toBe(0.6)
     expect(onTheSet()).toMatch(/B\s*ribbon/)
     navigate(
       screen.getByRole('link', { name: 'Chroma key' }).getAttribute('href') ??
         '',
     )
     await settled()
-    expect(lab.engine.getControls().fbComet).toBe(1)
+    expect(lab.engine.getControls().fbComet).toBe(0.6)
     expect(lab.engine.getControls().bKey).toBe(1)
   })
 

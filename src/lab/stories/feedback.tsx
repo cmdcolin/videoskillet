@@ -11,17 +11,7 @@ import {
 } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import {
-  CAMERA_DRIFT,
-  COLOUR_IN_THE_DARK,
-  COMET_TAILS,
-  HELD_GHOSTS,
-  HIGHLIGHT_WARP,
-  SCRAMBLED_LOOP,
-  WARM_TORN_SHADOWS,
-  wear,
-  wobble,
-} from '../looks'
+import { wear, wobble } from '../looks'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -32,8 +22,6 @@ import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
-const SHADOW_KEY = { key: 'cfbKeyLevel', step: 1 } as const
-
 interface Hit {
   name: string
   slot: ModSlot
@@ -43,7 +31,7 @@ const LINES = [-240, 240] as const
 
 const SLAM_THE_GAIN: Hit = {
   name: 'Slam the gain',
-  slot: wobble(5, 'cfbGain', 'trig', 1.5, 0.1, [-3, 3]),
+  slot: wobble(5, 'cfbGain', 'trig', 1.5, 0.05, [-3, 3]),
 }
 
 const knockTheDelay = (id: number, rateHz: number, depth: number) => ({
@@ -60,6 +48,97 @@ const HIT_FREEZE: Throw = {
   frames: 30,
 }
 
+// The mixer loop's frame sync rewrites sync and burst, so only the picture goes
+// round. With no delay on the return and colour framing on, every lap comes
+// back in step with the live carrier and the hue stays where it was.
+const IN_STEP = {
+  cfbDelayUs: 0,
+  cfbFraming: 1,
+  cfbGenlock: 1,
+} as const
+
+// The camera loop shoots the receiver's own screen, so the set's colour and
+// level are inside it and compound every lap. These lens settings keep the
+// round trip under unity: the lens is soft, the sensor cuts dim trails to
+// black and rolls highlights into a shoulder, and the vignette ends the trails
+// before the border.
+const LENS = {
+  fbFocus: 0.3,
+  fbBlack: 0.05,
+  fbKnee: 0.6,
+  fbVign: 0.4,
+} as const
+
+// Only the loop's colour goes round, over live brightness, so the picture
+// stays sharp and a moving subject drags its colour behind it. A delay of one
+// and a half subcarrier cycles lands the lap back on the live hue, because the
+// frame's own half turn makes up the rest.
+const COLOUR_TRAILS: Look = {
+  patch: {
+    cfbMix: 0.95,
+    cfbGain: 1,
+    cfbDelayUs: 0.419,
+    cfbReturn: 1,
+    cfbLines: 2,
+    cfbGenlock: 1,
+    chromaGain: 1.35,
+    crtSat: 1.15,
+  },
+}
+
+// The frame store grabs a frame and holds it, and each grab lands a few lines
+// lower, so the subject leaves a short ladder of still copies that fade.
+const FROZEN_GHOSTS: Look = {
+  patch: {
+    ...IN_STEP,
+    cfbMix: 0.65,
+    cfbGain: 0.95,
+    cfbHold: 10,
+    cfbLines: 6,
+    chromaGain: 1.3,
+  },
+}
+
+// A pickup tube on the camera loop: highlights charge its target past what one
+// field reads, so a moving light drains over several fields, and the camera
+// sits a little low, so each lap carries the tails upward.
+const COMET_TAILS: Look = {
+  patch: {
+    ...LENS,
+    fbMix: 0.7,
+    fbGain: 1.1,
+    fbZoom: 1,
+    fbShiftY: 0.005,
+    fbComet: 0.6,
+    fbLag: 0.3,
+  },
+}
+
+// The camera on the loop is tilted a third of a degree and framed a little
+// wide, so every echo turns and grows past the one before.
+const TURNING_PICTURE: Look = {
+  patch: {
+    ...LENS,
+    fbMix: 0.65,
+    fbGain: 1.15,
+    fbZoom: 1.006,
+    fbRotateDeg: 0.35,
+  },
+}
+
+// The frame store's peak hold keeps the bright parts of the picture and lets
+// them fade, and each lap lifts them two lines, so highlights smear upward.
+const SMEARED_HIGHLIGHTS: Look = {
+  patch: {
+    ...IN_STEP,
+    cfbMix: 0.85,
+    cfbGain: 1,
+    cfbTrail: 0.9,
+    cfbLines: -2,
+    chromaGain: 1.3,
+  },
+}
+
 const PATCHES: readonly {
   slug: string
   name: string
@@ -71,25 +150,22 @@ const PATCHES: readonly {
 }[] = [
   {
     slug: 'colour',
-    name: 'runaway colour',
-    look: {
-      ...COLOUR_IN_THE_DARK,
-      patch: { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.28 },
-    },
+    name: 'colour trails',
+    look: COLOUR_TRAILS,
     x: {
       key: 'cfbLines',
-      low: 'drifts down',
-      high: 'drifts up',
+      low: 'drifts up',
+      high: 'drifts down',
       min: -6,
       max: 6,
       step: 1,
     },
     y: {
       key: 'cfbGain',
-      low: 'colour fades',
-      high: 'colour runs away',
-      min: 1.1,
-      max: 1.8,
+      low: 'short trails',
+      high: 'long trails',
+      min: 0.85,
+      max: 1.02,
       step: 0.01,
     },
     hits: [SLAM_THE_GAIN],
@@ -97,7 +173,7 @@ const PATCHES: readonly {
   {
     slug: 'held',
     name: 'frozen ghosts',
-    look: HELD_GHOSTS,
+    look: FROZEN_GHOSTS,
     x: {
       key: 'cfbHold',
       low: 'short hold',
@@ -107,62 +183,15 @@ const PATCHES: readonly {
       step: 1,
     },
     y: {
-      ...SHADOW_KEY,
-      low: 'shadows only',
-      high: 'whole picture',
-      min: 30,
-      max: 80,
+      key: 'cfbGain',
+      low: 'ghosts fade',
+      high: 'ghosts linger',
+      min: 0.8,
+      max: 1,
+      step: 0.01,
     },
     hits: [knockTheDelay(1, 1, 0.12)],
     throws: [HIT_FREEZE],
-  },
-  {
-    slug: 'two-loops',
-    name: 'torn shadows',
-    look: WARM_TORN_SHADOWS,
-    x: {
-      key: 'cfbCarrierKHz',
-      low: 'calm',
-      high: 'busy',
-      min: -60,
-      max: 60,
-      step: 1,
-    },
-    y: {
-      ...SHADOW_KEY,
-      low: 'deep shadows',
-      high: 'into the midtones',
-      min: 15,
-      max: 60,
-    },
-    hits: [
-      {
-        name: 'Bump the camera',
-        slot: wobble(7, 'fbRotateDeg', 'ring', 2, 0.05, [-180, 180]),
-      },
-    ],
-  },
-  {
-    slug: 'scrambler',
-    name: 'scrambled channel',
-    look: SCRAMBLED_LOOP,
-    x: {
-      key: 'hDetuneHz',
-      low: 'leans right',
-      high: 'leans left',
-      min: -30,
-      max: 30,
-      step: 1,
-    },
-    y: {
-      key: 'cfbGain',
-      low: 'soft colour',
-      high: 'hard colour',
-      min: 0.9,
-      max: 1.8,
-      step: 0.01,
-    },
-    hits: [knockTheDelay(6, 2.5, 0.02)],
   },
   {
     slug: 'comets',
@@ -172,44 +201,44 @@ const PATCHES: readonly {
       key: 'fbShiftX',
       low: 'stream left',
       high: 'stream right',
-      min: 0.02,
-      max: -0.02,
+      min: 0.01,
+      max: -0.01,
       step: 0.001,
     },
     y: {
       key: 'fbShiftY',
       low: 'stream down',
       high: 'stream up',
-      min: -0.02,
-      max: 0.02,
+      min: -0.01,
+      max: 0.01,
       step: 0.001,
     },
     hits: [
       {
         name: 'Flare the tube',
-        slot: wobble(10, 'fbGain', 'trig', 1.2, 0.6, [1.1, 1.7]),
+        slot: wobble(10, 'fbGain', 'trig', 1.2, 0.4, [1.1, 1.5]),
       },
     ],
   },
   {
     slug: 'drift',
     name: 'turning picture',
-    look: CAMERA_DRIFT,
+    look: TURNING_PICTURE,
     x: {
       key: 'fbRotateDeg',
       low: 'turns left',
       high: 'turns right',
-      min: -2,
-      max: 2,
+      min: -0.8,
+      max: 0.8,
       step: 0.01,
     },
     y: {
-      key: 'tintDeg',
-      low: 'hue creeps',
-      high: 'hue races',
-      min: 8,
-      max: 60,
-      step: 1,
+      key: 'fbZoom',
+      low: 'draws in',
+      high: 'spreads out',
+      min: 0.99,
+      max: 1.02,
+      step: 0.001,
     },
     hits: [
       {
@@ -219,31 +248,26 @@ const PATCHES: readonly {
     ],
   },
   {
-    slug: 'warp',
-    name: 'swirling highlights',
-    look: HIGHLIGHT_WARP,
+    slug: 'smear',
+    name: 'smeared highlights',
+    look: SMEARED_HIGHLIGHTS,
     x: {
-      key: 'cfbServoUs',
-      low: 'together',
-      high: 'split apart',
-      min: 0.02,
-      max: 0.12,
+      key: 'cfbTrail',
+      low: 'short smear',
+      high: 'long smear',
+      min: 0.7,
+      max: 0.97,
       step: 0.01,
     },
     y: {
-      key: 'cfbKeyLevel',
-      low: 'whole picture',
-      high: 'only the brightest',
-      min: 8,
-      max: 45,
+      key: 'cfbLines',
+      low: 'smears fall',
+      high: 'smears rise',
+      min: 6,
+      max: -6,
       step: 1,
     },
-    hits: [
-      {
-        name: 'Flood the key',
-        slot: wobble(13, 'cfbKeyLevel', 'trig', 0.8, -1, [0, 60]),
-      },
-    ],
+    hits: [knockTheDelay(13, 2, 0.03)],
   },
 ]
 
@@ -278,13 +302,13 @@ const withHits = ({ look, hits }: (typeof PATCHES)[number]) => ({
 
 const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
   cfbMix: 0,
-  fbShiftX: either() * between(0.015, 0.04),
-  fbShiftY: between(0.01, 0.03),
-  fbRotateDeg: fbRotateDeg + either() * between(1, 2.5),
+  fbShiftX: either() * between(0.005, 0.015),
+  fbShiftY: between(0.004, 0.01),
+  fbRotateDeg: fbRotateDeg + either() * between(0.5, 1),
 })
 
 const colourSurge = () => ({
-  cfbGain: 1.95,
+  cfbGain: 1.25,
   cfbLines: either() * between(3, 6),
 })
 

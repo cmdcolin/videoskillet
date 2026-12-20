@@ -76,7 +76,7 @@ describe('a whack on the set', () => {
     ['rolling picture', SlantrollPanel, ['hDetuneHz', 'vFreqHz']],
     ['VHS deck', VhsPanel, ['trackAmt', 'tbWowNs']],
   ] as const)('jolts the %s story and heals', (_name, Panel, keys) => {
-    location.hash = '#loop=scrambler'
+    location.hash = '#loop=held'
     const engine = fakeEngine()
     const { whack } = mount(Panel, engine)
     const rest = engine.getControls()
@@ -108,7 +108,7 @@ describe('a whack on the set', () => {
   })
 
   test('opens the feedback loop', () => {
-    location.hash = '#loop=scrambler'
+    location.hash = '#loop=held'
     const engine = fakeEngine()
     const { whack } = mount(FeedbackPanel, engine)
     whack()
