@@ -401,6 +401,26 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       drums.toggleTrack(FAST)
   }
 
+  // The number keys pick a patch, so a hand on the keyboard can change the
+  // whole board on a beat. A slider keeps the keys while it has the focus.
+  const patchRef = useRef(patch)
+  patchRef.current = patch
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const busy =
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      const index = '123456789'.indexOf(e.key)
+      if (busy || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      if (e.key.length !== 1 || index < 0 || index >= PIN_PATCHES.length) return
+      e.preventDefault()
+      patchRef.current(index)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const setRate = (row: number, value: number) => {
     const rated = SOURCES.slice(0, row).filter(s => s.rate !== undefined).length
     setRates(now => now.map((r, i) => (i === rated ? value : r)))
@@ -560,12 +580,14 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} />
-      <LabChoice
-        name="Patch"
-        options={PIN_PATCHES.map(p => p.name)}
-        pressed={i => i === patched}
-        onPick={patch}
-      />
+      <div title="Keys 1 to 9 pick a patch.">
+        <LabChoice
+          name="Patch"
+          options={PIN_PATCHES.map(p => p.name)}
+          pressed={i => i === patched}
+          onPick={patch}
+        />
+      </div>
       <div className={styles.pinScroll}>
         <table className={styles.pinBoard} aria-label="Pin matrix">
           <thead>

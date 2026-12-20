@@ -180,6 +180,22 @@ describe('the pin matrix', () => {
     expect(patch('Tearing').getAttribute('aria-checked')).toBe('false')
   })
 
+  test('picks a patch with a number key', () => {
+    const { engine } = open()
+    fireEvent.keyDown(window, { key: '6' })
+    expect(
+      screen
+        .getByRole('radio', { name: 'Tearing' })
+        .getAttribute('aria-checked'),
+    ).toBe('true')
+    expect(routed(engine)).toContain('hit>tbStickNs')
+    fireEvent.keyDown(screen.getByLabelText('Depth'), { key: '1' })
+    fireEvent.keyDown(window, { key: '1', ctrlKey: true })
+    expect(routed(engine)).toContain('hit>tbStickNs')
+    fireEvent.keyDown(window, { key: '1' })
+    expect(routed(engine)).not.toContain('hit>tbStickNs')
+  })
+
   test('starts the fast techno under a patch on the kick', () => {
     open('#story=pinmatrix&pins=')
     const play = vi

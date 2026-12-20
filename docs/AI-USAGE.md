@@ -91,11 +91,11 @@ The agent has four ways to drive the tab:
   board, and `describe()` lists the pin names it takes, and `pins.auto(true)`
   lets the board play by itself, as **Play by itself** does. `pins.patches()`
   lists boards of pins that go in together, and `pins.patch('overload')` puts
-  one in, as the **Patch** line does. A patch with the kick in it follows the
-  beat, and it starts the Fast techno loop when no sound is playing. The pin
-  matrix also plays from a MIDI controller after you press **Connect MIDI**.
-  Pads from C2 toggle the cells in reading order, CC 0 to 3 set the rates, and
-  CC 4 sets the depth.
+  one in, as the **Patch** line and the keys 1 to 9 do. A patch with the kick in
+  it follows the beat, and it starts the Fast techno loop when no sound is
+  playing. The pin matrix also plays from a MIDI controller after you press
+  **Connect MIDI**. Pads from C2 toggle the cells in reading order, CC 0 to 3
+  set the rates, and CC 4 sets the depth.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,
