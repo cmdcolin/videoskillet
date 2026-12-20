@@ -83,6 +83,7 @@ const HARNESSES = [
   { name: 'panelcheck', args: [`${origin}/app/`] },
   { name: 'chipcheck', args: [`${origin}/app/`] },
   { name: 'buttonheights', args: [`${origin}/app/`] },
+  { name: 'labcontrols', args: [origin] },
   { name: 'undocheck', args: [`${origin}/app/`] },
   { name: 'palettecheck', args: [`${origin}/app/`] },
   { name: 'linkcheck', args: [`${origin}/app/`] },
