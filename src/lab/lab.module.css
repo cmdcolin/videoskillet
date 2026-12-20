@@ -452,6 +452,8 @@
   align-items: center;
   gap: var(--space-sm);
   max-width: 20rem;
+  color: var(--fg2);
+  font-size: var(--fs);
 }
 
 .faultFader {
