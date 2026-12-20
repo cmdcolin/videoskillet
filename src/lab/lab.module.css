@@ -1361,62 +1361,115 @@
   color: var(--fg3);
 }
 
-/* The pin matrix: a board of holes, sources down the side and knobs along the
-   top. A pin is a coloured head in its hole, in its row's colour. */
-.pinBoard {
-  border-collapse: collapse;
-  font-size: var(--fs-xs);
-  color: var(--fg2);
+/* The pin matrix: sources down the side and knobs along the top. A pinned cell
+   takes its row's colour and fills to the source's live value. */
+.pinScroll {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
-.pinBoard th {
+.pinBoard {
+  border-collapse: separate;
+  table-layout: fixed;
+  border-spacing: 2px;
+  color: var(--fg2);
+  font-size: var(--fs-xs);
+}
+
+.pinBoard thead td {
+  width: 5.5rem;
+}
+
+.pinBoard thead th {
+  width: 3.75rem;
+}
+
+.pinBoard thead th {
+  padding: 0 0 4px;
+  font-weight: normal;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pinBoard tbody th {
+  padding: 0 var(--space-xs) 0 0;
   font-weight: normal;
   text-align: left;
   white-space: nowrap;
 }
 
-.pinBoard thead th {
-  height: 5.2em;
-  padding: 0 0 4px;
-  vertical-align: bottom;
+.pinSource {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--fg);
+  line-height: 1.15;
 }
 
-.pinBoard thead th > span {
-  display: inline-block;
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
+.pinSource::before {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--pin);
+  content: '';
 }
 
-.pinBoard tbody th {
-  padding-right: var(--space-sm);
+.pinBoard input.pinRate {
+  display: block;
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: var(--pin);
+}
+
+.pinRateNote {
+  display: block;
+  margin-top: 6px;
+  color: var(--fg2);
 }
 
 .pinBoard td {
-  padding: 2px;
-  text-align: center;
+  padding: 0;
+}
+
+.pinActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.pinActions .fader {
+  flex: 1;
+  min-width: 10rem;
+  max-width: 14rem;
 }
 
 .lab .pinHole {
+  position: relative;
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 100%;
+  height: 18px;
   margin: 0;
   padding: 0;
+  overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 50%;
-  background: radial-gradient(circle, #000 0 32%, #2a2a31 36% 100%);
-  box-shadow: inset 0 1px 2px #0009;
+  border-radius: 4px;
+  background: var(--ctl-bg);
 }
 
 .lab .pinHole[aria-pressed='true'] {
-  border-color: transparent;
-  background: radial-gradient(
-    circle at 38% 34%,
-    #fff9 0 10%,
-    var(--pin) 26% 56%,
-    color-mix(in srgb, var(--pin), #000 45%) 76% 100%
-  );
-  box-shadow: 0 2px 3px #000a;
+  border-color: var(--pin);
+  background: color-mix(in srgb, var(--pin) 18%, var(--ctl-bg));
+}
+
+.lab .pinHole[aria-pressed='true']::after {
+  position: absolute;
+  inset: 0;
+  background: var(--pin);
+  content: '';
+  transform: scaleY(var(--level, 0.5));
+  transform-origin: bottom;
 }
 
 @media (hover: hover) {
@@ -1428,17 +1481,6 @@
 .lab .pinHole:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
-}
-
-.pinRate {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  padding-left: var(--space-sm);
-}
-
-.pinRate input {
-  width: 5.5rem;
 }
 
 .nowPlaying {

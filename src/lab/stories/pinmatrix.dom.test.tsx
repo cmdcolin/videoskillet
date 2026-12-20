@@ -124,7 +124,7 @@ describe('the pin matrix', () => {
     expect(start.tabIndex).toBe(0)
     start.focus()
     fireEvent.keyDown(start, { key: 'ArrowDown' })
-    const below = hole('Sample and hold into Camera pan')
+    const below = hole('Random walk into Camera turn')
     expect(document.activeElement).toBe(below)
     expect(below.tabIndex).toBe(0)
     expect(start.tabIndex).toBe(-1)

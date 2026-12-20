@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { UNIPOLAR } from '../../core/signal/modstate'
 import { Button, ResetButton } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
@@ -18,6 +19,8 @@ import type { CSSProperties, KeyboardEvent } from 'react'
 interface Source {
   slug: string
   name: string
+  // The column heading, one word so the board stays narrow.
+  short: string
   source: ModSource
   // The rate knob's travel. The kick has no knob: the drum sets its rate.
   rate?: { min: number; max: number; start: number }
@@ -31,6 +34,7 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'walk',
     name: 'Random walk',
+    short: 'Walk',
     source: 'walk',
     rate: { min: 0.1, max: 3, start: 0.5 },
     pin: '#ece6d6',
@@ -38,13 +42,15 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'hold',
     name: 'Sample and hold',
+    short: 'Hold',
     source: 'hold',
     rate: { min: 0.1, max: 3, start: 1 },
-    pin: '#d8392b',
+    pin: '#d65aa8',
   },
   {
     slug: 'chaos',
     name: 'Chaos',
+    short: 'Chaos',
     source: 'lorenz',
     rate: { min: 0.1, max: 2, start: 0.4 },
     pin: '#3d9a4f',
@@ -52,11 +58,12 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'env',
     name: 'Envelope',
+    short: 'Envelope',
     source: 'trig',
     rate: { min: 0.5, max: 4, start: 1.5 },
     pin: '#e7b324',
   },
-  { slug: 'kick', name: 'Kick', source: 'hit', pin: '#3f6fd6' },
+  { slug: 'kick', name: 'Kick', short: 'Kick', source: 'hit', pin: '#3f6fd6' },
 ]
 
 interface Destination {
@@ -229,10 +236,10 @@ const pinColour = (pin: string): CSSProperties & Record<'--pin', string> => ({
 const ENVELOPE_ROW = SOURCES.findIndex(s => s.source === 'trig')
 
 const STEPS: Readonly<Record<string, readonly [number, number]>> = {
-  ArrowLeft: [0, -1],
-  ArrowRight: [0, 1],
-  ArrowUp: [-1, 0],
-  ArrowDown: [1, 0],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
 }
 
 export const PinmatrixPanel = withDrums(function PinmatrixBooth({
@@ -295,53 +302,47 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     setRates(rates.map((r, i) => (i === rated ? value : r)))
   }
 
+  // Each pinned cell fills with its source's live value, read from the bay
+  // the last frame ran, so the board shows what each pin is doing right now.
+  useEffect(() => {
+    let frame = requestAnimationFrame(function draw() {
+      const { slots, values } = engine.readModLive()
+      slots.forEach((slot, i) => {
+        const at = slot.id - FIRST_PIN
+        const el = holes.current[at]
+        if (el === undefined || el === null) return
+        const v = values[i] ?? 0
+        const level = UNIPOLAR.has(slot.source) ? v : (v + 1) / 2
+        el.style.setProperty('--level', level.toFixed(3))
+      })
+      frame = requestAnimationFrame(draw)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [engine])
+
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} />
-      <table className={styles.pinBoard} aria-label="Pin matrix">
-        <thead>
-          <tr>
-            <td />
-            {DESTINATIONS.map(d => (
-              <th key={d.slug} scope="col">
-                <span>{d.name}</span>
-              </th>
-            ))}
-            <th scope="col">
-              <span>Rate</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {SOURCES.map((s, row) => (
-            <tr key={s.slug} style={pinColour(s.pin)}>
-              <th scope="row">{s.name}</th>
-              {DESTINATIONS.map((d, col) => {
-                const at = cell(row, col)
-                const pinned = pins.includes(at)
-                return (
-                  <td key={d.slug}>
-                    <button
-                      ref={el => {
-                        holes.current[at] = el
-                      }}
-                      type="button"
-                      className={styles.pinHole}
-                      aria-label={`${s.name} into ${d.name}`}
-                      aria-pressed={pinned}
-                      tabIndex={at === focusAt ? 0 : -1}
-                      onFocus={() => setFocusAt(at)}
-                      onClick={() => toggle(at)}
-                      onKeyDown={e => move(e, at)}
-                    />
-                  </td>
-                )
-              })}
-              <td>
-                <div className={styles.pinRate}>
-                  {s.rate === undefined ? null : (
+      <div className={styles.pinScroll}>
+        <table className={styles.pinBoard} aria-label="Pin matrix">
+          <thead>
+            <tr>
+              <td />
+              {SOURCES.map((s, row) => (
+                <th
+                  key={s.slug}
+                  scope="col"
+                  title={s.name}
+                  aria-label={s.name}
+                  style={pinColour(s.pin)}
+                >
+                  <span className={styles.pinSource}>{s.short}</span>
+                  {s.rate === undefined ? (
+                    <span className={styles.pinRateNote}>Beat</span>
+                  ) : (
                     <input
                       type="range"
+                      className={styles.pinRate}
                       aria-label={`${s.name} rate`}
                       min={s.rate.min}
                       max={s.rate.max}
@@ -352,33 +353,61 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
                       }
                     />
                   )}
-                  {row === ENVELOPE_ROW ? (
-                    <Button type="button" disabled={!struck} onClick={strike}>
-                      Strike
-                    </Button>
-                  ) : null}
-                </div>
-              </td>
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <label className={styles.fader}>
-        Depth
-        <input
-          type="range"
-          min="0"
-          max="1.5"
-          step="0.01"
-          value={depth}
-          onChange={e => setDepth(Number(e.currentTarget.value))}
+          </thead>
+          <tbody>
+            {DESTINATIONS.map((d, col) => (
+              <tr key={d.slug}>
+                <th scope="row">{d.name}</th>
+                {SOURCES.map((s, row) => {
+                  const at = cell(row, col)
+                  const pinned = pins.includes(at)
+                  return (
+                    <td key={s.slug} style={pinColour(s.pin)}>
+                      <button
+                        ref={el => {
+                          holes.current[at] = el
+                        }}
+                        type="button"
+                        className={styles.pinHole}
+                        aria-label={`${s.name} into ${d.name}`}
+                        aria-pressed={pinned}
+                        tabIndex={at === focusAt ? 0 : -1}
+                        onFocus={() => setFocusAt(at)}
+                        onClick={() => toggle(at)}
+                        onKeyDown={e => move(e, at)}
+                      />
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className={styles.pinActions}>
+        <label className={styles.fader}>
+          Depth
+          <input
+            type="range"
+            min="0"
+            max="1.5"
+            step="0.01"
+            value={depth}
+            onChange={e => setDepth(Number(e.currentTarget.value))}
+          />
+        </label>
+        <Button type="button" disabled={!struck} onClick={strike}>
+          Strike
+        </Button>
+        <ResetButton
+          label="Pull all pins"
+          disabled={pins.length === 0}
+          onClick={() => setPins([])}
         />
-      </label>
-      <ResetButton
-        label="Pull all pins"
-        disabled={pins.length === 0}
-        onClick={() => setPins([])}
-      />
+      </div>
     </div>
   )
 })
