@@ -16,9 +16,10 @@
   color: var(--fg);
   border: 1px solid var(--border-quiet);
   border-radius: var(--ctl-radius);
-  padding: 1px 7px;
+  min-height: var(--ctl-h);
+  padding: 0 7px;
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs);
 }
 .input::placeholder {
   color: var(--fg4);

@@ -1,25 +1,21 @@
+/* A square at the height of save and demos beside it, and of every control in
+   the bar, so the row stays level. --ctl-h grows it under a finger. */
 .helpBtn {
-  width: 16px;
-  height: 16px;
+  width: var(--ctl-h);
+  height: var(--ctl-h);
   padding: 0;
   border: 1px solid var(--border-quiet);
   border-radius: var(--ctl-radius);
   background: transparent;
   color: var(--fg3);
   font: inherit;
-  font-size: var(--fs-xs);
+  font-size: var(--fs);
   font-weight: 700;
   line-height: 1;
 }
 .helpBtn:hover {
   border-color: var(--border-hover);
   color: var(--fg);
-}
-@media (pointer: coarse) {
-  .helpBtn {
-    width: 22px;
-    height: 22px;
-  }
 }
 
 .headerBtn {

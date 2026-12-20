@@ -24,17 +24,18 @@
   line-height: var(--prose-lh);
 }
 
-/* The toggle in the title row wears the stage heading's "at stock" chip, lit
-   amber while it narrows the sheet, since amber is the panel's colour for
-   "off stock". */
+/* The toggle in the title row is lit amber while it narrows the sheet, since
+   amber is the panel's colour for "off stock". It sits beside close, so it
+   takes close's --fs type in the --ctl-h box. */
 .only {
   composes: bare tap from './ui.module.css';
   flex-shrink: 0;
-  padding: 1px var(--space-sm);
+  min-height: var(--ctl-h);
+  padding: 0 var(--space-sm);
   border: 1px solid var(--border-quiet);
   border-radius: var(--ctl-radius);
-  font-size: var(--fs-xs);
-  line-height: 1.4;
+  font-size: var(--fs);
+  line-height: var(--btn-lh);
   color: var(--fg3);
 }
 .only:hover {
