@@ -152,6 +152,7 @@ export function CodePanel({
         <div className={styles.codeTabs} role="tablist">
           <button
             type="button"
+            className={styles.codeTab}
             role="tab"
             aria-selected={tab === 'example'}
             onClick={() => setTab('example')}
@@ -160,6 +161,7 @@ export function CodePanel({
           </button>
           <button
             type="button"
+            className={styles.codeTab}
             role="tab"
             aria-selected={tab === 'calls'}
             onClick={() => setTab('calls')}
@@ -168,6 +170,7 @@ export function CodePanel({
           </button>
           <button
             type="button"
+            className={styles.codeTab}
             role="tab"
             aria-selected={tab === 'source'}
             onClick={() => setTab('source')}

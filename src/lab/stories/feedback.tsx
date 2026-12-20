@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import {
   dropParam,
   numberCodec,
@@ -336,13 +336,13 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
       />
       <div className={styles.row} role="group" aria-label="Hit the loop">
         {patch.hits.map(hit => (
-          <button
+          <Button
             key={hit.name}
             type="button"
             onClick={() => engine.fireMod(hit.slot.id)}
           >
             {hit.name}
-          </button>
+          </Button>
         ))}
         <ThrowButtons engine={engine} throws={patch.throws ?? []} />
       </div>

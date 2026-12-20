@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
+  Button,
   ChromaKeyBends,
   LabChoice,
   LabSwitch,
@@ -354,12 +355,12 @@ function DeckBChoice({
               : backing !== null && (
                   <>
                     {reading(backing)}{' '}
-                    <button
+                    <Button
                       type="button"
                       onClick={() => setSampling(count => count + 1)}
                     >
                       Sample again
-                    </button>
+                    </Button>
                   </>
                 )}
           </p>

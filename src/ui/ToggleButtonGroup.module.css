@@ -15,7 +15,9 @@
 .button {
   composes: filled from './ui.module.css';
   flex: 1;
-  padding: 4px 5px;
+  min-height: var(--ctl-h);
+  padding: 0 5px;
+  line-height: 1.2;
   font-size: var(--fs-xs);
   color: var(--fg3);
   background: none;
@@ -48,13 +50,12 @@
 }
 .small .button {
   flex: 0 0 auto;
-  padding: 1px 6px;
-  font-size: var(--fs-2xs);
+  min-height: var(--ctl-h-sm);
+  padding: 0 6px;
 }
 /* A lone switch sizes to its name rather than filling the line. */
 .lone .button {
   flex: 0 0 auto;
-  padding-inline: 10px;
 }
 
 /* Touch: 23px tall is a segment for a cursor. Grown rather than reached into
@@ -65,9 +66,9 @@
    a height would have to carry the border with it. */
 @media (pointer: coarse) {
   .button {
-    padding: 8px 5px;
+    padding-inline: 5px;
   }
   .small .button {
-    padding: 6px 8px;
+    padding-inline: 8px;
   }
 }

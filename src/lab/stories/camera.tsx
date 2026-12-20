@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { valueNoise } from '../../core/signal/noise'
-import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, either } from '../jolt'
 import styles from '../lab.module.css'
@@ -454,9 +454,9 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
           value={mode}
           onChange={i => setMode(i)}
         />
-        <button type="button" onClick={() => head.knock()}>
+        <Button type="button" onClick={() => head.knock()}>
           Knock the tripod
-        </button>
+        </Button>
       </div>
       <HeadDrawing engine={engine} />
     </div>

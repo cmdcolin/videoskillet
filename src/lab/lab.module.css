@@ -51,6 +51,10 @@
   line-height: var(--prose-lh);
 }
 
+.menuToggle {
+  composes: outline from '../ui/ui.module.css';
+}
+
 .lab .menuToggle {
   display: none;
 }
@@ -116,17 +120,16 @@
   gap: var(--space-xl);
 }
 
-.lab .codeToggle {
-  display: inline-flex;
+.codeToggle {
+  composes: outline from '../ui/ui.module.css';
   flex: none;
-  align-items: center;
   gap: 0.4em;
-  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  color: var(--accent);
 }
 
 .lab .codeToggle[aria-expanded='true'] {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--fg);
+  background: var(--chosen-bg);
+  border-color: var(--fg4);
 }
 
 .codeToggle svg {
@@ -158,7 +161,11 @@
   overflow-x: auto;
 }
 
-.lab .codeTabs button {
+.codeTab {
+  composes: outline from '../ui/ui.module.css';
+}
+
+.lab .codeTabs .codeTab {
   border-color: transparent;
   background: none;
   color: var(--fg3);
@@ -166,14 +173,14 @@
   white-space: nowrap;
 }
 
-.lab .codeTabs button[aria-selected='true'] {
+.lab .codeTabs .codeTab[aria-selected='true'] {
   border-color: var(--border);
   background: var(--chosen-bg);
   color: var(--fg);
 }
 
-.lab .codeAction {
-  font-size: var(--fs-sm);
+.codeAction {
+  composes: outline from '../ui/ui.module.css';
 }
 
 .codeNote {
@@ -459,6 +466,7 @@
 .row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-xs);
 }
 
@@ -475,7 +483,8 @@
 
 /* Every choice row in the column sizes its segments to their words, after the
    row's name, so no row stretches to the column's width. */
-.docs [role='radio'] {
+.docs [role='radio'],
+.lab .kickLamp {
   flex: 0 0 auto;
   padding-inline: 8px;
 }
@@ -496,13 +505,11 @@
 
 .storeKeys {
   display: flex;
-  gap: 2px;
+  gap: var(--space-xs);
 }
 
 .storeKey {
-  composes: button from '../ui/ToggleButtonGroup.module.css';
-  flex: 0 0 auto;
-  padding-inline: 8px;
+  composes: outline from '../ui/ui.module.css';
 }
 
 .storeKey:disabled {
@@ -649,45 +656,11 @@
   }
 }
 
-/* The app's segments (ToggleButtonGroup, Bass hit), the header's menus and
-   the photo hardware keep their own look. */
+/* Each button names its kind: `ui.outline` (or <Button>) for a verb, a
+   ToggleButtonGroup segment for a choice, `ui.bare` for a word that reads as a
+   link, and the set's hardware draws itself. */
 .lab button {
   cursor: pointer;
-}
-
-.lab
-  button:not(
-    :where(
-      .drawing *,
-      .setList *,
-      [data-pill],
-      [role='radio'],
-      [aria-pressed],
-      .kickLamp
-    )
-  ) {
-  padding: var(--btn-pad-y) var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--ctl-radius);
-  background: var(--ctl-bg);
-  color: var(--fg);
-  font: inherit;
-}
-
-@media (hover: hover) {
-  .lab
-    button:not(
-      :where(
-        .drawing *,
-        .setList *,
-        [data-pill],
-        [role='radio'],
-        [aria-pressed],
-        .kickLamp
-      )
-    ):hover {
-    background: var(--ctl-bg-hover);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -979,11 +952,11 @@
 
 /* Opens the steps for the computer's own sound. It reads as a link with a
    disclosure mark, so it does not pass for a label. */
-.lab .drumKeys .computerToggle,
-.lab .drumKeys .computerToggle:hover {
-  padding-inline: 0;
-  border-color: transparent;
-  background: none;
+.computerToggle {
+  composes: bare from '../ui/ui.module.css';
+}
+
+.lab .drumKeys .computerToggle {
   color: var(--accent);
   font-size: var(--fs-xs);
 }
@@ -1058,7 +1031,6 @@
 
 .lab .kickLamp {
   flex: 0 0 auto;
-  padding-inline: 10px;
   box-shadow: inset 0 0 0 100vmax
     color-mix(in srgb, var(--accent) calc(var(--kick, 0) * 45%), transparent);
 }
@@ -1076,13 +1048,13 @@
 
 /* The reader's own sound file, named in quiet text beside its key. A click
    picks another file. */
-.lab .drumKeys .trackName,
-.lab .drumKeys .trackName:hover {
+.trackName {
+  composes: bare from '../ui/ui.module.css';
+}
+
+.lab .drumKeys .trackName {
   max-width: 12rem;
   overflow: hidden;
-  padding-inline: 0;
-  border-color: transparent;
-  background: none;
   color: var(--fg3);
   font-size: var(--fs-xs);
   text-overflow: ellipsis;
@@ -1201,6 +1173,7 @@
 /* A touch held on a throw belongs to the throw: the browser does not scroll,
    select text or open its long-press menu under it. */
 .throw {
+  composes: outline from '../ui/ui.module.css';
   touch-action: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -1208,8 +1181,8 @@
 
 /* A throw lights while it is held in. */
 .lab .throw.thrown {
+  color: var(--accent);
   border-color: var(--accent);
-  background: var(--ctl-bg-hover);
 }
 
 .throw kbd {
@@ -1238,18 +1211,10 @@
   cursor: grabbing;
 }
 
-/* The chroma key's Smear is a throw in the chip style of the store line. */
-.storeKeys .throw {
-  padding: 4px 8px;
-  font-size: var(--fs-xs);
-  color: var(--fg3);
-  background: none;
-  border-color: var(--border-quiet);
-}
-
 /* The move recorder under a pad: a red dot while it records, and the accent
    while the recorded move plays. */
 .loopButton {
+  composes: outline from '../ui/ui.module.css';
   align-self: flex-start;
 }
 
@@ -1274,8 +1239,8 @@
 }
 
 .lab .loopButton[data-state='playing'] {
+  color: var(--accent);
   border-color: var(--accent);
-  background: var(--ctl-bg-hover);
 }
 
 .loopButton[data-state='playing']::before {
@@ -1449,11 +1414,6 @@
   width: 5.5rem;
 }
 
-.lab .pinRate button {
-  padding: 2px 8px;
-  font-size: var(--fs-xs);
-}
-
 .nowPlaying {
   display: flex;
   flex: 1;
@@ -1469,11 +1429,6 @@
   margin-right: 0.3em;
   color: var(--fg3);
   font-weight: 600;
-}
-
-.startOver {
-  padding: 0.15em 0.6em;
-  font-size: var(--fs-xs);
 }
 
 .dragStage {

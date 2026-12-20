@@ -81,6 +81,8 @@
      overlay bar sets this height outright rather than hoping its box matches. */
   --overlay-h: 1.625rem; /* 26px */
   --ctl-h: 22px;
+  /* A quiet row of small choices, such as the lab's set picker. */
+  --ctl-h-sm: 18px;
   /* The panel's button box. Padding and line-height together give 21.6px at the
      13px base type; every outlined, filled and chip button takes both, so the
      rows they share stay level. */
@@ -97,5 +99,6 @@
   :root {
     --overlay-h: 2.125rem; /* 34px */
     --ctl-h: 30px;
+    --ctl-h-sm: 32px;
   }
 }

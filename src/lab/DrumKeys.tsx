@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { ToggleButtonGroup } from '../ui/LabDiagram'
+import { Button, ToggleButtonGroup } from '../ui/LabDiagram'
 import { CAN_SHARE_SOUND, MIC } from './drumMachine'
 import styles from './lab.module.css'
 
@@ -144,7 +144,7 @@ function LoopbackSteps({ system }: { system: System }) {
     <ol>
       <li>
         Run this in a terminal: <code>{LINUX_COMMAND}</code>{' '}
-        <button
+        <Button
           type="button"
           onClick={() => {
             void navigator.clipboard.writeText(LINUX_COMMAND).then(() => {
@@ -154,7 +154,7 @@ function LoopbackSteps({ system }: { system: System }) {
           }}
         >
           {copied ? 'Copied' : 'Copy'}
-        </button>
+        </Button>
       </li>
       <li>
         Pick Microphone in the Audio menu and choose system_audio as the input.
@@ -193,9 +193,9 @@ function ComputerSound({
       ) : null}
       {CAN_SHARE_SOUND ? (
         <p>
-          <button type="button" onClick={drums.shareTab}>
+          <Button type="button" onClick={drums.shareTab}>
             Share a tab&rsquo;s sound
-          </button>{' '}
+          </Button>{' '}
           then pick the tab playing the music and tick Also share tab audio. Or
           use a loopback input:
         </p>

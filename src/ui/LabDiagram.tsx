@@ -35,6 +35,7 @@ import type { ReactNode } from 'react'
 // under it and writes single controls, so everything else a control row would
 // ask of the app is inert.
 
+export { Button } from './Button'
 export { ChromaKeyBends } from './ChromaKeyBench'
 export { ChyronBends } from './ChyronDiagram'
 export { ClipLeadsDrawing as ClipLeadsBends } from './ClipLeadsDiagram'
@@ -324,7 +325,6 @@ export const ResetButton = ({
   <button
     type="button"
     className={own.reset}
-    data-pill
     disabled={disabled}
     onClick={onClick}
   >

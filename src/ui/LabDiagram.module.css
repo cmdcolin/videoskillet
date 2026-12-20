@@ -13,22 +13,8 @@
 }
 
 .reset {
-  display: inline-flex;
-  align-items: center;
+  composes: outline from './ui.module.css';
   gap: 0.35em;
-  padding: 3px 9px 3px 7px;
-  border: 1px solid var(--border);
-  border-radius: var(--pill-radius);
-  background: var(--surface);
-  color: var(--fg2);
-  font: inherit;
-  font-size: var(--fs-sm);
-  cursor: pointer;
-}
-
-.reset:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--fg);
 }
 
 /* A reset with nothing to undo keeps its place but does not show, so the row

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { ResetButton } from '../../ui/LabDiagram'
+import { Button, ResetButton } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import { numberCodec } from '../hashParams'
@@ -348,9 +348,9 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
                     />
                   )}
                   {row === ENVELOPE_ROW ? (
-                    <button type="button" disabled={!struck} onClick={strike}>
+                    <Button type="button" disabled={!struck} onClick={strike}>
                       Strike
-                    </button>
+                    </Button>
                   ) : null}
                 </div>
               </td>

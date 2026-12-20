@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { Button } from '../ui/LabDiagram'
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { appLink } from './appLink'
 import { useBackdrop } from './broadcast'
@@ -723,14 +724,9 @@ export function LabPage() {
                   bands={audioBands}
                   calling={on && story.playsSound === true && !sound.started}
                 />
-                <button
-                  type="button"
-                  className={styles.startOver}
-                  disabled={!on}
-                  onClick={startOver}
-                >
+                <Button type="button" disabled={!on} onClick={startOver}>
                   Start over
-                </button>
+                </Button>
                 {pictureKeys.fileInput}
                 <input
                   ref={bFile}
@@ -849,7 +845,7 @@ export function LabPage() {
                     <p className={styles.notice} role="status">
                       {warning}{' '}
                       {warning === PICTURE_FAILED ? (
-                        <button
+                        <Button
                           type="button"
                           onClick={() => {
                             setWarning(null)
@@ -861,11 +857,11 @@ export function LabPage() {
                           }}
                         >
                           Try again
-                        </button>
+                        </Button>
                       ) : (
-                        <button type="button" onClick={() => setWarning(null)}>
+                        <Button type="button" onClick={() => setWarning(null)}>
                           OK
-                        </button>
+                        </Button>
                       )}
                     </p>
                   )}
