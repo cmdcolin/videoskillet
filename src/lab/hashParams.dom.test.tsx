@@ -100,7 +100,7 @@ describe('lab hash params', () => {
     expect(bends.getByRole('radio', { checked: true }).textContent).toBe(
       'snapping',
     )
-    const fader = screen.getByRole('slider')
+    const fader = screen.getByRole('slider', { name: /Fault/ })
     expect((fader as HTMLInputElement).value).toBe('0.4')
     fireEvent.change(fader, { target: { value: '1' } })
     fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))

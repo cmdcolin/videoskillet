@@ -16,7 +16,11 @@ const open = (hash: string) => {
   location.hash = hash
   const engine = fakeEngine()
   render(<EnhancerPanel {...storyProps(engine)} />)
-  return { engine, fader: screen.getByRole('slider') }
+  return {
+    engine,
+    fader: screen.getByRole('slider', { name: /Fault/ }),
+    pad: screen.getByRole('slider', { name: /bend$/ }),
+  }
 }
 
 describe('the enhancer’s Fault fader', () => {
@@ -42,6 +46,25 @@ describe('the enhancer’s Fault fader', () => {
     expect(engine.getControls().enhLoopGain).toBeGreaterThan(low)
     expect(fader.getAttribute('aria-valuetext')).toBe('bent 100%')
     expect(screen.getByRole('status').textContent).toBe('bent 100%')
+  })
+})
+
+describe('the enhancer’s pad', () => {
+  test('steers the bend’s own controls and leaves the fader’s alone', () => {
+    const { engine, pad } = open('#story=enhancer&bend=snapping&fault=1')
+    expect(engine.getControls().enhLoopUs).toBe(7)
+    const swept = engine.getControls().enhLoopGain
+    fireEvent.keyDown(pad, { key: 'ArrowRight' })
+    expect(engine.getControls().enhLoopUs).toBeGreaterThan(7)
+    expect(engine.getControls().enhLoopGain).toBe(swept)
+  })
+
+  test('starts the next bend from its own tuning', () => {
+    const { engine, pad } = open('#story=enhancer&bend=snapping&fault=1')
+    fireEvent.keyDown(pad, { key: 'ArrowRight' })
+    fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))
+    expect(engine.getControls().enhPeakMHz).toBe(3.2)
+    expect(engine.getControls().enhDroopUs).toBe(120)
   })
 })
 
