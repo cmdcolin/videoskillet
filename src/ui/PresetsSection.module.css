@@ -129,6 +129,11 @@ div.viewSwitch {
   width: 180px;
   margin: var(--space-xs) 0 8px;
 }
+/* The switch sits under save and demos and above the preset chips, all at
+   --fs, so it takes their size in place of the dense rows' --fs-xs. */
+div.viewSwitch button {
+  font-size: var(--fs);
+}
 .tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
