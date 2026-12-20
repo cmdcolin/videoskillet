@@ -489,6 +489,19 @@
   padding-inline: 8px;
 }
 
+/* A choice in the column sits beside the throws, Code and the header's menus,
+   so it takes their type size, --fs, in place of the panel's denser --fs-xs.
+   The set picker under the picture keeps its small segments. */
+.docs [role='radio'],
+.docs [aria-pressed],
+.lab .kickLamp {
+  font-size: var(--fs);
+}
+
+.lab .setLine [role='radio'] {
+  font-size: var(--fs-xs);
+}
+
 /* The chroma key's frame store line: Stamp and Clear in the chip style, sized
    to their words. Clear keeps its place while there is nothing to clear. */
 .storeLine {
