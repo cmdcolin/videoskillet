@@ -57,6 +57,7 @@ describe('the pin matrix playing by itself', () => {
     const hits = moves.flatMap(m => (m.hit === undefined ? [] : [m.hit]))
     expect(hits.length).toBeGreaterThan(10)
     expect(hits.every((h, i) => i === 0 || h !== hits[i - 1])).toBe(true)
+    expect(new Set(hits)).toEqual(new Set(['punch', 'degauss', 'knock']))
   })
 
   test('changes the patch on a long shot, and plays a hit every other time', () => {

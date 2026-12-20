@@ -115,8 +115,13 @@ const DEPTH = { min: 0.45, max: 0.95 }
 const BEAT = 0.6
 const SOUND = 0.05
 
+// The hits the board plays by itself. Channel change and lightning are mostly
+// snow, which reads as a grey wash on footage, so a script can still play them
+// and the board leaves them out.
+const OWN_HITS = new Set(['punch', 'degauss', 'knock'])
+
 const pickHit = (last: string, rand: () => number) => {
-  const others = HITS.filter(h => h.slug !== last)
+  const others = HITS.filter(h => OWN_HITS.has(h.slug) && h.slug !== last)
   return others[Math.floor(rand() * others.length)]!.slug
 }
 
