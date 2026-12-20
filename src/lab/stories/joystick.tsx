@@ -270,6 +270,30 @@ const stickFor = (engine: Engine) => {
   return made
 }
 
+// Every write to a stick goes through one of these functions. React Compiler
+// stops optimizing a component that assigns to a value its effects read, and a
+// call to a function defined out here is allowed.
+const tell = (stick: Stick) => {
+  for (const f of stick.follow) f(stick)
+}
+const place = (stick: Stick, at: Point) => {
+  stick.at = at
+}
+const hold = (stick: Stick, held: boolean) => {
+  stick.held = held
+}
+const setFlying = (stick: Stick, flying: boolean) => {
+  stick.flying = flying
+  tell(stick)
+}
+const wire = (stick: Stick, push?: Stick['push'], hand?: Hand) => {
+  stick.push = push
+  stick.hand = hand
+}
+const choose = (stick: Stick, patch: number) => {
+  stick.patch = patch
+}
+
 const ARROWS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -402,9 +426,9 @@ export function JoystickStage({ engine }: StoryProps) {
   const fling = useRef(0)
 
   useEffect(() => {
-    stick.at = at
+    place(stick, at)
     engine.applyControls(playAt(PATCHES[stick.patch]!, at))
-    for (const f of stick.follow) f(stick)
+    tell(stick)
   }, [engine, stick, at])
 
   useEffect(() => {
@@ -415,16 +439,11 @@ export function JoystickStage({ engine }: StoryProps) {
   // The stick in flight, which a throw starts and a kick adds speed to.
   const flight = useRef<(Point & { vx: number; vy: number }) | null>(null)
 
-  const setFlying = (on: boolean) => {
-    stick.flying = on
-    for (const f of stick.follow) f(stick)
-  }
-
   const land = () => {
     cancelAnimationFrame(fling.current)
     fling.current = 0
     flight.current = null
-    setFlying(false)
+    setFlying(stick, false)
   }
   useEffect(() => () => cancelAnimationFrame(fling.current), [])
 
@@ -445,7 +464,7 @@ export function JoystickStage({ engine }: StoryProps) {
     const f = { ...from, vx, vy }
     flight.current = f
     let last = performance.now()
-    setFlying(true)
+    setFlying(stick, true)
     fling.current = requestAnimationFrame(function fly(now) {
       if (loop.state === 'playing') {
         land()
@@ -495,24 +514,24 @@ export function JoystickStage({ engine }: StoryProps) {
   }
 
   useEffect(() => {
-    stick.push = (vx, vy) => {
+    const push = (vx: number, vy: number) => {
       if (!stick.held && loop.state !== 'playing') launch(stick.at, vx, vy)
     }
-    stick.hand = {
+    wire(stick, push, {
       down: (to, t) => {
         land()
         trail.current = []
-        stick.held = true
+        hold(stick, true)
         point(to, t)
       },
       move: point,
       up: t => {
-        stick.held = false
+        hold(stick, false)
         throwFrom(t)
       },
       cancel: () => {
         trail.current = []
-        stick.held = false
+        hold(stick, false)
       },
       nudge: (dx, dy) => {
         land()
@@ -521,11 +540,8 @@ export function JoystickStage({ engine }: StoryProps) {
           y: clampUnit(stick.at.y + dy * KEY_STEP),
         })
       },
-    }
-    return () => {
-      stick.push = undefined
-      stick.hand = undefined
-    }
+    })
+    return () => wire(stick)
   })
 
   return (
@@ -605,7 +621,7 @@ export const JoystickPanel = withDrums(function JoystickBooth(
   )
 
   useEffect(() => {
-    stick.patch = chosen
+    choose(stick, chosen)
     wear(engine, lookOf(PATCHES[chosen]!, stick.at))
   }, [engine, stick, chosen])
 
