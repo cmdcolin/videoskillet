@@ -335,6 +335,7 @@ const STEPS: Readonly<Record<string, readonly [number, number]>> = {
 export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   engine,
   onWhack,
+  onSoundFile,
   drums,
 }: StoryProps & { drums: Drums }) {
   const [pins, setPins] = useHashState('pins', pinsCodec, START_PINS)
@@ -357,6 +358,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       strike()
     }),
   )
+
+  useEffect(() => onSoundFile(drums.openOwn))
 
   useEffect(() => {
     wear(engine, { patch: RIG, mod: slotsFor(pins, rates, depth) })

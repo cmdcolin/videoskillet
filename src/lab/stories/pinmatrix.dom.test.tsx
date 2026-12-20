@@ -250,4 +250,22 @@ describe('the pin matrix', () => {
     act(() => labApi.pins!.auto(false))
     expect(engine.getControls().cfbMix).toBe(mix)
   })
+
+  test('plays a sound file dropped on the page', () => {
+    location.hash = '#story=pinmatrix'
+    const engine = fakeEngine()
+    let take: ((file: File) => void) | null = null
+    render(
+      <PinmatrixPanel
+        {...storyProps(engine)}
+        onSoundFile={t => {
+          take = t
+          return () => {}
+        }}
+      />,
+    )
+    expect(take).not.toBeNull()
+    act(() => take?.(new File(['x'], 'mine.wav', { type: 'audio/wav' })))
+    expect(screen.getByRole('button', { name: 'mine.wav' })).toBeTruthy()
+  })
 })
