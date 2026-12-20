@@ -846,6 +846,7 @@ export function LabPage() {
                       take={clip}
                       onLoading={setLoading}
                       showPicture={show}
+                      credited={ownOnB || own.from === 'station'}
                     />
                   ) : (
                     <>

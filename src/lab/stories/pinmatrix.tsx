@@ -552,12 +552,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
             onChange={e => setDepth(Number(e.currentTarget.value))}
           />
         </label>
-        <Button
-          type="button"
-          aria-pressed={auto}
-          onClick={() => setAuto(!auto)}
-        >
-          Play by itself
+        <Button type="button" onClick={() => setAuto(!auto)}>
+          {auto ? 'Stop playing' : 'Play by itself'}
         </Button>
         <Button type="button" disabled={!struck} onClick={strike}>
           Strike
