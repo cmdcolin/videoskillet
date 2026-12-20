@@ -5,6 +5,7 @@ import type { Picture } from './useLabEngine'
 export type PictureFrom = 'station' | 'file' | 'camera'
 
 const FILE_FAILED = 'That file could not be played as a video or a picture.'
+const URL_FAILED = 'That link could not be played as a video.'
 const CAMERA_FAILED =
   'The camera did not open. Allow this page to use a camera and pick Camera again.'
 
@@ -61,6 +62,17 @@ export function useOwnPicture(
     }
   }
 
+  // A video from a link, which a host has to let this page read.
+  const openUrl = (url: string) => {
+    const el = loopingVideo()
+    el.crossOrigin = 'anonymous'
+    el.src = url
+    el.play().then(
+      () => take('file', { kind: 'video', el }, () => el.pause()),
+      () => warn(URL_FAILED),
+    )
+  }
+
   const camera = () => {
     if (!window.isSecureContext) {
       warn('This page needs a secure connection to use a camera.')
@@ -79,7 +91,7 @@ export function useOwnPicture(
     }
   }
 
-  return { from, station, openFile, camera }
+  return { from, station, openFile, openUrl, camera }
 }
 
 export type OwnPicture = ReturnType<typeof useOwnPicture>

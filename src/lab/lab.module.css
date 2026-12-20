@@ -1439,6 +1439,12 @@
   gap: var(--space-sm);
 }
 
+.pinSaid {
+  margin: 0;
+  color: var(--fg2);
+  font-size: var(--fs-sm);
+}
+
 .pinActions .fader {
   flex: 1;
   min-width: 10rem;

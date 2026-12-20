@@ -4,6 +4,10 @@
 // An experiment that has more to say registers its own verbs while it is on
 // screen, as the pin matrix does under `pins`.
 
+import { HITS } from './hits'
+
+import type { Watch } from './watch'
+
 export interface PinsApi {
   describe: () => {
     sources: { slug: string; name: string; rate: [number, number] | null }[]
@@ -17,6 +21,7 @@ export interface PinsApi {
   rate: (source: string, hz: number) => void
   depth: (depth: number) => void
   strike: () => void
+  auto: (on: boolean) => void
 }
 
 export interface LabApi {
@@ -25,6 +30,14 @@ export interface LabApi {
   read: () => string
   apply: (link: string) => void
   help: () => string
+  watch?: () => Watch
+  // Puts a video from a link on the set, from a host that lets this page
+  // read it.
+  show?: (url: string) => void
+  // One-shot hits that knock the set once and let it settle, on any
+  // experiment.
+  hits: () => { slug: string; name: string }[]
+  hit?: (slug: string) => void
   pins?: PinsApi
 }
 
@@ -37,8 +50,11 @@ declare global {
 const HELP = `window.vfLab plays the videoskillet lab.
 - stories() lists the experiments; story() names the one on screen.
 - read() returns the address of what is on screen; apply(link) opens one. A link with story= replaces the address; a link without it changes only the settings it names, such as apply('#depth=0.6').
+- show(url) puts a video from a link on the set, as vurl= in the address does.
+- watch() returns what is on the set right now: the clip's brightness and motion (0 to 1), seconds since it cut, and the sound's level and hit. Poll it a few times a second to react to the picture and the music.
+- hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some.
-- On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike().`
+- On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.`
 
 // Merges a link's settings into the address, or replaces the address when the
 // link names an experiment.
@@ -60,4 +76,5 @@ export const labApi: LabApi = {
     location.hash = linkedHash(location.hash, link)
   },
   help: () => HELP,
+  hits: () => HITS.map(({ slug, name }) => ({ slug, name })),
 }

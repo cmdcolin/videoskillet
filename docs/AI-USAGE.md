@@ -81,10 +81,15 @@ The agent has four ways to drive the tab:
   ```
 
   `stories()` lists the experiments, `read()` returns the address of what is on
-  screen, and `apply(link)` opens a link. A link without `story=` changes only
+  screen, and `apply(link)` opens a link. `show(url)` puts a video from a link
+  on the set, as `vurl=` in the address does. `watch()` returns the clip's
+  brightness and motion, the seconds since it last cut, and the sound's level
+  and beat, so a script can react to the picture. `hit(name)` knocks the set
+  once and lets it settle, on any experiment, and `hits()` lists the names. A link without `story=` changes only
   the settings it names. While the pin matrix is open, `vfLab.pins` changes its
   pins, rates and depth without reopening the board, and `describe()` lists the
-  pin names it takes. The pin matrix also plays from a MIDI controller after
+  pin names it takes, and `pins.auto(true)` lets the board play by itself, as
+  **Play by itself** does. The pin matrix also plays from a MIDI controller after
   you press **Connect MIDI**. Pads from C2 toggle the cells in reading order,
   CC 0 to 3 set the rates, and CC 4 sets the depth.
 

@@ -33,6 +33,7 @@ import {
   storyParams,
   writeParam,
 } from './hashParams'
+import { hitBySlug, shotOf } from './hits'
 import styles from './lab.module.css'
 import { labApi } from './labApi'
 import { NoticeContext, PICTURE_FAILED } from './notice'
@@ -59,6 +60,7 @@ import { resolveStory } from './storyAliases'
 import { TvSet } from './TvSet'
 import { useHashState } from './useHashState'
 import { useLabEngine } from './useLabEngine'
+import { watcherOn } from './watch'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
@@ -314,6 +316,19 @@ export function LabPage() {
     const next = ownOnB ? null : (picture ?? offered.current)
     if (next !== null) put(next)
   }, setWarning)
+  const ownRef = useRef(own)
+  useEffect(() => {
+    ownRef.current = own
+  })
+  // A video from a link: `vurl=` in the address, or a script's vfLab.show.
+  useEffect(() => {
+    labApi.show = url => ownRef.current.openUrl(url)
+    const asked = readParam('vurl')
+    if (asked !== null) ownRef.current.openUrl(asked)
+    return () => {
+      labApi.show = undefined
+    }
+  }, [])
   const pictureKeys = usePictureKeys(own)
   const stationClips = clipNames(channel)
   const pictureName =
@@ -620,6 +635,27 @@ export function LabPage() {
       window.vfLab = undefined
     }
   }, [])
+
+  useEffect(() => {
+    if (engine === null) return undefined
+    const watcher = watcherOn(engine)
+    labApi.watch = () => watcher.read()
+    labApi.hit = slug => {
+      const hit = hitBySlug(slug)
+      if (hit === undefined)
+        throw new Error(
+          `No hit "${slug}": hits are ${labApi
+            .hits()
+            .map(h => h.slug)
+            .join(', ')}`,
+        )
+      engine.playShot(shotOf(hit))
+    }
+    return () => {
+      labApi.watch = undefined
+      labApi.hit = undefined
+    }
+  }, [engine])
 
   useEffect(() => {
     const onHash = (e: HashChangeEvent) => {

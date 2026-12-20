@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { carryOver, superviseEngine } from '../core/gpu/engineSupervisor'
+import { watchPicture } from './watch'
 
 import type { EngineFatal, GpuFault } from '../core/gpu/engineSupervisor'
 import type { Engine } from '../core/gpu/pipeline'
@@ -71,6 +72,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
 
   const showPicture = (picture: Picture) => {
     pictureRef.current = picture
+    watchPicture(picture.kind === 'image' ? picture.bitmap : picture.el)
     if (engineRef.current !== null) {
       engineRef.current.retakeFreeze()
       show(engineRef.current, picture)

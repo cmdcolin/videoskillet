@@ -1,4 +1,4 @@
-const PAGE_KEYS = ['set', 'code', 'show', 'sound', 'board', 'a', 'b']
+const PAGE_KEYS = ['set', 'code', 'show', 'sound', 'board', 'a', 'b', 'vurl']
 
 // The session's own keys: the page's, and each experiment's settings (`s.`)
 // and modulation (`m.`) carried for the experiments not on screen.

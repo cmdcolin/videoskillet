@@ -1,0 +1,9 @@
+You're VJing videoskillet's pin matrix, in the Chrome window beside you. It's showing a woman on a night carousel. Work only in that browser.
+
+The page has window.vfLab. Run window.vfLab.help() first: it explains watch(), hit(), hits() and vfLab.pins.
+
+I want this carousel to look like a broadcast falling apart in time with the footage, not a screensaver. Write a script that runs in the page and plays the board by itself: poll vfLab.watch() a few times a second, re-patch the pins and land a hit when the shot changes or the motion jumps, and keep the depth riding the motion. Don't turn on the board's own "Play by itself"; this should be your script.
+
+Run it, take a screenshot every few seconds, and say in one line what you see. Then change the script once to make it more dramatic, run that version, and tell me in a line what you changed and why.
+
+Keep every reply to a line or two.

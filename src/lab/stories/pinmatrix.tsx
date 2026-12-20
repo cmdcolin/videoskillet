@@ -4,12 +4,14 @@ import { UNIPOLAR } from '../../core/signal/modstate'
 import { Button, ResetButton } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
-import { numberCodec } from '../hashParams'
+import { flagCodec, numberCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
+import { autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { useHashState } from '../useHashState'
+import { watcherOn } from '../watch'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { ModSource } from '../../core/signal/modstate'
@@ -271,6 +273,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const [pins, setPins] = useHashState('pins', pinsCodec, START_PINS)
   const [rates, setRates] = useHashState('rates', ratesCodec, START_RATES)
   const [depth, setDepth] = useHashState('depth', numberCodec(0, 1.5), 1)
+  const [auto, setAuto] = useHashState('auto', flagCodec, false)
+  const [said, setSaid] = useState('')
   const holes = useRef<(HTMLButtonElement | null)[]>([])
   const [focusAt, setFocusAt] = useState(pins[0] ?? 0)
   const struck = pins.some(at => rowOf(at) === ENVELOPE_ROW)
@@ -357,6 +361,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     },
     depth: d => setDepth(Math.min(1.5, Math.max(0, d))),
     strike,
+    auto: on => setAuto(on),
   }
   // MIDI waits for a press, so opening the board never asks for permission.
   const [midi, setMidi] = useState<MidiState>('off')
@@ -372,6 +377,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       rate: (slug, hz) => live.current.rate(slug, hz),
       depth: d => live.current.depth(d),
       strike: () => live.current.strike(),
+      auto: on => live.current.auto(on),
     }
     labApi.pins = verbs
     return () => {
@@ -394,6 +400,33 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   }
   const playRef = useRef(play)
   playRef.current = play
+  // Playing by itself: a look at the set ten times a second, and a move on
+  // the board when the look calls for one.
+  useEffect(() => {
+    if (!auto) return undefined
+    const watcher = watcherOn(engine)
+    let state = startAuto(performance.now())
+    setSaid('Watching the clip and the sound')
+    const timer = setInterval(() => {
+      const now = performance.now()
+      const step = autoStep(state, watcher.read(), now)
+      state = step.state
+      const next = step.move
+      const verbs = live.current
+      const was = verbs.describe()
+      if (next.pins !== undefined) verbs.set(next.pins)
+      if (Math.abs(was.rates.walk! - next.walkRate) >= 0.05)
+        verbs.rate('walk', next.walkRate)
+      if (Math.abs(was.rates.chaos! - next.chaosRate) >= 0.05)
+        verbs.rate('chaos', next.chaosRate)
+      if (Math.abs(was.depth - next.depth) >= 0.02) verbs.depth(next.depth)
+      if (next.strike) verbs.strike()
+      if (next.hit !== undefined) labApi.hit?.(next.hit)
+      if (next.said !== undefined) setSaid(next.said)
+    }, 100)
+    return () => clearInterval(timer)
+  }, [auto, engine])
+
   const connectMidi = () => {
     if (!('requestMIDIAccess' in navigator)) {
       setMidi('none')
@@ -519,6 +552,13 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
             onChange={e => setDepth(Number(e.currentTarget.value))}
           />
         </label>
+        <Button
+          type="button"
+          aria-pressed={auto}
+          onClick={() => setAuto(!auto)}
+        >
+          Play by itself
+        </Button>
         <Button type="button" disabled={!struck} onClick={strike}>
           Strike
         </Button>
@@ -536,6 +576,11 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
           onClick={() => setPins([])}
         />
       </div>
+      {auto ? (
+        <p className={styles.pinSaid} aria-live="polite">
+          {said}
+        </p>
+      ) : null}
     </div>
   )
 })
