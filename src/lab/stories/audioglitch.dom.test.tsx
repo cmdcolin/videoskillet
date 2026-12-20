@@ -212,6 +212,29 @@ describe('the pad', () => {
     expect(engine.getControls().cfbGain).toBeCloseTo(1.07)
   })
 
+  test('sets how far the kick pulls the height down on the picture height', () => {
+    location.hash = '#story=audioglitch&patch=height'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const kick = () => engine.getModSlots().find(m => m.target === 'vSize')
+    expect(kick()?.depth).toBeCloseTo(-0.5)
+    const pad = view.getByRole('slider', { name: 'picture height patch' })
+    fireEvent.keyDown(pad, { key: 'ArrowRight' })
+    expect(kick()?.depth).toBeCloseTo(-0.51)
+    fireEvent.click(view.getByRole('button', { name: 'Reset pad' }))
+    expect(kick()?.depth).toBeCloseTo(-0.5)
+  })
+
+  test('points a camera at the monitor on the camera loop', () => {
+    location.hash = '#story=audioglitch&patch=camera'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    expect(engine.getControls().fbMix).toBeGreaterThan(0)
+    fireEvent.click(view.getByRole('radio', { name: 'video cable' }))
+    expect(engine.getControls()).toMatchObject({ fbMix: 0, audioIre: 40 })
+    expect(engine.getModSlots()).toEqual([])
+  })
+
   test('goes back to rest when another patch is picked', () => {
     location.hash = '#story=audioglitch&patch=deflection&pad=60,30'
     const engine = fakeEngine()

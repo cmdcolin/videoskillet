@@ -27,8 +27,8 @@ import type { PadAxis, PadPoint } from '../XYPad'
 const SUPPRESSED_SYNC = 3
 
 // A pad axis turns a control, or, with `slot`, the depth of the routing that
-// carries the kick into that control.
-type Knob = PadAxis & { slot?: number }
+// carries the kick into that control. With `pulls`, the kick lowers the control.
+type Knob = PadAxis & { slot?: number; pulls?: boolean }
 
 interface Patch {
   slug: string
@@ -210,12 +210,134 @@ const PATCHES: readonly Patch[] = [
       step: 0.01,
     },
   },
+  {
+    slug: 'cable',
+    name: 'video cable',
+    look: {
+      patch: { audioIre: 40, chromaGain: 1.8, crtSat: 1.3 },
+    },
+    x: {
+      key: 'audioIre',
+      low: 'quiet',
+      high: 'loud',
+      min: 0,
+      max: 100,
+      step: 1,
+    },
+    y: {
+      key: 'chromaGain',
+      low: 'pale',
+      high: 'hot',
+      min: 1,
+      max: 4,
+      step: 0.05,
+    },
+  },
+  {
+    slug: 'height',
+    name: 'picture height',
+    look: {
+      patch: { chromaGain: 1.6, crtSat: 1.3 },
+      mod: [
+        wobble(1, 'vSize', 'hit', 1, -0.5, [0.3, 1]),
+        wobble(2, 'vFold', 'hit', 1, 0.4, [0, 1]),
+      ],
+    },
+    x: {
+      key: 'vSize',
+      slot: 1,
+      pulls: true,
+      low: 'kick ignored',
+      high: 'kick squashes',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'vSize',
+      low: 'short between kicks',
+      high: 'full between kicks',
+      min: 0.6,
+      max: 1,
+      step: 0.01,
+    },
+  },
+  {
+    slug: 'ghost',
+    name: 'ghost',
+    look: {
+      patch: {
+        ghostDelayUs: 6,
+        ghostGain: 0.15,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'ghostGain', 'hit', 1, 0.4, [-1, 1]),
+        wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
+      ],
+    },
+    x: {
+      key: 'ghostGain',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick doubles',
+      min: 0,
+      max: 0.5,
+      step: 0.01,
+    },
+    y: {
+      key: 'ghostDelayUs',
+      low: 'ghost close',
+      high: 'ghost far',
+      min: 0,
+      max: 14,
+      step: 0.1,
+    },
+  },
+  {
+    slug: 'camera',
+    name: 'camera loop',
+    look: {
+      patch: {
+        fbMix: 0.55,
+        fbZoom: 1.02,
+        fbRotateDeg: 0.3,
+        fbGain: 0.98,
+        chromaGain: 1.5,
+        crtSat: 1.2,
+      },
+      mod: [
+        wobble(1, 'fbZoom', 'hit', 1, 0.3, [1, 1.3]),
+        wobble(2, 'fbRotateDeg', 'hit', 1, 0.1, [-10, 10]),
+      ],
+    },
+    x: {
+      key: 'fbZoom',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick zooms',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'fbRotateDeg',
+      low: 'level',
+      high: 'tilted',
+      min: 0,
+      max: 3,
+      step: 0.05,
+    },
+  },
 ]
 
-const valueOf = ({ patch, mod }: Look, { key, slot }: Knob) =>
-  slot === undefined
-    ? (patch[key] ?? DEFAULT_CONTROLS[key])
-    : (mod?.find(m => m.id === slot)?.depth ?? 0)
+const sign = ({ pulls }: Knob) => (pulls ? -1 : 1)
+
+const valueOf = ({ patch, mod }: Look, knob: Knob) =>
+  knob.slot === undefined
+    ? (patch[knob.key] ?? DEFAULT_CONTROLS[knob.key])
+    : sign(knob) * (mod?.find(m => m.id === knob.slot)?.depth ?? 0)
 
 const rest = ({ look, x, y }: Patch): PadPoint => ({
   x: valueOf(look, x),
@@ -228,7 +350,7 @@ const twist = (look: Look, knob: Knob, value: number): Look =>
     : {
         ...look,
         mod: (look.mod ?? []).map(m =>
-          m.id === knob.slot ? { ...m, depth: value } : m,
+          m.id === knob.slot ? { ...m, depth: sign(knob) * value } : m,
         ),
       }
 
