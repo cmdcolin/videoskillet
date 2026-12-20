@@ -53,7 +53,7 @@ const BENDS: readonly Bend[] = [
     from: { enhPeakQ: 0.775, enhPeakBoost: 1 },
     x: {
       key: 'enhPeakMHz',
-      low: 'broad bars',
+      low: 'grey bars',
       high: 'colour fringes',
       min: 2.4,
       max: 3.6,
