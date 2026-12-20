@@ -34,6 +34,7 @@ import {
   writeParam,
 } from './hashParams'
 import styles from './lab.module.css'
+import { labApi } from './labApi'
 import { NoticeContext, PICTURE_FAILED } from './notice'
 import { OnTheSet, SetMenu } from './OnTheSet'
 import { useOwnPicture } from './ownPicture'
@@ -611,6 +612,14 @@ export function LabPage() {
     history.replaceState(null, '', bareStoryHash(story.id))
     setRetries(r => ({ ...r, [story.id]: (r[story.id] ?? 0) + 1 }))
   }
+
+  useEffect(() => {
+    labApi.stories = () => STORIES.map(({ id, name }) => ({ id, name }))
+    window.vfLab = labApi
+    return () => {
+      window.vfLab = undefined
+    }
+  }, [])
 
   useEffect(() => {
     const onHash = (e: HashChangeEvent) => {

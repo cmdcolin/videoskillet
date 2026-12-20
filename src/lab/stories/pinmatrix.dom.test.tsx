@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
+import { labApi } from '../labApi'
 import { PinmatrixPanel } from './pinmatrix'
 
 vi.mock('../techno', () => ({
@@ -132,5 +133,41 @@ describe('the pin matrix', () => {
     expect(document.activeElement).toBe(
       hole('Sample and hold into Camera turn'),
     )
+  })
+
+  test('plays the board for a script', () => {
+    const { engine } = open()
+    const pins = labApi.pins!
+    expect(pins.describe().pins).toEqual([
+      'walk-camera',
+      'chaos-turn',
+      'env-gain',
+    ])
+    act(() => pins.set(['hold-field', 'kick-scramble']))
+    expect(routed(engine)).toEqual(['hold>vFreqHz', 'hit>scramble'])
+    act(() => pins.toggle('hold-field'))
+    expect(routed(engine)).toEqual(['hit>scramble'])
+    act(() => pins.rate('walk', 99))
+    expect(pins.describe().rates.walk).toBe(3)
+    act(() => pins.depth(0.5))
+    expect(pins.describe().depth).toBe(0.5)
+    expect(() => pins.toggle('walk-moon')).toThrow(/walk-camera/)
+    expect(() => pins.rate('kick', 1)).toThrow(/walk, hold, chaos, env/)
+  })
+
+  test('keeps two toggles in one tick', () => {
+    const { engine } = open('#story=pinmatrix&pins=')
+    act(() => {
+      labApi.pins!.toggle('walk-tint')
+      labApi.pins!.toggle('hold-line')
+    })
+    expect(routed(engine)).toEqual(['walk>tintDeg', 'hold>hDetuneHz'])
+  })
+
+  test('lets go of the script verbs when the board closes', () => {
+    open()
+    expect(labApi.pins).toBeDefined()
+    cleanup()
+    expect(labApi.pins).toBeUndefined()
   })
 })

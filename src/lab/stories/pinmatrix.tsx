@@ -6,13 +6,16 @@ import { DrumKeys } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import { numberCodec } from '../hashParams'
 import styles from '../lab.module.css'
+import { labApi } from '../labApi'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
+import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { useHashState } from '../useHashState'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { ModSource } from '../../core/signal/modstate'
 import type { Drums } from '../drumMachine'
 import type { Codec } from '../hashParams'
+import type { PinsApi } from '../labApi'
 import type { StoryProps } from '../story'
 import type { CSSProperties, KeyboardEvent } from 'react'
 
@@ -187,6 +190,24 @@ const pinsCodec: Codec<readonly number[]> = {
 }
 
 const RATED = SOURCES.flatMap(s => (s.rate === undefined ? [] : [s.rate]))
+const RATED_SLUGS = SOURCES.flatMap(s => (s.rate === undefined ? [] : [s.slug]))
+
+const atOf = (name: string) => {
+  for (let at = 0; at < CELLS; at++) if (pinName(at) === name) return at
+  throw new Error(
+    `No pin "${name}": a pin is a source and a knob, such as "walk-camera"`,
+  )
+}
+
+type MidiState = 'off' | 'asking' | 'on' | 'none' | 'blocked'
+
+const MIDI_WORDS: Record<MidiState, string> = {
+  off: 'Connect MIDI',
+  asking: 'Asking for MIDI',
+  on: 'MIDI on',
+  none: 'No MIDI in this browser',
+  blocked: 'MIDI blocked',
+}
 
 const ratesCodec: Codec<readonly number[]> = {
   read: text => {
@@ -277,10 +298,10 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   }, [pins, rates, depth])
 
   const toggle = (at: number) =>
-    setPins(
-      pins.includes(at)
-        ? pins.filter(p => p !== at)
-        : [...pins, at].toSorted((a, b) => a - b),
+    setPins(now =>
+      now.includes(at)
+        ? now.filter(p => p !== at)
+        : [...now, at].toSorted((a, b) => a - b),
     )
 
   const move = (e: KeyboardEvent<HTMLButtonElement>, at: number) => {
@@ -299,7 +320,101 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
 
   const setRate = (row: number, value: number) => {
     const rated = SOURCES.slice(0, row).filter(s => s.rate !== undefined).length
-    setRates(rates.map((r, i) => (i === rated ? value : r)))
+    setRates(now => now.map((r, i) => (i === rated ? value : r)))
+  }
+
+  // A script's verbs for the board: the same state the clicks set, so a
+  // routing changes on the next frame and the board stays open.
+  const rowOfSource = (slug: string) => {
+    const row = SOURCES.findIndex(s => s.slug === slug && s.rate !== undefined)
+    if (row < 0)
+      throw new Error(
+        `No rate for "${slug}": rates are ${RATED_SLUGS.join(', ')}`,
+      )
+    return row
+  }
+  const api: PinsApi = {
+    describe: () => ({
+      sources: SOURCES.map(s => ({
+        slug: s.slug,
+        name: s.name,
+        rate: s.rate === undefined ? null : [s.rate.min, s.rate.max],
+      })),
+      knobs: DESTINATIONS.map(d => ({ slug: d.slug, name: d.name })),
+      pins: pins.map(pinName),
+      rates: Object.fromEntries(
+        RATED_SLUGS.map((slug, i) => [slug, rates[i]!]),
+      ),
+      depth,
+    }),
+    set: names =>
+      setPins([...new Set(names.map(atOf))].toSorted((a, b) => a - b)),
+    toggle: name => toggle(atOf(name)),
+    rate: (slug, hz) => {
+      const row = rowOfSource(slug)
+      const { min, max } = SOURCES[row]!.rate!
+      setRate(row, Math.min(max, Math.max(min, hz)))
+    },
+    depth: d => setDepth(Math.min(1.5, Math.max(0, d))),
+    strike,
+  }
+  // MIDI waits for a press, so opening the board never asks for permission.
+  const [midi, setMidi] = useState<MidiState>('off')
+  const live = useRef(api)
+  live.current = api
+  // One object for the life of the board, whose verbs reach the state of the
+  // latest render, so a script can keep hold of it between calls.
+  useEffect(() => {
+    const verbs: PinsApi = {
+      describe: () => live.current.describe(),
+      set: names => live.current.set(names),
+      toggle: name => live.current.toggle(name),
+      rate: (slug, hz) => live.current.rate(slug, hz),
+      depth: d => live.current.depth(d),
+      strike: () => live.current.strike(),
+    }
+    labApi.pins = verbs
+    return () => {
+      if (labApi.pins === verbs) labApi.pins = undefined
+    }
+  }, [])
+  const play = (data: ArrayLike<number>) => {
+    const asked = readPinMidi(data, SOURCES.length, DESTINATIONS.length)
+    if (asked === null) return
+    const now = live.current.describe()
+    if (asked.kind === 'toggle')
+      live.current.toggle(pinName(cell(asked.source, asked.knob)))
+    else if (asked.kind === 'depth') live.current.depth(asked.amount * 1.5)
+    else {
+      const slug = RATED_SLUGS[asked.index]!
+      const [min, max] = now.sources.find(s => s.slug === slug)!.rate!
+      const hz = min + asked.amount * (max - min)
+      live.current.rate(slug, Math.round(hz * 20) / 20)
+    }
+  }
+  const playRef = useRef(play)
+  playRef.current = play
+  const connectMidi = () => {
+    if (!('requestMIDIAccess' in navigator)) {
+      setMidi('none')
+      return
+    }
+    setMidi('asking')
+    navigator.requestMIDIAccess().then(
+      access => {
+        const listen = () => {
+          for (const input of access.inputs.values())
+            input.onmidimessage = e => {
+              if (e.data !== null) playRef.current(e.data)
+            }
+        }
+        listen()
+        // A controller plugged in later is heard too.
+        access.addEventListener('statechange', listen)
+        setMidi('on')
+      },
+      () => setMidi('blocked'),
+    )
   }
 
   // Each pinned cell fills with its source's live value, read from the bay
@@ -374,6 +489,11 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
                         className={styles.pinHole}
                         aria-label={`${s.name} into ${d.name}`}
                         aria-pressed={pinned}
+                        title={
+                          midi === 'on'
+                            ? `Pad ${noteName(FIRST_NOTE + col * SOURCES.length + row)}`
+                            : undefined
+                        }
                         tabIndex={at === focusAt ? 0 : -1}
                         onFocus={() => setFocusAt(at)}
                         onClick={() => toggle(at)}
@@ -401,6 +521,14 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
         </label>
         <Button type="button" disabled={!struck} onClick={strike}>
           Strike
+        </Button>
+        <Button
+          type="button"
+          disabled={midi !== 'off'}
+          title="Pads from C2 toggle the cells in reading order. CC 0 to 3 set the rates, and CC 4 sets the depth."
+          onClick={connectMidi}
+        >
+          {MIDI_WORDS[midi]}
         </Button>
         <ResetButton
           label="Pull all pins"

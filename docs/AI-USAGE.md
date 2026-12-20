@@ -39,7 +39,7 @@ when it looks right.
 The app's **agent** button, in the sidebar's masthead, copies a prompt that
 starts the agent from the look on screen.
 
-The agent has three ways to drive the tab:
+The agent has four ways to drive the tab:
 
 - **The engine.** `window.vf` is the live engine, and two methods cover most
   work:
@@ -69,6 +69,24 @@ The agent has three ways to drive the tab:
   packed `p=` look failed its check. `read` returns the board as text.
   `window.vfBoard.demos()` lists the gallery's demos as `{name, says, link}`,
   and `apply(link)` lands one, sources included.
+
+- **The lab.** On a lab page, `window.vfLab` opens and plays the experiments,
+  beside the same `window.vf` engine:
+
+  ```js
+  window.vfLab.help()
+  window.vfLab.apply('#story=pinmatrix')
+  window.vfLab.pins.set(['walk-camera', 'chaos-turn', 'env-gain'])
+  window.vfLab.pins.rate('walk', 1.5)
+  ```
+
+  `stories()` lists the experiments, `read()` returns the address of what is on
+  screen, and `apply(link)` opens a link. A link without `story=` changes only
+  the settings it names. While the pin matrix is open, `vfLab.pins` changes its
+  pins, rates and depth without reopening the board, and `describe()` lists the
+  pin names it takes. The pin matrix also plays from a MIDI controller after
+  you press **Connect MIDI**. Pads from C2 toggle the cells in reading order,
+  CC 0 to 3 set the rates, and CC 4 sets the depth.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,
