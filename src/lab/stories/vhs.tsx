@@ -11,8 +11,8 @@ import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
-// The deck's transport keys. Slow motion pulses the capstan, so the picture
-// steps a frame at a time and the noise bar jumps at every step.
+// These are the deck's transport keys. Slow motion pulses the capstan, so the
+// picture steps a frame at a time and the noise bar jumps at every step.
 const KEYS: readonly TapeKey[] = [
   { label: '◀◀ rev', speed: -2 },
   { label: '❚❚ pause', speed: 0 },
@@ -44,8 +44,8 @@ const RENTAL = {
   dropoutComp: 0,
 }
 
-// A copy of a copy. Each generation adds its own grain, dropouts and time-base
-// wander.
+// This tape is a copy of a copy, and each generation adds its own grain,
+// dropouts and time-base wander.
 const WORN = {
   dubGens: 2,
   lumaMHz: 2.2,
@@ -107,7 +107,8 @@ const TRACKING: readonly LabOption[] = [
 
 const TRACKING_IS: readonly ControlKey[] = ['trackAmt', 'trackHunt']
 
-// The word the deck keys over its picture, with the tape counter under it.
+// The deck keys its transport word over the picture, with the tape counter
+// under it.
 const DISPLAY: readonly LabOption[] = [
   { label: 'off', patch: { osd: 0, osdCounter: 0 } },
   { label: 'on', patch: { osd: 0.9, osdCounter: 1 } },
@@ -133,8 +134,9 @@ const RESETS: readonly LabReset[] = [
   { label: 'deck', keys: ['shuttleX', 'trackPos', 'trackAmt', 'trackHunt'] },
 ]
 
-// The shuttle ring across and the tracking control up. Pause sits a third of
-// the way along and play half way, so slow motion has room between them.
+// The pad has the shuttle ring across and the tracking control up. Pause sits
+// a third of the way along and play half way, so slow motion has room between
+// them.
 const SHUTTLE: PadAxis = {
   key: 'shuttleX',
   low: 'review',
@@ -153,8 +155,8 @@ const TRACK: PadAxis = {
   step: 0.005,
 }
 
-// Held by hand: each key holds its transport while it is down and goes back to
-// the one the deck was in.
+// Each key holds its transport while it is down. On release the deck goes back
+// to the transport it was in.
 const THROWS: readonly Throw[] = [
   { name: 'Pause', key: 'a', peak: { shuttleX: 0 }, frames: 6 },
   { name: 'Slow', key: 's', peak: { shuttleX: 0.15 }, frames: 6 },

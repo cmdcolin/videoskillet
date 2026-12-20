@@ -55,7 +55,8 @@ export const SHUTTLE_STILL = 0.5
 export interface Tracking {
   trackAmt: number
   trackPos: number
-  /** shuttleX - 1, as the engine hands it to LineState and the shader. */
+  /** Track crossings a sweep, signed: shuttleX - 1, which is what a steady
+   * capstan hands to LineState and the shader. */
   bars: number
 }
 

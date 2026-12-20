@@ -1,5 +1,5 @@
-// One deck's capstan: how far the tape moved this frame, and the crossing
-// pattern the head draws because of it.
+// A `Capstan` is one deck's capstan. Each frame it reports how far the tape
+// moved and the crossing pattern the head draws because of it.
 //
 // At play, pause and the search speeds the capstan turns steadily, and the
 // pattern is the slow precession in crossings.ts. A deck cannot turn its
@@ -75,10 +75,5 @@ export class Capstan {
     const bars = tape - 1
     this.phase = (this.phase - tape + bars * PER_CROSSING + SERVO_HUNT) % WRAP
     return { bars, phase: this.phase, stepped }
-  }
-
-  reset(): void {
-    this.phase = 0
-    this.cycle = 0
   }
 }
