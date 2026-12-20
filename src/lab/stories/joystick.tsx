@@ -111,79 +111,51 @@ const PATCHES: readonly SynthPatch[] = [
     up: { key: 'synthVca', min: 0.4, max: 1 },
     loop: true,
   },
+  // A ramp at about field rate sweeps the delay line in A's cable, so each
+  // line comes out a little later than the one above and the picture leans.
+  // Where the ramp falls back the delay jumps, the line start tears, and the
+  // set's colour lock loses its place, so the picture breaks into slanted panes
+  // of different hue. Off field rate the ramp drifts against the raster, so
+  // the tears roll up or down the picture.
+  {
+    slug: 'slant',
+    label: 'slant',
+    knobs: ['roll', 'lean'],
+    hint: 'Across rolls the tears up or down the picture, and up sets how far the picture leans.',
+    patch: {
+      ...VIVID,
+      chromaGain: 2.6,
+      crtSat: 1.5,
+      synthShape: 0,
+      synthJitterUs: 4,
+      synthDriftPct: 2,
+    },
+    across: { key: 'synthAHz', min: 50, max: 70 },
+    up: { key: 'synthDelayUs', min: 6, max: 14 },
+    loop: false,
+  },
   // The picture's own brightness sweeps the delay line in A's cable, so the
   // bright parts arrive late. The colour subcarrier arrives late by a
   // different share of its cycle at each brightness and decodes as a
   // different hue, so the picture runs round the rainbow like oil on water.
+  // The same brightness turns down a VCA after the delay line, so the
+  // brightest parts come down from white and their colour shows. The patch
+  // runs without the colour loop, which averages the hues toward grey.
   {
     slug: 'oilslick',
     label: 'oil slick',
-    knobs: ['slide', 'feedback'],
-    hint: 'Across sets how far the bright parts slide and how often their colour runs round the rainbow, and up feeds the colour back on itself.',
-    patch: { ...VIVID, synthCvSrc: 1, synthJitterUs: 8, synthDriftPct: 3 },
-    across: { key: 'synthDelayUs', min: 1.5, max: 5 },
-    up: { key: 'cfbGain', min: 1.12, max: 1.22 },
-    loop: true,
-  },
-  // The picture's brightness drives the oscillator's frequency, so equal
-  // brightness falls into step and the picture draws itself as contour lines.
-  {
-    slug: 'contours',
-    label: 'contours',
-    knobs: ['spacing', 'hue'],
-    hint: 'Across sets how close the contour lines run, and up turns their colours round the wheel.',
+    knobs: ['slide', 'fold'],
+    hint: 'Across sets how far the bright parts slide and how often their colour runs round the rainbow, and up turns the bright parts down so their colour shows.',
     patch: {
       ...VIVID,
-      synthOver: 0.6,
-      synthShape: 1,
-      synthAHz: 32000,
-      synthColor: 0.75,
-      synthLevel: 1.4,
-      lumaPeak: 1.1,
+      chromaGain: 2.6,
+      crtSat: 1.5,
+      synthCvSrc: 1,
+      synthJitterUs: 8,
+      synthDriftPct: 3,
     },
-    across: { key: 'synthFm', min: 50000, max: 160000, log: true },
-    up: { key: 'synthHueDeg', min: 0, max: 360 },
-    loop: false,
-  },
-  // Both oscillators run down the frame at a few cycles, and their product is
-  // a slow beat that the colorizer turns into a few huge fields of hue.
-  {
-    slug: 'fields',
-    label: 'colour fields',
-    knobs: ['first tone', 'second tone'],
-    hint: 'Across and up tune the two oscillators whose beat makes the colour fields.',
-    patch: {
-      synthOver: 0.8,
-      synthMix: 2,
-      synthShape: 1,
-      synthColor: 1,
-      synthLevel: 1.8,
-      synthHueDeg: 180,
-      demodMHz: 0.4,
-      chromaGain: 4,
-      crtSat: 1.6,
-    },
-    across: { key: 'synthAHz', min: 8, max: 120, log: true },
-    up: { key: 'synthBHz', min: 8, max: 120, log: true },
-    loop: false,
-  },
-  // The colorizer reads the picture instead of an oscillator, so every area
-  // of equal brightness comes back the same hue.
-  {
-    slug: 'heatmap',
-    label: 'heat map',
-    knobs: ['palette', 'softness'],
-    hint: 'Across turns the palette, and up softens the picture the colours are read from.',
-    patch: {
-      synthOver: 0.9,
-      synthColor: 1,
-      synthColorSrc: 1,
-      demodMHz: 0.4,
-      chromaGain: 3,
-      crtSat: 1.6,
-    },
-    across: { key: 'synthHueDeg', min: 0, max: 360 },
-    up: { key: 'synthColorSoftPx', min: 0, max: 30 },
+    across: { key: 'synthDelayUs', min: 0.8, max: 2 },
+    up: { key: 'synthVca', min: 0, max: 0.7 },
     loop: false,
   },
 ]

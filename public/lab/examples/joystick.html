@@ -55,10 +55,8 @@
         <option value="1">Torn bands</option>
         <option value="2">Lost sync</option>
         <option value="3">Crushed bars</option>
-        <option value="4">Oil slick</option>
-        <option value="5">Contours</option>
-        <option value="6">Colour fields</option>
-        <option value="7">Heat map</option>
+        <option value="4">Slant</option>
+        <option value="5">Oil slick</option>
       </select>
     </div>
     <p id="status">
@@ -113,14 +111,6 @@
         synthVca: 0,
         synthSyncIre: 0,
         synthCvSrc: 0,
-        synthOver: 0,
-        synthColor: 0,
-        synthHueDeg: 0,
-        synthFm: 0,
-        synthColorSrc: 0,
-        synthColorSoftPx: 0,
-        demodMHz: 0.6,
-        lumaPeak: 0,
         chromaGain: 1,
         crtSat: 1,
         noiseIre: 0,
@@ -181,61 +171,31 @@
           loop: true,
         },
         {
+          name: 'slant',
+          patch: {
+            ...VIVID,
+            chromaGain: 2.6,
+            crtSat: 1.5,
+            synthShape: 0,
+            synthJitterUs: 4,
+            synthDriftPct: 2,
+          },
+          across: { key: 'synthAHz', min: 50, max: 70 },
+          up: { key: 'synthDelayUs', min: 6, max: 14 },
+          loop: false,
+        },
+        {
           name: 'oil slick',
           patch: {
             ...VIVID,
+            chromaGain: 2.6,
+            crtSat: 1.5,
             synthCvSrc: 1,
             synthJitterUs: 8,
             synthDriftPct: 3,
           },
-          across: { key: 'synthDelayUs', min: 1.5, max: 5 },
-          up: { key: 'cfbGain', min: 1.12, max: 1.22 },
-          loop: true,
-        },
-        {
-          name: 'contours',
-          patch: {
-            ...VIVID,
-            synthOver: 0.6,
-            synthShape: 1,
-            synthAHz: 32000,
-            synthColor: 0.75,
-            synthLevel: 1.4,
-            lumaPeak: 1.1,
-          },
-          across: { key: 'synthFm', min: 50000, max: 160000, log: true },
-          up: { key: 'synthHueDeg', min: 0, max: 360 },
-          loop: false,
-        },
-        {
-          name: 'colour fields',
-          patch: {
-            synthOver: 0.8,
-            synthMix: 2,
-            synthShape: 1,
-            synthColor: 1,
-            synthLevel: 1.8,
-            synthHueDeg: 180,
-            demodMHz: 0.4,
-            chromaGain: 4,
-            crtSat: 1.6,
-          },
-          across: { key: 'synthAHz', min: 8, max: 120, log: true },
-          up: { key: 'synthBHz', min: 8, max: 120, log: true },
-          loop: false,
-        },
-        {
-          name: 'heat map',
-          patch: {
-            synthOver: 0.9,
-            synthColor: 1,
-            synthColorSrc: 1,
-            demodMHz: 0.4,
-            chromaGain: 3,
-            crtSat: 1.6,
-          },
-          across: { key: 'synthHueDeg', min: 0, max: 360 },
-          up: { key: 'synthColorSoftPx', min: 0, max: 30 },
+          across: { key: 'synthDelayUs', min: 0.8, max: 2 },
+          up: { key: 'synthVca', min: 0, max: 0.7 },
           loop: false,
         },
       ]

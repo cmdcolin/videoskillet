@@ -82,13 +82,13 @@ describe('the video synth joystick', () => {
     const engine = open()
     grab(400, 0)
     fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 1000 })
-    fireEvent.click(screen.getByRole('radio', { name: 'contours' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'oil slick' }))
     const c = engine.getControls()
-    expect(c.synthFm).toBeCloseTo(160000)
-    expect(c.synthHueDeg).toBeCloseTo(360)
-    expect(c.synthDelayUs).toBe(0)
+    expect(c.synthDelayUs).toBeCloseTo(2)
+    expect(c.synthVca).toBeCloseTo(0.7)
+    expect(c.synthAHz).toBe(15834)
     expect(c.cfbMix).toBe(0)
-    expect(screen.queryByText(/how close the contour lines run/)).not.toBe(null)
+    expect(screen.queryByText(/how far the bright parts slide/)).not.toBe(null)
   })
 
   test('moves the stick with the arrow keys', () => {
@@ -156,7 +156,7 @@ describe('the video synth joystick', () => {
     const c = engine.getControls()
     expect(c.synthSyncIre).toBe(0)
     expect(c.synthCvSrc).toBe(1)
-    expect(c.cfbMix).toBeGreaterThan(0.8)
+    expect(c.synthVca).toBeCloseTo(0.35)
   })
 })
 
@@ -184,8 +184,8 @@ describe("the joystick's stick in the panel", () => {
 
   test('renames its edges with the patch', () => {
     open()
-    fireEvent.click(screen.getByRole('radio', { name: 'heat map' }))
-    expect(screen.getByText('palette')).not.toBe(null)
-    expect(screen.getByText('softness')).not.toBe(null)
+    fireEvent.click(screen.getByRole('radio', { name: 'slant' }))
+    expect(screen.getByText('roll')).not.toBe(null)
+    expect(screen.getByText('lean')).not.toBe(null)
   })
 })
