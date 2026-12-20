@@ -6,6 +6,7 @@
 
 import { HITS } from './hits'
 
+import type { Controls } from '../core/controls'
 import type { Watch } from './watch'
 
 export interface PinsApi {
@@ -15,11 +16,18 @@ export interface PinsApi {
     pins: string[]
     rates: Record<string, number>
     depth: number
+    // The patch whose rig settings are on over the board's own, if any.
+    rig: string | null
   }
   set: (pins: readonly string[]) => void
   // Boards of pins that go in together. A patch on the kick starts the fast
   // techno when no sound is playing.
-  patches: () => { slug: string; name: string; pins: string[] }[]
+  patches: () => {
+    slug: string
+    name: string
+    pins: string[]
+    rig?: Partial<Controls>
+  }[]
   patch: (slug: string) => void
   toggle: (pin: string) => void
   rate: (source: string, hz: number) => void
@@ -59,7 +67,7 @@ const HELP = `window.vfLab plays the videoskillet lab.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some.
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.
-- vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick follows the beat, and starts the Fast techno loop when no sound is playing.`
+- vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick follows the beat, and starts the Fast techno loop when no sound is playing. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it.`
 
 // Merges a link's settings into the address, or replaces the address when the
 // link names an experiment.

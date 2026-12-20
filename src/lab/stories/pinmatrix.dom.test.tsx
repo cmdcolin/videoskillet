@@ -121,6 +121,38 @@ describe('the pin matrix', () => {
     expect(ids).toEqual([envelope?.id])
   })
 
+  test('strikes a ring pin as it strikes an envelope pin', () => {
+    const { engine } = open('#story=pinmatrix&pins=ring-tint')
+    expect(routed(engine)).toEqual(['ring>tintDeg'])
+    fireEvent.click(screen.getByRole('button', { name: 'Strike' }))
+    const ring = engine.getModSlots().find(s => s.source === 'ring')
+    expect(engine.fireMod.mock.calls.map(([id]) => id)).toEqual([ring?.id])
+  })
+
+  test('puts a patch’s rig on and takes it off with the next patch', () => {
+    const { engine } = open()
+    const board = { ...engine.getControls() }
+    const patch = (name: string) => screen.getByRole('radio', { name })
+    fireEvent.click(patch('Zebra'))
+    expect(engine.getControls().cfbKey).toBeLessThan(0)
+    expect(engine.getControls().scrambleMode).toBe(2)
+    expect(labApi.pins!.describe().rig).toBe('zebra')
+    expect(patch('Zebra').getAttribute('aria-checked')).toBe('true')
+    act(() => labApi.pins!.toggle('kick-punch'))
+    expect(engine.getControls().cfbKey).toBeLessThan(0)
+    fireEvent.click(patch('Drift'))
+    expect(engine.getControls()).toEqual(board)
+    expect(labApi.pins!.describe().rig).toBeNull()
+  })
+
+  test('opens a link on the rig it names and pulls the rig with the pins', () => {
+    const { engine } = open('#story=pinmatrix&pins=walk-camera&rig=zebra')
+    expect(engine.getControls().cfbLines).toBe(4)
+    fireEvent.click(screen.getByRole('button', { name: 'Pull all pins' }))
+    expect(engine.getControls().cfbLines).toBe(2)
+    expect(engine.getControls().cfbKey).toBe(0)
+  })
+
   test('moves between holes with the arrow keys', () => {
     open()
     const start = hole('Random walk into Camera pan')

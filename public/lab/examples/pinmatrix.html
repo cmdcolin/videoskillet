@@ -130,8 +130,9 @@
         },
       ]
 
-      // Sources down the side, each with its pin colour. The kick follows the
-      // drum, so it has no rate of its own.
+      // Sources down the side, each with its pin colour. The envelope and the
+      // ring wait for a strike. The kick follows the drum, so it has no rate
+      // of its own.
       const SOURCES = [
         {
           slug: 'walk',
@@ -162,6 +163,13 @@
           pin: '#e7b324',
         },
         {
+          slug: 'ring',
+          name: 'Ring',
+          source: 'ring',
+          rateHz: 2,
+          pin: '#d9552e',
+        },
+        {
           slug: 'kick',
           name: 'Kick',
           source: 'hit',
@@ -180,6 +188,14 @@
           depth: 0.05,
           min: -3,
           max: 3,
+        },
+        {
+          slug: 'lines',
+          name: 'Loop lines',
+          target: 'cfbLines',
+          depth: 0.02,
+          min: -240,
+          max: 240,
         },
         {
           slug: 'camera',
@@ -222,6 +238,14 @@
           max: 180,
         },
         {
+          slug: 'hue',
+          name: 'Sound hue',
+          target: 'audioHueDeg',
+          depth: 0.5,
+          min: -180,
+          max: 180,
+        },
+        {
           slug: 'subcarrier',
           name: 'Subcarrier',
           target: 'scDetuneKHz',
@@ -244,6 +268,14 @@
           depth: 40,
           min: 0,
           max: 1,
+        },
+        {
+          slug: 'enhance',
+          name: 'Enhancer',
+          target: 'enhLoopGain',
+          depth: 0.7,
+          min: 0,
+          max: 1.5,
         },
         {
           slug: 'ghost',
@@ -303,8 +335,33 @@
         },
       ]
 
+      // The colour loop keyed into the shadows and stepped four lines a lap, on
+      // a channel whose scrambler turns some lines negative. The loop carries
+      // those lines up through the dark parts of the picture as stripes.
+      const ZEBRA_RIG = {
+        cfbMix: 0.9,
+        cfbGain: 1.05,
+        cfbDelayUs: 0.14,
+        cfbLines: 4,
+        cfbKey: -0.7,
+        cfbReturn: 0,
+        scramble: 0.43,
+        scrambleMode: 2,
+        chromaGain: 1.4,
+        matrixClip: 0.5,
+        killThresh: 1,
+        accLagLines: 15,
+        afpcLagLines: 20,
+        hvSagUs: 7,
+        hvRing: 0.35,
+        hDetuneHz: 1,
+        noiseIre: 2.5,
+        agc: 0.3,
+      }
+
       // Boards of pins that go in together, each pin a source and a knob. The
-      // page opens on the first. A patch with the kick in it follows the beat.
+      // page opens on the first. A patch with the kick in it follows the beat,
+      // and a patch with a rig puts those settings on over START.
       const PATCHES = [
         {
           slug: 'drift',
@@ -359,6 +416,22 @@
             'walk-camera',
             'env-gain',
           ],
+        },
+        {
+          slug: 'zebra',
+          name: 'Zebra',
+          pins: ['kick-scramble', 'walk-camera', 'chaos-turn'],
+          rig: ZEBRA_RIG,
+        },
+        {
+          slug: 'bars',
+          name: 'Bars',
+          pins: ['hold-lines', 'kick-enhance', 'walk-camera'],
+        },
+        {
+          slug: 'rainbow',
+          name: 'Rainbow',
+          pins: ['kick-hue', 'walk-hue', 'chaos-turn'],
         },
       ]
 
@@ -428,8 +501,14 @@
       })
       engine.setVideoSource(video)
       engine.applyControls(START)
+      // Where every knob a rig moves sits without one.
+      const rest = engine.getControls()
+      const offRig = Object.fromEntries(
+        Object.keys(ZEBRA_RIG).map(key => [key, rest[key]]),
+      )
 
       let pins = [...START_PINS]
+      let rigged = null
       const holes = []
       const repatch = () => {
         engine.setModSlots(slotsFor(pins, Number(depth.value)))
@@ -439,7 +518,10 @@
         patchKeys.forEach((key, i) =>
           key.setAttribute(
             'aria-pressed',
-            String(cellsOf(PATCHES[i].pins).join() === pins.join()),
+            String(
+              cellsOf(PATCHES[i].pins).join() === pins.join() &&
+                (PATCHES[i].rig === undefined ? null : PATCHES[i]) === rigged,
+            ),
           ),
         )
       }
@@ -450,6 +532,8 @@
         key.textContent = patch.name
         key.addEventListener('click', () => {
           pins = cellsOf(patch.pins)
+          rigged = patch.rig === undefined ? null : patch
+          engine.applyControls({ ...offRig, ...patch.rig })
           repatch()
         })
         document.getElementById('patches').append(key)
@@ -491,11 +575,17 @@
       depth.addEventListener('input', repatch)
       document.getElementById('pull').addEventListener('click', () => {
         pins = []
+        rigged = null
+        engine.applyControls(offRig)
         repatch()
       })
       document.getElementById('strike').addEventListener('click', () => {
         for (const at of pins)
-          if (SOURCES[Math.floor(at / KNOBS.length)].source === 'trig')
+          if (
+            ['trig', 'ring'].includes(
+              SOURCES[Math.floor(at / KNOBS.length)].source,
+            )
+          )
             engine.fireMod(FIRST_PIN + at)
       })
 

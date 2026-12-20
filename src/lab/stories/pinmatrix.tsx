@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { UNIPOLAR } from '../../core/signal/modstate'
+import { isOneShot, UNIPOLAR } from '../../core/signal/modstate'
 import { Button, LabChoice, ResetButton } from '../../ui/LabDiagram'
 import { DrumKeys } from '../DrumKeys'
 import { FAST, withDrums } from '../drumMachine'
-import { flagCodec, numberCodec } from '../hashParams'
+import { flagCodec, numberCodec, slugCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
@@ -35,7 +35,9 @@ interface Source {
 
 // The columns are the patch board's voltage sources. Each one has its own pin
 // colour, as the Synthi's white, red and green pins told the patcher what a
-// pin carried.
+// pin carried. The envelope and the ring both wait for a strike: the envelope
+// pushes a knob one way and lets it back, and the ring swings it both ways
+// and dies away.
 const SOURCES: readonly Source[] = [
   {
     slug: 'walk',
@@ -69,6 +71,14 @@ const SOURCES: readonly Source[] = [
     rate: { min: 0.5, max: 4, start: 1.5 },
     pin: '#e7b324',
   },
+  {
+    slug: 'ring',
+    name: 'Ring',
+    short: 'Ring',
+    source: 'ring',
+    rate: { min: 1, max: 6, start: 2 },
+    pin: '#d9552e',
+  },
   { slug: 'kick', name: 'Kick', short: 'Kick', source: 'hit', pin: '#3f6fd6' },
 ]
 
@@ -85,7 +95,10 @@ interface Destination {
 // changes the picture hard while the picture mostly holds. A pin never takes
 // a knob past its range, so the range also sets which way a knob can go:
 // Punch in only magnifies, and Negative's depth is high enough that the
-// picture flips over at once and spends no time in the grey between.
+// picture flips over at once and spends no time in the grey between. Loop
+// lines moves the colour loop's return up or down the frame by whole lines,
+// Sound hue turns the colour with the sound's own waveform, and Enhancer
+// closes a loop round a video enhancer, which draws the picture in relief.
 const DESTINATIONS: readonly Destination[] = [
   {
     slug: 'gain',
@@ -93,6 +106,13 @@ const DESTINATIONS: readonly Destination[] = [
     key: 'cfbGain',
     depth: 0.05,
     range: [-3, 3],
+  },
+  {
+    slug: 'lines',
+    name: 'Loop lines',
+    key: 'cfbLines',
+    depth: 0.02,
+    range: [-240, 240],
   },
   {
     slug: 'camera',
@@ -130,6 +150,13 @@ const DESTINATIONS: readonly Destination[] = [
     range: [-180, 180],
   },
   {
+    slug: 'hue',
+    name: 'Sound hue',
+    key: 'audioHueDeg',
+    depth: 0.5,
+    range: [-180, 180],
+  },
+  {
     slug: 'subcarrier',
     name: 'Subcarrier',
     key: 'scDetuneKHz',
@@ -149,6 +176,13 @@ const DESTINATIONS: readonly Destination[] = [
     key: 'invert',
     depth: 40,
     range: [0, 1],
+  },
+  {
+    slug: 'enhance',
+    name: 'Enhancer',
+    key: 'enhLoopGain',
+    depth: 0.7,
+    range: [0, 1.5],
   },
   {
     slug: 'ghost',
@@ -291,6 +325,17 @@ const PATCH_CELLS = PIN_PATCHES.map(patch => cellsOf(patch.pins))
 
 const START_PINS = PATCH_CELLS[0]!
 
+// A patch with a rig of its own puts those settings on over the board's rig,
+// and they stay on until another patch goes in or every pin is pulled. The
+// hash names the patch whose rig is on.
+const RIGGED = PIN_PATCHES.filter(p => p.rig !== undefined)
+const NO_RIG = RIGGED.length
+const rigCodec = slugCodec([...RIGGED.map(p => p.slug), 'board'])
+const rigIndexOf = (patch: (typeof PIN_PATCHES)[number]) => {
+  const index = RIGGED.indexOf(patch)
+  return index < 0 ? NO_RIG : index
+}
+
 const START_RATES = RATED.map(r => r.start)
 
 const rateFor = (row: number, rates: readonly number[]) => {
@@ -323,7 +368,7 @@ const pinColour = (pin: string): CSSProperties & Record<'--pin', string> => ({
   '--pin': pin,
 })
 
-const ENVELOPE_ROW = SOURCES.findIndex(s => s.source === 'trig')
+const struckRow = (row: number) => isOneShot(SOURCES[row]!.source)
 
 const STEPS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
@@ -341,15 +386,16 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const [pins, setPins] = useHashState('pins', pinsCodec, START_PINS)
   const [rates, setRates] = useHashState('rates', ratesCodec, START_RATES)
   const [depth, setDepth] = useHashState('depth', numberCodec(0, 1.5), 1)
+  const [rig, setRig] = useHashState('rig', rigCodec, NO_RIG)
   const [auto, setAuto] = useHashState('auto', flagCodec, false)
   const [said, setSaid] = useState('')
   const holes = useRef<(HTMLButtonElement | null)[]>([])
   const [focusAt, setFocusAt] = useState(pins[0] ?? 0)
-  const struck = pins.some(at => rowOf(at) === ENVELOPE_ROW)
+  const struck = pins.some(at => struckRow(rowOf(at)))
 
   const strike = () => {
     for (const at of pins)
-      if (rowOf(at) === ENVELOPE_ROW) engine.fireMod(FIRST_PIN + at)
+      if (struckRow(rowOf(at))) engine.fireMod(FIRST_PIN + at)
   }
 
   useEffect(() =>
@@ -362,9 +408,12 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   useEffect(() => onSoundFile(drums.openOwn))
 
   useEffect(() => {
-    wear(engine, { patch: RIG, mod: slotsFor(pins, rates, depth) })
+    wear(engine, {
+      patch: { ...RIG, ...RIGGED[rig]?.rig },
+      mod: slotsFor(pins, rates, depth),
+    })
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [])
+  }, [rig])
 
   useEffect(() => {
     engine.setModSlots(slotsFor(pins, rates, depth))
@@ -393,13 +442,16 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   }
 
   const patched = PATCH_CELLS.findIndex(
-    cells =>
-      cells.length === pins.length && cells.every(at => pins.includes(at)),
+    (cells, i) =>
+      cells.length === pins.length &&
+      cells.every(at => pins.includes(at)) &&
+      rigIndexOf(PIN_PATCHES[i]!) === rig,
   )
   // A patch on the kick starts the fast techno when the set is silent, so the
   // press that puts the pins in also gives them a beat to follow.
   const patch = (index: number) => {
     setPins(PATCH_CELLS[index]!)
+    setRig(rigIndexOf(PIN_PATCHES[index]!))
     if (followsBeat(PIN_PATCHES[index]!) && drums.playing === null)
       drums.toggleTrack(FAST)
   }
@@ -452,9 +504,16 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
         RATED_SLUGS.map((slug, i) => [slug, rates[i]!]),
       ),
       depth,
+      rig: RIGGED[rig]?.slug ?? null,
     }),
     set: names => setPins(cellsOf(names)),
-    patches: () => PIN_PATCHES.map(p => ({ ...p, pins: [...p.pins] })),
+    patches: () =>
+      PIN_PATCHES.map(p => ({
+        slug: p.slug,
+        name: p.name,
+        pins: [...p.pins],
+        ...(p.rig === undefined ? {} : { rig: { ...p.rig } }),
+      })),
     patch: slug => {
       const index = PIN_PATCHES.findIndex(p => p.slug === slug)
       if (index < 0)
@@ -688,15 +747,18 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
         <Button
           type="button"
           disabled={midi !== 'off'}
-          title="Pads from C2 toggle the cells in reading order. CC 0 to 3 set the rates, and CC 4 sets the depth."
+          title="Pads from C2 toggle the cells in reading order. CC 0 to 3 set the first four rates, and CC 4 sets the depth."
           onClick={connectMidi}
         >
           {MIDI_WORDS[midi]}
         </Button>
         <ResetButton
           label="Pull all pins"
-          disabled={pins.length === 0}
-          onClick={() => setPins([])}
+          disabled={pins.length === 0 && rig === NO_RIG}
+          onClick={() => {
+            setPins([])
+            setRig(NO_RIG)
+          }}
         />
       </div>
       {auto ? (
