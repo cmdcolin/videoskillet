@@ -16,7 +16,7 @@ import type { Engine } from '../../core/gpu/pipeline'
 import type { Drums } from '../drumMachine'
 import type { GestureLoop } from '../gestureLoop'
 import type { StoryProps } from '../story'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { PointerEvent, ReactNode } from 'react'
 
 // One of the stick's two travels: the control it turns and the range it
 // turns it through. A frequency moves on a log scale, so equal travel is an
@@ -33,6 +33,8 @@ interface SynthPatch {
   label: string
   // What the stick does, in one sentence under the patch choice.
   hint: string
+  // The two knobs the stick turns, across and up, named on the panel's stick.
+  knobs: readonly [across: string, up: string]
   patch: Partial<Controls>
   across: Axis
   up: Axis
@@ -55,6 +57,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'sway',
     label: 'sway',
+    knobs: ['bends', 'swing'],
     hint: 'Across sets how many bends run down the picture, and up sets how far they swing.',
     patch: { ...VIVID, synthDriftPct: 3, synthJitterUs: 8 },
     across: { key: 'synthAHz', min: 30, max: 240, log: true },
@@ -67,6 +70,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'bands',
     label: 'torn bands',
+    knobs: ['bands', 'tear'],
     hint: 'Across sets how many bands the picture splits into, and up sets how far apart they tear.',
     patch: {
       ...VIVID,
@@ -87,6 +91,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'lostsync',
     label: 'lost sync',
+    knobs: ['tears', 'depth'],
     hint: 'Across sets how many tears run down the picture, and up sets how deep the synth cuts into sync.',
     patch: { ...VIVID, synthShape: 2, synthJitterUs: 20, synthDriftPct: 3 },
     across: { key: 'synthAHz', min: 120, max: 600, log: true },
@@ -99,6 +104,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'bars',
     label: 'crushed bars',
+    knobs: ['lean', 'darkness'],
     hint: 'Across leans the bars one way or the other, and up sets how dark they get.',
     patch: { ...VIVID, synthDriftPct: 2, synthJitterUs: 8, synthShape: 3 },
     across: { key: 'synthAHz', min: 15500, max: 16300 },
@@ -112,6 +118,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'oilslick',
     label: 'oil slick',
+    knobs: ['slide', 'feedback'],
     hint: 'Across sets how far the bright parts slide and how often their colour runs round the rainbow, and up feeds the colour back on itself.',
     patch: { ...VIVID, synthCvSrc: 1, synthJitterUs: 8, synthDriftPct: 3 },
     across: { key: 'synthDelayUs', min: 1.5, max: 5 },
@@ -123,6 +130,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'contours',
     label: 'contours',
+    knobs: ['spacing', 'hue'],
     hint: 'Across sets how close the contour lines run, and up turns their colours round the wheel.',
     patch: {
       ...VIVID,
@@ -142,6 +150,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'fields',
     label: 'colour fields',
+    knobs: ['first tone', 'second tone'],
     hint: 'Across and up tune the two oscillators whose beat makes the colour fields.',
     patch: {
       synthOver: 0.8,
@@ -163,6 +172,7 @@ const PATCHES: readonly SynthPatch[] = [
   {
     slug: 'heatmap',
     label: 'heat map',
+    knobs: ['palette', 'softness'],
     hint: 'Across turns the palette, and up softens the picture the colours are read from.',
     patch: {
       synthOver: 0.9,
@@ -248,42 +258,181 @@ const reflect = (p: number, v: number) =>
 
 // The stage holds the stick and the panel holds the patch, and each needs the
 // other's to set the synth, so they share one record per engine.
+interface Point {
+  x: number
+  y: number
+}
+interface Hand {
+  down: (to: Point, t: number) => void
+  move: (to: Point, t: number) => void
+  up: (t: number) => void
+  cancel: () => void
+  nudge: (dx: number, dy: number) => void
+}
 interface Stick {
   patch: number
-  at: { x: number; y: number }
+  at: Point
+  held: boolean
+  flying: boolean
   loop: GestureLoop
   // Throws the stick by this velocity; the stage sets it while it is shown.
   push?: (vx: number, vy: number) => void
+  // What a hand on the picture or on the panel's stick does; the stage sets it.
+  hand?: Hand
+  // Called with every move of the stick, so each place that draws it follows.
+  follow: Set<(stick: Stick) => void>
 }
 const sticks = new WeakMap<Engine, Stick>()
 const stickFor = (engine: Engine) => {
   const found = sticks.get(engine)
   if (found !== undefined) return found
-  const made: Stick = { patch: 0, at: HOME, loop: createGestureLoop() }
+  const made: Stick = {
+    patch: 0,
+    at: HOME,
+    held: false,
+    flying: false,
+    loop: createGestureLoop(),
+    follow: new Set(),
+  }
   sticks.set(engine, made)
   return made
+}
+
+const ARROWS: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+}
+
+// Where a pointer is on a square, from -1 to 1 across it and down it.
+const unit = (e: PointerEvent<HTMLDivElement>) => {
+  const r = e.currentTarget.getBoundingClientRect()
+  return {
+    x: clampUnit(((e.clientX - r.left) / r.width) * 2 - 1),
+    y: clampUnit(((e.clientY - r.top) / r.height) * 2 - 1),
+  }
+}
+
+// A square a hand plays the stick on: the picture, or the stick in the panel.
+// Both send the hand to the one stick, so a throw from either flies the same.
+function StickSurface({
+  stick,
+  label,
+  className,
+  children,
+}: {
+  stick: Stick
+  label: string
+  className: string | undefined
+  children: (at: Point) => ReactNode
+}) {
+  const [held, setHeld] = useState(false)
+  const el = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(stick.at)
+  useEffect(() => {
+    const follow = (s: Stick) => {
+      setAt(s.at)
+      el.current?.setAttribute('data-flying', String(s.flying))
+    }
+    stick.follow.add(follow)
+    return () => {
+      stick.follow.delete(follow)
+    }
+  }, [stick])
+
+  return (
+    <div
+      ref={el}
+      className={className}
+      role="slider"
+      aria-roledescription="joystick"
+      aria-label={label}
+      tabIndex={0}
+      aria-valuemin={-1}
+      aria-valuemax={1}
+      aria-valuenow={at.x}
+      aria-valuetext={`across ${at.x.toFixed(2)}, up ${(-at.y).toFixed(2)}`}
+      data-held={held}
+      data-flying={stick.flying}
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setHeld(true)
+        stick.hand?.down(unit(e), e.timeStamp)
+      }}
+      onPointerMove={e => {
+        if (held) stick.hand?.move(unit(e), e.timeStamp)
+      }}
+      onPointerUp={e => {
+        setHeld(false)
+        stick.hand?.up(e.timeStamp)
+      }}
+      onPointerCancel={() => {
+        setHeld(false)
+        stick.hand?.cancel()
+      }}
+      onKeyDown={e => {
+        const d = ARROWS[e.key]
+        if (d === undefined) return
+        e.preventDefault()
+        const by = e.shiftKey ? 4 : 1
+        stick.hand?.nudge(d[0] * by, d[1] * by)
+      }}
+    >
+      {children(at)}
+    </div>
+  )
+}
+
+// The stick drawn in the panel: a shaft from the middle of its gate to the
+// ball, with the patch's two knobs named along the edges it turns them toward.
+function PanelStick({
+  stick,
+  knobs,
+}: {
+  stick: Stick
+  knobs: SynthPatch['knobs']
+}) {
+  return (
+    <div className={styles.gate}>
+      <span className={styles.gateName} data-edge="bottom">
+        {knobs[0]}
+      </span>
+      <span className={styles.gateName} data-edge="left">
+        {knobs[1]}
+      </span>
+      <StickSurface stick={stick} label="Stick" className={styles.gateWell}>
+        {at => (
+          <svg className={styles.stickArt} viewBox="-1 -1 2 2" aria-hidden>
+            <circle className={styles.stickBase} r={0.3} />
+            <line
+              className={styles.stickShaft}
+              x1={0}
+              y1={0}
+              x2={at.x}
+              y2={at.y}
+            />
+            <circle className={styles.stickBall} cx={at.x} cy={at.y} r={0.17} />
+          </svg>
+        )}
+      </StickSurface>
+    </div>
+  )
 }
 
 // The joystick is the picture itself: wherever the hand is on the screen, the
 // stick is there, and the patch's two knobs follow it.
 export function JoystickStage({ engine }: StoryProps) {
   const [at, setAt] = useHashState('at', AT, HOME)
-  const [held, setHeld] = useState(false)
-  const [flying, setFlying] = useState(false)
   const stick = stickFor(engine)
   const { loop } = stick
-  const dot = useRef<HTMLSpanElement>(null)
-  const trail = useRef<{ x: number; y: number; t: number }[]>([])
+  const trail = useRef<(Point & { t: number })[]>([])
   const fling = useRef(0)
 
   useEffect(() => {
     stick.at = at
     engine.applyControls(playAt(PATCHES[stick.patch]!, at))
-    const el = dot.current
-    if (el) {
-      el.style.left = `${((at.x + 1) / 2) * 100}%`
-      el.style.top = `${((at.y + 1) / 2) * 100}%`
-    }
+    for (const f of stick.follow) f(stick)
   }, [engine, stick, at])
 
   useEffect(() => {
@@ -292,12 +441,12 @@ export function JoystickStage({ engine }: StoryProps) {
   }, [loop, setAt])
 
   // The stick in flight, which a throw starts and a kick adds speed to.
-  const flight = useRef<{
-    x: number
-    y: number
-    vx: number
-    vy: number
-  } | null>(null)
+  const flight = useRef<(Point & { vx: number; vy: number }) | null>(null)
+
+  const setFlying = (on: boolean) => {
+    stick.flying = on
+    for (const f of stick.follow) f(stick)
+  }
 
   const land = () => {
     cancelAnimationFrame(fling.current)
@@ -307,14 +456,14 @@ export function JoystickStage({ engine }: StoryProps) {
   }
   useEffect(() => () => cancelAnimationFrame(fling.current), [])
 
-  const byHand = (to: { x: number; y: number }) => {
+  const byHand = (to: Point) => {
     loop.hand({ x: (to.x + 1) / 2, y: (to.y + 1) / 2 })
     setAt(to)
   }
 
   // The flight goes through the recorder like the hand does, so a recorded
   // throw plays back, and a loop set playing takes the stick back from it.
-  const launch = (from: { x: number; y: number }, vx: number, vy: number) => {
+  const launch = (from: Point, vx: number, vy: number) => {
     const going = flight.current
     if (going !== null) {
       going.vx += vx
@@ -345,15 +494,6 @@ export function JoystickStage({ engine }: StoryProps) {
     })
   }
 
-  useEffect(() => {
-    stick.push = (vx, vy) => {
-      if (!held && loop.state !== 'playing') launch(stick.at, vx, vy)
-    }
-    return () => {
-      stick.push = undefined
-    }
-  })
-
   // Letting go mid-move throws the stick; a hand that stopped before letting
   // go leaves it where it is.
   const throwFrom = (t: number) => {
@@ -376,69 +516,58 @@ export function JoystickStage({ engine }: StoryProps) {
     launch(b, vx * k, vy * k)
   }
 
-  const point = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const to = {
-      x: clampUnit(((e.clientX - r.left) / r.width) * 2 - 1),
-      y: clampUnit(((e.clientY - r.top) / r.height) * 2 - 1),
-    }
-    trail.current.push({ ...to, t: e.timeStamp })
+  const point = (to: Point, t: number) => {
+    trail.current.push({ ...to, t })
     if (trail.current.length > 12) trail.current.shift()
     byHand(to)
   }
 
-  const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
-    const d = {
-      ArrowLeft: [-1, 0],
-      ArrowRight: [1, 0],
-      ArrowUp: [0, -1],
-      ArrowDown: [0, 1],
-    }[e.key]
-    if (d === undefined) return
-    e.preventDefault()
-    land()
-    const by = KEY_STEP * (e.shiftKey ? 4 : 1)
-    byHand({
-      x: clampUnit(at.x + d[0]! * by),
-      y: clampUnit(at.y + d[1]! * by),
-    })
-  }
-
-  return (
-    <div
-      className={styles.joystick}
-      role="slider"
-      aria-roledescription="joystick"
-      aria-label="Joystick"
-      tabIndex={0}
-      aria-valuemin={-1}
-      aria-valuemax={1}
-      aria-valuenow={at.x}
-      aria-valuetext={`across ${at.x.toFixed(2)}, up ${(-at.y).toFixed(2)}`}
-      data-held={held}
-      data-flying={flying}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
+  useEffect(() => {
+    stick.push = (vx, vy) => {
+      if (!stick.held && loop.state !== 'playing') launch(stick.at, vx, vy)
+    }
+    stick.hand = {
+      down: (to, t) => {
         land()
         trail.current = []
-        setHeld(true)
-        point(e)
-      }}
-      onPointerMove={e => {
-        if (held) point(e)
-      }}
-      onPointerUp={e => {
-        setHeld(false)
-        throwFrom(e.timeStamp)
-      }}
-      onPointerCancel={() => {
+        stick.held = true
+        point(to, t)
+      },
+      move: point,
+      up: t => {
+        stick.held = false
+        throwFrom(t)
+      },
+      cancel: () => {
         trail.current = []
-        setHeld(false)
-      }}
-      onKeyDown={nudge}
-    >
-      <span ref={dot} className={styles.stickDot} />
-    </div>
+        stick.held = false
+      },
+      nudge: (dx, dy) => {
+        land()
+        byHand({
+          x: clampUnit(stick.at.x + dx * KEY_STEP),
+          y: clampUnit(stick.at.y + dy * KEY_STEP),
+        })
+      },
+    }
+    return () => {
+      stick.push = undefined
+      stick.hand = undefined
+    }
+  })
+
+  return (
+    <StickSurface stick={stick} label="Joystick" className={styles.joystick}>
+      {() => (
+        <span
+          className={styles.stickDot}
+          style={{
+            left: `${((at.x + 1) / 2) * 100}%`,
+            top: `${((at.y + 1) / 2) * 100}%`,
+          }}
+        />
+      )}
+    </StickSurface>
   )
 }
 
@@ -516,18 +645,23 @@ export const JoystickPanel = withDrums(function JoystickBooth(
         value={chosen}
         onChange={i => setChosen(i)}
       />
-      <p className={styles.stickHint}>{playing.hint}</p>
-      <div className={styles.stickButtons}>
-        <button
-          type="button"
-          className={styles.loopButton}
-          aria-pressed={beat}
-          data-state={beat ? 'playing' : 'idle'}
-          onClick={toggleBeat}
-        >
-          Throw on the beat
-        </button>
-        <LoopButton loop={stick.loop} of="joystick" />
+      <div className={styles.stickRow}>
+        <PanelStick stick={stick} knobs={playing.knobs} />
+        <div className={styles.stickSide}>
+          <p className={styles.stickHint}>{playing.hint}</p>
+          <div className={styles.stickButtons}>
+            <button
+              type="button"
+              className={styles.loopButton}
+              aria-pressed={beat}
+              data-state={beat ? 'playing' : 'idle'}
+              onClick={toggleBeat}
+            >
+              Throw on the beat
+            </button>
+            <LoopButton loop={stick.loop} of="joystick" />
+          </div>
+        </div>
       </div>
     </div>
   )

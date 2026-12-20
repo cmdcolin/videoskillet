@@ -159,3 +159,33 @@ describe('the video synth joystick', () => {
     expect(c.cfbMix).toBeGreaterThan(0.8)
   })
 })
+
+describe("the joystick's stick in the panel", () => {
+  const panelStick = () => screen.getByRole('slider', { name: 'Stick' })
+
+  test('turns the same two knobs as the picture and names them', () => {
+    const engine = open()
+    const el = panelStick()
+    el.setPointerCapture = vi.fn()
+    el.getBoundingClientRect = () =>
+      ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect
+    fireEvent.pointerDown(el, { clientX: 100, clientY: 0, pointerId: 1 })
+    expect(engine.getControls().synthAHz).toBeCloseTo(240)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(12)
+    expect(screen.getByText('bends')).not.toBe(null)
+    expect(screen.getByText('swing')).not.toBe(null)
+  })
+
+  test('follows the stick when the picture moves it', () => {
+    open()
+    grab(0, 300)
+    expect(panelStick().getAttribute('aria-valuenow')).toBe('-1')
+  })
+
+  test('renames its edges with the patch', () => {
+    open()
+    fireEvent.click(screen.getByRole('radio', { name: 'heat map' }))
+    expect(screen.getByText('palette')).not.toBe(null)
+    expect(screen.getByText('softness')).not.toBe(null)
+  })
+})
