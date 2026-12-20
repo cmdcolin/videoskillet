@@ -40,7 +40,7 @@ describe('the enhancer’s Fault fader', () => {
     const { engine, fader } = open('#story=enhancer&bend=snapping&fault=0')
     fireEvent.change(fader, { target: { value: '0.01' } })
     expect(engine.getControls().enhLoopUs).toBe(7)
-    expect(engine.getControls().enhDroopUs).toBe(120)
+    expect(engine.getControls().enhScrapeMHz).toBe(0)
     const low = engine.getControls().enhLoopGain
     fireEvent.change(fader, { target: { value: '1' } })
     expect(engine.getControls().enhLoopGain).toBeGreaterThan(low)
@@ -64,7 +64,7 @@ describe('the enhancer’s pad', () => {
     fireEvent.keyDown(pad, { key: 'ArrowRight' })
     fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))
     expect(engine.getControls().enhPeakMHz).toBe(3.2)
-    expect(engine.getControls().enhDroopUs).toBe(120)
+    expect(engine.getControls().enhScrapeMHz).toBe(0)
   })
 })
 

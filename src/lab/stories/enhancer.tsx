@@ -29,15 +29,15 @@ interface Bend {
   y: PadAxis
 }
 
-// The coupling capacitor between the gates. A short time constant sags each
-// line back toward blanking, so bright content drags a dark streak behind it.
-const DROOP: PadAxis = {
-  key: 'enhDroopUs',
-  low: 'steady level',
-  high: 'dark streaks',
-  min: 1000,
-  max: 30,
-  step: 1,
+// The clamp gate slid off the back porch into the picture, so the black level
+// it restores bounces line to line with whatever the gate lands on.
+const CLAMP: PadAxis = {
+  key: 'enhClampUs',
+  low: 'steady black',
+  high: 'bouncing black',
+  min: 0,
+  max: 8,
+  step: 0.1,
 }
 
 const BENDS: readonly Bend[] = [
@@ -55,25 +55,25 @@ const BENDS: readonly Bend[] = [
       key: 'enhPeakMHz',
       low: 'broad bars',
       high: 'colour fringes',
-      min: 1,
+      min: 2.4,
       max: 3.6,
       step: 0.05,
     },
-    y: DROOP,
+    y: {
+      key: 'enhScrapeMHz',
+      low: 'still colour',
+      high: 'wandering colour',
+      min: 0,
+      max: 0.6,
+      step: 0.01,
+    },
   },
   {
     slug: 'sync',
     name: 'sync from picture',
     patch: { enhSync: 1, enhSliceIre: 45 },
     from: { enhSliceIre: 10 },
-    x: {
-      key: 'enhClampUs',
-      low: 'steady black',
-      high: 'bouncing black',
-      min: 0,
-      max: 40,
-      step: 0.5,
-    },
+    x: CLAMP,
     y: {
       key: 'enhSync',
       low: 'faint pulses',
@@ -96,7 +96,7 @@ const BENDS: readonly Bend[] = [
       max: 25,
       step: 0.1,
     },
-    y: DROOP,
+    y: CLAMP,
   },
 ]
 
