@@ -66,7 +66,7 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'env',
     name: 'Envelope',
-    short: 'Envelope',
+    short: 'Env',
     source: 'trig',
     rate: { min: 0.5, max: 4, start: 1.5 },
     pin: '#e7b324',
