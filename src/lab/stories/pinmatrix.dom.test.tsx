@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { labApi } from '../labApi'
+import { AUTO_LOOP_MIX } from '../pinAuto'
 import { PinmatrixPanel } from './pinmatrix'
 
 vi.mock('../techno', () => ({
@@ -239,5 +240,14 @@ describe('the pin matrix', () => {
     expect(labApi.pins).toBeDefined()
     cleanup()
     expect(labApi.pins).toBeUndefined()
+  })
+
+  test('turns the colour loop down while it plays itself', () => {
+    const { engine } = open()
+    const mix = engine.getControls().cfbMix
+    act(() => labApi.pins!.auto(true))
+    expect(engine.getControls().cfbMix).toBe(AUTO_LOOP_MIX)
+    act(() => labApi.pins!.auto(false))
+    expect(engine.getControls().cfbMix).toBe(mix)
   })
 })

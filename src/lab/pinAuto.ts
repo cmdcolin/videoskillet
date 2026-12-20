@@ -10,6 +10,11 @@ import { HITS } from './hits'
 
 import type { Watch } from './watch'
 
+// The rig's colour loop at its own mix turns warm night footage yellow and dark
+// shots magenta. While the board plays itself the loop runs this low, which
+// keeps the subject's colour and leaves faint ghosts.
+export const AUTO_LOOP_MIX = 0.25
+
 export interface Scene {
   name: string
   pins: readonly string[]

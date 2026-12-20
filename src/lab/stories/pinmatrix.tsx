@@ -8,7 +8,7 @@ import { flagCodec, numberCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
-import { autoStep, startAuto } from '../pinAuto'
+import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, PIN_PATCHES } from '../pinPatches'
 import { useHashState } from '../useHashState'
@@ -514,6 +514,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   useEffect(() => {
     if (!auto) return undefined
     const watcher = watcherOn(engine)
+    const loopMix = engine.getControls().cfbMix
+    engine.applyControls({ cfbMix: AUTO_LOOP_MIX })
     let state = startAuto(performance.now())
     setSaid('Watching the clip and the sound')
     const timer = setInterval(() => {
@@ -533,7 +535,12 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       if (next.hit !== undefined) labApi.hit?.(next.hit)
       if (next.said !== undefined) setSaid(next.said)
     }, 100)
-    return () => clearInterval(timer)
+    return () => {
+      clearInterval(timer)
+      // The loop goes back to where it was, unless someone moved it since.
+      if (engine.getControls().cfbMix === AUTO_LOOP_MIX)
+        engine.applyControls({ cfbMix: loopMix })
+    }
   }, [auto, engine])
 
   const connectMidi = () => {
