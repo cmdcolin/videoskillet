@@ -20,7 +20,7 @@ body {
   color: var(--fg);
   line-height: 1.65;
   font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 16px;
+  font-size: var(--read);
   -webkit-text-size-adjust: 100%;
 }
 :focus-visible {
@@ -73,18 +73,18 @@ header {
   color: var(--fg);
   text-decoration: none;
   margin-right: auto;
-  font-size: 17px;
+  font-size: var(--read);
 }
 .brand span {
   color: var(--fg4);
   font-weight: 400;
   margin-left: 7px;
-  font-size: 14px;
+  font-size: var(--read-sm);
 }
 .cta {
   color: var(--accent);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--read-sm);
   font-weight: 600;
   border: 1px solid rgba(127, 208, 160, 0.45);
   border-radius: var(--pill-radius);
@@ -131,7 +131,7 @@ header {
 .pages a {
   color: var(--fg3);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--read-sm);
   white-space: nowrap;
   padding: 6px 0 9px;
   border-bottom: 2px solid transparent;
@@ -180,7 +180,7 @@ h2 {
   letter-spacing: -0.01em;
 }
 h3 {
-  font-size: 1.1rem;
+  font-size: var(--read-md);
   margin: 1.9rem 0 0.25rem;
   color: var(--fg2);
 }
@@ -221,7 +221,7 @@ ol {
 }
 /* The paragraph under the h1 is the page's own summary — lead with it. */
 main > p:first-of-type {
-  font-size: 1.09rem;
+  font-size: var(--read-md);
   color: var(--fg);
   line-height: 1.6;
 }
@@ -277,7 +277,7 @@ figure img {
 }
 figcaption {
   margin-top: 0.4rem;
-  font-size: 0.82rem;
+  font-size: var(--read-sm);
   color: var(--fg4);
 }
 figcaption a {
@@ -385,7 +385,7 @@ video {
   margin-bottom: -1px;
   padding: 0.5rem 0.15rem;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--read);
   font-weight: 600;
   color: var(--fg3);
 }
@@ -433,7 +433,7 @@ table {
   border-collapse: collapse;
   width: 100%;
   min-width: 26rem;
-  font-size: 0.94rem;
+  font-size: var(--read);
 }
 /* Except the picture grids, which are headerless and shrink happily. */
 table:has(th:empty) {
@@ -464,7 +464,7 @@ td img {
 }
 kbd {
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--read-xs);
   background: var(--surface);
   border: 1px solid var(--fg4);
   border-bottom-width: 2px;
@@ -496,7 +496,7 @@ hr {
   cursor: pointer;
   padding: 0.6rem 0.85rem;
   color: var(--fg3);
-  font-size: 0.83rem;
+  font-size: var(--read-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   list-style: none;
@@ -519,7 +519,7 @@ hr {
 .toc a {
   color: var(--fg3);
   text-decoration: none;
-  font-size: 0.88rem;
+  font-size: var(--read-sm);
   line-height: 1.35;
   padding: 0.32rem 0.85rem;
   border-left: 2px solid transparent;
@@ -530,7 +530,7 @@ hr {
 }
 .toc a.l3 {
   padding-left: 1.7rem;
-  font-size: 0.83rem;
+  font-size: var(--read-sm);
   color: var(--fg4);
 }
 .toc a.here {
@@ -564,18 +564,15 @@ hr {
   text-align: right;
 }
 .pager span {
-  font-size: 0.78rem;
+  font-size: var(--read-xs);
   color: var(--fg4);
 }
 .pager b {
   color: var(--fg);
-  font-size: 0.98rem;
+  font-size: var(--read);
 }
 
 @media (min-width: 46rem) {
-  body {
-    font-size: 17px;
-  }
   header {
     position: sticky;
     top: 0;

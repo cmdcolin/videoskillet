@@ -136,7 +136,7 @@
   background: var(--surface);
   color: var(--fg3);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--read-sm);
   line-height: 1.3;
 }
 .chip:hover {
@@ -400,7 +400,7 @@
    three centred lines under two centred buttons is a ragged stack. */
 .req {
   margin: 1.25rem auto 0;
-  font-size: 0.9rem;
+  font-size: var(--read-sm);
   color: var(--fg4);
 }
 /* Brighter than the line above it, and boxed. It is the one thing on this
@@ -437,7 +437,7 @@ figure img {
 }
 figcaption {
   color: var(--fg4);
-  font-size: 0.95rem;
+  font-size: var(--read);
   max-width: var(--measure);
   margin: 0.7rem 0 0;
 }
@@ -531,12 +531,12 @@ code {
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.7rem 0.85rem 0.35rem;
-  font-size: 0.94rem;
+  font-size: var(--read);
   border-top: 1px solid var(--border-faint);
 }
 .demo .open {
   color: var(--fg4);
-  font-size: 0.85rem;
+  font-size: var(--read-sm);
   white-space: nowrap;
 }
 .demo:hover .open,
@@ -563,7 +563,7 @@ code {
 }
 .links {
   margin: 0 0 0.75rem;
-  font-size: 0.8rem;
+  font-size: var(--read-xs);
   color: var(--fg4);
   line-height: 1.5;
 }
@@ -608,7 +608,7 @@ code {
   #galleryHost .demo .name {
     display: block;
     padding: 0.55rem 0.7rem;
-    font-size: 0.88rem;
+    font-size: var(--read-sm);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -627,19 +627,19 @@ code {
   }
   .grid.looks .name {
     padding: 0.5rem 0.6rem 0.2rem;
-    font-size: 0.86rem;
+    font-size: var(--read-sm);
   }
   .grid.looks .open {
     display: none;
   }
   .grid.looks .says {
     padding: 0 0.6rem 0.55rem;
-    font-size: 0.74rem;
+    font-size: var(--read-xs);
   }
   .grid.looks .cardActions {
     gap: 0.2rem 0.4rem;
     padding: 0.4rem 0.5rem 0.5rem;
-    font-size: 0.72rem;
+    font-size: var(--read-xs);
   }
 }
 
@@ -679,7 +679,7 @@ code {
 }
 .whyCaption {
   padding-top: 0.35rem;
-  font-size: 0.85rem;
+  font-size: var(--read-sm);
   color: var(--fg4);
 }
 
