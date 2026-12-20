@@ -169,7 +169,7 @@ export function autoStep(
   ) {
     hit = pickHit(lastHit, rand)
     said = `A big beat: ${hitName(hit)}`
-  } else if (beat) said = 'A beat struck the envelope'
+  }
   if (hit !== undefined) lastHit = hit
   // On the beat: with sound on, a patch change and its hit wait for the next
   // kick, and land together on it.
