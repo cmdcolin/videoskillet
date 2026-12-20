@@ -92,17 +92,17 @@
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
-      // A colour loop that sends the picture's colour back round the mixer
-      // stronger than it left, and a camera on the set with its fader nearly
+      // A colour loop that sends part of the picture's colour back round the
+      // mixer two lines late, and a camera on the set with its fader well
       // down. The scrambler and the holds rest until a pin moves them.
       const START = {
-        cfbMix: 0.88,
+        cfbMix: 0.62,
         cfbLines: 2,
-        chromaGain: 2.2,
-        crtSat: 1.3,
+        chromaGain: 1.25,
+        crtSat: 1.15,
         noiseIre: 1.2,
         cfbGenlock: 1,
-        cfbGain: 1.22,
+        cfbGain: 1,
         cfbDelayUs: 0.419,
         cfbReturn: 1,
         killThresh: 0,
@@ -112,7 +112,7 @@
         fbFocus: 0.9,
         fbRotateDeg: 0.4,
         fbZoom: 1.01,
-        fbMix: 0.4,
+        fbMix: 0.35,
       }
 
       // The loop's delay walks a little, so the hues it returns keep moving.
@@ -145,7 +145,7 @@
         {
           name: 'Camera pan',
           target: 'fbShiftX',
-          depth: 0.25,
+          depth: 0.05,
           min: -1,
           max: 1,
         },
@@ -174,7 +174,7 @@
         {
           name: 'Field hold',
           target: 'vFreqHz',
-          depth: 0.04,
+          depth: 0.03,
           min: 10,
           max: 180,
         },

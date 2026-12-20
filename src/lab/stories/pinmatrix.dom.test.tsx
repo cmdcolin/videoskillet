@@ -45,7 +45,9 @@ describe('the pin matrix', () => {
       'hold>vFreqHz',
       'lorenz>tintDeg',
     ])
-    expect(engine.getControls().cfbMix).toBeGreaterThan(0.8)
+    const c = engine.getControls()
+    expect(c.cfbMix).toBeGreaterThan(0.5)
+    expect(c.cfbMix * c.cfbGain).toBeLessThan(1)
     expect(hole('Chaos into Tint').getAttribute('aria-pressed')).toBe('true')
     expect(hole('Chaos into Camera pan').getAttribute('aria-pressed')).toBe(
       'false',

@@ -82,7 +82,7 @@ const DESTINATIONS: readonly Destination[] = [
     slug: 'camera',
     name: 'Camera pan',
     key: 'fbShiftX',
-    depth: 0.25,
+    depth: 0.05,
     range: [-1, 1],
   },
   {
@@ -117,7 +117,7 @@ const DESTINATIONS: readonly Destination[] = [
     slug: 'field',
     name: 'Field hold',
     key: 'vFreqHz',
-    depth: 0.04,
+    depth: 0.03,
     range: [10, 180],
   },
   {
@@ -129,12 +129,17 @@ const DESTINATIONS: readonly Destination[] = [
   },
 ]
 
-// The rig under the board: a colour loop sends the picture's colour back round
-// the mixer stronger than it left, and a camera films the set at a slight
-// turn, so a pin on its pan streams the trails. The scrambler and the set's holds sit at rest until a pin moves them.
+// The rig under the board: a colour loop sends part of the picture's colour back
+// round the mixer two lines late, and a camera films the set at a slight turn,
+// so a pin on its pan streams the trails. Both loops lose a little on every
+// lap, so with no pins in the picture holds. The scrambler and the set's holds
+// sit at rest until a pin moves them.
 const RIG: Partial<Controls> = {
   ...COLOUR_IN_THE_DARK.patch,
-  cfbGain: 1.22,
+  cfbMix: 0.62,
+  cfbGain: 1,
+  chromaGain: 1.25,
+  crtSat: 1.15,
   killThresh: 0,
   hHold: 0.3,
   scrambleMode: 3,
@@ -142,7 +147,7 @@ const RIG: Partial<Controls> = {
   fbFocus: 0.9,
   fbRotateDeg: 0.4,
   fbZoom: 1.01,
-  fbMix: 0.4,
+  fbMix: 0.35,
 }
 
 const LOOP_WALKS = COLOUR_IN_THE_DARK.mod ?? []
