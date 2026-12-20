@@ -94,4 +94,36 @@ describe('the pin matrix playing by itself', () => {
     )
     expect(moves.filter(m => m.strike).length).toBe(4)
   })
+
+  test('lands a cut on the next kick when there is sound', () => {
+    const cutAt = 4000
+    const moves = run(
+      t => ({
+        ...still,
+        level: 0.5,
+        hit: t === 4600 ? 1 : 0,
+        sinceCut: t >= cutAt ? (t - cutAt) / 1000 : 100,
+      }),
+      6,
+    )
+    const changed = moves.filter(m => m.pins !== undefined)
+    expect(changed.map(m => m.t)).toEqual([4600])
+    expect(changed[0]!.hit).toBeDefined()
+    expect(changed[0]!.strike).toBe(true)
+    expect(changed[0]!.said).toMatch(/^On the kick: The clip cut/)
+  })
+
+  test('lands a waiting change anyway when no kick comes', () => {
+    const moves = run(
+      t => ({
+        ...still,
+        level: 0.5,
+        sinceCut: t >= 4000 ? (t - 4000) / 1000 : 100,
+      }),
+      6,
+    )
+    expect(moves.filter(m => m.pins !== undefined).map(m => m.t)).toEqual([
+      5000,
+    ])
+  })
 })

@@ -62,6 +62,10 @@ export interface AutoState {
   // The hit played on the last cut, so the next cut plays another.
   lastHit: string
   hitAt: number
+  // With sound on, a change waits here for the next kick, so the patch and its
+  // hit land on the beat.
+  waiting: { pins?: readonly string[]; hit?: string; said?: string } | null
+  waitingSince: number
   // Long shots taken since the last hit, so every other one plays a hit.
   quiet: number
   // The hit envelope last look, to strike once per beat rather than once per
@@ -87,6 +91,8 @@ export const startAuto = (now: number): AutoState => ({
   changedAt: now,
   lastHit: '',
   hitAt: -Infinity,
+  waiting: null,
+  waitingSince: 0,
   quiet: 0,
   hit: 0,
   motion: 0,
@@ -98,6 +104,8 @@ export const startAuto = (now: number): AutoState => ({
 const MIN_S = 2.5
 const HOLD_S = 6
 const FRESH_S = 0.6
+// How long a change waits for a kick before it lands anyway.
+const WAIT_S = 1
 // A strong beat plays a hit, no more often than this.
 const HIT_GAP_S = 4
 const BIG_BEAT = 1
@@ -132,7 +140,7 @@ export function autoStep(
   const cut = watch.sinceCut < FRESH_S
   const beat = sound && watch.hit > BEAT && state.hit <= BEAT
 
-  let { scene, changedAt, lastHit, hitAt, quiet } = state
+  let { scene, changedAt, lastHit, hitAt, quiet, waiting, waitingSince } = state
   let said: string | undefined
   let pins: readonly string[] | undefined
   let hit: string | undefined
@@ -157,10 +165,25 @@ export function autoStep(
     hit = pickHit(lastHit, rand)
     said = `A big beat: ${hitName(hit)}`
   } else if (beat) said = 'A beat struck the envelope'
-  if (hit !== undefined) {
-    lastHit = hit
-    hitAt = now
+  if (hit !== undefined) lastHit = hit
+  // On the beat: with sound on, a patch change and its hit wait for the next
+  // kick, and land together on it.
+  if (sound && pins !== undefined) {
+    waiting = { pins, hit, said }
+    waitingSince = now
+    pins = undefined
+    hit = undefined
+    said = undefined
+  } else if (
+    waiting !== null &&
+    (beat || (now - waitingSince) / 1000 >= WAIT_S)
+  ) {
+    ;({ pins, hit } = waiting)
+    said =
+      waiting.said === undefined ? undefined : `On the kick: ${waiting.said}`
+    waiting = null
   }
+  if (hit !== undefined) hitAt = now
 
   return {
     state: {
@@ -169,6 +192,8 @@ export function autoStep(
       lastHit,
       hitAt,
       quiet,
+      waiting,
+      waitingSince,
       hit: watch.hit,
       motion,
       energy: smooth,
