@@ -110,7 +110,7 @@ describe('photo credits', () => {
       expect(
         within(line).getByRole('link', { name: 'SarniaMD2002' }),
       ).toBeDefined()
-      expect(line.textContent).toMatch(/Set photo: SarniaMD2002, CC0/)
+      expect(line.textContent).toMatch(/TV photo: SarniaMD2002, CC0/)
       expect(
         document.querySelectorAll('a[href*="commons.wikimedia"]'),
       ).toHaveLength(

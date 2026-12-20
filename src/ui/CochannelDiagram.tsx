@@ -214,7 +214,7 @@ export function CochannelBends({ passed }: { passed: number }) {
             {`${KHZ.lo} kHz`}
           </Label>
           <Label x={PLOT.right} y={PLOT.bottom + 11} anchor="end">
-            {`${KHZ.hi}`}
+            {`${KHZ.hi} kHz`}
           </Label>
           {drift > 0 ? (
             <line
@@ -233,14 +233,14 @@ export function CochannelBends({ passed }: { passed: number }) {
             className={loud ? styles.curveAlarm : styles.curve}
           />
           <Label
-            x={spikeX > PLOT.right - 40 ? spikeX - 13 : spikeX + 13}
+            x={spikeX > PLOT.right - 40 ? spikeX - 18 : spikeX + 18}
             y={spikeY + 3}
             anchor={spikeX > PLOT.right - 40 ? 'end' : 'start'}
           >
             {signedDb(db)}
           </Label>
           <Label x={PLOT.left} y={PLOT.bottom + 24}>
-            {`${khz.toFixed(2)}${drift > 0 ? ` ± ${drift.toFixed(1)}` : ''} kHz off · ${Math.round(bars)} ${cycles === 0 ? 'bars' : 'slanted bars'}`}
+            {`${Math.round(bars)} ${cycles === 0 ? 'bars' : 'slanted bars'}${drift > 0 ? ', drifting' : ''}`}
           </Label>
 
           <PlotHandle

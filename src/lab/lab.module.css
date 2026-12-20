@@ -667,6 +667,18 @@
   .storyHead h1 {
     font-size: var(--fs-xl);
   }
+
+  /* The title and Code share the first line, and the set's menus take the
+     whole of the second, so no menu runs under Code. */
+  .storyHead {
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .storyHead .nowPlaying {
+    flex-basis: 100%;
+    order: 1;
+  }
 }
 
 /* Each button names its kind: `ui.outline` (or <Button>) for a verb, a

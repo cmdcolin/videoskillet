@@ -231,9 +231,9 @@ export function TvSet({
           </a>
         </div>
         <div className={styles.setLine}>
-          <span aria-hidden="true">Set</span>
+          <span aria-hidden="true">TV</span>
           <ToggleButtonGroup
-            label="Set"
+            label="TV"
             options={SETS.map(o => o.label)}
             value={SETS.findIndex(o => o.name === set)}
             small
@@ -242,7 +242,7 @@ export function TvSet({
         </div>
         {credit === null ? null : (
           <Credit>
-            Set photo: <a href={credit.page}>{credit.author}</a>,{' '}
+            TV photo: <a href={credit.page}>{credit.author}</a>,{' '}
             {credit.licenceUrl === undefined ? (
               credit.licence
             ) : (

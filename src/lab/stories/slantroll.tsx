@@ -136,7 +136,7 @@ export function SlantrollPanel(props: StoryProps) {
         start={START}
         resets={RESETS}
       >
-        <LabSwitch name="Set" by={SET_IS} options={SETS} />
+        <LabSwitch name="Preset" by={SET_IS} options={SETS} />
         <PatchBench>
           {(patch, board) => (
             <XYPad
