@@ -1369,6 +1369,7 @@
 }
 
 .pinBoard {
+  width: 100%;
   border-collapse: separate;
   table-layout: fixed;
   border-spacing: 2px;
@@ -1377,11 +1378,7 @@
 }
 
 .pinBoard thead td {
-  width: 5.5rem;
-}
-
-.pinBoard thead th {
-  width: 3.75rem;
+  width: 4.75rem;
 }
 
 .pinBoard thead th {
