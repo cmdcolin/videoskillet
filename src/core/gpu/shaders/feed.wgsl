@@ -113,7 +113,6 @@ fn pictureCv(n: u32, fromB: bool) -> f32 {
 // lose the sync fight and the ones near it win, so the picture flips between
 // the two decks' geometry at bar rate.
 const HOOK_PER_SKEW = 1.6;
-const HOOK_LINES = 8.0;
 
 fn stripOffset(row: u32) -> f32 {
   let ab = abs(P.shuttleBars);
@@ -122,7 +121,7 @@ fn stripOffset(row: u32) -> f32 {
   let f = x - k;
   let dLines = min(f, 1.0 - f) / ab * f32(NLINES);
   let strip = P.stripSkew * (rand01(pcg(bitcast<u32>(i32(k)) * 2654435761u + P.gen)) - 0.5);
-  let hook = HOOK_PER_SKEW * P.stripSkew * max(1.0 - dLines / HOOK_LINES, 0.0)
+  let hook = HOOK_PER_SKEW * P.stripSkew * max(1.0 - dLines / barHalf(ab), 0.0)
     * (0.5 + rand01(pcg(row * 7919u + P.frame * 104729u + P.gen)));
   return strip + hook;
 }

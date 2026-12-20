@@ -12,6 +12,7 @@ import {
   bFeedOn,
   bChainOn,
   bOn,
+  busShuttle,
   bWaveOn,
   FEEDS,
   feedDeck,
@@ -35,6 +36,7 @@ import {
 } from '../../src/core/gpu/uniforms'
 import { wrap } from '../../src/core/math'
 import { rngFor } from '../../src/core/rng'
+import { Capstan } from '../../src/core/signal/capstan'
 import { CaptionState } from '../../src/core/signal/captionstate'
 import {
   ACTIVE_HEIGHT,
@@ -43,7 +45,6 @@ import {
   SAMPLE_RATE,
   SAMPLES_PER_LINE,
 } from '../../src/core/signal/constants'
-import { advanceCrossings } from '../../src/core/signal/crossings'
 import { FILTER_STRIDE, NUM_SECTIONS } from '../../src/core/signal/filters'
 import { LineState } from '../../src/core/signal/linestate'
 import { MixState } from '../../src/core/signal/mixstate'
@@ -156,8 +157,11 @@ export class Graph {
   // reach the uniform as NaN, and line 21 is inside the raster the whole
   // measurement is taken over.
   private readonly captionState = new CaptionState()
-  private shuttlePhase = 0
-  private shuttlePhaseB = 0
+  private readonly capstans = { a: new Capstan(), b: new Capstan() }
+  private crossings = {
+    a: { bars: 0, phase: 0, stepped: false },
+    b: { bars: 0, phase: 0, stepped: false },
+  }
   private tapeFrame = { a: 0, b: 0 }
   private impulseTrainPos = 0
   private impulseTrainStep = 0
@@ -346,7 +350,7 @@ export class Graph {
           },
           feed: { P, filters, inputTex: inputTex.createView(), comp: compB },
         },
-        pick: () => (aFeedOn(c) ? 'feed' : 'main'),
+        pick: () => (aFeedOn(c, this.bEnabled) ? 'feed' : 'main'),
         dispatch: perLineT,
       },
       {
@@ -361,7 +365,7 @@ export class Graph {
           other: bCompBuf,
         }),
         dispatch: perLineT,
-        when: () => aFeedOn(c),
+        when: () => aFeedOn(c, this.bEnabled),
       },
       {
         label: 'composeB',
@@ -736,7 +740,7 @@ export class Graph {
         bPauseBar: deck.bar,
         bShift0: deck.shift,
         bRowOff: deck.row,
-        ...feedShuttle(c, src, this.shuttlePhaseB),
+        ...feedShuttle(c, src, this.crossings[src], this.bEnabled),
       },
       this.feedScratch,
     )
@@ -756,8 +760,11 @@ export class Graph {
     this.cfbCarrierPhase =
       (this.cfbCarrierPhase + loRadPerSample(c.cfbCarrierKHz) * N) %
       (2 * Math.PI)
-    this.shuttlePhase = advanceCrossings(this.shuttlePhase, c.shuttleX - 1)
-    this.shuttlePhaseB = advanceCrossings(this.shuttlePhaseB, c.bShuttleX - 1)
+    this.crossings = {
+      a: this.capstans.a.step(c.shuttleX),
+      b: this.capstans.b.step(c.bShuttleX),
+    }
+    const bus = busShuttle(c, this.crossings.a, this.bEnabled)
     if (c.aPause === 0) this.tapeFrame.a += 1
     if (c.bPause === 0) this.tapeFrame.b += 1
     if (c.impulseHz <= 0) {
@@ -815,7 +822,8 @@ export class Graph {
         audioLevel: 0,
         impulseTrainPos: this.impulseTrainPos,
         impulseTrainStep: this.impulseTrainStep,
-        shuttlePhase: this.shuttlePhase,
+        shuttleBars: bus.bars,
+        shuttlePhase: bus.phase,
         // The display held up, which is the steady state worth timing.
         osd: { ...OSD_IDLE, visible: c.osd > 0, muted: c.osdBlueS > 0 },
         dbgView: this.dbgView,
@@ -835,7 +843,8 @@ export class Graph {
     vals.bKeyFeed = bFeedOn(c, this.bEnabled) ? 1 : 0
     packParams(vals, this.paramScratch)
     d.queue.writeBuffer(this.paramsBuf, 0, this.paramScratch)
-    if (aFeedOn(c)) this.packFeed('a', vals, this.feedParamsA, mixU.decks.a)
+    if (aFeedOn(c, this.bEnabled))
+      this.packFeed('a', vals, this.feedParamsA, mixU.decks.a)
     if (bFeedOn(c, this.bEnabled))
       this.packFeed('b', vals, this.feedParamsB, feedDeck(c, 'b', mixU.decks.b))
     const lineControls: LineStateControls = {
@@ -846,8 +855,8 @@ export class Graph {
       headSwitchShiftUs: c.headSwitchShiftUs,
       trackAmt: track.amt,
       trackPos: track.pos,
-      shuttleBars: c.shuttleX - 1,
-      shuttlePhase: this.shuttlePhase,
+      shuttleBars: bus.bars,
+      shuttlePhase: bus.phase,
     }
     d.queue.writeBuffer(
       this.lineParamsBuf,

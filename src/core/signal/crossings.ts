@@ -23,12 +23,24 @@
 // multiple of play speed, so the bars sweep rather than hold still.
 import { usToSamples } from './constants'
 
-const PER_CROSSING = 0.0035
-const SERVO_HUNT = 0.0008
-const WRAP = 1024
+export const PER_CROSSING = 0.0035
+export const SERVO_HUNT = 0.0008
+export const WRAP = 1024
 
 export const STRIP_OFFSET = usToSamples(2.5)
 export const BAR_HOOK = usToSamples(4)
+
+// How tall a noise bar is. The head loses its track over a fixed share of the
+// track pitch either side of a crossing, so the lines that takes depend on how
+// fast the head is crossing: one crossing a sweep, at a pause, spreads the same
+// loss over four times the lines that four crossings do at five times play.
+// `BAR_LINES` is the half-height at one crossing a sweep. A tape moving at
+// nearly play speed would spread one bar over the whole picture, and
+// `BAR_MIN_CROSSINGS` stops it at about half.
+export const BAR_LINES = 32
+export const BAR_MIN_CROSSINGS = 0.25
+export const barHalf = (crossings: number) =>
+  BAR_LINES / Math.max(Math.abs(crossings), BAR_MIN_CROSSINGS)
 
 // Advance one deck's pattern by a frame. `bars` is the crossing count for that
 // frame — the transport's speed as a multiple of play, less one — and zero is a

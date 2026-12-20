@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { DEFAULT_CONTROLS } from '../controls'
 import {
   aFeedOn,
+  aShuttleFed,
   bAirOn,
   bChainOn,
   bCvOn,
   bFeedOn,
   bOn,
+  busShuttle,
   bWaveOn,
   FEEDS,
   feedDeck,
@@ -128,23 +130,24 @@ describe('feed gates', () => {
   })
 
   // Source B switched off is the whole B chain switched off — but not A's feed,
-  // which is the cable into the program bus and owes B nothing. That asymmetry
-  // is why Feed A sits on the Source spine and Feed B in the A/B section.
-  it('keeps A’s feed independent of source B', () => {
+  // which is the cable into the program bus and owes B nothing for its faults.
+  // That asymmetry is why Feed A sits on the Source spine and Feed B in the A/B
+  // section. Every knob here leaves A's deck at play speed.
+  it('keeps A’s faults independent of source B', () => {
     for (const patch of KNOBS) {
       const c = at(patch)
       expect(bOn(c, false)).toBe(false)
       expect(bWaveOn(c, false)).toBe(false)
       expect(bFeedOn(c, false)).toBe(false)
-      expect(aFeedOn(c)).toBe(aFeedOn(c))
+      expect(aFeedOn(c, false)).toBe(aFeedOn(c, true))
     }
-    expect(aFeedOn(at({ aPause: 0.8 }))).toBe(true)
-    expect(aFeedOn(at({ aNoiseIre: 5 }))).toBe(true)
+    expect(aFeedOn(at({ aPause: 0.8 }), false)).toBe(true)
+    expect(aFeedOn(at({ aNoiseIre: 5 }), false)).toBe(true)
   })
 
   it('leaves a clean board dispatching nothing', () => {
     const c = at({})
-    expect(aFeedOn(c)).toBe(false)
+    expect(aFeedOn(c, true)).toBe(false)
     expect(bOn(c, true)).toBe(false)
     for (const src of ['a', 'b'] as const)
       expect(feedFaults(c, src)).toBe(false)
@@ -164,8 +167,13 @@ describe('feed gates', () => {
     const search = { bGain: 0.5, bShuttleX: 5 }
     expect(bFeedOn(at(search), true)).toBe(true)
     expect(bFeedOn(at({ ...search, bGenlock: 1 }), true)).toBe(true)
-    expect(feedShuttle(at(search), 'b', 2).stripSkew).toBeGreaterThan(0)
-    expect(feedShuttle(at({ ...search, bGenlock: 1 }), 'b', 2)).toEqual({
+    const deck = { bars: 4, phase: 2, stepped: false }
+    expect(feedShuttle(at(search), 'b', deck, true).stripSkew).toBeGreaterThan(
+      0,
+    )
+    expect(
+      feedShuttle(at({ ...search, bGenlock: 1 }), 'b', deck, true),
+    ).toEqual({
       shuttleBars: 4,
       shuttlePhase: 2,
       stripSkew: 0,
@@ -185,12 +193,40 @@ describe('feed gates', () => {
     expect(feedDeck(at({ ...search, bGenlock: 1 }), 'a', held)).toEqual(held)
   })
 
-  it('packs A’s feed at play speed whatever the bus shuttle says', () => {
-    expect(feedShuttle(at({ shuttleX: 8, bShuttleX: 3 }), 'a', 2)).toEqual({
-      shuttleBars: 0,
-      shuttlePhase: 0,
-      stripSkew: 0,
-    })
+  // A's deck is the program deck, so alone its crossings belong to the bus.
+  it('keeps A’s transport on the bus with nothing summed after it', () => {
+    const deck = { bars: 4, phase: 2, stepped: false }
+    for (const c of [
+      at({ shuttleX: 5 }),
+      at({ shuttleX: 5, bGain: 0.5, bGenlock: 1 }),
+      at({ shuttleX: 5, pipMix: 0.7 }),
+    ]) {
+      expect(aShuttleFed(c, true)).toBe(false)
+      expect(feedShuttle(c, 'a', deck, true)).toEqual({
+        shuttleBars: 0,
+        shuttlePhase: 0,
+        stripSkew: 0,
+      })
+      expect(busShuttle(c, deck, true)).toEqual(deck)
+    }
+    expect(aShuttleFed(at({ shuttleX: 5, bGain: 0.5 }), false)).toBe(false)
+  })
+
+  // Off play speed into a dirty sum, A's bars and strip timing are A's alone,
+  // and the bus draws none of them a second time.
+  it('moves A’s transport into its feed when B is summed dirty', () => {
+    const deck = { bars: -1, phase: 2, stepped: false }
+    for (const mix of [{ bGain: 0.5 }, { bRing: 0.5 }, { mixPot: 1 }]) {
+      const c = at({ shuttleX: 0, ...mix })
+      expect(aShuttleFed(c, true)).toBe(true)
+      expect(aFeedOn(c, true)).toBe(true)
+      const fed = feedShuttle(c, 'a', deck, true)
+      expect(fed.shuttleBars).toBe(-1)
+      expect(fed.shuttlePhase).toBe(2)
+      expect(fed.stripSkew).toBeGreaterThan(0)
+      expect(busShuttle(c, deck, true).bars).toBe(0)
+    }
+    expect(aShuttleFed(at({ shuttleX: 1, bGain: 0.5 }), true)).toBe(false)
   })
 
   // The fader is clamped to [0,1] by the genlocked branch, so a negative bGain

@@ -23,6 +23,7 @@ import {
   VSYNC_LAST,
   usToSamples,
 } from '../signal/constants'
+import { BAR_LINES, BAR_MIN_CROSSINGS } from '../signal/crossings'
 import {
   CIPHER_AXIS_IRE,
   CIPHER_DATA_IRE,
@@ -663,6 +664,8 @@ const VSYNC_LAST = ${VSYNC_LAST}u;
 // The first line past the post-equalizing pulses: full-width sync and burst.
 const FIRST_BURST_LINE = VSYNC_LAST + 4u;
 const HEAD_SWITCH_LINE = ${HEAD_SWITCH_LINE}u;
+const BAR_LINES = ${BAR_LINES.toFixed(1)};
+const BAR_MIN_CROSSINGS = ${BAR_MIN_CROSSINGS};
 // The VIR reference the encoder stamps and vir.wgsl measures.
 const VIR_LINE = 19u;
 // The caption channel. Layout comes from captionrom.ts, which is also what
@@ -1586,6 +1589,13 @@ fn clogNull(v: f32, row: u32, n: u32, amt: f32, frame: u32, gen: u32) -> f32 {
   return rfNull(v, amt * 1.15, n ^ pcg(frame * 15013u + row * 5u + gen * 131u));
 }
 
+// The half-height of one noise bar in lines, for a head making that many
+// track crossings a sweep (signal/crossings.ts has why it widens as the head
+// slows).
+fn barHalf(crossings: f32) -> f32 {
+  return BAR_LINES / max(crossings, BAR_MIN_CROSSINGS);
+}
+
 // Off play speed the spinning head no longer follows a single recorded track:
 // each sweep crosses |speed - 1| of them and the RF envelope nulls at every
 // crossing, so that many noise bars sweep the frame. One definition, in the
@@ -1599,7 +1609,7 @@ fn shuttleNull(v: f32, row: u32, bars: f32, phase: f32, seed: u32) -> f32 {
   let ab = abs(bars);
   let fx = fract(f32(row) / f32(NLINES) * ab + phase);
   let dLines = min(fx, 1.0 - fx) / ab * f32(NLINES);
-  let half = 8.0;
+  let half = barHalf(ab);
   if (dLines >= half) {
     return v;
   }

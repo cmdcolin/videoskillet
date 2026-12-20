@@ -15,6 +15,7 @@ import { insetShown } from '../controls'
 import { STRIP_OFFSET } from '../signal/crossings'
 
 import type { ControlKey, Controls } from '../controls'
+import type { Crossings } from '../signal/capstan'
 import type { DeckPause } from '../signal/mixstate'
 
 export type FeedSource = 'a' | 'b'
@@ -126,10 +127,30 @@ export function bCvOn(c: Controls, bEnabled: boolean): boolean {
   return bEnabled && c.synthCvSrc > 1.5 && boxesOn(c)
 }
 
+// Whether A's transport has to act on A alone. A's deck is the program deck,
+// so with nothing summed after it the crossings stay on the bus. Summed dirty
+// with B, the same crossings on the bus would put A's noise bars across B's
+// picture and move both pictures by A's strip timing. A deck off play speed
+// into a dirty mixer hands over its own unsteady sync, and the sync fight is
+// between that and B's, so there the transport moves into A's feed.
+export function aShuttleFed(c: Controls, bEnabled: boolean): boolean {
+  return (
+    bEnabled &&
+    c.shuttleX !== 1 &&
+    c.bGenlock < 0.5 &&
+    (c.bGain !== 0 || c.bRing !== 0 || c.mixPot > 0)
+  )
+}
+
 // A's feed runs on its own account: A is the program bus, so a fault on its
 // cable bites whether or not anything is patched into the other input.
-export function aFeedOn(c: Controls): boolean {
-  return feedFaults(c, 'a') || c[FEEDS.a.pause] > 0 || boxesOn(c)
+export function aFeedOn(c: Controls, bEnabled: boolean): boolean {
+  return (
+    feedFaults(c, 'a') ||
+    c[FEEDS.a.pause] > 0 ||
+    boxesOn(c) ||
+    aShuttleFed(c, bEnabled)
+  )
 }
 
 // Whether B is on the air as a second transmitter on our channel. The tuner
@@ -172,17 +193,33 @@ export function bFeedOn(c: Controls, bEnabled: boolean): boolean {
   )
 }
 
-// The picture-search fields of one feed's uniforms. A's transport is the
-// program deck's and stays on the bus, so feedA packs a deck at play speed over
-// the bus's own `shuttleBars`. Genlocked, the TBC lines B's strips up again.
-export function feedShuttle(c: Controls, src: FeedSource, phaseB: number) {
-  return src === 'b'
-    ? {
-        shuttleBars: c.bShuttleX - 1,
-        shuttlePhase: phaseB,
-        stripSkew: c.bGenlock < 0.5 ? STRIP_OFFSET : 0,
-      }
-    : { shuttleBars: 0, shuttlePhase: 0, stripSkew: 0 }
+// The picture-search fields of one feed's uniforms, from that deck's capstan.
+// A's transport stays on the bus until B is summed dirty (`aShuttleFed`).
+// Genlocked, the TBC lines B's strips up again.
+const AT_PLAY = { shuttleBars: 0, shuttlePhase: 0, stripSkew: 0 }
+
+export function feedShuttle(
+  c: Controls,
+  src: FeedSource,
+  deck: Crossings,
+  bEnabled: boolean,
+) {
+  if (src === 'a' && !aShuttleFed(c, bEnabled)) return AT_PLAY
+  return {
+    shuttleBars: deck.bars,
+    shuttlePhase: deck.phase,
+    stripSkew: src === 'a' || c.bGenlock < 0.5 ? STRIP_OFFSET : 0,
+  }
+}
+
+// The program bus's share of A's transport: all of it, or none of it once the
+// crossings have moved into A's feed.
+export function busShuttle(
+  c: Controls,
+  deck: Crossings,
+  bEnabled: boolean,
+): Crossings {
+  return aShuttleFed(c, bEnabled) ? { ...deck, bars: 0 } : deck
 }
 
 export function feedDeck(c: Controls, src: FeedSource, deck: DeckPause) {

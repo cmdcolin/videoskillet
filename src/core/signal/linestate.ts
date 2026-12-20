@@ -12,7 +12,7 @@ import {
   SAMPLE_RATE,
   usToSamples,
 } from './constants'
-import { BAR_HOOK, STRIP_OFFSET } from './crossings'
+import { BAR_HOOK, STRIP_OFFSET, barHalf } from './crossings'
 import { StickSlip, Wow } from './noise'
 
 const F_UNDER = (40 * FSC) / 227.5 // 629.37 kHz color-under carrier
@@ -95,6 +95,7 @@ export class LineState {
     const trackHalf = 3 + 18 * c.trackAmt
     const trackAmp = usToSamples(6 * c.trackAmt)
     const bars = Math.abs(c.shuttleBars)
+    const barLines = barHalf(bars)
     const frameLine = frame * LINES
     for (let row = 0; row < LINES; row++) {
       const rowFrac = row / LINES
@@ -133,11 +134,10 @@ export class LineState {
         const k = Math.floor(x)
         const f = x - k
         const dLines = (Math.min(f, 1 - f) / bars) * LINES
-        const half = 8
         shuttle =
           STRIP_OFFSET * (hash01(k) - 0.5) +
-          (dLines < half
-            ? BAR_HOOK * (1 - dLines / half) * (0.5 + this.rand())
+          (dLines < barLines
+            ? BAR_HOOK * (1 - dLines / barLines) * (0.5 + this.rand())
             : 0)
         shuttleHue = 2.5 * (hash01(k ^ 0x3ac1) - 0.5)
       }

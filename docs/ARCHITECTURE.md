@@ -159,6 +159,17 @@ source and looks like it works. Declaring a fault is therefore one table entry
 the gate does not know about dispatches no pass, and its slider does nothing
 until some unrelated fault on the same input is up.
 
+**A's transport is on the bus, and moves into A's feed for a dirty sum.** Each
+deck has a `Capstan` (`signal/capstan.ts`) that turns its speed into the track
+crossings of one frame: a steady count at play, pause and the search speeds, and
+a pulse of two tracks at a time in slow motion. B's crossings always go to
+`feedB`. A's deck is the program deck, so its crossings go to `channel` and
+`LineState` on the bus, where the strips also take their colour-under phase.
+While B is summed dirty onto the bus (`aShuttleFed` in `feedgates.ts`),
+`feedShuttle` gives A's crossings to `feedA` and `busShuttle` zeroes the bus's
+copy. A's noise bars and strip timing then damage A alone, and the sync fight is
+between A's unsteady sync and B's.
+
 An engaged feed makes its encoder detour through the `compB` scratch (a
 bind-group pair swapped off the same predicate that gates the feed).
 `encodeCompositeB` is what makes feedB possible: B exists as a real composite on

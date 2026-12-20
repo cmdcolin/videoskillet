@@ -1,5 +1,6 @@
 import { rngFor } from '../core/rng'
 import { LINES, SAMPLE_RATE } from '../core/signal/constants'
+import { barHalf } from '../core/signal/crossings'
 import { LineState, type LineStateControls } from '../core/signal/linestate'
 import { TrackingServo } from '../core/signal/servo'
 
@@ -83,14 +84,16 @@ export function trackNull(row: number, amt: number, pos: number) {
   return d < half ? amt * (1 - d / half) * 1.3 : 0
 }
 
-// prelude.ts shuttleNull: the RF nulls within 8 lines of each crossing.
+// prelude.ts shuttleNull: the RF nulls within one bar's half-height of each
+// crossing.
 export function shuttleNull(row: number, bars: number, phase: number) {
   if (bars === 0) return 0
   const ab = Math.abs(bars)
   const x = (row / LINES) * ab + phase
   const fx = x - Math.floor(x)
   const dLines = (Math.min(fx, 1 - fx) / ab) * LINES
-  return dLines < 8 ? (1 - dLines / 8) * 1.7 : 0
+  const half = barHalf(ab)
+  return dLines < half ? (1 - dLines / half) * 1.7 : 0
 }
 
 // What rfNull leaves of a line after each null in turn: mix toward noise by the

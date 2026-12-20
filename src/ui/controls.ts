@@ -1736,7 +1736,7 @@ export const GROUPS: Group[] = [
         curve: 'shuttle',
         redline: [-8, 8],
         unit: 'x',
-        help: "The B deck's tape speed as a multiple of play, while A plays on. B's clip runs at this multiple of its own speed and stops on review. Off play speed B's head crosses several tracks a sweep, so noise bars sweep B's picture and each strip between them starts its lines at its own time. On the dirty sum the set locks to A on some strips and to B on others. On the clean path the time-base corrector lines the strips up and leaves only the bars.",
+        help: "The B deck's tape speed as a multiple of play, while A plays on. B's clip runs at this multiple of its own speed and stops on review. Off play speed B's head crosses several tracks a sweep, so noise bars sweep B's picture and each strip between them starts its lines at its own time. On the dirty sum the set locks to A on some strips and to B on others. On the clean path the time-base corrector lines the strips up and leaves only the bars. Slow motion pulses the tape on a frame at a time.",
       },
       {
         key: 'bHeadClog',
@@ -3248,7 +3248,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.005,
         unit: '',
-        help: "Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit. This is the deck's tracking control, so with the on-screen display up, turning it puts up TRACKING and a bar with a marker at the setting. A modulation routing moves the band as the tape stretching would, and the display ignores it.",
+        help: "Where that mistracked band sits vertically, 0 top to 1 bottom. With the servo hunting, it is where the servo is trying to sit. This is the deck's tracking control, so with the on-screen display up, turning it puts up TRACKING and a bar with a marker at the setting. A modulation routing moves the band as the tape stretching would, and the display ignores it. In pause and slow motion the same control is the deck's slow tracking, and turning it slides the noise bar up and down the picture.",
       },
       {
         key: 'trackHunt',
@@ -3293,7 +3293,16 @@ export const GROUPS: Group[] = [
         curve: 'shuttle',
         redline: [-8, 8],
         unit: 'x',
-        help: "Tape speed as a multiple of play: cue past 1, pause at 0, review negative. Source A's clip runs at this multiple of its own speed, up to 16x, and stops on review because a browser cannot play a video backwards. Off play speed the head no longer follows one recorded track — each sweep crosses several, the RF nulls at every crossing, and that many noise bars sweep the frame. Each strip between bars carries its own timing and colour-under phase.",
+        help: `Tape speed as a multiple of play: cue past 1, pause at 0, review
+          negative. Source A's clip follows, up to 16x, and stops on review.
+
+          Off play speed each head sweep crosses several tracks and the RF
+          nulls at each crossing: one tall noise bar at a pause, many thin ones
+          in search. Each strip between bars has its own timing and hue.
+
+          In slow motion the capstan pulses the tape on a frame at a time, and
+          the bar jumps at every step. With B summed dirty, all of it acts on A
+          alone, ahead of the mixer.`,
       },
     ],
   },

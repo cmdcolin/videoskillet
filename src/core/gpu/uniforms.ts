@@ -103,6 +103,8 @@ export interface UniformEnv {
   audioLevel: number
   impulseTrainPos: number
   impulseTrainStep: number
+  // The program deck's crossings this frame (signal/capstan.ts).
+  shuttleBars: number
   shuttlePhase: number
   osd: OsdStep
   // Where the tracking servo has the band this frame, and how badly.
@@ -424,7 +426,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     bKeyFillFlip: 0,
     trackAmt: env.trackAmt,
     trackPos: env.trackPos,
-    shuttleBars: c.shuttleX - 1,
+    shuttleBars: env.shuttleBars,
     shuttlePhase: env.shuttlePhase,
     stripSkew: 0,
     cfbMix: c.cfbMix,

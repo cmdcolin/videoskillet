@@ -8,6 +8,7 @@ import { Listeners } from '../listeners'
 import { clamp, wrap } from '../math'
 import { rngFor } from '../rng'
 import { AudioState } from '../signal/audiostate'
+import { Capstan } from '../signal/capstan'
 import { CaptionState } from '../signal/captionstate'
 import { ClipContact, clipPointAt } from '../signal/clip'
 import {
@@ -18,7 +19,6 @@ import {
   SAMPLE_RATE,
   TAP_STRIDE,
 } from '../signal/constants'
-import { advanceCrossings } from '../signal/crossings'
 import { Fault } from '../signal/fault'
 import { FILTER_STRIDE, NUM_SECTIONS } from '../signal/filters'
 import { Glide } from '../signal/glide'
@@ -60,6 +60,7 @@ import {
   bOn,
   bWaveOn,
   FEEDS,
+  busShuttle,
   feedDeck,
   feedShuttle,
 } from './feedgates'
@@ -149,6 +150,9 @@ const N = SAMPLES_PER_LINE * LINES
 const driftPhase = (phase: number, detuneKHz: number) =>
   (phase + loRadPerSample(detuneKHz) * N) % (2 * Math.PI)
 const LINE_PARAM_BYTES = LINES * 32
+// How hard one pulse of slow motion unseats the tracking servo, against the 1
+// a full change of transport speed gives it.
+const STEP_KICK = 0.35
 
 // frameLock's last choice: pick the divisor from the loop's own cadence —
 // the state machine that does the picking lives in framelock.ts.
@@ -533,15 +537,22 @@ export class Engine implements EngineApi {
   private scPhase = 0
   // the loop ring modulator's own oscillator, the same way (radians)
   private cfbCarrierPhase = 0
-  // picture-search crossing pattern phase, accumulated per frame (crossings)
-  private shuttlePhase = 0
-  private shuttlePhaseB = 0
+  // Each deck's capstan, and the track crossings it made this frame
+  // (signal/capstan.ts). A is the program deck.
+  private capstans = { a: new Capstan(), b: new Capstan() }
+  private crossings = {
+    a: { bars: 0, phase: 0, stepped: false },
+    b: { bars: 0, phase: 0, stepped: false },
+  }
   // The auto-tracking servo (signal/servo.ts), and what it settled on this
   // frame: both the line-state tear and the channel's noise band read the
   // servo's position rather than the slider's, so the two stay one band.
   private servo = new TrackingServo(this.rand)
   private track = { pos: 0.85, amt: 0, flagUs: 0 }
   private lastShuttleX = 1
+  // The tracking control as the last frame drew it, modulation included. What
+  // it has moved since slides the program deck's crossing pattern.
+  private lastTrackPos = DEFAULT_CONTROLS.trackPos
   // Tape time per deck: everything recorded on a deck's own medium crawls on
   // these instead of the frame counter, so a paused deck freezes it — the crawl
   // was on the tape, and a held frame re-reads one track. A's drives its snow
@@ -569,7 +580,8 @@ export class Engine implements EngineApi {
   // containment between them (bFeedOn ⊆ bWaveOn ⊆ bChainOn) is under test; these
   // are the closures the pass `when()` callbacks, the bind-group swap and the
   // uniform packing all share, so the routing cannot drift from the gating.
-  private readonly aFeedOn = (): boolean => aFeedOn(this.controls)
+  private readonly aFeedOn = (): boolean =>
+    aFeedOn(this.controls, this.sources.bEnabled)
   private readonly bWaveOn = (): boolean =>
     bWaveOn(this.controls, this.sources.bEnabled)
   private readonly bFeedOn = (): boolean =>
@@ -2180,7 +2192,7 @@ export class Engine implements EngineApi {
       bPauseBar: deck.bar,
       bShift0: deck.shift,
       bRowOff: deck.row,
-      ...feedShuttle(c, src, this.shuttlePhaseB),
+      ...feedShuttle(c, src, this.crossings[src], this.sources.bEnabled),
       synthDelay: src === 'a' ? c.synthDelayUs * 1e-6 * SAMPLE_RATE : 0,
       synthVca: src === 'a' ? c.synthVca : 0,
       synthSync: src === 'a' ? c.synthSyncIre : 0,
@@ -2214,7 +2226,8 @@ export class Engine implements EngineApi {
       audioLevel: this.audioState.level,
       impulseTrainPos: this.impulseTrainPos,
       impulseTrainStep: this.impulseTrainStep,
-      shuttlePhase: this.shuttlePhase,
+      shuttleBars: this.busCrossings().bars,
+      shuttlePhase: this.crossings.a.phase,
       osd: this.osdStep,
       trackPos: this.track.pos,
       trackAmt: this.track.amt,
@@ -2454,8 +2467,7 @@ export class Engine implements EngineApi {
     this.fault.stop()
     this.scPhase = 0
     this.cfbCarrierPhase = 0
-    this.shuttlePhase = 0
-    this.shuttlePhaseB = 0
+    this.capstans = { a: new Capstan(), b: new Capstan() }
     this.servo = new TrackingServo(this.rand)
     this.track = {
       pos: this.controls.trackPos,
@@ -2463,6 +2475,7 @@ export class Engine implements EngineApi {
       flagUs: 0,
     }
     this.lastShuttleX = this.controls.shuttleX
+    this.lastTrackPos = this.controls.trackPos
     this.tapeFrame = { a: 0, b: 0 }
     this.impulseTrainPos = 0
     this.impulseTrainStep = 0
@@ -2826,13 +2839,22 @@ export class Engine implements EngineApi {
     if (this.audioState.hit > 0.9) this.servo.kick(this.audioState.hit * 0.5)
   }
 
-  // Crossing-pattern precession for the program deck. The mechanism and its
-  // constants live in signal/crossings.ts, and what is this deck's own is only
-  // that its speed arrives as a multiple of play, so the crossing count is one
-  // less.
+  // Each deck's capstan, turned one frame. A pulse of slow motion jerks the
+  // tape, which unseats the tracking the way any change of speed does.
   private advanceShuttle(c: Controls): void {
-    this.shuttlePhase = advanceCrossings(this.shuttlePhase, c.shuttleX - 1)
-    this.shuttlePhaseB = advanceCrossings(this.shuttlePhaseB, c.bShuttleX - 1)
+    const turn = c.trackPos - this.lastTrackPos
+    this.lastTrackPos = c.trackPos
+    this.crossings = {
+      a: this.capstans.a.step(c.shuttleX, turn),
+      b: this.capstans.b.step(c.bShuttleX),
+    }
+    if (this.crossings.a.stepped) this.servo.kick(STEP_KICK)
+  }
+
+  // The program deck's crossings as the bus sees them: none once they have
+  // moved into A's feed.
+  private busCrossings() {
+    return busShuttle(this.controls, this.crossings.a, this.sources.bEnabled)
   }
 
   // Ignition train phase: events every SAMPLE_RATE/f samples, continuous
@@ -3040,8 +3062,8 @@ export class Engine implements EngineApi {
       headSwitchShiftUs: c.headSwitchShiftUs,
       trackAmt: this.track.amt,
       trackPos: this.track.pos,
-      shuttleBars: c.shuttleX - 1,
-      shuttlePhase: this.shuttlePhase,
+      shuttleBars: this.busCrossings().bars,
+      shuttlePhase: this.crossings.a.phase,
     }
     d.queue.writeBuffer(
       this.lineParamsBuf,
