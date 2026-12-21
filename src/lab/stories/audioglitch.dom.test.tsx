@@ -2,8 +2,9 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { DrumsContext, MIC, OWN, useDrumMachine } from '../drumMachine'
+import { DrumsContext, MIC, OWN, SONG, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
+import { SONG_SCORE } from '../scores'
 import { AudioglitchPanel } from './audioglitch'
 
 import type { Drums } from '../drumMachine'
@@ -266,5 +267,45 @@ describe('the throws', () => {
     fireEvent.keyDown(window, { key: 's' })
     expect(engine.startFault.mock.lastCall?.[0].peak).toEqual({ invert: 1 })
     expect(release).not.toHaveBeenCalled()
+  })
+
+  test('moves the whole set from look to look with the song', async () => {
+    location.hash = '#patch=song'
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) =>
+      frames.push(f),
+    )
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const look = () =>
+      act(() => {
+        for (const f of frames.splice(0)) f(0)
+      })
+    const engine = fakeEngine()
+    const view = render(<WithDrums engine={engine} />)
+    await settle()
+    expect(view.queryByRole('slider')).toBeNull()
+    // The lab's Song opens on two bars with no kick, and its kick comes in on
+    // the third.
+    const bar = SONG_SCORE.stepSeconds * 16
+    let at = 0
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false)
+    vi.spyOn(
+      HTMLMediaElement.prototype,
+      'currentTime',
+      'get',
+    ).mockImplementation(() => at)
+    engine.audioState = Object.assign(engine.audioState, { strike: vi.fn() })
+    act(() => drums.toggleTrack(SONG))
+    at = 2.5 * bar
+    look()
+    look()
+    const targets = () => engine.getModSlots().map(m => m.target)
+    expect(targets()).toContain('hvSagUs')
+    // The second drop runs for eight bars from the thirteenth.
+    at = 12.5 * bar
+    look()
+    look()
+    expect(targets()).toContain('fbMix')
+    vi.unstubAllGlobals()
   })
 })

@@ -430,6 +430,23 @@ export function useDrumMachine(engine: Engine, level: number) {
       if (i === null || i >= OWN) return null
       return (i === STEPS ? scoreNow.current : TRACKS[i]!.score).stepSeconds
     },
+    // The score that is playing and how many bars into it the sound is, or
+    // null for a sound with no score.
+    place: () => {
+      const i = playingNow.current
+      const score =
+        i === null || i === MIC
+          ? null
+          : i === OWN
+            ? ownScore
+            : i === STEPS
+              ? scoreNow.current
+              : TRACKS[i]!.score
+      if (i === null || score === null) return null
+      const steps =
+        (elOf(i).currentTime - (score.start ?? 0)) / score.stepSeconds
+      return { score, bars: (Math.max(0, steps) % score.steps) / BAR }
+    },
     // The bar a loop played from its score has reached, and how many bars the
     // loop runs.
     bar: () => barNow.current,

@@ -16,6 +16,7 @@ import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
+import { useSongLook } from '../useSongLook'
 import { XYPad } from '../XYPad'
 
 import type { Drums } from '../drumMachine'
@@ -374,10 +375,16 @@ const THROWS: readonly Throw[] = [
   { name: 'Flip the polarity', key: 's', peak: { invert: 1 }, frames: 8 },
 ]
 
+// After the patches comes the whole set, which moves from look to look with the
+// parts of the song. It has no knobs of its own.
+const WHOLE_SET = { slug: 'song', name: 'whole set' }
+const CHOICES = [...PATCHES, WHOLE_SET]
+const SONG = PATCHES.length
+
 const patchFromHash = () =>
   Math.max(
     0,
-    PATCHES.findIndex(p => p.slug === readParam('patch')),
+    CHOICES.findIndex(p => p.slug === readParam('patch')),
   )
 
 export const AudioglitchPanel = withDrums(function AudioglitchBooth({
@@ -388,22 +395,26 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
 }: StoryProps & { drums: Drums }) {
   const [chosen, setChosen] = useState(patchFromHash)
   const [fixed, setFixed] = useHashState('fix', flagCodec, false)
-  const patch = PATCHES[chosen]!
-  const fix = patch.fix
+  const whole = chosen === SONG
+  const patch = PATCHES[chosen] ?? PATCHES[0]!
+  const fix = whole ? undefined : patch.fix
   const home = rest(patch)
   const [at, setAt] = useHashState('pad', padCodec(patch), home)
 
   useEffect(() => onWhack(drums.thump))
   useEffect(() => onSoundFile(drums.openOwn))
 
+  useSongLook(engine, drums, whole)
+
   useEffect(() => {
+    if (whole) return
     const look = turned(patch, at)
     wear(
       engine,
       fix && fixed ? { ...look, patch: { ...look.patch, ...fix.patch } } : look,
     )
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [patch, fixed, at])
+  }, [patch, fixed, at, whole])
 
   return (
     <div className={styles.booth}>
@@ -414,27 +425,29 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
         </span>
         <ToggleButtonGroup
           label="The sound goes into"
-          options={PATCHES.map(p => p.name)}
+          options={CHOICES.map(p => p.name)}
           value={chosen}
           onChange={index => {
-            writeParam('patch', PATCHES[index]!.slug)
+            writeParam('patch', CHOICES[index]!.slug)
             dropParam('pad')
             setChosen(index)
-            setAt(rest(PATCHES[index]!))
+            setAt(rest(PATCHES[index] ?? PATCHES[0]!))
           }}
         />
         {fix ? (
           <ToggleButton label={fix.name} pressed={fixed} onChange={setFixed} />
         ) : null}
       </div>
-      <XYPad
-        label={`${patch.name} patch`}
-        x={patch.x}
-        y={patch.y}
-        at={at}
-        home={home}
-        onMove={setAt}
-      />
+      {whole ? null : (
+        <XYPad
+          label={`${patch.name} patch`}
+          x={patch.x}
+          y={patch.y}
+          at={at}
+          home={home}
+          onMove={setAt}
+        />
+      )}
       <Throws engine={engine} throws={THROWS} />
     </div>
   )

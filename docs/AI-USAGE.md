@@ -135,6 +135,9 @@ The agent has four ways to drive the tab:
   script can plan the picture from the song's bars. It resolves to `null` for a
   song with no steady beat, which plays from the engine's live detector instead.
   A song dropped on the page or picked in the app is scored the same way.
+  `vfLab.apply('#story=audioglitch&patch=song')` plays the whole set from the
+  song's parts: each kick knocks the picture, a break opens a camera loop until
+  the kick comes back and clears it, and the look changes every eight bars.
   `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
   to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
   A patch on the Hat or Note column starts the Steps loop when no sound is

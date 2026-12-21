@@ -443,22 +443,21 @@ export const hear = (sound: Float32Array): SongScore | null => {
       )
         for (const bar of everyBar) struck[at(bar, n)] = false
 
-  // A clap or snare rings on after its attack where a kick's click is gone, so
-  // the backbeat is read from the middle band's level after the attack. Over
-  // four bars, the second and fourth beats ring louder than the first and
-  // third where a clap plays, whatever else plays on every beat.
-  const ring = all.map(s => meanOf(mid, hopAt(s) + 4, hopAt(s) + 16))
-  const floor = quantile(ring, 0.9) * 0.25
+  // Over four bars, the second and fourth beats are louder in the middle band
+  // than the first and third where a clap or a snare plays, whatever else plays
+  // on every beat.
+  const snap = all.map(s => meanOf(mid, hopAt(s), hopAt(s) + 10))
+  const floor = quantile(snap, 0.9) * 0.25
   const backbeat = everyBar.flatMap(bar => {
     const four = everyBar.slice(bar - (bar % 4), bar - (bar % 4) + 4)
-    const rings = (beats: readonly number[]) =>
+    const loud = (beats: readonly number[]) =>
       quantile(
-        four.flatMap(b => beats.map(n => ring[at(b, n)] ?? 0)),
+        four.flatMap(b => beats.map(n => snap[at(b, n)] ?? 0)),
         0.5,
       )
-    const claps = rings([4, 12])
-    return claps > floor && claps > 1.2 * rings([0, 8])
-      ? [4, 12].map(n => at(bar, n)).filter(s => (ring[s] ?? 0) > claps * 0.6)
+    const claps = loud([4, 12])
+    return claps > floor && claps > 1.2 * loud([0, 8])
+      ? [4, 12].map(n => at(bar, n)).filter(s => (snap[s] ?? 0) > claps * 0.6)
       : []
   })
   const hatLevel = all.map(s => peakNear(high, hopAt(s) + 2, 3))
