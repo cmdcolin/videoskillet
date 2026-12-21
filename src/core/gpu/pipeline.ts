@@ -23,6 +23,7 @@ import { Fault } from '../signal/fault'
 import { FILTER_STRIDE, NUM_SECTIONS } from '../signal/filters'
 import { Glide } from '../signal/glide'
 import { LineState } from '../signal/linestate'
+import { MASK_H, MASK_W, MaskField } from '../signal/magnet'
 import { MixState } from '../signal/mixstate'
 import { driveAt, driveSlots, ModState } from '../signal/modstate'
 import { valueNoise } from '../signal/noise'
@@ -440,6 +441,7 @@ export class Engine implements EngineApi {
   private readonly rand: Rand = () => this.dice()
   private filtersDirty = true
   private lineState = new LineState(this.rand)
+  private mask = new MaskField()
   // Not built here: an engine replacing a lost one inherits its predecessor's
   // graph, so ownership arrives through the constructor. See EngineOptions.
   readonly audioState: AudioState
@@ -625,6 +627,7 @@ export class Engine implements EngineApi {
   private syncMeasureBuf: GPUBuffer
   private audioBuf: GPUBuffer
   private synthLineBuf: GPUBuffer
+  private maskBuf: GPUBuffer
   private ccBuf: GPUBuffer
   private tvDisplay = TV_DARK
   private cgBuf: GPUBuffer
@@ -818,6 +821,7 @@ export class Engine implements EngineApi {
     this.audioBuf = storage(LINES * 4)
     // that audio integrated into osc A's phase, two floats per line
     this.synthLineBuf = storage(LINES * 8)
+    this.maskBuf = storage(MASK_W * MASK_H * 8)
     // The caption decoder's font ROM and page RAM in one buffer, the ROM half
     // written once here (see captionrom.ts for why they share a binding).
     this.ccBuf = storage(CC_BUF_LEN * 4, GPUBufferUsage.COPY_DST)
@@ -1412,6 +1416,7 @@ export class Engine implements EngineApi {
           this.faceTex.createView(),
           { buffer: this.timingBuf },
           this.grainTex.createView(),
+          { buffer: this.maskBuf },
         ],
         perTile,
       ),
@@ -2029,6 +2034,7 @@ export class Engine implements EngineApi {
       this.syncMeasureBuf,
       this.audioBuf,
       this.synthLineBuf,
+      this.maskBuf,
       this.buzzBuf,
       this.osdEdgeBuf,
       ...this.persistBufs,
@@ -2263,6 +2269,7 @@ export class Engine implements EngineApi {
       impulseTrainStep: this.impulseTrainStep,
       shuttleBars: this.busCrossings().bars,
       shuttlePhase: this.crossings.a.phase,
+      maskOn: this.mask.on,
       osd: this.osdStep,
       trackPos: this.track.pos,
       trackAmt: this.track.amt,
@@ -2541,6 +2548,7 @@ export class Engine implements EngineApi {
     d.queue.submit([enc.finish()])
 
     this.lineState = new LineState(this.rand)
+    this.mask = new MaskField()
     this.mixState = new MixState(this.rand)
     this.potHands = this.newPotHands()
     const caption = this.captionState.text()
@@ -3119,6 +3127,18 @@ export class Engine implements EngineApi {
       hunt: c.trackHunt,
       kick: c.trackKick,
     })
+    if (
+      this.mask.step({
+        field: c.magField,
+        x: c.magX,
+        y: c.magY,
+        reach: c.magReach,
+        side: c.magSide,
+        hold: c.magHold,
+        degauss: c.degauss,
+      })
+    )
+      d.queue.writeBuffer(this.maskBuf, 0, this.mask.cells)
     const vals = Object.assign(
       Object.assign(
         this.uniformValues(),

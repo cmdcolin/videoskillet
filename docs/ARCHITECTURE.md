@@ -274,6 +274,14 @@ fault through `timing[]` will spin hue that should have stayed put.
   the tube controls go to zero, and the shader leaves it alone while they stay
   there.
 
+- **`maskBuf`** — the shadow mask's magnetisation, a 64 by 48 grid of `vec2f`
+  over the glass, in the units of the magnet's own field. `MaskField`
+  (`signal/magnet.ts`) steps it on the CPU and uploads it only on frames that
+  change it. `crt_face` adds it to the magnet's field and the degaussing coil's,
+  and that one push moves where each beam lands, on the picture and on the
+  phosphors. It is deflection, so hue in the signal stays put, and the camera
+  loop films the result.
+
 ## Params are generated
 
 `PARAM_DEFS` in `src/core/gpu/prelude.ts` is the single source of truth for the

@@ -47,6 +47,7 @@ import {
   TAPS,
 } from '../signal/filters'
 import { DOWN_PER_SAMPLE } from '../signal/linestate'
+import { MASK_H, MASK_W } from '../signal/magnet'
 import { OSD_TRACKING } from '../signal/osdstate'
 import { MIX_POT_OHMS, POT_LOAD_OHMS, POT_OHMS } from '../signal/pot'
 import { SERIES_CAP_LOAD, SERIES_CAP_REACH } from '../signal/seriescap'
@@ -446,6 +447,8 @@ export const PARAM_DEFS = [
   ['fbComet', 'f32'], // pickup-tube comet tails: beam current cap, highlights drain over several fields
   ['fbRegShift', 'f32'], // camera tube centring error, picture widths: red +, blue -
   ['fbRegSize', 'f32'], // camera tube size error, fraction: red's scan larger, blue's smaller
+  ['fbHalo', 'f32'], // image-orthicon halo: share of the surrounding light subtracted from the camera's luma
+  ['fbHaloPx', 'f32'], // radius of that surround, output pixels
   // CRT faceplate: the emissive screen the camera photographs (and the display
   // shows). Sits between the decoded signal and the camera/lens model above.
   ['crtCutoff', 'f32'], // beam cutoff: drive below the knee emits no light (true black background)
@@ -464,6 +467,16 @@ export const PARAM_DEFS = [
   ['crtPurityX', 'f32'], // blotch centre on the glass, 0..1
   ['crtPurityY', 'f32'],
   ['crtPuritySize', 'f32'], // blotch radius as a fraction of picture height
+  ['magField', 'f32'], // magnet on the glass: strength, signed by pole
+  ['magPull', 'f32'], // deflection per unit of field, picture heights
+  ['magStain', 'f32'], // landing error per unit of field, phosphor triads
+  ['magX', 'f32'], // the magnet's place on the glass, 0..1
+  ['magY', 'f32'],
+  ['magReach', 'f32'], // its distance from the mask, which sets the field's spread, picture heights
+  ['magSide', 'f32'], // 0 pole on, 1 laid flat
+  ['maskOn', 'f32'], // 1 while the mask holds any magnetisation
+  ['coil', 'f32'], // degaussing coil's field at the rim this frame
+  ['coilPhase', 'f32'], // the coil's mains phase at the top of the frame, cycles
   // mixer loop: previous frame's composite fed back electrically
   ['cfbMix', 'f32'], // crossfader position toward the loop bus
   ['cfbGain', 'f32'], // loop proc-amp trim, negative inverts
@@ -602,6 +615,8 @@ const paramStruct = `struct Params {\n${PARAM_DEFS.map(([n, t]) => `  ${n}: ${t}
 export const PRELUDE = /* wgsl */ `
 const SPL = ${SAMPLES_PER_LINE}u;
 const NLINES = ${LINES}u;
+const MASK_W = ${MASK_W}u;
+const MASK_H = ${MASK_H}u;
 const BUF_LEN = ${SAMPLES_PER_LINE * LINES}u;
 const SYNC_LEN = ${SYNC_LEN}u;
 const BURST_START = ${BURST_START}u;

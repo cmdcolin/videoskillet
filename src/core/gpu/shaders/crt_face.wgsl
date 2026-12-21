@@ -24,6 +24,9 @@
 // The deposit's mottle, baked once by grain_bake.wgsl: fixed to the glass, so
 // hashing it per frame was sixteen hashes a pixel for the same sixteen values.
 @group(0) @binding(5) var grainTex: texture_2d<f32>;
+// The shadow mask's magnetisation, a coarse grid over the glass
+// (signal/magnet.ts).
+@group(0) @binding(6) var<storage, read> maskField: array<vec2f>;
 
 // P22 glass scatter is red-dominant, so bloom haze and the black-level glow
 // both warm toward amber.
@@ -133,6 +136,56 @@ fn spill(l: f32, fb: f32) -> f32 {
   return fb * l * l / (l * l + 0.1);
 }
 
+// The push a magnet gives the beams at a point on the glass, as `magnetField`
+// in signal/magnet.ts computes it for the mask.
+fn magnetPush(uv: vec2f) -> vec2f {
+  let d = (uv - vec2f(P.magX, P.magY)) * vec2f(4.0 / 3.0, 1.0) / max(P.magReach, 0.02);
+  let r2 = 1.0 + dot(d, d);
+  let fall = 1.0 / (r2 * r2 * sqrt(r2));
+  let pole = 3.5 * fall * vec2f(-d.y, d.x);
+  let laid = fall * vec2f(-3.0 * d.x * d.y, r2 - 3.0 * d.y * d.y);
+  return P.magField * mix(pole, laid, P.magSide);
+}
+
+fn maskPush(uv: vec2f) -> vec2f {
+  let at = clamp(uv, vec2f(0.0), vec2f(1.0)) * vec2f(f32(MASK_W - 1u), f32(MASK_H - 1u));
+  let c = min(vec2u(at), vec2u(MASK_W - 2u, MASK_H - 2u));
+  let f = at - vec2f(c);
+  let i = c.y * MASK_W + c.x;
+  return mix(
+    mix(maskField[i], maskField[i + 1u], f.x),
+    mix(maskField[i + MASK_W], maskField[i + MASK_W + 1u], f.x),
+    f.y,
+  );
+}
+
+// The degaussing coil runs round the rim of the tube, so its field is strongest
+// at the edges and nothing in the middle. It carries mains, which turns over
+// about once while the beam scans the frame, so the top and the bottom of the
+// picture are pushed opposite ways.
+fn coilPush(uv: vec2f) -> vec2f {
+  let q = (uv - vec2f(0.5)) * vec2f(4.0 / 3.0, 1.0);
+  return 3.0 * P.coil * sin(2.0 * PI * (uv.y + P.coilPhase)) * dot(q, q) * vec2f(-q.y, q.x);
+}
+
+// The share of a gun's light that reaches a stripe of phosphor `t` triads from
+// its own. A beam is a third of a triad wide, so between two stripes it lights
+// both, and one whole triad on it is back on its own colour.
+fn landing(t: f32) -> f32 {
+  return max(1.0 - 3.0 * abs(t - round(t)), 0.0);
+}
+
+// The stripes run down the glass, so mostly the sideways push matters. The
+// guns stand side by side and each beam crosses a slightly different field, so
+// the three errors spread apart as they grow, and white picks up colour too.
+fn stained(beams: vec3f, push: vec2f) -> vec3f {
+  let t = (push.x + 0.5 * push.y) * P.magStain * vec3f(0.88, 1.0, 1.12);
+  let on = vec3f(landing(t.r), landing(t.g), landing(t.b));
+  let next = vec3f(landing(t.r - 1.0 / 3.0), landing(t.g - 1.0 / 3.0), landing(t.b - 1.0 / 3.0));
+  let last = vec3f(landing(t.r + 1.0 / 3.0), landing(t.g + 1.0 / 3.0), landing(t.b + 1.0 / 3.0));
+  return beams * on + beams.brg * next.brg + beams.gbr * last.gbr;
+}
+
 @compute @workgroup_size(8, 8, 1)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x >= ACTIVE_W || gid.y >= ACTIVE_H) {
@@ -153,7 +206,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // would take the identity path and read as a dead control. The three faults
   // take abs() because their controls are signed: crossed guns and a reversed
   // SVM coil are as real as the nominal polarity.
-  if (P.crtSpot + P.crtGrain + P.crtBloom + P.crtHalation + P.crtGlow
+  let magnetic = P.magField != 0.0 || P.maskOn > 0.0 || P.coil > 0.0;
+  if (!magnetic && P.crtSpot + P.crtGrain + P.crtBloom + P.crtHalation + P.crtGlow
       + abs(P.crtConverge) + abs(P.crtPurity) + abs(P.crtSvm) <= 0.0) {
     textureStore(faceTex, vec2i(gid.xy), vec4f(toDrive(gamutFit(beam(centre))), 1.0));
     return;
@@ -169,7 +223,21 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // bloom this is not thresholded — dim picture bleeds too, which is why a
   // real tube never resolves into a grid of hard pixels.
   let px = vec2f(gid.xy) + vec2f(0.5, 0.5);
-  var direct = spotAt(uv, centre, dim);
+  var push = vec2f(0.0);
+  if (magnetic) {
+    push = magnetPush(uv) + coilPush(uv);
+    if (P.maskOn > 0.0) {
+      push = push + maskPush(uv);
+    }
+  }
+  let shove = push * P.magPull * vec2f(0.75, 1.0);
+  let gv = uv - shove;
+  var direct = vec3f(0.0);
+  if (magnetic) {
+    direct = spotAt(gv, textureSampleLevel(srcTex, samp, gv, 0.0).rgb, dim);
+  } else {
+    direct = spotAt(uv, centre, dim);
+  }
 
   // Convergence: three guns firing through one mask from three positions can
   // only be registered over part of the screen. The error is nulled at the
@@ -178,15 +246,18 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // edges pick up colour fringes that get worse the further out they are. Only the direct emission is converged — the scatter below
   // integrates over a patch of glass far wider than any landing error, so it
   // comes back out registered no matter where the beams went in.
-  if (P.crtConverge != 0.0) {
+  if (P.crtConverge != 0.0 || magnetic) {
     let d = px - dim * 0.5;
     let q = d / (dim * 0.5);
     let rr = clamp(dot(q, q), 0.0, 2.0);
     let dir = d / max(length(d), 1e-6);
-    let off = dir * (P.crtConverge * rr) / dim;
-    let cr = spotAt(uv + off, textureSampleLevel(srcTex, samp, uv + off, 0.0).rgb, dim);
-    let cb = spotAt(uv - off, textureSampleLevel(srcTex, samp, uv - off, 0.0).rgb, dim);
+    let off = dir * (P.crtConverge * rr) / dim + 0.06 * shove;
+    let cr = spotAt(gv + off, textureSampleLevel(srcTex, samp, gv + off, 0.0).rgb, dim);
+    let cb = spotAt(gv - off, textureSampleLevel(srcTex, samp, gv - off, 0.0).rgb, dim);
     direct = vec3f(cr.r, direct.g, cb.b);
+  }
+  if (magnetic) {
+    direct = stained(direct, push);
   }
 
   // Scan velocity modulation: consumer sets patched differentiated luma into an

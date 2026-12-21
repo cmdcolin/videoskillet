@@ -49,6 +49,8 @@ export const CAMERA_LOOP_OPENS = {
   pickup: [
     'fbLag',
     'fbComet',
+    'fbHalo',
+    'fbHaloPx',
     'fbRegShiftPx',
     'fbRegSizePct',
     'fbBlack',

@@ -361,6 +361,17 @@
 375 decoderKeyKHz step=5 default=0
 376 rfCochannelDriftKHz step=0.1 default=0
 377 enhScrapeMHz step=0.01 default=0
+378 fbHalo step=0.01 default=0
+379 fbHaloPx step=0.5 default=16
+380 magField step=0.01 default=0
+381 magPull step=0.001 default=0.15
+382 magStain step=0.01 default=1.6
+383 magX step=0.001 default=0.5
+384 magY step=0.001 default=0.5
+385 magReach step=0.01 default=0.28
+386 magSide step=0.01 default=0
+387 magHold step=0.01 default=0
+388 degauss step=0.01 default=0
 
 # ?mod= sources, by name
 sine

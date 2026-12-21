@@ -86,6 +86,14 @@ really does sit at a fixed wrong frequency), and the decode bend ripple
   noise in saturated reds. Modelling the luma FM properly is expensive; the
   honest cheap version is the beat product alone.
 
+- **Search strips from different moments.** At a search speed each strip between
+  the noise bars comes off a different track, so it shows a different field. A
+  spike read each strip out of the frame ring (`framering.ts`) and sliced a
+  spinning skirt into steps. At a true track spacing the steps are small, and
+  spread over a second they look like digital slices, so it was dropped. The cue
+  keys on the VHS deck are the place for it if the steps can be made to look
+  like tape.
+
 ## Noise mechanisms not modelled
 
 Two things the last pass here established, for whoever adds the next one. A

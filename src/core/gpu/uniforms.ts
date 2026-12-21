@@ -16,6 +16,7 @@ import {
 } from '../signal/constants'
 import { demodReach } from '../signal/filters'
 import { keyMiss } from '../signal/keyreceiver'
+import { COIL_BEAT } from '../signal/magnet'
 import { valueNoise } from '../signal/noise'
 import { cochannelAgc } from '../signal/rfstate'
 
@@ -106,6 +107,8 @@ export interface UniformEnv {
   // The program deck's crossings this frame (signal/capstan.ts).
   shuttleBars: number
   shuttlePhase: number
+  // The shadow mask holds some magnetisation (signal/magnet.ts).
+  maskOn: boolean
   osd: OsdStep
   // Where the tracking servo has the band this frame, and how badly.
   trackPos: number
@@ -351,6 +354,8 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     fbIris: c.fbIris,
     fbLag: c.fbLag,
     fbComet: c.fbComet,
+    fbHalo: c.fbHalo,
+    fbHaloPx: c.fbHaloPx,
     fbRegShift: c.fbRegShiftPx / ACTIVE_WIDTH,
     fbRegSize: c.fbRegSizePct / 100,
     crtCutoff: c.crtCutoff,
@@ -369,6 +374,16 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     crtPurityX: c.crtPurityX,
     crtPurityY: c.crtPurityY,
     crtPuritySize: c.crtPuritySize,
+    magField: c.magField,
+    magPull: c.magPull,
+    magStain: c.magStain,
+    magX: c.magX,
+    magY: c.magY,
+    magReach: c.magReach,
+    magSide: c.magSide,
+    maskOn: env.maskOn ? 1 : 0,
+    coil: c.degauss,
+    coilPhase: (env.frame * COIL_BEAT) % 1,
     aGain: c.aGain,
     bGain: c.bGain,
     bRing: c.bRing,

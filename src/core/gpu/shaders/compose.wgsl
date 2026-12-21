@@ -178,6 +178,27 @@ fn colorInput(suv: vec2f, sharp: f32, step: vec2f) -> f32 {
   return acc;
 }
 
+// A four-tube colour camera takes its luma off an image orthicon and its colour
+// off three smaller tubes. Light on the orthicon's photocathode throws electrons
+// at a glass target. Under a highlight the target sheds more than it can hold,
+// and they rain back round it and cancel the charge there, so a bright spot
+// wears a dark ring. In the loop each lap's rings draw rings of their own, at a
+// spacing the radius sets, and the picture grows into stripes that follow its
+// outlines. The colour tubes have no such ring, so the stripes are light and
+// dark in the picture's own colours.
+const HALO_TAPS = 12u;
+
+fn halo(uv: vec2f, c: vec3f) -> vec3f {
+  let r = P.fbHaloPx * vec2f(1.178 / f32(ACTIVE_W), 1.0 / f32(ACTIVE_H));
+  var ring = 0.0;
+  for (var i = 0u; i < HALO_TAPS; i = i + 1u) {
+    let a = (f32(i) + 0.25) * 2.0 * PI / f32(HALO_TAPS);
+    let k = select(0.72, 1.28, (i & 1u) == 1u);
+    ring = ring + luma(textureSampleLevel(prevTex, samp, uv + k * r * vec2f(cos(a), sin(a)), 0.0).rgb);
+  }
+  return max(c + P.fbHalo * (luma(c) - ring / f32(HALO_TAPS)), vec3f(0.0));
+}
+
 // lens defocus: center tap + 6-point ring at the focus radius. prevTex is the
 // glass through an sRGB view, so the lens blurs light; the camera's own gamma
 // then hands the sensor chain below the signal it was tuned on.
@@ -187,6 +208,9 @@ fn cam(uv: vec2f) -> vec3f {
   for (var i = 0u; i < 6u; i = i + 1u) {
     let a = f32(i) * PI / 3.0;
     acc = acc + textureSampleLevel(prevTex, samp, uv + vec2f(cos(a), sin(a)) * r, 0.0).rgb * 0.125;
+  }
+  if (P.fbHalo > 0.0) {
+    acc = halo(uv, acc);
   }
   return toDrive(acc);
 }

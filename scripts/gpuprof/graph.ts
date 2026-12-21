@@ -47,6 +47,7 @@ import {
 } from '../../src/core/signal/constants'
 import { FILTER_STRIDE, NUM_SECTIONS } from '../../src/core/signal/filters'
 import { LineState } from '../../src/core/signal/linestate'
+import { MASK_H, MASK_W } from '../../src/core/signal/magnet.ts'
 import { MixState } from '../../src/core/signal/mixstate'
 import { valueNoise } from '../../src/core/signal/noise'
 import { OSD_IDLE } from '../../src/core/signal/osdstate'
@@ -137,6 +138,7 @@ export class Graph {
   private readonly filterBuf: GPUBuffer
   private readonly audioBuf: GPUBuffer
   private readonly synthLineBuf: GPUBuffer
+  private readonly maskBuf: GPUBuffer
   private readonly paramScratch = new ArrayBuffer(PARAM_BYTES)
   private readonly feedScratch = new ArrayBuffer(PARAM_BYTES)
 
@@ -207,6 +209,7 @@ export class Graph {
     this.lineParamsBuf = storage(LINE_PARAM_BYTES)
     this.audioBuf = storage(LINES * 4)
     this.synthLineBuf = storage(LINES * 8)
+    this.maskBuf = storage(MASK_W * MASK_H * 8)
     this.compA = storage(N * 4, GPUBufferUsage.COPY_SRC)
     const uvfBBuf = storage(N * 8)
     const compB = storage(N * 4)
@@ -607,6 +610,7 @@ export class Graph {
           faceTex: faceTex.createView(),
           timing: timingBuf,
           grainTex: grainTex.createView(),
+          maskField: this.maskBuf,
         }),
         dispatch: perTile,
       },

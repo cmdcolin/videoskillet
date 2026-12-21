@@ -256,6 +256,8 @@ export const DEFAULT_CONTROLS = {
   fbComet: 0, // pickup-tube comet tails: highlights charge the target past what one field reads
   fbRegShiftPx: 0, // tube registration, centring: red sits this far right of green and blue as far left
   fbRegSizePct: 0, // tube registration, size: red's scan is this much larger than green's, blue's as much smaller
+  fbHalo: 0, // image-orthicon halo on the camera's luma tube: a highlight drains the charge round it
+  fbHaloPx: 16, // how far from the highlight that charge is drained, output pixels
   // CRT faceplate (what the feedback camera and display photograph)
   crtCutoff: 0, // beam cutoff, 0 = off (identity, no black crush)
   crtGamma: 1, // gun gamma, 1 = linear passthrough
@@ -285,6 +287,17 @@ export const DEFAULT_CONTROLS = {
   crtPurityX: 0.3, // blotch centre on the glass
   crtPurityY: 0.35,
   crtPuritySize: 0.3, // blotch radius, fraction of picture height
+  // A magnet held against the glass, and the shadow mask that remembers it
+  // (signal/magnet.ts)
+  magField: 0, // the magnet's strength, signed by which pole faces the glass (0 = put away)
+  magPull: 0.15, // how far a field of 1 drags the picture, picture heights
+  magStain: 1.6, // how many phosphor triads a field of 1 carries the beams across
+  magX: 0.5, // where it is held on the glass
+  magY: 0.5,
+  magReach: 0.28, // how far its field spreads over the glass, picture heights
+  magSide: 0, // 0 a pole against the glass (twists), 1 the magnet laid flat (drags one way)
+  magHold: 0, // the share of the field the mask keeps once the magnet has gone
+  degauss: 0, // current in the coil round the tube, 0..1: shakes the picture and wipes the mask
   // mixer loop (composite-level feedback)
   cfbMix: 0,
   cfbGain: 1,

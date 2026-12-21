@@ -296,6 +296,14 @@ fbComet  (comet tails)
   0..1 step 0.01  default 0
   The reading beam carries only so much current per field. A highlight charges the target past that, so it drains over several fields, and a moving light leaves a trail that holds the cap's brightness and then collapses. Low values catch the loop's own hot spots; high values catch the picture's highlights too.
 
+fbHalo  (orthicon halo)
+  0..4 step 0.01  default 0
+  The camera's luma tube is an image orthicon. A highlight knocks electrons off its target, and they rain back round the highlight and cancel the charge there, so a bright spot wears a dark ring. In the loop each lap's rings draw rings of their own, and past about 1 the picture grows into zebra stripes that follow its outlines.
+
+fbHaloPx  (halo radius)
+  4..48 step 0.5 px  default 16
+  How far from the highlight the dark ring sits. It sets the width of the stripes the loop grows.
+
 fbRegShiftPx  (tube centring)
   -8..8 step 0.01 px  default 0
   A three-tube camera scans a red, a green and a blue pickup tube, each with its own yoke, and centring pots lay the three pictures over each other. This is how far the red tube sits to the right of green, with blue as far to the left. Each lap of the loop shoots the last one with the same error, so an echo moves one step further in red and in blue every generation and its edges spread into a spectrum. A tenth of a pixel is visible in a long loop.
@@ -1583,6 +1591,42 @@ crtPurityY  (patch y)
 crtPuritySize  (patch size)
   0.02..2 step 0.01 h  default 0.3
   Radius of the magnetised patch as a fraction of picture height. Small is a screwdriver left on the cabinet; large is a year next to a loudspeaker.
+
+magField  (magnet)
+  -2..2 step 0.01  default 0
+  A magnet held against the glass, and its strength. Each beam crosses the field on its way to the mask and is pushed at right angles to it, so the picture twists round the magnet and the beams land on the wrong phosphors, in rings of colour. Negative turns the other pole to the glass.
+
+magPull  (magnet pull)
+  0..0.5 step 0.001 h  default 0.15
+  How far the magnet drags the picture, in picture heights at the strongest part of its field. With the camera loop up, a hundredth is enough: each lap drags the last one the same step further and the trails swirl.
+
+magStain  (magnet stain)
+  0..6 step 0.01 triads  default 1.6
+  How many phosphor triads the magnet carries the beams across. Each whole triad brings every beam back to its own colour, so this is the number of rainbow rings round the magnet.
+
+magX  (magnet x)
+  0..1 step 0.001  default 0.5
+  Where the magnet is held across the glass.
+
+magY  (magnet y)
+  0..1 step 0.001  default 0.5
+  Where the magnet is held down the glass.
+
+magReach  (magnet reach)
+  0.05..1 step 0.01 h  default 0.28
+  How far the field spreads over the glass, in picture heights. A small magnet on the glass is tight and a large one held back from it is wide.
+
+magSide  (magnet laid flat)
+  0..1 step 0.01  default 0
+  0 holds a pole against the glass, which twists the picture round it. 1 lays the magnet flat, which drags the picture one way.
+
+magHold  (mask keeps)
+  0..1 step 0.01  default 0
+  The share of the field the steel shadow mask keeps once the magnet has moved on. The colours stay where the magnet has been until the degaussing coil fires.
+
+degauss  (degauss coil)
+  0..1 step 0.01  default 0
+  Mains current in the coil that runs round the tube. It shakes the picture from the edges in and wipes the magnetised mask, so let it fall back to 0 to see the picture settle clean.
 
 ## View
 
