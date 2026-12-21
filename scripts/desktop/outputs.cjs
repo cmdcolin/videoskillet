@@ -3,9 +3,11 @@
 // v4l2loopback virtual camera fed through ffmpeg.
 //
 // The page sends each frame over a MessagePort as `{width, height, format,
-// buffer}`, tightly packed 4-byte pixels, and waits for `ack` before it sends
-// the next, so at most one frame is in flight. The main process sends `config`
-// with what is on, and gets `status` back.
+// buffer}`, tightly packed, and waits for `ack` before it sends the next, so at
+// most one frame of each kind is in flight. NDI gets 4-byte pixels. The camera
+// gets YUYV at its own size, packed on the GPU, from a page whose engine has
+// `setCameraSink`, and 4-byte pixels from one that does not. The main process
+// sends `config` with what is on, and gets `status` back.
 
 const { spawn } = require('node:child_process')
 const fs = require('node:fs')
@@ -107,6 +109,7 @@ const setRate = (device, fps) => {
 const vcamFrame = frame => {
   const cam = state.vcam
   if (cam === null || cam.device === null) return
+  const yuyv = frame.format === 'YUYV'
   const key = `${frame.width}x${frame.height}:${frame.format}`
   if (cam.key !== key) {
     cam.ff?.stdin.end()
@@ -120,16 +123,15 @@ const vcamFrame = frame => {
         '-f',
         'rawvideo',
         '-pix_fmt',
-        FF_FORMAT[frame.format] ?? 'bgr0',
+        yuyv ? 'yuyv422' : (FF_FORMAT[frame.format] ?? 'bgr0'),
         '-s',
         `${frame.width}x${frame.height}`,
         '-framerate',
         '60',
         '-i',
         'pipe:0',
-        // Even dimensions, which YUYV needs.
-        '-vf',
-        'scale=trunc(iw/2)*2:trunc(ih/2)*2',
+        // Even dimensions, which YUYV needs. A YUYV frame has them already.
+        ...(yuyv ? [] : ['-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2']),
         '-pix_fmt',
         'yuyv422',
         '-f',
@@ -194,6 +196,7 @@ const configure = next => {
 }
 
 const onFrame = (port, frame) => {
+  const yuyv = frame.format === 'YUYV'
   try {
     const format = NDI_FORMAT[frame.format]
     if (config.ndi && state.ndi?.sender && format !== undefined) {
@@ -204,9 +207,13 @@ const onFrame = (port, frame) => {
         bytes: frame.buffer,
       })
     }
-    if (config.vcam) vcamFrame(frame)
+    // A page that packs YUYV sends the camera nothing else.
+    if (config.vcam && (yuyv || !state.vcam?.yuyv)) {
+      if (yuyv && state.vcam !== null) state.vcam.yuyv = true
+      vcamFrame(frame)
+    }
   } finally {
-    port.postMessage({ ack: true })
+    port.postMessage({ ack: true, yuyv })
   }
 }
 

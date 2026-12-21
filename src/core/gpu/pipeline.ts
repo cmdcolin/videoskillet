@@ -36,6 +36,7 @@ import { StabGate } from '../signal/stab'
 import { StrobeGate } from '../signal/strobe'
 import { SynthState } from '../signal/synthstate'
 import { BuzzRead } from './buzzread'
+import { CameraRead, type CameraSink } from './cameraread'
 import {
   buildCaptionRom,
   buildPage,
@@ -631,6 +632,7 @@ export class Engine implements EngineApi {
   private buzzRead: BuzzRead
   // A live take's readback, while one is recording.
   private frameRead: FrameRead | null = null
+  private cameraRead: CameraRead | null = null
   // Phosphor state, ping-ponged: decode reads the light the screen is holding
   // out of one and writes the new state into the other, so its lateral scatter
   // sees settled neighbours rather than a buffer mid-overwrite.
@@ -2095,6 +2097,7 @@ export class Engine implements EngineApi {
       // and one of them is usually mapped or mid-map when this runs.
       this.buzzRead.destroy()
       this.frameRead?.destroy()
+      this.cameraRead?.destroy()
       this.pump.destroy()
       this.sources.destroy()
       // The audio graph is not the device's, so nothing above releases it — and
@@ -2275,7 +2278,7 @@ export class Engine implements EngineApi {
       format,
       alphaMode: 'opaque',
       usage:
-        this.frameRead === null
+        this.frameRead === null && this.cameraRead === null
           ? GPUTextureUsage.RENDER_ATTACHMENT
           : GPUTextureUsage.RENDER_ATTACHMENT |
             GPUTextureUsage.COPY_SRC |
@@ -2302,6 +2305,20 @@ export class Engine implements EngineApi {
             this.gpu.format,
             sink,
           )
+    if (!this.destroyed) this.configureSurface()
+  }
+
+  // Hand each frame this engine renders to a camera as YUYV at the given size,
+  // or stop with null (cameraread.ts).
+  setCameraSink(
+    sink: CameraSink | null,
+    size: { width: number; height: number },
+  ): void {
+    this.cameraRead?.destroy()
+    this.cameraRead =
+      sink === null || this.destroyed
+        ? null
+        : new CameraRead(this.gpu.device, size.width, size.height, sink)
     if (!this.destroyed) this.configureSurface()
   }
 
@@ -3202,8 +3219,9 @@ export class Engine implements EngineApi {
     if (buzz) this.buzzRead.copy(enc, this.buzzBuf)
 
     this.presentPass(enc)
-    const grab =
-      this.frameRead?.copy(enc, this.gpu.context.getCurrentTexture()) ?? null
+    const presented = this.gpu.context.getCurrentTexture()
+    const grab = this.frameRead?.copy(enc, presented) ?? null
+    const cam = this.cameraRead?.copy(enc, presented) ?? null
 
     if (this.frame < 3) {
       d.pushErrorScope('validation')
@@ -3212,6 +3230,7 @@ export class Engine implements EngineApi {
     d.queue.submit([enc.finish()])
     this.phosphorSide = this.phosphorSide === 0 ? 1 : 0
     if (grab !== null) this.frameRead?.flush(grab, performance.now())
+    if (cam !== null) this.cameraRead?.flush(cam, performance.now())
     // After the submit that carries the copy, and never awaited: the map lands
     // a frame or two from now and the audio ring is built to glide over the
     // gap. The drive is read again on arrival rather than captured above, so

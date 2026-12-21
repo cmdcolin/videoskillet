@@ -61,13 +61,22 @@ as a camera. It needs the module loaded:
 sudo modprobe v4l2loopback exclusive_caps=1 card_label=videoskillet
 ```
 
-The menu says when no device or no `ffmpeg` is there. On the dev box `ffmpeg`
-read the device as 1074x806 YUYV with the picture correct, and the app held 48
-fps while feeding it. v4l2loopback advertises 30 fps to a reader until the
-writer sets a rate, and `ffmpeg`'s v4l2 output sets none, so `outputs.cjs` sets
-60 with `VIDIOC_S_PARM` before `ffmpeg` opens the device. With it a reader got
-40 to 48 distinct frames a second; without it, 30. Syphon (macOS) and Spout
-(Windows) would take the same frames; neither is written.
+The menu says when no device or no `ffmpeg` is there.
+
+The engine packs the camera's frames itself (`setCameraSink`,
+`src/core/gpu/cameraread.ts`): a compute pass scales the picture to fit 1280x720
+and writes YUYV, so the page sends 1.8 MB a frame and `ffmpeg` only passes it
+through. Sending the RGBA picture instead, 8.3 MB at 1920x1080, blocked the
+page's main thread for 8 to 35 ms a frame and took the mirror down to about 30
+fps. Measured on 2026-12-20 at 1920x1080 under load from other work, the YUYV
+frames cost 2 to 3.5 ms each, 39 to 48 went out a second, and the mirror held 37
+to 48 fps. A site deployed before the camera sink sends RGBA, as before.
+
+v4l2loopback advertises 30 fps to a reader until the writer sets a rate, and
+`ffmpeg`'s v4l2 output sets none, so `outputs.cjs` sets 60 with `VIDIOC_S_PARM`
+before `ffmpeg` opens the device. With it a reader got 40 to 48 distinct frames
+a second; without it, 30. Syphon (macOS) and Spout (Windows) would take the same
+frames; neither is written.
 
 ### System audio
 

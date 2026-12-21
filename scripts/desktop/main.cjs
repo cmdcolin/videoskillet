@@ -230,7 +230,7 @@ const connectOutputs = () => {
     { type: 'config', ndi: settings.ndi, vcam: settings.vcam },
     [port1],
   )
-  send('stream', {}, [port2])
+  send('stream', { ndi: settings.ndi, vcam: settings.vcam }, [port2])
 }
 const syncOutputs = () => {
   const wanted = settings.ndi || settings.vcam
@@ -258,6 +258,7 @@ const syncOutputs = () => {
       ndi: settings.ndi,
       vcam: settings.vcam,
     })
+    send('outputs', { ndi: settings.ndi, vcam: settings.vcam })
   } else if (outputs !== null) {
     send('stream')
     outputs.kill()

@@ -14,8 +14,15 @@
 //
 // The picture window is a popup of this page, so the frames reach it without
 // leaving the renderer. The outputs (NDI, the virtual camera) get each frame's
-// bytes over a MessagePort to a utility process (outputs.cjs), one frame in
-// flight at a time.
+// bytes over a MessagePort to a utility process (outputs.cjs), one frame of
+// each kind in flight at a time.
+//
+// The camera's frames come from the engine's own camera sink where it has one
+// (`setCameraSink`): YUYV packed on the GPU at no more than 1280x720, 1.8 MB a
+// frame where the RGBA picture at 1920x1080 is 8.3 MB. Copying a frame to
+// the utility process blocks this page's main thread for as long as the copy
+// takes, so the size is what keeps the camera from slowing the picture. An
+// engine without the sink, an older site, sends the camera RGBA instead.
 //
 // The app gets no pointer to its canvas, so this patches `getContext` in the
 // page's world before the page's scripts run and keeps the last canvas asked
@@ -62,7 +69,22 @@ contextBridge.executeInMainWorld({
     let out = null
     let stream = null
 
-    const active = () => mirror || out !== null || stream !== null
+    // The camera's size: the picture scaled down to fit 1280x720, with an even
+    // width.
+    const CAMERA_MAX = { width: 1280, height: 720 }
+    const cameraSize = () => {
+      const w = gpuCanvas?.width ?? 2
+      const h = gpuCanvas?.height ?? 1
+      const k = Math.min(1, CAMERA_MAX.width / w, CAMERA_MAX.height / h)
+      return {
+        width: Math.max(2, Math.round(w * k) & ~1),
+        height: Math.max(1, Math.round(h * k)),
+      }
+    }
+    let camera = false
+    const rgbaWanted = () =>
+      stream !== null && (stream.ndi || (stream.vcam && !camera))
+    const active = () => mirror || out !== null || rgbaWanted()
 
     const closeOut = () => {
       if (out !== null && !out.win.closed) out.win.close()
@@ -87,7 +109,7 @@ contextBridge.executeInMainWorld({
           ctx.drawImage(frame, 0, 0)
         }
       }
-      if (stream !== null && !stream.inflight) {
+      if (rgbaWanted() && !stream.inflight) {
         const s = stream
         s.inflight = true
         const copy = frame.clone()
@@ -133,7 +155,45 @@ contextBridge.executeInMainWorld({
       height: gpuCanvas?.height ?? 1,
     })
 
+    const cameraSink = {
+      frame: bytes => {
+        const s = stream
+        if (s === null || s.camInflight) return
+        s.camInflight = true
+        const { width, height } = camSize
+        s.port.postMessage({
+          width,
+          height,
+          format: 'YUYV',
+          buffer: bytes.slice().buffer,
+        })
+      },
+      fail: () => {},
+    }
+    let camSize = { width: 0, height: 0 }
+
+    // The camera sink follows the engine, the picture's size and whether the
+    // camera is on.
+    function recam() {
+      const want =
+        stream?.vcam === true && typeof engine?.setCameraSink === 'function'
+      const next = want ? cameraSize() : null
+      if (
+        want === camera &&
+        (!want ||
+          (next.width === camSize.width && next.height === camSize.height))
+      )
+        return
+      if (camera && !want) engine?.setCameraSink?.(null, camSize)
+      camera = want
+      if (want) {
+        camSize = next
+        engine.setCameraSink(cameraSink, next)
+      }
+    }
+
     function resink() {
+      recam()
       if (set === null) return
       if (appSink !== null) set(active() ? tee(appSink) : appSink, appSize)
       else set(active() ? own : null, canvasSize())
@@ -166,12 +226,15 @@ contextBridge.executeInMainWorld({
       }
       const now = `${canvas.width}x${canvas.height}`
       if (vf !== engine || (now !== size && appSink === null)) {
-        if (vf !== engine) install(vf)
+        if (vf !== engine) {
+          install(vf)
+          camera = false
+        }
         dst.width = canvas.width
         dst.height = canvas.height
         size = now
         resink()
-      }
+      } else recam()
     }
     setInterval(follow, 200)
 
@@ -267,15 +330,29 @@ contextBridge.executeInMainWorld({
       else if (m.type === 'picture') {
         if (m.open) openOut()
         else closeOut()
+      } else if (m.type === 'outputs') {
+        if (stream !== null) {
+          stream.ndi = m.ndi === true
+          stream.vcam = m.vcam === true
+        }
+        resink()
       } else if (m.type === 'stream') {
         const port = e.ports[0]
         if (port === undefined) {
           stream?.port.close()
           stream = null
         } else {
-          const s = { port, inflight: false }
+          const s = {
+            port,
+            inflight: false,
+            camInflight: false,
+            ndi: m.ndi === true,
+            vcam: m.vcam === true,
+          }
           port.onmessage = r => {
-            if (r.data?.ack) s.inflight = false
+            if (!r.data?.ack) return
+            if (r.data.yuyv) s.camInflight = false
+            else s.inflight = false
           }
           stream?.port.close()
           stream = s

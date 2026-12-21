@@ -42,6 +42,7 @@ import type { FaultPlan } from '../signal/fault'
 import type { GlidePlan } from '../signal/glide'
 import type { ShotPlan } from '../signal/shot'
 import type { StabPlan } from '../signal/stab'
+import type { CameraSink } from './cameraread'
 import type { TvDisplay } from './captionrom'
 import type { FrameSink } from './frameread'
 import type { FrozenKind, RenderHealth } from './renderloop'
@@ -261,6 +262,12 @@ export interface EngineApi {
   // Each rendered frame to a live take, at the take's size; null stops.
   setFrameSink: (
     sink: FrameSink | null,
+    size: { width: number; height: number },
+  ) => void
+  // Each rendered frame as YUYV at the given size, for a virtual camera; null
+  // stops.
+  setCameraSink: (
+    sink: CameraSink | null,
     size: { width: number; height: number },
   ) => void
   // Everything a take needs held still, in one switch, and `endTake` to put it
