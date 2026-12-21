@@ -405,6 +405,22 @@
       // kick. A gated scrambler tears the frame the kick lands on.
       const SCRAMBLED_RIG = { scrambleMode: 0 }
 
+      // The colour loop off and the camera filming the set hot, turned and
+      // pushed in a little each lap, with the colour turned well up.
+      const BURST_RIG = {
+        cfbMix: 0,
+        fbMix: 0.72,
+        fbGain: 1.02,
+        fbZoom: 1.02,
+        fbRotateDeg: 0.6,
+        fbFocus: 0.9,
+        fbBlack: 0.03,
+        chromaGain: 2.2,
+        crtSat: 1.6,
+        noiseIre: 0,
+        scramble: 0,
+      }
+
       // A ribbon gymnast on a green backing, for the rigs that put a second
       // picture on input B.
       const GYMNAST =
@@ -461,6 +477,19 @@
           slug: 'drift',
           name: 'Drift',
           pins: ['walk-camera', 'chaos-turn', 'env-gain'],
+        },
+        {
+          slug: 'burst',
+          name: 'Burst',
+          pins: [
+            'kick-punch',
+            'kick-colour',
+            'kick-sag',
+            'hat-turn',
+            'note-tint',
+            'climb-zoom',
+          ],
+          rig: BURST_RIG,
         },
         {
           slug: 'strobe',

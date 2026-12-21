@@ -97,11 +97,46 @@ const SCRAMBLED_RIG: Partial<Controls> = {
   scrambleMode: 0,
 }
 
+// The colour loop is off and the camera films the set hot, turned and pushed
+// in a little each lap, with the colour turned well up. Each lap smears the
+// picture's colours further round, and every hit moves the whole smear: the
+// kick punches in, sags the picture and floods it with colour, each hat kicks
+// the camera's turn, each acid note turns the tint, and the camera's zoom
+// climbs over two bars and lets go on the downbeat. The colour loop stays off
+// because a hit that moves the line timing would turn its late lines into
+// stripes.
+const BURST_RIG: Partial<Controls> = {
+  cfbMix: 0,
+  fbMix: 0.72,
+  fbGain: 1.02,
+  fbZoom: 1.02,
+  fbRotateDeg: 0.6,
+  fbFocus: 0.9,
+  fbBlack: 0.03,
+  chromaGain: 2.2,
+  crtSat: 1.6,
+  noiseIre: 0,
+  scramble: 0,
+}
+
 export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'drift',
     name: 'Drift',
     pins: ['walk-camera', 'chaos-turn', 'env-gain'],
+  },
+  {
+    slug: 'burst',
+    name: 'Burst',
+    pins: [
+      'kick-punch',
+      'kick-colour',
+      'kick-sag',
+      'hat-turn',
+      'note-tint',
+      'climb-zoom',
+    ],
+    rig: BURST_RIG,
   },
   {
     slug: 'strobe',

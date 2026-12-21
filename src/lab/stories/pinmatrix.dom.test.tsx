@@ -216,7 +216,7 @@ describe('the pin matrix', () => {
 
   test('picks a patch with a number key', () => {
     const { engine } = open()
-    fireEvent.keyDown(window, { key: '6' })
+    fireEvent.keyDown(window, { key: '7' })
     expect(
       screen
         .getByRole('radio', { name: 'Tearing' })
@@ -228,6 +228,15 @@ describe('the pin matrix', () => {
     expect(routed(engine)).toContain('hit>tbStickNs')
     fireEvent.keyDown(window, { key: '1' })
     expect(routed(engine)).not.toContain('hit>tbStickNs')
+  })
+
+  test('turns the colour loop off and the camera loop up under Burst', () => {
+    const { engine } = open()
+    fireEvent.keyDown(window, { key: '2' })
+    expect(labApi.pins!.describe().rig).toBe('burst')
+    expect(engine.getControls().cfbMix).toBe(0)
+    expect(engine.getControls().fbMix).toBe(0.72)
+    expect(routed(engine)).toContain('note>tintDeg')
   })
 
   test('starts the fast techno under a patch on the kick', () => {
@@ -254,7 +263,7 @@ describe('the pin matrix', () => {
       'kick-ghost',
     ])
     expect(routed(engine)).toContain('hit>ghostGain')
-    expect(() => pins.patch('moon')).toThrow(/drift, strobe/)
+    expect(() => pins.patch('moon')).toThrow(/drift, burst, strobe/)
   })
 
   test('names every patch pin after a hole on the board', () => {

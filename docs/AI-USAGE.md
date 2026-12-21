@@ -109,8 +109,12 @@ The agent has four ways to drive the tab:
   strikes the picture as the lab's own loops do, the clap is the backbeat that
   strikes the Envelope and Ring pins, the hats strike the Hat pins, and each
   acid note sets the Note pins to its pitch and holds it until the next note.
-  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
-  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
+  `pins.patch('burst')` turns the colour loop off and films the set through a
+  hot camera loop, so the kick punches the rainbow smear in and floods it with
+  colour, each hat kicks the camera's turn, each note turns the tint, and the
+  zoom climbs over two bars and lets go on the downbeat. `pins.patch('slant')`
+  puts the tune on horizontal hold, so the picture shears to a new angle on
+  every note, and `pins.patch('melody')` puts it on the tint.
   A patch on the Hat or Note column starts the Steps loop when no sound is
   playing. The pin matrix shows the pattern as a grid, and `beat=` in the
   address carries it.
