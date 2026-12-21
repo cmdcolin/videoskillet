@@ -34,6 +34,13 @@ export interface PinsApi {
   depth: (depth: number) => void
   strike: () => void
   auto: (on: boolean) => void
+  // Jumps the picture back on a voice of the loop: `steps` sixteenths back,
+  // played `repeats` times, backwards with `reverse`. `null` turns it off.
+  rewind: (
+    voice: 'kick' | 'backbeat' | 'hat' | null,
+    steps?: number,
+    opts?: { repeats?: number; reverse?: boolean },
+  ) => void
 }
 
 // The step sequencer, which writes the Steps loop. Steps count from 1 to 16
@@ -83,7 +90,8 @@ const HELP = `window.vfLab plays the videoskillet lab.
 - vfLab.steps writes the Steps loop, a bar of sixteenths for each of kick, clap, hat and acid that repeats for four bars: describe(), set('kick', [1, 5, 9, 13]), toggle('clap', 5), reset(), and play(). A change is heard about a step later, and set and toggle start the Steps loop. The kick strikes the picture like the lab's loops do, and the clap is the backbeat, or the hat in a bar with no clap. The grid sits on the pin matrix, and beat= in the address carries the pattern.
 - window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some.
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.
-- vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick or the climb follows the beat, and starts the Fast techno loop when no sound is playing. The lab plays its own loops from their score, so the kick lands at full strength on every kick, the clap or snare strikes the envelope and the ring, and the climb builds over two bars and drops on the downbeat. The 'copies' and 'ribbon' patches also put a gymnast's clip on input B. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it.`
+- vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick or the climb follows the beat, and starts the Fast techno loop when no sound is playing. The lab plays its own loops from their score, so the kick lands at full strength on every kick, the clap or snare strikes the envelope and the ring, and the climb builds over two bars and drops on the downbeat. The 'copies' and 'ribbon' patches also put a gymnast's clip on input B. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it.
+- vfLab.pins.rewind('kick', 2) jumps the picture two sixteenths back on every kick of a loop played from its score and plays on from there, while the clip and the sound run on underneath. The voice is 'kick', 'backbeat' or 'hat', the steps reach back up to two seconds, rewind('backbeat', 1, { repeats: 4 }) stutters one sixteenth four times, { reverse: true } plays the stretch backwards, and rewind(null) turns it off.`
 
 // Merges a link's settings into the address, or replaces the address when the
 // link names an experiment.

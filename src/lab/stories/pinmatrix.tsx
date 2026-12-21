@@ -18,7 +18,7 @@ import { watcherOn } from '../watch'
 
 import type { ControlKey, Controls, ModSlot } from '../../core/controls'
 import type { ModSource } from '../../core/signal/modstate'
-import type { Drums } from '../drumMachine'
+import type { Drums, Voice } from '../drumMachine'
 import type { Codec } from '../hashParams'
 import type { PinsApi } from '../labApi'
 import type { StoryProps } from '../story'
@@ -486,6 +486,14 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       if (struckRow(rowOf(at))) engine.fireMod(FIRST_PIN + at)
   }
 
+  // The voice that jumps the picture back and how far, set by a script.
+  const rewindOn = useRef<{
+    voice: Voice
+    steps: number
+    repeats?: number
+    reverse?: boolean
+  } | null>(null)
+
   const strikeFor = (voice: 'backbeat' | 'hat') => {
     for (const at of pins)
       if (struckBy(rowOf(at), voice)) engine.fireMod(FIRST_PIN + at)
@@ -506,6 +514,14 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   useEffect(() =>
     drums.onBeat(voice => {
       if (voice !== 'kick') strikeFor(voice)
+      const back = rewindOn.current
+      const step = drums.stepSeconds()
+      if (back?.voice === voice && step !== null)
+        engine.rewind({
+          seconds: back.steps * step,
+          repeats: back.repeats,
+          reverse: back.reverse,
+        })
     }),
   )
 
@@ -642,6 +658,10 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     depth: d => setDepth(Math.min(1.5, Math.max(0, d))),
     strike,
     auto: on => setAuto(on),
+    rewind: (voice, steps = 2, opts = {}) => {
+      rewindOn.current = voice === null ? null : { voice, steps, ...opts }
+      if (voice !== null) engine.armRewind()
+    },
   }
   // MIDI waits for a press, so opening the board never asks for permission.
   const [midi, setMidi] = useState<MidiState>('off')
@@ -660,6 +680,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       depth: d => live.current.depth(d),
       strike: () => live.current.strike(),
       auto: on => live.current.auto(on),
+      rewind: (voice, steps, opts) => live.current.rewind(voice, steps, opts),
     }
     labApi.pins = verbs
     return () => {

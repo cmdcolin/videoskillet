@@ -406,6 +406,12 @@ export function useDrumMachine(engine: Engine, level: number) {
     setStep: (voice: number, step: number, on: boolean) =>
       setPattern(now => withStep(now, voice, step, on)),
     step: () => (playingNow.current === STEPS ? stepNow.current : null),
+    // The length of a sixteenth in the loop that is playing from its score.
+    stepSeconds: () => {
+      const i = playingNow.current
+      if (i === null || i >= OWN) return null
+      return (i === STEPS ? scoreNow.current : TRACKS[i]!.score).stepSeconds
+    },
     // Calls `hear` on each kick, backbeat and hat of a loop played from its
     // score, and hands back the way to stop.
     onBeat: (hear: (voice: Voice) => void) => {

@@ -11,6 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { CHROME } from '../../../scripts/browser.mjs'
 import { PRELUDE } from './prelude'
 import blitExt from './shaders/blit_ext.wgsl?raw'
+import blitTex from './shaders/blit_tex.wgsl?raw'
 import buzzTap from './shaders/buzz_tap.wgsl?raw'
 import cable from './shaders/cable.wgsl?raw'
 import camera from './shaders/camera.wgsl?raw'
@@ -52,6 +53,7 @@ import { join } from 'node:path'
 
 const SHADERS: Record<string, string> = {
   blit_ext: blitExt,
+  blit_tex: blitTex,
   buzz_tap: buzzTap,
   cable,
   camera,

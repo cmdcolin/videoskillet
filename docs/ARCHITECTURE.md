@@ -104,6 +104,15 @@ to have the method, the session must not carry `#vidbitmap`, and the browser
 must not be Firefox. Firefox stays on `VideoPump`'s bitmap path, which is the
 path measured there, unless the session carries `#vidext`.
 
+The frame ring (`framering.ts`, `blit_tex.wgsl`) is input staging too, and it is
+made by the first `armRewind` or `rewind`. Thirty times a second it copies slot
+A's texture into the next of sixty textures at 768 on the long edge, which is
+two seconds of picture in about 80 MB. `rewind` makes compose read one of those
+textures in place of the slot's for a while, so a beat jumps the picture back
+without a seek on the `<video>`, whose cost is a decode from the previous
+keyframe (`scripts/loopseek.mjs`). The ring keeps recording the live picture
+under a rewind, and the clip and its sound run on.
+
 The split matters: **encode** builds the waveform, **channel/timebase** damage
 it, **enhancer/sync/decode** is the receiver trying to make sense of the damage.
 An effect belongs in the stage that physically causes it. `enhancer` is an

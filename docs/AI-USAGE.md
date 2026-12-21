@@ -99,9 +99,14 @@ The agent has four ways to drive the tab:
   the board's own and stay until another patch goes in or every pin is pulled.
   `describe().rig` names the patch whose rig is on, and `rig=zebra` in a link
   opens on it. A pin in the Ring column waits for `strike()`, as an Envelope pin
-  does. The pin matrix also plays from a MIDI controller after you press
-  **Connect MIDI**. Pads from C2 toggle the cells in reading order, CC 0 to 3
-  set the first four rates, and CC 4 sets the depth.
+  does. `pins.rewind('kick', 2)` jumps the picture two sixteenths back on every
+  kick of a loop played from its score and plays on from there, while the clip
+  and the sound run on. The voice is `kick`, `backbeat` or `hat`,
+  `{ repeats: 4 }` plays the stretch four times, `{ reverse: true }` plays it
+  backwards, and `rewind(null)` turns it off. The pin matrix also plays from a
+  MIDI controller after you press **Connect MIDI**. Pads from C2 toggle the
+  cells in reading order, CC 0 to 3 set the first four rates, and CC 4 sets the
+  depth.
 
   `vfLab.steps` writes the Steps loop on any experiment: a bar of sixteenths for
   each of kick, clap, hat and acid, repeated for four bars at 136 BPM.

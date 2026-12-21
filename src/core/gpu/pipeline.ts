@@ -68,6 +68,7 @@ import {
 import { designFilterBank, FILTER_KEYS } from './filterbank'
 import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
+import { FrameRing } from './framering'
 import { FrameStore } from './framestore'
 import { buildOsdRom } from './osdfont'
 import {
@@ -142,6 +143,7 @@ import type { Gpu, RenderTarget } from './context'
 import type { DestroyOptions, EngineApi } from './engineapi'
 import type { FeedSource } from './feedgates'
 import type { FrameSink } from './frameread'
+import type { Rewind } from './framering'
 import type { StoreFrame } from './framestore'
 import type { ParamName } from './prelude'
 import type { FrozenKind, RenderHealth } from './renderloop'
@@ -673,6 +675,10 @@ export class Engine implements EngineApi {
   // importExternalTexture and still reject `texture_external` in a shader
   // module: Firefox Nightly on Linux does, with its pref on.
   private blitFitPl: GPUComputePipeline | null = null
+  // Slot A's recent frames, made by the first `armRewind` or `rewind`, and
+  // whether compose is reading one of them.
+  private ring: FrameRing | null = null
+  private ringShown = false
   private blitCropPl: GPUComputePipeline | null = null
   private sources: Sources
   private inputTex: GPUTexture
@@ -1930,6 +1936,20 @@ export class Engine implements EngineApi {
     return this.sources.bEnabled
   }
 
+  // Starts keeping slot A's last two seconds of picture (framering.ts), which
+  // takes about 80 MB on the GPU until the engine is destroyed.
+  armRewind(): void {
+    this.ring ??= new FrameRing(this.gpu.device, this.linearSamp)
+  }
+
+  // Jumps slot A's picture back `seconds` and plays from there, then returns
+  // to the live picture. The clip and its sound play on underneath. The first
+  // call arms the ring and shows nothing, since no frames are recorded yet.
+  rewind(r: Rewind): void {
+    this.armRewind()
+    this.ring?.clock.play(this.now(), r)
+  }
+
   // One direct-path video blit: import the decoder's frame and sample it into
   // the slot texture. The bind group is per-frame by nature — an external
   // texture is only valid for the task that imported it — which is the pattern
@@ -1960,13 +1980,13 @@ export class Engine implements EngineApi {
   }
 
   // Slot A's view is the only binding that changes when its raster resizes.
-  private makeComposeBg(): GPUBindGroup {
+  private makeComposeBg(viewA = this.sources.viewA()): GPUBindGroup {
     return this.gpu.device.createBindGroup({
       label: 'compose',
       layout: this.composePl.getBindGroupLayout(0),
       entries: [
         { binding: 0, resource: { buffer: this.paramsBuf } },
-        { binding: 1, resource: this.sources.viewA() },
+        { binding: 1, resource: viewA },
         { binding: 2, resource: lightView(this.faceTex) },
         { binding: 3, resource: this.linearSamp },
         { binding: 4, resource: this.inputTex.createView() },
@@ -2107,6 +2127,7 @@ export class Engine implements EngineApi {
       this.copyCanvas?.context.unconfigure()
       this.copyCanvas = null
       this.pump.destroy()
+      this.ring?.destroy()
       this.sources.destroy()
       // The audio graph is not the device's, so nothing above releases it — and
       // a mic left open keeps the browser's recording indicator lit long after
@@ -3205,6 +3226,13 @@ export class Engine implements EngineApi {
         ACTIVE_WIDTH,
         ACTIVE_HEIGHT,
       )
+    if (this.ring !== null) {
+      const [w, h] = this.sources.sizeA
+      const old = this.ring.step(enc, this.sources.viewA(), w, h, this.now())
+      if (old !== null || this.ringShown)
+        this.composePass.bg = this.makeComposeBg(old ?? undefined)
+      this.ringShown = old !== null
+    }
     // An engaged feed sits between its encoder and the buffer downstream
     // passes read, so the encoder detours through the compB scratch.
     this.encodeCompositePass.bg =

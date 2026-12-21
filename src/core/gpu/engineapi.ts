@@ -45,6 +45,7 @@ import type { StabPlan } from '../signal/stab'
 import type { CameraSink } from './cameraread'
 import type { TvDisplay } from './captionrom'
 import type { FrameSink } from './frameread'
+import type { Rewind } from './framering'
 import type { FrozenKind, RenderHealth } from './renderloop'
 import type { PullOpener, Relay, WrapHealth } from './videopump'
 
@@ -212,6 +213,11 @@ export interface EngineApi {
   // next one runs, and a flag on a slot list that presets and undo rewrite
   // wholesale could not.
   fireMod: (id?: number, level?: number) => void
+  // Slot A's last two seconds of picture, kept on the GPU (framering.ts).
+  // `armRewind` starts keeping them, and `rewind` jumps the picture back and
+  // plays from there while the clip runs on underneath.
+  armRewind: () => void
+  rewind: (r: Rewind) => void
   // A one-shot preset played over the board as it is: its settings and
   // envelopes last until the envelopes settle, and the board keeps nothing.
   playShot: (plan: ShotPlan) => void
