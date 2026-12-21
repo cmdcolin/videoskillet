@@ -170,7 +170,9 @@ describe('css modules', () => {
   // decision the app no longer makes.
   it('declares no token nothing reads', () => {
     // tokens.css is shared with bender and read by the site as well, so the
-    // site's sheets and pages count as readers of it.
+    // site's sheets and pages count as readers of it. So do the package's own
+    // sheets, which the site's layouts inline: site.css is the only reader of
+    // the reading scale's largest steps.
     const theme = [
       join(SRC, 'theme.css'),
       join(SRC, '..', 'node_modules/skillet-shared/dist/tokens.css'),
@@ -193,6 +195,12 @@ describe('css modules', () => {
       ...files.map(f => readFileSync(f, 'utf8')),
       ...[...sheetPaths()].map(p => readFileSync(p, 'utf8')),
       ...siteFiles().map(f => readFileSync(f, 'utf8')),
+      ...['base.css', 'footer.css', 'site.css'].map(f =>
+        readFileSync(
+          join(SRC, '..', 'node_modules/skillet-shared/css', f),
+          'utf8',
+        ),
+      ),
     ].join('\n')
 
     const uses = new Set(
