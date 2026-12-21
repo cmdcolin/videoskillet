@@ -4,7 +4,14 @@ import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear, wobble } from '../looks'
+import {
+  LOOP_LETS_GO,
+  TUBE_CAMERA,
+  WEAK_SUPPLY,
+  WORN_TAPE,
+  wear,
+  wobble,
+} from '../looks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 
@@ -72,7 +79,7 @@ const SWIRL: Look = {
     chromaGain: 1.35,
     crtSat: 1.15,
   },
-  mod: [COIL_THROWS, SUPPLY_SLUMPS],
+  mod: [COIL_THROWS, SUPPLY_SLUMPS, LOOP_LETS_GO],
 }
 
 // The camera's image orthicon rings every highlight with dark, so the loop
@@ -100,7 +107,7 @@ const COMBED: Look = {
     chromaGain: 1.5,
     crtSat: 1.3,
   },
-  mod: [COIL_THROWS, SUPPLY_SLUMPS],
+  mod: [COIL_THROWS, SUPPLY_SLUMPS, LOOP_LETS_GO],
 }
 
 const OVER: readonly { slug: string; name: string; look: Look }[] = [

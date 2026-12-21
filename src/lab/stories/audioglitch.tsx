@@ -13,7 +13,7 @@ import {
   writeParam,
 } from '../hashParams'
 import styles from '../lab.module.css'
-import { wear, wobble } from '../looks'
+import { FAILING_SET, LOOP_LETS_GO, wear, wobble } from '../looks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
@@ -40,12 +40,16 @@ interface Patch {
   fix?: { name: string; patch: Look['patch'] }
 }
 
+// The amplifier draws on the set's own supply, so a kick pulls the raster over.
+const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
+
 const PATCHES: readonly Patch[] = [
   {
     slug: 'supply',
     name: 'power supply',
     look: {
       patch: {
+        ...FAILING_SET,
         audioRoll: 5,
         audioTear: 130,
         audioLoad: 2.2,
@@ -91,6 +95,7 @@ const PATCHES: readonly Patch[] = [
     name: 'deflection',
     look: {
       patch: {
+        ...FAILING_SET,
         audioBendUs: 25,
         audioHueDeg: 90,
         chromaGain: 1.8,
@@ -118,8 +123,11 @@ const PATCHES: readonly Patch[] = [
     slug: 'subcarrier',
     name: 'subcarrier',
     look: {
-      patch: { chromaGain: 2.6, crtSat: 1.6, killThresh: 0 },
-      mod: [wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200])],
+      patch: { ...FAILING_SET, chromaGain: 2.6, crtSat: 1.6, killThresh: 0 },
+      mod: [
+        SUPPLY_SLUMPS,
+        wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200]),
+      ],
     },
     x: {
       key: 'scDetuneKHz',
@@ -144,6 +152,7 @@ const PATCHES: readonly Patch[] = [
     name: 'scrambler',
     look: {
       patch: {
+        ...FAILING_SET,
         chromaGain: 2.4,
         crtSat: 1.5,
         killThresh: 0,
@@ -152,7 +161,7 @@ const PATCHES: readonly Patch[] = [
         hHold: 0.3,
         scrambleMode: SUPPRESSED_SYNC,
       },
-      mod: [wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+      mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
     },
     x: {
       key: 'scramble',
@@ -215,7 +224,15 @@ const PATCHES: readonly Patch[] = [
     slug: 'cable',
     name: 'video cable',
     look: {
-      patch: { audioIre: 40, chromaGain: 1.8, crtSat: 1.3 },
+      patch: {
+        ...FAILING_SET,
+        syncSlicer: 0,
+        agc: 0,
+        audioIre: 40,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+      mod: [SUPPLY_SLUMPS],
     },
     x: {
       key: 'audioIre',
@@ -238,8 +255,9 @@ const PATCHES: readonly Patch[] = [
     slug: 'height',
     name: 'picture height',
     look: {
-      patch: { chromaGain: 1.6, crtSat: 1.3 },
+      patch: { ...FAILING_SET, chromaGain: 1.6, crtSat: 1.3 },
       mod: [
+        SUPPLY_SLUMPS,
         wobble(1, 'vSize', 'hit', 1, -0.5, [0.3, 1]),
         wobble(2, 'vFold', 'hit', 1, 0.4, [0, 1]),
       ],
@@ -268,12 +286,14 @@ const PATCHES: readonly Patch[] = [
     name: 'ghost',
     look: {
       patch: {
+        ...FAILING_SET,
         ghostDelayUs: 6,
         ghostGain: 0.15,
         chromaGain: 1.8,
         crtSat: 1.3,
       },
       mod: [
+        SUPPLY_SLUMPS,
         wobble(1, 'ghostGain', 'hit', 1, 0.4, [-1, 1]),
         wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
       ],
@@ -301,6 +321,8 @@ const PATCHES: readonly Patch[] = [
     name: 'camera loop',
     look: {
       patch: {
+        ...FAILING_SET,
+        hvSagUs: 4,
         fbMix: 0.55,
         fbZoom: 1.02,
         fbRotateDeg: 0.3,
@@ -309,6 +331,8 @@ const PATCHES: readonly Patch[] = [
         crtSat: 1.2,
       },
       mod: [
+        SUPPLY_SLUMPS,
+        LOOP_LETS_GO,
         wobble(1, 'fbZoom', 'hit', 1, 0.3, [1, 1.3]),
         wobble(2, 'fbRotateDeg', 'hit', 1, 0.1, [-10, 10]),
       ],

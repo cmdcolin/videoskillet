@@ -97,6 +97,29 @@
         },
       ]
 
+      // The picture comes off a worn tape onto a set whose supply sags under bright
+      // picture, so no fault runs over a clean signal.
+      const FAILING_SET = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+        hvRing: 0.6,
+        abl: 0.6,
+        agc: 0.6,
+        syncSlicer: 2,
+        hHold: 0.25,
+        hvSagUs: 5,
+      }
+
       // Every control a patch sets, at rest, so a change of patch takes the
       // last one out.
       const CLEAR = {
@@ -120,6 +143,24 @@
         cfbDelayUs: 0.15,
         cfbReturn: 0,
         cfbGenlock: 0,
+        synthDirt: 0,
+        colorUnderMix: 0,
+        chromaNoiseIre: 0,
+        underJitterDeg: 0,
+        lumaMHz: 4.2,
+        demodMHz: 0.6,
+        tbWowNs: 0,
+        headSwitchNoise: 0,
+        headSwitchShiftUs: 0,
+        dropoutRate: 0,
+        dropoutLenUs: 5,
+        killThresh: 2,
+        hvRing: 0.5,
+        abl: 0,
+        agc: 0,
+        syncSlicer: 0,
+        hHold: 0.35,
+        hvSagUs: 0,
       }
 
       // Each patch is the whole picture, and the stick plays two of its knobs:
@@ -127,10 +168,20 @@
       const PATCHES = [
         {
           name: 'sway',
-          patch: { ...VIVID, synthDriftPct: 3, synthJitterUs: 8 },
+          patch: {
+            ...VIVID,
+            ...FAILING_SET,
+            hvSagUs: 6,
+            syncSlicer: 0,
+            hHold: 0.35,
+            agc: 0,
+            synthDriftPct: 6,
+            synthJitterUs: 8,
+            chromaGain: 1.8,
+          },
           across: { key: 'synthAHz', min: 30, max: 240, log: true },
           up: { key: 'synthDelayUs', min: 2, max: 12 },
-          loop: true,
+          loop: false,
         },
         {
           name: 'torn bands',
@@ -150,9 +201,11 @@
           name: 'lost sync',
           patch: {
             ...VIVID,
+            ...FAILING_SET,
             synthShape: 2,
             synthJitterUs: 20,
-            synthDriftPct: 3,
+            synthDriftPct: 2,
+            synthDirt: 0.7,
           },
           across: { key: 'synthAHz', min: 120, max: 600, log: true },
           up: { key: 'synthSyncIre', min: 22, max: 36 },
@@ -188,6 +241,8 @@
           name: 'oil slick',
           patch: {
             ...VIVID,
+            ...FAILING_SET,
+            hvSagUs: 10,
             chromaGain: 2.6,
             crtSat: 1.5,
             synthCvSrc: 1,

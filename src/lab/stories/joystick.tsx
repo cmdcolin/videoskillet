@@ -7,7 +7,7 @@ import { createGestureLoop } from '../gestureLoop'
 import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK, wear } from '../looks'
+import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
 import { useHashState } from '../useHashState'
 
@@ -53,16 +53,27 @@ const LOOP = { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.11 }
 // patch, and nothing on the screen is a shape the stick moves around.
 const PATCHES: readonly SynthPatch[] = [
   // An oscillator at a few times field rate sweeps a delay line in A's cable,
-  // so the picture sways down the frame and its hue turns with the sway.
+  // so the picture sways down the frame and its hue turns with the sway. The set
+  // keeps a plain sync circuit here, because a slower one straightens the sway.
   {
     slug: 'sway',
     label: 'sway',
     knobs: ['bends', 'swing'],
     hint: 'Across sets how many bends run down the picture, and up sets how far they swing.',
-    patch: { ...VIVID, synthDriftPct: 3, synthJitterUs: 8 },
+    patch: {
+      ...VIVID,
+      ...FAILING_SET,
+      hvSagUs: 6,
+      syncSlicer: 0,
+      hHold: 0.35,
+      agc: 0,
+      synthDriftPct: 6,
+      synthJitterUs: 8,
+      chromaGain: 1.8,
+    },
     across: { key: 'synthAHz', min: 30, max: 240, log: true },
     up: { key: 'synthDelayUs', min: 2, max: 12 },
-    loop: true,
+    loop: false,
   },
   // A ramp near twice line rate against a second ramp near line rate, through
   // the comparator, steps the delay line between two values, so the picture
@@ -93,7 +104,14 @@ const PATCHES: readonly SynthPatch[] = [
     label: 'lost sync',
     knobs: ['tears', 'depth'],
     hint: 'Across sets how many tears run down the picture, and up sets how deep the synth cuts into sync.',
-    patch: { ...VIVID, synthShape: 2, synthJitterUs: 20, synthDriftPct: 3 },
+    patch: {
+      ...VIVID,
+      ...FAILING_SET,
+      synthShape: 2,
+      synthJitterUs: 20,
+      synthDriftPct: 2,
+      synthDirt: 0.7,
+    },
     across: { key: 'synthAHz', min: 120, max: 600, log: true },
     up: { key: 'synthSyncIre', min: 22, max: 36 },
     loop: false,
@@ -148,6 +166,8 @@ const PATCHES: readonly SynthPatch[] = [
     hint: 'Across sets how far the bright parts slide and how often their colour runs round the rainbow, and up turns the bright parts down so their colour shows.',
     patch: {
       ...VIVID,
+      ...FAILING_SET,
+      hvSagUs: 10,
       chromaGain: 2.6,
       crtSat: 1.5,
       synthCvSrc: 1,

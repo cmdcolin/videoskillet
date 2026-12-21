@@ -11,7 +11,14 @@ import {
 } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear, wobble } from '../looks'
+import {
+  STEADY_TAPE,
+  TUBE_CAMERA,
+  WEAK_SUPPLY,
+  WORN_TAPE,
+  wear,
+  wobble,
+} from '../looks'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -69,73 +76,108 @@ const LENS = {
   fbVign: 0.4,
 } as const
 
-// Only the loop's colour goes round, over live brightness, so the picture
-// stays sharp and a moving subject drags its colour behind it. A delay of one
-// and a half subcarrier cycles lands the lap back on the live hue, because the
-// frame's own half turn makes up the rest.
+// Only the loop's colour goes round, just under unity, so it hangs in the air
+// while the live brightness holds the subject. A delay of one and a half
+// subcarrier cycles lands each lap back on the live hue.
 const COLOUR_TRAILS: Look = {
   patch: {
+    ...STEADY_TAPE,
+    noiseIre: 1,
+    hvSagUs: 11,
     cfbMix: 0.95,
-    cfbGain: 1,
+    cfbGain: 1.04,
     cfbDelayUs: 0.419,
     cfbReturn: 1,
-    cfbLines: 2,
+    cfbLines: -4,
     cfbGenlock: 1,
-    chromaGain: 1.35,
-    crtSat: 1.15,
+    chromaGain: 1.9,
+    crtSat: 1.3,
   },
 }
 
-// The frame store grabs a frame and holds it, and each grab lands a few lines
-// lower, so the subject leaves a short ladder of still copies that fade.
+// The frame store grabs a frame and holds it, and each grab lands further down,
+// so the subject leaves a ladder of still copies. The tape sticks to its drum
+// and jumps, so every copy is torn in a different place.
 const FROZEN_GHOSTS: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
     ...IN_STEP,
-    cfbMix: 0.65,
-    cfbGain: 0.95,
-    cfbHold: 10,
-    cfbLines: 6,
-    chromaGain: 1.3,
+    noiseIre: 1,
+    chromaNoiseIre: 2,
+    underJitterDeg: 1.5,
+    dropoutRate: 6,
+    tbStickNs: 1800,
+    hvSagUs: 8,
+    cfbMix: 0.8,
+    cfbGain: 1,
+    cfbHold: 14,
+    cfbLines: 14,
+    chromaGain: 1.7,
   },
 }
 
 // A pickup tube on the camera loop: highlights charge its target past what one
-// field reads, so a moving light drains over several fields, and the camera
-// sits a little low, so each lap carries the tails upward.
+// field reads, so a moving light drains over several fields. The camera sits low
+// and to one side, so each lap carries the tails up and across.
 const COMET_TAILS: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    ...TUBE_CAMERA,
     ...LENS,
-    fbMix: 0.7,
-    fbGain: 1.1,
+    crtSat: 1.15,
+    hvSagUs: 5,
+    fbMix: 0.74,
+    fbGain: 1.15,
     fbZoom: 1,
-    fbShiftY: 0.005,
-    fbComet: 0.6,
-    fbLag: 0.3,
+    fbShiftX: -0.01,
+    fbShiftY: 0.01,
+    fbComet: 0.8,
+    chromaGain: 1.05,
   },
 }
 
-// The camera on the loop is tilted a third of a degree and framed a little
-// wide, so every echo turns and grows past the one before.
+// The camera on the loop is tilted a degree and framed wide, so every echo turns
+// and grows past the one before. Its orthicon rings the echoes with dark, which
+// splits them into streaks that burn away from the subject.
 const TURNING_PICTURE: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    ...TUBE_CAMERA,
     ...LENS,
-    fbMix: 0.65,
+    crtSat: 1.15,
+    hvSagUs: 5,
+    fbMix: 0.74,
     fbGain: 1.15,
-    fbZoom: 1.006,
-    fbRotateDeg: 0.35,
+    fbZoom: 1.02,
+    fbRotateDeg: 1.2,
+    fbShiftX: -0.01,
+    fbHalo: 0.6,
+    chromaGain: 1.2,
   },
 }
 
-// The frame store's peak hold keeps the bright parts of the picture and lets
-// them fade, and each lap lifts them two lines, so highlights smear upward.
+// The frame store's peak hold keeps the bright parts of the picture, and each lap
+// lifts them four lines, so highlights smear upward and each dropout climbs in a
+// ladder. Colour changes sign from line to line, so a lift by an odd number of
+// lines would cancel it.
 const SMEARED_HIGHLIGHTS: Look = {
   patch: {
+    ...WEAK_SUPPLY,
     ...IN_STEP,
+    noiseIre: 2,
+    headSwitchNoise: 0.8,
+    dropoutRate: 8,
+    dropoutLenUs: 9,
+    hvSagUs: 11,
     cfbMix: 0.85,
     cfbGain: 1,
-    cfbTrail: 0.9,
-    cfbLines: -2,
-    chromaGain: 1.3,
+    cfbTrail: 0.92,
+    cfbLines: -4,
+    chromaGain: 1.6,
+    crtSat: 1.3,
   },
 }
 
@@ -233,14 +275,14 @@ const PATCHES: readonly {
       high: 'drifts down',
       min: -6,
       max: 6,
-      step: 1,
+      step: 2,
     },
     y: {
       key: 'cfbGain',
       low: 'short trails',
       high: 'long trails',
       min: 0.85,
-      max: 1.02,
+      max: 1.3,
       step: 0.01,
     },
     hits: [SLAM_THE_GAIN],
@@ -253,16 +295,16 @@ const PATCHES: readonly {
       key: 'fbRotateDeg',
       low: 'turns left',
       high: 'turns right',
-      min: -0.8,
-      max: 0.8,
+      min: -2,
+      max: 2,
       step: 0.01,
     },
     y: {
       key: 'fbZoom',
       low: 'draws in',
       high: 'spreads out',
-      min: 0.99,
-      max: 1.02,
+      min: 0.98,
+      max: 1.03,
       step: 0.001,
     },
     hits: [
@@ -290,7 +332,7 @@ const PATCHES: readonly {
       high: 'smears rise',
       min: 6,
       max: -6,
-      step: 1,
+      step: 2,
     },
     hits: [knockTheDelay(13, 2, 0.03)],
   },
@@ -360,7 +402,7 @@ const loopKnockedOpen = ({ fbRotateDeg }: Controls) => ({
 })
 
 const colourSurge = () => ({
-  cfbGain: 1.25,
+  cfbGain: 1.45,
   cfbLines: either() * between(3, 6),
 })
 

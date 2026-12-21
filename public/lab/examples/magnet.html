@@ -143,6 +143,19 @@
         },
       ]
 
+      // A kick opens the camera's fader, so the bare picture lurches out of its loop
+      // and the trails grow back over it before the next one. Left closed, a loop
+      // churns between kicks and hides them.
+      const LOOP_LETS_GO = {
+        id: 4,
+        target: 'fbMix',
+        source: 'hit',
+        rateHz: 1,
+        depth: -0.55,
+        min: 0,
+        max: 1,
+      }
+
       const OVER = [
         {
           // The mask keeps most of the field, so the colours stay wherever the
@@ -165,7 +178,7 @@
           // A camera films the screen, so each lap drags the last one the same
           // small step round the magnet.
           name: 'colour swirl',
-          mod: kicked('magPull', 0.32, [0, 0.5]),
+          mod: [...kicked('magPull', 0.32, [0, 0.5]), LOOP_LETS_GO],
           patch: {
             ...WORN_TAPE,
             ...WEAK_SUPPLY,
@@ -192,7 +205,7 @@
           // The camera's image orthicon rings every highlight with dark, so
           // the loop grows stripes and the magnet combs them round itself.
           name: 'zebra stripes',
-          mod: kicked('magPull', 0.32, [0, 0.5]),
+          mod: [...kicked('magPull', 0.32, [0, 0.5]), LOOP_LETS_GO],
           patch: {
             ...WORN_TAPE,
             ...WEAK_SUPPLY,

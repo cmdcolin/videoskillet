@@ -19,6 +19,7 @@ import type { Story } from '../story'
 
 // What a loop on a worn tape and a weak supply sets besides the loop itself.
 const FAILING_MACHINE = [
+  'tbStickNs',
   'abl',
   'agc',
   'chromaNoiseIre',
@@ -52,7 +53,14 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'joystick',
-    owns: ['synth*', 'cfb*', 'chromaGain', 'crtSat', 'noiseIre'],
+    owns: [
+      'synth*',
+      'cfb*',
+      'chromaGain',
+      'crtSat',
+      'noiseIre',
+      ...FAILING_MACHINE,
+    ],
     name: 'Video synth joystick',
     group: 'Studio equipment',
     Panel: JoystickPanel,
@@ -60,7 +68,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'camera',
-    owns: ['fb*', 'chromaGain', 'crtSat', 'tintDeg'],
+    owns: ['fb*', 'chromaGain', 'crtSat', 'tintDeg', ...FAILING_MACHINE],
     name: 'Camera on the monitor',
     group: 'Studio equipment',
     Panel: CameraPanel,
@@ -179,7 +187,9 @@ export const STORIES: readonly Story[] = [
     id: 'audioglitch',
     playsSound: true,
     owns: [
+      ...FAILING_MACHINE,
       'audio*',
+      'mag*',
       'cfb*',
       'fb*',
       'accLagLines',

@@ -5,7 +5,7 @@ import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, either } from '../jolt'
 import styles from '../lab.module.css'
-import { wear } from '../looks'
+import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear } from '../looks'
 import { useHashState } from '../useHashState'
 
 import type { Controls } from '../../core/controls'
@@ -17,19 +17,23 @@ import type { KeyboardEvent, PointerEvent } from 'react'
 // picture. The fader keeps most of the live picture in the mix, so the loop
 // leaves ghosts behind what moves and the subject stays on screen. The
 // monitor's tint knob is a little off, so each older ghost is a little warmer,
-// and the tube's lag smears what moves.
+// and the tube's lag smears what moves. The monitor's supply sags under bright
+// picture and the camera films the sag, so the ghosts streak off sideways.
 const CAMERA_ON_MONITOR: Partial<Controls> = {
-  fbMix: 0.58,
+  ...WORN_TAPE,
+  ...WEAK_SUPPLY,
+  ...TUBE_CAMERA,
+  hvSagUs: 6,
+  fbMix: 0.67,
   fbGain: 1.03,
   fbZoom: 1.01,
   fbRotateDeg: 0.3,
   fbFocus: 0.95,
-  fbLag: 0.2,
   fbKnee: 0.45,
   fbBlack: 0.03,
   tintDeg: -4,
   chromaGain: 1.1,
-  crtSat: 1.1,
+  crtSat: 1.15,
 }
 
 const REST_TURN = CAMERA_ON_MONITOR.fbRotateDeg ?? 0

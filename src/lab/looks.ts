@@ -72,6 +72,26 @@ export const TUBE_CAMERA = {
   scanBloom: 0.4,
 }
 
+// The two together, for a fault that runs once through the set.
+export const FAILING_SET = { ...WORN_TAPE, ...WEAK_SUPPLY, hvSagUs: 5 }
+
+// Damage a colour loop can take. A tape's timing faults turn the hue of each
+// line, and a colour loop adds that up lap after lap into rainbow rows. The sag
+// bends the picture after its colour is decoded, so the hue stays put.
+export const STEADY_TAPE = {
+  noiseIre: 2,
+  dropoutRate: 7,
+  dropoutLenUs: 9,
+  hvRing: 0.6,
+  abl: 0.6,
+  killThresh: 0,
+}
+
+// A kick opens the camera's fader, so the bare picture lurches out of its loop
+// and the trails grow back over it before the next one. Left closed, a loop
+// churns between kicks and hides them.
+export const LOOP_LETS_GO = wobble(4, 'fbMix', 'hit', 1, -0.55, [0, 1])
+
 const COLOUR_LOOP = {
   cfbMix: 0.88,
   cfbLines: 2,

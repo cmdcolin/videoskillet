@@ -380,6 +380,8 @@ describe('the session', () => {
     await settled()
     fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
     lab.engine?.applyControls({ bHPosUs: 12 })
+    const fbComet = lab.engine?.getControls().fbComet
+    expect(fbComet).toBeGreaterThan(0)
     flushParams()
     const link = location.hash
     first.unmount()
@@ -391,14 +393,14 @@ describe('the session', () => {
     const board = lab.engine.getControls()
     expect(board.bKey).toBe(1)
     expect(board.bHPosUs).toBe(12)
-    expect(board.fbComet).toBe(0.6)
+    expect(board.fbComet).toBe(fbComet)
     expect(onTheSet()).toMatch(/B\s*ribbon/)
     navigate(
       screen.getByRole('link', { name: 'Chroma key' }).getAttribute('href') ??
         '',
     )
     await settled()
-    expect(lab.engine.getControls().fbComet).toBe(0.6)
+    expect(lab.engine.getControls().fbComet).toBe(fbComet)
     expect(lab.engine.getControls().bKey).toBe(1)
   })
 

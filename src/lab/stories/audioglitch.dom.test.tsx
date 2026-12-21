@@ -236,7 +236,7 @@ describe('the pad', () => {
     expect(engine.getControls().fbMix).toBeGreaterThan(0)
     fireEvent.click(view.getByRole('radio', { name: 'video cable' }))
     expect(engine.getControls()).toMatchObject({ fbMix: 0, audioIre: 40 })
-    expect(engine.getModSlots()).toEqual([])
+    expect(engine.getModSlots().map(m => m.target)).toEqual(['hvSagUs'])
   })
 
   test('goes back to rest when another patch is picked', () => {

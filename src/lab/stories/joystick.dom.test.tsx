@@ -65,7 +65,7 @@ describe('the video synth joystick', () => {
     expect(c.synthAHz).toBeCloseTo(30 * Math.sqrt(8))
     expect(c.synthDelayUs).toBeCloseTo(7)
     expect(c.synthBSrc).toBe(0)
-    expect(c.cfbMix).toBeGreaterThan(0.8)
+    expect(c.hvSagUs).toBeGreaterThan(0)
   })
 
   test('turns the two knobs wherever the picture is grabbed and dragged', () => {

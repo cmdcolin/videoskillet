@@ -65,18 +65,53 @@
 
       // A tube camera pointed at its own monitor. The fader keeps most of the
       // live picture, and the tint knob is a little off.
+      const WORN_TAPE = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+      }
+
+      const WEAK_SUPPLY = {
+        hvRing: 0.6,
+        abl: 0.6,
+        agc: 0.6,
+        syncSlicer: 2,
+        hHold: 0.25,
+        killThresh: 0,
+      }
+
+      const TUBE_CAMERA = {
+        fbLag: 0.5,
+        fbComet: 0.5,
+        crtBloom: 0.5,
+        crtHalation: 0.4,
+        scanBloom: 0.4,
+      }
+
       const START = {
-        fbMix: 0.58,
+        ...WORN_TAPE,
+        ...WEAK_SUPPLY,
+        ...TUBE_CAMERA,
+        hvSagUs: 6,
+        fbMix: 0.67,
         fbGain: 1.03,
         fbZoom: 1.01,
         fbRotateDeg: 0.3,
         fbFocus: 0.95,
-        fbLag: 0.2,
         fbKnee: 0.45,
         fbBlack: 0.03,
         tintDeg: -4,
         chromaGain: 1.1,
-        crtSat: 1.1,
+        crtSat: 1.15,
       }
 
       // The head's travel: a pan in screen widths per lap, a turn in degrees.
