@@ -17,10 +17,35 @@ import { VhsPanel } from './vhs'
 
 import type { Story } from '../story'
 
+// What a loop on a worn tape and a weak supply sets besides the loop itself.
+const FAILING_MACHINE = [
+  'abl',
+  'agc',
+  'chromaNoiseIre',
+  'colorUnderMix',
+  'crtBloom',
+  'crtHalation',
+  'demodMHz',
+  'dropoutLenUs',
+  'dropoutRate',
+  'hHold',
+  'headSwitchNoise',
+  'headSwitchShiftUs',
+  'hvRing',
+  'hvSagUs',
+  'killThresh',
+  'lumaMHz',
+  'noiseIre',
+  'scanBloom',
+  'syncSlicer',
+  'tbWowNs',
+  'underJitterDeg',
+] as const
+
 export const STORIES: readonly Story[] = [
   {
     id: 'feedback',
-    owns: ['cfb*', 'fb*', 'chromaGain', 'crtSat'],
+    owns: ['cfb*', 'fb*', 'chromaGain', 'crtSat', ...FAILING_MACHINE],
     name: 'Video feedback',
     group: 'Studio equipment',
     Panel: FeedbackPanel,
@@ -284,7 +309,14 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'magnet',
-    owns: ['mag*', 'degauss', 'fb*', 'chromaGain', 'crtSat'],
+    owns: [
+      'mag*',
+      'degauss',
+      'fb*',
+      'chromaGain',
+      'crtSat',
+      ...FAILING_MACHINE,
+    ],
     name: 'Magnet on the glass',
     group: 'Inside the TV',
     Panel: MagnetPanel,

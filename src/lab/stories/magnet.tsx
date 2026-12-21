@@ -4,7 +4,7 @@ import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { wear, wobble } from '../looks'
+import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear, wobble } from '../looks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 
@@ -25,10 +25,18 @@ const COIL_AGAINST = wobble(1, 'magField', 'hit', 1, -0.4, [-2, 2])
 // In a loop the field is weak, so there a kick throws the whole picture round.
 const COIL_THROWS = wobble(1, 'magPull', 'hit', 1, 0.32, [0, 0.5])
 
+// The bass draws on the same supply as the picture, so each kick pulls it down
+// and the raster heaves sideways.
+const SUPPLY_SLUMPS = wobble(2, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
+
 // On the bare picture the mask keeps most of the field, so the colours stay
-// wherever the magnet has been.
+// wherever the magnet has been. The tape's grain and dropouts bend round the
+// magnet with the picture, like filings.
 const BARE: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    hvSagUs: 4,
     magPull: 0.12,
     magStain: 1.8,
     magReach: 0.28,
@@ -36,50 +44,63 @@ const BARE: Look = {
     chromaGain: 1.4,
     crtSat: 1.2,
   },
-  mod: [COIL_AGAINST],
+  mod: [COIL_AGAINST, SUPPLY_SLUMPS],
 }
 
-// A camera films the screen and its colour is turned up, so each lap drags the
-// last one the same small step round the magnet and the trails swirl. The mask
-// keeps nothing here, because a stain would go round too and turn grey.
+// A camera films the screen, so each lap drags the last one the same small step
+// round the magnet and the trails swirl. The mask keeps nothing here, because a
+// stain would go round too and turn grey.
 const SWIRL: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    ...TUBE_CAMERA,
+    hvSagUs: 6,
+    noiseIre: 2,
+    chromaNoiseIre: 5,
     magPull: 0.02,
     magStain: 0,
     magReach: 0.2,
     fbMix: 0.72,
     fbGain: 1.15,
     fbZoom: 1.003,
+    fbShiftX: -0.012,
     fbFocus: 0.3,
     fbBlack: 0.05,
-    fbKnee: 0.6,
+    fbKnee: 0.9,
     fbVign: 0.3,
-    chromaGain: 1.7,
-    crtSat: 1.3,
+    chromaGain: 1.35,
+    crtSat: 1.15,
   },
-  mod: [COIL_THROWS],
+  mod: [COIL_THROWS, SUPPLY_SLUMPS],
 }
 
 // The camera's image orthicon rings every highlight with dark, so the loop
-// grows stripes, and the magnet combs them round itself like a fingerprint.
+// grows stripes. The magnet combs them round itself, and each bright stripe
+// drags its own lines on the weak supply.
 const COMBED: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    hvSagUs: 4,
+    fbLag: 0.3,
+    crtBloom: 0.5,
     magPull: 0.012,
     magStain: 0.1,
     magReach: 0.2,
     fbMix: 0.5,
-    fbGain: 1.35,
+    fbGain: 1.25,
     fbZoom: 1.004,
-    fbFocus: 2,
+    fbFocus: 3,
     fbBlack: 0.04,
-    fbKnee: 0.7,
+    fbKnee: 1,
     fbVign: 0.2,
-    fbHalo: 1.6,
+    fbHalo: 1.4,
     fbHaloPx: 16,
-    chromaGain: 1.7,
+    chromaGain: 1.5,
     crtSat: 1.3,
   },
-  mod: [COIL_THROWS],
+  mod: [COIL_THROWS, SUPPLY_SLUMPS],
 }
 
 const OVER: readonly { slug: string; name: string; look: Look }[] = [

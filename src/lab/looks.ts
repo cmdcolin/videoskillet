@@ -32,6 +32,46 @@ export function wear(engine: Engine, look: Look) {
   engine.setModSlots([...(look.mod ?? [])])
 }
 
+// A clean signal makes a new fault look computed, so these three put a loop or
+// a magnet on a machine that is already failing. In a camera loop every lap goes
+// through all of it again.
+
+// A rental tape: colour-under chroma, grain, dropouts and slow wow.
+export const WORN_TAPE = {
+  colorUnderMix: 1,
+  noiseIre: 3,
+  chromaNoiseIre: 7,
+  underJitterDeg: 5,
+  lumaMHz: 2.6,
+  demodMHz: 0.45,
+  tbWowNs: 500,
+  headSwitchNoise: 0.8,
+  headSwitchShiftUs: 1.5,
+  dropoutRate: 8,
+  dropoutLenUs: 9,
+  killThresh: 0,
+}
+
+// The set's supply sags under bright picture and its beam limiter hunts, so
+// whatever is bright drags the raster sideways. `hvSagUs` sets how far.
+export const WEAK_SUPPLY = {
+  hvRing: 0.6,
+  abl: 0.6,
+  agc: 0.6,
+  syncSlicer: 2,
+  hHold: 0.25,
+  killThresh: 0,
+}
+
+// A tube camera that is slow to let go of light, on a screen that spreads it.
+export const TUBE_CAMERA = {
+  fbLag: 0.5,
+  fbComet: 0.5,
+  crtBloom: 0.5,
+  crtHalation: 0.4,
+  scanBloom: 0.4,
+}
+
 const COLOUR_LOOP = {
   cfbMix: 0.88,
   cfbLines: 2,

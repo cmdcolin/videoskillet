@@ -111,6 +111,39 @@
       // keep the round trip under unity and end the trails before the border.
       const LENS = { fbFocus: 0.3, fbBlack: 0.05, fbKnee: 0.6, fbVign: 0.4 }
 
+      // A clean signal makes a new fault look computed, so these put it on a
+      // machine that is already failing: a rental tape, a supply that sags
+      // under bright picture, and a tube camera slow to let go of light.
+      const WORN_TAPE = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+      }
+      const WEAK_SUPPLY = {
+        hvRing: 0.6,
+        abl: 0.6,
+        agc: 0.6,
+        syncSlicer: 2,
+        hHold: 0.25,
+        killThresh: 0,
+      }
+      const TUBE_CAMERA = {
+        fbLag: 0.5,
+        fbComet: 0.5,
+        crtBloom: 0.5,
+        crtHalation: 0.4,
+        scanBloom: 0.4,
+      }
+
       const LOOPS = [
         {
           name: 'frozen ghosts',
@@ -207,16 +240,21 @@
             ['fbHalo', 'Stripe strength', 0.8, 3, 0.05],
           ],
           patch: {
+            ...WORN_TAPE,
+            ...WEAK_SUPPLY,
+            ...TUBE_CAMERA,
+            hvSagUs: 7,
             fbMix: 0.5,
-            fbGain: 1.35,
+            fbGain: 1.2,
             fbZoom: 1.004,
-            fbFocus: 2,
+            fbShiftX: 0.012,
+            fbFocus: 3,
             fbBlack: 0.04,
-            fbKnee: 0.7,
+            fbKnee: 1,
             fbVign: 0.2,
-            fbHalo: 1.7,
-            fbHaloPx: 15,
-            chromaGain: 1.7,
+            fbHalo: 1.3,
+            fbHaloPx: 18,
+            chromaGain: 1.5,
             crtSat: 1.3,
           },
           hits: [['Jerk the zoom', 14]],

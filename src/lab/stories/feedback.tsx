@@ -11,7 +11,7 @@ import {
 } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { wear, wobble } from '../looks'
+import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear, wobble } from '../looks'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -141,19 +141,25 @@ const SMEARED_HIGHLIGHTS: Look = {
 
 // The camera's luma tube is an image orthicon, which rings each highlight with
 // dark. Every lap rings the rings, so stripes grow out of the picture's own
-// outlines and crawl outward with the framing.
+// outlines. The bright ones pull the set's weak supply down, so each stripe
+// drags its lines sideways and the next lap drags them again.
 const LIVING_ZEBRA: Look = {
   patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    ...TUBE_CAMERA,
+    hvSagUs: 7,
     fbMix: 0.5,
-    fbGain: 1.35,
+    fbGain: 1.2,
     fbZoom: 1.004,
-    fbFocus: 2,
+    fbShiftX: 0.012,
+    fbFocus: 3,
     fbBlack: 0.04,
-    fbKnee: 0.7,
+    fbKnee: 1,
     fbVign: 0.2,
-    fbHalo: 1.7,
-    fbHaloPx: 15,
-    chromaGain: 1.7,
+    fbHalo: 1.3,
+    fbHaloPx: 18,
+    chromaGain: 1.5,
     crtSat: 1.3,
   },
 }
