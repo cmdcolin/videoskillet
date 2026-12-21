@@ -633,6 +633,12 @@ export class Engine implements EngineApi {
   // A live take's readback, while one is recording.
   private frameRead: FrameRead | null = null
   private cameraRead: CameraRead | null = null
+  // A second canvas that shows the presented picture through a GPU copy, such
+  // as a projector window (`setCopyCanvas`).
+  private copyCanvas: {
+    canvas: HTMLCanvasElement
+    context: GPUCanvasContext
+  } | null = null
   // Phosphor state, ping-ponged: decode reads the light the screen is holding
   // out of one and writes the new state into the other, so its lateral scatter
   // sees settled neighbours rather than a buffer mid-overwrite.
@@ -2098,6 +2104,8 @@ export class Engine implements EngineApi {
       this.buzzRead.destroy()
       this.frameRead?.destroy()
       this.cameraRead?.destroy()
+      this.copyCanvas?.context.unconfigure()
+      this.copyCanvas = null
       this.pump.destroy()
       this.sources.destroy()
       // The audio graph is not the device's, so nothing above releases it — and
@@ -2278,7 +2286,9 @@ export class Engine implements EngineApi {
       format,
       alphaMode: 'opaque',
       usage:
-        this.frameRead === null && this.cameraRead === null
+        this.frameRead === null &&
+        this.cameraRead === null &&
+        this.copyCanvas === null
           ? GPUTextureUsage.RENDER_ATTACHMENT
           : GPUTextureUsage.RENDER_ATTACHMENT |
             GPUTextureUsage.COPY_SRC |
@@ -2320,6 +2330,51 @@ export class Engine implements EngineApi {
         ? null
         : new CameraRead(this.gpu.device, size.width, size.height, sink)
     if (!this.destroyed) this.configureSurface()
+  }
+
+  // Show each presented frame on a second canvas as well, or stop with null.
+  // The frame is copied texture to texture on the GPU, at the presented size,
+  // and the second canvas's CSS scales it. The canvas can sit in another
+  // same-origin window, such as a popup on a projector. Configuring it can
+  // throw where the browser will not share this device with that window; the
+  // error reaches the caller, and the engine is left as it was.
+  setCopyCanvas(canvas: HTMLCanvasElement | null): void {
+    if (canvas === this.copyCanvas?.canvas) return
+    this.copyCanvas?.context.unconfigure()
+    this.copyCanvas = null
+    if (canvas !== null && !this.destroyed) {
+      const context = canvas.getContext('webgpu')
+      if (context === null) throw new Error('no WebGPU context on the canvas')
+      context.configure({
+        device: this.gpu.device,
+        format: this.gpu.format,
+        alphaMode: 'opaque',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST,
+      })
+      this.copyCanvas = { canvas, context }
+    }
+    if (!this.destroyed) this.configureSurface()
+  }
+
+  private copyToCanvas(enc: GPUCommandEncoder, presented: GPUTexture): void {
+    const target = this.copyCanvas
+    if (target === null) return
+    const { canvas, context } = target
+    if (canvas.width !== presented.width) canvas.width = presented.width
+    if (canvas.height !== presented.height) canvas.height = presented.height
+    // A canvas whose window has closed can refuse a texture. The copy stops
+    // and the frame goes on without it.
+    let texture: GPUTexture
+    try {
+      texture = context.getCurrentTexture()
+    } catch {
+      this.copyCanvas = null
+      return
+    }
+    enc.copyTextureToTexture({ texture: presented }, { texture }, [
+      presented.width,
+      presented.height,
+    ])
   }
 
   renderHealth(): RenderHealth {
@@ -2987,6 +3042,7 @@ export class Engine implements EngineApi {
   private presentHeld(): void {
     const enc = this.gpu.device.createCommandEncoder()
     this.presentPass(enc)
+    this.copyToCanvas(enc, this.gpu.context.getCurrentTexture())
     const grab =
       this.frameRead?.started === false
         ? this.frameRead.copy(enc, this.gpu.context.getCurrentTexture())
@@ -3220,6 +3276,7 @@ export class Engine implements EngineApi {
 
     this.presentPass(enc)
     const presented = this.gpu.context.getCurrentTexture()
+    this.copyToCanvas(enc, presented)
     const grab = this.frameRead?.copy(enc, presented) ?? null
     const cam = this.cameraRead?.copy(enc, presented) ?? null
 

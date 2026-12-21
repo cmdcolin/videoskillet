@@ -264,6 +264,10 @@ export interface EngineApi {
     sink: FrameSink | null,
     size: { width: number; height: number },
   ) => void
+  // Each presented frame copied onto a second canvas on the GPU, such as a
+  // projector window's; null stops. Throws where the canvas cannot take this
+  // engine's device.
+  setCopyCanvas: (canvas: HTMLCanvasElement | null) => void
   // Each rendered frame as YUYV at the given size, for a virtual camera; null
   // stops.
   setCameraSink: (

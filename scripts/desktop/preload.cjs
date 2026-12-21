@@ -13,7 +13,11 @@
 // that. It is on when main.cjs finds compositing in software.
 //
 // The picture window is a popup of this page, so the frames reach it without
-// leaving the renderer. The outputs (NDI, the virtual camera) get each frame's
+// leaving the renderer. Where Chromium composites on the GPU and the engine has
+// `setCopyCanvas`, the engine copies each frame into the popup's canvas on the
+// GPU and nothing is read back. Under the mirror, or with an engine that lacks
+// it or a browser that refuses the canvas, the popup draws the read-back frames
+// on a 2D canvas. The outputs (NDI, the virtual camera) get each frame's
 // bytes over a MessagePort to a utility process (outputs.cjs), one frame of
 // each kind in flight at a time.
 //
@@ -84,9 +88,10 @@ contextBridge.executeInMainWorld({
     let camera = false
     const rgbaWanted = () =>
       stream !== null && (stream.ndi || (stream.vcam && !camera))
-    const active = () => mirror || out !== null || rgbaWanted()
+    const active = () => mirror || (out !== null && !out.gpu) || rgbaWanted()
 
     const closeOut = () => {
+      if (out?.gpu) engine?.setCopyCanvas?.(null)
       if (out !== null && !out.win.closed) out.win.close()
       out = null
       resink()
@@ -96,7 +101,7 @@ contextBridge.executeInMainWorld({
       if (mirrorCtx !== null) {
         mirrorCtx.drawImage(frame, 0, 0, dst.width, dst.height)
       }
-      if (out !== null) {
+      if (out !== null && !out.gpu) {
         if (out.win.closed) {
           out = null
           queueMicrotask(resink)
@@ -229,14 +234,28 @@ contextBridge.executeInMainWorld({
         if (vf !== engine) {
           install(vf)
           camera = false
+          if (out?.gpu) copyTo(out.canvas)
         }
         dst.width = canvas.width
         dst.height = canvas.height
         size = now
         resink()
       } else recam()
+      if (out !== null && out.win.closed) closeOut()
     }
     setInterval(follow, 200)
+
+    // Hand the engine the popup's canvas, and say whether it took it.
+    const copyTo = canvas => {
+      if (mirror || typeof engine?.setCopyCanvas !== 'function') return false
+      try {
+        engine.setCopyCanvas(canvas)
+        return true
+      } catch (e) {
+        console.log(`[shell] picture window: GPU copy refused: ${e.message}`)
+        return false
+      }
+    }
 
     const openOut = () => {
       if (out !== null && !out.win.closed) return
@@ -246,12 +265,28 @@ contextBridge.executeInMainWorld({
       doc.title = 'videoskillet picture'
       doc.body.style.cssText =
         'margin:0;background:#000;overflow:hidden;cursor:none'
-      const canvas = doc.createElement('canvas')
-      canvas.style.cssText =
-        'width:100vw;height:100vh;object-fit:contain;display:block'
-      doc.body.appendChild(canvas)
-      const ctx = canvas.getContext('2d', { alpha: false })
-      out = { win, canvas, ctx }
+      const make = () => {
+        const canvas = doc.createElement('canvas')
+        canvas.style.cssText =
+          'width:100vw;height:100vh;object-fit:contain;display:block'
+        doc.body.replaceChildren(canvas)
+        return canvas
+      }
+      const canvas = make()
+      if (copyTo(canvas)) {
+        out = { win, canvas, gpu: true }
+      } else {
+        // A canvas that has given out a WebGPU context cannot give a 2D one.
+        const flat = make()
+        out = {
+          win,
+          canvas: flat,
+          ctx: flat.getContext('2d', { alpha: false }),
+        }
+      }
+      console.log(
+        `[shell] picture window: ${out.gpu ? 'GPU copy' : 'read-back frames'}`,
+      )
       resink()
     }
 
