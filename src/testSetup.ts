@@ -1,4 +1,4 @@
-import { beforeEach } from 'vitest'
+import { afterAll, beforeEach } from 'vitest'
 
 // Most of the suite runs on bare node, so `localStorage` gets a shim rather
 // than the whole suite getting a DOM. Only the four methods storage.ts calls.
@@ -32,3 +32,10 @@ if (
   typeof Element.prototype.scrollIntoView !== 'function'
 )
   Element.prototype.scrollIntoView = () => {}
+
+// A test file's page goes away at the end, and says so as a browser's does, so
+// a write still waiting on a timer lands before its page is gone.
+afterAll(() => {
+  if (typeof document !== 'undefined')
+    window.dispatchEvent(new Event('pagehide'))
+})
