@@ -1,0 +1,13 @@
+{
+  "name": "videoskillet-desktop",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Spike: videoskillet in an Electron window.",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  }
+}
