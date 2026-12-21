@@ -2,14 +2,18 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
+import { flushParams } from '../hashParams'
 import { labApi } from '../labApi'
 import { AUTO_LOOP_MIX } from '../pinAuto'
+import { PIN_PATCHES } from '../pinPatches'
+import { SONG_BAR_PARTS, SONG_BARS, SONG_SCORE } from '../scores'
 import { PinmatrixPanel } from './pinmatrix'
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
   breakbeatLoop: () => Promise.resolve('blob:break'),
   fastTechnoLoop: () => Promise.resolve('blob:fast'),
+  songLoop: () => Promise.resolve('blob:song'),
   stepsLoop: () => Promise.resolve('blob:steps'),
   bassHit: () => Promise.resolve('blob:hit'),
 }))
@@ -230,22 +234,94 @@ describe('the pin matrix', () => {
     expect(routed(engine)).not.toContain('hit>tbStickNs')
   })
 
-  test('plays tape and hold faults from the beat under Burst', () => {
+  test('blooms the camera loop to the tune under Burst', () => {
     const { engine } = open()
     fireEvent.keyDown(window, { key: '2' })
     expect(labApi.pins!.describe().rig).toBe('burst')
-    expect(engine.getControls().cfbMix).toBe(0)
-    // Trails would average the negative frames into grey.
-    expect(engine.getControls().fbMix).toBeLessThanOrEqual(0.1)
-    expect(routed(engine)).toContain('hit>invert')
-    expect(routed(engine)).toContain('hit>crtGamma')
-    expect(routed(engine)).toContain('hit>tbStickNs')
-    expect(routed(engine)).toContain('hit>vFreqHz')
-    expect(routed(engine)).toContain('note>hvSagUs')
-    expect(routed(engine)).not.toContain('hit>fbMix')
-    // A pin on the line hold would smear rainbow rows through the trails.
-    expect(routed(engine)).not.toContain('note>hDetuneHz')
-    expect(routed(engine)).not.toContain('trig>hDetuneHz')
+    expect(labApi.pins!.describe().pins).toEqual([])
+    expect(engine.getControls().fbMix).toBeGreaterThan(0.9)
+    expect(routed(engine)).toContain('note>fbRotateDeg')
+    // A flip would strobe, and the trails would average it into grey.
+    expect(routed(engine)).not.toContain('hit>invert')
+  })
+
+  test('gives Burst a board for every bar of the song', () => {
+    const burst = PIN_PATCHES.find(p => p.slug === 'burst')!
+    const bars = [burst, ...burst.scenes!].map(board => board.bars ?? 2)
+    expect(bars.reduce((sum, n) => sum + n, 0)).toBe(SONG_BARS)
+    // Every board with a kick in its bars punches in on it.
+    let bar = burst.bars!
+    for (const scene of burst.scenes!) {
+      const kicked = SONG_BAR_PARTS[bar]!.kick.length > 0
+      const punches = scene.mod!.some(
+        slot => slot.source === 'hit' && slot.target === 'crtZoom',
+      )
+      expect(punches, scene.name).toBe(kicked)
+      bar += scene.bars ?? 2
+    }
+  })
+
+  test('moves Burst through its boards on the bars of the song', async () => {
+    vi.useFakeTimers({
+      toFake: ['requestAnimationFrame', 'cancelAnimationFrame'],
+    })
+    let time = 0
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false)
+    vi.spyOn(
+      HTMLMediaElement.prototype,
+      'currentTime',
+      'get',
+    ).mockImplementation(() => time)
+    vi.spyOn(HTMLMediaElement.prototype, 'currentTime', 'set').mockReturnValue()
+    const { engine } = open()
+    Object.assign(engine.audioState, { strike: vi.fn() })
+    const pins = () => labApi.pins!
+    act(() => pins().patch('burst'))
+    flushParams()
+    await act(async () => {})
+    expect(pins().describe().rig).toBe('burst')
+    // Plays the loop on to a time a frame at a time.
+    const playTo = (seconds: number) => {
+      while (time < seconds) {
+        time = Math.min(seconds, time + 0.05)
+        act(() => {
+          vi.advanceTimersByTime(20)
+        })
+      }
+    }
+    const bar = 16 * SONG_SCORE.stepSeconds
+    playTo(2 * bar - 0.1)
+    expect(pins().describe().scene).toBeNull()
+    playTo(2 * bar + 0.05)
+    expect(pins().describe().scene).toBe('Build 1')
+    expect(routed(engine)).toContain('hit>crtZoom')
+    playTo(3 * bar + 0.05)
+    expect(pins().describe().scene).toBe('Build 2')
+    playTo(6 * bar + 0.05)
+    expect(pins().describe().scene).toBe('Grain')
+    expect(engine.getControls().cfbKeyExt).toBe(1)
+    expect(
+      screen.getByRole('radio', { name: 'Burst' }).getAttribute('aria-checked'),
+    ).toBe('true')
+    playTo(12 * bar + 0.05)
+    expect(pins().describe().scene).toBe('Tear')
+    expect(routed(engine)).toContain('hit>decoderSkewUs')
+    // A hand that changes the board stops the scenes.
+    act(() => pins().toggle('walk-camera'))
+    playTo(16 * bar + 0.05)
+    expect(pins().describe().scene).toBe('Tear')
+    vi.useRealTimers()
+  })
+
+  test('starts the song under Burst', () => {
+    open('#story=pinmatrix&pins=')
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue()
+    act(() => labApi.pins!.patch('burst'))
+    expect(play).toHaveBeenCalled()
+    flushParams()
+    expect(location.hash).toContain('sound=song')
   })
 
   test('starts the fast techno under a patch on the kick', () => {

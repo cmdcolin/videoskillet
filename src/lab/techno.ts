@@ -4,6 +4,8 @@ import {
   BARS,
   BREAKBEAT_SCORE,
   FAST_SCORE,
+  SONG_BAR_PARTS,
+  SONG_SCORE,
   TECHNO_SCORE,
 } from './scores'
 import { stepsScore } from './steps'
@@ -211,6 +213,28 @@ export const stepsLoop = (pattern: Pattern) => {
       if (note !== null && note !== undefined)
         acid(ctx, time, 55 * 2 ** (note / 12), n % 4 === 2)
     }
+  })
+}
+
+// The song, rendered from its parts with the step sequencer's sounds.
+export const songLoop = () => {
+  const { stepSeconds: step, steps, notes } = SONG_SCORE
+  return render(steps * step, ctx => {
+    const noise = whiteNoise(ctx)
+    SONG_BAR_PARTS.forEach((part, bar) => {
+      for (let n = 0; n < BAR; n++) {
+        const at = bar * BAR + n
+        const time = at * step
+        if (part.kick.includes(n)) kick(ctx, time)
+        if (part.clap.includes(n)) clap(ctx, noise, time)
+        if (part.hat.includes(n))
+          if (n % 4 === 2) openHat(ctx, noise, time)
+          else hat(ctx, noise, time)
+        const note = notes[at]
+        if (note !== null && note !== undefined)
+          acid(ctx, time, 55 * 2 ** (note / 12), n % 4 === 2)
+      }
+    })
   })
 }
 

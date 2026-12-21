@@ -116,16 +116,18 @@ The agent has four ways to drive the tab:
   strikes the picture as the lab's own loops do, the clap is the backbeat that
   strikes the Envelope and Ring pins, the hats strike the Hat pins, and each
   acid note sets the Note pins to its pitch and holds it until the next note.
-  `pins.patch('burst')` plays a worn tape into a set whose camera films it
-  again, with the camera's trails low so the colour stays full between hits. The
-  kick turns the picture negative for about a tenth of a second, rolls the
-  frame, tears the tape, punches in and throws a ghost. Each note bends the
-  picture sideways to its pitch, each hat kicks the camera's turn, and the zoom
-  climbs over two bars and lets go on the downbeat. `pins.patch('slant')` puts
-  the tune on horizontal hold, so the picture shears to a new angle on every
-  note, and `pins.patch('melody')` puts it on the tint. A patch on the Hat or
-  Note column starts the Steps loop when no sound is playing. The pin matrix
-  shows the pattern as a grid, and `beat=` in the address carries it.
+  `pins.patch('burst')` plays the Song, a 20-bar loop at 136 BPM with an intro,
+  a build, a drop, a break and a second drop, and its board moves on with the
+  song's bars. The intro and the build bloom a camera loop blue and magenta, the
+  first drop grains the picture through a keyed colour loop, and the second drop
+  tears it through a decoder box whose timing slips on each kick. Every kick
+  punches the picture in. `pins.describe().scene` names the board that is in,
+  and a pin changed by hand stops the boards from moving on.
+  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
+  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
+  A patch on the Hat or Note column starts the Steps loop when no sound is
+  playing. The pin matrix shows the pattern as a grid, and `beat=` in the
+  address carries it.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,

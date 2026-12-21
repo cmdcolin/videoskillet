@@ -24,6 +24,7 @@ const drums = (playing: number | null, ownName = '') => ({
   setStep: vi.fn(),
   step: () => null,
   stepSeconds: () => null,
+  bar: () => null,
   onBeat: () => () => {},
   stop: vi.fn(),
   toggleTrack: vi.fn(),

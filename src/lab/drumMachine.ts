@@ -10,12 +10,20 @@ import {
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
-import { ACID_TOP, BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
+import {
+  ACID_TOP,
+  BAR,
+  BREAKBEAT_SCORE,
+  FAST_SCORE,
+  SONG_SCORE,
+  TECHNO_SCORE,
+} from './scores'
 import { FIRST_PATTERN, patternCodec, stepsScore, withStep } from './steps'
 import {
   bassHit,
   breakbeatLoop,
   fastTechnoLoop,
+  songLoop,
   stepsLoop,
   technoLoop,
 } from './techno'
@@ -29,9 +37,12 @@ export const TRACKS = [
   { name: 'Techno', make: technoLoop, score: TECHNO_SCORE },
   { name: 'Breakbeat', make: breakbeatLoop, score: BREAKBEAT_SCORE },
   { name: 'Fast techno', make: fastTechnoLoop, score: FAST_SCORE },
+  { name: 'Song', make: songLoop, score: SONG_SCORE },
 ] as const
 
-export type Voice = 'kick' | 'backbeat' | 'hat'
+// The bar beat falls on each bar's downbeat, and the phrase beat on the
+// downbeat that starts each two bars.
+export type Voice = 'kick' | 'backbeat' | 'hat' | 'bar' | 'phrase'
 
 // The climb's phrase: two bars of sixteenths.
 const PHRASE_STEPS = 32
@@ -44,6 +55,7 @@ const MOST_STEPS = 4
 // through the speakers and loops like the loops do, and a microphone, which
 // the engine analyses and keeps off the speakers.
 export const FAST = 2
+export const SONG = 3
 export const STEPS = TRACKS.length
 export const STEPS_NAME = 'Steps'
 export const OWN = STEPS + 1
@@ -52,7 +64,15 @@ export const MIC = OWN + 1
 // Only the kind of sound goes in the address bar, with the sequencer's
 // pattern. A picked file stays on the reader's machine, so a link to it says
 // "own" and asks for a file again.
-const SOUND = slugCodec(['techno', 'breakbeat', 'fast', 'steps', 'own', 'mic'])
+const SOUND = slugCodec([
+  'techno',
+  'breakbeat',
+  'fast',
+  'song',
+  'steps',
+  'own',
+  'mic',
+])
 
 const FILE_FAILED = 'That file has no sound this browser can play.'
 const MIC_FAILED =
@@ -121,6 +141,7 @@ export function useDrumMachine(engine: Engine, level: number) {
   )
   const scoreNow = useRef<Score>(stepsScore(pattern))
   const stepNow = useRef<number | null>(null)
+  const barNow = useRef<{ at: number; of: number } | null>(null)
   const [playing, setPlaying] = useState<number | null>(null)
   const [chosen, setChosen] = useHashState('sound', SOUND, 0)
   const [ownName, setOwnName] = useState('')
@@ -159,12 +180,17 @@ export function useDrumMachine(engine: Engine, level: number) {
       const at = el.currentTime / score.stepSeconds
       const step = Math.floor(at) % score.steps
       stepNow.current = step
+      barNow.current = { at: Math.floor(step / BAR), of: score.steps / BAR }
       engine.audioState.phrase = (at % PHRASE_STEPS) / PHRASE_STEPS
       if (step === last) return
       const behind = (step - last + score.steps) % score.steps
       const from = last < 0 || behind > MOST_STEPS ? step : last + 1
       for (let n = from; ; n++) {
         const s = n % score.steps
+        if (last >= 0 && s % BAR === 0)
+          heard.current.forEach(hear => hear('bar'))
+        if (last >= 0 && s % PHRASE_STEPS === 0)
+          heard.current.forEach(hear => hear('phrase'))
         if (score.kick.includes(s)) {
           engine.audioState.strike()
           heard.current.forEach(hear => hear('kick'))
@@ -184,6 +210,7 @@ export function useDrumMachine(engine: Engine, level: number) {
       engine.audioState.phrase = null
       engine.audioState.note = null
       stepNow.current = null
+      barNow.current = null
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, playing, tracks])
@@ -412,8 +439,11 @@ export function useDrumMachine(engine: Engine, level: number) {
       if (i === null || i >= OWN) return null
       return (i === STEPS ? scoreNow.current : TRACKS[i]!.score).stepSeconds
     },
-    // Calls `hear` on each kick, backbeat and hat of a loop played from its
-    // score, and hands back the way to stop.
+    // The bar a loop played from its score has reached, and how many bars the
+    // loop runs.
+    bar: () => barNow.current,
+    // Calls `hear` on each kick, backbeat, hat, bar and phrase of a loop played
+    // from its score, and hands back the way to stop.
     onBeat: (hear: (voice: Voice) => void) => {
       heard.current.add(hear)
       return () => {

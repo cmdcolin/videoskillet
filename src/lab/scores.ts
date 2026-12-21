@@ -88,3 +88,74 @@ export const BREAKBEAT_SCORE = score(
   (_, n) => SNARES.includes(n),
   offbeat,
 )
+
+// One part of the song: a run of bars that all play the same bar of each
+// voice, in sixteenths from the start of the bar.
+export interface SongPart {
+  bars: number
+  kick: readonly number[]
+  clap: readonly number[]
+  hat: readonly number[]
+  acid: readonly number[]
+}
+
+const FOUR = [0, 4, 8, 12]
+const BROKEN = [0, 3, 6, 8, 11, 14]
+const TWO_AND_FOUR = [4, 12]
+const OFFBEATS = [2, 6, 10, 14]
+const SIXTEENTHS = Array.from({ length: BAR }, (_, n) => n)
+const LINE = [1, 3, 7, 9, 11, 15]
+
+// The song: an intro with no kick, a build whose last bar is a clap roll, a
+// drop that breaks its kick in its second half, a break that rolls back in,
+// and a second drop twice as long. Burst's scenes follow these bars.
+export const SONG_PARTS: readonly SongPart[] = [
+  { bars: 2, kick: [], clap: [], hat: OFFBEATS, acid: LINE },
+  { bars: 3, kick: FOUR, clap: [], hat: OFFBEATS, acid: LINE },
+  {
+    bars: 1,
+    kick: FOUR,
+    clap: [8, 10, 12, 13, 14, 15],
+    hat: SIXTEENTHS,
+    acid: LINE,
+  },
+  { bars: 2, kick: FOUR, clap: TWO_AND_FOUR, hat: OFFBEATS, acid: LINE },
+  { bars: 2, kick: BROKEN, clap: TWO_AND_FOUR, hat: SIXTEENTHS, acid: LINE },
+  { bars: 1, kick: [], clap: [], hat: OFFBEATS, acid: LINE },
+  {
+    bars: 1,
+    kick: [],
+    clap: [0, 4, 8, 10, 12, 13, 14, 15],
+    hat: SIXTEENTHS,
+    acid: LINE,
+  },
+  { bars: 4, kick: FOUR, clap: TWO_AND_FOUR, hat: OFFBEATS, acid: LINE },
+  { bars: 4, kick: BROKEN, clap: TWO_AND_FOUR, hat: SIXTEENTHS, acid: LINE },
+]
+
+export const SONG_BPM = 136
+
+// Each bar of the song as the part it belongs to.
+export const SONG_BAR_PARTS: readonly SongPart[] = SONG_PARTS.flatMap(part =>
+  Array.from({ length: part.bars }, () => part),
+)
+
+export const SONG_BARS = SONG_BAR_PARTS.length
+
+const songSteps = (voice: (part: SongPart) => readonly number[]) =>
+  SONG_BAR_PARTS.flatMap((part, bar) => voice(part).map(n => bar * BAR + n))
+
+// A bar with no clap takes its hats as the backbeat, as the step sequencer's
+// loop does.
+export const SONG_SCORE: Score = {
+  stepSeconds: 60 / SONG_BPM / 4,
+  steps: SONG_BARS * BAR,
+  kick: songSteps(part => part.kick),
+  backbeat: songSteps(part => (part.clap.length > 0 ? part.clap : part.hat)),
+  hat: songSteps(part => part.hat),
+  notes: SONG_BAR_PARTS.flatMap(part =>
+    Array.from({ length: BAR }, (_, n) =>
+      part.acid.includes(n) ? (ACID[n] ?? 0) : null,
+    ),
+  ),
+}

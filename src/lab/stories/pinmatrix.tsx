@@ -4,7 +4,7 @@ import { isOneShot, UNIPOLAR } from '../../core/signal/modstate'
 import { Button, LabChoice, ResetButton } from '../../ui/LabDiagram'
 import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
-import { FAST, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
+import { FAST, SONG, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
 import { flagCodec, numberCodec, slugCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
@@ -414,6 +414,38 @@ const rigIndexOf = (patch: (typeof PIN_PATCHES)[number]) => {
 
 const START_RATES = RATED.map(r => r.start)
 
+// A rigged patch's board by number: 0 is the patch's own, and each scene
+// after it is one of the boards it moves on to.
+const sceneOf = (rig: number, scene: number) =>
+  scene === 0 ? undefined : RIGGED[rig]?.scenes?.[scene - 1]
+
+const SCENE_CELLS = RIGGED.map(patch =>
+  [patch.pins, ...(patch.scenes ?? []).map(s => s.pins)].map(cellsOf),
+)
+
+// The bars each of a rigged patch's boards holds for, its own board first.
+const SCENE_BARS = RIGGED.map(patch =>
+  [patch, ...(patch.scenes ?? [])].map(board => board.bars ?? 2),
+)
+
+// The board that holds a bar, counting the bars round a patch's boards.
+const sceneAtBar = (lengths: readonly number[], bar: number) => {
+  let from = 0
+  return lengths.findIndex(length => {
+    from += length
+    return bar < from
+  })
+}
+
+// A scene's routings and its rig take the place of its patch's.
+const rigMod = (rig: number, scene: number) =>
+  sceneOf(rig, scene)?.mod ?? RIGGED[rig]?.mod ?? []
+
+const rigPatch = (rig: number, scene: number): Partial<Controls> => ({
+  ...RIG,
+  ...(sceneOf(rig, scene)?.rig ?? RIGGED[rig]?.rig),
+})
+
 const rateFor = (row: number, rates: readonly number[]) => {
   const rated = SOURCES.slice(0, row).filter(s => s.rate !== undefined).length
   return SOURCES[row]!.rate === undefined ? 1 : rates[rated]!
@@ -425,9 +457,9 @@ const slotsFor = (
   rates: readonly number[],
   depth: number,
   rig: number,
+  scene: number,
 ): ModSlot[] => [
   ...LOOP_WALKS,
-  ...(RIGGED[rig]?.mod ?? []),
   ...pins.map(at => {
     const { key, depth: swing, kickDepth, range } = DESTINATIONS[colOf(at)]!
     const row = rowOf(at)
@@ -443,6 +475,7 @@ const slotsFor = (
       range,
     )
   }),
+  ...rigMod(rig, scene),
 ]
 
 const pinColour = (pin: string): CSSProperties & Record<'--pin', string> => ({
@@ -474,6 +507,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const [depth, setDepth] = useHashState('depth', numberCodec(0, 1.5), 1)
   const [rig, setRig] = useHashState('rig', rigCodec, NO_RIG)
   const [auto, setAuto] = useHashState('auto', flagCodec, false)
+  const [scene, setScene] = useState(0)
   const [said, setSaid] = useState('')
   const holes = useRef<(HTMLButtonElement | null)[]>([])
   const [focusAt, setFocusAt] = useState(pins[0] ?? 0)
@@ -494,9 +528,13 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     reverse?: boolean
   } | null>(null)
 
+  // A rig's own envelopes answer the backbeat, as the envelope pins do.
   const strikeFor = (voice: 'backbeat' | 'hat') => {
     for (const at of pins)
       if (struckBy(rowOf(at), voice)) engine.fireMod(FIRST_PIN + at)
+    if (voice === 'backbeat')
+      for (const slot of rigMod(rig, scene))
+        if (isOneShot(slot.source)) engine.fireMod(slot.id)
   }
 
   useEffect(() =>
@@ -508,12 +546,37 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
 
   useEffect(() => onSoundFile(drums.openOwn))
 
+  // A patch with scenes moves on to its next board on a bar's downbeat, while
+  // its board is still as the patch left it. Under a loop as long as its
+  // boards, which the Song is for Burst, the board is the one that holds the
+  // bar the loop has reached. Under any other loop each board holds for its
+  // own count of bars.
+  const barsIn = useRef(0)
+  const onBar = () => {
+    const boards = SCENE_CELLS[rig]
+    if (boards === undefined || boards.length < 2) return
+    const now = boards[scene]!
+    if (now.length !== pins.length || now.some(at => !pins.includes(at))) return
+    const lengths = SCENE_BARS[rig]!
+    const where = drums.bar()
+    const total = lengths.reduce((sum, length) => sum + length, 0)
+    let next = scene
+    if (where?.of === total) next = sceneAtBar(lengths, where.at)
+    else if (++barsIn.current >= lengths[scene]!)
+      next = (scene + 1) % boards.length
+    if (next === scene) return
+    barsIn.current = 0
+    setScene(next)
+    setPins(boards[next]!)
+  }
+
   // The loop's backbeat strikes the envelope and the ring, so a pin on either
   // answers the clap as a pin on the kick answers the kick, and its hats
   // strike the hat.
   useEffect(() =>
     drums.onBeat(voice => {
-      if (voice !== 'kick') strikeFor(voice)
+      if (voice === 'bar') onBar()
+      else if (voice === 'backbeat' || voice === 'hat') strikeFor(voice)
       const back = rewindOn.current
       const step = drums.stepSeconds()
       if (back?.voice === voice && step !== null)
@@ -527,8 +590,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
 
   useEffect(() => {
     wear(engine, {
-      patch: { ...RIG, ...RIGGED[rig]?.rig },
-      mod: slotsFor(pins, rates, depth, rig),
+      patch: rigPatch(rig, scene),
+      mod: slotsFor(pins, rates, depth, rig, scene),
     })
     // A rig with a cutout puts its clip on deck B, and the next rig takes off
     // only a clip the board put there.
@@ -537,12 +600,12 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     else if (putOnB.current) deck.set(null)
     putOnB.current = cutout !== undefined
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [rig])
+  }, [rig, scene])
 
   useEffect(() => {
-    engine.setModSlots(slotsFor(pins, rates, depth, rig))
+    engine.setModSlots(slotsFor(pins, rates, depth, rig, scene))
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [pins, rates, depth, rig])
+  }, [pins, rates, depth, rig, scene])
 
   const toggle = (at: number) =>
     setPins(now =>
@@ -565,12 +628,16 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     holes.current[next]?.focus()
   }
 
-  const patched = PATCH_CELLS.findIndex(
-    (cells, i) =>
+  // A patch that has moved on to one of its scenes still shows as in.
+  const patched = PATCH_CELLS.findIndex((own, i) => {
+    const rigged = rigIndexOf(PIN_PATCHES[i]!) === rig
+    const cells = rigged && scene > 0 ? SCENE_CELLS[rig]![scene]! : own
+    return (
+      rigged &&
       cells.length === pins.length &&
-      cells.every(at => pins.includes(at)) &&
-      rigIndexOf(PIN_PATCHES[i]!) === rig,
-  )
+      cells.every(at => pins.includes(at))
+    )
+  })
   // A patch on the beat starts a loop when the set is silent, so the press
   // that puts the pins in also gives them a beat to follow: the step
   // sequencer for a patch on its hats or its tune, and the fast techno for the
@@ -579,7 +646,11 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     const chosen = PIN_PATCHES[index]!
     setPins(PATCH_CELLS[index]!)
     setRig(rigIndexOf(chosen))
-    if (followsBeat(chosen) && drums.playing === null)
+    setScene(0)
+    barsIn.current = 0
+    if (drums.playing !== null) return
+    if (chosen.song === true) drums.toggleTrack(SONG)
+    else if (followsBeat(chosen))
       drums.toggleTrack(followsSteps(chosen) ? STEPS_TRACK : FAST)
   }
 
@@ -632,6 +703,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       ),
       depth,
       rig: RIGGED[rig]?.slug ?? null,
+      scene: sceneOf(rig, scene)?.name ?? null,
     }),
     set: names => setPins(cellsOf(names)),
     patches: () =>
@@ -893,6 +965,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
           onClick={() => {
             setPins([])
             setRig(NO_RIG)
+            setScene(0)
           }}
         />
       </div>

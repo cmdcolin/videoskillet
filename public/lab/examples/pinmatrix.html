@@ -413,41 +413,49 @@
       // kick. A gated scrambler tears the frame the kick lands on.
       const SCRAMBLED_RIG = { scrambleMode: 0 }
 
-      // A worn tape played into a set whose camera films it again, with the
-      // camera's trails low so the colour stays full. The kick turns the
-      // picture negative, rolls the frame, tears the tape and throws a ghost,
-      // and the set's gamma rises with it so the negative stays in colour.
-      // Each acid note bends the picture sideways to its pitch.
+      // The first board of Burst: a camera loop just under unity beneath a
+      // colour loop, with the set's colour turned far up, so the picture
+      // blooms blue and magenta. The tune's pitch turns the camera and each
+      // clap or hat lifts it. In the lab, Burst plays the Song and moves on
+      // through ten more boards that follow its bars: a build, a drop that
+      // grains the picture, a break and a drop that tears it. This example
+      // keeps the first.
       const BURST_RIG = {
-        cfbMix: 0,
-        fbMix: 0.05,
-        fbGain: 0.85,
-        fbZoom: 1.02,
-        fbRotateDeg: 0.6,
-        fbFocus: 0.9,
-        fbBlack: 0.03,
-        chromaGain: 1.8,
-        crtSat: 1.35,
-        crtGamma: 1.1,
-        tintDeg: 0,
-        noiseIre: 3,
-        chromaNoiseIre: 1,
-        colorUnderMix: 1,
-        headSwitchNoise: 1,
-        tbJitterNs: 40,
-        ghostGain: 0.2,
-        ghostDelayUs: 2.5,
-        scramble: 0,
+        chromaGain: 15.79,
+        abl: 0.98,
+        fbMix: 0.97,
+        fbZoom: 1.009,
+        fbRotateDeg: 1.16,
+        fbGain: 0.95,
+        cfbMix: 1,
+        cfbGain: 1.1,
+        cfbDelayUs: 1.702,
+        cfbLines: 3,
+        cfbKey: 1,
+        cfbKeyLevel: 70.5,
+        cfbKeySoft: 15.5,
+        cfbServoUs: 35.72,
+        cfbRing: 0.77,
+        cfbGenlock: 0.4,
       }
       const BURST_MOD = [
         {
-          id: 900,
-          target: 'crtGamma',
-          source: 'hit',
+          id: 902,
+          target: 'fbRotateDeg',
+          source: 'note',
           rateHz: 1,
-          depth: 0.6,
-          min: 1,
-          max: 3,
+          depth: 1.2 / 360,
+          min: -180,
+          max: 180,
+        },
+        {
+          id: 903,
+          target: 'fbShiftY',
+          source: 'trig',
+          rateHz: 8,
+          depth: 0.01,
+          min: -1,
+          max: 1,
         },
       ]
 
@@ -511,16 +519,7 @@
         {
           slug: 'burst',
           name: 'Burst',
-          pins: [
-            'kick-punch',
-            'kick-tear',
-            'kick-field',
-            'kick-negative',
-            'kick-ghost',
-            'hat-turn',
-            'note-sag',
-            'climb-zoom',
-          ],
+          pins: [],
           rig: BURST_RIG,
           mod: BURST_MOD,
         },
@@ -634,7 +633,6 @@
 
       const slotsFor = (pins, depth, patch) => [
         ...LOOP_WALKS,
-        ...(patch?.mod ?? []),
         ...pins.map(at => {
           const source = SOURCES[Math.floor(at / KNOBS.length)]
           const knob = KNOBS[at % KNOBS.length]
@@ -651,6 +649,7 @@
             max: knob.max,
           }
         }),
+        ...(patch?.mod ?? []),
       ]
 
       const MOD = slotsFor(START_PINS, 1)
