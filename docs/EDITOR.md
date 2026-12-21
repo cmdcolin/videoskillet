@@ -858,13 +858,11 @@ sound.
 beside it when the look asks for one; `buzz`, `source` and `none` name the
 halves. Two seams carry it, both in `signal/audiostate.ts`:
 
-- **`setAnalysisSource`** supplies the three things `update` and `lowEnergy` ask
-  the AnalyserNode for — a sample rate, the last window, that window's spectrum.
-  Everything after them (the peak tracker, the per-line resample, `stepHit`) is
-  the code the live path runs, which is what makes an offline render the same
-  instrument rather than a second one. `scripts/render/audio.ts` satisfies it
-  with a Blackman-windowed FFT and the analyser's own 0.8 smoothing, so the dB
-  the onset detector reads are calibrated the same way.
+- **`setAnalysisSource`** supplies the two things `update` asks the AnalyserNode
+  for: a sample rate and the last window of samples. Everything after them (the
+  peak tracker, the per-line resample, the onset detector in `signal/onset.ts`)
+  is the code the live path runs, which is what makes an offline render the same
+  instrument rather than a second one.
 - **`setBuzzSink`** takes the tap as numbers instead of as sound, before
   `ensureGraph` — an offline render has no AudioContext to build. The buzz comes
   out at `LINES x fps` = 31500 Hz, which is the rate `signal/buzz.ts` produces

@@ -15,42 +15,17 @@
 
 import { BuzzOut } from './buzz'
 import { LINES } from './constants'
+import { HIT_RELEASE, kickLevel, SILENT_ONSET, stepOnset } from './onset'
 
 import type { Rand } from '../rng'
 
 // Quietest input the auto-gain will still normalize against. Below this it
 // stops chasing the signal down, so silence stays silent.
 const PEAK_FLOOR = 0.05
-// Same idea for the onset detector's reference.
-const HIT_FLOOR = 0.01
-// Per-frame release of the hit envelope: ~0.2 s at 60 fps, so a kick punches
-// and falls away rather than smearing into the next bar.
-const HIT_RELEASE = 0.82
 // Frames the onset detector stays out of the envelope after a strike. A
 // sequencer strikes at least this often, so while one plays the envelope is
 // the sequencer's alone, and the detector takes over when it stops.
 const STRUCK_HOLD = 120
-
-export interface HitState {
-  hit: number
-  lowPrev: number
-  ref: number
-}
-
-// The smack is the *attack*, not the level. Tracking positive low-band flux
-// means a sustained bassline sits still while each kick punches; track the level
-// instead and a steady groove holds the picture open, which reads as a stuck
-// effect rather than a hit. Instant attack, exponential release, normalized
-// against the biggest recent onset so any material lands near 1.
-export function stepHit(s: HitState, low: number): HitState {
-  const flux = Math.max(0, low - s.lowPrev)
-  const ref = Math.max(flux, s.ref * 0.995, HIT_FLOOR)
-  return {
-    hit: Math.min(Math.max(s.hit * HIT_RELEASE, flux / ref), 1.5),
-    lowPrev: low,
-    ref,
-  }
-}
 
 // How long the hall rings for, how long before its tail arrives, and where the
 // tail stops being bright. The pre-delay and the damping are what keep the dry
@@ -126,20 +101,15 @@ interface Graph {
   wet: GainNode
 }
 
-// The three things `update` and `lowEnergy` ask the AnalyserNode for, as an
-// interface something without Web Audio can satisfy. See `setAnalysisSource`.
+// The two things `update` asks the AnalyserNode for, as an interface something
+// without Web Audio can satisfy. See `setAnalysisSource`.
 export interface AnalysisSource {
   sampleRate: number
   // The most recent window of samples, filling `out` (length `ANALYSIS_FFT`).
   timeDomain: (out: Float32Array) => void
-  // That window's magnitude spectrum in dB, filling `out` — the same units and
-  // the same bin layout `getFloatFrequencyData` writes, since `lowEnergy` reads
-  // them as dB over the bottom 60 and converts by bin width.
-  frequency: (out: Float32Array) => void
 }
 
-// The window the live analyser uses, so an offline source is sized the same and
-// `lowEnergy`'s bin arithmetic lands on the same frequencies.
+// The window the live analyser uses, so an offline source is sized the same.
 export const ANALYSIS_FFT = 2048
 
 // The analysed input as something else can listen to: a recorder taking the
@@ -164,10 +134,9 @@ const wire = (src: AudioNode, node: AudioNode) => {
 export class AudioState {
   readonly data: Float32Array<ArrayBuffer> = new Float32Array(LINES)
   private scratch = new Float32Array(2048)
-  private spectrum = new Float32Array(1024)
   private peak = PEAK_FLOOR
-  private lowPrev = 0
-  private hitRef = HIT_FLOOR
+  private onset = SILENT_ONSET
+  private readonly kickLevel = kickLevel()
   private stream: MediaStream | null = null
   // ONE context for the lifetime of this object. A media element binds to one
   // AudioContext for life, so tearing the context down to switch input source
@@ -263,7 +232,6 @@ export class AudioState {
       const analyser = ctx.createAnalyser()
       analyser.fftSize = 2048
       this.scratch = new Float32Array(analyser.fftSize)
-      this.spectrum = new Float32Array(analyser.frequencyBinCount)
       const bus = ctx.createGain()
       bus.gain.value = this.volume
       bus.connect(ctx.destination)
@@ -539,7 +507,6 @@ export class AudioState {
     this.analysis = src
     if (src !== null) {
       this.scratch = new Float32Array(ANALYSIS_FFT)
-      this.spectrum = new Float32Array(ANALYSIS_FFT / 2)
     }
   }
 
@@ -583,8 +550,7 @@ export class AudioState {
     this.level = 0
     this.hit = 0
     this.peak = PEAK_FLOOR
-    this.lowPrev = 0
-    this.hitRef = HIT_FLOOR
+    this.onset = SILENT_ONSET
   }
 
   private releaseInput(): void {
@@ -647,41 +613,17 @@ export class AudioState {
         this.data[row] = Math.max(-2, Math.min(2, this.data[row]! * norm))
       }
       this.level = Math.min(Math.sqrt(sum / LINES) / this.peak, 2)
-      this.updateHit()
+      this.updateHit(sampleRate)
     }
     return this.data
   }
 
-  private updateHit(): void {
-    const next = stepHit(
-      { hit: this.hit, lowPrev: this.lowPrev, ref: this.hitRef },
-      this.lowEnergy(),
-    )
+  private updateHit(sampleRate: number): void {
+    this.onset = stepOnset(this.onset, this.kickLevel(this.scratch, sampleRate))
     if (this.struckFor > 0) {
       this.struckFor--
       if (!this.struckNow) this.hit *= HIT_RELEASE
       this.struckNow = false
-    } else this.hit = next.hit
-    this.lowPrev = next.lowPrev
-    this.hitRef = next.ref
-  }
-
-  // Mean magnitude below ~200 Hz: kick and bass, where the punch lives.
-  private lowEnergy(): number {
-    const a = this.analysis
-    const g = this.graph
-    let acc = 0
-    if (a !== null || g !== null) {
-      if (a !== null) a.frequency(this.spectrum)
-      else g!.analyser.getFloatFrequencyData(this.spectrum)
-      const hz = (a?.sampleRate ?? g!.ctx.sampleRate) / 2 / this.spectrum.length
-      const bins = Math.max(1, Math.round(200 / hz))
-      for (let i = 0; i < bins; i++) {
-        // dB (-Inf..0) to a 0..1 weighting over the bottom 60 dB
-        acc += Math.max(0, (this.spectrum[i]! + 60) / 60)
-      }
-      acc /= bins
-    }
-    return acc
+    } else this.hit = this.onset.hit
   }
 }

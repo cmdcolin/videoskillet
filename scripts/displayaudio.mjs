@@ -27,7 +27,7 @@
 // and does not cost a fixed amount, which is the part that matters here. The
 // defaults row is the only one that moves between runs (0.0589/0.0198 on the
 // first), because what moves it is a gain control working, and a level that
-// moves on its own is precisely what `stepHit` is built to read as a kick.
+// moves on its own is precisely what the onset detector is built to read as a kick.
 //
 // Chrome only, and not because of what it measures — the flag that accepts a
 // share without a hand on it is Chrome's. Firefox and Safari are documented to

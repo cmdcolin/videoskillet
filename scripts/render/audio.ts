@@ -26,7 +26,6 @@
 interface AnalysisSource {
   sampleRate: number
   timeDomain: (out: Float32Array) => void
-  frequency: (out: Float32Array) => void
 }
 
 // `AnalyserNode.fftSize` as `audiostate.ts` configures it. Restated for the
@@ -35,12 +34,8 @@ interface AnalysisSource {
 // short window rather than a crash.
 const ANALYSIS_FFT = 2048
 
-// What the analyser this replaces is configured with (`AnalyserNode` defaults,
-// and `audiostate.ts` sets `fftSize` to match).
-const SMOOTHING = 0.8
-
-// Mono, float, at one rate whatever the file holds. 48k because the window
-// arithmetic in `lowEnergy` is in Hz and the rate only has to be *known*.
+// Mono, float, at one rate whatever the file holds. The onset
+// detector works in Hz, so the rate only has to be *known*.
 export const AUDIO_RATE = 48000
 
 export async function decodeAudio(path: string): Promise<Float32Array | null> {
@@ -74,65 +69,10 @@ export async function decodeAudio(path: string): Promise<Float32Array | null> {
   )
 }
 
-// In-place radix-2 FFT. Written out rather than depended on for the same reason
-// `ui/mp4.ts` is: one transform of one fixed power-of-two size, against a
-// dependency that carries every size and every layout.
-function fft(re: Float32Array, im: Float32Array): void {
-  const n = re.length
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1
-    for (; j & bit; bit >>= 1) j ^= bit
-    j ^= bit
-    if (i < j) {
-      ;[re[i], re[j]] = [re[j], re[i]]
-      ;[im[i], im[j]] = [im[j], im[i]]
-    }
-  }
-  for (let len = 2; len <= n; len <<= 1) {
-    const ang = (-2 * Math.PI) / len
-    const wr = Math.cos(ang)
-    const wi = Math.sin(ang)
-    for (let i = 0; i < n; i += len) {
-      let cr = 1
-      let ci = 0
-      for (let k = 0; k < len / 2; k++) {
-        const ar = re[i + k]
-        const ai = im[i + k]
-        const br = re[i + k + len / 2] * cr - im[i + k + len / 2] * ci
-        const bi = re[i + k + len / 2] * ci + im[i + k + len / 2] * cr
-        re[i + k] = ar + br
-        im[i + k] = ai + bi
-        re[i + k + len / 2] = ar - br
-        im[i + k + len / 2] = ai - bi
-        const nr = cr * wr - ci * wi
-        ci = cr * wi + ci * wr
-        cr = nr
-      }
-    }
-  }
-}
-
-// The window `AnalyserNode` applies before its transform. Matched because
-// `lowEnergy` reads the result as calibrated dB, so the window's coherent gain
-// sits in every number it produces.
-const blackman = (n: number, N: number): number =>
-  0.42 -
-  0.5 * Math.cos((2 * Math.PI * n) / N) +
-  0.08 * Math.cos((4 * Math.PI * n) / N)
-
 // A track, positioned by frame, presenting itself the way an analyser does.
 export class OfflineAnalysis implements AnalysisSource {
   readonly sampleRate = AUDIO_RATE
   private at = 0
-  private readonly win = new Float32Array(ANALYSIS_FFT)
-  private readonly re = new Float32Array(ANALYSIS_FFT)
-  private readonly im = new Float32Array(ANALYSIS_FFT)
-  // The smoothed magnitudes an analyser carries between calls. Keeping them is
-  // what makes the spectrum a running measurement rather than a per-frame one,
-  // and `stepHit` reads flux, so it is the difference between frames that this
-  // state decides.
-  private readonly smoothed = new Float32Array(ANALYSIS_FFT / 2)
-  private spectrumFrame = -1
 
   constructor(
     private readonly samples: Float32Array,
@@ -149,35 +89,6 @@ export class OfflineAnalysis implements AnalysisSource {
     for (let i = 0; i < out.length; i++) {
       const at = start + i
       out[i] = at >= 0 && at < this.samples.length ? this.samples[at] : 0
-    }
-  }
-
-  frequency(out: Float32Array): void {
-    // The transform is over the same window `timeDomain` just handed out, so it
-    // runs once per frame however many times it is asked for.
-    if (this.spectrumFrame !== this.at) {
-      this.spectrumFrame = this.at
-      this.timeDomain(this.win)
-      for (let i = 0; i < ANALYSIS_FFT; i++) {
-        this.re[i] = this.win[i] * blackman(i, ANALYSIS_FFT)
-        this.im[i] = 0
-      }
-      fft(this.re, this.im)
-      for (let k = 0; k < this.smoothed.length; k++) {
-        const mag =
-          Math.sqrt(this.re[k] * this.re[k] + this.im[k] * this.im[k]) /
-          ANALYSIS_FFT
-        this.smoothed[k] = SMOOTHING * this.smoothed[k] + (1 - SMOOTHING) * mag
-      }
-    }
-    for (let k = 0; k < out.length; k++) {
-      // dB, floored rather than -Infinity: `lowEnergy` maps the bottom 60 dB to
-      // zero anyway, and a -Infinity in an array somebody later averages is a
-      // NaN waiting to happen.
-      out[k] =
-        this.smoothed[k] > 0
-          ? Math.max(-200, 20 * Math.log10(this.smoothed[k]))
-          : -200
     }
   }
 }

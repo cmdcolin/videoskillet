@@ -1,52 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import { rngFor } from '../rng'
-import { ANALYSIS_FFT, AudioState, hallTail, stepHit } from './audiostate'
+import { ANALYSIS_FFT, AudioState, hallTail } from './audiostate'
 
-import type { AnalysisSource, HitState } from './audiostate'
-
-const START: HitState = { hit: 0, lowPrev: 0, ref: 0.01 }
-
-// run a sequence of low-band energies through the envelope
-const run = (levels: number[], from = START): HitState =>
-  levels.reduce(stepHit, from)
-
-describe('bass onset envelope', () => {
-  it('punches on a kick', () => {
-    const s = run([0.1, 0.1, 0.9])
-    expect(s.hit).toBeGreaterThan(0.9)
-  })
-
-  it('does not hold open on a sustained bassline', () => {
-    // the whole point: loud but *steady* low end must not pin the envelope high,
-    // or a groove would leave the picture permanently distorted
-    const s = run([0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9])
-    expect(s.hit).toBeLessThan(0.2)
-  })
-
-  it('releases within about a fifth of a second', () => {
-    const kicked = run([0.1, 0.9])
-    expect(kicked.hit).toBeGreaterThan(0.9)
-    // 12 frames at 60 fps
-    const later = run(Array<number>(12).fill(0.9), kicked)
-    expect(later.hit).toBeLessThan(0.15)
-  })
-
-  it('rides quiet material back up to full scale', () => {
-    // a faint kick should still read near 1 once the reference decays to it
-    const s = run(
-      Array<number>(400)
-        .fill(0)
-        .flatMap((_, i) => (i % 20 === 0 ? [0.05] : [0])),
-    )
-    expect(s.ref).toBeLessThan(0.06)
-  })
-
-  it('never exceeds its clamp', () => {
-    const s = run([0, 1000])
-    expect(s.hit).toBeLessThanOrEqual(1.5)
-  })
-})
+import type { AnalysisSource } from './audiostate'
 
 describe('hall tail', () => {
   const energy = (a: Float32Array) => a.reduce((sum, v) => sum + v * v, 0)
@@ -90,15 +47,11 @@ describe('hall tail', () => {
 // A source of the shape a runtime with no Web Audio supplies, so the injected
 // path can be exercised without an AudioContext — which is also the only way to
 // exercise `update` at all under vitest.
-const sourceOf = (
-  sample: (i: number) => number,
-  lowDb = -6,
-): AnalysisSource => ({
+const sourceOf = (sample: (i: number) => number): AnalysisSource => ({
   sampleRate: 48000,
   timeDomain: out => {
     for (let i = 0; i < out.length; i++) out[i] = sample(i)
   },
-  frequency: out => out.fill(lowDb),
 })
 
 describe('analysis source', () => {
@@ -130,17 +83,15 @@ describe('analysis source', () => {
 
   it('punches the onset envelope on a step in the low band', () => {
     const a = new AudioState()
-    let low = -60
-    a.setAnalysisSource({
-      sampleRate: 48000,
-      timeDomain: out => out.fill(0.2),
-      frequency: out => out.fill(low),
-    })
+    let loud = 0
+    a.setAnalysisSource(
+      sourceOf(i => loud * Math.sin((2 * Math.PI * 60 * i) / 48000)),
+    )
     a.update(1)
-    expect(a.hit).toBeLessThan(0.2)
-    low = -3
+    expect(a.hit).toBe(0)
+    loud = 0.6
     a.update(1)
-    expect(a.hit).toBeGreaterThan(0.5)
+    expect(a.hit).toBe(1)
   })
 
   it('sizes its window to the analyser it stands in for', () => {
@@ -151,7 +102,6 @@ describe('analysis source', () => {
       timeDomain: out => {
         asked = out.length
       },
-      frequency: out => out.fill(-60),
     })
     a.update(1)
     // The offline renderer's own window is sized off this, so a disagreement
