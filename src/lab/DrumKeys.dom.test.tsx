@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { DrumKeys } from './DrumKeys'
 import { MIC } from './drumMachine'
+import { FIRST_PATTERN } from './steps'
 
 afterEach(cleanup)
 
@@ -18,6 +19,10 @@ const drums = (playing: number | null, ownName = '') => ({
   pickInput: vi.fn(),
   shareTab: vi.fn(),
   kick: () => 0,
+  pattern: FIRST_PATTERN,
+  setPattern: vi.fn(),
+  setStep: vi.fn(),
+  step: () => null,
   onBeat: () => () => {},
   stop: vi.fn(),
   toggleTrack: vi.fn(),

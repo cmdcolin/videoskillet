@@ -36,6 +36,20 @@ export interface PinsApi {
   auto: (on: boolean) => void
 }
 
+// The step sequencer, which writes the Steps loop. Steps count from 1 to 16
+// and each voice's bar repeats for the loop's four bars.
+export interface StepsApi {
+  describe: () => {
+    bpm: number
+    playing: boolean
+    pattern: Record<string, number[]>
+  }
+  set: (voice: string, steps: readonly number[]) => void
+  toggle: (voice: string, step: number) => void
+  reset: () => void
+  play: () => void
+}
+
 export interface LabApi {
   stories: () => { id: string; name: string }[]
   story: () => string
@@ -51,6 +65,7 @@ export interface LabApi {
   hits: () => { slug: string; name: string }[]
   hit?: (slug: string) => void
   pins?: PinsApi
+  steps?: StepsApi
 }
 
 declare global {
@@ -65,6 +80,7 @@ const HELP = `window.vfLab plays the videoskillet lab.
 - show(url) puts a video from a link on the set, as vurl= in the address does.
 - watch() returns what is on the set right now: the clip's brightness and motion (0 to 1), seconds since it cut, and the sound's level and hit. Poll it a few times a second to react to the picture and the music.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
+- vfLab.steps writes the Steps loop, a bar of sixteenths for each of kick, clap, hat and acid that repeats for four bars: describe(), set('kick', [1, 5, 9, 13]), toggle('clap', 5), reset(), and play(). A change is heard about a step later, and set and toggle start the Steps loop. The kick strikes the picture like the lab's loops do, and the clap is the backbeat, or the hat in a bar with no clap. The grid sits on the pin matrix, and beat= in the address carries the pattern.
 - window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some.
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.
 - vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick or the climb follows the beat, and starts the Fast techno loop when no sound is playing. The lab plays its own loops from their score, so the kick lands at full strength on every kick, the clap or snare strikes the envelope and the ring, and the climb builds over two bars and drops on the downbeat. The 'copies' and 'ribbon' patches also put a gymnast's clip on input B. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it.`

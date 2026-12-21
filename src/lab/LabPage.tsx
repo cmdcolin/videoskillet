@@ -12,6 +12,8 @@ import {
   DrumsContext,
   MIC,
   OWN,
+  STEPS,
+  STEPS_NAME,
   TRACKS,
   useDrumMachine,
 } from './drumMachine'
@@ -52,6 +54,7 @@ import {
   modsParam,
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
+import { useStepsVerbs } from './stepsApi'
 import { STORIES } from './stories'
 import { CLIPS } from './stories/chromakeyClips'
 import { useMallet } from './stories/mallet'
@@ -118,7 +121,9 @@ const soundName = (drums: Drums) =>
       ? 'microphone'
       : drums.playing === OWN
         ? drums.ownName || 'your sound'
-        : (TRACKS[drums.playing]?.name ?? null)
+        : drums.playing === STEPS
+          ? STEPS_NAME
+          : (TRACKS[drums.playing]?.name ?? null)
 
 interface Sound {
   name: string | null
@@ -145,6 +150,7 @@ function WithDrums({
   children: (drums: Drums) => ReactNode
 }) {
   const drums = useDrumMachine(engine, level)
+  useStepsVerbs(drums)
   const name = soundName(drums)
   const { playing, started, ownName } = drums
   useEffect(
@@ -475,8 +481,8 @@ export function LabPage() {
     },
     {
       head: 'loops',
-      choices: TRACKS.map((t, i) => ({
-        label: t.name,
+      choices: [...TRACKS.map(t => t.name), STEPS_NAME].map((name, i) => ({
+        label: name,
         chosen: sound.playing === i,
         pick: drumsDo(d => {
           if (d.playing !== i) d.toggleTrack(i)

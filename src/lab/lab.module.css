@@ -1666,3 +1666,70 @@
   color: var(--fg4);
   font-size: var(--fs-xs);
 }
+
+/* The step sequencer under the drum keys, laid out as bender's drum grid: a
+   row for each voice, its name, then sixteen steps that share the width, with
+   the beat line on every fourth. The reset sits at the end of the grid. */
+.stepLine {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.stepGrid {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 36rem;
+}
+
+.stepRow {
+  display: grid;
+  grid-template-columns: 2.6rem repeat(16, minmax(0, 1fr));
+  align-items: center;
+  gap: 2px;
+}
+
+.stepVoice {
+  padding-right: var(--space-xs);
+  color: var(--fg2);
+  font-size: var(--fs-xs);
+}
+
+.lab .stepKey {
+  height: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--ctl-bg);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.lab .stepKey[data-beat] {
+  border-left-color: var(--fg3);
+}
+
+.lab .stepKey[aria-pressed='true'] {
+  border-color: var(--pin);
+  background: var(--pin);
+}
+
+.lab .stepKey[data-now] {
+  box-shadow: inset 0 0 0 1px var(--fg);
+}
+
+@media (hover: hover) {
+  .lab .stepKey[aria-pressed='false']:hover {
+    border-color: var(--pin);
+  }
+}
+
+@media (pointer: coarse) {
+  .lab .stepKey {
+    height: 26px;
+  }
+}

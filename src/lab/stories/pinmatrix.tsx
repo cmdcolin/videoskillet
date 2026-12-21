@@ -12,6 +12,7 @@ import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, PIN_PATCHES } from '../pinPatches'
+import { StepGrid } from '../StepGrid'
 import { useHashState } from '../useHashState'
 import { watcherOn } from '../watch'
 
@@ -705,6 +706,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} />
+      <StepGrid drums={drums} />
       <div title="Keys 1 to 9 pick a patch.">
         <LabChoice
           name="Patch"

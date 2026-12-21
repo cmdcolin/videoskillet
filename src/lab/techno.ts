@@ -1,4 +1,7 @@
 import { BAR, BARS, BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
+import { stepsScore } from './steps'
+
+import type { Pattern } from './steps'
 
 const RATE = 44100
 function kick(ctx: BaseAudioContext, at: number) {
@@ -197,6 +200,28 @@ export const breakbeatLoop = () => {
           snare(ctx, noise, at(n))
       }
       for (let n = 2; n < 16; n += 4) hat(ctx, noise, at(n))
+    }
+  })
+}
+
+// The step sequencer's loop: four bars of the pattern's one bar. An acid step
+// plays the acid line's note for that step, or its root where the line rests,
+// and accents the offbeats as the fast loop does. A hat on an offbeat opens.
+export const stepsLoop = (pattern: Pattern) => {
+  const { stepSeconds: step, steps } = stepsScore(pattern)
+  const [kicks, claps, hats, notes] = pattern
+  return render(steps * step, ctx => {
+    const noise = whiteNoise(ctx)
+    for (let at = 0; at < steps; at++) {
+      const n = at % BAR
+      const time = at * step
+      if (kicks![n]) kick(ctx, time)
+      if (claps![n]) clap(ctx, noise, time)
+      if (hats![n])
+        if (n % 4 === 2) openHat(ctx, noise, time)
+        else hat(ctx, noise, time)
+      if (notes![n])
+        acid(ctx, time, 55 * 2 ** ((ACID[n] ?? 0) / 12), n % 4 === 2)
     }
   })
 }

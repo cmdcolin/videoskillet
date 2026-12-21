@@ -11,10 +11,18 @@ import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
 import { BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
-import { bassHit, breakbeatLoop, fastTechnoLoop, technoLoop } from './techno'
+import { FIRST_PATTERN, patternCodec, stepsScore, withStep } from './steps'
+import {
+  bassHit,
+  breakbeatLoop,
+  fastTechnoLoop,
+  stepsLoop,
+  technoLoop,
+} from './techno'
 import { useHashState } from './useHashState'
 
 import type { Engine } from '../core/gpu/pipeline'
+import type { Score } from './scores'
 import type { ComponentType } from 'react'
 
 export const TRACKS = [
@@ -31,16 +39,20 @@ const PHRASE_STEPS = 32
 // while comes back on the beat and leaves the steps it missed unplayed.
 const MOST_STEPS = 4
 
-// The reader's own sounds, after the loops: a file they pick, which plays
+// After the lab's loops comes the step sequencer's loop, which the reader
+// writes. Then come the reader's own sounds: a file they pick, which plays
 // through the speakers and loops like the loops do, and a microphone, which
 // the engine analyses and keeps off the speakers.
 export const FAST = 2
-export const OWN = TRACKS.length
+export const STEPS = TRACKS.length
+export const STEPS_NAME = 'Steps'
+export const OWN = STEPS + 1
 export const MIC = OWN + 1
 
-// Only the kind of sound goes in the address bar. A picked file stays on the
-// reader's machine, so a link to it says "own" and asks for a file again.
-const SOUND = slugCodec(['techno', 'breakbeat', 'fast', 'own', 'mic'])
+// Only the kind of sound goes in the address bar, with the sequencer's
+// pattern. A picked file stays on the reader's machine, so a link to it says
+// "own" and asks for a file again.
+const SOUND = slugCodec(['techno', 'breakbeat', 'fast', 'steps', 'own', 'mic'])
 
 const FILE_FAILED = 'That file has no sound this browser can play.'
 const MIC_FAILED =
@@ -95,6 +107,20 @@ export function useDrumMachine(engine: Engine, level: number) {
   const [tracks] = useState(() => TRACKS.map(speaker))
   const [own] = useState(speaker)
   const [hit] = useState(speaker)
+  // The sequencer's loop plays from one of two elements. An edited pattern
+  // is rendered into the other, which starts at the same place in the loop
+  // as the first stops, so an edit is heard without a gap.
+  const [decks] = useState(() => [speaker(), speaker()] as const)
+  const deck = useRef(0)
+  const rendered = useRef(0)
+  const [stepsReady, setStepsReady] = useState(false)
+  const [pattern, setPattern] = useHashState(
+    'beat',
+    patternCodec,
+    FIRST_PATTERN,
+  )
+  const scoreNow = useRef<Score>(stepsScore(pattern))
+  const stepNow = useRef<number | null>(null)
   const [playing, setPlaying] = useState<number | null>(null)
   const [chosen, setChosen] = useHashState('sound', SOUND, 0)
   const [ownName, setOwnName] = useState('')
@@ -107,7 +133,13 @@ export function useDrumMachine(engine: Engine, level: number) {
   const hitWaiting = useRef(false)
   const micOn = useRef(false)
   const heard = useRef(new Set<(voice: Voice) => void>())
-  const players = [...tracks, own]
+  const playingNow = useRef(playing)
+  useEffect(() => {
+    playingNow.current = playing
+  }, [playing])
+  const elOf = (i: number) =>
+    i === STEPS ? decks[deck.current]! : i === OWN ? own : tracks[i]!
+  const readyFor = (i: number) => (i === STEPS ? stepsReady : ready)
 
   // A loop of the lab's own is played from its score: each frame reads how far
   // the loop has played, strikes the engine's onset envelope on every kick
@@ -115,14 +147,17 @@ export function useDrumMachine(engine: Engine, level: number) {
   // microphone has no score, so the engine's detector listens for those.
   useEffect(() => {
     if (playing === null || playing >= OWN) return undefined
-    const { score } = TRACKS[playing]!
-    const el = tracks[playing]!
+    const scoreOf = () =>
+      playing === STEPS ? scoreNow.current : TRACKS[playing]!.score
     let last = -1
     let frame = requestAnimationFrame(function look() {
       frame = requestAnimationFrame(look)
+      const el = elOf(playing)
+      const score = scoreOf()
       if (el.paused) return
       const at = el.currentTime / score.stepSeconds
       const step = Math.floor(at) % score.steps
+      stepNow.current = step
       engine.audioState.phrase = (at % PHRASE_STEPS) / PHRASE_STEPS
       if (step === last) return
       const behind = (step - last + score.steps) % score.steps
@@ -142,12 +177,57 @@ export function useDrumMachine(engine: Engine, level: number) {
     return () => {
       cancelAnimationFrame(frame)
       engine.audioState.phrase = null
+      stepNow.current = null
     }
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, playing, tracks])
+
+  // Each pattern is rendered once. While the sequencer plays, the new loop
+  // takes over on the other deck from the place the old one had reached; the
+  // two loops are the same length, so the beat carries on. Only the latest
+  // render takes over, so a run of quick edits lands on the last.
+  useEffect(() => {
+    const turn = ++rendered.current
+    const score = stepsScore(pattern)
+    void stepsLoop(pattern).then(url => {
+      if (turn !== rendered.current) {
+        URL.revokeObjectURL(url)
+        return
+      }
+      const was = decks[deck.current]!
+      if (playingNow.current !== STEPS || was.paused) {
+        URL.revokeObjectURL(was.src)
+        setSource(was, url)
+        scoreNow.current = score
+        setStepsReady(true)
+        return
+      }
+      const next = decks[1 - deck.current]!
+      URL.revokeObjectURL(next.src)
+      setSource(next, url)
+      next.addEventListener(
+        'canplay',
+        () => {
+          if (turn !== rendered.current || was.paused) return
+          next.currentTime = was.currentTime
+          void next.play().then(
+            () => {
+              was.pause()
+              deck.current = 1 - deck.current
+              scoreNow.current = score
+            },
+            () => {},
+          )
+        },
+        { once: true },
+      )
+    })
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [pattern])
 
   useEffect(() => {
     let live = true
-    for (const el of [...tracks, own]) setLoop(el)
+    for (const el of [...tracks, ...decks, own]) setLoop(el)
     void Promise.all([...TRACKS.map(t => t.make()), bassHit()]).then(urls => {
       const els = [...tracks, hit]
       urls.forEach((url, i) => {
@@ -158,7 +238,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     })
     return () => {
       live = false
-      for (const el of [...tracks, own, hit]) {
+      for (const el of [...tracks, ...decks, own, hit]) {
         el.pause()
         URL.revokeObjectURL(el.src)
         engine.audioState.releaseMedia(el)
@@ -175,9 +255,12 @@ export function useDrumMachine(engine: Engine, level: number) {
   }, [engine, level])
 
   useEffect(() => {
-    if (ready && playing !== null && playing < OWN && tracks[playing]!.paused)
-      void tracks[playing]!.play().catch(() => {})
-  }, [ready, playing, tracks])
+    if (playing !== null && playing < OWN && readyFor(playing)) {
+      const el = elOf(playing)
+      if (el.paused) void el.play().catch(() => {})
+    }
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [ready, stepsReady, playing, tracks])
 
   useEffect(() => {
     if (ready && hitWaiting.current) {
@@ -187,7 +270,7 @@ export function useDrumMachine(engine: Engine, level: number) {
   }, [ready, hit])
 
   const wire = () => {
-    engine.audioState.routeMedia([...tracks, own, hit], ROOM)
+    engine.audioState.routeMedia([...tracks, ...decks, own, hit], ROOM)
     setWired(true)
   }
 
@@ -201,7 +284,7 @@ export function useDrumMachine(engine: Engine, level: number) {
   // Everything that was sounding stops before the next sound starts, so one
   // source at a time drives the picture.
   const quiet = () => {
-    players.forEach(el => el.pause())
+    for (const el of [...tracks, ...decks, own]) el.pause()
     micOff()
   }
 
@@ -210,9 +293,11 @@ export function useDrumMachine(engine: Engine, level: number) {
     setStarted(true)
     setChosen(i)
     quiet()
-    if (i < OWN) rewind(players[i]!)
+    const el = elOf(i)
+    if (i < OWN) rewind(el)
     setPlaying(i)
-    void players[i]!.play().catch((e: unknown) => {
+    if (i === STEPS && !stepsReady) return
+    void el.play().catch((e: unknown) => {
       if (
         i === OWN &&
         e instanceof DOMException &&
@@ -308,6 +393,13 @@ export function useDrumMachine(engine: Engine, level: number) {
     },
     shareTab,
     kick: () => Math.min(engine.audioState.hit, 1),
+    // The sequencer's pattern, one bar of sixteenths for each of its voices,
+    // and the step its loop has reached while it plays.
+    pattern,
+    setPattern,
+    setStep: (voice: number, step: number, on: boolean) =>
+      setPattern(now => withStep(now, voice, step, on)),
+    step: () => (playingNow.current === STEPS ? stepNow.current : null),
     // Calls `hear` on each kick and each backbeat of a loop played from its
     // score, and hands back the way to stop.
     onBeat: (hear: (voice: Voice) => void) => {
