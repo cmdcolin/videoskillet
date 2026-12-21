@@ -144,7 +144,8 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     srcNoiseLevel: c.srcNoiseLevel,
     srcNoiseHold: 60 / Math.max(c.srcNoiseHz, 0.5),
     srcFrame: env.srcFrame,
-    invert: c.invert,
+    // A swapped pair is wired one way or the other, so the polarity snaps.
+    invert: c.invert >= 0.5 ? 1 : 0,
     deint: c.deint,
     capLumaSigma: bandSigmaPx(c.capLumaMHz),
     capChromaSigma: bandSigmaPx(c.capChromaMHz),

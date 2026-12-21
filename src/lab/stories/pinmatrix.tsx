@@ -138,10 +138,10 @@ interface Destination {
 // The rows are knobs on the rig. Each depth is set by render so one pin
 // changes the picture hard while the picture mostly holds. A pin never takes
 // a knob past its range, so the range also sets which way a knob can go:
-// Punch in only magnifies, and Negative's depth is high enough that the
-// picture flips over at once and spends no time in the grey between. On the
-// kick that depth would hold the picture negative until the next kick, so a
-// kick pin flips it for about four frames and lets it back. Loop
+// Punch in only magnifies. The set swaps polarity once Negative passes
+// halfway, and its depth is high enough that a slow source flips the picture
+// at once. On the kick that depth would hold the picture negative until the
+// next kick, so a kick pin flips it for about seven frames and lets it back. Loop
 // lines moves the colour loop's return up or down the frame by whole lines,
 // Sound hue turns the colour with the sound's own waveform, and Enhancer
 // closes a loop round a video enhancer, which draws the picture in relief.
@@ -424,8 +424,10 @@ const slotsFor = (
   pins: readonly number[],
   rates: readonly number[],
   depth: number,
+  rig: number,
 ): ModSlot[] => [
   ...LOOP_WALKS,
+  ...(RIGGED[rig]?.mod ?? []),
   ...pins.map(at => {
     const { key, depth: swing, kickDepth, range } = DESTINATIONS[colOf(at)]!
     const row = rowOf(at)
@@ -510,7 +512,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   useEffect(() => {
     wear(engine, {
       patch: { ...RIG, ...RIGGED[rig]?.rig },
-      mod: slotsFor(pins, rates, depth),
+      mod: slotsFor(pins, rates, depth, rig),
     })
     // A rig with a cutout puts its clip on deck B, and the next rig takes off
     // only a clip the board put there.
@@ -522,9 +524,9 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   }, [rig])
 
   useEffect(() => {
-    engine.setModSlots(slotsFor(pins, rates, depth))
+    engine.setModSlots(slotsFor(pins, rates, depth, rig))
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [pins, rates, depth])
+  }, [pins, rates, depth, rig])
 
   const toggle = (at: number) =>
     setPins(now =>

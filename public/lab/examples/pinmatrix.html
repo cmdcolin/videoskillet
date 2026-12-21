@@ -297,7 +297,7 @@
           target: 'invert',
           depth: 40,
           // On the kick, a depth of 40 holds the picture negative for the
-          // whole beat, so a kick pin flips it for about four frames.
+          // whole beat, so a kick pin flips it for about seven frames.
           kickDepth: 2,
           min: 0,
           max: 1,
@@ -414,18 +414,20 @@
       const SCRAMBLED_RIG = { scrambleMode: 0 }
 
       // A worn tape played into a set whose camera films it again, with the
-      // camera's trails low. The kick tears the tape, sags the picture and
-      // floods the trails, and each acid note rolls the frame.
+      // camera's trails low so the colour stays full. The kick turns the
+      // picture negative, rolls the frame, tears the tape and throws a ghost,
+      // and the set's gamma rises with it so the negative stays in colour.
+      // Each acid note bends the picture sideways to its pitch.
       const BURST_RIG = {
         cfbMix: 0,
-        fbMix: 0.35,
+        fbMix: 0.05,
         fbGain: 0.85,
         fbZoom: 1.02,
         fbRotateDeg: 0.6,
         fbFocus: 0.9,
         fbBlack: 0.03,
-        chromaGain: 1.4,
-        crtSat: 1.2,
+        chromaGain: 1.8,
+        crtSat: 1.35,
         crtGamma: 1.1,
         tintDeg: 0,
         noiseIre: 3,
@@ -437,6 +439,17 @@
         ghostDelayUs: 2.5,
         scramble: 0,
       }
+      const BURST_MOD = [
+        {
+          id: 900,
+          target: 'crtGamma',
+          source: 'hit',
+          rateHz: 1,
+          depth: 0.6,
+          min: 1,
+          max: 3,
+        },
+      ]
 
       // A ribbon gymnast on a green backing, for the rigs that put a second
       // picture on input B.
@@ -501,13 +514,15 @@
           pins: [
             'kick-punch',
             'kick-tear',
-            'kick-sag',
-            'kick-trails',
+            'kick-field',
+            'kick-negative',
+            'kick-ghost',
             'hat-turn',
-            'note-field',
+            'note-sag',
             'climb-zoom',
           ],
           rig: BURST_RIG,
+          mod: BURST_MOD,
         },
         {
           slug: 'strobe',
@@ -617,8 +632,9 @@
 
       const START_PINS = cellsOf(PATCHES[0].pins)
 
-      const slotsFor = (pins, depth) => [
+      const slotsFor = (pins, depth, patch) => [
         ...LOOP_WALKS,
+        ...(patch?.mod ?? []),
         ...pins.map(at => {
           const source = SOURCES[Math.floor(at / KNOBS.length)]
           const knob = KNOBS[at % KNOBS.length]
@@ -683,7 +699,7 @@
       let rigged = null
       const holes = []
       const repatch = () => {
-        engine.setModSlots(slotsFor(pins, Number(depth.value)))
+        engine.setModSlots(slotsFor(pins, Number(depth.value), rigged))
         holes.forEach((hole, at) =>
           hole.setAttribute('aria-pressed', String(pins.includes(at))),
         )

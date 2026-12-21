@@ -112,10 +112,11 @@ The agent has four ways to drive the tab:
   strikes the Envelope and Ring pins, the hats strike the Hat pins, and each
   acid note sets the Note pins to its pitch and holds it until the next note.
   `pins.patch('burst')` plays a worn tape into a set whose camera films it
-  again, with the camera's trails low so the subject stays clear between hits.
-  The kick punches in, tears the tape, sags the picture and floods the trails,
-  each hat kicks the camera's turn, each note rolls the frame to a new place,
-  and the zoom climbs over two bars and lets go on the downbeat.
+  again, with the camera's trails low so the colour stays full between hits.
+  The kick turns the picture negative for about a tenth of a second, rolls the
+  frame, tears the tape, punches in and throws a ghost. Each note bends the
+  picture sideways to its pitch, each hat kicks the camera's turn, and the zoom
+  climbs over two bars and lets go on the downbeat.
   `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
   to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
   A patch on the Hat or Note column starts the Steps loop when no sound is

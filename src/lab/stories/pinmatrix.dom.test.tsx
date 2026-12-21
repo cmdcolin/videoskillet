@@ -235,10 +235,14 @@ describe('the pin matrix', () => {
     fireEvent.keyDown(window, { key: '2' })
     expect(labApi.pins!.describe().rig).toBe('burst')
     expect(engine.getControls().cfbMix).toBe(0)
-    expect(engine.getControls().fbMix).toBe(0.35)
-    expect(routed(engine)).toContain('hit>fbMix')
+    // Trails would average the negative frames into grey.
+    expect(engine.getControls().fbMix).toBeLessThanOrEqual(0.1)
+    expect(routed(engine)).toContain('hit>invert')
+    expect(routed(engine)).toContain('hit>crtGamma')
     expect(routed(engine)).toContain('hit>tbStickNs')
-    expect(routed(engine)).toContain('note>vFreqHz')
+    expect(routed(engine)).toContain('hit>vFreqHz')
+    expect(routed(engine)).toContain('note>hvSagUs')
+    expect(routed(engine)).not.toContain('hit>fbMix')
     // A pin on the line hold would smear rainbow rows through the trails.
     expect(routed(engine)).not.toContain('note>hDetuneHz')
     expect(routed(engine)).not.toContain('trig>hDetuneHz')

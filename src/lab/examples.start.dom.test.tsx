@@ -101,7 +101,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
     choices: {
       names: 'PATCHES.map(p => p.name)',
       state: i =>
-        `{ controls: { ...START, ...PATCHES[${i}].rig }, mod: slotsFor(cellsOf(PATCHES[${i}].pins), 1) }`,
+        `{ controls: { ...START, ...PATCHES[${i}].rig }, mod: slotsFor(cellsOf(PATCHES[${i}].pins), 1, PATCHES[${i}]) }`,
     },
   },
   pinchfont: {

@@ -5,7 +5,7 @@
 // can also carry a rig: settings that go on over the board's own rig while the
 // patch is in.
 
-import type { Controls } from '../core/controls'
+import type { Controls, ModSlot } from '../core/controls'
 
 export interface PinPatch {
   slug: string
@@ -15,6 +15,9 @@ export interface PinPatch {
   // The cutout clip a rig keys over the picture from deck B, by its place in
   // the chroma key's clips.
   cutout?: number
+  // Routings the rig plays under the pins while the patch is in. The board
+  // shows no pin for them.
+  mod?: readonly ModSlot[]
 }
 
 const RIBBON_GYMNAST = 0
@@ -98,25 +101,27 @@ const SCRAMBLED_RIG: Partial<Controls> = {
 }
 
 // A worn tape played into a set whose camera films it again. The colour loop
-// is off and the camera's trails sit low, so the subject stays clear between
-// hits under the tape's noise, ghost and head-switch hash. Every voice knocks
-// the signal: the kick punches in, sticks the tape's timebase so the top of
-// the frame tears, sags the picture sideways and floods the camera's trails,
-// each hat kicks the camera's turn, each acid note moves the field hold so the
-// frame rolls to a new place, and the camera's zoom climbs over two bars and
-// lets go on the downbeat. Every fault here is vertical or tape timing: a pin
-// on the line hold would shift each line's colour phase, and the camera's
-// trails would smear those lines into rainbow rows.
+// is off and the camera's trails sit low, so the colour stays full between
+// hits under the tape's noise, ghost and head-switch hash. The kick does the
+// most: it swaps the picture's polarity for about a tenth of a second, rolls
+// the frame, tears the tape, punches in and throws a ghost, and the set's
+// gamma rises with the kick so a bright picture turns negative in deep colour
+// rather than white. Each acid note bends the picture sideways to its pitch,
+// each hat kicks the camera's turn, and the camera's zoom climbs over two bars
+// and lets go on the downbeat. The trails stay low because they average the
+// negative frames into the positive ones, which greys the picture. No pin goes
+// on the line hold: shifting a line moves its colour phase, and the camera's
+// trails smear those lines into rainbow rows.
 const BURST_RIG: Partial<Controls> = {
   cfbMix: 0,
-  fbMix: 0.35,
+  fbMix: 0.05,
   fbGain: 0.85,
   fbZoom: 1.02,
   fbRotateDeg: 0.6,
   fbFocus: 0.9,
   fbBlack: 0.03,
-  chromaGain: 1.4,
-  crtSat: 1.2,
+  chromaGain: 1.8,
+  crtSat: 1.35,
   crtGamma: 1.1,
   tintDeg: 0,
   noiseIre: 3,
@@ -128,6 +133,18 @@ const BURST_RIG: Partial<Controls> = {
   ghostDelayUs: 2.5,
   scramble: 0,
 }
+
+const BURST_MOD: readonly ModSlot[] = [
+  {
+    id: 900,
+    target: 'crtGamma',
+    source: 'hit',
+    rateHz: 1,
+    depth: 0.6,
+    min: 1,
+    max: 3,
+  },
+]
 
 export const PIN_PATCHES: readonly PinPatch[] = [
   {
@@ -141,13 +158,15 @@ export const PIN_PATCHES: readonly PinPatch[] = [
     pins: [
       'kick-punch',
       'kick-tear',
-      'kick-sag',
-      'kick-trails',
+      'kick-field',
+      'kick-negative',
+      'kick-ghost',
       'hat-turn',
-      'note-field',
+      'note-sag',
       'climb-zoom',
     ],
     rig: BURST_RIG,
+    mod: BURST_MOD,
   },
   {
     slug: 'strobe',
