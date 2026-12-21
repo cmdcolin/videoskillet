@@ -99,6 +99,7 @@ const SOURCES: Record<ModSource, { label: string; short: string }> = {
   trig: { label: 'one-shot (fire)', short: 'one-shot' },
   pull: { label: 'one-shot (pull)', short: 'pull' },
   ring: { label: 'one-shot (ring)', short: 'ring' },
+  climb: { label: 'audio climb', short: 'audio climb' },
 }
 
 // The order the picker offers them in. The two one-shots last: everything
@@ -119,6 +120,7 @@ const SOURCE_ORDER: ModSource[] = [
   'trig',
   'pull',
   'ring',
+  'climb',
 ]
 
 // Which way a routing's depth is sent to the engine.

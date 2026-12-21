@@ -10,6 +10,7 @@ import {
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
+import { BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
 import { bassHit, breakbeatLoop, fastTechnoLoop, technoLoop } from './techno'
 import { useHashState } from './useHashState'
 
@@ -17,10 +18,18 @@ import type { Engine } from '../core/gpu/pipeline'
 import type { ComponentType } from 'react'
 
 export const TRACKS = [
-  { name: 'Techno', make: technoLoop },
-  { name: 'Breakbeat', make: breakbeatLoop },
-  { name: 'Fast techno', make: fastTechnoLoop },
+  { name: 'Techno', make: technoLoop, score: TECHNO_SCORE },
+  { name: 'Breakbeat', make: breakbeatLoop, score: BREAKBEAT_SCORE },
+  { name: 'Fast techno', make: fastTechnoLoop, score: FAST_SCORE },
 ] as const
+
+export type Voice = 'kick' | 'backbeat'
+
+// The climb's phrase: two bars of sixteenths.
+const PHRASE_STEPS = 32
+// The most steps one look at the loop plays, so a tab that was hidden for a
+// while comes back on the beat and leaves the steps it missed unplayed.
+const MOST_STEPS = 4
 
 // The reader's own sounds, after the loops: a file they pick, which plays
 // through the speakers and loops like the loops do, and a microphone, which
@@ -97,7 +106,44 @@ export function useDrumMachine(engine: Engine, level: number) {
   const [wired, setWired] = useState(false)
   const hitWaiting = useRef(false)
   const micOn = useRef(false)
+  const heard = useRef(new Set<(voice: Voice) => void>())
   const players = [...tracks, own]
+
+  // A loop of the lab's own is played from its score: each frame reads how far
+  // the loop has played, strikes the engine's onset envelope on every kick
+  // step it has reached, and tells the climb where the phrase is. A file or a
+  // microphone has no score, so the engine's detector listens for those.
+  useEffect(() => {
+    if (playing === null || playing >= OWN) return undefined
+    const { score } = TRACKS[playing]!
+    const el = tracks[playing]!
+    let last = -1
+    let frame = requestAnimationFrame(function look() {
+      frame = requestAnimationFrame(look)
+      if (el.paused) return
+      const at = el.currentTime / score.stepSeconds
+      const step = Math.floor(at) % score.steps
+      engine.audioState.phrase = (at % PHRASE_STEPS) / PHRASE_STEPS
+      if (step === last) return
+      const behind = (step - last + score.steps) % score.steps
+      const from = last < 0 || behind > MOST_STEPS ? step : last + 1
+      for (let n = from; ; n++) {
+        const s = n % score.steps
+        if (score.kick.includes(s)) {
+          engine.audioState.strike()
+          heard.current.forEach(hear => hear('kick'))
+        }
+        if (score.backbeat.includes(s))
+          heard.current.forEach(hear => hear('backbeat'))
+        if (s === step) break
+      }
+      last = step
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      engine.audioState.phrase = null
+    }
+  }, [engine, playing, tracks])
 
   useEffect(() => {
     let live = true
@@ -262,6 +308,14 @@ export function useDrumMachine(engine: Engine, level: number) {
     },
     shareTab,
     kick: () => Math.min(engine.audioState.hit, 1),
+    // Calls `hear` on each kick and each backbeat of a loop played from its
+    // score, and hands back the way to stop.
+    onBeat: (hear: (voice: Voice) => void) => {
+      heard.current.add(hear)
+      return () => {
+        heard.current.delete(hear)
+      }
+    },
     // One key per sound: a press starts that sound and stops the others, and
     // a second press stops it. The file key needs a file first (`openOwn`).
     stop: () => {

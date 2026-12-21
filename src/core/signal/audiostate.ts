@@ -26,6 +26,10 @@ const HIT_FLOOR = 0.01
 // Per-frame release of the hit envelope: ~0.2 s at 60 fps, so a kick punches
 // and falls away rather than smearing into the next bar.
 const HIT_RELEASE = 0.82
+// Frames the onset detector stays out of the envelope after a strike. A
+// sequencer strikes at least this often, so while one plays the envelope is
+// the sequencer's alone, and the detector takes over when it stops.
+const STRUCK_HOLD = 120
 
 export interface HitState {
   hit: number
@@ -200,6 +204,21 @@ export class AudioState {
   private asked = 0
   level = 0
   hit = 0
+  // Where the sound is in its two-bar phrase, 0 at the downbeat rising to 1,
+  // while something that knows the bars is playing it. Null for any other
+  // sound, and the climb counts the detector's hits for those.
+  phrase: number | null = null
+  private struckFor = 0
+  private struckNow = false
+
+  // Strikes the onset envelope to `level` at once. A sequencer calls this on
+  // each of its kicks, so every kick reads the same, and the detector's own
+  // reading is left out until the strikes stop.
+  strike(level = 1): void {
+    this.hit = level
+    this.struckFor = STRUCK_HOLD
+    this.struckNow = true
+  }
 
   get active(): boolean {
     return this.input !== null || this.routed.length > 0
@@ -635,7 +654,11 @@ export class AudioState {
       { hit: this.hit, lowPrev: this.lowPrev, ref: this.hitRef },
       this.lowEnergy(),
     )
-    this.hit = next.hit
+    if (this.struckFor > 0) {
+      this.struckFor--
+      if (!this.struckNow) this.hit *= HIT_RELEASE
+      this.struckNow = false
+    } else this.hit = next.hit
     this.lowPrev = next.lowPrev
     this.hitRef = next.ref
   }

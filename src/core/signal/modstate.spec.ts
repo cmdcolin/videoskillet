@@ -279,3 +279,41 @@ describe('ModState', () => {
     expect(out[1]).toBeCloseTo(0, 6) // twice the rate: half cycle
   })
 })
+
+describe('climb', () => {
+  const waves = [{ id: 0, source: 'climb', rateHz: 1 }] as const
+  const kick = (m: ModState) => {
+    m.update(waves, 0, 1)
+    let out = 0
+    for (let i = 0; i < 20; i++) out = m.update(waves, 0, 0)[0]!
+    return out
+  }
+
+  it('rises a step on each hit and reaches the top on the seventh', () => {
+    const m = new ModState()
+    const levels = Array.from({ length: 7 }, () => kick(m))
+    expect(levels[0]).toBeCloseTo(1 / 7, 1)
+    expect(levels[6]).toBeCloseTo(1, 1)
+    for (let i = 1; i < 7; i++)
+      expect(levels[i]).toBeGreaterThan(levels[i - 1]!)
+  })
+
+  it('drops to rest on the hit after the top', () => {
+    const m = new ModState()
+    for (let i = 0; i < 7; i++) kick(m)
+    expect(m.update(waves, 0, 1)[0]).toBe(0)
+  })
+
+  it('counts a hit once however long its envelope stays up', () => {
+    const m = new ModState()
+    for (let i = 0; i < 30; i++) m.update(waves, 0, 0.9)
+    const held = m.update(waves, 0, 0.9)[0]!
+    expect(held).toBeCloseTo(1 / 7, 2)
+  })
+
+  it('follows the phrase of a sound that knows its bars', () => {
+    const m = new ModState()
+    expect(m.update(waves, 0, 0, Math.random, 0.25)[0]).toBe(0.25)
+    expect(m.update(waves, 0, 1, Math.random, 0.75)[0]).toBe(0.75)
+  })
+})

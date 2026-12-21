@@ -21,6 +21,7 @@ export type ModSource =
   | 'trig'
   | 'pull'
   | 'ring'
+  | 'climb'
 
 // Sources with no oscillator behind them: the audio followers hand their
 // current value straight through, so `rateHz` addresses nothing and the UI
@@ -30,6 +31,7 @@ export type ModSource =
 export const PASS_THROUGH: ReadonlySet<ModSource> = new Set<ModSource>([
   'level',
   'hit',
+  'climb',
 ])
 
 // Sources that only ever push one way. `update` below returns [-1, 1] for the
@@ -44,6 +46,7 @@ export const UNIPOLAR: ReadonlySet<ModSource> = new Set<ModSource>([
   'hit',
   'trig',
   'pull',
+  'climb',
 ])
 
 // The one-shot that pulls instead of pushes. Same envelope, same strike, same
@@ -60,6 +63,19 @@ export const isOneShot = (source: ModSource): boolean =>
 // The envelope loses this fraction of rateHz per second, so every rate rings
 // for the same number of cycles.
 const RING_DECAY_PER_CYCLE = 0.35
+
+// The climb builds over two bars and lets go on a downbeat. A sound that knows
+// its bars hands over where it is in the phrase, and the climb follows that.
+// For any other sound it counts hits: it rises a step on each one, reaches the
+// top on the last hit of a run and drops to rest on the next, and it holds its
+// step while the kick is out. A hit counts when the onset envelope rises
+// through CLIMB_ON, and the next one counts after it has fallen below
+// CLIMB_OFF.
+export const CLIMB_HITS = 8
+const CLIMB_ON = 0.5
+const CLIMB_OFF = 0.25
+// The share of the way to a new step the climb moves each frame.
+const CLIMB_GLIDE = 0.2
 
 export interface ModWave {
   // Stable identity of the routing this wave belongs to. The caller compacts
@@ -89,6 +105,11 @@ interface WaveState {
   env: number
   // Cycles of the ring since its strike.
   ringCycles: number
+  // The climb's hits so far in this run, its level, and whether the onset
+  // envelope is still above the line from the hit it last counted.
+  climbHits: number
+  climb: number
+  climbHigh: boolean
 }
 
 // Where a wire-on-wire drive is kept between frames: `slot * 2` for a depth,
@@ -184,8 +205,9 @@ export class ModState {
     level: number,
     hit: number,
     rand: () => number = Math.random,
+    phrase: number | null = null,
   ): number[] {
-    const out = this.sample(waves, level, hit, rand)
+    const out = this.sample(waves, level, hit, rand, phrase)
     // Whatever no routing collected above is dropped, not deferred — see the
     // note on `fired`. Called every frame, including the ones where the bay is
     // empty, so a press with nothing running to hear it dies on the next frame
@@ -199,6 +221,7 @@ export class ModState {
     level: number,
     hit: number,
     rand: () => number,
+    phrase: number | null,
   ): number[] {
     return waves.map(w => {
       let s = this.waveState.get(w.id)
@@ -212,6 +235,9 @@ export class ModState {
           lorenz: new Lorenz(),
           env: 0,
           ringCycles: 0,
+          climbHits: 0,
+          climb: 0,
+          climbHigh: false,
         }
         this.waveState.set(w.id, s)
       }
@@ -279,6 +305,21 @@ export class ModState {
           w.source === 'ring'
             ? s.env * Math.sin(2 * Math.PI * s.ringCycles)
             : s.env
+      } else if (w.source === 'climb' && phrase !== null) {
+        s.climbHits = 0
+        s.climb = phrase
+        v = phrase
+      } else if (w.source === 'climb') {
+        if (!s.climbHigh && hit >= CLIMB_ON) {
+          s.climbHigh = true
+          s.climbHits = (s.climbHits + 1) % CLIMB_HITS
+          if (s.climbHits === 0) s.climb = 0
+        } else if (s.climbHigh && hit < CLIMB_OFF) {
+          s.climbHigh = false
+        }
+        const step = s.climbHits / (CLIMB_HITS - 1)
+        s.climb += (step - s.climb) * CLIMB_GLIDE
+        v = s.climb
       } else {
         v = w.source === 'level' ? level : hit
       }

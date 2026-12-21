@@ -2695,6 +2695,7 @@ export class Engine implements EngineApi {
       // than `Math.random` — the two sources in the bay that a take could not
       // otherwise be asked for again. The other six are functions of a phase.
       this.rand,
+      this.audioState.phrase,
     )
     this.modLive = { slots: eff, values: vals }
     this.modLayer.begin()

@@ -184,3 +184,11 @@ describe('analysis source', () => {
     expect(taps).toEqual([0, 1])
   })
 })
+
+describe('a struck onset envelope', () => {
+  it('reads full on the frame of a strike, whatever the detector hears', () => {
+    const a = new AudioState()
+    a.strike()
+    expect(a.hit).toBe(1)
+  })
+})

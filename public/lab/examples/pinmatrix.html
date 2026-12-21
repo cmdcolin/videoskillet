@@ -176,6 +176,13 @@
           rateHz: 1,
           pin: '#3f6fd6',
         },
+        {
+          slug: 'climb',
+          name: 'Climb',
+          source: 'climb',
+          rateHz: 1,
+          pin: '#8e6ad6',
+        },
       ]
 
       // Knobs along the top. Depth is the share of the knob's travel one pin
@@ -333,6 +340,22 @@
           min: 0,
           max: 1,
         },
+        {
+          slug: 'copies',
+          name: 'Copies',
+          target: 'bKeyFillMixA',
+          depth: -0.69,
+          min: 0,
+          max: 0.5,
+        },
+        {
+          slug: 'pull',
+          name: 'Sync pull',
+          target: 'synthSyncIre',
+          depth: 0.6,
+          min: 0,
+          max: 100,
+        },
       ]
 
       // The colour loop keyed into the shadows and stepped four lines a lap, on
@@ -359,6 +382,54 @@
         agc: 0.3,
       }
 
+      // A ribbon gymnast on a green backing, for the rigs that put a second
+      // picture on input B.
+      const GYMNAST =
+        'https://myloveydove.com/videoskillet/lab/gymnast-green-screen.h264.mp4'
+
+      // A keyer cuts the gymnast out of her green backing and fills the green
+      // from the frame store, which records every third frame and turns each
+      // recording 30° in hue. Part of the picture goes into the fill each lap,
+      // which fades her copies, and a pin on Copies takes it out.
+      const COPIES_RIG = {
+        bGain: 1,
+        bGenlock: 1,
+        bKey: 1,
+        bKeyHueDeg: 252,
+        bKeyAcceptDeg: 40,
+        bKeySpill: 0.8,
+        bKeyFill: 2,
+        bKeyFillFraming: 1,
+        bKeyFillHueDeg: 30,
+        bKeyFillMixA: 0.36,
+        cfbHold: 3,
+        cfbMix: 0,
+        fbMix: 0,
+        chromaGain: 1.4,
+        crtSat: 1.3,
+      }
+
+      // The gymnast's clip is patched into the sync pull and the delay line on
+      // the picture's cable, and stays off the screen. Where her clip is bright
+      // it pulls the picture's signal down past black, and the picture tears
+      // along her outline. A pin on Sync pull opens the tear.
+      const RIBBON_RIG = {
+        bGain: 0,
+        synthCvSrc: 2,
+        synthSyncIre: 5,
+        synthDelayUs: 4,
+        syncSlicer: 2,
+        hHold: 0.2,
+        cfbMix: 0,
+        fbMix: 0,
+        chromaGain: 1.5,
+        crtSat: 1.3,
+        killThresh: 0,
+        accLagLines: 30,
+        afpcLagLines: 40,
+        matrixClip: 1,
+      }
+
       // Boards of pins that go in together, each pin a source and a knob. The
       // page opens on the first. A patch with the kick in it follows the beat,
       // and a patch with a rig puts those settings on over START.
@@ -376,12 +447,12 @@
         {
           slug: 'acid',
           name: 'Acid',
-          pins: ['kick-colour', 'hold-tint', 'chaos-zoom', 'walk-camera'],
+          pins: ['kick-subcarrier', 'kick-sag', 'hold-tint', 'walk-camera'],
         },
         {
           slug: 'negative',
           name: 'Negative',
-          pins: ['hold-negative', 'kick-zoom', 'chaos-turn'],
+          pins: ['hold-negative', 'kick-punch', 'chaos-turn'],
         },
         {
           slug: 'ghosts',
@@ -431,7 +502,21 @@
         {
           slug: 'rainbow',
           name: 'Rainbow',
-          pins: ['kick-hue', 'walk-hue', 'chaos-turn'],
+          pins: ['kick-hue', 'kick-lines', 'chaos-turn'],
+        },
+        {
+          slug: 'copies',
+          name: 'Copies',
+          pins: ['climb-copies', 'kick-punch', 'env-tint'],
+          rig: COPIES_RIG,
+          cutout: GYMNAST,
+        },
+        {
+          slug: 'ribbon',
+          name: 'Ribbon',
+          pins: ['kick-pull'],
+          rig: RIBBON_RIG,
+          cutout: GYMNAST,
         },
       ]
 
@@ -526,6 +611,23 @@
         )
       }
 
+      // A rig with a cutout plays its clip on input B, and any other patch
+      // takes input B off.
+      let onB = null
+      const putOnB = url => {
+        if (url !== undefined && onB === null) {
+          onB = document.createElement('video')
+          onB.crossOrigin = 'anonymous'
+          onB.muted = true
+          onB.loop = true
+          onB.playsInline = true
+          onB.src = url
+          void onB.play()
+          engine.setVideoSourceB(onB)
+        }
+        engine.setSourceBEnabled(url !== undefined)
+      }
+
       const patchKeys = PATCHES.map(patch => {
         const key = document.createElement('button')
         key.type = 'button'
@@ -534,6 +636,7 @@
           pins = cellsOf(patch.pins)
           rigged = patch.rig === undefined ? null : patch
           engine.applyControls({ ...offRig, ...patch.rig })
+          putOnB(patch.cutout)
           repatch()
         })
         document.getElementById('patches').append(key)

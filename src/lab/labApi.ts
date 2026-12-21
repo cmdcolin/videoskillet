@@ -67,7 +67,7 @@ const HELP = `window.vfLab plays the videoskillet lab.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some.
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.
-- vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick follows the beat, and starts the Fast techno loop when no sound is playing. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it.`
+- vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick or the climb follows the beat, and starts the Fast techno loop when no sound is playing. The lab plays its own loops from their score, so the kick lands at full strength on every kick, the clap or snare strikes the envelope and the ring, and the climb builds over two bars and drops on the downbeat. The 'copies' and 'ribbon' patches also put a gymnast's clip on input B. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it.`
 
 // Merges a link's settings into the address, or replaces the address when the
 // link names an experiment.

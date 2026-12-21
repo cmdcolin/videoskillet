@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { isOneShot, UNIPOLAR } from '../../core/signal/modstate'
 import { Button, LabChoice, ResetButton } from '../../ui/LabDiagram'
+import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
 import { FAST, withDrums } from '../drumMachine'
 import { flagCodec, numberCodec, slugCodec } from '../hashParams'
@@ -37,7 +38,9 @@ interface Source {
 // colour, as the Synthi's white, red and green pins told the patcher what a
 // pin carried. The envelope and the ring both wait for a strike: the envelope
 // pushes a knob one way and lets it back, and the ring swings it both ways
-// and dies away.
+// and dies away. While one of the lab's loops plays, its clap or snare
+// strikes them too. The climb counts kicks: it rises a step on each of eight and
+// drops to rest on the next, so a knob builds over two bars.
 const SOURCES: readonly Source[] = [
   {
     slug: 'walk',
@@ -79,7 +82,20 @@ const SOURCES: readonly Source[] = [
     rate: { min: 1, max: 6, start: 2 },
     pin: '#d9552e',
   },
-  { slug: 'kick', name: 'Kick', short: 'Kick', source: 'hit', pin: '#3f6fd6' },
+  {
+    slug: 'kick',
+    name: 'Kick',
+    short: 'Kick',
+    source: 'hit',
+    pin: '#3f6fd6',
+  },
+  {
+    slug: 'climb',
+    name: 'Climb',
+    short: 'Climb',
+    source: 'climb',
+    pin: '#8e6ad6',
+  },
 ]
 
 interface Destination {
@@ -99,6 +115,9 @@ interface Destination {
 // lines moves the colour loop's return up or down the frame by whole lines,
 // Sound hue turns the colour with the sound's own waveform, and Enhancer
 // closes a loop round a video enhancer, which draws the picture in relief.
+// Copies works on a rig with a keyer filling from the frame store: its depth
+// is negative, so a pin takes the clip out of the fill and the store's copies
+// of the cutout stay for longer.
 const DESTINATIONS: readonly Destination[] = [
   {
     slug: 'gain',
@@ -232,6 +251,20 @@ const DESTINATIONS: readonly Destination[] = [
     key: 'scramble',
     depth: 0.7,
     range: [0, 1],
+  },
+  {
+    slug: 'copies',
+    name: 'Copies',
+    key: 'bKeyFillMixA',
+    depth: -0.69,
+    range: [0, 0.5],
+  },
+  {
+    slug: 'pull',
+    name: 'Sync pull',
+    key: 'synthSyncIre',
+    depth: 0.6,
+    range: [0, 100],
   },
 ]
 
@@ -392,6 +425,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const holes = useRef<(HTMLButtonElement | null)[]>([])
   const [focusAt, setFocusAt] = useState(pins[0] ?? 0)
   const struck = pins.some(at => struckRow(rowOf(at)))
+  const deck = useDeckB()
+  const putOnB = useRef(false)
 
   const strike = () => {
     for (const at of pins)
@@ -407,11 +442,25 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
 
   useEffect(() => onSoundFile(drums.openOwn))
 
+  // The loop's backbeat strikes the envelope and the ring, so a pin on either
+  // answers the clap as a pin on the kick answers the kick.
+  useEffect(() =>
+    drums.onBeat(voice => {
+      if (voice === 'backbeat') strike()
+    }),
+  )
+
   useEffect(() => {
     wear(engine, {
       patch: { ...RIG, ...RIGGED[rig]?.rig },
       mod: slotsFor(pins, rates, depth),
     })
+    // A rig with a cutout puts its clip on deck B, and the next rig takes off
+    // only a clip the board put there.
+    const cutout = RIGGED[rig]?.cutout
+    if (cutout !== undefined) deck.set({ kind: 'clip', clip: cutout })
+    else if (putOnB.current) deck.set(null)
+    putOnB.current = cutout !== undefined
     // oxlint-disable-next-line react/exhaustive-deps
   }, [rig])
 

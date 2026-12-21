@@ -1,8 +1,6 @@
-const RATE = 44100
-const BARS = 4
-const BREAKS = [0, 6, 10]
-const SNARES = [4, 12]
+import { BAR, BARS, BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
 
+const RATE = 44100
 function kick(ctx: BaseAudioContext, at: number) {
   const osc = ctx.createOscillator()
   const amp = ctx.createGain()
@@ -82,13 +80,11 @@ function whiteNoise(ctx: BaseAudioContext) {
 }
 
 export const technoLoop = () => {
-  const beat = 60 / 128
-  return render(BARS * 4 * beat, ctx => {
+  const { stepSeconds: step, steps } = TECHNO_SCORE
+  return render(steps * step, ctx => {
     const noise = whiteNoise(ctx)
-    for (let n = 0; n < BARS * 4; n++) {
-      kick(ctx, n * beat)
-      hat(ctx, noise, n * beat + beat / 2)
-    }
+    for (const n of TECHNO_SCORE.kick) kick(ctx, n * step)
+    for (const n of TECHNO_SCORE.backbeat) hat(ctx, noise, n * step)
   })
 }
 
@@ -144,7 +140,6 @@ function acid(ctx: BaseAudioContext, at: number, hz: number, accent: boolean) {
   osc.stop(at + 0.11)
 }
 
-const FAST_BPM = 150
 // The acid line, a sixteenth to a step, in semitones above A1. A rest is null.
 const ACID: readonly (number | null)[] = [
   null,
@@ -169,7 +164,7 @@ const ACID: readonly (number | null)[] = [
 // sixteenths around an open hat on each offbeat, and an acid line between the
 // kicks. The last bar drops its kicks for a snare roll into the turnaround.
 export const fastTechnoLoop = () => {
-  const step = 60 / FAST_BPM / 4
+  const step = FAST_SCORE.stepSeconds
   return render(BARS * 16 * step, ctx => {
     const noise = whiteNoise(ctx)
     for (let bar = 0; bar < BARS; bar++) {
@@ -177,7 +172,7 @@ export const fastTechnoLoop = () => {
       const turnaround = bar === BARS - 1
       for (let n = 0; n < 16; n++) {
         const roll = turnaround && n >= 8
-        if (n % 4 === 0 && !roll) kick(ctx, at(n))
+        if (FAST_SCORE.kick.includes(bar * BAR + n)) kick(ctx, at(n))
         if (n % 8 === 4) clap(ctx, noise, at(n))
         if (n % 4 === 2) openHat(ctx, noise, at(n))
         else hat(ctx, noise, at(n))
@@ -191,13 +186,16 @@ export const fastTechnoLoop = () => {
 }
 
 export const breakbeatLoop = () => {
-  const step = 60 / 136 / 4
+  const step = BREAKBEAT_SCORE.stepSeconds
   return render(BARS * 16 * step, ctx => {
     const noise = whiteNoise(ctx)
     for (let bar = 0; bar < BARS; bar++) {
       const at = (n: number) => (bar * 16 + n) * step
-      for (const n of BREAKS) kick(ctx, at(n))
-      for (const n of SNARES) snare(ctx, noise, at(n))
+      for (let n = 0; n < BAR; n++) {
+        if (BREAKBEAT_SCORE.kick.includes(bar * BAR + n)) kick(ctx, at(n))
+        if (BREAKBEAT_SCORE.backbeat.includes(bar * BAR + n))
+          snare(ctx, noise, at(n))
+      }
       for (let n = 2; n < 16; n += 4) hat(ctx, noise, at(n))
     }
   })

@@ -374,6 +374,7 @@ hit
 trig
 pull
 ring
+climb
 
 # ?mod= beat divisions, by index
 0 1/1 beats=4

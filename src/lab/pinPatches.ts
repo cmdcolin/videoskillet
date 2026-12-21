@@ -1,6 +1,7 @@
 // The pin matrix's patches: boards of pins that go in together, each named as
 // source-knob pairs. The first is the board the pin matrix opens on. A patch
-// with the kick in it follows the beat, so it wants a sound playing. A patch
+// with the kick or the climb in it follows the beat, so it wants a sound
+// playing. A patch
 // can also carry a rig: settings that go on over the board's own rig while the
 // patch is in.
 
@@ -11,6 +12,34 @@ export interface PinPatch {
   name: string
   pins: readonly string[]
   rig?: Readonly<Partial<Controls>>
+  // The cutout clip a rig keys over the picture from deck B, by its place in
+  // the chroma key's clips.
+  cutout?: number
+}
+
+const RIBBON_GYMNAST = 0
+
+// A keyer cuts the gymnast out of her green backing and fills the green from
+// the frame store, which records every third frame and turns each recording
+// 30° in hue. The camera and colour loops are off, so her copies are the only
+// trails. Part of the picture goes into the fill each lap, which fades the
+// copies, and a pin on Copies takes it out.
+const COPIES_RIG: Partial<Controls> = {
+  bGain: 1,
+  bGenlock: 1,
+  bKey: 1,
+  bKeyHueDeg: 252,
+  bKeyAcceptDeg: 40,
+  bKeySpill: 0.8,
+  bKeyFill: 2,
+  bKeyFillFraming: 1,
+  bKeyFillHueDeg: 30,
+  bKeyFillMixA: 0.36,
+  cfbHold: 3,
+  cfbMix: 0,
+  fbMix: 0,
+  chromaGain: 1.4,
+  crtSat: 1.3,
 }
 
 // The colour loop keyed into the shadows and stepped four lines a lap, on a
@@ -38,6 +67,28 @@ const ZEBRA_RIG: Partial<Controls> = {
   agc: 0.3,
 }
 
+// The gymnast's clip is patched into the sync pull and the delay line on the
+// picture's cable, and stays off the screen. Where her clip is bright it pulls
+// the picture's signal down past black, the set's AC-coupled separator takes
+// that as extra sync, and the picture tears along her outline. The pull rests
+// low, and a pin on Sync pull opens the tear.
+const RIBBON_RIG: Partial<Controls> = {
+  bGain: 0,
+  synthCvSrc: 2,
+  synthSyncIre: 5,
+  synthDelayUs: 4,
+  syncSlicer: 2,
+  hHold: 0.2,
+  cfbMix: 0,
+  fbMix: 0,
+  chromaGain: 1.5,
+  crtSat: 1.3,
+  killThresh: 0,
+  accLagLines: 30,
+  afpcLagLines: 40,
+  matrixClip: 1,
+}
+
 export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'drift',
@@ -52,12 +103,12 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'acid',
     name: 'Acid',
-    pins: ['kick-colour', 'hold-tint', 'chaos-zoom', 'walk-camera'],
+    pins: ['kick-subcarrier', 'kick-sag', 'hold-tint', 'walk-camera'],
   },
   {
     slug: 'negative',
     name: 'Negative',
-    pins: ['hold-negative', 'kick-zoom', 'chaos-turn'],
+    pins: ['hold-negative', 'kick-punch', 'chaos-turn'],
   },
   {
     slug: 'ghosts',
@@ -107,9 +158,23 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'rainbow',
     name: 'Rainbow',
-    pins: ['kick-hue', 'walk-hue', 'chaos-turn'],
+    pins: ['kick-hue', 'kick-lines', 'chaos-turn'],
+  },
+  {
+    slug: 'copies',
+    name: 'Copies',
+    pins: ['climb-copies', 'kick-punch', 'env-tint'],
+    rig: COPIES_RIG,
+    cutout: RIBBON_GYMNAST,
+  },
+  {
+    slug: 'ribbon',
+    name: 'Ribbon',
+    pins: ['kick-pull'],
+    rig: RIBBON_RIG,
+    cutout: RIBBON_GYMNAST,
   },
 ]
 
 export const followsBeat = (patch: PinPatch) =>
-  patch.pins.some(pin => pin.startsWith('kick-'))
+  patch.pins.some(pin => pin.startsWith('kick-') || pin.startsWith('climb-'))
