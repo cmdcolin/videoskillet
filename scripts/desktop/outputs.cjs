@@ -67,6 +67,41 @@ const stopVcam = () => {
   state.vcam = null
 }
 
+// v4l2loopback advertises 30 fps to a reader until the writer sets a rate,
+// and ffmpeg's v4l2 output sets none, so a camera app would get 30 of the
+// app's 48 to 60. VIDIOC_S_PARM on the output side sets 60 before ffmpeg
+// opens the device; the device refuses it while a writer holds it.
+const VIDIOC_S_PARM = 0xc0cc5616
+let libc = null
+const setRate = (device, fps) => {
+  try {
+    if (libc === null) {
+      const koffi = require('koffi')
+      const lib = koffi.load('libc.so.6')
+      libc = {
+        open: lib.func('int open(const char *path, int flags)'),
+        ioctl: lib.func(
+          'int ioctl(int fd, unsigned long req, _Inout_ uint8_t *arg)',
+        ),
+        close: lib.func('int close(int fd)'),
+      }
+    }
+    const fd = libc.open(device, 2)
+    if (fd < 0) return
+    // struct v4l2_streamparm: type, then v4l2_outputparm's capability,
+    // outputmode and timeperframe.
+    const parm = Buffer.alloc(204)
+    parm.writeUInt32LE(2, 0) // V4L2_BUF_TYPE_VIDEO_OUTPUT
+    parm.writeUInt32LE(0x1000, 4) // V4L2_CAP_TIMEPERFRAME
+    parm.writeUInt32LE(1, 12)
+    parm.writeUInt32LE(fps, 16)
+    libc.ioctl(fd, VIDIOC_S_PARM, parm)
+    libc.close(fd)
+  } catch (e) {
+    console.log(`[vcam] could not set the rate: ${e.message}`)
+  }
+}
+
 // ffmpeg is started on the first frame, and again whenever the size changes,
 // because its rawvideo input has a fixed size.
 const vcamFrame = frame => {
@@ -76,6 +111,7 @@ const vcamFrame = frame => {
   if (cam.key !== key) {
     cam.ff?.stdin.end()
     cam.ff?.kill()
+    setRate(cam.device, 60)
     const ff = spawn(
       'ffmpeg',
       [
