@@ -1,51 +1,58 @@
 #!/usr/bin/env node
 // An MCP server over stdio that drives the running desktop app, for Claude
-// Code or any other MCP client:
+// Code or any other MCP client. The app's own binary runs it with --mcp
+// (main.cjs), and a source checkout runs it with node:
 //
-//   claude mcp add videoskillet -- node /path/to/scripts/desktop/mcp.cjs
+//   claude mcp add videoskillet -s user -- "/path/to/videoskillet" --mcp
+//   claude mcp add videoskillet -s user -- node scripts/desktop/mcp.cjs
 //
-// It needs the app running with Control › Let agents drive the app on. Each
-// tool posts to the app's local endpoint (agent.cjs) with the token from
-// agent.json, which it reads on every call, so the app can restart underneath
-// it.
+// The app's Connect an AI agent dialog shows the exact line for its install.
+// Each tool posts to the app's endpoint (agent.cjs) over the per-user socket
+// (socket.cjs), looked up on every call, so the app can restart underneath it.
 
-const fs = require('node:fs')
-const os = require('node:os')
-const path = require('node:path')
+const http = require('node:http')
 const readline = require('node:readline')
 
-const { agentFile } = require('./agent.cjs')
+const { clientPaths } = require('./socket.cjs')
 
-// Where Electron's appData is on each platform.
-const appData = () =>
-  process.platform === 'win32'
-    ? (process.env.APPDATA ?? path.join(os.homedir(), 'AppData', 'Roaming'))
-    : process.platform === 'darwin'
-      ? path.join(os.homedir(), 'Library', 'Application Support')
-      : (process.env.XDG_CONFIG_HOME ?? path.join(os.homedir(), '.config'))
+const post = (socketPath, body) =>
+  new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        socketPath,
+        path: '/call',
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+      },
+      res => {
+        let text = ''
+        res.on('data', d => {
+          text += d
+        })
+        res.on('end', () => {
+          try {
+            resolve(JSON.parse(text))
+          } catch (e) {
+            reject(e)
+          }
+        })
+      },
+    )
+    req.on('error', reject)
+    req.end(body)
+  })
 
 const call = async (verb, args = {}) => {
-  let endpoint
-  try {
-    endpoint = JSON.parse(fs.readFileSync(agentFile(appData()), 'utf8'))
-  } catch {
-    throw new Error(
-      'videoskillet is not running with agents on: open the desktop app and turn on Control › Let agents drive the app',
-    )
+  const body = JSON.stringify({ verb, args })
+  for (const socketPath of clientPaths()) {
+    const answer = await post(socketPath, body).catch(() => null)
+    if (answer === null) continue
+    if (!answer.ok) throw new Error(answer.error)
+    return answer.result
   }
-  const res = await fetch(endpoint.url, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${endpoint.token}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({ verb, args }),
-  }).catch(() => {
-    throw new Error('videoskillet did not answer: is the desktop app open?')
-  })
-  const body = await res.json()
-  if (!body.ok) throw new Error(body.error)
-  return body.result
+  throw new Error(
+    'videoskillet is not open: start the desktop app and keep it running while you work',
+  )
 }
 
 const INSTRUCTIONS = `These tools drive videoskillet, a real-time NTSC signal-path simulator, running as a desktop app. A board is the whole look: sources, every control, and the modulation bay.
@@ -209,15 +216,25 @@ const handle = async msg => {
   }
 }
 
-readline.createInterface({ input: process.stdin }).on('line', line => {
-  if (line.trim() === '') return
-  try {
-    void handle(JSON.parse(line))
-  } catch {
-    write({
-      jsonrpc: '2.0',
-      id: null,
-      error: { code: -32700, message: 'parse error' },
+// Reads requests from stdin until the client closes it, then exits.
+const serve = () => {
+  readline
+    .createInterface({ input: process.stdin })
+    .on('line', line => {
+      if (line.trim() === '') return
+      try {
+        void handle(JSON.parse(line))
+      } catch {
+        write({
+          jsonrpc: '2.0',
+          id: null,
+          error: { code: -32700, message: 'parse error' },
+        })
+      }
     })
-  }
-})
+    .on('close', () => process.exit(0))
+}
+
+module.exports = { serve }
+
+if (require.main === module) serve()

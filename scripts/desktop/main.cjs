@@ -18,6 +18,7 @@ const {
   BrowserWindow,
   Menu,
   clipboard,
+  dialog,
   MessageChannelMain,
   desktopCapturer,
   net,
@@ -35,9 +36,23 @@ const { pathToFileURL } = require('node:url')
 const agent = require('./agent.cjs')
 const osc = require('./osc.cjs')
 
-// One name for the source run and the package, so both keep their settings
-// and the agent token in the same folder.
+// One name for the source run and the package, so both keep their settings in
+// the same folder.
 app.setName('videoskillet')
+
+// `--mcp`: this binary is the MCP server an agent's client launches. It opens
+// no window and talks to the app that is already running (mcp.cjs). Its own
+// throwaway profile keeps it off the running app's.
+if (process.argv.includes('--mcp')) {
+  app.dock?.hide()
+  app.disableHardwareAcceleration()
+  app.setPath(
+    'userData',
+    fs.mkdtempSync(path.join(os.tmpdir(), 'videoskillet-mcp-profile-')),
+  )
+  require('./mcp.cjs').serve()
+  return
+}
 
 const arg = name => {
   const hit = process.argv.find(a => a.startsWith(`--${name}=`))
@@ -110,8 +125,6 @@ const DEFAULTS = {
   oscPort: 9000,
   ndi: false,
   vcam: false,
-  agent: false,
-  agentPort: 9077,
 }
 const settings = (() => {
   try {
@@ -177,7 +190,8 @@ let outputStatus = { ndi: 'off', vcam: 'off' }
 let oscServer = null
 let oscStatus = 'off'
 let agentServer = null
-let agentStatus = 'off'
+// Why agents cannot connect, or undefined when they can.
+let agentProblem = 'starting'
 
 const send = (type, msg = {}, ports = []) => {
   if (win !== null && !win.isDestroyed()) {
@@ -293,43 +307,89 @@ const pictureRect = () =>
     return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }
   })()`)
 
-const syncAgent = () => {
-  agentServer?.close()
-  agentServer = null
-  agentStatus = 'off'
-  if (settings.agent) {
-    agentStatus = `listening on 127.0.0.1:${settings.agentPort}`
-    agentServer = agent.start({
-      port: settings.agentPort,
-      appData: app.getPath('appData'),
-      page: code => {
-        if (win === null) throw new Error('the app window is closed')
-        return win.webContents.executeJavaScript(code, true)
-      },
-      snapshot: async width => {
-        if (win === null) throw new Error('the app window is closed')
-        const rect = await pictureRect()
-        const shot = await win.webContents.capturePage(rect ?? undefined)
-        const size = shot.getSize()
-        const scaled =
-          size.width > width ? shot.resize({ width, quality: 'good' }) : shot
-        return scaled.toPNG().toString('base64')
-      },
-      onError: e => {
-        agentStatus = e.message
-        buildMenu()
-      },
-    })
-  }
-  buildMenu()
+// VIDEOSKILLET_DISABLE_MCP turns the agent endpoint off, for a shared machine
+// or a kiosk. Any value does except empty, 0 and false.
+const mcpDisabled = () => {
+  const v = process.env.VIDEOSKILLET_DISABLE_MCP
+  return v !== undefined && !['', '0', 'false'].includes(v.trim().toLowerCase())
 }
 
-// The command that adds mcp.cjs to Claude Code. In a package the script sits
-// outside the asar archive, where node can read it.
-const mcpCommand = () =>
-  `claude mcp add videoskillet -- node "${path
-    .join(__dirname, 'mcp.cjs')
-    .replace('app.asar', 'app.asar.unpacked')}"`
+// What an MCP client launches. A package names its own binary with --mcp;
+// inside an AppImage the binary sits in a mount that goes away when the app
+// quits, so the AppImage file itself is named. A source checkout runs mcp.cjs
+// with node.
+const mcpLaunch = () => {
+  if (!app.isPackaged) {
+    return { command: 'node', args: [path.join(__dirname, 'mcp.cjs')] }
+  }
+  const appDir = process.env.APPDIR?.replace(/\/+$/, '')
+  const appImage =
+    appDir !== undefined && process.execPath.startsWith(`${appDir}/`)
+      ? process.env.APPIMAGE
+      : undefined
+  return { command: appImage ?? process.execPath, args: ['--mcp'] }
+}
+
+// What the Connect an AI agent dialog shows (src/ui/desktopShell.ts).
+const agentSetup = () => {
+  const launch = mcpLaunch()
+  return {
+    claudeCommand: `claude mcp add videoskillet -s user -- ${[
+      launch.command,
+      ...launch.args,
+    ]
+      .map(part => JSON.stringify(part))
+      .join(' ')}`,
+    configJson: JSON.stringify(
+      { mcpServers: { videoskillet: launch } },
+      null,
+      2,
+    ),
+    problem: agentProblem,
+  }
+}
+
+const startAgent = async () => {
+  if (mcpDisabled()) {
+    agentProblem = `Agents are off because VIDEOSKILLET_DISABLE_MCP=${process.env.VIDEOSKILLET_DISABLE_MCP}. Unset it and reopen the app.`
+    return
+  }
+  agentServer = await agent.start({
+    page: code => {
+      if (win === null) throw new Error('the app window is closed')
+      return win.webContents.executeJavaScript(code, true)
+    },
+    snapshot: async width => {
+      if (win === null) throw new Error('the app window is closed')
+      const rect = await pictureRect()
+      const shot = await win.webContents.capturePage(rect ?? undefined)
+      const size = shot.getSize()
+      const scaled =
+        size.width > width ? shot.resize({ width, quality: 'good' }) : shot
+      return scaled.toPNG().toString('base64')
+    },
+  })
+  agentProblem = agentServer.problem
+}
+
+// Opens the app's own Connect an AI agent dialog. A page from before the
+// dialog knew the desktop route leaves the event uncancelled, and then the
+// command goes to the clipboard with a note.
+const connectAgent = async () => {
+  if (win === null) return
+  const handled = await win.webContents
+    .executeJavaScript(
+      `!window.dispatchEvent(new Event('vs:connect-agent', { cancelable: true }))`,
+    )
+    .catch(() => false)
+  if (!handled) {
+    clipboard.writeText(agentSetup().claudeCommand)
+    void dialog.showMessageBox(win, {
+      message: 'The Claude Code command is on the clipboard.',
+      detail: `${agentSetup().claudeCommand}\n\nRun it once in a terminal, then ask Claude Code for the picture you want while this app is open.`,
+    })
+  }
+}
 
 function buildMenu() {
   const toggle = (key, apply) => () => {
@@ -387,15 +447,12 @@ function buildMenu() {
         { label: `OSC: ${oscStatus}`, enabled: false },
         { type: 'separator' },
         {
-          label: 'Let agents drive the app',
-          type: 'checkbox',
-          checked: settings.agent,
-          click: toggle('agent', syncAgent),
+          label: 'Connect an AI agent…',
+          click: () => void connectAgent(),
         },
-        { label: `Agents: ${agentStatus}`, enabled: false },
         {
-          label: 'Copy the Claude Code command',
-          click: () => clipboard.writeText(mcpCommand()),
+          label: `Agents: ${agentProblem === undefined ? 'ready' : agentProblem}`,
+          enabled: false,
         },
         {
           label: 'OSC addresses…',
@@ -433,7 +490,10 @@ const openWindow = async () => {
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       backgroundThrottling: false,
-      additionalArguments: [`--vs-mirror=${mirrorWanted() ? '1' : '0'}`],
+      additionalArguments: [
+        `--vs-mirror=${mirrorWanted() ? '1' : '0'}`,
+        `--vs-agent=${encodeURIComponent(JSON.stringify(agentSetup()))}`,
+      ],
     },
   })
   // The app's own pages, the sign-in popup and the picture window stay in the
@@ -544,7 +604,8 @@ app.whenReady().then(async () => {
   screen.on('display-removed', buildMenu)
   buildMenu()
   syncOsc()
-  syncAgent()
+  await startAgent()
+  buildMenu()
   syncOutputs()
   await openWindow()
   console.log(
@@ -562,7 +623,6 @@ app.whenReady().then(async () => {
         settings,
         syncOsc,
         syncOutputs,
-        syncAgent,
         outputStatus: () => outputStatus,
       })
     } catch (e) {
@@ -573,6 +633,5 @@ app.whenReady().then(async () => {
 })
 
 app.on('window-all-closed', () => app.quit())
-// The token file goes with the endpoint, so mcp.cjs reports the app closed
-// rather than posting to nothing.
+// The socket goes with the app, so mcp.cjs reports the app closed.
 app.on('will-quit', () => agentServer?.close())

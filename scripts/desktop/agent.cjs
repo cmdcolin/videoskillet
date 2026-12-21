@@ -1,10 +1,7 @@
-// A local endpoint an agent outside the app drives it through: Claude Code by
-// way of mcp.cjs, or anything that can POST JSON.
-//
-// It listens on 127.0.0.1 only, and every request carries the token from
-// agent.json, which the shell writes with the port when the endpoint starts.
-// The token is what keeps a web page in a browser on the same machine from
-// posting to it.
+// The endpoint an agent outside the app drives it through: Claude Code or
+// another MCP client by way of mcp.cjs. HTTP over the per-user socket in
+// socket.cjs, so only processes running as this user reach it, and no port is
+// open to a web page or the network.
 //
 //   POST /call  {"verb": "...", "args": {...}}  ->  {"ok": true, "result": ...}
 //
@@ -12,14 +9,11 @@
 // {width}, run {code}. `run` evaluates JavaScript in the app's page, which
 // reaches all of window.vf, window.vfBoard and window.vfLab.
 
-const crypto = require('node:crypto')
 const fs = require('node:fs')
 const http = require('node:http')
-const path = require('node:path')
+const net = require('node:net')
 
-// One place for the token file whatever the build is called, so mcp.cjs finds
-// it without knowing whether the shell runs from source or packaged.
-const agentFile = appData => path.join(appData, 'videoskillet', 'agent.json')
+const { serverPath } = require('./socket.cjs')
 
 // `page(code)` runs JavaScript in the app's page and resolves with its value;
 // `snapshot(width)` resolves with a PNG of the picture as base64.
@@ -52,8 +46,35 @@ const verbs = ({ page, snapshot }) => ({
   },
 })
 
-const start = ({ port, appData, page, snapshot, onError }) => {
-  const token = crypto.randomBytes(24).toString('hex')
+// Whether something already answers on the socket: a second copy of the app.
+const answers = file =>
+  new Promise(resolve => {
+    const c = net.connect(file)
+    c.on('connect', () => {
+      c.destroy()
+      resolve(true)
+    })
+    c.on('error', () => resolve(false))
+  })
+
+// Serves until `close`. Resolves with `problem` set when it cannot serve.
+const start = async ({ page, snapshot }) => {
+  let file
+  try {
+    file = serverPath()
+  } catch (e) {
+    return { problem: e.message, close: () => {} }
+  }
+  if (process.platform !== 'win32' && fs.existsSync(file)) {
+    if (await answers(file)) {
+      return {
+        problem:
+          'Another videoskillet window is serving agents. Close it and reopen this one to take over.',
+        close: () => {},
+      }
+    }
+    fs.rmSync(file, { force: true })
+  }
   const table = verbs({ page, snapshot })
   const server = http.createServer((req, res) => {
     const reply = (status, body) => {
@@ -62,10 +83,6 @@ const start = ({ port, appData, page, snapshot, onError }) => {
     }
     if (req.method !== 'POST' || req.url !== '/call') {
       reply(404, { ok: false, error: 'POST /call' })
-      return
-    }
-    if (req.headers.authorization !== `Bearer ${token}`) {
-      reply(401, { ok: false, error: 'bad token' })
       return
     }
     let body = ''
@@ -86,22 +103,19 @@ const start = ({ port, appData, page, snapshot, onError }) => {
       }
     })
   })
-  server.on('error', onError)
-  const file = agentFile(appData)
-  server.listen(port, '127.0.0.1', () => {
-    fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(
-      file,
-      JSON.stringify({ url: `http://127.0.0.1:${port}/call`, token }),
-      { mode: 0o600 },
+  const problem = await new Promise(resolve => {
+    server.once('error', e =>
+      resolve(`The agent socket did not open: ${e.message}`),
     )
+    server.listen(file, () => resolve(undefined))
   })
   return {
+    problem,
     close: () => {
       server.close()
-      fs.rmSync(file, { force: true })
+      if (process.platform !== 'win32') fs.rmSync(file, { force: true })
     },
   }
 }
 
-module.exports = { start, agentFile }
+module.exports = { start }

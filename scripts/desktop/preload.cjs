@@ -24,6 +24,13 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 const mirror = process.argv.includes('--vs-mirror=1')
+// How an MCP client reaches this install, for the app's Connect an AI agent
+// dialog (src/ui/desktopShell.ts).
+const agentArg = process.argv.find(a => a.startsWith('--vs-agent='))
+const agent =
+  agentArg === undefined
+    ? undefined
+    : JSON.parse(decodeURIComponent(agentArg.slice('--vs-agent='.length)))
 
 // Commands from main.cjs reach the page's world as window messages, with any
 // MessagePort they carry.
@@ -32,11 +39,11 @@ ipcRenderer.on('vs:cmd', (e, msg) => {
 })
 
 contextBridge.executeInMainWorld({
-  args: [mirror],
-  func: mirror => {
+  args: [mirror, agent],
+  func: (mirror, agent) => {
     // The picture window starts as about:blank with this preload too.
     if (location.protocol === 'about:') return
-    window.vsShell = { desktop: true, mirror }
+    window.vsShell = { desktop: true, mirror, agent }
 
     let gpuCanvas = null
     const getContext = HTMLCanvasElement.prototype.getContext

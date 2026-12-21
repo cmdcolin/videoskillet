@@ -104,13 +104,21 @@ board and take an undo step each, so they suit a button and not a fader.
 
 ### Agents
 
-**Control › Let agents drive the app** opens a local endpoint (`agent.cjs`) on
-127.0.0.1:9077, and **Copy the Claude Code command** copies the line that adds
-the app to Claude Code as an MCP server:
+The app serves agents from the moment it opens. **Control › Connect an AI
+agent…** opens the app's own agent dialog, which shows this install's Claude
+Code command and the MCP config other clients take, each with a copy button:
 
 ```
-claude mcp add videoskillet -- node /path/to/scripts/desktop/mcp.cjs
+claude mcp add videoskillet -s user -- "/path/to/videoskillet.AppImage" "--mcp"
 ```
+
+The app's binary is the MCP server: an MCP client launches it with `--mcp`, and
+it opens no window and talks to the app that is already running (`mcp.cjs`).
+Inside an AppImage the command names the AppImage file, since the binary inside
+it runs from a mount that goes away when the app quits. A source checkout runs
+`node scripts/desktop/mcp.cjs` instead. A page from before the dialog knew this
+route leaves the menu's event alone, and the shell then puts the command on the
+clipboard with a note.
 
 The tools are `videoskillet_snapshot`, which shows the agent the picture as a
 PNG, `read_board`, `apply_board`, `set_controls`, `list_controls`, `list_demos`
@@ -118,16 +126,41 @@ and `run_js`, which evaluates JavaScript in the page and reaches all of
 `window.vf`, `window.vfBoard` and `window.vfLab`. The server's instructions tell
 the agent how a board works and to look before and after a change.
 
-The endpoint answers only on 127.0.0.1, and only to requests that carry the
-token in `agent.json` (`videoskillet/agent.json` in the app data folder,
-readable by its owner only). The shell writes a new token each time the endpoint
-starts and removes the file on quit, so a page in a browser on the same machine
-cannot drive the app. Any other client can POST `{"verb": "...", "args": {...}}`
-to the URL in that file with the token as a bearer token.
+#### What the endpoint lets in
 
-On the dev box an MCP client over stdio ran every tool against the running app:
-a set came back with the unknown key named, a demo landed, the snapshot showed
-it, and a thrown error came back with its message.
+`run_js` runs any code in the app's page, on purpose: it is what lets an agent
+use the whole API. The guard is the transport. The app serves HTTP on a socket
+(`socket.cjs`) in a folder that both ends refuse unless it is a real directory
+owned by the current user with no access for anyone else: `/run/user/<uid>` on
+Linux, `~/Library/Caches` on macOS, a per-user folder under the temp folder
+otherwise, and a named pipe on Windows. Only processes already running as this
+user can connect, and those already hold everything the socket grants. No port
+is open, so a web page in a browser or a machine on the network cannot reach it.
+
+That does not cover a prompt-injected agent. A page or a file the agent reads
+can ask it to run hostile code, and the endpoint cannot tell good code from bad;
+the MCP client's approval prompts and the person's judgment are the guard, as
+for any agent that runs code. `VIDEOSKILLET_DISABLE_MCP=1` (any value but empty,
+`0` or `false`) turns the endpoint off for a shared machine or a kiosk, and the
+dialog then says why. Multi-user Windows terminal servers rely on the default
+named-pipe security and should set it.
+
+**Never port this endpoint to the web app.** It is safe because it is a
+user-only local socket in a desktop app. A port or message handler that takes
+code from outside the page, on anything a browser or a network can reach, is a
+remote code execution hole. The web app's `window.vf` opens nothing: code that
+calls it already runs in the tab.
+
+#### Measured on the dev box
+
+- An MCP client over stdio ran every tool through `node mcp.cjs`, through the
+  Electron binary with `--mcp`, through the unpacked package and through the
+  AppImage: a set came back with the unknown key named, a demo landed, the
+  snapshot showed it, and a thrown error came back with its message.
+- The socket sat in `/run/user/<uid>/videoskillet-mcp`, mode 0700.
+- A second copy of the app reported that another window is serving agents, and
+  quitting it left the first copy's socket in place.
+- The AppImage's dialog named the `.AppImage` file in its command.
 
 ## Windows and links
 

@@ -28,7 +28,8 @@
       "outputs.cjs",
       "ndi.cjs",
       "agent.cjs",
-      "mcp.cjs"
+      "mcp.cjs",
+      "socket.cjs"
     ],
     "extraResources": [
       {
@@ -53,9 +54,7 @@
       "en-US"
     ],
     "asarUnpack": [
-      "node_modules/koffi/**",
-      "agent.cjs",
-      "mcp.cjs"
+      "node_modules/koffi/**"
     ]
   },
   "desktopName": "videoskillet.desktop",
