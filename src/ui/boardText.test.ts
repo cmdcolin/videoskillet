@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
-import { boardControls, boardQuery, boardText } from './boardText'
+import {
+  boardControls,
+  boardQuery,
+  boardText,
+  controlRanges,
+} from './boardText'
 import { sliderFor } from './controls'
 
 import type { Board } from './boardText'
@@ -173,5 +178,18 @@ describe('boardQuery', () => {
     expect(boardQuery('/app/?set=noiseIre:1#set=noiseIre:9')).toBe(
       '?set=noiseIre:9',
     )
+  })
+})
+
+describe('controlRanges', () => {
+  it('lists every slider once, with a range that holds its stock value', () => {
+    const ranges = controlRanges()
+    expect(new Set(ranges.map(r => r.key)).size).toBe(ranges.length)
+    for (const r of ranges) {
+      const stock = DEFAULT_CONTROLS[r.key as keyof typeof DEFAULT_CONTROLS]
+      expect(r.max).toBeGreaterThan(r.min)
+      expect(stock).toBeGreaterThanOrEqual(r.min)
+      expect(stock).toBeLessThanOrEqual(r.max)
+    }
   })
 })

@@ -22,7 +22,12 @@ import { offStockKeys } from './ui/allSettings'
 import { AllSettingsSheet } from './ui/AllSettingsSheet'
 import { AppMenu, ShowMenuButton, ShowSidebarButton } from './ui/AppMenu'
 import { AudioHint, AudioInput, SoundOut } from './ui/AudioInput'
-import { boardControls, boardQuery, boardText } from './ui/boardText'
+import {
+  boardControls,
+  boardQuery,
+  boardText,
+  controlRanges,
+} from './ui/boardText'
 import { BoardTextSheet } from './ui/BoardTextSheet'
 import { Button } from './ui/Button'
 import { CaptionContext } from './ui/CaptionContext'
@@ -1893,6 +1898,7 @@ export function App() {
       read: () => boardText(boardOf(controlStore.get())),
       demos: () =>
         DEMOS.map(d => ({ name: d.name, says: d.says, link: d.link })),
+      controls: controlRanges,
     }
     window.vfBoard = api
     return () => {

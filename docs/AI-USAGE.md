@@ -68,7 +68,9 @@ The agent has four ways to drive the tab:
   `{unknown, damaged}`: the `set=` keys that are not controls, and whether a
   packed `p=` look failed its check. `read` returns the board as text.
   `window.vfBoard.demos()` lists the gallery's demos as `{name, says, link}`,
-  and `apply(link)` lands one, sources included.
+  and `apply(link)` lands one, sources included. `window.vfBoard.controls()`
+  lists every control as `{key, label, min, max, step}`, the range its slider
+  covers.
 
 - **The lab.** On a lab page, `window.vfLab` opens and plays the experiments,
   beside the same `window.vf` engine:

@@ -61,7 +61,27 @@ export interface BoardApi {
   apply: (text: string) => BoardApplied
   read: () => string
   demos: () => { name: string; says: string; link: string }[]
+  controls: () => ControlRange[]
 }
+
+// A control's key and the range its slider covers, for a script or an OSC
+// surface that sends values from 0 to 1 and scales them onto the slider.
+export interface ControlRange {
+  key: string
+  label: string
+  min: number
+  max: number
+  step: number
+}
+
+export const controlRanges = (): ControlRange[] =>
+  ALL_SLIDERS.map(({ key, label, min, max, step }) => ({
+    key,
+    label,
+    min,
+    max,
+    step,
+  }))
 
 export interface Board {
   // What the look is called: a preset by name, one edited since, or neither.
