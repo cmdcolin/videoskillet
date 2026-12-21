@@ -82,6 +82,17 @@ describe('the shadow mask', () => {
     expect(mask.on).toBe(false)
   })
 
+  test('one press of the lab’s Degauss wipes it clean', () => {
+    const mask = new MaskField()
+    run(mask, { ...HELD, hold: 1, field: 1.5 }, 60)
+    const frames = 60
+    for (let i = 0; i <= frames; i++) {
+      const degauss = 1 - Math.abs((2 * i) / frames - 1)
+      mask.step({ ...AWAY, degauss })
+    }
+    expect(mask.on).toBe(false)
+  })
+
   test('the coil wipes it clean', () => {
     const mask = new MaskField()
     run(mask, HELD, 40)

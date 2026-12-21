@@ -23,7 +23,7 @@ const TAKES = 0.3
 // it is being written, which rounds the seam where two passes meet.
 const SETTLES = 0.12
 // How much of the magnetisation the coil takes off per frame at full current.
-const WIPES = 0.07
+const WIPES = 0.16
 
 // How far the coil's mains phase slips against the field rate each frame,
 // cycles. Mains and field rate are a tenth of a hertz apart on a real NTSC set,
