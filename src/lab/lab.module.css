@@ -1361,38 +1361,60 @@
   color: var(--fg3);
 }
 
-/* The pin matrix: sources down the side and knobs along the top. A pinned cell
-   takes its row's colour and fills to the source's live value. */
-.pinScroll {
-  max-width: 100%;
-  overflow-x: auto;
-}
-
-.pinBoard {
-  width: 100%;
-  border-collapse: separate;
-  table-layout: fixed;
-  border-spacing: 2px;
+/* What is running on the engine's bay, a routing to a row: its source and
+   knob, a meter that follows the wave, and the source's rate. */
+.bay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
   color: var(--fg2);
-  font-size: var(--fs-xs);
+  font-size: var(--fs);
+  list-style: none;
 }
 
-.pinBoard thead td {
-  width: 4.75rem;
+.bayRow {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 8rem) minmax(0, 8rem) minmax(2.5rem, 1fr) 3.5rem
+    auto;
+  align-items: center;
+  gap: var(--space-sm);
 }
 
-.pinBoard thead th {
-  padding: 0 0 4px;
-  font-weight: normal;
-  text-align: left;
-  vertical-align: top;
-}
-
-.pinBoard tbody th {
-  padding: 0 var(--space-xs) 0 0;
-  font-weight: normal;
-  text-align: left;
+.bayFrom,
+.bayKnob {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.bayMeter {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--ctl-bg);
+}
+
+.bayMeter::after {
+  position: absolute;
+  inset: 0;
+  background: var(--pin);
+  content: '';
+  transform: scaleX(var(--level, 0));
+  transform-origin: left;
+}
+
+.bayMeter[data-both='true']::after {
+  left: 50%;
+}
+
+.bayRow input.bayRate {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--pin);
 }
 
 .pinSource {
@@ -1412,28 +1434,17 @@
   content: '';
 }
 
-.pinBoard input.pinRate {
-  display: block;
-  width: 100%;
-  margin: 4px 0 0;
-  accent-color: var(--pin);
-}
-
-.pinRateNote {
-  display: block;
-  margin-top: 6px;
-  color: var(--fg2);
-}
-
-.pinBoard td {
-  padding: 0;
-}
-
 .pinActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-sm);
+}
+
+.pinActions select {
+  height: var(--ctl-h);
+  font-family: inherit;
+  font-size: var(--fs);
 }
 
 .pinSaid {
@@ -1446,44 +1457,6 @@
   flex: 1;
   min-width: 10rem;
   max-width: 14rem;
-}
-
-.lab .pinHole {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 18px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--ctl-bg);
-}
-
-.lab .pinHole[aria-pressed='true'] {
-  border-color: var(--pin);
-  background: color-mix(in srgb, var(--pin) 18%, var(--ctl-bg));
-}
-
-.lab .pinHole[aria-pressed='true']::after {
-  position: absolute;
-  inset: 0;
-  background: var(--pin);
-  content: '';
-  transform: scaleY(var(--level, 0.5));
-  transform-origin: bottom;
-}
-
-@media (hover: hover) {
-  .lab .pinHole[aria-pressed='false']:hover {
-    border-color: var(--pin);
-  }
-}
-
-.lab .pinHole:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
 }
 
 .nowPlaying {

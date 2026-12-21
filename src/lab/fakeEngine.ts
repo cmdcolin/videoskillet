@@ -5,7 +5,7 @@ import { DEFAULT_CONTROLS } from '../core/controls'
 import type { Controls, ModSlot } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 import type { FaultPlan } from '../core/signal/fault'
-import type { StoryProps } from './story'
+import type { Bay, StoryProps } from './story'
 
 export const fakeAudio = () => ({
   hit: 0,
@@ -89,11 +89,25 @@ export const asEngine = (fake: FakeEngine) =>
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the fake carries only the members the lab calls
   fake as unknown as Engine
 
+const NOTHING_IN = [] as const
+
+// A bay with nothing in it, for the experiments that never look at one.
+const emptyBay: Bay = {
+  subscribe: () => () => {},
+  onScript: () => () => {},
+  routings: () => NOTHING_IN,
+  levels: () => new Map(),
+  fire: () => {},
+  pull: () => {},
+  pullScript: () => {},
+}
+
 export const storyProps = (
   fake: FakeEngine,
   overrides: Partial<StoryProps> = {},
 ): StoryProps => ({
   engine: asEngine(fake),
+  bay: emptyBay,
   showPicture: () => {},
   channel: 4,
   ears: { left: 0, right: 0 },

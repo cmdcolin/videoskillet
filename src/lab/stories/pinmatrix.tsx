@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { isOneShot, UNIPOLAR } from '../../core/signal/modstate'
-import { Button, LabChoice, ResetButton } from '../../ui/LabDiagram'
+import {
+  Button,
+  LabChoice,
+  ResetButton,
+  sourceLabel,
+  targetLabel,
+} from '../../ui/LabDiagram'
 import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
 import { FAST, SONG, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
@@ -16,31 +22,32 @@ import { StepGrid } from '../StepGrid'
 import { useHashState } from '../useHashState'
 import { watcherOn } from '../watch'
 
-import type { ControlKey, Controls, ModSlot } from '../../core/controls'
+import type {
+  ControlKey,
+  Controls,
+  ModSlot,
+  ModTarget,
+} from '../../core/controls'
 import type { ModSource } from '../../core/signal/modstate'
 import type { Voice } from '../../core/signal/songscore'
 import type { Drums } from '../drumMachine'
 import type { Codec } from '../hashParams'
 import type { PinsApi } from '../labApi'
-import type { StoryProps } from '../story'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { Routing, StoryProps } from '../story'
+import type { CSSProperties } from 'react'
 
 interface Source {
   slug: string
   name: string
-  // The column heading, one word so the board stays narrow.
-  short: string
   source: ModSource
   // The rate knob's travel. The kick has no knob: the drum sets its rate.
   rate?: { min: number; max: number; start: number }
-  // What sets a column with no rate knob, under its heading.
-  setBy?: string
   // A one-shot struck by the loop's hats, where the others answer its clap.
   onHat?: boolean
   pin: string
 }
 
-// The columns are the patch board's voltage sources. Each one has its own pin
+// The patch board's voltage sources. Each one has its own pin
 // colour, as the Synthi's white, red and green pins told the patcher what a
 // pin carried. The envelope and the ring both wait for a strike: the envelope
 // pushes a knob one way and lets it back, and the ring swings it both ways
@@ -54,7 +61,6 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'walk',
     name: 'Random walk',
-    short: 'Walk',
     source: 'walk',
     rate: { min: 0.1, max: 3, start: 0.5 },
     pin: '#ece6d6',
@@ -62,7 +68,6 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'hold',
     name: 'Sample and hold',
-    short: 'Hold',
     source: 'hold',
     rate: { min: 0.1, max: 3, start: 1 },
     pin: '#d65aa8',
@@ -70,7 +75,6 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'chaos',
     name: 'Chaos',
-    short: 'Chaos',
     source: 'lorenz',
     rate: { min: 0.1, max: 2, start: 0.4 },
     pin: '#3d9a4f',
@@ -78,7 +82,6 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'env',
     name: 'Envelope',
-    short: 'Env',
     source: 'trig',
     rate: { min: 0.5, max: 4, start: 1.5 },
     pin: '#e7b324',
@@ -86,7 +89,6 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'ring',
     name: 'Ring',
-    short: 'Ring',
     source: 'ring',
     rate: { min: 1, max: 6, start: 2 },
     pin: '#d9552e',
@@ -94,14 +96,12 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'kick',
     name: 'Kick',
-    short: 'Kick',
     source: 'hit',
     pin: '#3f6fd6',
   },
   {
     slug: 'hat',
     name: 'Hat',
-    short: 'Hat',
     source: 'trig',
     rate: { min: 3, max: 15, start: 8 },
     onHat: true,
@@ -110,15 +110,12 @@ const SOURCES: readonly Source[] = [
   {
     slug: 'note',
     name: 'Note',
-    short: 'Note',
     source: 'note',
-    setBy: 'Tune',
     pin: '#9bc94a',
   },
   {
     slug: 'climb',
     name: 'Climb',
-    short: 'Climb',
     source: 'climb',
     pin: '#8e6ad6',
   },
@@ -136,7 +133,7 @@ interface Destination {
   range: readonly [number, number]
 }
 
-// The rows are knobs on the rig. Each depth is set by render so one pin
+// The knobs a pin reaches on the rig. Each depth is set by render so one pin
 // changes the picture hard while the picture mostly holds. A pin never takes
 // a knob past its range, so the range also sets which way a knob can go:
 // Punch in only magnifies. The set swaps polarity once Negative passes
@@ -459,8 +456,9 @@ const slotsFor = (
   depth: number,
   rig: number,
   scene: number,
+  pulled: ReadonlySet<number>,
 ): ModSlot[] => [
-  ...LOOP_WALKS,
+  ...LOOP_WALKS.filter(slot => !pulled.has(slot.id)),
   ...pins.map(at => {
     const { key, depth: swing, kickDepth, range } = DESTINATIONS[colOf(at)]!
     const row = rowOf(at)
@@ -476,29 +474,49 @@ const slotsFor = (
       range,
     )
   }),
-  ...rigMod(rig, scene),
+  ...rigMod(rig, scene).filter(slot => !pulled.has(slot.id)),
 ]
+
+const NONE_PULLED: ReadonlySet<number> = new Set()
 
 const pinColour = (pin: string): CSSProperties & Record<'--pin', string> => ({
   '--pin': pin,
 })
 
-const struckRow = (row: number) => isOneShot(SOURCES[row]!.source)
+const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-// Which one-shots a voice of the loop strikes: the clap strikes the envelope
-// and the ring, and the hats strike the hat.
-const struckBy = (row: number, voice: 'backbeat' | 'hat') =>
-  struckRow(row) && (SOURCES[row]!.onHat === true) === (voice === 'hat')
-
-const STEPS: Readonly<Record<string, readonly [number, number]>> = {
-  ArrowLeft: [-1, 0],
-  ArrowRight: [1, 0],
-  ArrowUp: [0, -1],
-  ArrowDown: [0, 1],
+// A script can hand the engine a control or a source that does not exist, and
+// its row then shows the word the script used.
+const nameOr = (name: () => string, word: string) => {
+  try {
+    return capital(name())
+  } catch {
+    return word
+  }
 }
+
+// The panel's label for a camera control leaves the camera to its section's
+// heading, which a row here does not have.
+const knobName = (target: ModTarget) =>
+  DESTINATIONS.find(d => d.key === target)?.name ??
+  nameOr(
+    () => `${target.startsWith('fb') ? 'camera ' : ''}${targetLabel(target)}`,
+    target,
+  )
+
+const isPin = (id: number | undefined): id is number =>
+  id !== undefined && id >= FIRST_PIN && id < FIRST_PIN + CELLS
+
+// The board's own source behind a routing. A pin's id names it, and any other
+// routing goes by its wave, which the envelope and the hat share.
+const sourceOf = ({ own, slot }: Routing) =>
+  isPin(own)
+    ? SOURCES[rowOf(own - FIRST_PIN)]
+    : SOURCES.find(s => s.source === slot.source)
 
 export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   engine,
+  bay,
   onWhack,
   onSoundFile,
   drums,
@@ -510,16 +528,22 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const [auto, setAuto] = useHashState('auto', flagCodec, false)
   const [scene, setScene] = useState(0)
   const [said, setSaid] = useState('')
-  const holes = useRef<(HTMLButtonElement | null)[]>([])
-  const [focusAt, setFocusAt] = useState(pins[0] ?? 0)
-  const struck = pins.some(at => struckRow(rowOf(at)))
+  // The ids of the patch's own routings that have been pulled out. The next
+  // patch goes in whole.
+  const [pulled, setPulled] = useState(NONE_PULLED)
+  const routings = useSyncExternalStore(bay.subscribe, bay.routings)
+  const meters = useRef(new Map<number, HTMLElement>())
+  const [adding, setAdding] = useState({ source: 0, knob: 0 })
+  const addAt = cell(adding.source, adding.knob)
   const deck = useDeckB()
   const putOnB = useRef(false)
 
-  const strike = () => {
-    for (const at of pins)
-      if (struckRow(rowOf(at))) engine.fireMod(FIRST_PIN + at)
+  const strikeWhere = (hears: (routing: Routing) => boolean) => {
+    for (const routing of bay.routings())
+      if (isOneShot(routing.slot.source) && hears(routing))
+        bay.fire(routing.key)
   }
+  const strike = () => strikeWhere(() => true)
 
   // The voice that jumps the picture back and how far, set by a script.
   const rewindOn = useRef<{
@@ -529,14 +553,14 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     reverse?: boolean
   } | null>(null)
 
-  // A rig's own envelopes answer the backbeat, as the envelope pins do.
-  const strikeFor = (voice: 'backbeat' | 'hat') => {
-    for (const at of pins)
-      if (struckBy(rowOf(at), voice)) engine.fireMod(FIRST_PIN + at)
-    if (voice === 'backbeat')
-      for (const slot of rigMod(rig, scene))
-        if (isOneShot(slot.source)) engine.fireMod(slot.id)
-  }
+  // The hats strike the hat's pins, and the backbeat strikes every other
+  // one-shot on the board: the envelope, the ring, a rig's own and a script's.
+  const strikeFor = (voice: 'backbeat' | 'hat') =>
+    strikeWhere(
+      routing =>
+        (isPin(routing.own) && sourceOf(routing)?.onHat === true) ===
+        (voice === 'hat'),
+    )
 
   useEffect(() =>
     onWhack(() => {
@@ -555,7 +579,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const barsIn = useRef(0)
   const onBar = () => {
     const boards = SCENE_CELLS[rig]
-    if (boards === undefined || boards.length < 2) return
+    if (boards === undefined || boards.length < 2 || pulled.size > 0) return
     const now = boards[scene]!
     if (now.length !== pins.length || now.some(at => !pins.includes(at))) return
     const lengths = SCENE_BARS[rig]!
@@ -592,7 +616,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   useEffect(() => {
     wear(engine, {
       patch: rigPatch(rig, scene),
-      mod: slotsFor(pins, rates, depth, rig, scene),
+      mod: slotsFor(pins, rates, depth, rig, scene, pulled),
     })
     // A rig with a cutout puts its clip on deck B, and the next rig takes off
     // only a clip the board put there.
@@ -604,9 +628,37 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   }, [rig, scene])
 
   useEffect(() => {
-    engine.setModSlots(slotsFor(pins, rates, depth, rig, scene))
+    engine.setModSlots(slotsFor(pins, rates, depth, rig, scene, pulled))
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [pins, rates, depth, rig, scene])
+  }, [pins, rates, depth, rig, scene, pulled])
+
+  // Takes routings of the board's own out: a pin, or part of a patch.
+  const pullOwn = (ids: readonly number[]) => {
+    const pinIds = ids.filter(isPin)
+    const rest = ids.filter(id => !isPin(id))
+    if (pinIds.length > 0)
+      setPins(now => now.filter(at => !pinIds.includes(FIRST_PIN + at)))
+    if (rest.length > 0) setPulled(now => new Set([...now, ...rest]))
+  }
+  const pull = (routing: Routing) => {
+    if (routing.own === undefined) bay.pull(routing.key)
+    else pullOwn([routing.own])
+  }
+
+  // A script that rewrites the engine's bay can leave out some of the board's
+  // own routings, and those come out of the board too. A panel that opens
+  // again after one catches up as it mounts.
+  const followScript = () => {
+    const running = new Set(engine.getModSlots().map(slot => slot.id))
+    pullOwn(
+      slotsFor(pins, rates, depth, rig, scene, pulled)
+        .map(slot => slot.id)
+        .filter(id => !running.has(id)),
+    )
+  }
+  useEffect(() => bay.onScript(followScript))
+  // oxlint-disable-next-line react/exhaustive-deps
+  useEffect(followScript, [])
 
   const toggle = (at: number) =>
     setPins(now =>
@@ -615,26 +667,13 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
         : [...now, at].toSorted((a, b) => a - b),
     )
 
-  const move = (e: KeyboardEvent<HTMLButtonElement>, at: number) => {
-    const step = STEPS[e.key]
-    if (step === undefined) return
-    e.preventDefault()
-    const row = Math.min(SOURCES.length - 1, Math.max(0, rowOf(at) + step[0]))
-    const col = Math.min(
-      DESTINATIONS.length - 1,
-      Math.max(0, colOf(at) + step[1]),
-    )
-    const next = cell(row, col)
-    setFocusAt(next)
-    holes.current[next]?.focus()
-  }
-
   // A patch that has moved on to one of its scenes still shows as in.
   const patched = PATCH_CELLS.findIndex((own, i) => {
     const rigged = rigIndexOf(PIN_PATCHES[i]!) === rig
     const cells = rigged && scene > 0 ? SCENE_CELLS[rig]![scene]! : own
     return (
       rigged &&
+      pulled.size === 0 &&
       cells.length === pins.length &&
       cells.every(at => pins.includes(at))
     )
@@ -648,6 +687,8 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     setPins(PATCH_CELLS[index]!)
     setRig(rigIndexOf(chosen))
     setScene(0)
+    setPulled(NONE_PULLED)
+    bay.pullScript()
     barsIn.current = 0
     if (drums.playing !== null) return
     if (chosen.song === true) drums.toggleTrack(SONG)
@@ -833,23 +874,32 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     )
   }
 
-  // Each pinned cell fills with its source's live value, read from the bay
-  // the last frame ran, so the board shows what each pin is doing right now.
+  // Each routing's meter follows its wave from the last frame the engine ran.
+  // A wave that swings both ways fills from the middle. A tab that is covered
+  // gets no animation frames, so the timer looks for a script's write there.
   useEffect(() => {
     let frame = requestAnimationFrame(function draw() {
-      const { slots, values } = engine.readModLive()
-      slots.forEach((slot, i) => {
-        const at = slot.id - FIRST_PIN
-        const el = holes.current[at]
-        if (el === undefined || el === null) return
-        const v = values[i] ?? 0
-        const level = UNIPOLAR.has(slot.source) ? v : (v + 1) / 2
-        el.style.setProperty('--level', level.toFixed(3))
-      })
+      const levels = bay.levels()
+      for (const [key, meter] of meters.current) {
+        const level = Math.min(1, Math.max(-1, levels.get(key) ?? 0))
+        meter.style.setProperty('--level', level.toFixed(3))
+      }
       frame = requestAnimationFrame(draw)
     })
-    return () => cancelAnimationFrame(frame)
-  }, [engine])
+    const timer = setInterval(bay.levels, 250)
+    return () => {
+      cancelAnimationFrame(frame)
+      clearInterval(timer)
+    }
+  }, [bay])
+
+  // The rate is the source's, so the first routing on a source carries it.
+  const rated = new Map<number, number>()
+  for (const { key, own } of routings) {
+    if (!isPin(own)) continue
+    const row = rowOf(own - FIRST_PIN)
+    if (SOURCES[row]!.rate !== undefined && !rated.has(row)) rated.set(row, key)
+  }
 
   return (
     <div className={styles.booth}>
@@ -863,76 +913,108 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
           onPick={patch}
         />
       </div>
-      <div className={styles.pinScroll}>
-        <table className={styles.pinBoard} aria-label="Pin matrix">
-          <thead>
-            <tr>
-              <td />
-              {SOURCES.map((s, row) => (
-                <th
-                  key={s.slug}
-                  scope="col"
-                  title={s.name}
-                  aria-label={s.name}
-                  style={pinColour(s.pin)}
-                >
-                  <span className={styles.pinSource}>{s.short}</span>
-                  {s.rate === undefined ? (
-                    <span className={styles.pinRateNote}>
-                      {s.setBy ?? 'Beat'}
-                    </span>
-                  ) : (
-                    <input
-                      type="range"
-                      className={styles.pinRate}
-                      aria-label={`${s.name} rate`}
-                      min={s.rate.min}
-                      max={s.rate.max}
-                      step="0.05"
-                      value={rateFor(row, rates)}
-                      onChange={e =>
-                        setRate(row, Number(e.currentTarget.value))
-                      }
-                    />
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {DESTINATIONS.map((d, col) => (
-              <tr key={d.slug}>
-                <th scope="row">{d.name}</th>
-                {SOURCES.map((s, row) => {
-                  const at = cell(row, col)
-                  const pinned = pins.includes(at)
-                  return (
-                    <td key={s.slug} style={pinColour(s.pin)}>
-                      <button
-                        ref={el => {
-                          holes.current[at] = el
-                        }}
-                        type="button"
-                        className={styles.pinHole}
-                        aria-label={`${s.name} into ${d.name}`}
-                        aria-pressed={pinned}
-                        title={
-                          midi === 'on'
-                            ? `Pad ${noteName(FIRST_NOTE + col * SOURCES.length + row)}`
-                            : undefined
-                        }
-                        tabIndex={at === focusAt ? 0 : -1}
-                        onFocus={() => setFocusAt(at)}
-                        onClick={() => toggle(at)}
-                        onKeyDown={e => move(e, at)}
-                      />
-                    </td>
-                  )
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <ul className={styles.bay} aria-label="Running now">
+        {routings.map((routing, i) => {
+          const { key, own, slot } = routing
+          const source = sourceOf(routing)
+          const from =
+            source?.name ?? nameOr(() => sourceLabel(slot.source), slot.source)
+          const to = knobName(slot.target)
+          const row = isPin(own) ? rowOf(own - FIRST_PIN) : -1
+          const rate = rated.get(row) === key ? source?.rate : undefined
+          return (
+            <li
+              key={`${key}-${i}`}
+              className={styles.bayRow}
+              style={pinColour(source?.pin ?? 'var(--fg3)')}
+            >
+              <span className={styles.pinSource}>
+                <span className={styles.bayFrom} title={from}>
+                  {from}
+                </span>
+              </span>
+              <span className={styles.bayKnob} title={slot.target}>
+                {to}
+              </span>
+              <span
+                ref={el => {
+                  if (el !== null) meters.current.set(key, el)
+                  return () => {
+                    if (meters.current.get(key) === el)
+                      meters.current.delete(key)
+                  }
+                }}
+                className={styles.bayMeter}
+                data-both={!UNIPOLAR.has(slot.source)}
+                aria-hidden
+              />
+              {rate === undefined ? (
+                <span />
+              ) : (
+                <input
+                  type="range"
+                  className={styles.bayRate}
+                  aria-label={`${from} rate`}
+                  title="Rate"
+                  min={rate.min}
+                  max={rate.max}
+                  step="0.05"
+                  value={rateFor(row, rates)}
+                  onChange={e => setRate(row, Number(e.currentTarget.value))}
+                />
+              )}
+              <Button
+                type="button"
+                aria-label={`Pull ${from} out of ${to}`}
+                onClick={() => pull(routing)}
+              >
+                Pull
+              </Button>
+            </li>
+          )
+        })}
+      </ul>
+      <div className={styles.pinActions}>
+        <select
+          aria-label="Source"
+          value={adding.source}
+          onChange={e => {
+            const source = Number(e.currentTarget.value)
+            setAdding(now => ({ ...now, source }))
+          }}
+        >
+          {SOURCES.map((s, i) => (
+            <option key={s.slug} value={i}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Knob"
+          value={adding.knob}
+          onChange={e => {
+            const knob = Number(e.currentTarget.value)
+            setAdding(now => ({ ...now, knob }))
+          }}
+        >
+          {DESTINATIONS.map((d, i) => (
+            <option key={d.slug} value={i}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+        <Button
+          type="button"
+          disabled={pins.includes(addAt)}
+          title={
+            midi === 'on'
+              ? `Pad ${noteName(FIRST_NOTE + adding.knob * SOURCES.length + adding.source)}`
+              : undefined
+          }
+          onClick={() => toggle(addAt)}
+        >
+          Add pin
+        </Button>
       </div>
       <div className={styles.pinActions}>
         <label className={styles.fader}>
@@ -949,24 +1031,31 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
         <Button type="button" onClick={() => setAuto(!auto)}>
           {auto ? 'Stop playing' : 'Play by itself'}
         </Button>
-        <Button type="button" disabled={!struck} onClick={strike}>
+        <Button
+          type="button"
+          disabled={!routings.some(r => isOneShot(r.slot.source))}
+          onClick={strike}
+        >
           Strike
         </Button>
         <Button
           type="button"
           disabled={midi !== 'off'}
-          title="Pads from C2 toggle the cells in reading order. CC 0 to 3 set the first four rates, and CC 4 sets the depth."
+          title="Pads from C2 toggle the pins, a source at a time and then the next knob. CC 0 to 3 set the first four rates, and CC 4 sets the depth."
           onClick={connectMidi}
         >
           {MIDI_WORDS[midi]}
         </Button>
         <ResetButton
           label="Pull all pins"
-          disabled={pins.length === 0 && rig === NO_RIG}
+          disabled={
+            pins.length === 0 && rig === NO_RIG && !routings.some(r => r.script)
+          }
           onClick={() => {
             setPins([])
             setRig(NO_RIG)
             setScene(0)
+            bay.pullScript()
           }}
         />
       </div>

@@ -121,7 +121,7 @@ const SCRAMBLED_RIG: Partial<Controls> = {
 }
 
 // Burst plays the song: each of its boards is a run of the song's bars, with
-// a rig of its own and routings that the board shows no pins for. Three sets
+// a rig and routings of its own in place of pins. Three sets
 // carry it. The first is a camera loop resting under unity beneath a colour
 // loop with the set's colour turned far up, which blooms blue and magenta. The
 // second keys a ringing colour loop over a camera loop, which grains the

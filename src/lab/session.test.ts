@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { asEngine, fakeEngine } from './fakeEngine'
@@ -81,6 +81,57 @@ describe('the session', () => {
     expect(new Set(ids).size).toBe(2)
     s.editorFor(LOOP).fireMod(2)
     expect(fake.fireMod).toHaveBeenCalledWith(ids[1], undefined)
+  })
+
+  const slot = (id: number, target: string, depth = 0.1) =>
+    ({
+      id,
+      target,
+      source: 'sine',
+      rateHz: 1,
+      depth,
+      min: 0,
+      max: 1,
+    }) as never
+
+  test('a script’s routing stays in when an experiment patches the bay', () => {
+    const { fake, s } = session()
+    s.open(LOOP, 0)
+    s.editorFor(LOOP).setModSlots([slot(2, 'cfbGain')])
+    fake.setModSlots([...fake.getModSlots(), slot(1, 'tintDeg')])
+    s.editorFor(LOOP).setModSlots([slot(3, 'cfbMix')])
+    expect(fake.getModSlots().map(m => m.target)).toEqual(['cfbMix', 'tintDeg'])
+    expect(s.modsByExperiment()).toEqual([
+      ['feedback', [slot(3, 'cfbMix')]],
+      ['script', [slot(1, 'tintDeg')]],
+    ])
+  })
+
+  test('a routing a script takes out or retunes leaves its experiment', () => {
+    const { fake, s } = session()
+    s.open(LOOP, 0)
+    s.editorFor(LOOP).setModSlots([slot(2, 'cfbGain'), slot(3, 'cfbMix')])
+    const heard = vi.fn()
+    const bay = s.bayFor(LOOP.id)
+    bay.onScript(heard)
+    const [gain] = fake.getModSlots()
+    fake.setModSlots([{ ...gain!, depth: 0.9 }])
+    bay.levels()
+    expect(heard).toHaveBeenCalledTimes(1)
+    expect(s.editorFor(LOOP).getModSlots()).toEqual([])
+    expect(bay.routings().map(r => [r.slot.depth, r.own, r.script])).toEqual([
+      [0.9, undefined, true],
+    ])
+    bay.levels()
+    expect(heard).toHaveBeenCalledTimes(1)
+  })
+
+  test('a script’s routings come back from the session’s link and go at start over', () => {
+    const { fake, s } = session()
+    s.restore([], [['script', [slot(1, 'tintDeg')]]])
+    expect(fake.getModSlots().map(m => m.target)).toEqual(['tintDeg'])
+    s.startOver()
+    expect(fake.getModSlots()).toEqual([])
   })
 
   test('start over puts every control to stock and opens experiments afresh', () => {

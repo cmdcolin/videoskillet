@@ -1,11 +1,28 @@
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
+import { Listeners } from '../core/listeners'
 
 import type { ControlKey, Controls, ModSlot } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
+import type { Bay, Routing } from './story'
 
 // Each experiment's modulation ids sit in a range of their own on the bay, so
 // a hit on one experiment never fires a slot another one patched.
 const ID_RANGE = 1000
+
+// The name a script's routings go by in the session's link, beside the
+// experiments' own names.
+const SCRIPT = 'script'
+
+const sameSlot = (a: ModSlot, b: ModSlot) =>
+  a.id === b.id &&
+  a.target === b.target &&
+  a.source === b.source &&
+  a.rateHz === b.rateHz &&
+  a.depth === b.depth &&
+  a.min === b.min &&
+  a.max === b.max &&
+  a.bay?.slot === b.bay?.slot &&
+  a.bay?.field === b.bay?.field
 
 export interface Editing {
   id: string
@@ -31,6 +48,12 @@ const owned = (owns: readonly string[]) => {
 // experiments stays as it was. The first time an experiment opens it sets up
 // its look; opened again it shows the board as it stands, and puts back only
 // what its circuit needs to work.
+//
+// A script in the page writes `vf.setModSlots` on the engine itself, past the
+// session. `adopt` finds such a write by the bay no longer being the list the
+// session laid down: a routing the script left as it was stays with its
+// experiment, one it took out is gone, and the rest are the script's own and
+// stay in when an experiment patches the bay again.
 export class Session {
   private readonly mods = new Map<string, ModSlot[]>()
   private readonly ids: string[] = []
@@ -40,12 +63,20 @@ export class Session {
   private quiet: string | null = null
   private current: string | null = null
   private readonly retries = new Map<string, number>()
+  private readonly bays = new Map<string, Bay>()
+  private readonly changed = new Listeners()
+  private readonly rewired = new Listeners()
+  private script: ModSlot[] = []
+  private laid: readonly ModSlot[] = []
 
+  // The page calls this while it renders, so it tells no listener. The panel
+  // renders with the page and reads the bay again then.
   attach(engine: Engine) {
     if (engine === this.engine) return
+    this.adopt()
     this.engine = engine
     this.editors.clear()
-    this.patchBay()
+    this.lay()
   }
 
   // Called as an experiment comes on screen, before it mounts. A new `retry`
@@ -82,6 +113,7 @@ export class Session {
   // afresh the next time it opens.
   startOver() {
     this.mods.clear()
+    this.script = []
     this.seen.clear()
     this.editors.clear()
     this.quiet = null
@@ -91,8 +123,12 @@ export class Session {
   }
 
   // Each experiment's modulation, for the session's link.
-  modsByExperiment() {
-    return this.ids.map(id => [id, this.modsOf(id)] as const)
+  modsByExperiment(): (readonly [string, readonly ModSlot[]])[] {
+    this.hearScript()
+    return [
+      ...this.ids.map(id => [id, this.modsOf(id)] as const),
+      [SCRIPT, this.script],
+    ]
   }
 
   // A linked session: the experiments it names count as set up already, with
@@ -103,8 +139,70 @@ export class Session {
   ) {
     for (const id of seen) this.seen.add(id)
     for (const [id, slots] of mods)
-      this.modsOf(id).splice(0, Infinity, ...slots)
+      if (id === SCRIPT) this.script = slots
+      else this.modsOf(id).splice(0, Infinity, ...slots)
     this.patchBay()
+  }
+
+  // The whole bay as one experiment's panel sees it, for a panel that shows
+  // what is running.
+  bayFor(id: string): Bay {
+    const made = this.bays.get(id)
+    if (made !== undefined) return made
+    let read: {
+      from: readonly ModSlot[]
+      routings: readonly Routing[]
+    } | null = null
+    const bay: Bay = {
+      subscribe: this.changed.subscribe,
+      onScript: this.rewired.subscribe,
+      routings: () => {
+        if (read?.from !== this.laid) {
+          const base = this.base(id)
+          const own = new Set(this.modsOf(id).map(slot => base + slot.id))
+          const script = new Set(this.script)
+          read = {
+            from: this.laid,
+            routings: this.laid.map(slot => ({
+              key: slot.id,
+              slot,
+              own:
+                own.has(slot.id) && !script.has(slot)
+                  ? slot.id - base
+                  : undefined,
+              script: script.has(slot),
+            })),
+          }
+        }
+        return read.routings
+      },
+      levels: () => {
+        this.hearScript()
+        const live = this.engine?.readModLive()
+        return new Map(
+          live?.slots.map((slot, i) => [slot.id, live.values[i] ?? 0]),
+        )
+      },
+      fire: key => this.engine?.fireMod(key),
+      pull: key => {
+        this.hearScript()
+        this.script = this.script.filter(slot => slot.id !== key)
+        for (const other of this.ids) {
+          const slots = this.modsOf(other)
+          const at = slots.findIndex(s => this.base(other) + s.id === key)
+          if (at >= 0) slots.splice(at, 1)
+        }
+        this.patchBay()
+      },
+      pullScript: () => {
+        this.hearScript()
+        if (this.script.length === 0) return
+        this.script = []
+        this.patchBay()
+      },
+    }
+    this.bays.set(id, bay)
+    return bay
   }
 
   editorFor({ id, owns }: Editing): Engine {
@@ -122,6 +220,7 @@ export class Session {
         if (name === 'setModSlots')
           return (slots: ModSlot[]) => {
             if (this.quiet === id) return
+            this.hearScript()
             this.modsOf(id).splice(0, Infinity, ...slots)
             this.patchBay()
           }
@@ -175,20 +274,58 @@ export class Session {
     return (this.ids.indexOf(id) + 1) * ID_RANGE
   }
 
+  // Takes a script's write to the engine's bay into the session, and says
+  // whether there was one.
+  private adopt() {
+    const bay = this.engine?.getModSlots()
+    if (bay === undefined || bay === this.laid) return false
+    const laid = new Map(this.laid.map(slot => [slot.id, slot]))
+    const kept = new Set<number>()
+    for (const slot of bay) {
+      const was = laid.get(slot.id)
+      if (was !== undefined && sameSlot(was, slot)) kept.add(slot.id)
+    }
+    const board = new Set<number>()
+    for (const id of this.ids) {
+      const base = this.base(id)
+      const slots = this.modsOf(id).filter(slot => kept.has(base + slot.id))
+      this.modsOf(id).splice(0, Infinity, ...slots)
+      for (const slot of slots) board.add(base + slot.id)
+    }
+    this.script = bay.filter(slot => !board.has(slot.id))
+    this.laid = bay
+    return true
+  }
+
+  private hearScript() {
+    if (!this.adopt()) return
+    this.rewired.emit()
+    this.changed.emit()
+  }
+
   private patchBay() {
-    this.engine?.setModSlots(
-      this.ids.flatMap(id => {
-        const base = this.base(id)
-        return this.modsOf(id).map(slot =>
-          slot.bay === undefined
-            ? { ...slot, id: base + slot.id }
-            : {
-                ...slot,
-                id: base + slot.id,
-                bay: { ...slot.bay, slot: base + slot.bay.slot },
-              },
-        )
-      }),
-    )
+    this.lay()
+    this.changed.emit()
+  }
+
+  // An experiment's routing takes the place of a script's on the same id.
+  private lay() {
+    const board = this.ids.flatMap(id => {
+      const base = this.base(id)
+      return this.modsOf(id).map(slot =>
+        slot.bay === undefined
+          ? { ...slot, id: base + slot.id }
+          : {
+              ...slot,
+              id: base + slot.id,
+              bay: { ...slot.bay, slot: base + slot.bay.slot },
+            },
+      )
+    })
+    const taken = new Set(board.map(slot => slot.id))
+    this.script = this.script.filter(slot => !taken.has(slot.id))
+    const bay = [...board, ...this.script]
+    this.laid = bay
+    this.engine?.setModSlots(bay)
   }
 }

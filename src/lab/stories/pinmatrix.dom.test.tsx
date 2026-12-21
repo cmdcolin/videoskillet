@@ -1,13 +1,24 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { fakeEngine, storyProps } from '../fakeEngine'
+import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
 import { labApi } from '../labApi'
 import { AUTO_LOOP_MIX } from '../pinAuto'
 import { PIN_PATCHES } from '../pinPatches'
 import { SONG_BAR_PARTS, SONG_BARS, SONG_SCORE } from '../scores'
+import { Session } from '../session'
+import { STORIES } from './index'
 import { PinmatrixPanel } from './pinmatrix'
+
+import type { ModSlot } from '../../core/controls'
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
@@ -25,25 +36,77 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  // A write to the address still queued would land in the next test.
+  flushParams()
   location.hash = ''
   vi.restoreAllMocks()
 })
 
+const STORY = STORIES.find(s => s.id === 'pinmatrix')!
+
+// The board on a session, as the lab page mounts it. `engine` is what a script
+// reaches as `window.vf`.
 const open = (hash = '#story=pinmatrix') => {
   location.hash = hash
   const engine = fakeEngine()
-  const props = storyProps(engine)
+  const session = new Session()
+  session.attach(asEngine(engine))
+  session.open(STORY, 0)
+  const props = {
+    ...storyProps(engine),
+    engine: session.editorFor(STORY),
+    bay: session.bayFor(STORY.id),
+  }
   render(<PinmatrixPanel {...props} />)
-  return { engine, props }
+  return { engine, props, session }
 }
 
-const hole = (name: string) => screen.getByRole('button', { name })
+const addPin = (source: string, knob: string) => {
+  const pick = (label: string, name: string) => {
+    const menu = screen.getByLabelText(label)
+    const option = within(menu).getByRole<HTMLOptionElement>('option', { name })
+    fireEvent.change(menu, { target: { value: option.value } })
+  }
+  pick('Source', source)
+  pick('Knob', knob)
+  fireEvent.click(screen.getByRole('button', { name: 'Add pin' }))
+}
+
+const pullOut = (source: string, knob: string) =>
+  fireEvent.click(
+    screen.getByRole('button', { name: `Pull ${source} out of ${knob}` }),
+  )
+
+// What the board says is running, after the colour loop's own walk.
+const rows = () =>
+  screen
+    .getAllByRole('button', { name: /^Pull .* out of / })
+    .map(b => b.getAttribute('aria-label')!.slice('Pull '.length))
+    .filter(name => !name.endsWith('Loop delay'))
+
+const nextFrame = () =>
+  act(async () => {
+    await new Promise(done => {
+      requestAnimationFrame(() => requestAnimationFrame(done))
+    })
+  })
 
 const routed = (engine: ReturnType<typeof fakeEngine>) =>
   engine
     .getModSlots()
-    .filter(s => s.id >= 20)
+    .filter(s => s.id % 1000 >= 20)
     .map(s => `${s.source}>${s.target}`)
+
+// A script's write to the engine, once the address `open` set has settled: its
+// `hashchange` arrives late and puts the link's pins back.
+const scriptWrites = async (
+  engine: ReturnType<typeof fakeEngine>,
+  slots: ModSlot[],
+) => {
+  await nextFrame()
+  engine.setModSlots(slots)
+  await nextFrame()
+}
 
 describe('the pin matrix', () => {
   test('opens with three pins in over the colour loop', () => {
@@ -56,24 +119,25 @@ describe('the pin matrix', () => {
     const c = engine.getControls()
     expect(c.cfbMix).toBeGreaterThan(0.5)
     expect(c.cfbMix * c.cfbGain).toBeLessThan(1)
-    expect(hole('Chaos into Camera turn').getAttribute('aria-pressed')).toBe(
-      'true',
-    )
-    expect(hole('Chaos into Tint').getAttribute('aria-pressed')).toBe('false')
-    expect(hole('Chaos into Camera pan').getAttribute('aria-pressed')).toBe(
-      'false',
-    )
+    expect(rows()).toEqual([
+      'Random walk out of Camera pan',
+      'Chaos out of Camera turn',
+      'Envelope out of Loop gain',
+    ])
   })
 
   test('inserts a pin as a routing and pulls it out again', () => {
     const { engine } = open()
-    fireEvent.click(hole('Sample and hold into Scrambler'))
+    addPin('Sample and hold', 'Scrambler')
     expect(routed(engine)).toContain('hold>scramble')
-    expect(
-      hole('Sample and hold into Scrambler').getAttribute('aria-pressed'),
-    ).toBe('true')
-    fireEvent.click(hole('Sample and hold into Scrambler'))
+    expect(rows()).toContain('Sample and hold out of Scrambler')
+    expect(screen.getByRole('button', { name: 'Add pin' })).toHaveProperty(
+      'disabled',
+      true,
+    )
+    pullOut('Sample and hold', 'Scrambler')
     expect(routed(engine)).not.toContain('hold>scramble')
+    expect(rows()).not.toContain('Sample and hold out of Scrambler')
   })
 
   test('keeps the colour loop running after every pin is pulled', () => {
@@ -104,7 +168,7 @@ describe('the pin matrix', () => {
       })
     })
     const chaos = () =>
-      engine.getModSlots().find(s => s.source === 'lorenz' && s.id >= 20)
+      engine.getModSlots().find(s => s.source === 'lorenz' && s.id % 1000 >= 20)
     expect(chaos()?.rateHz).toBe(1.5)
     const before = chaos()?.depth ?? 0
     act(() => {
@@ -119,7 +183,7 @@ describe('the pin matrix', () => {
     const { engine } = open('#story=pinmatrix&pins=walk-camera,hold-field')
     const strike = screen.getByRole('button', { name: 'Strike' })
     expect(strike).toHaveProperty('disabled', true)
-    fireEvent.click(hole('Envelope into Loop gain'))
+    addPin('Envelope', 'Loop gain')
     fireEvent.click(strike)
     const ids = engine.fireMod.mock.calls.map(([id]) => id)
     const envelope = engine.getModSlots().find(s => s.source === 'trig')
@@ -158,20 +222,93 @@ describe('the pin matrix', () => {
     expect(engine.getControls().cfbKey).toBe(0)
   })
 
-  test('moves between holes with the arrow keys', () => {
-    open()
-    const start = hole('Random walk into Camera pan')
-    expect(start.tabIndex).toBe(0)
-    start.focus()
-    fireEvent.keyDown(start, { key: 'ArrowDown' })
-    const below = hole('Random walk into Camera turn')
-    expect(document.activeElement).toBe(below)
-    expect(below.tabIndex).toBe(0)
-    expect(start.tabIndex).toBe(-1)
-    fireEvent.keyDown(below, { key: 'ArrowRight' })
-    expect(document.activeElement).toBe(
-      hole('Sample and hold into Camera turn'),
-    )
+  const TINT = {
+    id: 1,
+    target: 'tintDeg',
+    source: 'sine',
+    rateHz: 1,
+    depth: 0.1,
+    min: -180,
+    max: 180,
+  } as const
+
+  test('shows a routing a script writes to the engine, and keeps it in', async () => {
+    const { engine } = open()
+    await scriptWrites(engine, [...engine.getModSlots(), TINT])
+    expect(rows()).toContain('Sine LFO out of Tint')
+    act(() => labApi.pins!.toggle('walk-tint'))
+    expect(routed(engine)).toContain('walk>tintDeg')
+    expect(engine.getModSlots()).toContainEqual(TINT)
+    pullOut('Sine LFO', 'Tint')
+    expect(engine.getModSlots()).not.toContainEqual(TINT)
+    expect(routed(engine)).toContain('walk>tintDeg')
+  })
+
+  test('takes out the pins a script’s write leaves out', async () => {
+    const { engine } = open()
+    await scriptWrites(engine, [TINT])
+    expect(rows()).toEqual(['Sine LFO out of Tint'])
+    expect(labApi.pins!.describe().pins).toEqual([])
+    act(() => labApi.pins!.toggle('hold-line'))
+    expect(engine.getModSlots().map(s => s.target)).toEqual([
+      'hDetuneHz',
+      'tintDeg',
+    ])
+  })
+
+  test('puts a patch in without the routings a script left', async () => {
+    const { engine } = open()
+    await scriptWrites(engine, [...engine.getModSlots(), TINT])
+    fireEvent.click(screen.getByRole('radio', { name: 'Tearing' }))
+    expect(engine.getModSlots()).not.toContainEqual(TINT)
+  })
+
+  test('hears a script in a covered tab, which gets no frames', () => {
+    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(0)
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const { engine } = open()
+    engine.setModSlots([...engine.getModSlots(), TINT])
+    act(() => {
+      vi.advanceTimersByTime(250)
+    })
+    expect(rows()).toContain('Sine LFO out of Tint')
+    vi.useRealTimers()
+  })
+
+  test('names a routing whose control does not exist', async () => {
+    const { engine } = open()
+    await scriptWrites(engine, [{ ...TINT, target: 'moon' as never }])
+    expect(rows()).toEqual(['Sine LFO out of moon'])
+  })
+
+  test('moves each routing’s meter with its wave', async () => {
+    const { engine } = open('#story=pinmatrix&pins=kick-punch')
+    engine.readModLive = () => ({
+      slots: engine.getModSlots(),
+      values: engine.getModSlots().map(s => (s.source === 'hit' ? 0.75 : 0)),
+    })
+    await nextFrame()
+    const row = screen
+      .getByRole('button', { name: 'Pull Kick out of Punch in' })
+      .closest('li')!
+    expect(
+      row
+        .querySelector<HTMLElement>('[data-both]')!
+        .style.getPropertyValue('--level'),
+    ).toBe('0.750')
+  })
+
+  test('pulls one of a patch’s own routings and stops its boards there', () => {
+    const { engine } = open()
+    act(() => labApi.pins!.patch('burst'))
+    expect(routed(engine)).toContain('note>fbRotateDeg')
+    pullOut('Note', 'Camera turn')
+    expect(routed(engine)).not.toContain('note>fbRotateDeg')
+    const burst = () => screen.getByRole('radio', { name: 'Burst' })
+    expect(burst().getAttribute('aria-checked')).toBe('false')
+    act(() => labApi.pins!.patch('burst'))
+    expect(routed(engine)).toContain('note>fbRotateDeg')
+    expect(burst().getAttribute('aria-checked')).toBe('true')
   })
 
   test('plays the board for a script', () => {
@@ -214,7 +351,7 @@ describe('the pin matrix', () => {
       'hit>tbStickNs',
     ])
     expect(patch('Tearing').getAttribute('aria-checked')).toBe('true')
-    fireEvent.click(hole('Kick into Tape tear'))
+    pullOut('Kick', 'Tape tear')
     expect(patch('Tearing').getAttribute('aria-checked')).toBe('false')
   })
 

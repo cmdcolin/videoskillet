@@ -61,8 +61,8 @@ const SOURCES: readonly ModSource[] = [
   'note',
 ]
 
-// Reads back what `modsParam` wrote. A wire onto another slot's knob is left
-// out: no lab experiment patches one.
+// Reads back what `modsParam` wrote. A wire onto another slot's knob, which
+// only a script patches, is left out.
 export const modsFrom = (text: string): ModSlot[] =>
   text.split(',').flatMap(entry => {
     const [id, target, src, rate, depth, min, max, slot] = entry.split(':')

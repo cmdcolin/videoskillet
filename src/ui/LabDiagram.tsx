@@ -47,6 +47,8 @@ export { SyncBends } from './SyncDiagram'
 // panel's own.
 export { ToggleButton, ToggleButtonGroup } from './ToggleButtonGroup'
 export { MenuItem, Popover } from './Popover'
+// The panel's names for a routing's two ends.
+export { sourceLabel, targetLabel } from './modSlots'
 
 // A board from a hand-edited link, held to each control's slider range.
 const inRange = (board: Controls) => {

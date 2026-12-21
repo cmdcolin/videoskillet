@@ -98,15 +98,38 @@ The agent has four ways to drive the tab:
   playing. A patch such as `zebra` also carries a rig: settings that go on over
   the board's own and stay until another patch goes in or every pin is pulled.
   `describe().rig` names the patch whose rig is on, and `rig=zebra` in a link
-  opens on it. A pin in the Ring column waits for `strike()`, as an Envelope pin
-  does. `pins.rewind('kick', 2)` jumps the picture two sixteenths back on every
-  kick of a loop played from its score and plays on from there, while the clip
-  and the sound run on. The voice is `kick`, `backbeat` or `hat`,
-  `{ repeats: 4 }` plays the stretch four times, `{ reverse: true }` plays it
-  backwards, and `rewind(null)` turns it off. The pin matrix also plays from a
-  MIDI controller after you press **Connect MIDI**. Pads from C2 toggle the
-  cells in reading order, CC 0 to 3 set the first four rates, and CC 4 sets the
-  depth.
+  opens on it. A Ring pin waits for `strike()`, as an Envelope pin does.
+  `pins.rewind('kick', 2)` jumps the picture two sixteenths back on every kick
+  of a loop played from its score and plays on from there, while the clip and
+  the sound run on. The voice is `kick`, `backbeat` or `hat`, `{ repeats: 4 }`
+  plays the stretch four times, `{ reverse: true }` plays it backwards, and
+  `rewind(null)` turns it off. The pin matrix also plays from a MIDI controller
+  after you press **Connect MIDI**. Pads from C2 toggle the pins, a source at a
+  time and then the next knob, CC 0 to 3 set the first four rates, and CC 4 sets
+  the depth.
+
+  The pin matrix lists every routing running on the engine, one to a row, with a
+  meter that follows it. A routing you add with `vf.setModSlots` gets a row too:
+
+  ```js
+  window.vf.setModSlots([
+    ...window.vf.getModSlots(),
+    {
+      id: 1,
+      target: 'tintDeg',
+      source: 'sine',
+      rateHz: 1,
+      depth: 0.1,
+      min: -180,
+      max: 180,
+    },
+  ])
+  ```
+
+  Give each of yours an id under 1000 of its own. They stay in while pins change
+  and travel in the page's link. They come out when a patch goes in, on **Pull
+  all pins**, on their row's **Pull**, or when you write the list without them.
+  A pin you leave out of the list comes off the board.
 
   `vfLab.steps` writes the Steps loop on any experiment: a bar of sixteenths for
   each of kick, clap, hat and acid, repeated for four bars at 136 BPM.
@@ -140,9 +163,9 @@ The agent has four ways to drive the tab:
   the kick comes back and clears it, and the look changes every eight bars.
   `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
   to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
-  A patch on the Hat or Note column starts the Steps loop when no sound is
-  playing. The pin matrix shows the pattern as a grid, and `beat=` in the
-  address carries it.
+  A patch with a Hat or Note pin starts the Steps loop when no sound is playing.
+  The pin matrix shows the pattern as a grid, and `beat=` in the address carries
+  it.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,

@@ -598,7 +598,12 @@ export function LabPage() {
         keepParam(`m.${id}`, slots.length === 0 ? null : modsParam(slots))
     }
     write()
-    return engine.subscribeControls(write)
+    const offControls = engine.subscribeControls(write)
+    const offBay = session.bayFor(story.id).subscribe(write)
+    return () => {
+      offControls()
+      offBay()
+    }
   }, [engine, session, deck.spec, backdrop, story.id])
 
   const openKey = `${story.id}-${retries[story.id] ?? 0}`
@@ -883,6 +888,7 @@ export function LabPage() {
                     <story.Stage
                       key={`${story.id}-${retries[story.id] ?? 0}`}
                       engine={session.editorFor(story)}
+                      bay={session.bayFor(story.id)}
                       showPicture={show}
                       channel={channel}
                       ears={ears}
@@ -944,6 +950,7 @@ export function LabPage() {
                             <Panel
                               key={`${story.id}-${retries[story.id] ?? 0}-panel`}
                               engine={session.editorFor(story)}
+                              bay={session.bayFor(story.id)}
                               showPicture={show}
                               channel={channel}
                               ears={ears}

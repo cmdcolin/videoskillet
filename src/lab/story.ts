@@ -1,11 +1,41 @@
-import type { Controls } from '../core/controls'
+import type { Controls, ModSlot } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 import type { Ears } from './aerial'
 import type { Picture } from './useLabEngine'
 import type { ComponentType } from 'react'
 
+// One routing running on the engine's bay.
+export interface Routing {
+  // Its id on the engine, which `levels`, `fire` and `pull` take.
+  key: number
+  slot: ModSlot
+  // The id the panel's own experiment patched it under, or undefined for one
+  // that a script or another experiment patched.
+  own: number | undefined
+  script: boolean
+}
+
+// Everything on the engine's bay, whoever patched it: the experiment on
+// screen, one opened before it, or a script calling `vf.setModSlots`.
+export interface Bay {
+  subscribe: (heard: () => void) => () => void
+  // The same array until the bay changes.
+  routings: () => readonly Routing[]
+  // Each routing's wave as the last frame ran it, by key. Reading it also
+  // looks for a script's write, so a panel that draws it every frame hears of
+  // one a frame later.
+  levels: () => ReadonlyMap<number, number>
+  // Heard before `subscribe` when a script has rewritten the bay, so a panel
+  // can drop the routings the script took out.
+  onScript: (heard: () => void) => () => void
+  fire: (key: number) => void
+  pull: (key: number) => void
+  pullScript: () => void
+}
+
 export interface StoryProps {
   engine: Engine
+  bay: Bay
   showPicture: (picture: Picture) => void
   // The TV guide channel the set is playing.
   channel: number
