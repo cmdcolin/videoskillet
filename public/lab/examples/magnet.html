@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Magnet on the glass · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        cursor: grab;
+        touch-action: none;
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      select,
+      input[type='text'] {
+        min-width: 0;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Magnet on the glass</h1>
+    <canvas id="screen"></canvas>
+    <div id="over" class="row"></div>
+    <div class="row">
+      <button id="degauss" type="button">Degauss</button>
+      <button id="turn" type="button">Turn it over</button>
+    </div>
+    <div class="controls">
+      <label for="strength">Magnet</label>
+      <input
+        id="strength"
+        type="range"
+        min="0"
+        max="1.5"
+        step="0.01"
+        value="1"
+      />
+    </div>
+    <p>Drag the magnet over the picture.</p>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/fashionh1940-2.h264.mp4'
+
+      const HELD = { magX: 0.62, magY: 0.42, magField: 1 }
+
+      // The magnet sits on a loudspeaker's cone. Once the engine has some audio
+      // to listen to, each kick drives the coil.
+      const kicked = (target, depth, [min, max]) => [
+        { id: 1, target, source: 'hit', rateHz: 1, depth, min, max },
+      ]
+
+      const OVER = [
+        {
+          // The mask keeps most of the field, so the colours stay wherever the
+          // magnet has been until the coil fires.
+          name: 'bare picture',
+          mod: kicked('magField', -0.4, [-2, 2]),
+          patch: {
+            magPull: 0.12,
+            magStain: 1.8,
+            magReach: 0.28,
+            magHold: 0.6,
+            chromaGain: 1.4,
+            crtSat: 1.2,
+          },
+        },
+        {
+          // A camera films the screen, so each lap drags the last one the same
+          // small step round the magnet.
+          name: 'colour swirl',
+          mod: kicked('magPull', 0.32, [0, 0.5]),
+          patch: {
+            magPull: 0.02,
+            magStain: 0,
+            magReach: 0.2,
+            fbMix: 0.72,
+            fbGain: 1.15,
+            fbZoom: 1.003,
+            fbFocus: 0.3,
+            fbBlack: 0.05,
+            fbKnee: 0.6,
+            fbVign: 0.3,
+            chromaGain: 1.7,
+            crtSat: 1.3,
+          },
+        },
+        {
+          // The camera's image orthicon rings every highlight with dark, so
+          // the loop grows stripes and the magnet combs them round itself.
+          name: 'zebra stripes',
+          mod: kicked('magPull', 0.32, [0, 0.5]),
+          patch: {
+            magPull: 0.012,
+            magStain: 0.1,
+            magReach: 0.2,
+            fbMix: 0.5,
+            fbGain: 1.35,
+            fbZoom: 1.004,
+            fbFocus: 2,
+            fbBlack: 0.04,
+            fbKnee: 0.7,
+            fbVign: 0.2,
+            fbHalo: 1.6,
+            fbHaloPx: 16,
+            chromaGain: 1.7,
+            crtSat: 1.3,
+          },
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const strength = document.getElementById('strength')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const at = { magX: HELD.magX, magY: HELD.magY }
+      const buttons = OVER.map(over => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = over.name
+        button.addEventListener('click', () => choose(over))
+        document.getElementById('over').append(button)
+        return button
+      })
+      const choose = over => {
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(OVER[i] === over)),
+        )
+        engine.applyControls({
+          ...DEFAULT_CONTROLS,
+          ...over.patch,
+          ...at,
+          magField: Number(strength.value),
+        })
+        engine.setModSlots(over.mod)
+      }
+      choose(OVER[0])
+
+      strength.addEventListener('input', () =>
+        engine.applyControls({ magField: Number(strength.value) }),
+      )
+
+      const unit = v => Math.min(1, Math.max(0, v))
+      let held = false
+      const carry = e => {
+        const r = canvas.getBoundingClientRect()
+        at.magX = unit((e.clientX - r.left) / r.width)
+        at.magY = unit((e.clientY - r.top) / r.height)
+        engine.applyControls(at)
+      }
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId)
+        held = true
+        carry(e)
+      })
+      canvas.addEventListener('pointermove', e => {
+        if (held) carry(e)
+      })
+      const letGo = () => {
+        held = false
+      }
+      canvas.addEventListener('pointerup', letGo)
+      canvas.addEventListener('pointercancel', letGo)
+
+      // Each button holds its fault while it is down and springs back after.
+      const whileHeld = (id, peak, frames) => {
+        const button = document.getElementById(id)
+        let release = null
+        button.addEventListener('pointerdown', () => {
+          release = engine.startFault({
+            peak,
+            frames,
+            cut: 0.5,
+            held: true,
+            onCut: () => {},
+          })
+        })
+        const end = () => {
+          release?.()
+          release = null
+        }
+        button.addEventListener('pointerup', end)
+        button.addEventListener('pointercancel', end)
+      }
+      whileHeld('degauss', { degauss: 1 }, 60)
+      whileHeld('turn', { magField: -1.4 }, 16)
+    </script>
+  </body>
+</html>

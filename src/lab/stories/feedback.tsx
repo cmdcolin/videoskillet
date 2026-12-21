@@ -139,6 +139,25 @@ const SMEARED_HIGHLIGHTS: Look = {
   },
 }
 
+// The camera's luma tube is an image orthicon, which rings each highlight with
+// dark. Every lap rings the rings, so stripes grow out of the picture's own
+// outlines and crawl outward with the framing.
+const LIVING_ZEBRA: Look = {
+  patch: {
+    fbMix: 0.5,
+    fbGain: 1.35,
+    fbZoom: 1.004,
+    fbFocus: 2,
+    fbBlack: 0.04,
+    fbKnee: 0.7,
+    fbVign: 0.2,
+    fbHalo: 1.7,
+    fbHaloPx: 15,
+    chromaGain: 1.7,
+    crtSat: 1.3,
+  },
+}
+
 const PATCHES: readonly {
   slug: string
   name: string
@@ -268,6 +287,33 @@ const PATCHES: readonly {
       step: 1,
     },
     hits: [knockTheDelay(13, 2, 0.03)],
+  },
+  {
+    slug: 'zebra',
+    name: 'living zebra',
+    look: LIVING_ZEBRA,
+    x: {
+      key: 'fbHaloPx',
+      low: 'fine stripes',
+      high: 'broad stripes',
+      min: 9,
+      max: 30,
+      step: 0.5,
+    },
+    y: {
+      key: 'fbHalo',
+      low: 'faint stripes',
+      high: 'hard stripes',
+      min: 0.8,
+      max: 3,
+      step: 0.05,
+    },
+    hits: [
+      {
+        name: 'Jerk the zoom',
+        slot: wobble(14, 'fbZoom', 'trig', 1.5, 0.5, [1, 1.12]),
+      },
+    ],
   },
 ]
 

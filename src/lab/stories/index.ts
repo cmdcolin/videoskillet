@@ -7,6 +7,7 @@ import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
+import { MagnetPanel, MagnetStage } from './magnet'
 import { PinchfontPanel } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
@@ -280,5 +281,13 @@ export const STORIES: readonly Story[] = [
     name: 'Rolling and tearing picture',
     group: 'Inside the TV',
     Panel: SlantrollPanel,
+  },
+  {
+    id: 'magnet',
+    owns: ['mag*', 'degauss', 'fb*', 'chromaGain', 'crtSat'],
+    name: 'Magnet on the glass',
+    group: 'Inside the TV',
+    Panel: MagnetPanel,
+    Stage: MagnetStage,
   },
 ]

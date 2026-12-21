@@ -1,0 +1,211 @@
+import { useEffect, useRef } from 'react'
+
+import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { numberCodec, pointCodec, slugCodec } from '../hashParams'
+import { between, either, useJolt } from '../jolt'
+import styles from '../lab.module.css'
+import { wear, wobble } from '../looks'
+import { Throws } from '../throws'
+import { useHashState } from '../useHashState'
+
+import type { Engine } from '../../core/gpu/pipeline'
+import type { Look } from '../looks'
+import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
+
+const HOME = { x: 0.62, y: 0.42 }
+const NUDGE = 0.02
+
+// The magnet sits on a loudspeaker's cone. While sound is playing, a kick
+// drives the voice coil against the magnet, so the picture springs out of its
+// field and falls back in. A coil that added to the field would leave the
+// loudest kick on the mask, and the picture would stop answering.
+const COIL_AGAINST = wobble(1, 'magField', 'hit', 1, -0.4, [-2, 2])
+
+// In a loop the field is weak, so there a kick throws the whole picture round.
+const COIL_THROWS = wobble(1, 'magPull', 'hit', 1, 0.32, [0, 0.5])
+
+// On the bare picture the mask keeps most of the field, so the colours stay
+// wherever the magnet has been.
+const BARE: Look = {
+  patch: {
+    magPull: 0.12,
+    magStain: 1.8,
+    magReach: 0.28,
+    magHold: 0.6,
+    chromaGain: 1.4,
+    crtSat: 1.2,
+  },
+  mod: [COIL_AGAINST],
+}
+
+// A camera films the screen and its colour is turned up, so each lap drags the
+// last one the same small step round the magnet and the trails swirl. The mask
+// keeps nothing here, because a stain would go round too and turn grey.
+const SWIRL: Look = {
+  patch: {
+    magPull: 0.02,
+    magStain: 0,
+    magReach: 0.2,
+    fbMix: 0.72,
+    fbGain: 1.15,
+    fbZoom: 1.003,
+    fbFocus: 0.3,
+    fbBlack: 0.05,
+    fbKnee: 0.6,
+    fbVign: 0.3,
+    chromaGain: 1.7,
+    crtSat: 1.3,
+  },
+  mod: [COIL_THROWS],
+}
+
+// The camera's image orthicon rings every highlight with dark, so the loop
+// grows stripes, and the magnet combs them round itself like a fingerprint.
+const COMBED: Look = {
+  patch: {
+    magPull: 0.012,
+    magStain: 0.1,
+    magReach: 0.2,
+    fbMix: 0.5,
+    fbGain: 1.35,
+    fbZoom: 1.004,
+    fbFocus: 2,
+    fbBlack: 0.04,
+    fbKnee: 0.7,
+    fbVign: 0.2,
+    fbHalo: 1.6,
+    fbHaloPx: 16,
+    chromaGain: 1.7,
+    crtSat: 1.3,
+  },
+  mod: [COIL_THROWS],
+}
+
+const OVER: readonly { slug: string; name: string; look: Look }[] = [
+  { slug: 'bare', name: 'bare picture', look: BARE },
+  { slug: 'swirl', name: 'colour swirl', look: SWIRL },
+  { slug: 'stripes', name: 'zebra stripes', look: COMBED },
+]
+
+const THROWS: readonly Throw[] = [
+  { name: 'Degauss', key: 'a', peak: { degauss: 1 }, frames: 60 },
+  { name: 'Turn it over', key: 's', peak: { magField: -1.4 }, frames: 16 },
+]
+
+const AT = pointCodec(numberCodec(0, 1), numberCodec(0, 1))
+const useMagnetAt = () => useHashState('at', AT, HOME)
+
+const unit = (v: number) => Math.min(1, Math.max(0, v))
+
+const hold = (engine: Engine, x: number, y: number) =>
+  engine.applyControls({ magX: unit(x), magY: unit(y) })
+
+// The magnet follows the pointer over the glass and stays where it is let go.
+export function MagnetStage({ engine }: StoryProps) {
+  const [at, setAt] = useMagnetAt()
+  const held = useRef(false)
+  const move = (x: number, y: number) => setAt({ x: unit(x), y: unit(y) })
+
+  useEffect(() => {
+    hold(engine, at.x, at.y)
+  }, [engine, at])
+
+  return (
+    <div
+      className={styles.dragStage}
+      role="application"
+      aria-roledescription="magnet"
+      aria-label="Drag the magnet over the glass"
+      tabIndex={0}
+      onPointerDown={e => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        held.current = true
+        const r = e.currentTarget.getBoundingClientRect()
+        move((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
+      }}
+      onPointerMove={e => {
+        if (!held.current) return
+        const r = e.currentTarget.getBoundingClientRect()
+        move((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
+      }}
+      onPointerUp={() => {
+        held.current = false
+      }}
+      onPointerCancel={() => {
+        held.current = false
+      }}
+      onKeyDown={e => {
+        const d = {
+          ArrowLeft: [-NUDGE, 0],
+          ArrowRight: [NUDGE, 0],
+          ArrowUp: [0, -NUDGE],
+          ArrowDown: [0, NUDGE],
+        }[e.key]
+        if (d === undefined) return
+        e.preventDefault()
+        move(at.x + d[0]!, at.y + d[1]!)
+      }}
+    />
+  )
+}
+
+const knocked = () => ({
+  magX: between(0.1, 0.9),
+  magY: between(0.1, 0.9),
+  magField: either() * between(1.5, 2),
+})
+
+export function MagnetPanel({ engine, onWhack }: StoryProps) {
+  useJolt({ engine, onWhack }, knocked, 20)
+  const [over, setOver] = useHashState(
+    'over',
+    slugCodec(OVER.map(o => o.slug)),
+    0,
+  )
+  const [strength, setStrength] = useHashState(
+    'strength',
+    numberCodec(0, 1.5),
+    1,
+  )
+  const { look } = OVER[over]!
+
+  useEffect(() => {
+    const { magX, magY } = engine.getControls()
+    wear(engine, {
+      ...look,
+      patch: { ...look.patch, magX, magY, magField: strength },
+    })
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [engine, look])
+
+  useEffect(() => {
+    engine.applyControls({ magField: strength })
+  }, [engine, strength])
+
+  return (
+    <div className={styles.booth}>
+      <ToggleButtonGroup
+        label="Magnet over"
+        options={OVER.map(o => o.name)}
+        value={over}
+        onChange={setOver}
+      />
+      <Throws engine={engine} throws={THROWS} label="Coil and magnet" />
+      <label className={styles.fader}>
+        Magnet
+        <input
+          type="range"
+          min="0"
+          max="1.5"
+          step="0.01"
+          value={strength}
+          onChange={e => setStrength(Number(e.currentTarget.value))}
+        />
+      </label>
+      <p className={styles.stickHint}>
+        Drag the magnet over the picture. Play a sound and it kicks.
+      </p>
+    </div>
+  )
+}

@@ -75,6 +75,14 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: LOOPS[${i}].patch, mod: LOOPS[${i}].mod }`,
     },
   },
+  magnet: {
+    opens: '{ controls: { ...HELD, ...OVER[0].patch }, mod: OVER[0].mod }',
+    choices: {
+      names: 'OVER.map(o => o.name)',
+      state: i =>
+        `{ controls: { ...HELD, ...OVER[${i}].patch }, mod: OVER[${i}].mod }`,
+    },
+  },
   audioglitch: {
     opens: '{ controls: PATCHES[0].patch, mod: PATCHES[0].mod }',
     choices: {
