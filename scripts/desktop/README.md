@@ -60,8 +60,12 @@ as a camera. It needs the module loaded:
 sudo modprobe v4l2loopback exclusive_caps=1 card_label=videoskillet
 ```
 
-The menu says when no device or no `ffmpeg` is there. Syphon (macOS) and Spout
-(Windows) would take the same frames; neither is written.
+The menu says when no device or no `ffmpeg` is there. On the dev box `ffmpeg`
+read the device as 1074x806 YUYV with the picture correct, and the app held 48
+fps while feeding it. A reader gets 30 distinct frames a second (152 in 5 s),
+because v4l2loopback advertises 30 fps until the writer sets another rate with
+`VIDIOC_S_PARM`, which `ffmpeg`'s v4l2 output does not do. Syphon (macOS) and
+Spout (Windows) would take the same frames; neither is written.
 
 ### System audio
 
@@ -167,5 +171,6 @@ not been built.
 - a macOS or Windows build, an icon set beyond the 512 px PNG, and signing
 - a sign-in all the way through Google's pages
 - auto-update for the shell (electron-updater with a GitHub release feed)
-- the virtual camera with the module loaded, Syphon and Spout
+- the virtual camera above 30 fps (`VIDIOC_S_PARM` on the device), Syphon and
+  Spout
 - audio over NDI
