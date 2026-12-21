@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { BAR } from '../core/signal/songscore'
 import { ResetButton } from '../ui/LabDiagram'
 import { STEPS } from './drumMachine'
 import styles from './lab.module.css'
-import { BAR } from './scores'
 import { FIRST_PATTERN, patternCodec, VOICES } from './steps'
 
 import type { Drums } from './drumMachine'

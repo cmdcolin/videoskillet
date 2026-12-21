@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 
 import { labApi } from './labApi'
-import { songScore } from './scores'
 
 import type { Drums } from './drumMachine'
 
@@ -14,7 +13,7 @@ export function useSongVerb(drums: Drums) {
   })
   useEffect(() => {
     const play: typeof labApi.play = (url, score) =>
-      live.current.playSong(url, songScore(score))
+      live.current.playSong(url, score)
     labApi.play = play
     return () => {
       if (labApi.play === play) labApi.play = undefined

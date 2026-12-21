@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { hearSong } from '../core/signal/hearsong'
+import { scorePlayer, songScore } from '../core/signal/songscore'
 import { usePersistedString } from './storage'
 
 import type { EngineApi } from '../core/gpu/engineapi'
+import type { Score } from '../core/signal/songscore'
 
 export const AUDIO_MODES = ['off', 'mic', 'system', 'file', 'video'] as const
 export type AudioMode = (typeof AUDIO_MODES)[number]
@@ -70,6 +73,26 @@ export function useAudio(
     return () => clearInterval(id)
   }, [mode, engine])
 
+  // A song with a steady beat plays the picture from its score, which takes a
+  // few seconds to work out. Until then, and for any other sound, the engine's
+  // detector follows it.
+  const [score, setScore] = useState<Score | null>(null)
+  useEffect(() => {
+    if (score === null || engine === null) return undefined
+    const audio = engine.audioState
+    const follow = scorePlayer(audio)
+    let frame = requestAnimationFrame(function look() {
+      frame = requestAnimationFrame(look)
+      const el = elRef.current
+      if (el !== null && !el.paused) follow(score, el.currentTime)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      audio.phrase = null
+      audio.note = null
+    }
+  }, [score, engine])
+
   const stop = () => {
     const el = elRef.current
     if (el !== null) {
@@ -83,6 +106,7 @@ export function useAudio(
     routeVideo(false)
     engine?.audioState.disconnect()
     setMode('off')
+    setScore(null)
     setName('')
     setDuration(0)
   }
@@ -156,6 +180,9 @@ export function useAudio(
       el.loop = true
       elRef.current = el
       engine.audioState.enableElement(el)
+      void hearSong(file).then(found => {
+        if (elRef.current === el && found !== null) setScore(songScore(found))
+      })
       el.play().then(
         () => {
           setMode('file')

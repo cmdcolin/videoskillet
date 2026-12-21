@@ -113,6 +113,10 @@ demodulator's reference. The reference is in the receiver, so that last route
 leaves its colour bands fixed on the screen while a rolling picture moves
 through them.
 
+A song you pick as a file is read ahead: the app works out its tempo and which
+beats its kick plays, and every kick then strikes the picture at full strength.
+A microphone, a shared tab and a song with no steady beat are followed live.
+
 ## Intercarrier buzz
 
 Sound buzz is an audio output. The sound detector recovers the 4.5 MHz beat

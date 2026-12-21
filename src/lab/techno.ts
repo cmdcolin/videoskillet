@@ -1,6 +1,6 @@
+import { BAR } from '../core/signal/songscore'
 import {
   ACID,
-  BAR,
   BARS,
   BREAKBEAT_SCORE,
   FAST_SCORE,

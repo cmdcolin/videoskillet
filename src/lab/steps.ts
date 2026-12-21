@@ -1,7 +1,8 @@
-import { ACID, BAR, BARS } from './scores'
+import { BAR } from '../core/signal/songscore'
+import { ACID, BARS } from './scores'
 
+import type { Score } from '../core/signal/songscore'
 import type { Codec } from './hashParams'
-import type { Score } from './scores'
 
 // The step sequencer's voices, top row first. The kick strikes the picture's
 // onset envelope, and the clap is the backbeat that strikes the envelope and

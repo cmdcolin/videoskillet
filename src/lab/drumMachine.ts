@@ -7,17 +7,12 @@ import {
   useState,
 } from 'react'
 
+import { hearSong } from '../core/signal/hearsong'
+import { BAR, scorePlayer, songScore, stepAt } from '../core/signal/songscore'
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
-import {
-  ACID_TOP,
-  BAR,
-  BREAKBEAT_SCORE,
-  FAST_SCORE,
-  SONG_SCORE,
-  TECHNO_SCORE,
-} from './scores'
+import { BREAKBEAT_SCORE, FAST_SCORE, SONG_SCORE, TECHNO_SCORE } from './scores'
 import { FIRST_PATTERN, patternCodec, stepsScore, withStep } from './steps'
 import {
   bassHit,
@@ -30,7 +25,7 @@ import {
 import { useHashState } from './useHashState'
 
 import type { Engine } from '../core/gpu/pipeline'
-import type { Score } from './scores'
+import type { Score, SongScore, Voice } from '../core/signal/songscore'
 import type { ComponentType } from 'react'
 
 export const TRACKS = [
@@ -39,16 +34,6 @@ export const TRACKS = [
   { name: 'Fast techno', make: fastTechnoLoop, score: FAST_SCORE },
   { name: 'Song', make: songLoop, score: SONG_SCORE },
 ] as const
-
-// The bar beat falls on each bar's downbeat, and the phrase beat on the
-// downbeat that starts each two bars.
-export type Voice = 'kick' | 'backbeat' | 'hat' | 'bar' | 'phrase'
-
-// The climb's phrase: two bars of sixteenths.
-const PHRASE_STEPS = 32
-// The most steps one look at the loop plays, so a tab that was hidden for a
-// while comes back on the beat and leaves the steps it missed unplayed.
-const MOST_STEPS = 4
 
 // After the lab's loops comes the step sequencer's loop, which the reader
 // writes. Then come the reader's own sounds: a file they pick, which plays
@@ -118,6 +103,12 @@ const setSource = (el: HTMLAudioElement, url: string) => {
   el.src = url
 }
 
+// A song from a link plays through the audio graph only when its host lets the
+// page read it.
+const readAcross = (el: HTMLAudioElement) => {
+  el.crossOrigin = 'anonymous'
+}
+
 const rewind = (el: HTMLAudioElement) => {
   el.currentTime = 0
 }
@@ -145,8 +136,9 @@ export function useDrumMachine(engine: Engine, level: number) {
   const [playing, setPlaying] = useState<number | null>(null)
   const [chosen, setChosen] = useHashState('sound', SOUND, 0)
   const [ownName, setOwnName] = useState('')
-  // A song a script hands over with its score plays from that score, as the
-  // lab's loops do. A file the reader picks has none.
+  // The score of the reader's song, from the script that handed it over or
+  // worked out from its sound. Null until then, and for a song with no steady
+  // beat.
   const [ownScore, setOwnScore] = useState<Score | null>(null)
   const [started, setStarted] = useState(false)
   const [inputs, setInputs] = useState<readonly Input[]>([])
@@ -155,6 +147,7 @@ export function useDrumMachine(engine: Engine, level: number) {
   const [ready, setReady] = useState(false)
   const [wired, setWired] = useState(false)
   const hitWaiting = useRef(false)
+  const songs = useRef(0)
   const micOn = useRef(false)
   const heard = useRef(new Set<(voice: Voice) => void>())
   const playingNow = useRef(playing)
@@ -166,11 +159,8 @@ export function useDrumMachine(engine: Engine, level: number) {
   const readyFor = (i: number) => (i === STEPS ? stepsReady : ready)
 
   // A loop of the lab's own, or a song with a score, is played from its
-  // score: each frame reads how far the sound has played, strikes the
-  // engine's onset envelope on every kick step it has reached, sets the note
-  // pins to each note as it starts, and tells the climb where the phrase is.
-  // A file with no score or a microphone has none, so the engine's detector
-  // listens for those.
+  // score. A microphone, or a file no steady beat was heard in, has none, so
+  // the engine's detector listens for those.
   useEffect(() => {
     if (playing === null || playing === MIC) return undefined
     if (playing === OWN && ownScore === null) return undefined
@@ -180,40 +170,19 @@ export function useDrumMachine(engine: Engine, level: number) {
         : playing === OWN
           ? ownScore!
           : TRACKS[playing]!.score
-    let last = -1
+    const follow = scorePlayer(engine.audioState, voice =>
+      heard.current.forEach(hear => hear(voice)),
+    )
     let frame = requestAnimationFrame(function look() {
       frame = requestAnimationFrame(look)
       const el = elOf(playing)
-      const score = scoreOf()
       if (el.paused) return
-      const at = (el.currentTime - (score.start ?? 0)) / score.stepSeconds
-      if (at < 0) return
-      const step = Math.floor(at) % score.steps
+      const score = scoreOf()
+      const step = stepAt(score, el.currentTime)
+      if (step === null) return
       stepNow.current = step
       barNow.current = { at: Math.floor(step / BAR), of: score.steps / BAR }
-      engine.audioState.phrase = (at % PHRASE_STEPS) / PHRASE_STEPS
-      if (step === last) return
-      const behind = (step - last + score.steps) % score.steps
-      const from = last < 0 || behind > MOST_STEPS ? step : last + 1
-      for (let n = from; ; n++) {
-        const s = n % score.steps
-        if (last >= 0 && s % BAR === 0)
-          heard.current.forEach(hear => hear('bar'))
-        if (last >= 0 && s % PHRASE_STEPS === 0)
-          heard.current.forEach(hear => hear('phrase'))
-        if (score.kick.includes(s)) {
-          engine.audioState.strike()
-          heard.current.forEach(hear => hear('kick'))
-        }
-        if (score.backbeat.includes(s))
-          heard.current.forEach(hear => hear('backbeat'))
-        if (score.hat.includes(s)) heard.current.forEach(hear => hear('hat'))
-        const note = score.notes[s]
-        if (note !== null && note !== undefined)
-          engine.audioState.note = (note / ACID_TOP) * 2 - 1
-        if (s === step) break
-      }
-      last = step
+      follow(score, el.currentTime)
     })
     return () => {
       cancelAnimationFrame(frame)
@@ -353,6 +322,17 @@ export function useDrumMachine(engine: Engine, level: number) {
     })
   }
 
+  // Works out the score of the song that has just started. The detector plays
+  // the picture for the few seconds that takes, and a song picked since keeps
+  // its own.
+  const listenFor = async (song: Blob | string) => {
+    const turn = ++songs.current
+    setOwnScore(null)
+    const found = await hearSong(song)
+    if (turn === songs.current && found !== null) setOwnScore(songScore(found))
+    return found
+  }
+
   // Device names are readable only once the page holds a microphone, so the
   // list is read after each input opens.
   const readInputs = () =>
@@ -479,14 +459,16 @@ export function useDrumMachine(engine: Engine, level: number) {
       own.removeAttribute('crossorigin')
       setSource(own, URL.createObjectURL(file))
       setOwnName(file.name)
-      setOwnScore(null)
+      void listenFor(file)
       play(OWN)
     },
     // Plays a song from a link, from the top, and plays the picture from its
-    // score. The host has to let this page read the file.
-    playSong: (url: string, score: Score) => {
+    // score, which is worked out from the sound when none is given. The host
+    // has to let this page read the file.
+    playSong: (url: string, score?: SongScore) => {
+      const given = score === undefined ? null : songScore(score)
       URL.revokeObjectURL(own.src)
-      own.crossOrigin = 'anonymous'
+      readAcross(own)
       setSource(own, url)
       rewind(own)
       setOwnName(
@@ -497,8 +479,11 @@ export function useDrumMachine(engine: Engine, level: number) {
             .pop() ?? '',
         ) || url,
       )
-      setOwnScore(score)
       play(OWN)
+      if (score === undefined) return listenFor(url)
+      songs.current++
+      setOwnScore(given)
+      return Promise.resolve(score)
     },
     thump: () => {
       wire()

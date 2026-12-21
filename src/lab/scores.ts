@@ -1,5 +1,8 @@
+import { BAR } from '../core/signal/songscore'
+
+import type { Score } from '../core/signal/songscore'
+
 export const BARS = 4
-export const BAR = 16
 const BREAKS = [0, 6, 10]
 const SNARES = [4, 12]
 
@@ -22,28 +25,6 @@ export const ACID: readonly (number | null)[] = [
   15,
   10,
 ]
-
-// The acid line's highest note, which the note pins read as the top of their
-// swing.
-export const ACID_TOP = 15
-
-// Where a loop's kick, its backbeat and its hats fall, in sixteenths from the
-// start of the loop, and the note its acid line starts on each step. The loop
-// is rendered from its score and the picture is played from it too, so a pin
-// on the kick moves on every kick. The backbeat is the voice that answers the
-// kick: the clap or the snare, or the offbeat hat in a loop with neither. A
-// note is in semitones above the line's root, and a step with no note is null.
-export interface Score {
-  stepSeconds: number
-  // Seconds from the start of the sound to its first sixteenth. The lab's
-  // own loops start on it; a song usually starts a little before.
-  start?: number
-  steps: number
-  kick: readonly number[]
-  backbeat: readonly number[]
-  hat: readonly number[]
-  notes: readonly (number | null)[]
-}
 
 const stepsWhere = (hit: (bar: number, n: number) => boolean) => {
   const steps: number[] = []
@@ -161,53 +142,4 @@ export const SONG_SCORE: Score = {
       part.acid.includes(n) ? (ACID[n] ?? 0) : null,
     ),
   ),
-}
-
-// A song's score as a script hands it over: its tempo, where its first
-// sixteenth falls, and the sixteenths, counted from 0, on which its kick, its
-// backbeat and its hats play. A note is in semitones above the song's lowest,
-// and a step with no note is null.
-export interface SongScore {
-  bpm: number
-  start?: number
-  steps: number
-  kick: readonly number[]
-  backbeat?: readonly number[]
-  hat?: readonly number[]
-  notes?: readonly (number | null)[]
-}
-
-const inSong = (name: string, steps: number, at: readonly number[]) => {
-  for (const n of at)
-    if (!Number.isInteger(n) || n < 0 || n >= steps)
-      throw new Error(`${name} step ${n} is outside the song's ${steps} steps`)
-  return at
-}
-
-// The score the lab plays a song from. A song with no backbeat answers its
-// kick with its offbeat hats, as the lab's loops do, and its notes are scaled
-// so its highest note reaches the top of the note pins' swing.
-export const songScore = (song: SongScore): Score => {
-  const { bpm, steps } = song
-  if (!(bpm > 0)) throw new Error(`A song needs a tempo above 0, not ${bpm}`)
-  if (!Number.isInteger(steps) || steps < 1)
-    throw new Error(`A song needs a whole number of steps, not ${steps}`)
-  const hat = inSong('hat', steps, song.hat ?? [])
-  const backbeat = inSong('backbeat', steps, song.backbeat ?? [])
-  const notes = song.notes ?? []
-  const top = Math.max(1, ...notes.map(n => n ?? 0))
-  return {
-    stepSeconds: 60 / bpm / 4,
-    start: song.start ?? 0,
-    steps,
-    kick: inSong('kick', steps, song.kick),
-    backbeat: backbeat.length > 0 ? backbeat : hat.filter(n => n % 4 === 2),
-    hat,
-    notes: Array.from({ length: steps }, (_, n) => {
-      const note = notes[n]
-      return note === null || note === undefined
-        ? null
-        : (note / top) * ACID_TOP
-    }),
-  }
 }

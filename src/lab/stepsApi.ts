@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
+import { BAR } from '../core/signal/songscore'
 import { STEPS } from './drumMachine'
 import { labApi } from './labApi'
-import { BAR } from './scores'
 import {
   FIRST_PATTERN,
   STEPS_BPM,

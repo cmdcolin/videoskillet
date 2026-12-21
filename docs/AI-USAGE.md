@@ -130,14 +130,16 @@ The agent has four ways to drive the tab:
   song's first sixteenth falls on, `steps` is its length in sixteenths, and
   `kick`, `backbeat` and `hat` list the sixteenths, counted from 0, on which
   each voice plays. `notes` gives each sixteenth's note in semitones, or null. A
-  score with no backbeat takes the offbeat hats. Work the score out from the
-  recording before playing it. The engine's live detector misses kicks under a
-  sustained bassline, and matching each beat against a template of the song's
-  clearest kicks finds them. `pins.patch('slant')` puts the tune on horizontal
-  hold, so the picture shears to a new angle on every note, and
-  `pins.patch('melody')` puts it on the tint. A patch on the Hat or Note column
-  starts the Steps loop when no sound is playing. The pin matrix shows the
-  pattern as a grid, and `beat=` in the address carries it.
+  score with no backbeat takes the offbeat hats. `vfLab.play(url)` with no score
+  works one out from the sound in about five seconds and resolves to it, so a
+  script can plan the picture from the song's bars. It resolves to `null` for a
+  song with no steady beat, which plays from the engine's live detector instead.
+  A song dropped on the page or picked in the app is scored the same way.
+  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
+  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
+  A patch on the Hat or Note column starts the Steps loop when no sound is
+  playing. The pin matrix shows the pattern as a grid, and `beat=` in the
+  address carries it.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,
