@@ -317,3 +317,24 @@ describe('climb', () => {
     expect(m.update(waves, 0, 1, Math.random, 0.75)[0]).toBe(0.75)
   })
 })
+
+describe('the note', () => {
+  const waves = [{ id: 1, source: 'note' as const, rateHz: 1 }]
+  const at = (m: ModState, note: number | null) =>
+    m.update(waves, 0, 0, Math.random, null, note)[0]!
+
+  it('slides to a new note within a few frames and holds it', () => {
+    const m = new ModState()
+    for (let i = 0; i < 4; i++) at(m, 1)
+    expect(at(m, 1)).toBeGreaterThan(0.98)
+    for (let i = 0; i < 4; i++) at(m, -0.5)
+    expect(at(m, -0.5)).toBeCloseTo(-0.5, 1)
+  })
+
+  it('settles to the middle when no melody plays', () => {
+    const m = new ModState()
+    for (let i = 0; i < 6; i++) at(m, 1)
+    for (let i = 0; i < 10; i++) at(m, null)
+    expect(Math.abs(at(m, null))).toBeLessThan(0.01)
+  })
+})

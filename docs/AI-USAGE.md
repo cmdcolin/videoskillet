@@ -101,14 +101,19 @@ The agent has four ways to drive the tab:
   **Connect MIDI**. Pads from C2 toggle the cells in reading order, CC 0 to 3
   set the first four rates, and CC 4 sets the depth.
 
-  `vfLab.steps` writes the Steps loop on any experiment: a bar of sixteenths
-  for each of kick, clap, hat and acid, repeated for four bars at 136 BPM.
-  `steps.set('kick', [1, 4, 7, 11, 13])` sets a voice's bar, with steps
-  counted from 1, `steps.toggle('clap', 5)` flips one step, and `describe()`,
-  `reset()` and `play()` do what they say. A change is heard about a step
-  later. The kick strikes the picture as the lab's own loops do, and the clap
-  is the backbeat that strikes the Envelope and Ring pins. The pin matrix
-  shows the pattern as a grid, and `beat=` in the address carries it.
+  `vfLab.steps` writes the Steps loop on any experiment: a bar of sixteenths for
+  each of kick, clap, hat and acid, repeated for four bars at 136 BPM.
+  `steps.set('kick', [1, 4, 7, 11, 13])` sets a voice's bar, with steps counted
+  from 1, `steps.toggle('clap', 5)` flips one step, and `describe()`, `reset()`
+  and `play()` do what they say. A change is heard about a step later. The kick
+  strikes the picture as the lab's own loops do, the clap is the backbeat that
+  strikes the Envelope and Ring pins, the hats strike the Hat pins, and each
+  acid note sets the Note pins to its pitch and holds it until the next note.
+  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
+  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
+  A patch on the Hat or Note column starts the Steps loop when no sound is
+  playing. The pin matrix shows the pattern as a grid, and `beat=` in the
+  address carries it.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,

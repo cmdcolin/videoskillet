@@ -100,6 +100,7 @@ const SOURCES: Record<ModSource, { label: string; short: string }> = {
   pull: { label: 'one-shot (pull)', short: 'pull' },
   ring: { label: 'one-shot (ring)', short: 'ring' },
   climb: { label: 'audio climb', short: 'audio climb' },
+  note: { label: 'sequencer note', short: 'note' },
 }
 
 // The order the picker offers them in. The two one-shots last: everything
@@ -108,6 +109,7 @@ const SOURCES: Record<ModSource, { label: string; short: string }> = {
 // above them. `pull` is the same strike sent the other way, for the controls
 // whose fault is a drop: a scan collapsing, a hold letting go. `ring` swings
 // both sides of rest and dies away, for a coil or a bell.
+// The note is left out: only the lab's step sequencer plays one.
 const SOURCE_ORDER: ModSource[] = [
   'sine',
   'triangle',

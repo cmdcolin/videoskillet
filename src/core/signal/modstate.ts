@@ -22,6 +22,7 @@ export type ModSource =
   | 'pull'
   | 'ring'
   | 'climb'
+  | 'note'
 
 // Sources with no oscillator behind them: the audio followers hand their
 // current value straight through, so `rateHz` addresses nothing and the UI
@@ -32,6 +33,7 @@ export const PASS_THROUGH: ReadonlySet<ModSource> = new Set<ModSource>([
   'level',
   'hit',
   'climb',
+  'note',
 ])
 
 // Sources that only ever push one way. `update` below returns [-1, 1] for the
@@ -77,6 +79,12 @@ const CLIMB_OFF = 0.25
 // The share of the way to a new step the climb moves each frame.
 const CLIMB_GLIDE = 0.2
 
+// The note is a sequencer's pitch voltage: the sound that plays a melody hands
+// over each note as it starts, from -1 at the lowest to 1 at the highest, and
+// the voltage holds that note until the next one. It moves this share of the
+// way to a new note each frame, a slide of about three frames.
+const NOTE_GLIDE = 0.6
+
 export interface ModWave {
   // Stable identity of the routing this wave belongs to. The caller compacts
   // its slot list before handing it over (an off or zero-depth slot is dropped),
@@ -110,6 +118,7 @@ interface WaveState {
   climbHits: number
   climb: number
   climbHigh: boolean
+  note: number
 }
 
 // Where a wire-on-wire drive is kept between frames: `slot * 2` for a depth,
@@ -206,8 +215,9 @@ export class ModState {
     hit: number,
     rand: () => number = Math.random,
     phrase: number | null = null,
+    note: number | null = null,
   ): number[] {
-    const out = this.sample(waves, level, hit, rand, phrase)
+    const out = this.sample(waves, level, hit, rand, phrase, note)
     // Whatever no routing collected above is dropped, not deferred — see the
     // note on `fired`. Called every frame, including the ones where the bay is
     // empty, so a press with nothing running to hear it dies on the next frame
@@ -222,6 +232,7 @@ export class ModState {
     hit: number,
     rand: () => number,
     phrase: number | null,
+    note: number | null,
   ): number[] {
     return waves.map(w => {
       let s = this.waveState.get(w.id)
@@ -238,6 +249,7 @@ export class ModState {
           climbHits: 0,
           climb: 0,
           climbHigh: false,
+          note: 0,
         }
         this.waveState.set(w.id, s)
       }
@@ -305,6 +317,10 @@ export class ModState {
           w.source === 'ring'
             ? s.env * Math.sin(2 * Math.PI * s.ringCycles)
             : s.env
+      } else if (w.source === 'note') {
+        // With no melody playing the voltage settles back to the middle.
+        s.note += ((note ?? 0) - s.note) * NOTE_GLIDE
+        v = s.note
       } else if (w.source === 'climb' && phrase !== null) {
         s.climbHits = 0
         s.climb = phrase

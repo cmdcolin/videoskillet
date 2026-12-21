@@ -58,6 +58,7 @@ const SOURCES: readonly ModSource[] = [
   'pull',
   'ring',
   'climb',
+  'note',
 ]
 
 // Reads back what `modsParam` wrote. A wire onto another slot's knob is left

@@ -208,6 +208,9 @@ export class AudioState {
   // while something that knows the bars is playing it. Null for any other
   // sound, and the climb counts the detector's hits for those.
   phrase: number | null = null
+  // The pitch of the note a sequencer last played, from -1 at the bottom of
+  // its line to 1 at the top, while a sound that knows its notes is playing.
+  note: number | null = null
   private struckFor = 0
   private struckNow = false
 

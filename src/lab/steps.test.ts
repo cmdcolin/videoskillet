@@ -35,3 +35,16 @@ describe('the step sequencer’s pattern', () => {
     expect(stepsScore(noClap).backbeat.slice(0, 4)).toEqual([2, 6, 10, 14])
   })
 })
+
+describe('the steps score’s hats and notes', () => {
+  it('puts the hats where the hat row has steps', () => {
+    expect(stepsScore(FIRST_PATTERN).hat.slice(0, 4)).toEqual([2, 6, 10, 14])
+  })
+
+  it('gives each acid step the acid line’s note and the rest no note', () => {
+    const { notes } = stepsScore(withBar(FIRST_PATTERN, 3, [0, 2, 14]))
+    expect(notes.slice(0, 4)).toEqual([0, null, 12, null])
+    expect(notes[14]).toBe(15)
+    expect(notes[16 + 2]).toBe(12)
+  })
+})

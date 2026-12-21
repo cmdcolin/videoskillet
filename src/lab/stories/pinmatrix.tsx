@@ -4,14 +4,14 @@ import { isOneShot, UNIPOLAR } from '../../core/signal/modstate'
 import { Button, LabChoice, ResetButton } from '../../ui/LabDiagram'
 import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
-import { FAST, withDrums } from '../drumMachine'
+import { FAST, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
 import { flagCodec, numberCodec, slugCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
 import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
-import { followsBeat, PIN_PATCHES } from '../pinPatches'
+import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'
 import { StepGrid } from '../StepGrid'
 import { useHashState } from '../useHashState'
 import { watcherOn } from '../watch'
@@ -32,6 +32,10 @@ interface Source {
   source: ModSource
   // The rate knob's travel. The kick has no knob: the drum sets its rate.
   rate?: { min: number; max: number; start: number }
+  // What sets a column with no rate knob, under its heading.
+  setBy?: string
+  // A one-shot struck by the loop's hats, where the others answer its clap.
+  onHat?: boolean
   pin: string
 }
 
@@ -40,8 +44,11 @@ interface Source {
 // pin carried. The envelope and the ring both wait for a strike: the envelope
 // pushes a knob one way and lets it back, and the ring swings it both ways
 // and dies away. While one of the lab's loops plays, its clap or snare
-// strikes them too. The climb counts kicks: it rises a step on each of eight and
-// drops to rest on the next, so a knob builds over two bars.
+// strikes them too. The hat is an envelope with a short decay that the loop's
+// hats strike. The note is the acid line's pitch, held from one note to the
+// next, so a knob on it steps up and down with the tune. The climb counts
+// kicks: it rises a step on each of eight and drops to rest on the next, so a
+// knob builds over two bars.
 const SOURCES: readonly Source[] = [
   {
     slug: 'walk',
@@ -89,6 +96,23 @@ const SOURCES: readonly Source[] = [
     short: 'Kick',
     source: 'hit',
     pin: '#3f6fd6',
+  },
+  {
+    slug: 'hat',
+    name: 'Hat',
+    short: 'Hat',
+    source: 'trig',
+    rate: { min: 3, max: 15, start: 8 },
+    onHat: true,
+    pin: '#5ec4c9',
+  },
+  {
+    slug: 'note',
+    name: 'Note',
+    short: 'Note',
+    source: 'note',
+    setBy: 'Tune',
+    pin: '#9bc94a',
   },
   {
     slug: 'climb',
@@ -347,10 +371,13 @@ const MIDI_WORDS: Record<MidiState, string> = {
   blocked: 'MIDI blocked',
 }
 
+// A link from before a column with a rate was added carries fewer rates, and
+// the newer columns take their starting rates.
 const ratesCodec: Codec<readonly number[]> = {
   read: text => {
-    const rates = text.split(',').map(Number)
-    return rates.length === RATED.length &&
+    const given = text.split(',').map(Number)
+    const rates = [...given, ...RATED.slice(given.length).map(r => r.start)]
+    return given.length <= RATED.length &&
       rates.every((r, i) => r >= RATED[i]!.min && r <= RATED[i]!.max)
       ? rates
       : null
@@ -399,7 +426,9 @@ const slotsFor = (
       key,
       source,
       rateFor(row, rates),
-      (source === 'hit' ? (kickDepth ?? swing) : swing) * depth,
+      (source === 'hit' || SOURCES[row]!.onHat === true
+        ? (kickDepth ?? swing)
+        : swing) * depth,
       range,
     )
   }),
@@ -410,6 +439,11 @@ const pinColour = (pin: string): CSSProperties & Record<'--pin', string> => ({
 })
 
 const struckRow = (row: number) => isOneShot(SOURCES[row]!.source)
+
+// Which one-shots a voice of the loop strikes: the clap strikes the envelope
+// and the ring, and the hats strike the hat.
+const struckBy = (row: number, voice: 'backbeat' | 'hat') =>
+  struckRow(row) && (SOURCES[row]!.onHat === true) === (voice === 'hat')
 
 const STEPS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
@@ -441,6 +475,11 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       if (struckRow(rowOf(at))) engine.fireMod(FIRST_PIN + at)
   }
 
+  const strikeFor = (voice: 'backbeat' | 'hat') => {
+    for (const at of pins)
+      if (struckBy(rowOf(at), voice)) engine.fireMod(FIRST_PIN + at)
+  }
+
   useEffect(() =>
     onWhack(() => {
       drums.thump()
@@ -451,10 +490,11 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   useEffect(() => onSoundFile(drums.openOwn))
 
   // The loop's backbeat strikes the envelope and the ring, so a pin on either
-  // answers the clap as a pin on the kick answers the kick.
+  // answers the clap as a pin on the kick answers the kick, and its hats
+  // strike the hat.
   useEffect(() =>
     drums.onBeat(voice => {
-      if (voice === 'backbeat') strike()
+      if (voice !== 'kick') strikeFor(voice)
     }),
   )
 
@@ -504,13 +544,16 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       cells.every(at => pins.includes(at)) &&
       rigIndexOf(PIN_PATCHES[i]!) === rig,
   )
-  // A patch on the kick starts the fast techno when the set is silent, so the
-  // press that puts the pins in also gives them a beat to follow.
+  // A patch on the beat starts a loop when the set is silent, so the press
+  // that puts the pins in also gives them a beat to follow: the step
+  // sequencer for a patch on its hats or its tune, and the fast techno for the
+  // rest.
   const patch = (index: number) => {
+    const chosen = PIN_PATCHES[index]!
     setPins(PATCH_CELLS[index]!)
-    setRig(rigIndexOf(PIN_PATCHES[index]!))
-    if (followsBeat(PIN_PATCHES[index]!) && drums.playing === null)
-      drums.toggleTrack(FAST)
+    setRig(rigIndexOf(chosen))
+    if (followsBeat(chosen) && drums.playing === null)
+      drums.toggleTrack(followsSteps(chosen) ? STEPS_TRACK : FAST)
   }
 
   // The number keys pick a patch, so a hand on the keyboard can change the
@@ -730,7 +773,9 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
                 >
                   <span className={styles.pinSource}>{s.short}</span>
                   {s.rate === undefined ? (
-                    <span className={styles.pinRateNote}>Beat</span>
+                    <span className={styles.pinRateNote}>
+                      {s.setBy ?? 'Beat'}
+                    </span>
                   ) : (
                     <input
                       type="range"

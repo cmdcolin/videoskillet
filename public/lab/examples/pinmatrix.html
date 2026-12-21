@@ -132,7 +132,8 @@
 
       // Sources down the side, each with its pin colour. The envelope and the
       // ring wait for a strike. The kick follows the drum, so it has no rate
-      // of its own.
+      // of its own. The hat and the note follow the lab's step sequencer,
+      // which this page leaves out, so here they rest: Strike fires the hat.
       const SOURCES = [
         {
           slug: 'walk',
@@ -175,6 +176,20 @@
           source: 'hit',
           rateHz: 1,
           pin: '#3f6fd6',
+        },
+        {
+          slug: 'hat',
+          name: 'Hat',
+          source: 'trig',
+          rateHz: 8,
+          pin: '#5ec4c9',
+        },
+        {
+          slug: 'note',
+          name: 'Note',
+          source: 'note',
+          rateHz: 1,
+          pin: '#9bc94a',
         },
         {
           slug: 'climb',
@@ -514,6 +529,16 @@
           pins: ['kick-subcarrier', 'kick-lines', 'kick-colour', 'walk-camera'],
         },
         {
+          slug: 'melody',
+          name: 'Melody',
+          pins: ['note-tint', 'kick-punch', 'hat-cable', 'walk-camera'],
+        },
+        {
+          slug: 'slant',
+          name: 'Slant',
+          pins: ['note-line', 'kick-sag', 'hat-negative'],
+        },
+        {
           slug: 'copies',
           name: 'Copies',
           pins: ['climb-copies', 'kick-punch', 'env-tint'],
@@ -556,7 +581,7 @@
             source: source.source,
             rateHz: source.rateHz,
             depth:
-              (source.source === 'hit'
+              (source.source === 'hit' || source.slug === 'hat'
                 ? (knob.kickDepth ?? knob.depth)
                 : knob.depth) * depth,
             min: knob.min,

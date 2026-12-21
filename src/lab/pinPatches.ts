@@ -170,6 +170,16 @@ export const PIN_PATCHES: readonly PinPatch[] = [
     pins: ['kick-subcarrier', 'kick-lines', 'kick-colour', 'walk-camera'],
   },
   {
+    slug: 'melody',
+    name: 'Melody',
+    pins: ['note-tint', 'kick-punch', 'hat-cable', 'walk-camera'],
+  },
+  {
+    slug: 'slant',
+    name: 'Slant',
+    pins: ['note-line', 'kick-sag', 'hat-negative'],
+  },
+  {
     slug: 'copies',
     name: 'Copies',
     pins: ['climb-copies', 'kick-punch', 'env-tint'],
@@ -185,5 +195,12 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   },
 ]
 
+const BEAT_SOURCES = ['kick-', 'hat-', 'note-', 'climb-']
+
 export const followsBeat = (patch: PinPatch) =>
-  patch.pins.some(pin => pin.startsWith('kick-') || pin.startsWith('climb-'))
+  patch.pins.some(pin => BEAT_SOURCES.some(source => pin.startsWith(source)))
+
+// A patch on the hats or the tune wants the step sequencer, whose rows the
+// reader can see and change.
+export const followsSteps = (patch: PinPatch) =>
+  patch.pins.some(pin => pin.startsWith('hat-') || pin.startsWith('note-'))

@@ -10,7 +10,7 @@ import {
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
-import { BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
+import { ACID_TOP, BREAKBEAT_SCORE, FAST_SCORE, TECHNO_SCORE } from './scores'
 import { FIRST_PATTERN, patternCodec, stepsScore, withStep } from './steps'
 import {
   bassHit,
@@ -31,7 +31,7 @@ export const TRACKS = [
   { name: 'Fast techno', make: fastTechnoLoop, score: FAST_SCORE },
 ] as const
 
-export type Voice = 'kick' | 'backbeat'
+export type Voice = 'kick' | 'backbeat' | 'hat'
 
 // The climb's phrase: two bars of sixteenths.
 const PHRASE_STEPS = 32
@@ -143,7 +143,8 @@ export function useDrumMachine(engine: Engine, level: number) {
 
   // A loop of the lab's own is played from its score: each frame reads how far
   // the loop has played, strikes the engine's onset envelope on every kick
-  // step it has reached, and tells the climb where the phrase is. A file or a
+  // step it has reached, sets the note pins to each acid note as it starts,
+  // and tells the climb where the phrase is. A file or a
   // microphone has no score, so the engine's detector listens for those.
   useEffect(() => {
     if (playing === null || playing >= OWN) return undefined
@@ -170,6 +171,10 @@ export function useDrumMachine(engine: Engine, level: number) {
         }
         if (score.backbeat.includes(s))
           heard.current.forEach(hear => hear('backbeat'))
+        if (score.hat.includes(s)) heard.current.forEach(hear => hear('hat'))
+        const note = score.notes[s]
+        if (note !== null && note !== undefined)
+          engine.audioState.note = (note / ACID_TOP) * 2 - 1
         if (s === step) break
       }
       last = step
@@ -177,6 +182,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     return () => {
       cancelAnimationFrame(frame)
       engine.audioState.phrase = null
+      engine.audioState.note = null
       stepNow.current = null
     }
     // oxlint-disable-next-line react/exhaustive-deps
@@ -400,7 +406,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     setStep: (voice: number, step: number, on: boolean) =>
       setPattern(now => withStep(now, voice, step, on)),
     step: () => (playingNow.current === STEPS ? stepNow.current : null),
-    // Calls `hear` on each kick and each backbeat of a loop played from its
+    // Calls `hear` on each kick, backbeat and hat of a loop played from its
     // score, and hands back the way to stop.
     onBeat: (hear: (voice: Voice) => void) => {
       heard.current.add(hear)

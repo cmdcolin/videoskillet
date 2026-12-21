@@ -1,4 +1,4 @@
-import { BAR, BARS } from './scores'
+import { ACID, BAR, BARS } from './scores'
 
 import type { Codec } from './hashParams'
 import type { Score } from './scores'
@@ -65,12 +65,16 @@ const everyBar = (bar: readonly boolean[]) =>
   ).flat()
 
 export const stepsScore = (pattern: Pattern): Score => {
-  const [kick, clap, hat] = pattern
+  const [kick, clap, hat, acid] = pattern
   return {
     stepSeconds: 60 / STEPS_BPM / 4,
     steps: BARS * BAR,
     kick: everyBar(kick!),
     backbeat: everyBar(clap!.some(Boolean) ? clap! : hat!),
+    hat: everyBar(hat!),
+    notes: Array.from({ length: BARS * BAR }, (_, at) =>
+      acid![at % BAR] ? (ACID[at % BAR] ?? 0) : null,
+    ),
   }
 }
 
