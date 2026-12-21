@@ -152,6 +152,30 @@ const fileFor = pathname => {
   return fs.existsSync(index) ? index : null
 }
 
+// Whether Chromium composites in software, which leaves a WebGPU canvas blank
+// (preload.cjs). The status reads as disabled until the GPU process has
+// reported, so `openWindow` waits for the complete GPU info before it asks;
+// without that wait the mirror came on on macOS too. The answer can also
+// change once the window exists: on the Linux dev box the GPU process can
+// report GPU compositing at first and fall back to software when the window's
+// Vulkan surface fails. So every `gpu-info-update` asks again and tells the
+// page.
+// The mirror comes on at once and goes off only once GPU compositing has held
+// for a second, because the Linux dev box reports it for a moment before the
+// fallback, and following that flashed a blank picture.
+let mirrorNow = false
+let mirrorOff = null
+const followMirror = () => {
+  const on = mirrorWanted()
+  clearTimeout(mirrorOff)
+  if (on === mirrorNow) return
+  const apply = () => {
+    mirrorNow = on
+    send('mirror', { on })
+  }
+  if (on) apply()
+  else mirrorOff = setTimeout(() => mirrorWanted() || apply(), 1000)
+}
 const mirrorWanted = () => {
   if (flag('mirror')) return true
   if (flag('no-mirror')) return false
@@ -482,6 +506,8 @@ function buildMenu() {
 }
 
 const openWindow = async () => {
+  await app.getGPUInfo('complete').catch(() => {})
+  mirrorNow = mirrorWanted()
   win = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -492,7 +518,7 @@ const openWindow = async () => {
       preload: path.join(__dirname, 'preload.cjs'),
       backgroundThrottling: false,
       additionalArguments: [
-        `--vs-mirror=${mirrorWanted() ? '1' : '0'}`,
+        `--vs-mirror=${mirrorNow ? '1' : '0'}`,
         `--vs-agent=${encodeURIComponent(JSON.stringify(agentSetup()))}`,
       ],
     },
@@ -550,6 +576,8 @@ const openWindow = async () => {
   })
   // A reload drops the page's end of the outputs port and the picture window.
   win.webContents.on('did-finish-load', () => {
+    // A reload runs the preload with the value the window was made with.
+    send('mirror', { on: mirrorNow })
     connectOutputs()
     if (picture !== null && !picture.isDestroyed()) picture.close()
   })
@@ -634,5 +662,6 @@ app.whenReady().then(async () => {
 })
 
 app.on('window-all-closed', () => app.quit())
+app.on('gpu-info-update', followMirror)
 // The socket goes with the app, so mcp.cjs reports the app closed.
 app.on('will-quit', () => agentServer?.close())

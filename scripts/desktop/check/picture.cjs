@@ -4,7 +4,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms))
 module.exports = async ({ win, showPicture }) => {
   const { screen } = require('electron')
   const js = s => win.webContents.executeJavaScript(s, true)
-  await sleep(10000)
+  // Wait for the engine, which can take several seconds to come up.
+  for (let i = 0; i < 60; i++) {
+    if (await js('window.vf !== undefined')) break
+    await sleep(500)
+  }
+  await sleep(3000)
   const fps = () =>
     js(
       `new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(+(n / 3).toFixed(1)) }; requestAnimationFrame(f) })`,

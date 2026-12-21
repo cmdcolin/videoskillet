@@ -51,7 +51,8 @@ ipcRenderer.on('vs:cmd', (e, msg) => {
 
 contextBridge.executeInMainWorld({
   args: [mirror, agent],
-  func: (mirror, agent) => {
+  func: (mirrorAtStart, agent) => {
+    let mirror = mirrorAtStart
     // The picture window starts as about:blank with this preload too.
     if (location.protocol === 'about:') return
     window.vsShell = { desktop: true, mirror, agent }
@@ -67,9 +68,7 @@ contextBridge.executeInMainWorld({
     const dst = document.createElement('canvas')
     dst.dataset.vsMirror = ''
     Object.assign(dst.style, { position: 'absolute', pointerEvents: 'none' })
-    const mirrorCtx = mirror
-      ? dst.getContext('2d', { alpha: false, desynchronized: true })
-      : null
+    let mirrorCtx = null
     let out = null
     let stream = null
 
@@ -98,7 +97,7 @@ contextBridge.executeInMainWorld({
     }
 
     const draw = frame => {
-      if (mirrorCtx !== null) {
+      if (mirror && mirrorCtx !== null) {
         mirrorCtx.drawImage(frame, 0, 0, dst.width, dst.height)
       }
       if (out !== null && !out.gpu) {
@@ -221,6 +220,10 @@ contextBridge.executeInMainWorld({
       const canvas = gpuCanvas
       if (vf === undefined || canvas === null || !canvas.isConnected) return
       if (mirror) {
+        mirrorCtx ??= dst.getContext('2d', {
+          alpha: false,
+          desynchronized: true,
+        })
         if (dst.parentElement !== canvas.parentElement) canvas.after(dst)
         Object.assign(dst.style, {
           left: `${canvas.offsetLeft}px`,
@@ -265,6 +268,14 @@ contextBridge.executeInMainWorld({
       doc.title = 'videoskillet picture'
       doc.body.style.cssText =
         'margin:0;background:#000;overflow:hidden;cursor:none'
+      fillOut(win)
+    }
+
+    // Give the picture window a canvas, and the way frames reach it: the GPU
+    // copy where it can, the read-back frames otherwise.
+    const fillOut = win => {
+      if (out?.gpu) engine?.setCopyCanvas?.(null)
+      const doc = win.document
       const make = () => {
         const canvas = doc.createElement('canvas')
         canvas.style.cssText =
@@ -365,6 +376,14 @@ contextBridge.executeInMainWorld({
       else if (m.type === 'picture') {
         if (m.open) openOut()
         else closeOut()
+      } else if (m.type === 'mirror') {
+        if (m.on === mirror) return
+        mirror = m.on
+        window.vsShell.mirror = mirror
+        if (!mirror) dst.remove()
+        if (out !== null && !out.win.closed) fillOut(out.win)
+        resink()
+        console.log(`[shell] 2D mirror ${mirror ? 'on' : 'off'}`)
       } else if (m.type === 'outputs') {
         if (stream !== null) {
           stream.ndi = m.ndi === true

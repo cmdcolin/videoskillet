@@ -39,7 +39,15 @@ choices last between launches (`desktop.json` in the app's user data folder).
 without a cursor, on the display picked, for a projector or a second screen.
 Picking another display moves it. Escape or **Close the picture window** takes
 it down. The window is a popup of the app's page, so each frame reaches it
-inside the renderer; on the dev box the app held 48 fps with it open.
+inside the renderer.
+
+Where Chromium composites on the GPU, the engine copies each presented frame
+into the popup's canvas texture to texture (`setCopyCanvas`), and nothing is
+read back. Under the mirror, the popup draws the read-back frames on a 2D canvas
+instead. On a 2019 Intel MacBook Pro on battery (Intel UHD 630 and Radeon Pro
+5300M) the popup took the GPU copy and showed the picture, and the app held 60
+fps. On the Linux dev box it takes the read-back frames and the app holds 48
+fps.
 
 ### NDI
 
@@ -203,7 +211,13 @@ under X11 and under Wayland, and a native Wayland window.
 the canvas texture has expired by the time a later callback reads it.
 
 The mirror switches on when Chromium reports `gpu_compositing` disabled.
-`--mirror` and `--no-mirror` force it.
+`--mirror` and `--no-mirror` force it. The status reads as disabled on every
+platform until the GPU process has reported, so the shell waits for the complete
+GPU info before it opens the window; it read too early before, and the mirror
+came on on macOS as well. On the dev box the status can also read as enabled for
+a moment and then fall back to software once the window exists, so the shell
+follows each change Chromium reports. The mirror comes on at once and goes off
+only after GPU compositing has held for a second.
 
 Measured on 2026-12-20, stock board on colour bars:
 
@@ -237,8 +251,7 @@ not been built.
 
 ## Not tried yet
 
-- macOS and Windows, where Chromium composites WebGPU on the GPU and the mirror
-  stays off
+- Windows, where Chromium should composite WebGPU on the GPU as it does on macOS
 - a macOS or Windows build, an icon set beyond the 512 px PNG, and signing
 - a sign-in all the way through Google's pages
 - auto-update for the shell (electron-updater with a GitHub release feed)
