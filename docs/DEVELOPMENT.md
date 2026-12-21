@@ -241,9 +241,9 @@ node scripts/labcontrols.mjs [origin]
 
 It opens every lab story and fails when a bordered button or select outside the
 drawings is not `--fs` type in a `--ctl-h` box. A story sets the header's menus,
-its segments, its throws and Code side by side, so one control with its own
-size stands out. The set picker under the picture keeps the small size and is
-left out.
+its segments, its throws and Code side by side, so one control with its own size
+stands out. The set picker under the picture keeps the small size and is left
+out.
 
 ```
 node scripts/hovercheck.mjs [url] [dwellMs]
