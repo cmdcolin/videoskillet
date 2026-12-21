@@ -1,8 +1,9 @@
 # Desktop shell
 
 videoskillet.com in an Electron window, with what a page cannot do on its own: a
-picture window for a projector, NDI out, a virtual camera, OSC in and the
-machine's own sound without a share picker. Nothing here ships yet.
+picture window for a projector, NDI out, a virtual camera, OSC in, the machine's
+own sound without a share picker, and a local endpoint through which an agent
+such as Claude Code drives the app. Nothing here ships yet.
 
 ```
 cd scripts/desktop
@@ -100,6 +101,33 @@ surface at. Every address starts `/vs/`:
 The keys and ranges come from `window.vfBoard.controls()`. A knob writes the
 engine as a MIDI knob does. `/vs/preset`, `/vs/board` and `/vs/demo` replace the
 board and take an undo step each, so they suit a button and not a fader.
+
+### Agents
+
+**Control › Let agents drive the app** opens a local endpoint (`agent.cjs`) on
+127.0.0.1:9077, and **Copy the Claude Code command** copies the line that adds
+the app to Claude Code as an MCP server:
+
+```
+claude mcp add videoskillet -- node /path/to/scripts/desktop/mcp.cjs
+```
+
+The tools are `videoskillet_snapshot`, which shows the agent the picture as a
+PNG, `read_board`, `apply_board`, `set_controls`, `list_controls`, `list_demos`
+and `run_js`, which evaluates JavaScript in the page and reaches all of
+`window.vf`, `window.vfBoard` and `window.vfLab`. The server's instructions tell
+the agent how a board works and to look before and after a change.
+
+The endpoint answers only on 127.0.0.1, and only to requests that carry the
+token in `agent.json` (`videoskillet/agent.json` in the app data folder,
+readable by its owner only). The shell writes a new token each time the endpoint
+starts and removes the file on quit, so a page in a browser on the same machine
+cannot drive the app. Any other client can POST `{"verb": "...", "args": {...}}`
+to the URL in that file with the token as a bearer token.
+
+On the dev box an MCP client over stdio ran every tool against the running app:
+a set came back with the unknown key named, a demo landed, the snapshot showed
+it, and a thrown error came back with its message.
 
 ## Windows and links
 

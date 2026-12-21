@@ -17,6 +17,7 @@ const {
   app,
   BrowserWindow,
   Menu,
+  clipboard,
   MessageChannelMain,
   desktopCapturer,
   net,
@@ -31,7 +32,12 @@ const os = require('node:os')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
 
+const agent = require('./agent.cjs')
 const osc = require('./osc.cjs')
+
+// One name for the source run and the package, so both keep their settings
+// and the agent token in the same folder.
+app.setName('videoskillet')
 
 const arg = name => {
   const hit = process.argv.find(a => a.startsWith(`--${name}=`))
@@ -99,7 +105,14 @@ protocol.registerSchemesAsPrivileged([
 // Settings that last between launches. Everything that opens a port or sends
 // the picture anywhere starts off.
 const SETTINGS = path.join(app.getPath('userData'), 'desktop.json')
-const DEFAULTS = { osc: false, oscPort: 9000, ndi: false, vcam: false }
+const DEFAULTS = {
+  osc: false,
+  oscPort: 9000,
+  ndi: false,
+  vcam: false,
+  agent: false,
+  agentPort: 9077,
+}
 const settings = (() => {
   try {
     return { ...DEFAULTS, ...JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) }
@@ -163,6 +176,8 @@ let outputs = null
 let outputStatus = { ndi: 'off', vcam: 'off' }
 let oscServer = null
 let oscStatus = 'off'
+let agentServer = null
+let agentStatus = 'off'
 
 const send = (type, msg = {}, ports = []) => {
   if (win !== null && !win.isDestroyed()) {
@@ -266,6 +281,56 @@ const syncOsc = () => {
   buildMenu()
 }
 
+// The picture's rectangle in the window: the largest canvas, which is the
+// engine's (or the mirror over it).
+const pictureRect = () =>
+  win.webContents.executeJavaScript(`(() => {
+    const c = [...document.querySelectorAll('canvas')]
+      .filter(c => c.offsetWidth > 0)
+      .sort((a, b) => b.offsetWidth * b.offsetHeight - a.offsetWidth * a.offsetHeight)[0]
+    if (c === undefined) return null
+    const r = c.getBoundingClientRect()
+    return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }
+  })()`)
+
+const syncAgent = () => {
+  agentServer?.close()
+  agentServer = null
+  agentStatus = 'off'
+  if (settings.agent) {
+    agentStatus = `listening on 127.0.0.1:${settings.agentPort}`
+    agentServer = agent.start({
+      port: settings.agentPort,
+      appData: app.getPath('appData'),
+      page: code => {
+        if (win === null) throw new Error('the app window is closed')
+        return win.webContents.executeJavaScript(code, true)
+      },
+      snapshot: async width => {
+        if (win === null) throw new Error('the app window is closed')
+        const rect = await pictureRect()
+        const shot = await win.webContents.capturePage(rect ?? undefined)
+        const size = shot.getSize()
+        const scaled =
+          size.width > width ? shot.resize({ width, quality: 'good' }) : shot
+        return scaled.toPNG().toString('base64')
+      },
+      onError: e => {
+        agentStatus = e.message
+        buildMenu()
+      },
+    })
+  }
+  buildMenu()
+}
+
+// The command that adds mcp.cjs to Claude Code. In a package the script sits
+// outside the asar archive, where node can read it.
+const mcpCommand = () =>
+  `claude mcp add videoskillet -- node "${path
+    .join(__dirname, 'mcp.cjs')
+    .replace('app.asar', 'app.asar.unpacked')}"`
+
 function buildMenu() {
   const toggle = (key, apply) => () => {
     settings[key] = !settings[key]
@@ -320,6 +385,18 @@ function buildMenu() {
           click: toggle('osc', syncOsc),
         },
         { label: `OSC: ${oscStatus}`, enabled: false },
+        { type: 'separator' },
+        {
+          label: 'Let agents drive the app',
+          type: 'checkbox',
+          checked: settings.agent,
+          click: toggle('agent', syncAgent),
+        },
+        { label: `Agents: ${agentStatus}`, enabled: false },
+        {
+          label: 'Copy the Claude Code command',
+          click: () => clipboard.writeText(mcpCommand()),
+        },
         {
           label: 'OSC addresses…',
           click: () =>
@@ -467,6 +544,7 @@ app.whenReady().then(async () => {
   screen.on('display-removed', buildMenu)
   buildMenu()
   syncOsc()
+  syncAgent()
   syncOutputs()
   await openWindow()
   console.log(
@@ -484,6 +562,7 @@ app.whenReady().then(async () => {
         settings,
         syncOsc,
         syncOutputs,
+        syncAgent,
         outputStatus: () => outputStatus,
       })
     } catch (e) {
@@ -494,3 +573,6 @@ app.whenReady().then(async () => {
 })
 
 app.on('window-all-closed', () => app.quit())
+// The token file goes with the endpoint, so mcp.cjs reports the app closed
+// rather than posting to nothing.
+app.on('will-quit', () => agentServer?.close())
