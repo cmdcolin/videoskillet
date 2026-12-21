@@ -273,6 +273,9 @@
           name: 'Negative',
           target: 'invert',
           depth: 40,
+          // On the kick, a depth of 40 holds the picture negative for the
+          // whole beat, so a kick pin flips it for about four frames.
+          kickDepth: 2,
           min: 0,
           max: 1,
         },
@@ -344,7 +347,7 @@
           slug: 'copies',
           name: 'Copies',
           target: 'bKeyFillMixA',
-          depth: -0.69,
+          depth: -1,
           min: 0,
           max: 0.5,
         },
@@ -382,6 +385,11 @@
         agc: 0.3,
       }
 
+      // The board's scrambler suppresses the carrier, and the set takes a few
+      // frames to lose its sync, so the picture breaks half a beat after the
+      // kick. A gated scrambler tears the frame the kick lands on.
+      const SCRAMBLED_RIG = { scrambleMode: 0 }
+
       // A ribbon gymnast on a green backing, for the rigs that put a second
       // picture on input B.
       const GYMNAST =
@@ -401,7 +409,7 @@
         bKeyFill: 2,
         bKeyFillFraming: 1,
         bKeyFillHueDeg: 30,
-        bKeyFillMixA: 0.36,
+        bKeyFillMixA: 0.5,
         cfbHold: 3,
         cfbMix: 0,
         fbMix: 0,
@@ -452,7 +460,7 @@
         {
           slug: 'negative',
           name: 'Negative',
-          pins: ['hold-negative', 'kick-punch', 'chaos-turn'],
+          pins: ['kick-negative', 'kick-punch', 'walk-camera'],
         },
         {
           slug: 'ghosts',
@@ -472,7 +480,8 @@
         {
           slug: 'scrambled',
           name: 'Scrambled',
-          pins: ['kick-scramble', 'hold-negative', 'walk-turn'],
+          pins: ['kick-scramble', 'walk-camera'],
+          rig: SCRAMBLED_RIG,
         },
         {
           slug: 'overload',
@@ -502,7 +511,7 @@
         {
           slug: 'rainbow',
           name: 'Rainbow',
-          pins: ['kick-hue', 'kick-lines', 'chaos-turn'],
+          pins: ['kick-subcarrier', 'kick-lines', 'kick-colour', 'walk-camera'],
         },
         {
           slug: 'copies',
@@ -546,7 +555,10 @@
             target: knob.target,
             source: source.source,
             rateHz: source.rateHz,
-            depth: knob.depth * depth,
+            depth:
+              (source.source === 'hit'
+                ? (knob.kickDepth ?? knob.depth)
+                : knob.depth) * depth,
             min: knob.min,
             max: knob.max,
           }

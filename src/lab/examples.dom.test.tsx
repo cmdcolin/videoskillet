@@ -19,6 +19,7 @@ const NOT_CONTROLS = new Set([
   'frames',
   'h',
   'id',
+  'kickDepth',
   'left',
   'max',
   'min',

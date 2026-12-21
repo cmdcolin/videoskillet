@@ -104,6 +104,9 @@ interface Destination {
   key: ControlKey
   // How far one pin swings the knob, as a share of the knob's travel.
   depth: number
+  // The depth a kick pin uses in place of depth, where the kick's envelope
+  // would hold the knob at its end for the whole beat.
+  kickDepth?: number
   range: readonly [number, number]
 }
 
@@ -111,7 +114,9 @@ interface Destination {
 // changes the picture hard while the picture mostly holds. A pin never takes
 // a knob past its range, so the range also sets which way a knob can go:
 // Punch in only magnifies, and Negative's depth is high enough that the
-// picture flips over at once and spends no time in the grey between. Loop
+// picture flips over at once and spends no time in the grey between. On the
+// kick that depth would hold the picture negative until the next kick, so a
+// kick pin flips it for about four frames and lets it back. Loop
 // lines moves the colour loop's return up or down the frame by whole lines,
 // Sound hue turns the colour with the sound's own waveform, and Enhancer
 // closes a loop round a video enhancer, which draws the picture in relief.
@@ -194,6 +199,7 @@ const DESTINATIONS: readonly Destination[] = [
     name: 'Negative',
     key: 'invert',
     depth: 40,
+    kickDepth: 2,
     range: [0, 1],
   },
   {
@@ -256,7 +262,7 @@ const DESTINATIONS: readonly Destination[] = [
     slug: 'copies',
     name: 'Copies',
     key: 'bKeyFillMixA',
-    depth: -0.69,
+    depth: -1,
     range: [0, 0.5],
   },
   {
@@ -384,14 +390,15 @@ const slotsFor = (
 ): ModSlot[] => [
   ...LOOP_WALKS,
   ...pins.map(at => {
-    const { key, depth: swing, range } = DESTINATIONS[colOf(at)]!
+    const { key, depth: swing, kickDepth, range } = DESTINATIONS[colOf(at)]!
     const row = rowOf(at)
+    const { source } = SOURCES[row]!
     return wobble(
       FIRST_PIN + at,
       key,
-      SOURCES[row]!.source,
+      source,
       rateFor(row, rates),
-      swing * depth,
+      (source === 'hit' ? (kickDepth ?? swing) : swing) * depth,
       range,
     )
   }),

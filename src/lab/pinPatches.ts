@@ -34,7 +34,7 @@ const COPIES_RIG: Partial<Controls> = {
   bKeyFill: 2,
   bKeyFillFraming: 1,
   bKeyFillHueDeg: 30,
-  bKeyFillMixA: 0.36,
+  bKeyFillMixA: 0.5,
   cfbHold: 3,
   cfbMix: 0,
   fbMix: 0,
@@ -89,6 +89,14 @@ const RIBBON_RIG: Partial<Controls> = {
   matrixClip: 1,
 }
 
+// The board's scrambler suppresses the carrier, and the set takes a few
+// frames to lose and find its sync, so the picture breaks half a beat after
+// the kick. A gated scrambler cuts the sync tip on every line and tears the
+// frame the kick lands on.
+const SCRAMBLED_RIG: Partial<Controls> = {
+  scrambleMode: 0,
+}
+
 export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'drift',
@@ -108,7 +116,7 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'negative',
     name: 'Negative',
-    pins: ['hold-negative', 'kick-punch', 'chaos-turn'],
+    pins: ['kick-negative', 'kick-punch', 'walk-camera'],
   },
   {
     slug: 'ghosts',
@@ -128,7 +136,8 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'scrambled',
     name: 'Scrambled',
-    pins: ['kick-scramble', 'hold-negative', 'walk-turn'],
+    pins: ['kick-scramble', 'walk-camera'],
+    rig: SCRAMBLED_RIG,
   },
   {
     slug: 'overload',
@@ -158,7 +167,7 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'rainbow',
     name: 'Rainbow',
-    pins: ['kick-hue', 'kick-lines', 'chaos-turn'],
+    pins: ['kick-subcarrier', 'kick-lines', 'kick-colour', 'walk-camera'],
   },
   {
     slug: 'copies',
