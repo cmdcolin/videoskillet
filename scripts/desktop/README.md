@@ -45,13 +45,32 @@ Measured on 2026-12-20, stock board on colour bars:
   picture lit, so the fault in ADR 0004 did not appear
 
 A live take still records: the preload wraps `setFrameSink`, and while a take
-holds the sink each frame goes to the take and to the mirror.
+holds the sink each frame goes to the take and to the mirror. A 3 s take with
+`r` saved a lit 1074x836 H.264 mp4 through the download, and the window held 48
+fps during it.
+
+## Packaging
+
+```
+pnpm build
+cd scripts/desktop
+npm run pack        # out/videoskillet-0.0.0.AppImage
+npm run pack:dir    # out/linux-unpacked/videoskillet, quicker to iterate on
+```
+
+electron-builder copies the repo's `dist/` into the app's resources, and
+`main.cjs` serves it from there when `app.isPackaged`. The AppImage is 150 MB,
+of which the build is 47 MB. It ran on the dev box with Chromium's sandbox on,
+at 48 fps with the mirror. The unpacked build stops at Chromium's SUID sandbox
+check unless `chrome-sandbox` is owned by root with mode 4755; `--no-sandbox`
+runs it for a local check. `package.json` › `build` also names the macOS and
+Windows targets, which have not been built.
 
 ## Not tried yet
 
 - macOS and Windows, where Chromium composites WebGPU on the GPU and the mirror
   stays off
-- packaging (electron-builder or Forge), an app icon set and signing
+- a macOS or Windows build, an icon set beyond the 512 px PNG, and signing
 - sign-in: Firebase Auth has no authorized domain for `app://videoskillet`
 - the service worker, which does not register on the `app` scheme and is not
   needed with the build on disk

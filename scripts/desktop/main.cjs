@@ -24,8 +24,12 @@ const flag = name => process.argv.includes(`--${name}`)
 const SCHEME = 'app'
 const HOST = 'videoskillet'
 const ORIGIN = `${SCHEME}://${HOST}`
+// A packaged app carries the build in its resources (package.json › build).
 const dist = path.resolve(
-  arg('dist') ?? path.join(__dirname, '..', '..', 'dist'),
+  arg('dist') ??
+    (app.isPackaged
+      ? path.join(process.resourcesPath, 'dist')
+      : path.join(__dirname, '..', '..', 'dist')),
 )
 const start = arg('url') ?? `${ORIGIN}/app/`
 

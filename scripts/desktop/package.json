@@ -5,9 +5,45 @@
   "description": "Spike: videoskillet in an Electron window.",
   "main": "main.cjs",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "pack": "electron-builder --linux AppImage",
+    "pack:dir": "electron-builder --linux dir"
   },
   "devDependencies": {
-    "electron": "^45.8.2"
-  }
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "cmdcolin",
+  "homepage": "https://videoskillet.com/",
+  "build": {
+    "appId": "com.videoskillet.desktop",
+    "productName": "videoskillet",
+    "directories": {
+      "output": "out"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "../../dist",
+        "to": "dist"
+      }
+    ],
+    "linux": {
+      "target": "AppImage",
+      "category": "Video",
+      "icon": "../../public/icon-512.png",
+      "syncDesktopName": true,
+      "executableName": "videoskillet"
+    },
+    "mac": {
+      "category": "public.app-category.video"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "desktopName": "videoskillet.desktop"
 }
