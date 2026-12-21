@@ -1,26 +1,42 @@
-// The 2D mirror, for a Chromium that composites in software.
+// The shell's side of the page: one tap on the engine's frames that feeds the
+// 2D mirror, the picture window and the outputs, and the OSC verbs.
 //
-// On the Linux dev box Chromium's Vulkan surface fails against the X window,
-// the compositor falls back to software, and a WebGPU canvas composites as
-// transparent while the engine runs at full rate. `drawImage` of the WebGPU
-// canvas comes back black, because its texture has expired by the time a later
-// callback reads it. The engine's frame sink (`setFrameSink`, FrameRead) copies
-// the picture out inside the frame's own submit, and a 2D canvas laid over the
-// WebGPU one draws each frame it delivers.
+// The frame tap. `setFrameSink` (FrameRead) copies each frame out of the GPU
+// inside the frame's own submit and hands it over as a VideoFrame. The tap
+// wraps it, so a live take still gets every frame while the shell draws them
+// too. With nothing to feed it is not attached.
+//
+// The 2D mirror. On the Linux dev box Chromium's Vulkan surface fails against
+// the X window, the compositor falls back to software, and a WebGPU canvas
+// composites as transparent while the engine runs at full rate. A 2D canvas
+// laid over the WebGPU one draws each frame, and the software compositor shows
+// that. It is on when main.cjs finds compositing in software.
+//
+// The picture window is a popup of this page, so the frames reach it without
+// leaving the renderer. The outputs (NDI, the virtual camera) get each frame's
+// bytes over a MessagePort to a utility process (outputs.cjs), one frame in
+// flight at a time.
 //
 // The app gets no pointer to its canvas, so this patches `getContext` in the
 // page's world before the page's scripts run and keeps the last canvas asked
 // for a WebGPU context.
 
-const { contextBridge } = require('electron')
+const { contextBridge, ipcRenderer } = require('electron')
 
 const mirror = process.argv.includes('--vs-mirror=1')
+
+// Commands from main.cjs reach the page's world as window messages, with any
+// MessagePort they carry.
+ipcRenderer.on('vs:cmd', (e, msg) => {
+  window.postMessage({ ...msg, vsShell: true }, '*', e.ports)
+})
 
 contextBridge.executeInMainWorld({
   args: [mirror],
   func: mirror => {
-    window.vsShell = { mirror }
-    if (!mirror) return
+    // The picture window starts as about:blank with this preload too.
+    if (location.protocol === 'about:') return
+    window.vsShell = { desktop: true, mirror }
 
     let gpuCanvas = null
     const getContext = HTMLCanvasElement.prototype.getContext
@@ -29,20 +45,68 @@ contextBridge.executeInMainWorld({
       return getContext.call(this, type, ...rest)
     }
 
+    // The consumers.
     const dst = document.createElement('canvas')
     dst.dataset.vsMirror = ''
     Object.assign(dst.style, { position: 'absolute', pointerEvents: 'none' })
-    const ctx = dst.getContext('2d', { alpha: false, desynchronized: true })
+    const mirrorCtx = mirror
+      ? dst.getContext('2d', { alpha: false, desynchronized: true })
+      : null
+    let out = null
+    let stream = null
+
+    const active = () => mirror || out !== null || stream !== null
+
+    const closeOut = () => {
+      if (out !== null && !out.win.closed) out.win.close()
+      out = null
+      resink()
+    }
+
+    const draw = frame => {
+      if (mirrorCtx !== null) {
+        mirrorCtx.drawImage(frame, 0, 0, dst.width, dst.height)
+      }
+      if (out !== null) {
+        if (out.win.closed) {
+          out = null
+          queueMicrotask(resink)
+        } else {
+          const { canvas, ctx } = out
+          if (canvas.width !== frame.displayWidth)
+            canvas.width = frame.displayWidth
+          if (canvas.height !== frame.displayHeight)
+            canvas.height = frame.displayHeight
+          ctx.drawImage(frame, 0, 0)
+        }
+      }
+      if (stream !== null && !stream.inflight) {
+        const s = stream
+        s.inflight = true
+        const copy = frame.clone()
+        const { width, height } = copy.visibleRect
+        const buffer = new ArrayBuffer(copy.allocationSize())
+        copy
+          .copyTo(buffer)
+          .then(() => {
+            // Copied rather than transferred: Electron's MessagePortMain
+            // reads a transferred ArrayBuffer as null.
+            s.port.postMessage({ width, height, format: copy.format, buffer })
+          })
+          .catch(() => {
+            s.inflight = false
+          })
+          .finally(() => copy.close())
+      }
+    }
 
     // The app's own sink, for a live take. Frames go to both while it is set.
     let appSink = null
     let appSize = null
     let engine = null
+    let set = null
     let size = ''
 
-    const draw = frame => {
-      ctx.drawImage(frame, 0, 0, dst.width, dst.height)
-    }
     const own = {
       frame: frame => {
         draw(frame)
@@ -57,15 +121,23 @@ contextBridge.executeInMainWorld({
       },
       fail: m => sink.fail(m),
     })
+    const canvasSize = () => ({
+      width: gpuCanvas?.width ?? 1,
+      height: gpuCanvas?.height ?? 1,
+    })
 
-    const install = (vf, canvas) => {
-      const set = vf.setFrameSink.bind(vf)
+    function resink() {
+      if (set === null) return
+      if (appSink !== null) set(active() ? tee(appSink) : appSink, appSize)
+      else set(active() ? own : null, canvasSize())
+    }
+
+    const install = vf => {
+      set = vf.setFrameSink.bind(vf)
       vf.setFrameSink = (sink, sinkSize) => {
         appSink = sink
         appSize = sinkSize
-        if (sink === null)
-          set(own, { width: canvas.width, height: canvas.height })
-        else set(tee(sink), sinkSize)
+        resink()
       }
       engine = vf
     }
@@ -76,28 +148,137 @@ contextBridge.executeInMainWorld({
       const vf = window.vf
       const canvas = gpuCanvas
       if (vf === undefined || canvas === null || !canvas.isConnected) return
-      if (dst.parentElement !== canvas.parentElement) canvas.after(dst)
-      Object.assign(dst.style, {
-        left: `${canvas.offsetLeft}px`,
-        top: `${canvas.offsetTop}px`,
-        width: `${canvas.offsetWidth}px`,
-        height: `${canvas.offsetHeight}px`,
-      })
+      if (mirror) {
+        if (dst.parentElement !== canvas.parentElement) canvas.after(dst)
+        Object.assign(dst.style, {
+          left: `${canvas.offsetLeft}px`,
+          top: `${canvas.offsetTop}px`,
+          width: `${canvas.offsetWidth}px`,
+          height: `${canvas.offsetHeight}px`,
+        })
+      }
       const now = `${canvas.width}x${canvas.height}`
       if (vf !== engine || (now !== size && appSink === null)) {
-        if (vf !== engine) install(vf, canvas)
+        if (vf !== engine) install(vf)
         dst.width = canvas.width
         dst.height = canvas.height
         size = now
-        vf.setFrameSink(
-          appSink,
-          appSink === null
-            ? { width: canvas.width, height: canvas.height }
-            : appSize,
-        )
+        resink()
       }
     }
     setInterval(follow, 200)
-    console.log('[shell] 2D mirror on: Chromium is compositing in software')
+
+    const openOut = () => {
+      if (out !== null && !out.win.closed) return
+      const win = window.open('', 'vs-output')
+      if (win === null) return
+      const doc = win.document
+      doc.title = 'videoskillet picture'
+      doc.body.style.cssText =
+        'margin:0;background:#000;overflow:hidden;cursor:none'
+      const canvas = doc.createElement('canvas')
+      canvas.style.cssText =
+        'width:100vw;height:100vh;object-fit:contain;display:block'
+      doc.body.appendChild(canvas)
+      const ctx = canvas.getContext('2d', { alpha: false })
+      out = { win, canvas, ctx }
+      resink()
+    }
+
+    // OSC. Every address starts /vs/. Knobs take 0 to 1 and scale onto the
+    // slider's range; `set` takes the control's own value.
+    let ranges = null
+    const rangeOf = key => {
+      if (ranges === null && window.vfBoard?.controls !== undefined) {
+        ranges = new Map(window.vfBoard.controls().map(r => [r.key, r]))
+      }
+      return ranges?.get(key)
+    }
+    const num = a => (typeof a === 'boolean' ? (a ? 1 : 0) : Number(a))
+    const PIN_VERBS = new Set([
+      'set',
+      'toggle',
+      'rate',
+      'depth',
+      'strike',
+      'auto',
+      'patch',
+    ])
+    const STEP_VERBS = new Set(['set', 'toggle', 'reset', 'play'])
+    const osc = (address, args) => {
+      const [root, verb, name] = address.split('/').filter(Boolean)
+      if (root !== 'vs') return
+      const vf = window.vf
+      const a = args[0]
+      if (verb === 'knob') {
+        const r = rangeOf(name)
+        if (r === undefined || vf === undefined) return
+        const t = Math.min(1, Math.max(0, num(a)))
+        const steps = Math.round((t * (r.max - r.min)) / r.step)
+        vf.setControl(name, Math.min(r.max, r.min + steps * r.step))
+      } else if (verb === 'set') {
+        if (rangeOf(name) !== undefined) vf?.applyControls({ [name]: num(a) })
+      } else if (verb === 'preset') {
+        window.vfBoard?.apply(
+          `#preset=${encodeURIComponent(String(name ?? a))}`,
+        )
+      } else if (verb === 'board') {
+        window.vfBoard?.apply(String(a))
+      } else if (verb === 'demo') {
+        const want = String(name ?? a).toLowerCase()
+        const demo = window.vfBoard
+          ?.demos()
+          .find(d => d.name.toLowerCase() === want)
+        if (demo !== undefined) window.vfBoard.apply(demo.link)
+      } else if (verb === 'fire') {
+        vf?.fireMod(
+          a === undefined ? undefined : num(a) - 1,
+          args[1] === undefined ? undefined : num(args[1]),
+        )
+      } else if (verb === 'hit') {
+        window.vfLab?.hit?.(String(name ?? a))
+      } else if (verb === 'lab') {
+        window.vfLab?.apply(String(a))
+      } else if (verb === 'pins' && PIN_VERBS.has(name)) {
+        // set takes the pins as one list; auto takes a switch.
+        const pins = window.vfLab?.pins
+        if (name === 'set') pins?.set(args.map(String))
+        else if (name === 'auto') pins?.auto(num(a) !== 0)
+        else pins?.[name]?.(...args)
+      } else if (verb === 'steps' && STEP_VERBS.has(name)) {
+        // set takes a voice and its steps: /vs/steps/set kick 1 5 9 13.
+        const steps = window.vfLab?.steps
+        if (name === 'set') steps?.set(String(a), args.slice(1).map(num))
+        else steps?.[name]?.(...args)
+      }
+    }
+
+    window.addEventListener('message', e => {
+      const m = e.data
+      if (e.source !== window || m?.vsShell !== true) return
+      if (m.type === 'osc') osc(m.address, m.args)
+      else if (m.type === 'picture') {
+        if (m.open) openOut()
+        else closeOut()
+      } else if (m.type === 'stream') {
+        const port = e.ports[0]
+        if (port === undefined) {
+          stream?.port.close()
+          stream = null
+        } else {
+          const s = { port, inflight: false }
+          port.onmessage = r => {
+            if (r.data?.ack) s.inflight = false
+          }
+          stream?.port.close()
+          stream = s
+        }
+        resink()
+      }
+    })
+
+    if (mirror) {
+      console.log('[shell] 2D mirror on: Chromium is compositing in software')
+    }
   },
 })

@@ -1,6 +1,8 @@
-# Desktop shell spike
+# Desktop shell
 
-videoskillet.com in an Electron window. Nothing here ships yet.
+videoskillet.com in an Electron window, with what a page cannot do on its own: a
+picture window for a projector, NDI out, a virtual camera, OSC in and the
+machine's own sound without a share picker. Nothing here ships yet.
 
 ```
 cd scripts/desktop
@@ -23,6 +25,76 @@ again.
 
 `--local` serves `dist/` from `app://videoskillet/`, for a build that has not
 been deployed. Sign-in does not work there.
+
+## What the desktop adds
+
+The menu bar holds all of it, and the web app's own panel is unchanged.
+Everything that opens a port or sends the picture anywhere starts off, and the
+choices last between launches (`desktop.json` in the app's user data folder).
+
+### The picture window
+
+**Picture › Fullscreen on display N** opens the picture alone, fullscreen and
+without a cursor, on the display picked, for a projector or a second screen.
+Picking another display moves it. Escape or **Close the picture window** takes
+it down. The window is a popup of the app's page, so each frame reaches it
+inside the renderer; on the dev box the app held 48 fps with it open.
+
+### NDI
+
+**Picture › Send over NDI** sends the picture as an NDI source named
+`videoskillet`, at the size of the app's picture, for Resolume, TouchDesigner,
+OBS or vMix. The shell does not ship libndi: it loads the one the NDI Tools or
+the NDI SDK install, from `NDI_RUNTIME_DIR_V6` or the usual library folders, and
+`NDI_LIB` names any other. The sender runs in a utility process (`outputs.cjs`),
+and the page sends it one frame at a time. On the dev box a receiver got 47.9
+fps at 1074x806 while the app held 48 fps, from the unpacked package as well.
+
+### The virtual camera (Linux)
+
+**Picture › Send to the virtual camera** writes the picture to a v4l2loopback
+device through `ffmpeg`, as YUYV, so OBS, a browser or a video call can take it
+as a camera. It needs the module loaded:
+
+```
+sudo modprobe v4l2loopback exclusive_caps=1 card_label=videoskillet
+```
+
+The menu says when no device or no `ffmpeg` is there. Syphon (macOS) and Spout
+(Windows) would take the same frames; neither is written.
+
+### System audio
+
+The app's **system** sound input asks for a screen share to hear what the
+machine plays. The shell answers that request itself with the main screen and
+loopback audio, so there is no picker, and the app stops the picture as soon as
+it lands. On Linux `PulseaudioLoopbackForScreenShare` turns the loopback on. On
+the dev box a 440 Hz tone the page played came back at its full level.
+
+### OSC
+
+**Control › Listen for OSC** opens UDP port 9000 on every interface
+(`--osc-port=<n>` changes it), and the menu shows the address to point a control
+surface at. Every address starts `/vs/`:
+
+| Address             | Arguments            | Does                                                 |
+| ------------------- | -------------------- | ---------------------------------------------------- |
+| `/vs/knob/<key>`    | 0 to 1               | sets a control across its slider's range             |
+| `/vs/set/<key>`     | value                | sets a control to its own value, clamped             |
+| `/vs/preset/<name>` |                      | lands a preset, as `#preset=<name>` does             |
+| `/vs/board`         | link or board text   | lands a whole board (`vfBoard.apply`)                |
+| `/vs/demo`          | demo name            | lands a gallery demo                                 |
+| `/vs/fire`          | [slot] [level]       | fires a modulation slot (1-based), or all of them    |
+| `/vs/hit/<slug>`    |                      | plays a lab hit (lab pages)                          |
+| `/vs/lab`           | link                 | opens a lab link (`vfLab.apply`)                     |
+| `/vs/pins/set`      | pin, pin, …          | sets the pin matrix                                  |
+| `/vs/pins/<verb>`   | as `vfLab.pins`      | `toggle`, `rate`, `depth`, `strike`, `auto`, `patch` |
+| `/vs/steps/set`     | voice, step, step, … | writes one voice of the Steps loop                   |
+| `/vs/steps/<verb>`  | as `vfLab.steps`     | `toggle`, `reset`, `play`                            |
+
+The keys and ranges come from `window.vfBoard.controls()`. A knob writes the
+engine as a MIDI knob does. `/vs/preset`, `/vs/board` and `/vs/demo` replace the
+board and take an undo step each, so they suit a button and not a fader.
 
 ## Windows and links
 
@@ -95,5 +167,5 @@ not been built.
 - a macOS or Windows build, an icon set beyond the 512 px PNG, and signing
 - a sign-in all the way through Google's pages
 - auto-update for the shell (electron-updater with a GitHub release feed)
-- the NDI sender from the `spike-shell` branch, which would move to a utility
-  process with context isolation on
+- the virtual camera with the module loaded, Syphon and Spout
+- audio over NDI

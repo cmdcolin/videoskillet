@@ -1,11 +1,11 @@
-// Spike: the web app in an Electron window.
+// The desktop shell: videoskillet.com in an Electron window, with what a page
+// cannot do on its own. README.md covers each feature.
 //
 //   cd scripts/desktop && npm install && npm start
 //
 // The shell loads the live site, so every deploy reaches it without a new
 // shell, and the site's service worker keeps the app opening offline once it
-// has loaded. The shell itself needs a release only for an Electron upgrade or
-// a change in this file.
+// has loaded.
 //
 // --url=<url> loads another server, such as `pnpm dev` at
 // http://localhost:5199/app/. --local serves the repo's dist/ (or --dist=<dir>)
@@ -16,14 +16,22 @@
 const {
   app,
   BrowserWindow,
+  Menu,
+  MessageChannelMain,
+  desktopCapturer,
   net,
   protocol,
+  screen,
   session,
   shell,
+  utilityProcess,
 } = require('electron')
 const fs = require('node:fs')
+const os = require('node:os')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
+
+const osc = require('./osc.cjs')
 
 const arg = name => {
   const hit = process.argv.find(a => a.startsWith(`--${name}=`))
@@ -49,6 +57,9 @@ const SIGN_IN_HOSTS = new Set([
   'accounts.google.com',
 ])
 
+// The popup the page opens for the picture window (preload.cjs).
+const PICTURE_FRAME = 'vs-output'
+
 const icon = app.isPackaged
   ? path.join(process.resourcesPath, 'icon.png')
   : path.join(__dirname, '..', '..', 'public', 'icon-512.png')
@@ -59,13 +70,17 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('enable-unsafe-webgpu')
   app.commandLine.appendSwitch(
     'enable-features',
-    'Vulkan,DefaultANGLEVulkan,VulkanFromANGLE',
+    'Vulkan,DefaultANGLEVulkan,VulkanFromANGLE,PulseaudioLoopbackForScreenShare',
   )
   // Chromium's Vulkan surface fails on a Wayland session, so the window runs
   // under XWayland.
   app.commandLine.appendSwitch('ozone-platform', 'x11')
 }
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required')
+// A show runs with the app behind other windows.
+app.commandLine.appendSwitch('disable-renderer-backgrounding')
+app.commandLine.appendSwitch('disable-background-timer-throttling')
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -80,6 +95,24 @@ protocol.registerSchemesAsPrivileged([
     },
   },
 ])
+
+// Settings that last between launches. Everything that opens a port or sends
+// the picture anywhere starts off.
+const SETTINGS = path.join(app.getPath('userData'), 'desktop.json')
+const DEFAULTS = { osc: false, oscPort: 9000, ndi: false, vcam: false }
+const settings = (() => {
+  try {
+    return { ...DEFAULTS, ...JSON.parse(fs.readFileSync(SETTINGS, 'utf8')) }
+  } catch {
+    return { ...DEFAULTS }
+  }
+})()
+const saveSettings = () => {
+  fs.mkdirSync(path.dirname(SETTINGS), { recursive: true })
+  fs.writeFileSync(SETTINGS, JSON.stringify(settings, null, 2))
+}
+const intPort = arg('osc-port')
+if (intPort !== null) settings.oscPort = Number(intPort)
 
 // A path resolves the way the static host resolves it: a directory serves its
 // index.html, and a path outside the build is a 404.
@@ -121,23 +154,226 @@ const offlinePage = failed =>
 <body style="font:15px system-ui;background:#000;color:#ccc;display:grid;place-items:center;height:100vh;margin:0">
 <div>videoskillet could not reach ${new URL(failed).host}. <a style="color:#9cf" href="${failed}">Try again</a></div>`)}`
 
+let win = null
+// The picture window, and the display it was put on.
+let picture = null
+let pictureDisplay = null
+// The utility process behind NDI and the virtual camera, and what it reports.
+let outputs = null
+let outputStatus = { ndi: 'off', vcam: 'off' }
+let oscServer = null
+let oscStatus = 'off'
+
+const send = (type, msg = {}, ports = []) => {
+  if (win !== null && !win.isDestroyed()) {
+    win.webContents.postMessage('vs:cmd', { type, ...msg }, ports)
+  }
+}
+
+// The picture window. The page opens it, so the frames reach it in the same
+// renderer, and this puts it fullscreen on the display that was picked.
+const placePicture = () => {
+  if (picture === null || pictureDisplay === null) return
+  const display =
+    screen.getAllDisplays().find(d => d.id === pictureDisplay) ??
+    screen.getPrimaryDisplay()
+  picture.setFullScreen(false)
+  picture.setBounds(display.bounds)
+  picture.setFullScreen(true)
+}
+const showPicture = displayId => {
+  pictureDisplay = displayId
+  if (picture === null) send('picture', { open: true })
+  else placePicture()
+  buildMenu()
+}
+const hidePicture = () => {
+  send('picture', { open: false })
+  picture?.close()
+}
+
+// The outputs process runs while NDI or the virtual camera is on. Each page
+// load gets a new port to it, since a reload drops the old one.
+const connectOutputs = () => {
+  if (outputs === null) return
+  const { port1, port2 } = new MessageChannelMain()
+  outputs.postMessage(
+    { type: 'config', ndi: settings.ndi, vcam: settings.vcam },
+    [port1],
+  )
+  send('stream', {}, [port2])
+}
+const syncOutputs = () => {
+  const wanted = settings.ndi || settings.vcam
+  if (wanted && outputs === null) {
+    outputs = utilityProcess.fork(path.join(__dirname, 'outputs.cjs'), [], {
+      serviceName: 'videoskillet outputs',
+      stdio: 'inherit',
+    })
+    outputs.on('message', m => {
+      if (m?.type === 'status') {
+        outputStatus = { ndi: m.ndi, vcam: m.vcam }
+        buildMenu()
+      }
+    })
+    outputs.on('exit', () => {
+      outputs = null
+      outputStatus = { ndi: 'off', vcam: 'off' }
+      send('stream')
+      buildMenu()
+    })
+    connectOutputs()
+  } else if (wanted) {
+    outputs.postMessage({
+      type: 'config',
+      ndi: settings.ndi,
+      vcam: settings.vcam,
+    })
+  } else if (outputs !== null) {
+    send('stream')
+    outputs.kill()
+    outputs = null
+    outputStatus = { ndi: 'off', vcam: 'off' }
+  }
+  buildMenu()
+}
+
+const lanAddress = () => {
+  for (const list of Object.values(os.networkInterfaces())) {
+    for (const a of list ?? []) {
+      if (a.family === 'IPv4' && !a.internal) return a.address
+    }
+  }
+  return '127.0.0.1'
+}
+
+const syncOsc = () => {
+  oscServer?.close()
+  oscServer = null
+  oscStatus = 'off'
+  if (settings.osc) {
+    oscStatus = `listening on ${lanAddress()}:${settings.oscPort}`
+    oscServer = osc.listen({
+      port: settings.oscPort,
+      onMessage: m => send('osc', { address: m.address, args: m.args }),
+      onError: e => {
+        oscStatus = `OSC: ${e.message}`
+        console.log(`[shell] osc ${e.message}`)
+        buildMenu()
+      },
+    })
+  }
+  buildMenu()
+}
+
+function buildMenu() {
+  const toggle = (key, apply) => () => {
+    settings[key] = !settings[key]
+    saveSettings()
+    apply()
+  }
+  const displays = screen.getAllDisplays()
+  const template = [
+    ...(process.platform === 'darwin' ? [{ role: 'appMenu' }] : []),
+    {
+      label: 'Picture',
+      submenu: [
+        ...displays.map((d, i) => ({
+          label: `Fullscreen on display ${i + 1} (${d.size.width}x${d.size.height})`,
+          type: 'radio',
+          checked: picture !== null && pictureDisplay === d.id,
+          click: () => showPicture(d.id),
+        })),
+        {
+          label: 'Close the picture window',
+          enabled: picture !== null,
+          click: hidePicture,
+        },
+        { type: 'separator' },
+        {
+          label: 'Send over NDI',
+          type: 'checkbox',
+          checked: settings.ndi,
+          click: toggle('ndi', syncOutputs),
+        },
+        { label: `NDI: ${outputStatus.ndi}`, enabled: false },
+        ...(process.platform === 'linux'
+          ? [
+              {
+                label: 'Send to the virtual camera',
+                type: 'checkbox',
+                checked: settings.vcam,
+                click: toggle('vcam', syncOutputs),
+              },
+              { label: `Camera: ${outputStatus.vcam}`, enabled: false },
+            ]
+          : []),
+      ],
+    },
+    {
+      label: 'Control',
+      submenu: [
+        {
+          label: `Listen for OSC on port ${settings.oscPort}`,
+          type: 'checkbox',
+          checked: settings.osc,
+          click: toggle('osc', syncOsc),
+        },
+        { label: `OSC: ${oscStatus}`, enabled: false },
+        {
+          label: 'OSC addresses…',
+          click: () =>
+            void shell.openExternal(
+              'https://github.com/cmdcolin/videoskillet/blob/main/scripts/desktop/README.md#osc',
+            ),
+        },
+      ],
+    },
+    {
+      label: 'View',
+      submenu: [
+        { role: 'reload' },
+        { role: 'togglefullscreen' },
+        { type: 'separator' },
+        { role: 'resetZoom' },
+        { role: 'zoomIn' },
+        { role: 'zoomOut' },
+        { type: 'separator' },
+        { role: 'toggleDevTools' },
+      ],
+    },
+  ]
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template))
+}
+
 const openWindow = async () => {
-  const win = new BrowserWindow({
+  win = new BrowserWindow({
     width: 1440,
     height: 900,
     backgroundColor: '#000',
     title: 'videoskillet',
     icon,
-    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       backgroundThrottling: false,
       additionalArguments: [`--vs-mirror=${mirrorWanted() ? '1' : '0'}`],
     },
   })
-  // The app's own pages and the sign-in popup stay in the app. Every other
-  // link opens in the system browser.
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  // The app's own pages, the sign-in popup and the picture window stay in the
+  // app. Every other link opens in the system browser.
+  win.webContents.setWindowOpenHandler(({ url, frameName }) => {
+    if (frameName === PICTURE_FRAME) {
+      return {
+        action: 'allow',
+        overrideBrowserWindowOptions: {
+          title: 'videoskillet picture',
+          backgroundColor: '#000',
+          frame: false,
+          icon,
+          webPreferences: { backgroundThrottling: false },
+        },
+      }
+    }
     if (isApp(url) || SIGN_IN_HOSTS.has(hostOf(url))) {
       return {
         action: 'allow',
@@ -146,6 +382,21 @@ const openWindow = async () => {
     }
     void shell.openExternal(url)
     return { action: 'deny' }
+  })
+  win.webContents.on('did-create-window', (child, { frameName }) => {
+    if (frameName !== PICTURE_FRAME) return
+    picture = child
+    child.setMenuBarVisibility(false)
+    placePicture()
+    // Escape takes the picture down, from the projector as well.
+    child.webContents.on('before-input-event', (_e, input) => {
+      if (input.type === 'keyDown' && input.key === 'Escape') child.close()
+    })
+    child.on('closed', () => {
+      picture = null
+      buildMenu()
+    })
+    buildMenu()
   })
   win.webContents.on('will-navigate', (e, url) => {
     if (!isApp(url) && !url.startsWith('data:')) {
@@ -159,12 +410,21 @@ const openWindow = async () => {
     if (isMainFrame && code !== -3 && isApp(url))
       void win.loadURL(offlinePage(url))
   })
+  // A reload drops the page's end of the outputs port and the picture window.
+  win.webContents.on('did-finish-load', () => {
+    connectOutputs()
+    if (picture !== null && !picture.isDestroyed()) picture.close()
+  })
   win.webContents.on('console-message', e => {
     if (e.level === 'error' || e.message.startsWith('[shell]'))
       console.log(`[page] ${e.message.slice(0, 400)}`)
   })
+  // The picture window goes with the app's window.
+  win.on('closed', () => {
+    win = null
+    app.quit()
+  })
   await win.loadURL(start).catch(() => {})
-  return win
 }
 
 app.whenReady().then(async () => {
@@ -191,14 +451,41 @@ app.whenReady().then(async () => {
   session.defaultSession.setPermissionCheckHandler(
     (_wc, _permission, requestingOrigin) => allowed(requestingOrigin),
   )
-  const win = await openWindow()
+  // What the machine is playing, without the browser's share picker: the
+  // app's "system" sound input asks for a screen share only for its audio,
+  // and stops the picture the moment it lands (audiostate.ts › enableSystem).
+  session.defaultSession.setDisplayMediaRequestHandler(
+    (_request, done) => {
+      desktopCapturer
+        .getSources({ types: ['screen'] })
+        .then(sources => done({ video: sources[0], audio: 'loopback' }))
+        .catch(() => done({}))
+    },
+    { useSystemPicker: false },
+  )
+  screen.on('display-added', buildMenu)
+  screen.on('display-removed', buildMenu)
+  buildMenu()
+  syncOsc()
+  syncOutputs()
+  await openWindow()
   console.log(
     `[shell] electron ${process.versions.electron}, ${start}, compositing ${app.getGPUFeatureStatus().gpu_compositing}, webgpu ${app.getGPUFeatureStatus().webgpu}`,
   )
   const run = arg('run')
   if (run !== null) {
     try {
-      await require(path.resolve(run))({ app, win, arg, flag })
+      await require(path.resolve(run))({
+        app,
+        win,
+        arg,
+        flag,
+        showPicture,
+        settings,
+        syncOsc,
+        syncOutputs,
+        outputStatus: () => outputStatus,
+      })
     } catch (e) {
       console.log('[shell] run failed', e)
     }
