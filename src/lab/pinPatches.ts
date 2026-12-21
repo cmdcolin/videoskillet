@@ -122,21 +122,25 @@ const SCRAMBLED_RIG: Partial<Controls> = {
 
 // Burst plays the song: each of its boards is a run of the song's bars, with
 // a rig of its own and routings that the board shows no pins for. Three sets
-// carry it. The first is a camera loop just past unity under a colour loop
-// with the set's colour turned far up, which blooms blue and magenta. The
+// carry it. The first is a camera loop resting under unity beneath a colour
+// loop with the set's colour turned far up, which blooms blue and magenta. The
 // second keys a ringing colour loop over a camera loop, which grains the
 // picture violet and gold. The third is a scrambled channel through a decoder
 // box, filmed by a camera, which tears the picture when the box's timing
 // slips. Every kick punches the magnifier in, and each board adds the knob
-// that plays its own set.
+// that plays its own set. Each set rests short of the point where its loop
+// runs away or its sync tears, and the kick pushes it past, so the picture
+// comes back between kicks. A scrambler left up between kicks keeps the
+// picture torn, so the second drop climbs the decoder box's timing slip
+// instead.
 const BLOOM_SET: Partial<Controls> = {
-  chromaGain: 15.79,
-  abl: 0.98,
+  chromaGain: 9,
+  abl: 0.5,
   fbMix: 0.97,
   fbZoom: 1.009,
   fbRotateDeg: 1.16,
   cfbMix: 1,
-  cfbGain: 1.1,
+  cfbGain: 0.95,
   cfbDelayUs: 1.702,
   cfbLines: 3,
   cfbKey: 1,
@@ -183,11 +187,11 @@ const TEAR_SET: Partial<Controls> = {
   scDetuneKHz: 0.06,
   accLagLines: 30,
   afpcLagLines: 40,
-  hHold: 0.3,
+  hHold: 0.6,
   syncSlicer: 2,
-  hvSagUs: 14,
+  hvSagUs: 6,
   hvRing: 0.2,
-  hDetuneHz: 4,
+  hDetuneHz: 1,
   scramble: 1,
   scrambleMode: 3,
   decoderDb: 10,
@@ -239,23 +243,25 @@ const build = (name: string, fbGain: number, share: number): PinScene => ({
   rig: { ...BLOOM_SET, fbGain },
   mod: [
     punch(0.5 * share),
-    swung(901, 'fbGain', 'hit', 0.4 * share, [0, 3]),
+    swung(901, 'fbGain', 'hit', 0.3 * share, [0, 3]),
+    swung(904, 'cfbGain', 'hit', 0.3 * share, [0, 3]),
     tuneTurns(1.2),
   ],
 })
 
 const BURST_SCENES: readonly PinScene[] = [
-  build('Build 1', 0.92, 0.4),
-  build('Build 2', 0.95, 0.7),
-  build('Build 3', 0.98, 1),
+  build('Build 1', 0.88, 0.4),
+  build('Build 2', 0.9, 0.7),
+  build('Build 3', 0.92, 1),
   {
     name: 'Roll',
     pins: [],
     bars: 1,
-    rig: { ...BLOOM_SET, fbGain: 1.04 },
+    rig: { ...BLOOM_SET, fbGain: 0.92 },
     mod: [
       punch(0.5),
-      swung(901, 'fbGain', 'hit', 0.4, [0, 3]),
+      swung(901, 'fbGain', 'hit', 0.35, [0, 3]),
+      swung(904, 'cfbGain', 'hit', 0.3, [0, 3]),
       clapPunch(0.4, 9),
     ],
   },
@@ -286,41 +292,50 @@ const BURST_SCENES: readonly PinScene[] = [
     name: 'Break',
     pins: [],
     bars: 1,
-    rig: { ...BLOOM_SET, fbGain: 1.1 },
-    mod: [tuneTurns(1.5), hatLifts],
+    rig: { ...BLOOM_SET, fbGain: 0.96 },
+    mod: [
+      tuneTurns(1.5),
+      hatLifts,
+      swung(901, 'cfbGain', 'trig', 0.3, [0, 3], 8),
+    ],
   },
   {
     name: 'Break roll',
     pins: [],
     bars: 1,
-    rig: { ...BLOOM_SET, fbGain: 1.2 },
-    mod: [tuneTurns(1.5), clapPunch(0.4, 9)],
+    rig: { ...BLOOM_SET, fbGain: 0.98 },
+    mod: [
+      tuneTurns(1.5),
+      clapPunch(0.4, 9),
+      swung(901, 'cfbGain', 'trig', 0.3, [0, 3], 9),
+    ],
   },
   {
     name: 'Tear',
     pins: [],
     bars: 4,
-    rig: { ...TEAR_SET, scramble: 0.3 },
+    rig: { ...TEAR_SET, scramble: 0 },
     mod: [
       punch(0.45),
       swung(901, 'decoderSkewUs', 'hit', 2, [-6, 6]),
       swung(902, 'fbMix', 'hit', 0.4, [0, 1]),
-      swung(904, 'scramble', 'hit', 0.4, [0, 1]),
-      swung(905, 'scramble', 'climb', 0.5, [0, 1]),
+      swung(903, 'hvSagUs', 'hit', 30, [-100, 100]),
+      swung(904, 'scramble', 'hit', 0.7, [0, 1]),
+      swung(905, 'decoderSkewUs', 'climb', 2, [-6, 6]),
     ],
   },
   {
     name: 'Tear, broken kick',
     pins: [],
     bars: 4,
-    rig: { ...TEAR_SET, scramble: 0.45 },
+    rig: { ...TEAR_SET, scramble: 0 },
     mod: [
       punch(0.6),
       swung(901, 'decoderSkewUs', 'hit', 3, [-6, 6]),
       swung(902, 'fbMix', 'hit', 0.4, [0, 1]),
       clapPunch(0.3, 7),
-      swung(904, 'scramble', 'hit', 0.3, [0, 1]),
-      swung(905, 'scramble', 'climb', 0.55, [0, 1]),
+      swung(904, 'scramble', 'hit', 0.7, [0, 1]),
+      swung(905, 'decoderSkewUs', 'climb', 3, [-6, 6]),
     ],
   },
 ]
