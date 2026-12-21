@@ -82,7 +82,7 @@ describe('the song’s look', () => {
       ]),
     )
     const mix = (bars: number) => songLook(build!, bars).patch.fbMix!
-    expect(mix(7)).toBeGreaterThan(mix(1) + 0.3)
+    expect(mix(7)).toBeGreaterThan(mix(1) + 0.25)
     expect(songLook(kick!, 0).patch.fbMix).toBeLessThan(0.2)
   })
 

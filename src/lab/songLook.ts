@@ -1,14 +1,14 @@
 import { BAR } from '../core/signal/songscore'
-import { wobble } from './looks'
+import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wobble } from './looks'
 
 import type { ControlKey, Controls, ModSlot } from '../core/controls'
 import type { Score, Voice } from '../core/signal/songscore'
 import type { Look } from './looks'
 
-// Plays the picture from the parts of a song. While the kick plays, the
-// picture rests on a worn tape and each kick knocks it. Where the kick drops
-// out, the camera films its own screen and the loop opens until the kick comes
-// back and clears it.
+// Plays the picture from the parts of a song. While the kick plays, each one
+// knocks the picture or clears a loop that has grown over it. Where the kick
+// drops out, the clap throws the picture round a magnet, and then the camera's
+// loop grows stripes until the kick comes back.
 export type PartKind = 'kick' | 'claps' | 'build'
 
 export interface SongPart {
@@ -61,40 +61,77 @@ const PUNCH = 1
 const FAULT = 2
 const TRAILS = 3
 const ANSWER = 4
-const EXTRA = 5
 
 const punch = (swing: number) =>
   swung(PUNCH, 'crtZoom', 'hit', swing, [0.25, 12])
 
-// What the kick does, eight bars at a time. Each one punches in, and then
-// breaks a different part of the chain.
+// The camera's image orthicon rings every highlight with dark, so the loop
+// grows stripes that follow the picture's outlines.
+const STRIPES: Partial<Controls> = {
+  ...WORN_TAPE,
+  ...WEAK_SUPPLY,
+  ...TUBE_CAMERA,
+  hvSagUs: 5,
+  fbMix: 0.55,
+  fbGain: 1.22,
+  fbZoom: 1.004,
+  fbShiftX: 0.006,
+  fbFocus: 3,
+  fbBlack: 0.04,
+  fbKnee: 1,
+  fbVign: 0.2,
+  fbHalo: 1.35,
+  fbHaloPx: 17,
+  chromaGain: 1.5,
+  crtSat: 1.3,
+}
+
+// A magnet on the glass turns each lap of the loop a little round it, so the
+// trails swirl.
+const SWIRL: Partial<Controls> = {
+  ...WORN_TAPE,
+  ...WEAK_SUPPLY,
+  ...TUBE_CAMERA,
+  hvSagUs: 6,
+  noiseIre: 2,
+  chromaNoiseIre: 5,
+  magField: 1,
+  magX: 0.45,
+  magY: 0.45,
+  magPull: 0.025,
+  magStain: 0,
+  magReach: 0.24,
+  fbMix: 0.72,
+  fbGain: 1.15,
+  fbZoom: 1.003,
+  fbShiftX: -0.012,
+  fbFocus: 0.3,
+  fbBlack: 0.05,
+  fbKnee: 0.9,
+  fbVign: 0.3,
+  chromaGain: 1.4,
+  crtSat: 1.2,
+}
+
+// What the kick does, eight bars at a time. Each one punches in. Over a loop it
+// also knocks the loop off the screen, so the bare picture lurches out and the
+// loop grows back over it before the next kick.
 const KNOCKS: readonly SongLook[] = [
   // The high-voltage supply sags, so the raster pulls sideways and springs
   // back, and the tape wows on the backbeat.
   {
-    patch: TAPE,
+    patch: { ...TAPE, ...WEAK_SUPPLY, dropoutRate: 8, dropoutLenUs: 9 },
     mod: [
-      punch(0.4),
+      punch(0.55),
       swung(FAULT, 'hvSagUs', 'hit', 34, [-100, 100]),
-      swung(ANSWER, 'tbWowNs', 'trig', 1900, [0, 10000], 9),
-    ],
-    fires: { [ANSWER]: 'backbeat' },
-  },
-  // The camera's own trails flood the screen and drain before the next kick.
-  {
-    patch: { ...TAPE, fbRotateDeg: 0.6, chromaGain: 1.7 },
-    mod: [
-      punch(0.65),
-      swung(TRAILS, 'fbMix', 'hit', 0.75, [0, 1]),
-      swung(FAULT, 'fbZoom', 'hit', 0.12, [0.2, 4]),
-      swung(ANSWER, 'fbRotateDeg', 'trig', 3, [-180, 180], 8),
+      swung(ANSWER, 'tbWowNs', 'trig', 2600, [0, 10000], 9),
     ],
     fires: { [ANSWER]: 'backbeat' },
   },
   // The tape sticks to the head drum and lets go, which tears the picture, and
   // the raster pulls the other way on the backbeat.
   {
-    patch: { ...TAPE, chromaGain: 1.6 },
+    patch: { ...TAPE, ...WEAK_SUPPLY, chromaGain: 1.6 },
     mod: [
       punch(0.45),
       swung(FAULT, 'tbStickNs', 'hit', 9000, [0, 15000]),
@@ -103,49 +140,81 @@ const KNOCKS: readonly SongLook[] = [
     ],
     fires: { [ANSWER]: 'backbeat' },
   },
-  // Both at once: the raster pulls one way on the kick and the other way on
-  // the backbeat, through trails that turn over each two bars.
+  // The backbeat turns the magnet over, so the swirl kicks back the other way.
   {
-    patch: { ...TAPE, chromaGain: 1.8 },
+    patch: SWIRL,
     mod: [
       punch(0.5),
-      swung(FAULT, 'hvSagUs', 'hit', 40, [-100, 100]),
-      swung(TRAILS, 'fbMix', 'hit', 0.6, [0, 1]),
-      swung(ANSWER, 'tbWowNs', 'trig', 2600, [0, 10000], 8),
-      swung(EXTRA, 'fbRotateDeg', 'climb', 3, [-180, 180]),
+      swung(FAULT, 'hvSagUs', 'hit', 24, [-100, 100]),
+      swung(TRAILS, 'fbMix', 'hit', -0.6, [0, 1]),
+      swung(ANSWER, 'magField', 'trig', -4, [-4, 4], 5),
+    ],
+    fires: { [ANSWER]: 'backbeat' },
+  },
+  {
+    patch: STRIPES,
+    mod: [
+      punch(0.5),
+      swung(FAULT, 'hvSagUs', 'hit', 38, [-100, 100]),
+      swung(TRAILS, 'fbMix', 'hit', -0.55, [0, 1]),
+      swung(ANSWER, 'hvSagUs', 'trig', -22, [-100, 100], 9),
     ],
     fires: { [ANSWER]: 'backbeat' },
   },
 ]
 
-// With the kick out, the clap takes its punch and tears the picture the other
-// way.
+// With the kick out, the clap takes the punch. It opens the camera's trails,
+// throws them round a magnet on the glass and pulls the raster the other way.
 const CLAPS: SongLook = {
-  patch: { ...TAPE, fbMix: 0.35, fbZoom: 1.006 },
+  patch: {
+    ...WORN_TAPE,
+    ...WEAK_SUPPLY,
+    ...TUBE_CAMERA,
+    hvSagUs: 5,
+    magField: 1,
+    magX: 0.6,
+    magY: 0.4,
+    magPull: 0.012,
+    magStain: 0,
+    magReach: 0.3,
+    fbMix: 0.3,
+    fbGain: 1.25,
+    fbZoom: 1.004,
+    fbKnee: 0.9,
+    chromaGain: 1.7,
+    crtSat: 1.3,
+  },
   mod: [
-    swung(PUNCH, 'crtZoom', 'trig', 0.32, [0.25, 12], 8),
-    swung(FAULT, 'hvSagUs', 'trig', -45, [-100, 100], 7),
-    swung(ANSWER, 'fbShiftY', 'trig', 0.012, [-1, 1], 10),
+    swung(PUNCH, 'crtZoom', 'trig', 0.4, [0.25, 12], 8),
+    swung(FAULT, 'hvSagUs', 'trig', -40, [-100, 100], 7),
+    swung(TRAILS, 'magPull', 'trig', 0.4, [0, 0.5], 5),
+    swung(ANSWER, 'fbMix', 'trig', 0.45, [0, 1], 3),
   ],
-  fires: { [PUNCH]: 'backbeat', [FAULT]: 'backbeat', [ANSWER]: 'hat' },
+  fires: {
+    [PUNCH]: 'backbeat',
+    [FAULT]: 'backbeat',
+    [TRAILS]: 'backbeat',
+    [ANSWER]: 'backbeat',
+  },
 }
 
 const between = (from: number, to: number, at: number, curve = 1) =>
   from + (to - from) * at ** curve
 
-// The camera loop at `at` of the way through a build, from 0 to 1. It stays
-// just short of running away, turning slowly, until the kick clears it.
+// The camera loop at `at` of the way through a build, from 0 to 1. Its stripes
+// grow in broad and faint, and get finer and harder until the kick clears them.
 const build = (at: number): SongLook => ({
   patch: {
-    ...TAPE,
-    fbMix: between(0.35, 0.93, at, 0.8),
-    fbGain: between(0.99, 1.05, at),
-    fbZoom: between(1, 1.022, at, 1.4),
-    fbRotateDeg: between(0, 1.6, at, 1.6),
-    chromaGain: between(1.4, 2.1, at),
+    ...STRIPES,
+    fbMix: between(0.25, 0.66, at, 0.8),
+    fbGain: between(1.1, 1.3, at),
+    fbZoom: between(1.002, 1.01, at, 1.4),
+    fbHalo: between(0.5, 1.7, at, 0.7),
+    fbHaloPx: between(26, 13, at),
+    chromaGain: between(1.4, 1.8, at),
   },
   mod: [
-    swung(PUNCH, 'crtZoom', 'trig', 0.12, [0.25, 12], 7),
+    swung(PUNCH, 'crtZoom', 'trig', 0.25, [0.25, 12], 7),
     swung(ANSWER, 'fbShiftY', 'trig', 0.01, [-1, 1], 6),
   ],
   fires: { [PUNCH]: 'backbeat', [ANSWER]: 'hat' },
