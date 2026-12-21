@@ -123,11 +123,21 @@ The agent has four ways to drive the tab:
   tears it through a decoder box whose timing slips on each kick. Every kick
   punches the picture in. `pins.describe().scene` names the board that is in,
   and a pin changed by hand stops the boards from moving on.
-  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
-  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
-  A patch on the Hat or Note column starts the Steps loop when no sound is
-  playing. The pin matrix shows the pattern as a grid, and `beat=` in the
-  address carries it.
+
+  `vfLab.play(url, score)` plays a real song from a link and plays the picture
+  from the song's score, as the lab plays its own loops. The score is
+  `{ bpm, start, steps, kick, backbeat, hat, notes }`: `start` is the second the
+  song's first sixteenth falls on, `steps` is its length in sixteenths, and
+  `kick`, `backbeat` and `hat` list the sixteenths, counted from 0, on which
+  each voice plays. `notes` gives each sixteenth's note in semitones, or null. A
+  score with no backbeat takes the offbeat hats. Work the score out from the
+  recording before playing it. The engine's live detector misses kicks under a
+  sustained bassline, and matching each beat against a template of the song's
+  clearest kicks finds them. `pins.patch('slant')` puts the tune on horizontal
+  hold, so the picture shears to a new angle on every note, and
+  `pins.patch('melody')` puts it on the tint. A patch on the Hat or Note column
+  starts the Steps loop when no sound is playing. The pin matrix shows the
+  pattern as a grid, and `beat=` in the address carries it.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,

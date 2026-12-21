@@ -7,6 +7,7 @@
 import { HITS } from './hits'
 
 import type { Controls } from '../core/controls'
+import type { SongScore } from './scores'
 import type { Watch } from './watch'
 
 export interface PinsApi {
@@ -75,6 +76,9 @@ export interface LabApi {
   hit?: (slug: string) => void
   pins?: PinsApi
   steps?: StepsApi
+  // Plays a song from a link and plays the picture from its score, as the
+  // lab's own loops are played.
+  play?: (url: string, score: SongScore) => void
 }
 
 declare global {
@@ -90,6 +94,7 @@ const HELP = `window.vfLab plays the videoskillet lab.
 - watch() returns what is on the set right now: the clip's brightness and motion (0 to 1), seconds since it cut, and the sound's level and hit. Poll it a few times a second to react to the picture and the music.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - vfLab.steps writes the Steps loop, a bar of sixteenths for each of kick, clap, hat and acid that repeats for four bars: describe(), set('kick', [1, 5, 9, 13]), toggle('clap', 5), reset(), and play(). A change is heard about a step later, and set and toggle start the Steps loop. The kick strikes the picture like the lab's loops do, and the clap is the backbeat, or the hat in a bar with no clap. The grid sits on the pin matrix, and beat= in the address carries the pattern.
+- play(url, score) plays a song from a link, from a host that lets this page read it, and plays the picture from the song's score as the lab plays its own loops: every kick strikes the picture at full strength, and the backbeat, hats, bars, phrases and notes reach the pins. The score is { bpm, start, steps, kick, backbeat, hat, notes }: start is the second the first sixteenth falls on, steps is the song's length in sixteenths, kick, backbeat and hat list the sixteenths, counted from 0, that each voice plays, and notes gives each sixteenth's note in semitones, or null. A score with no backbeat takes the offbeat hats. Work the score out from the recording itself, for example by matching each beat against the song's clearest kick.
 - window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some.
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.
 - vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick or the climb follows the beat, and starts the Fast techno loop when no sound is playing. The lab plays its own loops from their score, so the kick lands at full strength on every kick, the clap or snare strikes the envelope and the ring, and the climb builds over two bars and drops on the downbeat. The 'copies' and 'ribbon' patches also put a gymnast's clip on input B. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it. 'burst' plays the Song, a 20-bar loop with an intro, a build, two drops and a break, and moves through eleven boards on the song's bars. Every kick punches the picture in, and describe().scene names the board that is in.

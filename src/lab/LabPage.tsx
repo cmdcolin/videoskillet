@@ -54,6 +54,7 @@ import {
   modsParam,
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
+import { useSongVerb } from './songApi'
 import { useStepsVerbs } from './stepsApi'
 import { STORIES } from './stories'
 import { CLIPS } from './stories/chromakeyClips'
@@ -151,6 +152,7 @@ function WithDrums({
 }) {
   const drums = useDrumMachine(engine, level)
   useStepsVerbs(drums)
+  useSongVerb(drums)
   const name = soundName(drums)
   const { playing, started, ownName } = drums
   useEffect(

@@ -145,6 +145,9 @@ export function useDrumMachine(engine: Engine, level: number) {
   const [playing, setPlaying] = useState<number | null>(null)
   const [chosen, setChosen] = useHashState('sound', SOUND, 0)
   const [ownName, setOwnName] = useState('')
+  // A song a script hands over with its score plays from that score, as the
+  // lab's loops do. A file the reader picks has none.
+  const [ownScore, setOwnScore] = useState<Score | null>(null)
   const [started, setStarted] = useState(false)
   const [inputs, setInputs] = useState<readonly Input[]>([])
   const [micId, setMicId] = useState('')
@@ -162,22 +165,29 @@ export function useDrumMachine(engine: Engine, level: number) {
     i === STEPS ? decks[deck.current]! : i === OWN ? own : tracks[i]!
   const readyFor = (i: number) => (i === STEPS ? stepsReady : ready)
 
-  // A loop of the lab's own is played from its score: each frame reads how far
-  // the loop has played, strikes the engine's onset envelope on every kick
-  // step it has reached, sets the note pins to each acid note as it starts,
-  // and tells the climb where the phrase is. A file or a
-  // microphone has no score, so the engine's detector listens for those.
+  // A loop of the lab's own, or a song with a score, is played from its
+  // score: each frame reads how far the sound has played, strikes the
+  // engine's onset envelope on every kick step it has reached, sets the note
+  // pins to each note as it starts, and tells the climb where the phrase is.
+  // A file with no score or a microphone has none, so the engine's detector
+  // listens for those.
   useEffect(() => {
-    if (playing === null || playing >= OWN) return undefined
+    if (playing === null || playing === MIC) return undefined
+    if (playing === OWN && ownScore === null) return undefined
     const scoreOf = () =>
-      playing === STEPS ? scoreNow.current : TRACKS[playing]!.score
+      playing === STEPS
+        ? scoreNow.current
+        : playing === OWN
+          ? ownScore!
+          : TRACKS[playing]!.score
     let last = -1
     let frame = requestAnimationFrame(function look() {
       frame = requestAnimationFrame(look)
       const el = elOf(playing)
       const score = scoreOf()
       if (el.paused) return
-      const at = el.currentTime / score.stepSeconds
+      const at = (el.currentTime - (score.start ?? 0)) / score.stepSeconds
+      if (at < 0) return
       const step = Math.floor(at) % score.steps
       stepNow.current = step
       barNow.current = { at: Math.floor(step / BAR), of: score.steps / BAR }
@@ -213,7 +223,7 @@ export function useDrumMachine(engine: Engine, level: number) {
       barNow.current = null
     }
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, playing, tracks])
+  }, [engine, playing, tracks, ownScore])
 
   // Each pattern is rendered once. While the sequencer plays, the new loop
   // takes over on the other deck from the place the old one had reached; the
@@ -436,6 +446,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     // The length of a sixteenth in the loop that is playing from its score.
     stepSeconds: () => {
       const i = playingNow.current
+      if (i === OWN) return ownScore?.stepSeconds ?? null
       if (i === null || i >= OWN) return null
       return (i === STEPS ? scoreNow.current : TRACKS[i]!.score).stepSeconds
     },
@@ -465,8 +476,28 @@ export function useDrumMachine(engine: Engine, level: number) {
     },
     openOwn: (file: File) => {
       URL.revokeObjectURL(own.src)
+      own.removeAttribute('crossorigin')
       setSource(own, URL.createObjectURL(file))
       setOwnName(file.name)
+      setOwnScore(null)
+      play(OWN)
+    },
+    // Plays a song from a link, from the top, and plays the picture from its
+    // score. The host has to let this page read the file.
+    playSong: (url: string, score: Score) => {
+      URL.revokeObjectURL(own.src)
+      own.crossOrigin = 'anonymous'
+      setSource(own, url)
+      rewind(own)
+      setOwnName(
+        decodeURIComponent(
+          url
+            .replace(/[?#].*$/, '')
+            .split('/')
+            .pop() ?? '',
+        ) || url,
+      )
+      setOwnScore(score)
       play(OWN)
     },
     thump: () => {

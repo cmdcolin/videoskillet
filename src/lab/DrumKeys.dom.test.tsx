@@ -29,6 +29,7 @@ const drums = (playing: number | null, ownName = '') => ({
   stop: vi.fn(),
   toggleTrack: vi.fn(),
   openOwn: vi.fn(),
+  playSong: vi.fn(),
   thump: vi.fn(),
 })
 
