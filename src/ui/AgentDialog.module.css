@@ -16,6 +16,12 @@
   line-height: var(--prose-lh);
 }
 
+.warn {
+  margin: 0 0 var(--space-sm);
+  color: var(--danger);
+  line-height: var(--prose-lh);
+}
+
 .code {
   margin: 0 0 var(--space-sm);
   padding: var(--space-sm) var(--space-md);

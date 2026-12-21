@@ -62,6 +62,7 @@ import { cx } from './ui/cx'
 import { Deck } from './ui/Deck'
 import { barCut, deckLoad } from './ui/deckModel'
 import { DEMOS } from './ui/demos'
+import { CONNECT_AGENT_EVENT } from './ui/desktopShell'
 import { isShut } from './ui/diagram'
 import { DRIFT_BOARD, DRIFT_WAKE } from './ui/drift'
 import { FatalScreen } from './ui/FatalScreen'
@@ -479,6 +480,17 @@ export function App() {
   // behind it.
   const [why, setWhy] = useState<{ pending: string | null } | null>(null)
   const [showAgent, setShowAgent] = useState(false)
+  // The desktop shell's Connect an AI agent menu item opens the same dialog.
+  // The event is cancelable, and cancelling it tells the shell this page
+  // handled it.
+  useEffect(() => {
+    const open = (e: Event) => {
+      e.preventDefault()
+      setShowAgent(true)
+    }
+    window.addEventListener(CONNECT_AGENT_EVENT, open)
+    return () => window.removeEventListener(CONNECT_AGENT_EVENT, open)
+  }, [])
   const [showShare, setShowShare] = useState(false)
   const [showBoardText, setShowBoardText] = useState(false)
   const [showPalette, setShowPalette] = useState(false)

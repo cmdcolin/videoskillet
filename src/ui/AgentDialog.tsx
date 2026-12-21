@@ -1,4 +1,5 @@
 import styles from './AgentDialog.module.css'
+import { desktopAgent } from './desktopShell'
 import { Dialog } from './Dialog'
 import { AI_GUIDE_URL, URL_API_URL } from './links'
 import { useFlash } from './useFlash'
@@ -15,7 +16,63 @@ const agentPrompt = (look: string) =>
     '- window.vfBoard.demos() lists the gallery demos with a link each to pass to apply.',
   ].join('\n')
 
+// The route for the desktop app: an MCP client launches this install's own
+// binary, which talks to the running app. The command names the binary, so it
+// comes from the shell and is copied as it is.
+function DesktopRoute(props: {
+  claudeCommand: string
+  configJson: string
+  problem?: string
+}) {
+  const { shown: copied, flash } = useFlash<string>(1600)
+  const copy = async (what: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      flash(what)
+    } catch {
+      flash('refused')
+    }
+  }
+  return (
+    <>
+      <h3 className={styles.route}>Claude Code, driving this app</h3>
+      {props.problem === undefined ? null : (
+        <p className={styles.warn}>{props.problem}</p>
+      )}
+      <p className={styles.body}>
+        Run this once in a terminal, then ask Claude Code for the picture you
+        want in plain words. It sees the picture, reads and lands boards, and
+        sets controls while this app is open.
+      </p>
+      <pre className={styles.code}>{props.claudeCommand}</pre>
+      <p className={styles.body}>
+        Claude Desktop, Cursor and other MCP clients take this in their MCP
+        config instead:
+      </p>
+      <pre className={styles.code}>{props.configJson}</pre>
+      <div className={styles.row}>
+        <button
+          className={styles.go}
+          onClick={() => void copy('command', props.claudeCommand)}
+        >
+          {copied === 'command' ? 'command copied ✓' : 'copy the command'}
+        </button>
+        <button
+          className={styles.alt}
+          onClick={() => void copy('config', props.configJson)}
+        >
+          {copied === 'config' ? 'config copied ✓' : 'copy the config'}
+        </button>
+        {copied === 'refused' ? (
+          <span className={styles.body}>the clipboard refused</span>
+        ) : null}
+      </div>
+    </>
+  )
+}
+
 export function AgentDialog(props: { onClose: () => void }) {
+  const desktop = desktopAgent()
   const { shown: copied, flash: flashCopied } = useFlash<boolean>(1600)
   const copy = async () => {
     try {
@@ -32,7 +89,13 @@ export function AgentDialog(props: { onClose: () => void }) {
         route it takes depends on what the agent can reach.
       </p>
 
-      <h3 className={styles.route}>Claude Code, driving this tab</h3>
+      {desktop === undefined ? null : <DesktopRoute {...desktop} />}
+
+      <h3 className={styles.route}>
+        {desktop === undefined
+          ? 'Claude Code, driving this tab'
+          : 'Claude Code, driving a browser tab'}
+      </h3>
       <p className={styles.body}>
         Run <code>claude --chrome</code> and describe the picture you want in
         plain words. Claude Code works in this tab and calls the engine
