@@ -2,7 +2,7 @@
   "name": "videoskillet-desktop",
   "private": true,
   "version": "0.0.0",
-  "description": "Spike: videoskillet in an Electron window.",
+  "description": "Spike: videoskillet.com in an Electron window.",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
@@ -27,8 +27,8 @@
     ],
     "extraResources": [
       {
-        "from": "../../dist",
-        "to": "dist"
+        "from": "../../public/icon-512.png",
+        "to": "icon.png"
       }
     ],
     "linux": {
@@ -43,7 +43,10 @@
     },
     "win": {
       "target": "nsis"
-    }
+    },
+    "electronLanguages": [
+      "en-US"
+    ]
   },
   "desktopName": "videoskillet.desktop"
 }

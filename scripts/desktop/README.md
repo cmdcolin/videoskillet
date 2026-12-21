@@ -1,18 +1,40 @@
 # Desktop shell spike
 
-The web app in an Electron window. Nothing here ships yet.
+videoskillet.com in an Electron window. Nothing here ships yet.
 
 ```
-pnpm build
 cd scripts/desktop
 npm install
-npm start                                      # the build in dist/
+npm start                                      # videoskillet.com
 npm start -- --url=http://localhost:5199/app/  # against `pnpm dev`
+npm start -- --local                           # the repo's dist/, after `pnpm build`
 ```
 
-`main.cjs` serves the repo's `dist/` from `app://videoskillet/`. The app keeps
-one origin from launch to launch, so its saved state persists. Links that leave
-the app open in the system browser.
+The shell loads the live site rather than carrying a copy of it. Every deploy
+reaches the desktop app without a new shell, so the shell needs a release only
+for an Electron upgrade or a change to `main.cjs` or `preload.cjs`. Loading the
+site also keeps the app on `https://videoskillet.com`, the origin Firebase
+already accepts for sign-in.
+
+The site's service worker keeps the app opening offline. On the dev box, after
+one launch online, a reload with the network off opened the app at 48 fps. A
+first launch with no network shows a page that says so, with a link to try
+again.
+
+`--local` serves `dist/` from `app://videoskillet/`, for a build that has not
+been deployed. Sign-in does not work there.
+
+## Windows and links
+
+The app's own pages open in the app. Google sign-in uses a Firebase popup
+(`signInWithPopup` in skillet-shared), so the Firebase handler and
+`accounts.google.com` open in an app window as well. On the dev box the popup
+reached Google's account page; a sign-in all the way through has not been tried,
+and Google refuses some embedded browsers after the email step. Every other link
+opens in the system browser.
+
+The app's origin gets the permissions it asks for (camera, microphone, MIDI,
+clipboard). Any other origin gets none.
 
 ## The picture on Linux
 
@@ -52,27 +74,26 @@ fps during it.
 ## Packaging
 
 ```
-pnpm build
 cd scripts/desktop
 npm run pack        # out/videoskillet-0.0.0.AppImage
 npm run pack:dir    # out/linux-unpacked/videoskillet, quicker to iterate on
 ```
 
-electron-builder copies the repo's `dist/` into the app's resources, and
-`main.cjs` serves it from there when `app.isPackaged`. The AppImage is 150 MB,
-of which the build is 47 MB. It ran on the dev box with Chromium's sandbox on,
-at 48 fps with the mirror. The unpacked build stops at Chromium's SUID sandbox
-check unless `chrome-sandbox` is owned by root with mode 4755; `--no-sandbox`
-runs it for a local check. `package.json` › `build` also names the macOS and
-Windows targets, which have not been built.
+The package holds the shell and the icon, with no copy of the site. The AppImage
+is 124 MB, almost all of it Electron, and opens in 2.2 s. Maximum compression
+made it 99 MB but took minutes to open, so the build keeps the default. It ran
+on the dev box with Chromium's sandbox on, at 48 fps with the mirror. The
+unpacked build stops at Chromium's SUID sandbox check unless `chrome-sandbox` is
+owned by root with mode 4755; `--no-sandbox` runs it for a local check.
+`package.json` › `build` also names the macOS and Windows targets, which have
+not been built.
 
 ## Not tried yet
 
 - macOS and Windows, where Chromium composites WebGPU on the GPU and the mirror
   stays off
 - a macOS or Windows build, an icon set beyond the 512 px PNG, and signing
-- sign-in: Firebase Auth has no authorized domain for `app://videoskillet`
-- the service worker, which does not register on the `app` scheme and is not
-  needed with the build on disk
+- a sign-in all the way through Google's pages
+- auto-update for the shell (electron-updater with a GitHub release feed)
 - the NDI sender from the `spike-shell` branch, which would move to a utility
   process with context isolation on
