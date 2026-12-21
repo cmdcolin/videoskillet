@@ -97,25 +97,35 @@ const SCRAMBLED_RIG: Partial<Controls> = {
   scrambleMode: 0,
 }
 
-// The colour loop is off and the camera films the set hot, turned and pushed
-// in a little each lap, with the colour turned well up. Each lap smears the
-// picture's colours further round, and every hit moves the whole smear: the
-// kick punches in, sags the picture and floods it with colour, each hat kicks
-// the camera's turn, each acid note turns the tint, and the camera's zoom
-// climbs over two bars and lets go on the downbeat. The colour loop stays off
-// because a hit that moves the line timing would turn its late lines into
-// stripes.
+// A worn tape played into a set whose camera films it again. The colour loop
+// is off and the camera's trails sit low, so the subject stays clear between
+// hits under the tape's noise, ghost and head-switch hash. Every voice knocks
+// the signal: the kick punches in, sticks the tape's timebase so the top of
+// the frame tears, sags the picture sideways and floods the camera's trails,
+// each hat kicks the camera's turn, each acid note moves the field hold so the
+// frame rolls to a new place, and the camera's zoom climbs over two bars and
+// lets go on the downbeat. Every fault here is vertical or tape timing: a pin
+// on the line hold would shift each line's colour phase, and the camera's
+// trails would smear those lines into rainbow rows.
 const BURST_RIG: Partial<Controls> = {
   cfbMix: 0,
-  fbMix: 0.72,
-  fbGain: 1.02,
+  fbMix: 0.35,
+  fbGain: 0.85,
   fbZoom: 1.02,
   fbRotateDeg: 0.6,
   fbFocus: 0.9,
   fbBlack: 0.03,
-  chromaGain: 2.2,
-  crtSat: 1.6,
-  noiseIre: 0,
+  chromaGain: 1.4,
+  crtSat: 1.2,
+  crtGamma: 1.1,
+  tintDeg: 0,
+  noiseIre: 3,
+  chromaNoiseIre: 1,
+  colorUnderMix: 1,
+  headSwitchNoise: 1,
+  tbJitterNs: 40,
+  ghostGain: 0.2,
+  ghostDelayUs: 2.5,
   scramble: 0,
 }
 
@@ -130,10 +140,11 @@ export const PIN_PATCHES: readonly PinPatch[] = [
     name: 'Burst',
     pins: [
       'kick-punch',
-      'kick-colour',
+      'kick-tear',
       'kick-sag',
+      'kick-trails',
       'hat-turn',
-      'note-tint',
+      'note-field',
       'climb-zoom',
     ],
     rig: BURST_RIG,

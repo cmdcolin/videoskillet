@@ -244,6 +244,14 @@
           max: 4,
         },
         {
+          slug: 'trails',
+          name: 'Camera trails',
+          target: 'fbMix',
+          depth: 0.55,
+          min: 0,
+          max: 1,
+        },
+        {
           slug: 'punch',
           name: 'Punch in',
           target: 'crtZoom',
@@ -405,19 +413,28 @@
       // kick. A gated scrambler tears the frame the kick lands on.
       const SCRAMBLED_RIG = { scrambleMode: 0 }
 
-      // The colour loop off and the camera filming the set hot, turned and
-      // pushed in a little each lap, with the colour turned well up.
+      // A worn tape played into a set whose camera films it again, with the
+      // camera's trails low. The kick tears the tape, sags the picture and
+      // floods the trails, and each acid note rolls the frame.
       const BURST_RIG = {
         cfbMix: 0,
-        fbMix: 0.72,
-        fbGain: 1.02,
+        fbMix: 0.35,
+        fbGain: 0.85,
         fbZoom: 1.02,
         fbRotateDeg: 0.6,
         fbFocus: 0.9,
         fbBlack: 0.03,
-        chromaGain: 2.2,
-        crtSat: 1.6,
-        noiseIre: 0,
+        chromaGain: 1.4,
+        crtSat: 1.2,
+        crtGamma: 1.1,
+        tintDeg: 0,
+        noiseIre: 3,
+        chromaNoiseIre: 1,
+        colorUnderMix: 1,
+        headSwitchNoise: 1,
+        tbJitterNs: 40,
+        ghostGain: 0.2,
+        ghostDelayUs: 2.5,
         scramble: 0,
       }
 
@@ -483,10 +500,11 @@
           name: 'Burst',
           pins: [
             'kick-punch',
-            'kick-colour',
+            'kick-tear',
             'kick-sag',
+            'kick-trails',
             'hat-turn',
-            'note-tint',
+            'note-field',
             'climb-zoom',
           ],
           rig: BURST_RIG,
@@ -655,7 +673,10 @@
       // Where every knob a rig moves sits without one.
       const rest = engine.getControls()
       const offRig = Object.fromEntries(
-        Object.keys(ZEBRA_RIG).map(key => [key, rest[key]]),
+        PATCHES.flatMap(p => Object.keys(p.rig ?? {})).map(key => [
+          key,
+          rest[key],
+        ]),
       )
 
       let pins = [...START_PINS]

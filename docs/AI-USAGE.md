@@ -111,14 +111,16 @@ The agent has four ways to drive the tab:
   strikes the picture as the lab's own loops do, the clap is the backbeat that
   strikes the Envelope and Ring pins, the hats strike the Hat pins, and each
   acid note sets the Note pins to its pitch and holds it until the next note.
-  `pins.patch('burst')` turns the colour loop off and films the set through a
-  hot camera loop, so the kick punches the rainbow smear in and floods it with
-  colour, each hat kicks the camera's turn, each note turns the tint, and the
-  zoom climbs over two bars and lets go on the downbeat. `pins.patch('slant')`
-  puts the tune on horizontal hold, so the picture shears to a new angle on
-  every note, and `pins.patch('melody')` puts it on the tint. A patch on the Hat
-  or Note column starts the Steps loop when no sound is playing. The pin matrix
-  shows the pattern as a grid, and `beat=` in the address carries it.
+  `pins.patch('burst')` plays a worn tape into a set whose camera films it
+  again, with the camera's trails low so the subject stays clear between hits.
+  The kick punches in, tears the tape, sags the picture and floods the trails,
+  each hat kicks the camera's turn, each note rolls the frame to a new place,
+  and the zoom climbs over two bars and lets go on the downbeat.
+  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
+  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
+  A patch on the Hat or Note column starts the Steps loop when no sound is
+  playing. The pin matrix shows the pattern as a grid, and `beat=` in the
+  address carries it.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,

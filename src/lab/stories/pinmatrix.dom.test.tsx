@@ -230,13 +230,18 @@ describe('the pin matrix', () => {
     expect(routed(engine)).not.toContain('hit>tbStickNs')
   })
 
-  test('turns the colour loop off and the camera loop up under Burst', () => {
+  test('plays tape and hold faults from the beat under Burst', () => {
     const { engine } = open()
     fireEvent.keyDown(window, { key: '2' })
     expect(labApi.pins!.describe().rig).toBe('burst')
     expect(engine.getControls().cfbMix).toBe(0)
-    expect(engine.getControls().fbMix).toBe(0.72)
-    expect(routed(engine)).toContain('note>tintDeg')
+    expect(engine.getControls().fbMix).toBe(0.35)
+    expect(routed(engine)).toContain('hit>fbMix')
+    expect(routed(engine)).toContain('hit>tbStickNs')
+    expect(routed(engine)).toContain('note>vFreqHz')
+    // A pin on the line hold would smear rainbow rows through the trails.
+    expect(routed(engine)).not.toContain('note>hDetuneHz')
+    expect(routed(engine)).not.toContain('trig>hDetuneHz')
   })
 
   test('starts the fast techno under a patch on the kick', () => {

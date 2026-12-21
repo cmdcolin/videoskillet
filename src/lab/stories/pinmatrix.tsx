@@ -145,6 +145,8 @@ interface Destination {
 // lines moves the colour loop's return up or down the frame by whole lines,
 // Sound hue turns the colour with the sound's own waveform, and Enhancer
 // closes a loop round a video enhancer, which draws the picture in relief.
+// Camera trails mixes more of the camera's re-filmed picture into the set,
+// so a kick on it fills the frame with trails that fade by the next kick.
 // Copies works on a rig with a keyer filling from the frame store: its depth
 // is negative, so a pin takes the clip out of the fill and the store's copies
 // of the cutout stay for longer.
@@ -183,6 +185,13 @@ const DESTINATIONS: readonly Destination[] = [
     key: 'fbZoom',
     depth: 0.012,
     range: [0.2, 4],
+  },
+  {
+    slug: 'trails',
+    name: 'Camera trails',
+    key: 'fbMix',
+    depth: 0.55,
+    range: [0, 1],
   },
   {
     slug: 'punch',
