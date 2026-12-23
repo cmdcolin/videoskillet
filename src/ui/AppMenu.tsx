@@ -84,7 +84,7 @@ export function AppMenu(props: {
   onShowPalette: () => void
   // Absent where the panel it searches is not on this screen.
   onSearch?: () => void
-  // Signing in or out, as a row. Handed the menu's id, which the row closes.
+  // Signing out, as a row. Handed the menu's id, which the row closes.
   account: (menu: string) => ReactNode
   onShowAllSettings: () => void
   onShowAdvanced: () => void

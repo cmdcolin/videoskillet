@@ -1,7 +1,4 @@
 /* The account's row in the app menu. */
-.row {
-  display: grid;
-}
 
 /* Google's own photo, at the size of the glyphs beside it — round because that
    is the crop every other Google surface gives it, so it reads as the same
@@ -26,14 +23,4 @@
   background: var(--surface);
   color: var(--fg2);
   border: 1px solid var(--border-quiet);
-}
-
-.who {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 220px;
-  padding: 3px 9px;
-  color: var(--fg3);
-  font-size: var(--fs-sm);
 }

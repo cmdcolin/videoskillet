@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-import { Button } from './Button'
 import { ALL_SLIDERS, GROUPS } from './controls'
 import { cx } from './cx'
 import {
@@ -18,6 +17,7 @@ import {
 import styles from './MidiPanel.module.css'
 import { PanelSheet } from './PanelSheet'
 import { PRESETS, presetLabel, waitsForHit } from './presets'
+import ui from './ui.module.css'
 
 import type { ActionTarget, BindTarget, MidiStatus } from './midi'
 import type { useMidi } from './useMidi'
@@ -269,8 +269,9 @@ export function MidiButton(props: { midi: Midi; onOpen: () => void }) {
   const note = midiTabNote(midi.status, stranded)
 
   return (
-    <Button
+    <button
       className={cx(
+        ui.solid,
         stranded > 0
           ? styles.tabWaiting
           : midi.status === 'ready' && styles.tabOn,
@@ -288,7 +289,7 @@ export function MidiButton(props: { midi: Midi; onOpen: () => void }) {
     >
       midi
       {note === null ? null : <span className={styles.tabNote}>{note}</span>}
-    </Button>
+    </button>
   )
 }
 

@@ -3,8 +3,7 @@ import ui from './ui.module.css'
 
 import type { ButtonHTMLAttributes } from 'react'
 
-// The quiet outlined button that the masthead and the look bar wear. `icon`
-// squares it for a single glyph.
+// The quiet outlined button. `icon` squares it for a single glyph.
 export function Button(
   props: ButtonHTMLAttributes<HTMLButtonElement> & {
     variant?: 'outline' | 'icon'

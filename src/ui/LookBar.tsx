@@ -91,8 +91,6 @@ export function LookBar(props: {
   onUndo: () => void
   canRedo: boolean
   onRedo: () => void
-  // The app menu, which shares the last column with the board's.
-  menu: ReactNode
 }) {
   // Undo and redo are both always drawn, so no press reflows the row under the
   // pointer.
@@ -152,7 +150,6 @@ export function LookBar(props: {
           morphStore={props.morphStore}
           onStopMorph={props.onStopMorph}
         />
-        {props.menu}
       </div>
     </div>
   )

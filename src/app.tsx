@@ -11,10 +11,11 @@ import { createPortal } from 'react-dom'
 
 import styles from './app.module.css'
 import { DEFAULT_CONTROLS } from './core/controls'
+import { publicUrl } from './publicUrl'
 import { A_MODES, easyToRestore } from './sources/modes'
 import { poolCaption } from './sources/pools'
 import { AboutDialog } from './ui/AboutDialog'
-import { AccountRow } from './ui/Account'
+import { AccountRow, SignInButton } from './ui/Account'
 import { AdvancedDialog } from './ui/AdvancedDialog'
 import { AgentDialog } from './ui/AgentDialog'
 import { offStockKeys } from './ui/allSettings'
@@ -1593,9 +1594,7 @@ export function App() {
     account: (menu: string) => (
       <AccountRow
         user={profiles.user}
-        status={profiles.status}
         closes={menu}
-        onSignIn={profiles.signIn}
         onSignOut={profiles.signOut}
       />
     ),
@@ -1616,69 +1615,96 @@ export function App() {
 
   const panelBody = (
     <>
-      {/* The top row: everything that acts on the whole board, and the ≡. */}
+      {/* The app's own row: what it is, and what is not about the board. */}
       <div className={styles.titleRow}>
-        <LookBar
-          changes={menu => (
-            <ChangeList
-              sliders={edited}
-              closes={menu}
-              openStages={openStages}
-              onOpenGroup={nav.openAt}
-              showing={lookKeys !== null}
-              onToggleShowing={toggleLook}
-            />
+        <button
+          className={styles.brand}
+          onClick={() => setShowAbout(true)}
+          title="videoskillet — what is this?"
+        >
+          <img
+            className={styles.brandMark}
+            src={publicUrl('favicon.svg')}
+            alt=""
+          />
+          <span className={styles.wordmark}>videoskillet</span>
+        </button>
+        {showFps ? (
+          <FpsMonitor
+            store={eng.statsStore}
+            res={eng.res}
+            onHide={() => setShowFps(false)}
+          />
+        ) : null}
+        <div className={styles.chrome}>
+          {midiStatus === 'idle' ? null : (
+            <MidiButton midi={midi} onOpen={() => setOpenSheet('midi')} />
           )}
-          saved={
-            <SavedProfiles
-              anchor={BOARD_ANCHOR}
-              profiles={profiles.profiles}
-              suggestedName={suggestedProfileName}
-              status={profiles.status}
-              error={profiles.error}
-              onSignIn={profiles.signIn}
-              onSave={askSave}
-              onRecall={recallProfile}
-              onOpen={openProfile}
-              onDelete={profiles.deleteProfile}
-              onCopyLink={profile => copyQuery(profile.query)}
-              onWhy={() => setWhy({ pending: null })}
-            />
-          }
-          saveFlash={profiles.flash}
-          onSurprise={mix.surprise}
-          onMutate={mix.mutateLook}
-          onSurpriseOne={mix.surpriseOne}
-          onSpike={mix.spikeLook}
-          onCross={mix.crossLook}
-          drifting={drift.scopes.has(DRIFT_BOARD)}
-          onToggleDrift={toggleDrift}
-          driftMode={driftMode}
-          onPickDriftMode={pickDriftMode}
-          gated={modApi.stab.hz > 0}
-          onToggleStab={toggleStab}
-          // Whether the two audio followers are worth rolling: with nothing on
-          // the wire they are slots that will never move, which is the one way a
-          // roll can look like it did nothing. App is where that is known — the
-          // picker owns it, and the bay cannot see it.
-          onRollMotion={amount =>
-            rollMotion(amount, { audioLive: audio.active })
-          }
-          onShare={() => setShowShare(true)}
-          recording={capture.recording}
-          onStopRecording={capture.toggleRecord}
-          morphSeconds={morphSeconds}
-          onSetMorph={s => setMorphStored(String(s))}
-          morphStore={morphStore}
-          onStopMorph={stopMorph}
-          onReset={mix.reset}
-          canUndo={mix.canUndo}
-          onUndo={mix.undo}
-          canRedo={mix.canRedo}
-          onRedo={mix.redo}
-          menu={<AppMenu variant="masthead" {...menuProps} />}
-        />
+          <SignInButton
+            user={profiles.user}
+            status={profiles.status}
+            onSignIn={profiles.signIn}
+          />
+          <AppMenu variant="masthead" {...menuProps} />
+        </div>
       </div>
+      <LookBar
+        changes={menu => (
+          <ChangeList
+            sliders={edited}
+            closes={menu}
+            openStages={openStages}
+            onOpenGroup={nav.openAt}
+            showing={lookKeys !== null}
+            onToggleShowing={toggleLook}
+          />
+        )}
+        saved={
+          <SavedProfiles
+            anchor={BOARD_ANCHOR}
+            profiles={profiles.profiles}
+            suggestedName={suggestedProfileName}
+            status={profiles.status}
+            error={profiles.error}
+            onSignIn={profiles.signIn}
+            onSave={askSave}
+            onRecall={recallProfile}
+            onOpen={openProfile}
+            onDelete={profiles.deleteProfile}
+            onCopyLink={profile => copyQuery(profile.query)}
+            onWhy={() => setWhy({ pending: null })}
+          />
+        }
+        saveFlash={profiles.flash}
+        onSurprise={mix.surprise}
+        onMutate={mix.mutateLook}
+        onSurpriseOne={mix.surpriseOne}
+        onSpike={mix.spikeLook}
+        onCross={mix.crossLook}
+        drifting={drift.scopes.has(DRIFT_BOARD)}
+        onToggleDrift={toggleDrift}
+        driftMode={driftMode}
+        onPickDriftMode={pickDriftMode}
+        gated={modApi.stab.hz > 0}
+        onToggleStab={toggleStab}
+        // Whether the two audio followers are worth rolling: with nothing on
+        // the wire they are slots that will never move, which is the one way a
+        // roll can look like it did nothing. App is where that is known — the
+        // picker owns it, and the bay cannot see it.
+        onRollMotion={amount => rollMotion(amount, { audioLive: audio.active })}
+        onShare={() => setShowShare(true)}
+        recording={capture.recording}
+        onStopRecording={capture.toggleRecord}
+        morphSeconds={morphSeconds}
+        onSetMorph={s => setMorphStored(String(s))}
+        morphStore={morphStore}
+        onStopMorph={stopMorph}
+        onReset={mix.reset}
+        canUndo={mix.canUndo}
+        onUndo={mix.undo}
+        canRedo={mix.canRedo}
+        onRedo={mix.redo}
+      />
       {searching ? (
         <FilterBox
           inputRef={filterBox}
@@ -1696,18 +1722,6 @@ export function App() {
             setSearchOpen(false)
           }}
         />
-      ) : null}
-      {showFps || midiStatus !== 'idle' ? (
-        <div className={styles.readouts}>
-          {showFps ? (
-            <FpsMonitor
-              store={eng.statsStore}
-              res={eng.res}
-              onHide={() => setShowFps(false)}
-            />
-          ) : null}
-          <MidiButton midi={midi} onOpen={() => setOpenSheet('midi')} />
-        </div>
       ) : null}
 
       <SourceLine

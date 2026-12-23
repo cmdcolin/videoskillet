@@ -234,10 +234,31 @@
   margin: var(--space-2xs) 0 var(--space-xs);
 }
 /* CROSS_REPO_SYNC_END(masthead-title-row) */
-/* The fps readout and the midi button, while either is up. */
-.readouts {
+/* The colour-bars mark and the name, doubling as the way into About. */
+.brand {
+  composes: bare from './ui/ui.module.css';
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1;
+}
+.brandMark {
+  composes: appMark from './ui/ui.module.css';
+  width: 20px;
+  height: 20px;
+}
+.wordmark {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #f2f2f6;
+}
+.brand:hover .wordmark {
+  color: #fff;
+}
+.chrome {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-md);
-  margin-bottom: var(--space-xs);
+  gap: var(--space-xs);
+  margin-left: auto;
 }

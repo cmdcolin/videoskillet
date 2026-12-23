@@ -34,16 +34,12 @@ button.stopRec:hover:not(:disabled) {
 }
 /* The three columns of the A and B line under it (SourceLine.module.css), so the
    edges of the two rows meet: randomize over A, undo and redo over the fader,
-   the menus over B. The last one may grow, for the badges the ≡ can carry. */
+   board over B. */
 .columns {
   display: grid;
-  grid-template-columns:
-    minmax(0, 1fr) minmax(64px, 0.8fr)
-    minmax(max-content, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(64px, 0.8fr) minmax(0, 1fr);
   gap: var(--space-md);
-  flex: 1;
-  min-width: 0;
-  margin: 0;
+  margin: 0 0 var(--space-xs);
 }
 .columns > .group {
   flex-wrap: nowrap;

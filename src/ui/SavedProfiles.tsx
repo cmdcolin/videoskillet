@@ -19,7 +19,7 @@ import type { CloudStatus, LibraryError } from './useSavedProfiles'
 // The profile library: a row of the board menu that opens onto the list. A synth's
 // save and recall: presets are the app's catalog, and this list is yours.
 //
-// `AccountRow` in the app menu holds the sign-in, and this pane offers one too,
+// `SignInButton` in the logo row holds the sign-in, and this pane offers one too,
 // because a save needs somewhere to go. The board button reports how a save went.
 export function SavedProfiles(props: {
   // Where the pane opens: the board button, over the menu that opened it.
