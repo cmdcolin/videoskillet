@@ -173,8 +173,8 @@ const PATCHES: readonly Patch[] = [
     x: {
       key: 'busSound',
       slot: 1,
-      low: 'follows the picture',
-      high: 'follows the sound',
+      low: 'by picture',
+      high: 'by sound',
       min: 0,
       max: 1,
       step: 0.01,
