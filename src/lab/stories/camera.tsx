@@ -502,6 +502,9 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
           }}
         />
       ) : null}
+      <p className={styles.stickHint}>
+        Drag the picture to aim the camera. Pinch or scroll to zoom.
+      </p>
       <HeadDrawing engine={engine} />
     </div>
   )

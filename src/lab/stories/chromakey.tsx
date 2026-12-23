@@ -487,6 +487,9 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
           return { ...controls, bHPosUs, bVPosLines }
         }}
       >
+        <p className={styles.stickHint}>
+          Drag the picture to move B. Double-click to centre it.
+        </p>
         <PatchBench>
           {patchBench => (
             <DeckBChoice
@@ -540,6 +543,10 @@ const ACTIVE_LINES = 480
 // Dragging the picture turns the genlock's H and V phase, so deck B and its key
 // move together across the house raster and the frame store keeps every place
 // the dancer has been. A double click brings deck B home.
+// One press of an arrow key moves deck B this far.
+const NUDGE_US = 1
+const NUDGE_LINES = 6
+
 export function ChromakeyStage({ engine }: StoryProps) {
   const held = useRef<{ x: number; y: number; h: number; v: number } | null>(
     null,
@@ -549,7 +556,22 @@ export function ChromakeyStage({ engine }: StoryProps) {
   return (
     <div
       className={styles.dragStage}
+      role="application"
+      aria-roledescription="deck B"
       aria-label="Drag deck B"
+      tabIndex={0}
+      onKeyDown={e => {
+        const d = {
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+        }[e.key]
+        if (d === undefined) return
+        e.preventDefault()
+        const { bHPosUs, bVPosLines } = engine.getControls()
+        place(bHPosUs + d[0]! * NUDGE_US, bVPosLines + d[1]! * NUDGE_LINES)
+      }}
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId)
         const { bHPosUs, bVPosLines } = engine.getControls()
