@@ -233,7 +233,7 @@ const PATCHES: readonly Patch[] = [
         crtSat: 1.3,
       },
       mod: [
-        wobble(1, 'audioIre', 'hit', 1, 0.8, [0, 150]),
+        wobble(1, 'audioIre', 'hit', 1, 0.4, [0, 150]),
         wobble(2, 'hvSagUs', 'hit', 1, 0.13, [-100, 100]),
       ],
     },
