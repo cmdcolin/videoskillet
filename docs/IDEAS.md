@@ -13,6 +13,7 @@ The lab became one session in d4655334: each experiment edits one board, and
 deck B and the drums belong to the page. Since 996832cd each experiment writes
 only the controls it lists in `owns` (`src/lab/stories/index.ts`) and, when it
 opens again, puts back only its `needs`. The address carries the whole session.
+A panel that opens again reads its knobs from the board (`src/lab/reopened.ts`).
 These are the gaps left.
 
 - **Stacked experiments may still wash out.** Before 996832cd, feedback's
@@ -21,25 +22,9 @@ These are the gaps left.
   `owns` and `needs` replaced the name-prefix filter. Stack the two over another
   experiment, measure saturation with `scripts/colourcheck.mjs`, and add to
   `needs` or retune the two starting settings if it still greys.
-- **The frame store has one owner at a time.** Video feedback, the dirty mixer,
-  the joystick and the chroma key's ghosts all run through `cfb*`. The
-  experiment that set it up last holds it; the chroma key lights no patch while
-  another loop runs there, and a patch takes the store back. The other
-  experiments do not show it yet.
-- **Only drawing experiments show the board on reopening.** `DrawingBench`
-  starts from the live board when an experiment opens again. The feedback,
-  enhancer, joystick and audio panels show their remembered settings, which go
-  stale if another experiment changed a control they share.
-- **"Open in the app" leaves things behind.** It carries the controls and the
-  modulation (`labmod=`, read by `src/ui/labMod.ts`). It drops deck B, the drum
-  beat, the source picture, and any routing on a control the app has no slider
-  for.
 - **Nobody has measured a full setup.** Measure the frame rate with four or five
   experiments stacked, and try the lab on a phone. Dragging the keyed dancer may
   block scrolling when a finger lands on the TV.
-- **The app does not point back.** The app's demos dialog could open the
-  matching lab experiment, so the lab is reachable from inside the app as well
-  as from its menu.
 - **Nobody has announced it.** A short post leads with one clip of a setup built
   across three experiments and then opened in the app. Recording that clip
   uploads it to the public bucket, so it waits for a go-ahead.
