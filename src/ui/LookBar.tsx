@@ -18,14 +18,11 @@ import type { ReactNode } from 'react'
 // What the board menu, and the saved presets it opens, hang off.
 export const BOARD_ANCHOR = '--board-menu'
 
-// The verbs that act on the whole board, in one row under the masthead: roll a
-// new one, compare it with the clean signal, and walk back and forth. Anything
+// The verbs that act on the whole board, in the panel's top row: roll a new one,
+// and walk back and forth. Anything
 // done once in a while (share, save, reset, how changes arrive, the list of what
 // moved) is in the board menu at the end of the row.
 export function LookBar(props: {
-  comparing: boolean
-  onStartCompare: () => void
-  onEndCompare: () => void
   onSurprise: () => void
   onMutate: (amount: MutateAmount) => void
   // The third roll, and the only one that leaves every resting value alone: it
@@ -93,10 +90,10 @@ export function LookBar(props: {
   canRedo: boolean
   onRedo: () => void
 }) {
-  // Undo and redo are both always drawn, and compare keeps its word while it is
-  // held, so no press reflows the row under the pointer.
+  // Undo and redo are both always drawn, so no press reflows the row under the
+  // pointer.
   return (
-    <div className={styles.bar}>
+    <div className={cx(styles.bar, styles.grow)}>
       <div className={styles.group}>
         <Rolls
           onSurprise={props.onSurprise}
@@ -112,32 +109,10 @@ export function LookBar(props: {
           gated={props.gated}
           onToggleStab={props.onToggleStab}
         />
-        {/* Held, not clicked: press and the picture goes to stock, release and
-            it comes back. */}
-        <button
-          className={cx(styles.btn, props.comparing && styles.btnShown)}
-          aria-pressed={props.comparing}
-          onPointerDown={() => props.onStartCompare()}
-          onPointerUp={() => props.onEndCompare()}
-          onPointerLeave={() => props.onEndCompare()}
-          onKeyDown={e => {
-            if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
-              e.preventDefault()
-              props.onStartCompare()
-            }
-          }}
-          onKeyUp={e => {
-            if (e.key === ' ' || e.key === 'Enter') props.onEndCompare()
-          }}
-          onBlur={() => props.comparing && props.onEndCompare()}
-          title="hold to preview the clean signal, release to return (or hold C)"
-        >
-          compare
-        </button>
       </div>
       <div className={cx(styles.group, styles.history)}>
         <button
-          className={cx(styles.btn, !props.canUndo && styles.btnOff)}
+          className={styles.btn}
           onClick={() => props.onUndo()}
           disabled={!props.canUndo}
           aria-label="undo"
@@ -146,7 +121,7 @@ export function LookBar(props: {
           ↶
         </button>
         <button
-          className={cx(styles.btn, !props.canRedo && styles.btnOff)}
+          className={styles.btn}
           onClick={() => props.onRedo()}
           disabled={!props.canRedo}
           aria-label="redo"
@@ -169,6 +144,37 @@ export function LookBar(props: {
         />
       </div>
     </div>
+  )
+}
+
+// Held, not clicked: press and the picture goes to stock, release and it comes
+// back. It keeps its word while it is held, so nothing moves under the pointer.
+export function CompareButton(props: {
+  comparing: boolean
+  onStart: () => void
+  onEnd: () => void
+}) {
+  return (
+    <button
+      className={cx(styles.btn, props.comparing && styles.btnShown)}
+      aria-pressed={props.comparing}
+      onPointerDown={() => props.onStart()}
+      onPointerUp={() => props.onEnd()}
+      onPointerLeave={() => props.onEnd()}
+      onKeyDown={e => {
+        if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+          e.preventDefault()
+          props.onStart()
+        }
+      }}
+      onKeyUp={e => {
+        if (e.key === ' ' || e.key === 'Enter') props.onEnd()
+      }}
+      onBlur={() => props.comparing && props.onEnd()}
+      title="hold to preview the clean signal, release to return (or hold C)"
+    >
+      compare
+    </button>
   )
 }
 
@@ -369,7 +375,7 @@ function Rolls(props: {
         className={cx(
           styles.btn,
           styles.pairLeft,
-          props.drifting && styles.btnOn,
+          props.drifting ? styles.btnOn : styles.btnMain,
         )}
         onClick={e =>
           props.drifting
@@ -385,7 +391,12 @@ function Rolls(props: {
         trigger={attrs => (
           <button
             {...attrs}
-            className={cx(styles.btn, styles.pairRight, styles.caret)}
+            className={cx(
+              styles.btn,
+              styles.btnMain,
+              styles.pairRight,
+              styles.caret,
+            )}
             aria-label="pick a kind of roll"
             title="the other kinds of roll, which stay on the button once picked, and the ways to let the board play by itself"
           >

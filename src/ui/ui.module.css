@@ -329,15 +329,60 @@ button.filledChosen:hover:not(:disabled) {
   );
   touch-action: pan-y pinch-zoom;
 }
-/* The chosen preset, in the grey of every other choice. The fill stays free to
-   say how much of it is in the mix. */
+/* The chosen preset, whole and untouched since: green like anything else that is
+   on. One mixed in partly keeps the darker fill above, up to its weight. */
 button.presetOn {
-  --chip-bg: var(--chosen-bg);
-  color: var(--fg);
-  border-color: var(--fg3);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
+  border-color: var(--ctl-on-bg);
 }
 .presetBtn:hover {
   cursor: ew-resize;
+}
+
+/* The sidebar's buttons: the outline's box with a fill and bright type, so a
+   button reads as one at rest. Green is whatever is on, and the pale one is the
+   action the row leads with. The outline kind stays for quieter places. */
+.solid {
+  composes: outline;
+  background: #2b2b36;
+  color: var(--fg);
+  border-color: #454554;
+}
+@media (hover: hover) {
+  .solid:hover:not(:disabled) {
+    background: #373744;
+    border-color: var(--border-hover);
+  }
+}
+.solid:disabled {
+  background: #1c1c23;
+  color: #6a6a78;
+  border-color: #2c2c36;
+}
+button.solidOn,
+button.solidOn:hover:not(:disabled) {
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
+  border-color: var(--ctl-on-bg);
+}
+button.solidMain {
+  background: #d9d9e4;
+  color: #15151a;
+  border-color: #d9d9e4;
+  font-weight: 600;
+}
+@media (hover: hover) {
+  button.solidMain:hover:not(:disabled) {
+    background: #fff;
+    color: #15151a;
+    border-color: #fff;
+  }
+}
+.solidIcon {
+  composes: solid;
+  width: var(--ctl-h);
+  padding: 0;
 }
 
 /* CROSS_REPO_SYNC(outline-states) */

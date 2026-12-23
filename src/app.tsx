@@ -15,7 +15,7 @@ import { publicUrl } from './publicUrl'
 import { A_MODES, easyToRestore } from './sources/modes'
 import { poolCaption } from './sources/pools'
 import { AboutDialog } from './ui/AboutDialog'
-import { Account } from './ui/Account'
+import { AccountRow } from './ui/Account'
 import { AdvancedDialog } from './ui/AdvancedDialog'
 import { AgentDialog } from './ui/AgentDialog'
 import { offStockKeys } from './ui/allSettings'
@@ -24,7 +24,6 @@ import { AppMenu, ShowMenuButton, ShowSidebarButton } from './ui/AppMenu'
 import { AudioHint, AudioInput, SoundOut } from './ui/AudioInput'
 import { boardControls, boardQuery } from './ui/boardText'
 import { BoardTextSheet } from './ui/BoardTextSheet'
-import { Button } from './ui/Button'
 import { CaptionContext } from './ui/CaptionContext'
 import { ChangeList } from './ui/ChangeList'
 import { ClipLibraryDialog } from './ui/ClipLibraryDialog'
@@ -65,7 +64,7 @@ import { FilterContext, filterActive, sliderMatches } from './ui/filter'
 import { FilterBox } from './ui/FilterBox'
 import { FpsMonitor } from './ui/FpsMonitor'
 import { labNotice } from './ui/labMod'
-import { BOARD_ANCHOR, LookBar } from './ui/LookBar'
+import { BOARD_ANCHOR, CompareButton, LookBar } from './ui/LookBar'
 import { MediaBrowserDialog } from './ui/MediaBrowserDialog'
 import { MenuRow } from './ui/MenuRow'
 import { MidiPanel } from './ui/MidiPanel'
@@ -532,8 +531,8 @@ export function App() {
     showMoving,
     toggleLook,
   } = usePanelFilter(offStock.sliders)
-  // Whether the masthead is showing the filter box rather than the wordmark.
-  // Held open by a live query as well as by the ⌕, so the box can't disappear
+  // Whether the filter box is up, under the top row. Held open by a live query
+  // as well as by the press that opened it, so the box can't disappear
   // out from under a filter that is still narrowing the panel — which is what
   // a bare `searchOpen` did the moment anything else took focus.
   const [searchOpen, setSearchOpen] = useState(false)
@@ -1587,6 +1586,16 @@ export function App() {
     showFps,
     onToggleFps: () => setShowFps(!showFps),
     onShowPalette: () => setShowPalette(true),
+    onSearch: openSearch,
+    account: (menu: string) => (
+      <AccountRow
+        user={profiles.user}
+        status={profiles.status}
+        closes={menu}
+        onSignIn={profiles.signIn}
+        onSignOut={profiles.signOut}
+      />
+    ),
     onShowAllSettings: openAll,
     onShowAdvanced: () => setShowAdvanced(true),
     onShowAbout: () => setShowAbout(true),
@@ -1604,80 +1613,117 @@ export function App() {
 
   const panelBody = (
     <>
-      {/* The masthead carries the app's chrome — the brand, the filter and
-          the ☰ — and while a query is live it carries the filter alone: the
-          wordmark is the one thing on screen nobody needs to read twice, so it
-          is what gives up its width. */}
-      <div className={styles.titleRow}>
-        {searching ? null : (
-          <button
-            className={styles.brand}
-            onClick={() => setShowAbout(true)}
-            title={`videoskillet ${versionLabel} (${gitSha}) — what is this?`}
-            aria-label="videoskillet — what is this?"
-          >
-            <img
-              className={styles.brandMark}
-              src={publicUrl('favicon.svg')}
-              alt=""
+      {/* The top row: the app's mark, everything that acts on the whole board, and
+          the ≡. The mark gives up its width first when a badge widens the ≡. */}
+      <div className={cx(styles.titleRow, styles.topRow)}>
+        <button
+          className={styles.brand}
+          onClick={() => setShowAbout(true)}
+          title={`videoskillet ${versionLabel} (${gitSha}) — what is this?`}
+          aria-label="videoskillet — what is this?"
+        >
+          <img
+            className={styles.brandMark}
+            src={publicUrl('favicon.svg')}
+            alt=""
+          />
+        </button>
+        <LookBar
+          changes={menu => (
+            <ChangeList
+              sliders={edited}
+              closes={menu}
+              openStages={openStages}
+              onOpenGroup={nav.openAt}
+              showing={lookKeys !== null}
+              onToggleShowing={toggleLook}
             />
-            <span className={styles.wordmark}>videoskillet</span>
-            <span className={styles.brandVersion}>{versionLabel}</span>
-          </button>
-        )}
-        {/* Sits in the masthead rather than over the bottom-left of the
-            picture, which is the one surface meant to stay clear. */}
-        {showFps ? (
-          <FpsMonitor
-            store={eng.statsStore}
-            res={eng.res}
-            onHide={() => setShowFps(false)}
-          />
-        ) : null}
-        {searching ? (
-          <FilterBox
-            inputRef={filterBox}
-            text={filter}
-            moving={query.moving}
-            look={query.look !== null}
-            // Not when the look bar's phone toggle opened it, where focus would
-            // put a keyboard over the rows it just asked for.
-            autoFocus={lookKeys === null}
-            onText={setFilter}
-            onToggleMoving={toggleMoving}
-            onToggleLook={toggleLook}
-            onClear={() => {
-              clearFilter()
-              setSearchOpen(false)
-            }}
-          />
-        ) : null}
-        <div className={styles.chrome}>
-          {searching ? null : (
-            <Button
-              variant="icon"
-              title="filter the controls (/) — artifact words work: rainbow, ghost, tear, roll (⌘K jumps to one by name)"
-              aria-label="filter the controls"
-              onClick={openSearch}
-            >
-              ⌕
-            </Button>
           )}
+          saved={
+            <SavedProfiles
+              anchor={BOARD_ANCHOR}
+              profiles={profiles.profiles}
+              suggestedName={suggestedProfileName}
+              status={profiles.status}
+              error={profiles.error}
+              onSignIn={profiles.signIn}
+              onSave={askSave}
+              onRecall={recallProfile}
+              onOpen={openProfile}
+              onDelete={profiles.deleteProfile}
+              onCopyLink={profile => copyQuery(profile.query)}
+              onWhy={() => setWhy({ pending: null })}
+            />
+          }
+          saveFlash={profiles.flash}
+          onSurprise={mix.surprise}
+          onMutate={mix.mutateLook}
+          onSurpriseOne={mix.surpriseOne}
+          onSpike={mix.spikeLook}
+          onCross={mix.crossLook}
+          drifting={drift.scopes.has(DRIFT_BOARD)}
+          onToggleDrift={toggleDrift}
+          driftMode={driftMode}
+          onPickDriftMode={pickDriftMode}
+          gated={modApi.stab.hz > 0}
+          onToggleStab={toggleStab}
+          // Whether the two audio followers are worth rolling: with nothing on
+          // the wire they are slots that will never move, which is the one way a
+          // roll can look like it did nothing. App is where that is known — the
+          // picker owns it, and the bay cannot see it.
+          onRollMotion={amount =>
+            rollMotion(amount, { audioLive: audio.active })
+          }
+          onShare={() => setShowShare(true)}
+          recording={capture.recording}
+          onStopRecording={capture.toggleRecord}
+          morphSeconds={morphSeconds}
+          onSetMorph={s => setMorphStored(String(s))}
+          morphStore={morphStore}
+          onStopMorph={stopMorph}
+          onReset={mix.reset}
+          canUndo={mix.canUndo}
+          onUndo={mix.undo}
+          canRedo={mix.canRedo}
+          onRedo={mix.redo}
+        />
+        <AppMenu variant="masthead" {...menuProps} />
+      </div>
+      {searching ? (
+        <FilterBox
+          inputRef={filterBox}
+          text={filter}
+          moving={query.moving}
+          look={query.look !== null}
+          // Not when the look bar's phone toggle opened it, where focus would
+          // put a keyboard over the rows it just asked for.
+          autoFocus={lookKeys === null}
+          onText={setFilter}
+          onToggleMoving={toggleMoving}
+          onToggleLook={toggleLook}
+          onClear={() => {
+            clearFilter()
+            setSearchOpen(false)
+          }}
+        />
+      ) : null}
+      {showFps || showMidi || midiStatus !== 'idle' ? (
+        <div className={styles.readouts}>
+          {showFps ? (
+            <FpsMonitor
+              store={eng.statsStore}
+              res={eng.res}
+              onHide={() => setShowFps(false)}
+            />
+          ) : null}
           <MidiPanel
             midi={midi}
             open={showMidi}
             onToggle={() => setShowMidi(o => !o)}
             onClose={() => setShowMidi(false)}
           />
-          <Account
-            user={profiles.user}
-            status={profiles.status}
-            onSignIn={profiles.signIn}
-            onSignOut={profiles.signOut}
-          />
-          <AppMenu variant="masthead" {...menuProps} />
         </div>
-      </div>
+      ) : null}
 
       <SourceLine
         a={eng.a}
@@ -1701,68 +1747,6 @@ export function App() {
           writeControls({ ...before, ...patch })
         }}
         onSettings={() => nav.jumpPhase(SOUND_STAGE)}
-      />
-      {/* Acts on the whole board, so it sits above the sections rather than
-          inside any one of them — and stays reachable with Presets folded. */}
-      <LookBar
-        changes={menu => (
-          <ChangeList
-            sliders={edited}
-            closes={menu}
-            openStages={openStages}
-            onOpenGroup={nav.openAt}
-            showing={lookKeys !== null}
-            onToggleShowing={toggleLook}
-          />
-        )}
-        saved={
-          <SavedProfiles
-            anchor={BOARD_ANCHOR}
-            profiles={profiles.profiles}
-            suggestedName={suggestedProfileName}
-            status={profiles.status}
-            error={profiles.error}
-            onSignIn={profiles.signIn}
-            onSave={askSave}
-            onRecall={recallProfile}
-            onOpen={openProfile}
-            onDelete={profiles.deleteProfile}
-            onCopyLink={profile => copyQuery(profile.query)}
-            onWhy={() => setWhy({ pending: null })}
-          />
-        }
-        saveFlash={profiles.flash}
-        comparing={comparing}
-        onStartCompare={startCompare}
-        onEndCompare={endCompare}
-        onSurprise={mix.surprise}
-        onMutate={mix.mutateLook}
-        onSurpriseOne={mix.surpriseOne}
-        onSpike={mix.spikeLook}
-        onCross={mix.crossLook}
-        drifting={drift.scopes.has(DRIFT_BOARD)}
-        onToggleDrift={toggleDrift}
-        driftMode={driftMode}
-        onPickDriftMode={pickDriftMode}
-        gated={modApi.stab.hz > 0}
-        onToggleStab={toggleStab}
-        // Whether the two audio followers are worth rolling: with nothing on
-        // the wire they are slots that will never move, which is the one way a
-        // roll can look like it did nothing. App is where that is known — the
-        // picker owns it, and the bay cannot see it.
-        onRollMotion={amount => rollMotion(amount, { audioLive: audio.active })}
-        onShare={() => setShowShare(true)}
-        recording={capture.recording}
-        onStopRecording={capture.toggleRecord}
-        morphSeconds={morphSeconds}
-        onSetMorph={s => setMorphStored(String(s))}
-        morphStore={morphStore}
-        onStopMorph={stopMorph}
-        onReset={mix.reset}
-        canUndo={mix.canUndo}
-        onUndo={mix.undo}
-        canRedo={mix.canRedo}
-        onRedo={mix.redo}
       />
 
       {/* The catalog. Under a live filter the presets the query names take
@@ -1794,6 +1778,13 @@ export function App() {
           onMixStart={mix.startMix}
           onMix={mix.setPresetWeight}
           onOpenDemo={link => applyBoard(link, next => landLook(next))}
+          compare={
+            <CompareButton
+              comparing={comparing}
+              onStart={startCompare}
+              onEnd={endCompare}
+            />
+          }
         />
       )}
 

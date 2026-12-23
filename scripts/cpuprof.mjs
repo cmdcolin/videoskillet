@@ -104,14 +104,11 @@ try {
 
   // Every stage unfolded, which is what a live filter query does (app.tsx's
   // `expandAll`). The one interaction here that cannot go in through the query
-  // string, so the ⌕ is pressed and a query typed — and the box only exists
-  // once the ⌕ has mounted it, so the press is not optional.
+  // string, so `/` is pressed and a query typed — and the box only exists
+  // once `/` has mounted it, so the press is not optional.
   if (scenario === 'allrows' || scenario === 'drag') {
-    const opener = await page.$('button[aria-label="filter the controls"]')
-    if (opener) {
-      await opener.click()
-      await new Promise(r => setTimeout(r, 400))
-    }
+    await page.keyboard.press('/')
+    await new Promise(r => setTimeout(r, 400))
     const box = await page.$('input[placeholder*="rainbow"]')
     if (box) {
       await box.click()

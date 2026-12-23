@@ -1,13 +1,13 @@
-/* The control filter, in the masthead. Opened from the ⌕, it takes the width
-   the wordmark was holding, and the brand steps aside while a query is live.
-   It sits inline and not in a popover, because it narrows the result set below
-   it and a popover would cover that. */
+/* The control filter, on a row of its own under the top one while it is up. It
+   sits inline and not in a popover, because it narrows the result set below it
+   and a popover would cover that. */
 .box {
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--space-xs);
+  margin: var(--space-sm) 0;
 }
 .input {
   width: 100%;

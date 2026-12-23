@@ -412,7 +412,7 @@ const before = (await controlsOf()).phosphor
 // none: it prints ok all the way down and then dies of something unrelated.
 await page.evaluate(() => {
   ;[...document.querySelectorAll('button')]
-    .find(b => b.getAttribute('aria-label') === 'filter the controls')
+    .find(b => b.title.startsWith('filter the controls'))
     ?.click()
 })
 await new Promise(r => setTimeout(r, 300))

@@ -16,18 +16,22 @@
 }
 /* CROSS_REPO_SYNC_END(look-bar-rows) */
 .btn {
-  composes: outline from './ui.module.css';
+  composes: solid from './ui.module.css';
 }
 .btnOn {
-  composes: outlineOn from './ui.module.css';
+  composes: solidOn from './ui.module.css';
 }
+/* Compare, while it is held down. */
 .btnShown {
   composes: outlineChosen from './ui.module.css';
 }
-button.btnOff {
-  color: #55555f;
-  border-color: var(--border-faint);
-  cursor: default;
+.btnMain {
+  composes: solidMain from './ui.module.css';
+}
+/* The bar takes what the logo and the menu beside it leave. */
+.grow {
+  flex: 1 1 auto;
+  margin: 0;
 }
 /* The rolls read as one widget rather than a word and a separate arrow: no
    gap, a shared edge, and only the outer corners rounded. The join costs the

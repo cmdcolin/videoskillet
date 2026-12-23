@@ -19,7 +19,7 @@
 }
 
 .headerBtn {
-  composes: outline from './ui.module.css';
+  composes: solid from './ui.module.css';
 }
 .moreBtn {
   composes: bare from './ui.module.css';
@@ -228,7 +228,7 @@ div.viewSwitch button {
 }
 
 .favBtn {
-  composes: outline from './ui.module.css';
+  composes: solid from './ui.module.css';
   margin: var(--space-2xs) 0 var(--space-xs);
 }
 .favBtnOn {

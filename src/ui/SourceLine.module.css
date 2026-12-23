@@ -11,7 +11,7 @@
   gap: var(--space-md);
 }
 .pick {
-  composes: outline from './ui.module.css';
+  composes: solid from './ui.module.css';
   min-width: 0;
   justify-content: flex-start;
 }
@@ -63,26 +63,14 @@
 /* A mix mode is a segment in the bar's own size: the A and B menus, the sound
    menu and the buttons under it are --fs type in a --ctl-h box. */
 .mode {
-  composes: bare from './ui.module.css';
+  composes: solid from './ui.module.css';
   flex: 1 1 auto;
   min-width: 0;
   min-height: var(--ctl-h);
   padding: 0 var(--space-xs);
-  border: 1px solid var(--border-quiet);
-  border-radius: var(--ctl-radius);
-  color: var(--fg3);
-  font-size: var(--fs);
-  line-height: var(--btn-lh);
 }
-.mode:hover {
-  border-color: var(--border-hover);
-  color: var(--fg);
-}
-.modeOn,
-.modeOn:hover {
-  border-color: var(--border-quiet);
-  background: var(--chosen-bg);
-  color: var(--fg);
+.modeOn {
+  composes: solidOn from './ui.module.css';
 }
 
 .list {

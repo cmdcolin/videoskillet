@@ -234,12 +234,24 @@
   margin: var(--space-2xs) 0 var(--space-xs);
 }
 /* CROSS_REPO_SYNC_END(masthead-title-row) */
-/* color-bars glyph + wordmark + version, doubling as the help trigger */
+.topRow {
+  gap: var(--space-sm);
+}
+/* The fps readout and the midi button, while either is up. */
+.readouts {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xs);
+}
+/* The color-bars mark, doubling as the help trigger. It gives up its width
+   before the buttons beside it wrap. */
 .brand {
   composes: bare from './ui/ui.module.css';
   display: inline-flex;
-  align-items: center;
-  gap: 7px;
+  flex: 0 1000000 auto;
+  min-width: 0;
+  overflow: hidden;
   line-height: 1;
 }
 .brandMark {
@@ -247,32 +259,3 @@
   width: 20px;
   height: 20px;
 }
-/* CROSS_REPO_SYNC(masthead-brand) */
-.wordmark {
-  font-size: var(--fs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: #f2f2f6;
-}
-.brand:hover .wordmark {
-  color: #fff;
-}
-.brandVersion {
-  font-size: var(--fs-2xs);
-  font-weight: 400;
-  letter-spacing: var(--caps-track);
-  color: #ffffff70;
-  align-self: flex-end;
-}
-
-/* The masthead's right end: the pointer tool, the ⌕, the account and the ⋮,
-   held together against the edge whether or not the fps readout is up between
-   them and the wordmark. */
-.chrome {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-left: auto;
-}
-/* CROSS_REPO_SYNC_END(masthead-brand) */

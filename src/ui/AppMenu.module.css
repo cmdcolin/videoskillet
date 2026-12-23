@@ -3,7 +3,7 @@
    items.
 
    The menu box itself is Popover.module.css and the masthead trigger's box is
-   `ui.outlineIcon` — the same square as the ⌕ and the pointer tool beside it.
+   `ui.solidIcon`.
    What is here is everything neither of those has an opinion about. */
 
 /* Over the picture: fullscreen and the popout, where the masthead is off this
@@ -33,11 +33,11 @@
   opacity: 1;
 }
 
-/* The masthead trigger once it has a badge to carry. `ui.outlineIcon` is a 22px
+/* The masthead trigger once it has a badge to carry. `ui.solidIcon` is a 22px
    square, and that fixed width is what makes the three chrome buttons read as
    one row, so a badge has to buy the width back here.
 
-   The selector carries the element on purpose: .outlineIcon is unlayered, so one
+   The selector carries the element on purpose: .solidIcon is unlayered, so one
    class against one class would be settled by whichever stylesheet the bundler
    emitted second — the tie @layer prim exists to avoid for the primitives that
    have one. */

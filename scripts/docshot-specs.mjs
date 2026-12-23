@@ -192,19 +192,19 @@ export const SPECS = [
   // shortlist under them and the handle to the other hundred. The guide opens
   // on a page of prose about chips, rolls and a ▾ that holds three more of
   // them, and none of those shapes is guessable from the words — where the
-  // catalog stops and the board begins least of all. Bounded by `compare`
+  // catalog stops and the board begins least of all. Bounded by `random stack`
   // rather than by the row it starts, because CSS modules hash the row's class
   // to `_bar_…` and the strip tray at the foot of the window answers to that
   // too — from the panel's first button down to the foot of Presets is the
   // same rectangle and cannot land on the wrong one. No pad, unlike the map
-  // below: the masthead sits a few pixels over `compare`, and any margin at all
+  // below: the masthead sits at the top of the panel, and any margin at all
   // takes a sliced-off row of `sign in` and the menu glyph with the crop.
   {
     ...WINDOW,
     format: 'png',
     name: 'presets',
     params: WILD,
-    crop: { union: [{ text: 'compare' }, { section: 'Presets' }], pad: 0 },
+    crop: { union: [{ text: 'random stack' }, { section: 'Presets' }], pad: 0 },
   },
   // The rundown with a few rows standing in it, cropped to the tray. The user
   // guide's strip section names a card's parts one after another — the kind

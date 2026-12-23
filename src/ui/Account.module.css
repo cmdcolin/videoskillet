@@ -1,22 +1,6 @@
-/* The account control in the masthead, and the menu it opens. The signed-out
-   button is `ui.outline`. */
-
-/* Round and photo-sized — once you are signed in the photo is the label. The
-   button drops the square's fill and border, because a box drawn around a
-   circular photo reads as a second control behind it. */
-.acctBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  padding: 0;
-  background: none;
-  border: 1px solid transparent;
-  border-radius: 50%;
-}
-
-.acctBtn:hover {
-  border-color: var(--fg4);
+/* The account's row in the app menu. */
+.row {
+  display: grid;
 }
 
 /* Google's own photo, at the size of the glyphs beside it — round because that
@@ -44,8 +28,6 @@
   border: 1px solid var(--border-quiet);
 }
 
-/* The name at the head of the menu, so the photo has a name under it. Plain
-   text, because pressing it would do nothing. */
 .who {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -54,11 +36,4 @@
   padding: 3px 9px;
   color: var(--fg3);
   font-size: var(--fs-sm);
-}
-
-@media (pointer: coarse) {
-  .acctBtn {
-    min-width: 30px;
-    min-height: 30px;
-  }
 }

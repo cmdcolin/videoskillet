@@ -26,7 +26,7 @@ import { useRecentPresets } from './useRecentPresets'
 
 import type { Controls } from '../core/controls'
 import type { PresetDef, PresetWeights } from './presets'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 const PRESET_GROUPS = groupPresets(PRESETS)
 
@@ -503,6 +503,9 @@ export function PresetsSection(props: {
   onMixStart: () => void
   onMix: (name: string, w: number) => void
   onOpenDemo: (query: string) => void
+  // Hold to see the clean signal, at the end of the heading, where it stays
+  // reachable with the section folded.
+  compare: ReactNode
 }) {
   const [showHelp, setShowHelp] = useState(false)
   const [showDemos, setShowDemos] = useState(false)
@@ -523,33 +526,36 @@ export function PresetsSection(props: {
               ? undefined
               : `from "${presetLabelFor(props.lastPreset)}"`
         }
-        help={({ open }) =>
-          showAll && open ? (
-            <>
-              <button
-                className={styles.headerBtn}
-                title="fold the catalog back to your shortlist"
-                onClick={() => setShowAll(false)}
-              >
-                show less
-              </button>
-              <button
-                className={styles.headerBtn}
-                title="whole boards from the gallery, sources included"
-                onClick={() => setShowDemos(true)}
-              >
-                demos
-              </button>
-              <button
-                className={styles.helpBtn}
-                title="what are presets?"
-                onClick={() => setShowHelp(true)}
-              >
-                ?
-              </button>
-            </>
-          ) : null
-        }
+        help={({ open }) => (
+          <>
+            {showAll && open ? (
+              <>
+                <button
+                  className={styles.headerBtn}
+                  title="fold the catalog back to your shortlist"
+                  onClick={() => setShowAll(false)}
+                >
+                  show less
+                </button>
+                <button
+                  className={styles.headerBtn}
+                  title="whole boards from the gallery, sources included"
+                  onClick={() => setShowDemos(true)}
+                >
+                  demos
+                </button>
+                <button
+                  className={styles.helpBtn}
+                  title="what are presets?"
+                  onClick={() => setShowHelp(true)}
+                >
+                  ?
+                </button>
+              </>
+            ) : null}
+            {props.compare}
+          </>
+        )}
       >
         <div ref={bodyRef}>
           {showAll ? (

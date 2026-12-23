@@ -41,6 +41,7 @@ function mount(hits: readonly PresetDef[] = []) {
         onMixStart={noop}
         onMix={noop}
         onOpenDemo={noop}
+        compare={null}
       />
     </>,
   )

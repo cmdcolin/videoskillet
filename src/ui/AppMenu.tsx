@@ -22,6 +22,7 @@ import { ToggleButtonGroup } from './ToggleButtonGroup'
 import ui from './ui.module.css'
 
 import type { Lens } from './lens'
+import type { ReactNode } from 'react'
 
 // Magnification, as the menu trigger and the reset button both say it.
 const zoomLabel = (lens: Lens) =>
@@ -81,6 +82,9 @@ export function AppMenu(props: {
   showFps: boolean
   onToggleFps: () => void
   onShowPalette: () => void
+  onSearch: () => void
+  // Signing in or out, as a row. Handed the menu's id, which the row closes.
+  account: (menu: string) => ReactNode
   onShowAllSettings: () => void
   onShowAdvanced: () => void
   onShowAbout: () => void
@@ -103,7 +107,7 @@ export function AppMenu(props: {
       trigger={attrs => (
         <button
           className={cx(
-            stage ? styles.stageTrigger : ui.outlineIcon,
+            stage ? styles.stageTrigger : ui.solidIcon,
             !stage &&
               (zoomed || props.tap !== 0 || props.recording) &&
               styles.badged,
@@ -145,6 +149,14 @@ export function AppMenu(props: {
             hint="⌘K"
             closes={id}
             onClick={props.onShowPalette}
+          />
+          <MenuItem
+            icon="⌕"
+            label="search controls"
+            hint="/"
+            title="filter the controls — artifact words work: rainbow, ghost, tear, roll"
+            closes={id}
+            onClick={props.onSearch}
           />
           <MenuItem
             icon="≡"
@@ -308,6 +320,7 @@ export function AppMenu(props: {
             closes={id}
             onClick={() => props.onShowAgent()}
           />
+          {props.account(id)}
           {props.onWhySignIn === undefined ? null : (
             <MenuItem
               icon="⌘"
