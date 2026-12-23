@@ -529,29 +529,24 @@ export function PresetsSection(props: {
         help={({ open }) => (
           <>
             {showAll && open ? (
-              <>
-                <button
-                  className={styles.headerBtn}
-                  title="fold the catalog back to your shortlist"
-                  onClick={() => setShowAll(false)}
-                >
-                  show less
-                </button>
-                <button
-                  className={styles.headerBtn}
-                  title="whole boards from the gallery, sources included"
-                  onClick={() => setShowDemos(true)}
-                >
-                  demos
-                </button>
-                <button
-                  className={styles.helpBtn}
-                  title="what are presets?"
-                  onClick={() => setShowHelp(true)}
-                >
-                  ?
-                </button>
-              </>
+              <button
+                className={styles.headerBtn}
+                title="fold the catalog back to your shortlist"
+                onClick={() => setShowAll(false)}
+              >
+                show less
+              </button>
+            ) : null}
+            {open ? (
+              <ToggleButtonGroup
+                label="how the presets are shown"
+                options={['pictures', 'names']}
+                icons={[<GridIcon key="pictures" />, <MenuIcon key="names" />]}
+                iconOnly
+                value={asText ? 1 : 0}
+                className={styles.viewSwitch}
+                onChange={v => setAsText(v === 1)}
+              />
             ) : null}
             {props.compare}
           </>
@@ -559,14 +554,22 @@ export function PresetsSection(props: {
       >
         <div ref={bodyRef}>
           {showAll ? (
-            <ToggleButtonGroup
-              label="how the presets are shown"
-              options={['tiles', 'names']}
-              icons={[<GridIcon key="tiles" />, <MenuIcon key="names" />]}
-              value={asText ? 1 : 0}
-              className={styles.viewSwitch}
-              onChange={v => setAsText(v === 1)}
-            />
+            <div className={styles.catalogTools}>
+              <button
+                className={styles.headerBtn}
+                title="whole boards from the gallery, sources included"
+                onClick={() => setShowDemos(true)}
+              >
+                demos
+              </button>
+              <button
+                className={styles.headerBtn}
+                title="what are presets?"
+                onClick={() => setShowHelp(true)}
+              >
+                ?
+              </button>
+            </div>
           ) : null}
           <PresetCatalog
             key={showAll ? 'catalog' : 'shortlist'}

@@ -244,18 +244,3 @@
   gap: var(--space-md);
   margin-bottom: var(--space-xs);
 }
-/* The color-bars mark, doubling as the help trigger. It gives up its width
-   before the buttons beside it wrap. */
-.brand {
-  composes: bare from './ui/ui.module.css';
-  display: inline-flex;
-  flex: 0 1000000 auto;
-  min-width: 0;
-  overflow: hidden;
-  line-height: 1;
-}
-.brandMark {
-  composes: appMark from './ui/ui.module.css';
-  width: 20px;
-  height: 20px;
-}

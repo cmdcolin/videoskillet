@@ -1,23 +1,3 @@
-/* A square at the height of save and demos beside it, and of every control in
-   the bar, so the row stays level. --ctl-h grows it under a finger. */
-.helpBtn {
-  width: var(--ctl-h);
-  height: var(--ctl-h);
-  padding: 0;
-  border: 1px solid var(--border-quiet);
-  border-radius: var(--ctl-radius);
-  background: transparent;
-  color: var(--fg3);
-  font: inherit;
-  font-size: var(--fs);
-  font-weight: 700;
-  line-height: 1;
-}
-.helpBtn:hover {
-  border-color: var(--border-hover);
-  color: var(--fg);
-}
-
 .headerBtn {
   composes: solid from './ui.module.css';
 }
@@ -117,13 +97,23 @@
 }
 
 div.viewSwitch {
-  width: 180px;
-  margin: var(--space-xs) 0 8px;
+  flex: none;
+  margin: 0;
 }
-/* The switch sits under save and demos and above the preset chips, all at
-   --fs, so it takes their size in place of the dense rows' --fs-xs. */
+/* Filled like the buttons beside it, and green for the view that is on. */
 div.viewSwitch button {
-  font-size: var(--fs);
+  background: #2b2b36;
+  min-width: calc(var(--ctl-h) + 2px);
+}
+div.viewSwitch button[aria-checked='true'] {
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
+  border-color: var(--ctl-on-bg);
+}
+.catalogTools {
+  display: flex;
+  gap: var(--space-xs);
+  margin: var(--space-xs) 0;
 }
 .tiles {
   display: grid;

@@ -11,7 +11,6 @@ import { createPortal } from 'react-dom'
 
 import styles from './app.module.css'
 import { DEFAULT_CONTROLS } from './core/controls'
-import { publicUrl } from './publicUrl'
 import { A_MODES, easyToRestore } from './sources/modes'
 import { poolCaption } from './sources/pools'
 import { AboutDialog } from './ui/AboutDialog'
@@ -156,7 +155,6 @@ import { VideoUrlDialog } from './ui/VideoUrlDialog'
 import { WebcamDialog } from './ui/WebcamDialog'
 import { WhySignInDialog } from './ui/WhySignInDialog'
 import { YouTubeDialog } from './ui/YouTubeDialog'
-import { gitSha, versionLabel } from './version'
 
 import type { ControlKey, Controls } from './core/controls'
 import type { FaultPlan } from './core/signal/fault'
@@ -1613,21 +1611,8 @@ export function App() {
 
   const panelBody = (
     <>
-      {/* The top row: the app's mark, everything that acts on the whole board, and
-          the ≡. The mark gives up its width first when a badge widens the ≡. */}
+      {/* The top row: everything that acts on the whole board, and the ≡. */}
       <div className={cx(styles.titleRow, styles.topRow)}>
-        <button
-          className={styles.brand}
-          onClick={() => setShowAbout(true)}
-          title={`videoskillet ${versionLabel} (${gitSha}) — what is this?`}
-          aria-label="videoskillet — what is this?"
-        >
-          <img
-            className={styles.brandMark}
-            src={publicUrl('favicon.svg')}
-            alt=""
-          />
-        </button>
         <LookBar
           changes={menu => (
             <ChangeList

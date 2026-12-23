@@ -10,6 +10,9 @@ export function ToggleButtonGroup(props: {
   label: string
   options: string[]
   icons?: ReactNode[]
+  // Icons with no words beside them. The options still name them to a screen
+  // reader and in the tooltip.
+  iconOnly?: boolean
   value: number
   disabled?: boolean
   // Sitting in a control row's track column rather than on a line of its own,
@@ -62,10 +65,12 @@ export function ToggleButtonGroup(props: {
             props.value === i && (props.lit === i ? styles.lit : styles.on),
           )}
           disabled={props.disabled}
+          aria-label={props.iconOnly === true ? opt : undefined}
+          title={props.iconOnly === true ? opt : undefined}
           onClick={() => props.onChange(i)}
         >
           {props.icons?.[i]}
-          {opt}
+          {props.iconOnly === true ? null : opt}
         </button>
       ))}
     </div>

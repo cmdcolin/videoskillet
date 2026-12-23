@@ -112,22 +112,20 @@ export function LookBar(props: {
       </div>
       <div className={cx(styles.group, styles.history)}>
         <button
-          className={styles.btn}
+          className={cx(styles.btn, styles.undo)}
           onClick={() => props.onUndo()}
           disabled={!props.canUndo}
-          aria-label="undo"
           title="undo (ctrl+z): step back through the boards you have been through. It arrives however morph says changes arrive, so at a long one the way back is a transition too"
         >
-          ↶
+          undo
         </button>
         <button
-          className={styles.btn}
+          className={cx(styles.btn, styles.redo)}
           onClick={() => props.onRedo()}
           disabled={!props.canRedo}
-          aria-label="redo"
           title="redo (ctrl+shift+z)"
         >
-          ↷
+          redo
         </button>
         <BoardMenu
           changes={props.changes}

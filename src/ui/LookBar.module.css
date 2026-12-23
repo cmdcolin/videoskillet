@@ -28,10 +28,30 @@
 .btnMain {
   composes: solidMain from './ui.module.css';
 }
-/* The bar takes what the logo and the menu beside it leave. */
+/* The bar takes what the menu beside it leaves. */
 .grow {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
   margin: 0;
+  container: actions / inline-size;
+}
+/* A sidebar at its narrowest has no room for the words, so undo and redo fall
+   back to their arrows and the row stays on one line. */
+@container actions (max-width: 298px) {
+  .undo,
+  .redo {
+    font-size: 0;
+  }
+  .undo::after,
+  .redo::after {
+    font-size: var(--fs);
+  }
+  .undo::after {
+    content: '↶' / '';
+  }
+  .redo::after {
+    content: '↷' / '';
+  }
 }
 /* The rolls read as one widget rather than a word and a separate arrow: no
    gap, a shared edge, and only the outer corners rounded. The join costs the

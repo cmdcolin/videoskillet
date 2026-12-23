@@ -177,7 +177,7 @@ await wait(300)
 check('and taken out again', (await cards()).length === 3)
 
 // --- undo -------------------------------------------------------------------
-await click('↶')
+await click('undo', true)
 await wait(300)
 check(
   'undo puts a removed row back',
@@ -200,7 +200,7 @@ check(
   rows.length === 4 && rows[1].name === 'vhs 2',
   `${rows.length} / ${JSON.stringify(rows.map(r => r.name))}`,
 )
-await click('↶')
+await click('undo', true)
 await wait(300)
 check('and undo takes the duplicate back out', (await cards()).length === 3)
 
