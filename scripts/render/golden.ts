@@ -27,6 +27,7 @@ const CASES: Case[] = [
   { name: 'chromaRails', preset: 'chromaRails' },
   { name: 'mixerLoop', preset: 'mixerLoop' },
   { name: 'railSlam', preset: 'railSlam' },
+  { name: 'livingCells', preset: 'livingCells' },
   { name: 'tvStatic', noise: 1 },
   { name: 'dimmerHash', preset: 'dimmerHash', set: { impulseRate: 24 } },
   { name: 'lumaPinOut', set: { aChromaPin: 0.5, chromaGain: 2.6 } },

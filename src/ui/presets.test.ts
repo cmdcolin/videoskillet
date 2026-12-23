@@ -706,13 +706,17 @@ describe('the camera loop round trip', () => {
   // as the picture brightens, which puts its own gain inside the round trip:
   // theIrisHoldsTheEdge runs a static trip of 1.05 expanding and held a mean
   // of 145 to 148 over twenty seconds of a moving subject.
-  it('only runs past unity where the transport collapses or an iris meters it', () => {
+  //
+  // A sticking target is a third. It takes a share of each spot's own recent
+  // light back off the camera, so a spot that stays lit loses that share of its
+  // gain, and what counts is the trip that is left.
+  it('only runs past unity where the transport collapses or something meters it', () => {
     const hot = cameraLoops
       .map(p => {
         const c = presetControls(p.patch)
         return {
           name: p.name,
-          trip: c.fbMix * c.fbGain,
+          trip: c.fbMix * (c.fbGain - c.fbStick),
           zoom: c.fbZoom,
           iris: c.fbIris,
         }
