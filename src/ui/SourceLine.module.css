@@ -47,31 +47,31 @@
   height: 14px;
 }
 
-.under {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-.modes {
-  display: flex;
-  flex: 1;
-  gap: 2px;
-}
 .sound {
-  flex: 0 1 auto;
-  max-width: 40%;
+  grid-column: 3;
 }
-/* A mix mode is a segment in the bar's own size: the A and B menus, the sound
-   menu and the buttons under it are --fs type in a --ctl-h box. */
-.mode {
-  composes: solid from './ui.module.css';
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: var(--ctl-h);
-  padding: 0 var(--space-xs);
+.mixes {
+  display: grid;
 }
-.modeOn {
-  composes: solidOn from './ui.module.css';
+.mix {
+  composes: bare from './ui.module.css';
+  display: grid;
+  grid-template-columns: 1.2em 4.6em 1fr;
+  align-items: baseline;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--ctl-radius);
+  color: var(--fg);
+  text-align: left;
+}
+.mix:hover {
+  background: rgba(60, 60, 70, 0.6);
+}
+.tick {
+  color: var(--accent);
+}
+.mixSays {
+  color: var(--fg3);
+  font-size: var(--fs-sm);
 }
 
 .list {

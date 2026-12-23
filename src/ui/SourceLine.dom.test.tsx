@@ -135,12 +135,15 @@ const menuOf = (tag: string) => {
   return within(menu)
 }
 
+const mix = () => screen.getByRole('button', { name: /^mix: / })
+
 const mode = (name: string) => {
-  const found = within(
-    screen.getByRole('radiogroup', { name: 'how A and B combine' }),
+  const menu = document.getElementById(
+    mix().getAttribute('popovertarget') ?? '',
   )
-    .getAllByRole('radio')
-    .find(el => el.textContent.startsWith(name))
+  const found = [...(menu?.querySelectorAll('button') ?? [])].find(el =>
+    el.textContent.replace('✓', '').startsWith(name),
+  )
   if (found === undefined) throw new Error(`no mode ${name}`)
   return found
 }
@@ -199,12 +202,14 @@ describe('the source line', () => {
     expect(mixLevel(board())).toBeCloseTo(0.4)
   })
 
-  test('lights the way A and B combine and switches it', () => {
+  test('names the way A and B combine and switches it from the menu', () => {
     const { board } = mount()
-    expect(mode('sum').getAttribute('aria-checked')).toBe('true')
+    expect(mix().textContent).toBe('mixsum▾')
+    expect(mode('sum').getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(mode('key'))
     expect(mixModeOf(board())).toBe('key')
-    expect(mode('key').getAttribute('aria-checked')).toBe('true')
+    expect(mode('key').getAttribute('aria-pressed')).toBe('true')
+    expect(mix().textContent).toBe('mixkey▾')
   })
 
   test('steps the wipe shape when wipe is pressed again', () => {
@@ -212,7 +217,8 @@ describe('the source line', () => {
     fireEvent.click(mode('wipe'))
     fireEvent.click(mode('wipe'))
     expect(board().wipeMode).toBe(2)
-    expect(mode('wipe').textContent).toBe('wipe ↕')
+    expect(mix().textContent).toBe('mixwipe ↕▾')
+    expect(mode('wipe').hasAttribute('popovertarget')).toBe(false)
   })
 
   test('keeps the preset values when the lit mode is pressed again', () => {

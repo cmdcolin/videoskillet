@@ -15,6 +15,15 @@ export const MIX_MODE_TITLE: Record<MixMode, string> = {
   inset: 'B in a window over A',
 }
 
+// The same in a few words, for the menu that lists them.
+export const MIX_MODE_SHORT: Record<MixMode, string> = {
+  sum: 'both at once, fighting for sync',
+  dissolve: 'a clean crossfade',
+  wipe: 'an edge between them; press for shapes',
+  key: "A shows through B's green",
+  inset: 'B in a small window',
+}
+
 export const mixModeOf = (c: Controls): MixMode =>
   c.pipMix > 0
     ? 'inset'

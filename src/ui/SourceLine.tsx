@@ -16,6 +16,7 @@ import {
 import { cx } from './cx'
 import {
   MIX_MODES,
+  MIX_MODE_SHORT,
   MIX_MODE_TITLE,
   mixLabel,
   mixLevel,
@@ -252,11 +253,13 @@ function MixFader(props: { dim: boolean; wake: () => void }) {
   )
 }
 
-function MixModes(props: { dim: boolean; wake: () => void }) {
+// How B goes over A. A menu, since it is set once in a while; the button says
+// which one is on.
+function MixMenu(props: { dim: boolean; wake: () => void }) {
   const store = use(ControlStoreContext)
   const { writeControls, beginHand } = useControlsApi()
   const mode = useControlReading(mixModeOf)
-  const wipe = useControlReading(c => mixLabel(c, 'wipe'))
+  const label = useControlReading(c => mixLabel(c, mixModeOf(c)))
   const pick = (m: MixMode) => {
     const c = store.get()
     const next = mode === m && m === 'wipe' ? nextWipe(c) : mixPick(c, m)
@@ -265,25 +268,45 @@ function MixModes(props: { dim: boolean; wake: () => void }) {
     if (next !== c) writeControls(next)
   }
   return (
-    <div
-      className={cx(styles.modes, props.dim && styles.off)}
-      role="radiogroup"
-      aria-label="how A and B combine"
-    >
-      {MIX_MODES.map(m => (
+    <Popover
+      align="start"
+      trigger={attrs => (
         <button
-          key={m}
           type="button"
-          role="radio"
-          aria-checked={mode === m}
-          className={cx(styles.mode, mode === m && styles.modeOn)}
-          title={MIX_MODE_TITLE[m]}
-          onClick={() => pick(m)}
+          className={cx(styles.pick, props.dim && styles.off)}
+          popoverTarget={attrs.popoverTarget}
+          style={attrs.style}
+          title={`how A and B combine: ${MIX_MODE_TITLE[mode]}`}
+          aria-label={`mix: ${label}`}
         >
-          {m === 'wipe' ? wipe : m}
+          <span className={styles.tag}>mix</span>
+          <span className={styles.name}>{label}</span>
+          <span className={styles.caret}>▾</span>
         </button>
-      ))}
-    </div>
+      )}
+    >
+      {id => (
+        <div className={styles.mixes}>
+          {MIX_MODES.map(m => (
+            <button
+              key={m}
+              type="button"
+              className={styles.mix}
+              aria-pressed={mode === m}
+              // The wipe leaves the menu up, so pressing it again for the next
+              // shape does not mean opening it again.
+              popoverTarget={m === 'wipe' ? undefined : id}
+              popoverTargetAction={m === 'wipe' ? undefined : 'hide'}
+              onClick={() => pick(m)}
+            >
+              <span className={styles.tick}>{mode === m ? '✓' : ''}</span>
+              <span>{mode === m ? label : m}</span>
+              <span className={styles.mixSays}>{MIX_MODE_SHORT[m]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </Popover>
   )
 }
 
@@ -308,8 +331,8 @@ export function SourceLine(props: {
         <MixFader dim={bOff} wake={wake} />
         <SourceMenu deck={props.b} offered={offeredB} align="end" />
       </div>
-      <div className={styles.under}>
-        <MixModes dim={bOff} wake={wake} />
+      <div className={styles.decks}>
+        <MixMenu dim={bOff} wake={wake} />
         {props.sound === undefined ? null : (
           <SoundMenu
             mode={props.sound.mode}

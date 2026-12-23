@@ -17,7 +17,7 @@ fullscreen and settings.
 **The source line**, at the top of the sidebar, names what each deck is playing:
 A on the left, and B, which mixes in a second picture, on the right. Click
 either name for the list of sources; B's list also turns B off. The fader
-between them sets how much of B you see, and the row of words underneath sets
+between them sets how much of B you see, and the **mix** menu underneath sets
 how the two combine: an unlocked sum, a dissolve, a wipe (click it again for the
 next shape), a key or an inset. To play your own video, click A and pick _video
 or photo file_ at the top of the list, drop the file on the window, or paste the

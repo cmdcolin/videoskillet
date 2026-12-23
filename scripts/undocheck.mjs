@@ -131,7 +131,7 @@ try {
   // The other rolls are a list in the board menu, which stays up after one.
   const roll = async label => {
     await press('board')
-    await run(`[...document.querySelectorAll('[popover]:popover-open button')]
+    await run(`;[...document.querySelectorAll('[popover]:popover-open button')]
       .find(b => (b.textContent ?? '').includes('more ways to randomize'))?.click()
       return 0`)
     await settle()
