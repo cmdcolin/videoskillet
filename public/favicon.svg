@@ -55,10 +55,10 @@
     <path d="M3.4 23.6 A10.6 5.6 0 0 0 22.6 23.6" fill="none" stroke="#9aa1a9" stroke-width="0.4" opacity="0.5"/>
   </g>
   <!-- Santa hat on the handle, for Christmas -->
-  <g id="santa-hat" transform="translate(5.6 2.1) rotate(-10 25 15) scale(0.78)">
-    <path d="M20.4 14.6 C20.6 9.6 22.6 5.6 25.6 5.2 C28.6 4.9 30.2 7.2 30 10.2 L28.6 10.6 L28.2 10.6 C28.6 11.6 29 12.4 29.2 14.6 Z" fill="#d8232a"/>
-    <path d="M28.2 10.4 C27.6 8.8 26.4 8 24.9 8.2" fill="none" stroke="#8f1218" stroke-width="0.6" stroke-linecap="round"/>
-    <rect x="19.3" y="13.5" width="11" height="3.2" rx="1.6" fill="#f4f4f0"/>
-    <circle cx="29.2" cy="10.9" r="1.7" fill="#f4f4f0"/>
+  <g id="santa-hat" transform="rotate(-10 13 22) translate(26 18.9) rotate(-11)">
+    <path d="M-3.2 -1.6 C-3 -5.4 -1.8 -8.2 0.3 -8.2 C2.6 -8.2 3.9 -6.6 4 -4.4 L2.9 -4.4 L3.2 -1.6 Z" fill="#d8232a"/>
+    <path d="M2.9 -4.4 C2.6 -5.6 1.8 -6.3 0.7 -6.3" fill="none" stroke="#8f1218" stroke-width="0.5" stroke-linecap="round"/>
+    <rect x="-3.9" y="-2.4" width="7.8" height="2.4" rx="1.2" fill="#f4f4f0"/>
+    <circle cx="3.7" cy="-4.3" r="1.25" fill="#f4f4f0"/>
   </g>
 </svg>
