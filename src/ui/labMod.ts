@@ -1,4 +1,5 @@
 import { clamp, clamp01 } from '../core/math'
+import { PULLS, UNIPOLAR } from '../core/signal/modstate'
 import { SLIDER_BY_KEY } from './controls'
 import { BAY_TARGETS, N_SLOTS, RATE_MAX, RATE_MIN, modSource } from './modSlots'
 
@@ -43,6 +44,17 @@ const readSlot = (entry: string): LabSlot | null => {
   return { ...base, bay: { slot: to, field } }
 }
 
+// The app holds a depth with no sign. A source that swings both ways reads the
+// same with its sign dropped, and a one-shot that lowers its control is the
+// app's `pull`. Any other source that lowers one, such as a kick that opens a
+// loop, has no match in the app, and landing it would raise the control.
+const upright = (slot: LabSlot): LabSlot[] =>
+  slot.depth >= 0 || !UNIPOLAR.has(slot.source) || PULLS.has(slot.source)
+    ? [slot]
+    : slot.source === 'trig'
+      ? [{ ...slot, source: 'pull' }]
+      : []
+
 const SLIDERS: ReadonlyMap<string, SliderDef> = SLIDER_BY_KEY
 const sliderOf = (target: string) => SLIDERS.get(target)
 
@@ -66,7 +78,10 @@ const carried = (slots: readonly LabSlot[]) => {
 // a lab slot with a range of its own is rescaled onto that slider, and a wire
 // is renumbered to its target's place in the list.
 export function parseLabMod(raw: string): ModRouting[] {
-  const read = raw.split(',').flatMap(e => readSlot(e) ?? [])
+  const read = raw
+    .split(',')
+    .flatMap(e => readSlot(e) ?? [])
+    .flatMap(upright)
   const kept = carried(read)
   const place = new Map(kept.map((s, i) => [s.id, i]))
   return kept.flatMap((s): ModRouting[] => {

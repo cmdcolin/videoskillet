@@ -148,3 +148,17 @@ test('says in one line what stayed in the lab', () => {
 test('reads only its own words out of a link', () => {
   expect(labNotice('labmissed=<b>hi</b>,__proto__,constructor')).toBe('')
 })
+
+test('leaves a kick that lowers its control in the lab, since the app would raise it', () => {
+  const link = (source: string, depth: number) =>
+    `set=noiseIre:9&labmod=1:noiseIre:${source}:1:${depth}:${noise.min}:${noise.max}`
+  expect(parseSessionParams(link('hit', -0.5)).mod ?? []).toEqual([])
+  expect(labNotice(link('hit', -0.5))).toBe(
+    'Left in the lab: 1 moving control.',
+  )
+  const routed = (source: string, depth: number) =>
+    parseSessionParams(link(source, depth)).mod
+  expect(routed('trig', -0.5)).toMatchObject([{ source: 'pull', depth: 0.5 }])
+  expect(routed('pull', -0.5)).toMatchObject([{ source: 'pull', depth: 0.5 }])
+  expect(routed('sine', -0.5)).toMatchObject([{ source: 'sine', depth: 0.5 }])
+})
