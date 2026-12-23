@@ -113,159 +113,55 @@
       // The amplifier draws on the set's own supply, so a kick pulls the raster over.
       const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
 
-      // A kick opens the camera's fader, so the bare picture lurches out of its loop
-      // and the trails grow back over it before the next one. Left closed, a loop
-      // churns between kicks and hides them.
-      const LOOP_LETS_GO = wobble(4, 'fbMix', 'hit', 1, -0.55, [0, 1])
+      // Damage a colour loop can take without turning the hue of each line.
+      const STEADY_TAPE = {
+        noiseIre: 2,
+        dropoutRate: 7,
+        dropoutLenUs: 9,
+        hvRing: 0.6,
+        abl: 0.6,
+        killThresh: 0,
+      }
 
       const PATCHES = [
         {
           name: 'power supply',
-          says: 'Each kick pulls down the supply that the sound amplifier shares with the scan circuits.',
+          says: 'Each kick empties the supply that the sound amplifier shares with the scan circuits, so the picture rolls and folds into snow.',
           patch: {
             ...FAILING_SET,
-            audioRoll: 5,
-            audioTear: 130,
-            audioLoad: 2.2,
-            hvSagUs: 4,
-            audioSagUs: 24,
-            hvRing: 0.5,
-            vHold: 0.45,
-            hHold: 0.3,
-            noiseIre: 2,
-            chromaGain: 1.6,
+            audioRoll: 10,
+            audioSagUs: 30,
+            hvRing: 0.9,
+            vHold: 0.3,
+            hHold: 0.2,
+            chromaGain: 1.8,
             crtSat: 1.3,
           },
+          mod: [
+            wobble(1, 'audioLoad', 'hit', 1, 0.7, [0, 12]),
+            wobble(2, 'vSize', 'hit', 1, 0.12, [0.01, 4]),
+            wobble(3, 'noiseIre', 'hit', 1, 0.12, [0, 150]),
+          ],
           fix: {
             name: 'Regulated supply',
-            patch: {
-              audioLoad: 0,
-              audioSagUs: 0,
-              audioRoll: 0,
-              audioTear: 0,
-              hvSagUs: 0,
-            },
+            patch: { audioSagUs: 0, audioRoll: 0, hvSagUs: 0 },
           },
-          mod: [],
         },
         {
-          name: 'deflection',
-          says: 'The audio waveform drives the horizontal deflection and the tint, one sample per scan line.',
+          name: 'dropout patcher',
+          says: 'Each kick sets off a deck’s dropout patcher and its timebase corrector, and the picture shatters into old lines.',
           patch: {
-            ...FAILING_SET,
-            audioBendUs: 25,
-            audioHueDeg: 90,
-            chromaGain: 1.8,
-            crtSat: 1.3,
-          },
-          mod: [],
-        },
-        {
-          name: 'subcarrier',
-          says: 'Each kick pulls the colour oscillator off frequency, so the hue runs along every line.',
-          patch: {
-            ...FAILING_SET,
-            chromaGain: 2.6,
-            crtSat: 1.6,
-            killThresh: 0,
-          },
-          mod: [
-            SUPPLY_SLUMPS,
-            wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200]),
-          ],
-        },
-        {
-          name: 'scrambler',
-          says: 'An envelope follower turns up a cable scrambler’s sync suppression on each kick.',
-          patch: {
-            ...FAILING_SET,
-            chromaGain: 2.4,
-            crtSat: 1.5,
-            killThresh: 0,
-            accLagLines: 30,
-            afpcLagLines: 40,
-            hHold: 0.3,
-            scrambleMode: SUPPRESSED_SYNC,
-          },
-          mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
-        },
-        {
-          name: 'colour loop',
-          says: 'An envelope follower opens the gain of a colour feedback loop and lengthens its delay on each kick, so the colour builds on itself and turns with the drum.',
-          patch: {
-            cfbMix: 0.9,
-            cfbLines: 2,
-            chromaGain: 2.8,
-            crtSat: 1.7,
-            noiseIre: 1.2,
-            cfbGenlock: 1,
-            cfbGain: 1.08,
-            cfbDelayUs: 0.419,
-            cfbReturn: 1,
-            killThresh: 0,
-          },
-          mod: [
-            wobble(1, 'cfbGain', 'hit', 1, 0.1, [-3, 3]),
-            wobble(2, 'cfbDelayUs', 'hit', 1, 0.02, [0, 63]),
-          ],
-        },
-        {
-          name: 'video cable',
-          says: 'The audio is patched straight into the video cable, so each kick draws bright bars across the picture.',
-          patch: {
-            ...FAILING_SET,
-            syncSlicer: 0,
-            agc: 0,
-            audioIre: 40,
-            chromaGain: 1.8,
-            crtSat: 1.3,
-          },
-          mod: [SUPPLY_SLUMPS],
-        },
-        {
-          name: 'picture height',
-          says: 'Each kick pulls down the vertical deflection, so the picture loses height and folds over.',
-          patch: { ...FAILING_SET, chromaGain: 1.6, crtSat: 1.3 },
-          mod: [
-            SUPPLY_SLUMPS,
-            wobble(1, 'vSize', 'hit', 1, -0.5, [0.3, 1]),
-            wobble(2, 'vFold', 'hit', 1, 0.4, [0, 1]),
-          ],
-        },
-        {
-          name: 'ghost',
-          says: 'An envelope follower turns up a reflected copy of the signal and moves it further to the right on each kick.',
-          patch: {
-            ...FAILING_SET,
-            ghostDelayUs: 6,
-            ghostGain: 0.15,
+            misfireMode: 2,
+            misfireLevelIre: 0,
+            misfireNoiseIre: 10,
+            misfireWanderUs: 4,
+            noiseIre: 3,
             chromaGain: 1.8,
             crtSat: 1.3,
           },
           mod: [
-            SUPPLY_SLUMPS,
-            wobble(1, 'ghostGain', 'hit', 1, 0.4, [-1, 1]),
-            wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
-          ],
-        },
-        {
-          name: 'camera loop',
-          says: 'A camera points at the monitor, and each kick zooms the camera in and turns it.',
-          patch: {
-            ...FAILING_SET,
-            hvSagUs: 4,
-            fbMix: 0.55,
-            fbZoom: 1.02,
-            fbRotateDeg: 0.3,
-            fbGain: 0.98,
-            chromaGain: 1.5,
-            crtSat: 1.2,
-          },
-          mod: [
-            SUPPLY_SLUMPS,
-            LOOP_LETS_GO,
-            wobble(1, 'fbZoom', 'hit', 1, 0.3, [1, 1.3]),
-            wobble(2, 'fbRotateDeg', 'hit', 1, 0.1, [-10, 10]),
+            wobble(1, 'misfireLevelIre', 'hit', 1, 0.6, [0, 110]),
+            wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
           ],
         },
         {
@@ -300,20 +196,132 @@
           ],
         },
         {
-          name: 'dropout patcher',
-          says: 'Each kick sets off a deck’s dropout patcher and its timebase corrector, and the picture shatters into old lines.',
+          name: 'ghost',
+          says: 'An envelope follower turns up a reflected copy of the signal and moves it further to the right on each kick.',
           patch: {
-            misfireMode: 2,
-            misfireLevelIre: 0,
-            misfireNoiseIre: 10,
-            misfireWanderUs: 4,
-            noiseIre: 3,
+            ...FAILING_SET,
+            ghostDelayUs: 6,
+            ghostGain: 0.15,
             chromaGain: 1.8,
             crtSat: 1.3,
           },
           mod: [
-            wobble(1, 'misfireLevelIre', 'hit', 1, 0.6, [0, 110]),
-            wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+            SUPPLY_SLUMPS,
+            wobble(1, 'ghostGain', 'hit', 1, 0.4, [-1, 1]),
+            wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
+          ],
+        },
+        {
+          name: 'video cable',
+          says: 'Each kick puts the audio on the video cable, over the sync and the picture alike.',
+          patch: {
+            ...FAILING_SET,
+            syncSlicer: 0,
+            agc: 0,
+            chromaGain: 1.8,
+            crtSat: 1.3,
+          },
+          mod: [
+            wobble(1, 'audioIre', 'hit', 1, 0.8, [0, 150]),
+            wobble(2, 'hvSagUs', 'hit', 1, 0.13, [-100, 100]),
+          ],
+        },
+        {
+          name: 'deflection',
+          says: 'Each kick lets the audio into the horizontal deflection and the tint, one sample per scan line.',
+          patch: {
+            ...FAILING_SET,
+            hHold: 0.1,
+            chromaGain: 1.8,
+            crtSat: 1.3,
+          },
+          mod: [
+            wobble(1, 'audioBendUs', 'hit', 1, 0.5, [-80, 80]),
+            wobble(2, 'audioHueDeg', 'hit', 1, 0.35, [-180, 180]),
+            wobble(3, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+          ],
+        },
+        {
+          name: 'camera loop',
+          says: 'Each kick opens a camera that points at the monitor, so the hit leaves trails that burn out before the next one.',
+          patch: {
+            ...FAILING_SET,
+            fbMix: 0.2,
+            fbGain: 1.2,
+            fbZoom: 1.05,
+            fbRotateDeg: 1,
+            fbHalo: 1.2,
+            fbHaloPx: 14,
+            fbKnee: 1,
+            chromaGain: 1.8,
+            crtSat: 1.3,
+          },
+          mod: [
+            wobble(1, 'fbMix', 'hit', 1, 0.5, [0, 1]),
+            wobble(2, 'fbZoom', 'hit', 1, 0.1, [1, 2]),
+            wobble(3, 'relockPull', 'hit', 1, 0.8, [0, 1]),
+          ],
+        },
+        {
+          name: 'scrambler',
+          says: 'An envelope follower turns up a cable scrambler’s sync suppression on each kick.',
+          patch: {
+            ...FAILING_SET,
+            chromaGain: 2.4,
+            crtSat: 1.5,
+            killThresh: 0,
+            accLagLines: 30,
+            afpcLagLines: 40,
+            hHold: 0.3,
+            scrambleMode: SUPPRESSED_SYNC,
+          },
+          mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+        },
+        {
+          name: 'picture height',
+          says: 'Each kick starves the vertical deflection, so the picture squashes into a bright band.',
+          patch: {
+            ...FAILING_SET,
+            chromaGain: 1.8,
+            crtSat: 1.4,
+            crtBloom: 0.6,
+          },
+          mod: [
+            wobble(1, 'vSize', 'hit', 1, -0.2, [0.01, 4]),
+            wobble(2, 'hvSagUs', 'hit', 1, 0.13, [-100, 100]),
+            wobble(3, 'crtBloom', 'hit', 1, 0.35, [0, 6]),
+          ],
+        },
+        {
+          name: 'colour loop',
+          says: 'An envelope follower opens the gain of a colour feedback loop and lengthens its delay on each kick, so the colour builds on itself and turns with the drum.',
+          patch: {
+            ...STEADY_TAPE,
+            cfbMix: 0.8,
+            cfbLines: 2,
+            chromaGain: 3,
+            crtSat: 1.7,
+            noiseIre: 3,
+            hvSagUs: 5,
+            cfbGenlock: 1,
+            cfbGain: 1,
+            cfbDelayUs: 0.419,
+            cfbReturn: 1,
+          },
+          mod: [
+            wobble(1, 'cfbGain', 'hit', 1, 0.05, [-3, 3]),
+            wobble(2, 'cfbDelayUs', 'hit', 1, 0.05, [0, 63]),
+            wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
+          ],
+        },
+        {
+          name: 'subcarrier',
+          says: 'Each kick pulls the colour oscillator off frequency, so the hue runs along every line.',
+          patch: { ...FAILING_SET, chromaGain: 2.6, crtSat: 1.6 },
+          mod: [
+            wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200]),
+            wobble(2, 'hvSagUs', 'hit', 1, 0.15, [-100, 100]),
+            wobble(3, 'relockPull', 'hit', 1, 0.8, [0, 1]),
           ],
         },
       ]
@@ -366,7 +374,7 @@
       const wear = () => {
         const fix = fixed && chosen.fix ? chosen.fix.patch : {}
         engine.applyControls({ ...DEFAULT_CONTROLS, ...chosen.patch, ...fix })
-        engine.setModSlots([...chosen.mod])
+        engine.setModSlots(fixed && chosen.fix ? [] : [...chosen.mod])
       }
 
       const choose = patch => {

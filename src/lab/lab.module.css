@@ -546,6 +546,7 @@
 /* Every choice row in the column sizes its segments to their words, after the
    row's name, so no row stretches to the column's width. */
 .docs [role='radio'],
+.lab .playKey,
 .lab .kickLamp {
   flex: 0 0 auto;
   padding-inline: 8px;
@@ -556,6 +557,7 @@
    The set picker under the picture keeps its small segments. */
 .docs [role='radio'],
 .docs [aria-pressed],
+.lab .playKey,
 .lab .kickLamp {
   font-size: var(--fs);
 }
@@ -1112,6 +1114,7 @@
   }
 }
 
+.playKey,
 .kickLamp {
   composes: button from '../ui/ToggleButtonGroup.module.css';
 }

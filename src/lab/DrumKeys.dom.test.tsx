@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
 import { DrumKeys } from './DrumKeys'
-import { MIC } from './drumMachine'
+import { MIC, OWN } from './drumMachine'
 import { FIRST_PATTERN } from './steps'
 
 afterEach(cleanup)
@@ -81,4 +81,23 @@ test('opens the computer-sound steps from their own button', () => {
   fireEvent.click(open)
   expect(screen.getByRole('radiogroup', { name: 'Your computer' })).toBeTruthy()
   expect(open.getAttribute('aria-expanded')).toBe('true')
+})
+
+test('starts the sound last chosen, and stops whatever is playing', () => {
+  const machine = drums(null)
+  const view = render(<DrumKeys drums={machine} play />)
+  fireEvent.click(screen.getByRole('button', { name: 'Play Techno' }))
+  expect(machine.toggleTrack).toHaveBeenCalledWith(0)
+  const running = drums(0)
+  view.rerender(<DrumKeys drums={running} play />)
+  fireEvent.click(screen.getByRole('button', { name: 'Stop the sound' }))
+  expect(running.stop).toHaveBeenCalledTimes(1)
+})
+
+test('offers the first loop when a link names a file this page does not have', () => {
+  render(<DrumKeys drums={{ ...drums(null), chosen: OWN }} play />)
+  expect(screen.getByRole('button', { name: 'Play Techno' })).toBeTruthy()
+  cleanup()
+  render(<DrumKeys drums={{ ...drums(null, 'song.mp3'), chosen: OWN }} play />)
+  expect(screen.getByRole('button', { name: 'Play your file' })).toBeTruthy()
 })

@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { Button, ToggleButtonGroup } from '../ui/LabDiagram'
-import { CAN_SHARE_SOUND, MIC } from './drumMachine'
+import {
+  CAN_SHARE_SOUND,
+  MIC,
+  OWN,
+  STEPS,
+  STEPS_NAME,
+  TRACKS,
+} from './drumMachine'
 import styles from './lab.module.css'
 
 import type { useDrumMachine } from './drumMachine'
@@ -30,10 +37,38 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
+// The sound a press of the play key starts: the one last chosen, or the first
+// loop where that was a microphone or a file this page no longer has.
+function PlayKey({ drums }: { drums: ReturnType<typeof useDrumMachine> }) {
+  const { playing, chosen, ownName } = drums
+  const next = chosen < OWN || (chosen === OWN && ownName !== '') ? chosen : 0
+  const name =
+    next === OWN
+      ? 'your file'
+      : next === STEPS
+        ? STEPS_NAME
+        : TRACKS[next]!.name
+  return (
+    <button
+      type="button"
+      className={styles.playKey}
+      onClick={() =>
+        playing === null ? drums.toggleTrack(next) : drums.stop()
+      }
+    >
+      {playing === null ? `Play ${name}` : 'Stop the sound'}
+    </button>
+  )
+}
+
 export function DrumKeys({
   drums,
+  play = false,
 }: {
   drums: ReturnType<typeof useDrumMachine>
+  // Whether to offer the play key, for an experiment that does nothing without
+  // a sound and has no other way to start one beside its controls.
+  play?: boolean
 }) {
   const lamp = useKickLamp(drums)
   const picker = useRef<HTMLInputElement>(null)
@@ -43,6 +78,7 @@ export function DrumKeys({
   const pick = () => picker.current?.click()
   return (
     <div className={styles.drumKeys}>
+      {play ? <PlayKey drums={drums} /> : null}
       <button
         ref={lamp}
         type="button"

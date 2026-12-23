@@ -104,15 +104,12 @@ describe('the audio story', () => {
     location.hash = '#story=audioglitch'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
-    expect(engine.getControls().audioLoad).toBeGreaterThan(0)
+    expect(engine.getModSlots().map(m => m.target)).toContain('audioLoad')
     const fix = view.getByRole('button', { name: 'Regulated supply' })
     fireEvent.click(fix)
     expect(fix.getAttribute('aria-pressed')).toBe('true')
-    expect(engine.getControls()).toMatchObject({
-      audioLoad: 0,
-      audioRoll: 0,
-      audioTear: 0,
-    })
+    expect(engine.getControls()).toMatchObject({ audioSagUs: 0, audioRoll: 0 })
+    expect(engine.getModSlots()).toEqual([])
     act(() => {
       vi.advanceTimersByTime(300)
     })
@@ -126,7 +123,8 @@ describe('the audio story', () => {
     location.hash = '#story=audioglitch&fix=1'
     const engine = fakeEngine()
     render(<AudioglitchPanel {...storyProps(engine)} />)
-    expect(engine.getControls().audioLoad).toBe(0)
+    expect(engine.getControls().audioSagUs).toBe(0)
+    expect(engine.getModSlots()).toEqual([])
   })
 
   test('plays the reader\u2019s own file through the same lead, and pauses it', () => {
@@ -195,12 +193,13 @@ describe('the pad', () => {
     const pad = view.getByRole('slider', { name: 'power supply patch' })
     fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
     fireEvent.keyDown(pad, { key: 'ArrowUp' })
-    expect(engine.getControls()).toMatchObject({
-      audioLoad: 3.2,
-      audioRoll: 5.5,
-    })
+    const draw = () =>
+      engine.getModSlots().find(m => m.target === 'audioLoad')?.depth
+    expect(draw()).toBeCloseTo(0.8)
+    expect(engine.getControls().audioRoll).toBe(10.5)
     fireEvent.click(view.getByRole('button', { name: 'Reset pad' }))
-    expect(engine.getControls()).toMatchObject({ audioLoad: 2.2, audioRoll: 5 })
+    expect(draw()).toBeCloseTo(0.7)
+    expect(engine.getControls().audioRoll).toBe(10)
   })
 
   test('sets how hard the kick reaches the loop gain on the colour loop', () => {
@@ -208,12 +207,12 @@ describe('the pad', () => {
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kick = () => engine.getModSlots().find(m => m.source === 'hit')
-    expect(kick()).toMatchObject({ target: 'cfbGain', depth: 0.1 })
+    expect(kick()).toMatchObject({ target: 'cfbGain', depth: 0.05 })
     const pad = view.getByRole('slider', { name: 'colour loop patch' })
     fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
-    expect(kick()?.depth).toBeCloseTo(0.15)
+    expect(kick()?.depth).toBeCloseTo(0.1)
     fireEvent.keyDown(pad, { key: 'ArrowDown' })
-    expect(engine.getControls().cfbGain).toBeCloseTo(1.07)
+    expect(engine.getControls().cfbGain).toBeCloseTo(0.99)
   })
 
   test('sets how far the kick pulls the height down on the picture height', () => {
@@ -221,12 +220,12 @@ describe('the pad', () => {
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kick = () => engine.getModSlots().find(m => m.target === 'vSize')
-    expect(kick()?.depth).toBeCloseTo(-0.5)
+    expect(kick()?.depth).toBeCloseTo(-0.2)
     const pad = view.getByRole('slider', { name: 'picture height patch' })
     fireEvent.keyDown(pad, { key: 'ArrowRight' })
-    expect(kick()?.depth).toBeCloseTo(-0.51)
+    expect(kick()?.depth).toBeCloseTo(-0.205, 4)
     fireEvent.click(view.getByRole('button', { name: 'Reset pad' }))
-    expect(kick()?.depth).toBeCloseTo(-0.5)
+    expect(kick()?.depth).toBeCloseTo(-0.2)
   })
 
   test('points a camera at the monitor on the camera loop', () => {
@@ -235,8 +234,11 @@ describe('the pad', () => {
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().fbMix).toBeGreaterThan(0)
     fireEvent.click(view.getByRole('radio', { name: 'video cable' }))
-    expect(engine.getControls()).toMatchObject({ fbMix: 0, audioIre: 40 })
-    expect(engine.getModSlots().map(m => m.target)).toEqual(['hvSagUs'])
+    expect(engine.getControls()).toMatchObject({ fbMix: 0, syncSlicer: 0 })
+    expect(engine.getModSlots().map(m => m.target)).toEqual([
+      'audioIre',
+      'hvSagUs',
+    ])
   })
 
   test('sets how hard the kick floods the screen and the bass on the audio mixer', () => {
@@ -254,15 +256,14 @@ describe('the pad', () => {
   })
 
   test('goes back to rest when another patch is picked', () => {
-    location.hash = '#story=audioglitch&patch=deflection&pad=60,30'
+    location.hash = '#story=audioglitch&patch=deflection&pad=0.8,0.1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
-    expect(engine.getControls()).toMatchObject({
-      audioBendUs: 60,
-      audioHueDeg: 30,
-    })
+    const depths = () =>
+      Object.fromEntries(engine.getModSlots().map(m => [m.target, m.depth]))
+    expect(depths()).toMatchObject({ audioBendUs: 0.8, audioHueDeg: 0.1 })
     fireEvent.click(view.getByRole('radio', { name: 'subcarrier' }))
-    expect(engine.getControls().audioBendUs).toBe(0)
+    expect(depths()).not.toHaveProperty('audioBendUs')
     expect(location.hash).not.toContain('pad=')
   })
 })

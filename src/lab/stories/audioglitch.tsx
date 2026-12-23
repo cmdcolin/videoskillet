@@ -15,7 +15,7 @@ import {
   writeParam,
 } from '../hashParams'
 import styles from '../lab.module.css'
-import { FAILING_SET, LOOP_LETS_GO, wear, wobble } from '../looks'
+import { FAILING_SET, STEADY_TAPE, wear, wobble } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
@@ -49,31 +49,35 @@ const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
 
 const PATCHES: readonly Patch[] = [
   {
+    // The amplifier shares the set's supply, so a kick empties it: the raster
+    // rings, grows and rolls, and snow comes up as the tuner starves.
     slug: 'supply',
     name: 'power supply',
     look: {
       patch: {
         ...FAILING_SET,
-        audioRoll: 5,
-        audioTear: 130,
-        audioLoad: 2.2,
-        hvSagUs: 4,
-        audioSagUs: 24,
-        hvRing: 0.5,
-        vHold: 0.45,
-        hHold: 0.3,
-        noiseIre: 2,
-        chromaGain: 1.6,
+        audioRoll: 10,
+        audioSagUs: 30,
+        hvRing: 0.9,
+        vHold: 0.3,
+        hHold: 0.2,
+        chromaGain: 1.8,
         crtSat: 1.3,
       },
+      mod: [
+        wobble(1, 'audioLoad', 'hit', 1, 0.7, [0, 12]),
+        wobble(2, 'vSize', 'hit', 1, 0.12, [0.01, 4]),
+        wobble(3, 'noiseIre', 'hit', 1, 0.12, [0, 150]),
+      ],
     },
     x: {
       key: 'audioLoad',
+      slot: 1,
       low: 'light draw',
       high: 'heavy draw',
       min: 0,
-      max: 12,
-      step: 0.1,
+      max: 1,
+      step: 0.01,
     },
     y: {
       key: 'audioRoll',
@@ -85,278 +89,46 @@ const PATCHES: readonly Patch[] = [
     },
     fix: {
       name: 'Regulated supply',
-      patch: {
-        audioLoad: 0,
-        audioSagUs: 0,
-        audioRoll: 0,
-        audioTear: 0,
-        hvSagUs: 0,
-      },
+      patch: { audioSagUs: 0, audioRoll: 0, hvSagUs: 0 },
     },
   },
   {
-    slug: 'deflection',
-    name: 'deflection',
+    // Each kick sets off a deck's dropout patcher from the shadows up, and its
+    // timebase corrector takes the outline of the picture for sync.
+    slug: 'patcher',
+    name: 'dropout patcher',
     look: {
       patch: {
-        ...FAILING_SET,
-        audioBendUs: 25,
-        audioHueDeg: 90,
-        chromaGain: 1.8,
-        crtSat: 1.3,
-      },
-    },
-    x: {
-      key: 'audioBendUs',
-      low: 'straight',
-      high: 'bent',
-      min: 0,
-      max: 80,
-      step: 1,
-    },
-    y: {
-      key: 'audioHueDeg',
-      low: 'tint holds',
-      high: 'tint swings',
-      min: 0,
-      max: 180,
-      step: 1,
-    },
-  },
-  {
-    slug: 'subcarrier',
-    name: 'subcarrier',
-    look: {
-      patch: { ...FAILING_SET, chromaGain: 2.6, crtSat: 1.6, killThresh: 0 },
-      mod: [
-        SUPPLY_SLUMPS,
-        wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200]),
-      ],
-    },
-    x: {
-      key: 'scDetuneKHz',
-      slot: 1,
-      low: 'on frequency',
-      high: 'pulled far',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    y: {
-      key: 'chromaGain',
-      low: 'pale',
-      high: 'hot',
-      min: 1,
-      max: 4,
-      step: 0.05,
-    },
-  },
-  {
-    slug: 'scrambler',
-    name: 'scrambler',
-    look: {
-      patch: {
-        ...FAILING_SET,
-        chromaGain: 2.4,
-        crtSat: 1.5,
-        killThresh: 0,
-        accLagLines: 30,
-        afpcLagLines: 40,
-        hHold: 0.3,
-        scrambleMode: SUPPRESSED_SYNC,
-      },
-      mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
-    },
-    x: {
-      key: 'scramble',
-      slot: 1,
-      low: 'kick ignored',
-      high: 'kick tears',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    y: {
-      key: 'scramble',
-      low: 'clear between kicks',
-      high: 'torn between kicks',
-      min: 0,
-      max: 0.5,
-      step: 0.01,
-    },
-  },
-  {
-    slug: 'loop',
-    name: 'colour loop',
-    look: {
-      patch: {
-        cfbMix: 0.9,
-        cfbLines: 2,
-        chromaGain: 2.8,
-        crtSat: 1.7,
-        noiseIre: 1.2,
-        cfbGenlock: 1,
-        cfbGain: 1.08,
-        cfbDelayUs: 0.419,
-        cfbReturn: 1,
-        killThresh: 0,
-      },
-      mod: [
-        wobble(1, 'cfbGain', 'hit', 1, 0.1, [-3, 3]),
-        wobble(2, 'cfbDelayUs', 'hit', 1, 0.02, [0, 63]),
-      ],
-    },
-    x: {
-      key: 'cfbGain',
-      slot: 1,
-      low: 'kick ignored',
-      high: 'kick floods',
-      min: 0,
-      max: 0.2,
-      step: 0.005,
-    },
-    y: {
-      key: 'cfbGain',
-      low: 'dies between kicks',
-      high: 'builds between kicks',
-      min: 0.6,
-      max: 1.15,
-      step: 0.01,
-    },
-  },
-  {
-    slug: 'cable',
-    name: 'video cable',
-    look: {
-      patch: {
-        ...FAILING_SET,
-        syncSlicer: 0,
-        agc: 0,
-        audioIre: 40,
-        chromaGain: 1.8,
-        crtSat: 1.3,
-      },
-      mod: [SUPPLY_SLUMPS],
-    },
-    x: {
-      key: 'audioIre',
-      low: 'quiet',
-      high: 'loud',
-      min: 0,
-      max: 100,
-      step: 1,
-    },
-    y: {
-      key: 'chromaGain',
-      low: 'pale',
-      high: 'hot',
-      min: 1,
-      max: 4,
-      step: 0.05,
-    },
-  },
-  {
-    slug: 'height',
-    name: 'picture height',
-    look: {
-      patch: { ...FAILING_SET, chromaGain: 1.6, crtSat: 1.3 },
-      mod: [
-        SUPPLY_SLUMPS,
-        wobble(1, 'vSize', 'hit', 1, -0.5, [0.3, 1]),
-        wobble(2, 'vFold', 'hit', 1, 0.4, [0, 1]),
-      ],
-    },
-    x: {
-      key: 'vSize',
-      slot: 1,
-      pulls: true,
-      low: 'kick ignored',
-      high: 'kick squashes',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    y: {
-      key: 'vSize',
-      low: 'short between kicks',
-      high: 'full between kicks',
-      min: 0.6,
-      max: 1,
-      step: 0.01,
-    },
-  },
-  {
-    slug: 'ghost',
-    name: 'ghost',
-    look: {
-      patch: {
-        ...FAILING_SET,
-        ghostDelayUs: 6,
-        ghostGain: 0.15,
+        misfireMode: 2,
+        misfireLevelIre: 0,
+        misfireNoiseIre: 10,
+        misfireWanderUs: 4,
+        noiseIre: 3,
         chromaGain: 1.8,
         crtSat: 1.3,
       },
       mod: [
-        SUPPLY_SLUMPS,
-        wobble(1, 'ghostGain', 'hit', 1, 0.4, [-1, 1]),
-        wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
+        wobble(1, 'misfireLevelIre', 'hit', 1, 0.6, [0, 110]),
+        wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
       ],
     },
     x: {
-      key: 'ghostGain',
+      key: 'misfireLevelIre',
       slot: 1,
       low: 'kick ignored',
-      high: 'kick doubles',
-      min: 0,
-      max: 0.5,
-      step: 0.01,
-    },
-    y: {
-      key: 'ghostDelayUs',
-      low: 'ghost close',
-      high: 'ghost far',
-      min: 0,
-      max: 14,
-      step: 0.1,
-    },
-  },
-  {
-    slug: 'camera',
-    name: 'camera loop',
-    look: {
-      patch: {
-        ...FAILING_SET,
-        hvSagUs: 4,
-        fbMix: 0.55,
-        fbZoom: 1.02,
-        fbRotateDeg: 0.3,
-        fbGain: 0.98,
-        chromaGain: 1.5,
-        crtSat: 1.2,
-      },
-      mod: [
-        SUPPLY_SLUMPS,
-        LOOP_LETS_GO,
-        wobble(1, 'fbZoom', 'hit', 1, 0.3, [1, 1.3]),
-        wobble(2, 'fbRotateDeg', 'hit', 1, 0.1, [-10, 10]),
-      ],
-    },
-    x: {
-      key: 'fbZoom',
-      slot: 1,
-      low: 'kick ignored',
-      high: 'kick zooms',
+      high: 'kick shatters',
       min: 0,
       max: 1,
       step: 0.01,
     },
     y: {
-      key: 'fbRotateDeg',
-      low: 'level',
-      high: 'tilted',
+      key: 'relockPull',
+      slot: 2,
+      low: 'lines hold',
+      high: 'lines tear',
       min: 0,
-      max: 3,
-      step: 0.05,
+      max: 1,
+      step: 0.01,
     },
   },
   {
@@ -413,42 +185,289 @@ const PATCHES: readonly Patch[] = [
     },
   },
   {
-    // Each kick sets off a deck's dropout patcher from the shadows up, and its
-    // timebase corrector takes the outline of the picture for sync.
-    slug: 'patcher',
-    name: 'dropout patcher',
+    slug: 'ghost',
+    name: 'ghost',
     look: {
       patch: {
-        misfireMode: 2,
-        misfireLevelIre: 0,
-        misfireNoiseIre: 10,
-        misfireWanderUs: 4,
-        noiseIre: 3,
+        ...FAILING_SET,
+        ghostDelayUs: 6,
+        ghostGain: 0.15,
         chromaGain: 1.8,
         crtSat: 1.3,
       },
       mod: [
-        wobble(1, 'misfireLevelIre', 'hit', 1, 0.6, [0, 110]),
-        wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+        SUPPLY_SLUMPS,
+        wobble(1, 'ghostGain', 'hit', 1, 0.4, [-1, 1]),
+        wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
       ],
     },
     x: {
-      key: 'misfireLevelIre',
+      key: 'ghostGain',
       slot: 1,
       low: 'kick ignored',
-      high: 'kick shatters',
+      high: 'kick doubles',
+      min: 0,
+      max: 0.5,
+      step: 0.01,
+    },
+    y: {
+      key: 'ghostDelayUs',
+      low: 'ghost close',
+      high: 'ghost far',
+      min: 0,
+      max: 14,
+      step: 0.1,
+    },
+  },
+  {
+    // The amplifier's output lands on the video cable with the kick, over sync
+    // and picture alike.
+    slug: 'cable',
+    name: 'video cable',
+    look: {
+      patch: {
+        ...FAILING_SET,
+        syncSlicer: 0,
+        agc: 0,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'audioIre', 'hit', 1, 0.8, [0, 150]),
+        wobble(2, 'hvSagUs', 'hit', 1, 0.13, [-100, 100]),
+      ],
+    },
+    x: {
+      key: 'audioIre',
+      slot: 1,
+      low: 'quiet',
+      high: 'loud',
       min: 0,
       max: 1,
       step: 0.01,
     },
     y: {
-      key: 'relockPull',
-      slot: 2,
-      low: 'lines hold',
-      high: 'lines tear',
+      key: 'chromaGain',
+      low: 'pale',
+      high: 'hot',
+      min: 1,
+      max: 4,
+      step: 0.05,
+    },
+  },
+  {
+    // The kick opens the wire from the amplifier to the yoke, so the bass bends
+    // the picture for as long as the kick lasts.
+    slug: 'deflection',
+    name: 'deflection',
+    look: {
+      patch: {
+        ...FAILING_SET,
+        hHold: 0.1,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'audioBendUs', 'hit', 1, 0.5, [-80, 80]),
+        wobble(2, 'audioHueDeg', 'hit', 1, 0.35, [-180, 180]),
+        wobble(3, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+      ],
+    },
+    x: {
+      key: 'audioBendUs',
+      slot: 1,
+      low: 'straight',
+      high: 'bent',
       min: 0,
       max: 1,
       step: 0.01,
+    },
+    y: {
+      key: 'audioHueDeg',
+      slot: 2,
+      low: 'tint holds',
+      high: 'tint swings',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+  },
+  {
+    // The kick opens the camera's fader and pushes it in, so the trails burn on
+    // after the hit, and the corrector rips them along the outlines.
+    slug: 'camera',
+    name: 'camera loop',
+    look: {
+      patch: {
+        ...FAILING_SET,
+        fbMix: 0.2,
+        fbGain: 1.2,
+        fbZoom: 1.05,
+        fbRotateDeg: 1,
+        fbHalo: 1.2,
+        fbHaloPx: 14,
+        fbKnee: 1,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'fbMix', 'hit', 1, 0.5, [0, 1]),
+        wobble(2, 'fbZoom', 'hit', 1, 0.1, [1, 2]),
+        wobble(3, 'relockPull', 'hit', 1, 0.8, [0, 1]),
+      ],
+    },
+    x: {
+      key: 'fbMix',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick burns on',
+      min: 0,
+      max: 0.8,
+      step: 0.01,
+    },
+    y: {
+      key: 'fbRotateDeg',
+      low: 'level',
+      high: 'tilted',
+      min: 0,
+      max: 3,
+      step: 0.05,
+    },
+  },
+  {
+    slug: 'scrambler',
+    name: 'scrambler',
+    look: {
+      patch: {
+        ...FAILING_SET,
+        chromaGain: 2.4,
+        crtSat: 1.5,
+        killThresh: 0,
+        accLagLines: 30,
+        afpcLagLines: 40,
+        hHold: 0.3,
+        scrambleMode: SUPPRESSED_SYNC,
+      },
+      mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+    },
+    x: {
+      key: 'scramble',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick tears',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'scramble',
+      low: 'clear between kicks',
+      high: 'torn between kicks',
+      min: 0,
+      max: 0.5,
+      step: 0.01,
+    },
+  },
+  {
+    // The kick starves the vertical output stage. The same beam lands in a
+    // thinner raster, so the squashed picture burns brighter.
+    slug: 'height',
+    name: 'picture height',
+    look: {
+      patch: { ...FAILING_SET, chromaGain: 1.8, crtSat: 1.4, crtBloom: 0.6 },
+      mod: [
+        wobble(1, 'vSize', 'hit', 1, -0.2, [0.01, 4]),
+        wobble(2, 'hvSagUs', 'hit', 1, 0.13, [-100, 100]),
+        wobble(3, 'crtBloom', 'hit', 1, 0.35, [0, 6]),
+      ],
+    },
+    x: {
+      key: 'vSize',
+      slot: 1,
+      pulls: true,
+      low: 'kick ignored',
+      high: 'kick squashes',
+      min: 0,
+      max: 0.25,
+      step: 0.005,
+    },
+    y: {
+      key: 'vSize',
+      low: 'short between kicks',
+      high: 'full between kicks',
+      min: 0.6,
+      max: 1,
+      step: 0.01,
+    },
+  },
+  {
+    slug: 'loop',
+    name: 'colour loop',
+    look: {
+      patch: {
+        ...STEADY_TAPE,
+        cfbMix: 0.8,
+        cfbLines: 2,
+        chromaGain: 3,
+        crtSat: 1.7,
+        noiseIre: 3,
+        hvSagUs: 5,
+        cfbGenlock: 1,
+        cfbGain: 1,
+        cfbDelayUs: 0.419,
+        cfbReturn: 1,
+      },
+      mod: [
+        wobble(1, 'cfbGain', 'hit', 1, 0.05, [-3, 3]),
+        wobble(2, 'cfbDelayUs', 'hit', 1, 0.05, [0, 63]),
+        wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
+      ],
+    },
+    x: {
+      key: 'cfbGain',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick floods',
+      min: 0,
+      max: 0.2,
+      step: 0.005,
+    },
+    y: {
+      key: 'cfbGain',
+      low: 'dies between kicks',
+      high: 'builds between kicks',
+      min: 0.6,
+      max: 1.15,
+      step: 0.01,
+    },
+  },
+  {
+    slug: 'subcarrier',
+    name: 'subcarrier',
+    look: {
+      patch: { ...FAILING_SET, chromaGain: 2.6, crtSat: 1.6 },
+      mod: [
+        wobble(1, 'scDetuneKHz', 'hit', 1, 0.3, [-200, 200]),
+        wobble(2, 'hvSagUs', 'hit', 1, 0.15, [-100, 100]),
+        wobble(3, 'relockPull', 'hit', 1, 0.8, [0, 1]),
+      ],
+    },
+    x: {
+      key: 'scDetuneKHz',
+      slot: 1,
+      low: 'on frequency',
+      high: 'pulled far',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'chromaGain',
+      low: 'pale',
+      high: 'hot',
+      min: 1,
+      max: 4,
+      step: 0.05,
     },
   },
 ]
@@ -571,14 +590,15 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
     const look = turned(patch, at)
     wear(
       engine,
-      fix && fixed ? { ...look, patch: { ...look.patch, ...fix.patch } } : look,
+      // A supply that holds steady passes nothing of the kick on.
+      fix && fixed ? { patch: { ...look.patch, ...fix.patch } } : look,
     )
     // oxlint-disable-next-line react/exhaustive-deps
   }, [patch, fixed, at, whole])
 
   return (
     <div className={styles.booth}>
-      <DrumKeys drums={drums} />
+      <DrumKeys drums={drums} play />
       <div className={styles.intoRow}>
         <span className={styles.lineLabel} aria-hidden="true">
           Into
