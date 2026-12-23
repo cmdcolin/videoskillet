@@ -412,6 +412,45 @@ const PATCHES: readonly Patch[] = [
       step: 0.5,
     },
   },
+  {
+    // Each kick sets off a deck's dropout patcher from the shadows up, and its
+    // timebase corrector takes the outline of the picture for sync.
+    slug: 'patcher',
+    name: 'dropout patcher',
+    look: {
+      patch: {
+        misfireMode: 2,
+        misfireLevelIre: 0,
+        misfireNoiseIre: 10,
+        misfireWanderUs: 4,
+        noiseIre: 3,
+        chromaGain: 1.8,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'misfireLevelIre', 'hit', 1, 0.6, [0, 110]),
+        wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+      ],
+    },
+    x: {
+      key: 'misfireLevelIre',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick shatters',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'relockPull',
+      slot: 2,
+      low: 'lines hold',
+      high: 'lines tear',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+  },
 ]
 
 const sign = ({ pulls }: Knob) => (pulls ? -1 : 1)

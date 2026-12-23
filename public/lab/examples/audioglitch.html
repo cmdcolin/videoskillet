@@ -299,6 +299,23 @@
             wobble(5, 'fbMix', 'hit', 1, 0.4, [0, 1]),
           ],
         },
+        {
+          name: 'dropout patcher',
+          says: 'Each kick sets off a deck’s dropout patcher and its timebase corrector, and the picture shatters into old lines.',
+          patch: {
+            misfireMode: 2,
+            misfireLevelIre: 0,
+            misfireNoiseIre: 10,
+            misfireWanderUs: 4,
+            noiseIre: 3,
+            chromaGain: 1.8,
+            crtSat: 1.3,
+          },
+          mod: [
+            wobble(1, 'misfireLevelIre', 'hit', 1, 0.6, [0, 110]),
+            wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+          ],
+        },
       ]
 
       const ROOM = { dry: 1, reverb: 0 }

@@ -3993,48 +3993,6 @@ export const PRESETS: PresetDef[] = [
     },
   },
   {
-    name: 'kickOnTheNextChannel',
-    displayName: 'kick on the next channel',
-    group: 'Circuit bent',
-    blurb:
-      'Music on one channel of an audio mixer and video on the next. Each kick pushes the whole signal off its level, so the picture shears and changes colour, then pulls itself back before the next one. Pick a sound at ♪ above the presets.',
-    patch: {
-      deskOn: 1,
-      deskQuality: 0.22,
-      syncSlicer: 2,
-      killThresh: 0,
-      vHold: 0.3,
-      chromaGain: 6,
-      accLagLines: 60,
-      afpcLagLines: 24,
-    },
-    // The channel opens on the kick alone. Left open, a bassline moves the
-    // picture as much between the kicks as on them.
-    mod: [{ target: 'deskAudioV', source: 'hit', rateHz: 1, depth: 0.1 }],
-  },
-  {
-    name: 'kickInTheFeedback',
-    displayName: 'kick in the feedback',
-    group: 'Circuit bent',
-    blurb:
-      "An audio mixer in the video line with its output patched back into its input, music on the next channel, and a deck's one-line colour delay looped on itself ahead of it. Ripples and running colour follow the shapes in the picture, and each kick buckles the lot. Pick a sound at ♪ above the presets.",
-    patch: {
-      lineLoopGain: 1.015,
-      lineLoopFeed: 0.09,
-      deskOn: 1,
-      deskQuality: 0.35,
-      deskGain: 4,
-      deskHowl: 0.4,
-      syncSlicer: 2,
-      killThresh: 0,
-      vHold: 0.3,
-      chromaGain: 4,
-      accLagLines: 60,
-      afpcLagLines: 24,
-    },
-    mod: [{ target: 'deskAudioV', source: 'hit', rateHz: 1, depth: 0.1 }],
-  },
-  {
     name: 'slowSurge',
     displayName: 'slow surge',
     group: 'Circuit bent',
@@ -4167,21 +4125,6 @@ export const PRESETS: PresetDef[] = [
       'A satellite receiver whose tuning will not hold still. Drifting one way it loses the bright parts of the picture, which tear out to black. Drifting the other way it loses the shadows and then the sync pulses, and the picture rolls. In between it is nearly clean.',
     patch: { dishOn: 1, dishOffMHz: 0 },
     mod: [{ target: 'dishOffMHz', source: 'lorenz', rateHz: 1.2, depth: 0.5 }],
-  },
-  {
-    name: 'kickOnTheDish',
-    displayName: 'kick on the dish',
-    group: 'RF / Broadcast',
-    blurb:
-      'A satellite dish that every kick drum knocks off its satellite. The bright parts of the picture explode into black and white streaks on the beat, and the receiver finds the picture again before the next one. Pick a sound at ♪ above the presets.',
-    patch: {
-      dishOn: 1,
-      hvRing: 0.6,
-      hvSagUs: 5,
-      abl: 0.6,
-      agc: 0.6,
-    },
-    mod: [{ target: 'dishOffMHz', source: 'hit', rateHz: 1, depth: 0.14 }],
   },
   {
     name: 'dishInTheLoop',
@@ -4999,26 +4942,6 @@ export const PRESETS: PresetDef[] = [
       chromaGain: 1.6,
       crtSat: 1.3,
     },
-  },
-  {
-    name: 'shatterOnTheKick',
-    displayName: 'shatter on the kick',
-    group: 'Tape wear',
-    blurb:
-      "Each kick sets off a deck's dropout patcher and its timebase corrector together. The picture breaks into rippling old lines from the shadows up, tears sideways, and pulls itself back together before the next one. Pick a sound at ♪ above the presets.",
-    patch: {
-      misfireMode: 2,
-      misfireLevelIre: 0,
-      misfireNoiseIre: 10,
-      misfireWanderUs: 4,
-      noiseIre: 3,
-      chromaGain: 1.8,
-      crtSat: 1.3,
-    },
-    mod: [
-      { target: 'misfireLevelIre', source: 'hit', rateHz: 1, depth: 0.6 },
-      { target: 'relockPull', source: 'hit', rateHz: 1, depth: 0.6 },
-    ],
   },
   {
     name: 'tintInASlowHand',
