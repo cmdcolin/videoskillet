@@ -1,7 +1,6 @@
 import { SCREEN_SHARE } from '../sources/modes'
 import { useControlReading } from './ControlsContext'
 import { FileName } from './FileName'
-import { AUDIO_HELP_URL } from './links'
 import { MenuRow } from './MenuRow'
 import { Meter } from './Meter'
 import { Scrub } from './Scrub'
@@ -24,6 +23,7 @@ const OPTIONS = AUDIO_MODES.filter(m => m !== 'system' || SCREEN_SHARE).map(
 // the oscillators. It heads the Sound branch on the chain map, above the knobs
 // it is patched into — the same arrangement A and B's pickers have at the head
 // of their own stages — and its helper line is AudioHint, under it.
+// SoundLine, under the source pickers, says what in the picture follows it.
 //
 // Its hidden <input type=file> is *not* here. `useAudio` fires that ref with
 // `.click()` the moment 'file' is picked, and this component unmounts whenever
@@ -124,33 +124,17 @@ export function AudioInput(props: {
   )
 }
 
-// The reason to bother picking an input, and nothing else. It used to point at
-// where the knobs were as well, which wrapped the line onto a second row to say
-// what the map's own Sound box now says by sitting under the receiver; the fact
-// that sound reaches sync is the part nothing else on screen says.
-//
-// The one exception is the picked-but-silent case: 'video' with no clip in
-// either slot is an input that will never carry anything, and the picker alone
-// cannot say so — it is a live stream or a still that has no sound track, not a
-// setting that is wrong.
-export function AudioHint(props: {
-  mode: AudioMode
-  hasClip: boolean
-  error: string | null
-}) {
-  return props.error !== null ? (
+// What the Sound stage says while its input gives the picture nothing: none is
+// picked, or the clip sound is picked with no clip on screen. A refusal and a
+// silent input are said by SoundLine, which is on screen with the stage folded.
+export function AudioHint(props: { mode: AudioMode; hasClip: boolean }) {
+  return props.mode === 'off' ? (
     <div className={ui.hint}>
-      {props.error}{' '}
-      <a href={AUDIO_HELP_URL} target="_blank" rel="noreferrer">
-        troubleshooting
-      </a>
+      pick a sound above, or drop a song on the picture.
     </div>
-  ) : props.mode === 'off' ? (
-    <div className={ui.hint}>sound knocks sync out of lock.</div>
   ) : props.mode === 'video' && !props.hasClip ? (
     <div className={ui.hint}>
-      no clip on screen — open a video as source A or B and its sound drives the
-      picture.
+      no clip on screen. Open a video as source A or B to use its sound.
     </div>
   ) : null
 }

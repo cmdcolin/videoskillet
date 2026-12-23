@@ -1005,7 +1005,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'bass smack',
     group: 'Sync / Deflection',
     blurb:
-      'Every kick slams the HV supply and knocks vertical hold loose, then it snaps back. Enable the microphone under Audio.',
+      'Every kick slams the HV supply and knocks vertical hold loose, then it snaps back. Pick a sound at ♪ above the presets.',
     patch: {
       audioRoll: 5,
       audioTear: 130,
@@ -4248,7 +4248,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'audio on video',
     group: 'Past the redline',
     blurb:
-      'The audio patched straight into the video input under output stages with no headroom left, so loud passages land on the burst and the whole frame snaps between primaries on the beat. The waveform is on the deflection and the demodulator reference as well, drawing itself into the geometry and the hue one sample per scan line. Enable the microphone under Audio.',
+      'The audio patched straight into the video input under output stages with no headroom left, so loud passages land on the burst and the whole frame snaps between primaries on the beat. The waveform is on the deflection and the demodulator reference as well, drawing itself into the geometry and the hue one sample per scan line. Pick a sound at ♪ above the presets.',
     patch: {
       chromaGain: 6,
       matrixClip: 1,

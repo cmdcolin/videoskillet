@@ -106,6 +106,7 @@ import { toggleSignalDiagrams, useSignalDiagrams } from './ui/signalDiagrams'
 import { SignalPath } from './ui/SignalPath'
 import { SignalTapContext } from './ui/SignalTapContext'
 import { Rack } from './ui/Slider'
+import { SoundLine } from './ui/SoundLine'
 import { SourceDrop } from './ui/SourceDrop'
 import { SourceLine } from './ui/SourceLine'
 import { HiddenFilePicker, SourceSlot } from './ui/SourceSlot'
@@ -1521,7 +1522,6 @@ export function App() {
         <AudioHint
           mode={audio.mode}
           hasClip={eng.a.live === 'clip' || eng.b.live === 'clip'}
-          error={audio.error}
         />
         <SoundOut on={eng.soundOut} onChange={eng.changeSoundOut} />
       </>
@@ -1669,6 +1669,17 @@ export function App() {
           name: audio.name,
           select: audio.select,
         }}
+      />
+      <SoundLine
+        key={audio.mode}
+        mode={audio.mode}
+        audioState={audio.audioState}
+        error={audio.error}
+        onMove={patch => {
+          mix.snapshotForUndo()
+          writeControls({ ...controlStore.get(), ...patch })
+        }}
+        onSettings={() => nav.jumpPhase(SOUND_STAGE)}
       />
       {/* Acts on the whole board, so it sits above the sections rather than
           inside any one of them — and stays reachable with Presets folded. */}

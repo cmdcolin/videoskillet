@@ -139,7 +139,7 @@ const SOUND_SHORT: Record<AudioMode, string> = {
   off: 'off',
   mic: 'microphone',
   system: 'shared tab',
-  file: 'file…',
+  file: 'song file…',
   video: 'clip sound',
 }
 
@@ -155,7 +155,9 @@ function SoundMenu(props: {
   const shown =
     props.mode === 'file' && props.name !== ''
       ? props.name
-      : SOUND_SHORT[props.mode].replace('…', '')
+      : props.mode === 'off'
+        ? 'sound'
+        : SOUND_SHORT[props.mode].replace('…', '')
   return (
     <Popover
       align="end"

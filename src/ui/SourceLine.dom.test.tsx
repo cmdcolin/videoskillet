@@ -149,7 +149,7 @@ describe('the source line', () => {
   test('picks the audio input from a menu beside the mix', () => {
     const { log } = mount()
     const sound = () => screen.getByRole('button', { name: 'sound' })
-    expect(sound().textContent).toContain('off')
+    expect(sound().textContent).toContain('sound')
     const id = sound().getAttribute('popovertarget') ?? ''
     fireEvent.click(
       within(document.getElementById(id)!).getByRole('button', {
