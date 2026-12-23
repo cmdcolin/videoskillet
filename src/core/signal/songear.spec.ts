@@ -123,4 +123,33 @@ describe('hear', () => {
     ).toBeNull()
     expect(hear(new Float32Array(EAR_RATE * 20))).toBeNull()
   })
+
+  it('starts the beat on the kick when a softer bass note plays on every other sixteenth', () => {
+    const step = 15 / 138
+    const begins = 0.3
+    const out = new Float32Array(
+      Math.ceil((begins + 16 * BAR * step) * EAR_RATE),
+    )
+    for (let n = 0; n < 16 * BAR; n++) {
+      const from = Math.round((begins + n * step) * EAR_RATE)
+      const seconds = n % 4 === 0 ? 0.3 : step * 0.9
+      for (let i = 0; i < seconds * EAR_RATE && from + i < out.length; i++) {
+        const t = i / EAR_RATE
+        const edge = Math.min(1, t / 0.004, (seconds - t) / 0.004)
+        out[from + i]! +=
+          n % 4 === 0
+            ? 0.8 *
+              Math.exp(-t * 9) *
+              Math.sin(2 * Math.PI * (48 * t + 6 * (1 - Math.exp(-t * 18))))
+            : 0.35 *
+              edge *
+              (Math.sin(2 * Math.PI * 55 * t) +
+                0.4 * Math.sin(2 * Math.PI * 110 * t))
+      }
+    }
+    const rolling = hear(out)!
+    const beat = 4 * step
+    const off = (rolling.start! + rolling.kick[0]! * step - begins) / beat
+    expect(Math.abs(off - Math.round(off)) * beat).toBeLessThan(0.02)
+  })
 })

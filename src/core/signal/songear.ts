@@ -339,7 +339,8 @@ const phraseStart = (beats: readonly (readonly number[])[]) => {
 export const hear = (sound: Float32Array): SongScore | null => {
   if (sound.length < EAR_RATE * 8) return null
   const lowBand = band(sound, 40, 180)
-  const lowHit = attacks(loudness(lowBand))
+  const lowLevel = loudness(lowBand)
+  const lowHit = attacks(lowLevel)
   const mid = loudness(band(sound, 1200, 5000))
   const midHit = attacks(mid)
   const high = loudness(band(sound, 7000, null))
@@ -351,7 +352,13 @@ export const hear = (sound: Float32Array): SongScore | null => {
   )
   const step = 15 / bpm
   const hops = step * FPS
-  const phase = phaseOf(lowHit, hops * 4)
+  // An attack out of silence is sharp however soft it is, so each counts for as
+  // much as the sound it brings in. A bass note between the kicks is as sharp
+  // as they are and softer.
+  const phase = phaseOf(
+    lowHit.map((v, i) => v * peakNear(lowLevel, i + 2, 2)),
+    hops * 4,
+  )
   const steps = Math.floor((lowHit.length - phase) / hops)
   const all = Array.from({ length: steps }, (_, s) => s)
   const hopAt = (s: number) => phase + s * hops
