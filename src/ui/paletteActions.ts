@@ -164,7 +164,7 @@ export function paletteActions(o: {
     // in the blurbs: the palette matches on both, so anyone who learnt
     // "surprise" or "mutate" still types it and still lands on the right row.
     {
-      name: 'random stack',
+      name: 'randomize',
       blurb: 'a surprise — stack a few random presets',
       run: o.onSurprise,
     },

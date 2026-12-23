@@ -1612,7 +1612,7 @@ export function App() {
   const panelBody = (
     <>
       {/* The top row: everything that acts on the whole board, and the ≡. */}
-      <div className={cx(styles.titleRow, styles.topRow)}>
+      <div className={styles.titleRow}>
         <LookBar
           changes={menu => (
             <ChangeList
@@ -1671,8 +1671,8 @@ export function App() {
           onUndo={mix.undo}
           canRedo={mix.canRedo}
           onRedo={mix.redo}
+          menu={<AppMenu variant="masthead" {...menuProps} />}
         />
-        <AppMenu variant="masthead" {...menuProps} />
       </div>
       {searching ? (
         <FilterBox

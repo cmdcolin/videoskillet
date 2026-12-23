@@ -36,6 +36,10 @@
    — and any author declaration beats the UA sheet no matter how specific the UA
    selector is, so a plain `display: flex` here pins the menu open from the
    moment the page loads. */
+/* A list opened over the menu it came from, wide enough to cover it. */
+.over {
+  min-width: 246px;
+}
 .start {
   left: anchor(left);
   translate: none;

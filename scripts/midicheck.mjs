@@ -126,7 +126,8 @@ await page.evaluate(() => {
   const el = [
     ...(document
       .getElementById('motion-amount')
-      ?.parentElement?.querySelectorAll('button') ?? []),
+      ?.closest('div')
+      ?.querySelectorAll('button') ?? []),
   ].find(b => b.textContent?.includes('⚟'))
   el?.click()
 })
@@ -146,7 +147,8 @@ ok(
     [
       ...(document
         .getElementById('motion-amount')
-        ?.parentElement?.querySelectorAll('button') ?? []),
+        ?.closest('div')
+        ?.querySelectorAll('button') ?? []),
     ].some(b => b.textContent?.includes('CC21')),
   ),
 )
@@ -175,7 +177,8 @@ ok(
     [
       ...(document
         .getElementById('motion-amount')
-        ?.parentElement?.querySelectorAll('button') ?? []),
+        ?.closest('div')
+        ?.querySelectorAll('button') ?? []),
     ].some(b => b.textContent?.trim() === '▶'),
   ),
 )

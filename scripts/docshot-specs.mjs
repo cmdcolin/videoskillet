@@ -192,7 +192,7 @@ export const SPECS = [
   // shortlist under them and the handle to the other hundred. The guide opens
   // on a page of prose about chips, rolls and a ▾ that holds three more of
   // them, and none of those shapes is guessable from the words — where the
-  // catalog stops and the board begins least of all. Bounded by `random stack`
+  // catalog stops and the board begins least of all. Bounded by `randomize`
   // rather than by the row it starts, because CSS modules hash the row's class
   // to `_bar_…` and the strip tray at the foot of the window answers to that
   // too — from the panel's first button down to the foot of Presets is the
@@ -204,7 +204,7 @@ export const SPECS = [
     format: 'png',
     name: 'presets',
     params: WILD,
-    crop: { union: [{ text: 'random stack' }, { section: 'Presets' }], pad: 0 },
+    crop: { union: [{ text: 'randomize' }, { section: 'Presets' }], pad: 0 },
   },
   // The rundown with a few rows standing in it, cropped to the tray. The user
   // guide's strip section names a card's parts one after another — the kind

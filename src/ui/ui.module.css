@@ -341,8 +341,8 @@ button.presetOn {
 }
 
 /* The sidebar's buttons: the outline's box with a fill and bright type, so a
-   button reads as one at rest. Green is whatever is on, and the pale one is the
-   action the row leads with. The outline kind stays for quieter places. */
+   button reads as one at rest. Green is whatever is on. The outline kind stays for
+   quieter places. */
 .solid {
   composes: outline;
   background: #2b2b36;
@@ -365,19 +365,6 @@ button.solidOn:hover:not(:disabled) {
   background: var(--ctl-on-bg);
   color: var(--ctl-on-fg);
   border-color: var(--ctl-on-bg);
-}
-button.solidMain {
-  background: #d9d9e4;
-  color: #15151a;
-  border-color: #d9d9e4;
-  font-weight: 600;
-}
-@media (hover: hover) {
-  button.solidMain:hover:not(:disabled) {
-    background: #fff;
-    color: #15151a;
-    border-color: #fff;
-  }
 }
 .solidIcon {
   composes: solid;

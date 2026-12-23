@@ -95,6 +95,11 @@
   gap: var(--space-sm);
   margin-left: auto;
 }
+/* Out over the heading's own 2px, so the last button ends where the rows above
+   and below it do. */
+.head:not(.headSub) > .helpSlot {
+  margin-right: -2px;
+}
 .sec:not(.secOpen) .helpSlot {
   display: none;
 }

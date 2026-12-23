@@ -16,7 +16,8 @@
   justify-content: flex-start;
 }
 .tag {
-  color: var(--fg4);
+  color: var(--fg2);
+  font-weight: 700;
 }
 .name {
   flex: 1;

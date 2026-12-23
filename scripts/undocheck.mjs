@@ -128,10 +128,16 @@ try {
     )
     await settle()
   }
-  // The rolls live behind the ▾ next to "random stack".
+  // The other rolls are a list in the board menu, which stays up after one.
   const roll = async label => {
-    await press('pick a kind of roll')
+    await press('board')
+    await run(`[...document.querySelectorAll('[popover]:popover-open button')]
+      .find(b => (b.textContent ?? '').includes('more ways to randomize'))?.click()
+      return 0`)
+    await settle()
     await press(label)
+    await closeMenu()
+    await closeMenu()
   }
 
   const takesBack = async (name, act) => {
@@ -152,7 +158,7 @@ try {
   await takesBack('a preset chip reached from the keyboard', () =>
     activate('violet tears'),
   )
-  await takesBack('random stack', () => press('random stack'))
+  await takesBack('randomize', () => press('randomize'))
   await takesBack('random preset', () => roll('◆random preset'))
   await takesBack('random cross', () => roll('⤫random cross'))
   await takesBack('random nudge', () => roll('≈random nudge'))

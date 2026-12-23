@@ -32,33 +32,34 @@ button.stopRec:hover:not(:disabled) {
 .btnShown {
   composes: outlineChosen from './ui.module.css';
 }
-.btnMain {
-  composes: solidMain from './ui.module.css';
-}
-/* The bar takes what the menu beside it leaves. */
-.grow {
-  flex: 1 1 0;
+/* The three columns of the A and B line under it (SourceLine.module.css), so the
+   edges of the two rows meet: randomize over A, undo and redo over the fader,
+   the menus over B. The last one may grow, for the badges the ≡ can carry. */
+.columns {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(64px, 0.8fr)
+    minmax(max-content, 1fr);
+  gap: var(--space-md);
+  flex: 1;
   min-width: 0;
   margin: 0;
-  container: actions / inline-size;
 }
-/* A sidebar at its narrowest has no room for the words, so undo and redo fall
-   back to their arrows and the row stays on one line. */
-@container actions (max-width: 298px) {
-  .undo,
-  .redo {
-    font-size: 0;
-  }
-  .undo::after,
-  .redo::after {
-    font-size: var(--fs);
-  }
-  .undo::after {
-    content: '↶' / '';
-  }
-  .redo::after {
-    content: '↷' / '';
-  }
+.columns > .group {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.columns > .history {
+  width: 100%;
+}
+.columns .btn:not(.caret),
+.columns .pair {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.columns > .walk > .btn {
+  flex-basis: 0;
+  padding-inline: 0;
 }
 /* The rolls read as one widget rather than a word and a separate arrow: no
    gap, a shared edge, and only the outer corners rounded. The join costs the

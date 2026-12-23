@@ -3,7 +3,7 @@ import { useId } from 'react'
 import { cx } from './cx'
 import styles from './Popover.module.css'
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties, MouseEvent, ReactNode } from 'react'
 
 // One row of a popover menu. The icon sits in a fixed slot so glyphs and svgs
 // share a text column; a blank hint means the action has no shortcut. `closes`
@@ -24,7 +24,7 @@ export function MenuItem(props: {
   // something to the whole board. A hint is a shortcut and has a column of its
   // own; this is the sentence that will not fit in it.
   title?: string
-  onClick: () => void
+  onClick: (e: MouseEvent) => void
 }) {
   return (
     <button
@@ -32,7 +32,7 @@ export function MenuItem(props: {
       title={props.title}
       popoverTarget={props.closes}
       popoverTargetAction={props.closes === undefined ? undefined : 'hide'}
-      onClick={() => props.onClick()}
+      onClick={e => props.onClick(e)}
     >
       <span className={styles.menuLabel}>
         <span className={styles.menuIcon}>{props.icon}</span>
@@ -91,7 +91,11 @@ export function Popover(props: {
       <div
         id={id}
         popover="auto"
-        className={cx(styles.menu, props.align === 'start' && styles.start)}
+        className={cx(
+          styles.menu,
+          props.align === 'start' && styles.start,
+          props.anchor !== undefined && styles.over,
+        )}
         style={{ positionAnchor: props.anchor ?? anchorName }}
         onToggle={e => {
           if (e.newState === 'open') onOpen?.()

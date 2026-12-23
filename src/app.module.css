@@ -234,9 +234,6 @@
   margin: var(--space-2xs) 0 var(--space-xs);
 }
 /* CROSS_REPO_SYNC_END(masthead-title-row) */
-.topRow {
-  gap: var(--space-sm);
-}
 /* The fps readout and the midi button, while either is up. */
 .readouts {
   display: flex;

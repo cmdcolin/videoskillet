@@ -220,6 +220,7 @@
 }
 .pathTools {
   margin-left: auto;
+  margin-right: -2px;
   display: flex;
   align-items: center;
   gap: var(--space-xs);

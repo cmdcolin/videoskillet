@@ -1,12 +1,14 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 
 import { cx } from './cx'
 import { DRIFT_MODE_WORDS, DRIFT_SECONDS } from './drift'
+import { ShuffleIcon } from './icons'
 import styles from './LookBar.module.css'
 import { STAB_ON_HZ } from './modSlots'
 import { MORPH_LABELS, MORPH_SECONDS } from './morph'
 import { mutateAmountFor } from './mutate'
 import { MenuItem, Popover } from './Popover'
+import menu from './Popover.module.css'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 
 import type { DriftMode } from './drift'
@@ -89,30 +91,24 @@ export function LookBar(props: {
   onUndo: () => void
   canRedo: boolean
   onRedo: () => void
+  // The app menu, which shares the last column with the board's.
+  menu: ReactNode
 }) {
   // Undo and redo are both always drawn, so no press reflows the row under the
   // pointer.
   return (
-    <div className={cx(styles.bar, styles.grow)}>
+    <div className={cx(styles.bar, styles.columns)}>
       <div className={styles.group}>
-        <Rolls
+        <RandomizeButton
           onSurprise={props.onSurprise}
-          onMutate={props.onMutate}
-          onRollMotion={props.onRollMotion}
-          onSurpriseOne={props.onSurpriseOne}
-          onSpike={props.onSpike}
-          onCross={props.onCross}
           drifting={props.drifting}
           onToggleDrift={props.onToggleDrift}
           driftMode={props.driftMode}
-          onPickDriftMode={props.onPickDriftMode}
-          gated={props.gated}
-          onToggleStab={props.onToggleStab}
         />
       </div>
-      <div className={cx(styles.group, styles.history)}>
+      <div className={cx(styles.group, styles.walk)}>
         <button
-          className={cx(styles.btn, styles.undo)}
+          className={styles.btn}
           onClick={() => props.onUndo()}
           disabled={!props.canUndo}
           title="undo (ctrl+z): step back through the boards you have been through. It arrives however morph says changes arrive, so at a long one the way back is a transition too"
@@ -120,14 +116,30 @@ export function LookBar(props: {
           undo
         </button>
         <button
-          className={cx(styles.btn, styles.redo)}
+          className={styles.btn}
           onClick={() => props.onRedo()}
           disabled={!props.canRedo}
           title="redo (ctrl+shift+z)"
         >
           redo
         </button>
+      </div>
+      <div className={cx(styles.group, styles.history)}>
         <BoardMenu
+          rolls={menuId => (
+            <RollRows
+              closes={menuId}
+              onMutate={props.onMutate}
+              onRollMotion={props.onRollMotion}
+              onSurpriseOne={props.onSurpriseOne}
+              onSpike={props.onSpike}
+              onCross={props.onCross}
+              driftMode={props.driftMode}
+              onPickDriftMode={props.onPickDriftMode}
+              gated={props.gated}
+              onToggleStab={props.onToggleStab}
+            />
+          )}
           changes={props.changes}
           saved={props.saved}
           saveFlash={props.saveFlash}
@@ -140,6 +152,7 @@ export function LookBar(props: {
           morphStore={props.morphStore}
           onStopMorph={props.onStopMorph}
         />
+        {props.menu}
       </div>
     </div>
   )
@@ -189,6 +202,7 @@ const BOARD_SAYS = {
 // button carries what cannot wait for the menu to open: how far a morph has
 // got, whether a save landed, and the way to stop a recording.
 function BoardMenu(props: {
+  rolls: (menu: string) => ReactNode
   changes: (menu: string) => ReactNode
   saved: ReactNode
   saveFlash: ProfileFlash | null
@@ -249,6 +263,7 @@ function BoardMenu(props: {
               onClick={props.onShare}
             />
             {props.saved}
+            {props.rolls(id)}
             <MenuItem
               icon="↺"
               label="reset"
@@ -271,194 +286,146 @@ function BoardMenu(props: {
   )
 }
 
-// Every way this row has of handing you a look you did not ask for, behind one
-// button.
-//
-// They were six: three words joined into a segmented set — `random look`,
-// `random nudge`, `random motion` — and three more behind a `⋯` because the row
-// had no width for a fourth. That spelled the word `random` three times across
-// 190px of a 332px row, and it put the two that a session reaches for least in
-// the place nothing is ever found. Worse than the width: six labels read as six
-// things to understand before you are allowed to press one, when the honest
-// summary is that every one of them hands you a look and they differ only in
-// how much of yours they keep.
-//
-// So: press it and get a look. The caret is where that is chosen, and choosing
-// rolls at once rather than arming something to press after — the menu is a way
-// of rolling. What you chose stays on the face, so going again on one you like
-// is the same single press it was when each had its own button.
-//
-// Ordered by how much of your look survives, which is the one axis they vary
-// on: a fresh look, a preset drawn whole, this look crossed with a fresh one, a
-// nudge to every control, two controls thrown hard, and the bay re-cabled with
-// every slider left where it stands.
-type RollName = 'look' | 'preset' | 'cross' | 'nudge' | 'fault' | 'motion'
-
-const ROLL_ORDER: RollName[] = [
-  'look',
-  'preset',
-  'cross',
-  'nudge',
-  'fault',
-  'motion',
-]
-
-interface Roll {
-  label: string
-  icon: string
-  title: string
-  run: (amount: MutateAmount) => void
+// The one-press randomizer: a few presets from different groups, stacked over
+// stock. While the board plays itself this is the button that stops it.
+function RandomizeButton(props: {
+  onSurprise: () => void
+  drifting: boolean
+  onToggleDrift: () => void
+  driftMode: DriftMode
+}) {
+  if (props.drifting)
+    return (
+      <button
+        className={cx(styles.btn, styles.btnOn)}
+        onClick={() => props.onToggleDrift()}
+        title={DRIFT_STOP}
+      >
+        {DRIFT_MODES[props.driftMode].stop}
+      </button>
+    )
+  return (
+    <button
+      className={styles.btn}
+      onClick={() => props.onSurprise()}
+      title="a board you have not seen: a few random presets from different groups, mixed together. The preset buttons light up to show what went in, and undo brings back what you had. The board menu has gentler ways to randomize"
+    >
+      <ShuffleIcon />
+      randomize
+    </button>
+  )
 }
 
-function Rolls(props: {
-  onSurprise: () => void
+// The other ways of rolling, ordered by how much of your board survives: a
+// preset drawn whole, this board crossed with a fresh one, a nudge to every
+// control, two controls thrown hard, and the bay re-cabled with every slider left
+// where it stands. Then the ways the board plays by itself.
+//
+// A roll leaves the list open, so the same one can be pressed again while the
+// picture changes behind it.
+function RollRows(props: {
+  // The board menu, which goes away with this list once the board is playing.
+  closes: string
   onMutate: (amount: MutateAmount) => void
   onRollMotion: (amount: MutateAmount) => void
   onSurpriseOne: () => void
   onSpike: (amount: MutateAmount) => void
   onCross: () => void
-  drifting: boolean
-  onToggleDrift: () => void
   driftMode: DriftMode
   onPickDriftMode: (mode: DriftMode) => void
   gated: boolean
   onToggleStab: () => void
 }) {
-  const [held, setHeld] = useState<RollName>('look')
-  // A record rather than a list the face searches, so the held name always
-  // names a roll and there is no missing one to fall back from.
-  const rolls: Record<RollName, Roll> = {
-    look: {
-      label: 'random stack',
-      icon: '✳',
-      title:
-        'a combination you have not seen: a few random presets from different groups, stacked over stock — the preset chips light up to show what went in. This replaces the board you have; random nudge keeps it',
-      run: () => props.onSurprise(),
-    },
-    preset: {
-      label: 'random preset',
-      icon: '◆',
-      title:
-        'one of the authored presets, whole and at full strength — no stacking and no jitter, so what you get is what somebody tuned. The chip lights up to say which',
-      run: () => props.onSurpriseOne(),
-    },
-    cross: {
-      label: 'random cross',
-      icon: '⤫',
-      title:
-        'keep some circuits of this board — the tape, the tube, whichever way it falls — and let a fresh roll answer for the rest',
-      run: () => props.onCross(),
-    },
-    nudge: {
-      label: 'random nudge',
-      icon: '≈',
-      title:
-        'keep this board and nudge every control randomly around where it sits, for a related variation (also happy accidents) — shift for a wilder roll, alt for a gentler one, ctrl (or cmd) for turbo, which throws most controls past anything a real set would do. A stage heading\u2019s own randomize nudges that stage alone',
-      run: amount => props.onMutate(amount),
-    },
-    fault: {
-      label: 'random fault',
-      icon: '↯',
-      title:
-        'throw a couple of controls a long way and touch nothing else: one fault you can see, name and take back, on a board otherwise exactly as you left it',
-      run: amount => props.onSpike(amount),
-    },
-    motion: {
-      label: 'random motion',
-      icon: '∿',
-      title:
-        'keep every slider where it is and re-cable what is moving them: a fresh patch of LFOs, drift and sample-and-hold onto controls this board is actually using. It replaces what is in the modulation bay, and undo puts it back — shift for more and deeper, alt for a single slow one, ctrl (or cmd) for turbo',
-      run: amount => props.onRollMotion(amount),
-    },
-  }
-  const face = rolls[held]
-  const roll = (name: RollName, amount: MutateAmount) => {
-    setHeld(name)
-    rolls[name].run(amount)
-  }
   return (
-    <div className={styles.pair}>
-      <button
-        className={cx(
-          styles.btn,
-          styles.pairLeft,
-          props.drifting ? styles.btnOn : styles.btnMain,
-        )}
-        onClick={e =>
-          props.drifting
-            ? props.onToggleDrift()
-            : roll(held, mutateAmountFor(e))
-        }
-        title={props.drifting ? DRIFT_STOP : face.title}
-      >
-        {props.drifting ? DRIFT_MODES[props.driftMode].stop : face.label}
-      </button>
-      <Popover
-        align="start"
-        trigger={attrs => (
-          <button
-            {...attrs}
-            className={cx(
-              styles.btn,
-              styles.btnMain,
-              styles.pairRight,
-              styles.caret,
-            )}
-            aria-label="pick a kind of roll"
-            title="the other kinds of roll, which stay on the button once picked, and the ways to let the board play by itself"
-          >
-            ▾
-          </button>
-        )}
-      >
-        {id => (
-          <>
-            {ROLL_ORDER.map(name => (
-              <MenuItem
-                key={name}
-                icon={rolls[name].icon}
-                label={rolls[name].label}
-                hint=""
-                title={rolls[name].title}
-                closes={id}
-                onClick={() => roll(name, 'normal')}
-              />
-            ))}
-            <div className={styles.menuHead}>plays by itself</div>
-            {DRIFT_ORDER.map(mode => (
-              <MenuItem
-                key={mode}
-                icon={DRIFT_MODES[mode].icon}
-                label={DRIFT_MODE_WORDS[mode].label}
-                hint=""
-                title={DRIFT_MODES[mode].title}
-                closes={id}
-                onClick={() => props.onPickDriftMode(mode)}
-              />
-            ))}
-            {/* A switch rather than a shape, so it never takes the face. */}
+    <Popover
+      anchor={BOARD_ANCHOR}
+      trigger={attrs => (
+        <button
+          className={menu.menuItem}
+          popoverTarget={attrs.popoverTarget}
+          style={attrs.style}
+          title="gentler and stranger rolls, and the ways to let the board play by itself"
+        >
+          <span className={menu.menuLabel}>
+            <span className={menu.menuIcon}>
+              <ShuffleIcon />
+            </span>
+            more ways to randomize
+          </span>
+          <span className={menu.menuHint}>▸</span>
+        </button>
+      )}
+    >
+      {() => (
+        <>
+          <MenuItem
+            icon="◆"
+            label="random preset"
+            hint=""
+            title="one of the authored presets, whole and at full strength — no stacking and no jitter, so what you get is what somebody tuned"
+            onClick={() => props.onSurpriseOne()}
+          />
+          <MenuItem
+            icon="⤫"
+            label="random cross"
+            hint=""
+            title="keep some circuits of this board — the tape, the tube, whichever way it falls — and let a fresh roll answer for the rest"
+            onClick={() => props.onCross()}
+          />
+          <MenuItem
+            icon="≈"
+            label="random nudge"
+            hint=""
+            title="keep this board and nudge every control randomly around where it sits, for a related variation (also happy accidents) — shift for a wilder roll, alt for a gentler one, ctrl (or cmd) for turbo, which throws most controls past anything a real set would do. A stage heading’s own randomize nudges that stage alone"
+            onClick={e => props.onMutate(mutateAmountFor(e))}
+          />
+          <MenuItem
+            icon="↯"
+            label="random fault"
+            hint=""
+            title="throw a couple of controls a long way and touch nothing else: one fault you can see, name and take back, on a board otherwise exactly as you left it"
+            onClick={e => props.onSpike(mutateAmountFor(e))}
+          />
+          <MenuItem
+            icon="∿"
+            label="random motion"
+            hint=""
+            title="keep every slider where it is and re-cable what is moving them: a fresh patch of LFOs, drift and sample-and-hold onto controls this board is actually using. It replaces what is in the modulation bay, and undo puts it back — shift for more and deeper, alt for a single slow one, ctrl (or cmd) for turbo"
+            onClick={e => props.onRollMotion(mutateAmountFor(e))}
+          />
+          <div className={styles.menuHead}>plays by itself</div>
+          {DRIFT_ORDER.map(mode => (
             <MenuItem
-              icon="▮"
-              label={props.gated ? 'stop the stab gate' : 'stab gate'}
-              hint={props.gated ? `${STAB_ON_HZ}/s` : ''}
-              title={
-                props.gated
-                  ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
-                  : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
-              }
-              closes={id}
-              onClick={props.onToggleStab}
+              key={mode}
+              icon={DRIFT_MODES[mode].icon}
+              label={DRIFT_MODE_WORDS[mode].label}
+              hint=""
+              title={DRIFT_MODES[mode].title}
+              closes={props.closes}
+              onClick={() => props.onPickDriftMode(mode)}
             />
-          </>
-        )}
-      </Popover>
-    </div>
+          ))}
+          <MenuItem
+            icon="▮"
+            label={props.gated ? 'stop the stab gate' : 'stab gate'}
+            hint={props.gated ? `${STAB_ON_HZ}/s` : ''}
+            title={
+              props.gated
+                ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
+                : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
+            }
+            closes={props.closes}
+            onClick={props.onToggleStab}
+          />
+        </>
+      )}
+    </Popover>
   )
 }
 
-// The shapes the board plays itself in (ui/drift.ts), in the rolls' menu because
-// a drift is the gentlest roll on a timer. Picking one sets it going, and the
-// button beside the caret stops it for as long as it runs.
+// The shapes the board plays itself in (ui/drift.ts), listed with the rolls
+// because a drift is the gentlest roll on a timer. Picking one sets it going, and
+// the randomize button stops it for as long as it runs.
 //
 // The three are one axis: how far the board is allowed to get from the look you
 // set going. A wander never comes back, a cycle comes back to it every other

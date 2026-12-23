@@ -343,17 +343,26 @@ function PresetCatalog(props: {
     (props.showAll || picked.has(hovered) || favourites.has(hovered))
       ? PRESET_BY_NAME.get(hovered)
       : undefined
+  // What a randomize drew, for as long as nothing else has moved the board.
+  const mixed =
+    props.lastPreset === null
+      ? [...props.weights]
+          .filter(([, w]) => w > 0)
+          .map(([n]) => presetLabelFor(n))
+      : []
   const presetCaption = hoveredDef
     ? hoveredDef.blurb
     : fired
       ? fired.blurb
       : props.active
         ? props.active.blurb
-        : props.lastPreset === null
-          ? !props.showAll || hintDismissed
-            ? `a bank of controls at once — ${click} one`
-            : ''
-          : `modified from "${presetLabelFor(props.lastPreset)}"`
+        : mixed.length > 0
+          ? `a mix of ${mixed.join(', ')}`
+          : props.lastPreset === null
+            ? !props.showAll || hintDismissed
+              ? `a bank of controls at once — ${click} one`
+              : ''
+            : `modified from "${presetLabelFor(props.lastPreset)}"`
   const renderButton = presetButtons({
     ...props,
     favourites,
