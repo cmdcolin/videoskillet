@@ -31,7 +31,7 @@ write; the packed one is for sending. Older links put their parameters on the
 - `#mod=target:source:rateHz:depth[:division]` — modulation routings, comma-
   separated. `target` is a control key, `source` one of the modulation
   sources, up to 8 of them.
-- `#src=` / `#srcb=` — what each deck is fed: bars, sweep, tv static, vhs static, synth, portrait, cat, clip-test, wiki-random, ia-random, browse, teletype, file, library, url, webcam, screen.
+- `#src=` / `#srcb=` — what each deck is fed: bars, sweep, tv static, vhs static, synth, portrait, cat, clip-test, wiki-random, ia-random, browse, file, library, url, teletype, webcam, screen.
 - `#vurl=` / `#iurl=` / `#yt=` (and `#vurlb=`, `#iurlb=`, `#ytb=`) — a video,
   image or YouTube clip on each deck.
 - `#text=` with `#crawl`, `#boil`, `#garble` — the teletype card; `#caption=`

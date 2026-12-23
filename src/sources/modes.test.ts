@@ -33,6 +33,16 @@ describe('source pickers', () => {
     expect(new Set(SOURCE_KIND_ORDER).size).toBe(SOURCE_KIND_ORDER.length)
   })
 
+  // The menu is taller than a phone screen, so what sits first is what a
+  // visitor can reach without scrolling.
+  it('leads the picker with your own file, then the live inputs', () => {
+    const offered = SOURCE_KIND_ORDER.flatMap(kind =>
+      SOURCE_MODES.filter(m => SOURCE_KIND[m] === kind),
+    )
+    expect(offered[0]).toBe('file')
+    expect(offered.indexOf('webcam')).toBeLessThan(offered.indexOf('bars'))
+  })
+
   it('names every kind it labels', () => {
     for (const kind of SOURCE_KIND_ORDER)
       expect(Object.hasOwn(SOURCE_KIND_LABEL, kind)).toBe(true)

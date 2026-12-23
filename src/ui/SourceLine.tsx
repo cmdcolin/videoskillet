@@ -53,7 +53,7 @@ const SHORT: Record<Mode, string> = {
   'ia-random': 'archive',
   browse: 'browse…',
   teletype: 'text card…',
-  file: 'file…',
+  file: 'video or photo file…',
   library: 'your clips…',
   url: 'video url…',
   youtube: 'any site url…',

@@ -16,16 +16,16 @@ it.
 
 What either deck can be fed:
 
-- **Generated — switches instantly**: colour bars, a frequency sweep, broadcast
-  snow, blank-tape noise, a video synth
-- **Bundled with the app**: two still photos, a test pattern and two
-  public-domain cartoon excerpts
-- **Public archives — fetched live, a different file each time**: a random file
-  from Wikimedia Commons or archive.org, or a search across both
 - **Your own — opens a picker**: an image or video file, a typed text card, a
   video URL, your own clip shelf
 - **Live — asks the browser**: a webcam or USB capture device, or a shared
   window or tab
+- **Bundled with the app**: two still photos, a test pattern and two
+  public-domain cartoon excerpts
+- **Generated — switches instantly**: colour bars, a frequency sweep, broadcast
+  snow, blank-tape noise, a video synth
+- **Public archives — fetched live, a different file each time**: a random file
+  from Wikimedia Commons or archive.org, or a search across both
 
 ## Source A
 

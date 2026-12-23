@@ -13,11 +13,11 @@ export const SOURCE_MODES = [
   ...CLIP_IDS,
   ...POOL_MODES,
   'browse',
-  'teletype',
   'file',
   'library',
   'url',
   'youtube',
+  'teletype',
   'webcam',
   'screen',
 ] as const
@@ -33,11 +33,11 @@ export const SOURCE_B_MODES = [
   ...CLIP_IDS,
   ...POOL_MODES,
   'browse',
-  'teletype',
   'file',
   'library',
   'url',
   'youtube',
+  'teletype',
   'webcam',
   'screen',
 ] as const
@@ -128,12 +128,15 @@ export const SOURCE_KIND: Record<SourceMode | SourceBMode, SourceKind> = {
 export const easyToRestore = (mode: SourceMode | SourceBMode) =>
   ['off', 'pattern', 'bundled'].includes(SOURCE_KIND[mode])
 
-// The band headings, in the order a picker offers them. 'off' is deliberately
-// unlabelled: B's "Off" is one entry and a heading over it would be a row of
-// chrome introducing a single word. The rest say what the band *costs* as much as
-// what it holds — "opens a picker" is the distinction the `…` suffix was carrying
-// alone, one option at a time, where it could only be noticed by someone already
-// reading that line.
+// The order a picker offers the bands. Your own media and the camera come first,
+// since the menu is taller than a phone screen and they are why a visitor opens
+// it.
+//
+// These are the band headings. 'off' is deliberately unlabelled: B's "Off" is
+// one entry and a heading over it would be a row of chrome introducing a single
+// word. The rest say what the band *costs* as much as what it holds: "opens a
+// picker" is the distinction the `…` suffix was carrying alone, one option at a
+// time, where it could only be noticed by someone already reading that line.
 export const SOURCE_KIND_LABEL: Record<SourceKind, string | null> = {
   off: null,
   pattern: 'Generated — switches instantly',
@@ -166,11 +169,11 @@ export const SOURCE_KIND_DOC: Record<SourceKind, string | null> = {
 
 export const SOURCE_KIND_ORDER: readonly SourceKind[] = [
   'off',
-  'pattern',
-  'bundled',
-  'pool',
   'yours',
   'live',
+  'bundled',
+  'pattern',
+  'pool',
 ]
 
 // The two lists minus the one source that needs a program on the machine: the
