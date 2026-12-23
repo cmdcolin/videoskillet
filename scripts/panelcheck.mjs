@@ -143,8 +143,19 @@ const runner = page => ({
     await page.keyboard.down('Control')
     await page.keyboard.press('k')
     await page.keyboard.up('Control')
-    await new Promise(r => setTimeout(r, 400))
+    // Typed before the box has the caret, the letters are the app's shortcuts.
+    const palette = 'input[placeholder^="a preset, control"]'
+    await page.waitForFunction(
+      sel => document.activeElement?.matches(sel) === true,
+      { polling: 100, timeout: 10000 },
+      palette,
+    )
     await page.keyboard.type('show what is moving')
+    await page.waitForFunction(
+      sel => document.querySelector(sel)?.value === 'show what is moving',
+      { polling: 100, timeout: 10000 },
+      palette,
+    )
     await new Promise(r => setTimeout(r, 300))
     await page.keyboard.press('Enter')
   },
