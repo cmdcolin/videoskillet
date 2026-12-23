@@ -1700,6 +1700,8 @@ export function App() {
         // picker owns it, and the bay cannot see it.
         onRollMotion={amount => rollMotion(amount, { audioLive: audio.active })}
         onShare={() => setShowShare(true)}
+        recording={capture.recording}
+        onStopRecording={capture.toggleRecord}
         morphSeconds={morphSeconds}
         onSetMorph={s => setMorphStored(String(s))}
         morphStore={morphStore}
@@ -2425,6 +2427,9 @@ export function App() {
                   shareUrl={shareUrl(board)}
                   readableUrl={stateUrl(board)}
                   onCopy={copyUrl}
+                  recording={capture.recording}
+                  onGrabStill={capture.grabStill}
+                  onToggleRecord={capture.toggleRecord}
                   onClose={() => setShowShare(false)}
                 />
               )}

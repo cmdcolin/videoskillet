@@ -19,9 +19,10 @@ A on the left, and B, which mixes in a second picture, on the right. Click
 either name for the list of sources; B's list also turns B off. The fader
 between them sets how much of B you see, and the row of words underneath sets
 how the two combine: an unlocked sum, a dissolve, a wipe (click it again for the
-next shape), a key or an inset. To play your own video, drop it on the window,
-or paste the address of a video file, such as one ending in .mp4 or .webm. Hold
-Shift while dropping to send it to B.
+next shape), a key or an inset. To play your own video, click A and pick _video
+or photo file_ at the top of the list, drop the file on the window, or paste the
+address of a video file, such as one ending in .mp4 or .webm. Hold Shift while
+dropping to send it to B.
 
 **Presets**, below the source line, is a shortlist of whole presets: click one
 and every control it names moves at once.
@@ -45,7 +46,8 @@ to click. Each box is a stage. Click one and its controls open underneath.
 The address bar holds every control, so the page's URL is always a link to the
 board on screen, and whoever opens it gets the same board. `ctrl+k` → "share
 this board" gives a shorter link to send. A clip opened from your own disk is
-not in the link.
+not in the link. To pass one on, press **share** and record a video or save a
+still.
 
 ## Where next
 

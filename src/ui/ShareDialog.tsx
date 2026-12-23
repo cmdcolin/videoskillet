@@ -7,7 +7,9 @@ import { SNOW_SECONDS } from './snow'
 import ui from './ui.module.css'
 import { hasSnow, withSnow } from './useUrlState'
 
-// Handing the look to someone else.
+// Handing the picture or the board to someone else. The still and the video are
+// here as well as in the menu and on the s and r keys, because someone looking
+// to keep a result presses `share`.
 //
 // Two links for one board, because the address bar and a share are not the same
 // errand. The bar carries the named form — `#set=noiseIre:9` — so a look on
@@ -23,6 +25,9 @@ export function ShareDialog(props: {
   shareUrl: string
   readableUrl: string
   onCopy: (url: string) => Promise<boolean>
+  recording: boolean
+  onGrabStill: () => void
+  onToggleRecord: () => void
   onClose: () => void
 }) {
   // Which row last reached the clipboard, so the tick sits on the button that
@@ -102,8 +107,28 @@ export function ShareDialog(props: {
       <p className={ui.helpText}>
         Both open the same board. Neither carries a picked file: a source off
         your own disk lives in this browser, so a link naming one lands on bars
-        for whoever opens it.
+        for whoever opens it. A still or a video carries the picture.
       </p>
+      <div className={dlg.cardRow}>
+        <button
+          className={cx(ui.btn, ui.btnFlush)}
+          onClick={() => {
+            props.onGrabStill()
+            props.onClose()
+          }}
+        >
+          save a still
+        </button>
+        <button
+          className={cx(ui.btn, ui.btnFlush)}
+          onClick={() => {
+            props.onToggleRecord()
+            props.onClose()
+          }}
+        >
+          {props.recording ? 'stop recording' : 'record a video'}
+        </button>
+      </div>
     </Dialog>
   )
 }

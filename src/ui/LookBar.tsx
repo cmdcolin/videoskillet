@@ -93,6 +93,10 @@ export function LookBar(props: {
   // The look on its way out of the app, beside the other verbs about the look
   // as it stands.
   onShare: () => void
+  // While a video records, share's place says so and stops it. The menu's red
+  // dot is the only other sign, and it names no way out.
+  recording: boolean
+  onStopRecording: () => void
   canUndo: boolean
   onUndo: () => void
   canRedo: boolean
@@ -129,11 +133,15 @@ export function LookBar(props: {
           {props.comparing ? 'showing clean…' : 'compare'}
         </button>
         <button
-          className={styles.btn}
-          onClick={props.onShare}
-          title="a link to the board on screen — a short one to send, and the readable one the address bar is carrying"
+          className={cx(styles.btn, props.recording && styles.btnOn)}
+          onClick={props.recording ? props.onStopRecording : props.onShare}
+          title={
+            props.recording
+              ? 'stop recording and save the video (r)'
+              : 'copy a link to this board, save a still or record a video'
+          }
         >
-          share
+          {props.recording ? 'stop rec' : 'share'}
         </button>
       </div>
       <div className={cx(styles.group, styles.history)}>
