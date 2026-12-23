@@ -1,10 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test } from 'vitest'
 
+import { DEFAULT_CONTROLS } from '../core/controls'
 import { STARTERS } from './presetOrder'
 import { PRESET_BY_NAME, PRESETS, presetLabel } from './presets'
 import { PresetMatches, PresetsSection } from './PresetsSection'
 
+import type { Controls } from '../core/controls'
 import type { PresetDef } from './presets'
 
 afterEach(() => {
@@ -18,7 +20,11 @@ const presetOn = (b: HTMLElement) =>
 
 const noop = () => {}
 
-function mount(hits: readonly PresetDef[] = []) {
+function mount(
+  hits: readonly PresetDef[] = [],
+  active?: PresetDef,
+  heading: Controls | null = null,
+) {
   render(
     <>
       <PresetMatches
@@ -32,7 +38,9 @@ function mount(hits: readonly PresetDef[] = []) {
         onMix={noop}
       />
       <PresetsSection
-        active={undefined}
+        active={active}
+        morphStore={{ subscribe: () => noop, get: () => null }}
+        getGlideTarget={() => heading}
         lastPreset={null}
         weights={new Map()}
         onUseSynth={undefined}
@@ -128,5 +136,16 @@ describe('a fired one-shot', () => {
     ).toEqual(['powerOff'])
     press(STARTERS[0] ?? '')
     expect(screen.queryByText(shot.blurb, { exact: false })).toBeNull()
+  })
+})
+
+describe('while a morph travels', () => {
+  test('captions the preset it is heading for, not the one it left', () => {
+    const from = PRESET_BY_NAME.get('clean')
+    const to = PRESET_BY_NAME.get('vhs')
+    if (from === undefined || to === undefined) throw new Error('no preset')
+    mount([], from, { ...DEFAULT_CONTROLS, ...to.patch })
+    expect(screen.getByText(to.blurb)).toBeDefined()
+    expect(screen.queryByText(from.blurb)).toBeNull()
   })
 })

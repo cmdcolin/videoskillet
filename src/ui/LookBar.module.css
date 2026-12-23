@@ -1,4 +1,4 @@
-/* The look-actions row under the masthead, in `ui.outline` buttons. */
+/* The board's actions in the top row, in `ui.solid` buttons. */
 /* CROSS_REPO_SYNC(look-bar-rows) */
 .bar {
   display: flex;
@@ -20,6 +20,13 @@
 }
 .btnOn {
   composes: solidOn from './ui.module.css';
+}
+/* Red like the ≡ beside it, since green is for what is chosen. */
+button.stopRec,
+button.stopRec:hover:not(:disabled) {
+  background: #b34343;
+  color: #fff;
+  border-color: #b34343;
 }
 /* Compare, while it is held down. */
 .btnShown {

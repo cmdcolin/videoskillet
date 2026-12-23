@@ -79,11 +79,11 @@ await page.evaluate(() => {
   }
 })
 
-// Turn MIDI on the way a user does: the midi button in the masthead, then
+// Turn MIDI on the way a user does: the midi row of the app menu, then
 // connect. The card is not modal, so it stays up for the rest of the run.
 await page.evaluate(() => {
   ;[...document.querySelectorAll('button')]
-    .find(b => b.textContent?.trim().startsWith('midi'))
+    .find(b => b.textContent?.trim() === '⚟midi')
     ?.click()
 })
 await new Promise(r => setTimeout(r, 300))
@@ -405,7 +405,8 @@ ok(
 await page.evaluate(() => window.__cc(23, 40))
 await new Promise(r => setTimeout(r, 200))
 const before = (await controlsOf()).phosphor
-// The box is mounted by the ⌕ rather than sitting in the masthead, and has been
+// The box is mounted by the menu's search row rather than sitting in the panel,
+// and has been
 // since "give the sidebar back to the controls" — which this script did not
 // learn, so from then until now it threw here and the three checks below it
 // never ran at all. A harness that stops before its last section is worse than
@@ -417,7 +418,7 @@ await page.evaluate(() => {
 })
 await new Promise(r => setTimeout(r, 300))
 ok(
-  'the ⌕ opens the filter box',
+  'the search row opens the filter box',
   (await page.$('input[type="search"]')) !== null,
 )
 await page.evaluate(() => {

@@ -12,16 +12,16 @@ page. You also need **Web MIDI**, which means Chrome or Edge.
 
 ## Connecting
 
-Press **midi** at the top of the panel, beside **sign in** (or `ctrl+k` →
+Open the ☰ menu at the top of the panel and press **midi** (or `ctrl+k` →
 "midi"), click **connect a controller**, and allow the browser prompt. You
 connect once and the app reconnects on later visits.
 
 The card is not modal, so you can bind the controls behind it while it is up.
 
-The **midi** button lights green once connected, and shows **3 waiting** in
-amber when knobs are waiting to pick up their control's value (see
-[Soft takeover](#soft-takeover)). **n/a** means no Web MIDI in this browser, and
-**refused** means the browser denied access.
+A **midi** button then stays at the top of the panel. It lights green once
+connected, and shows **3 waiting** in amber when knobs are waiting to pick up
+their control's value (see [Soft takeover](#soft-takeover)). **n/a** means no
+Web MIDI in this browser, and **refused** means the browser denied access.
 
 ## Binding one knob
 

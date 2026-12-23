@@ -55,7 +55,7 @@ export function ChangeList(props: {
     return (
       <MenuItem
         icon="≡"
-        label={props.showing ? 'show every control' : `show the ${label}`}
+        label={props.showing ? 'show every control' : label}
         hint=""
         title="narrow the panel to every control this board moves off stock"
         closes={props.closes}

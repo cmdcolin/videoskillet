@@ -53,6 +53,22 @@
   min-height: var(--ctl-h-sm);
   padding: 0 6px;
 }
+/* The sidebar's solid buttons, in their size. */
+.solid {
+  margin: 0;
+}
+.solid .button {
+  flex: 0 0 auto;
+  min-width: calc(var(--ctl-h) + 2px);
+  background: #2b2b36;
+  color: var(--fg);
+  font-size: var(--fs);
+}
+.solid .on {
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
+  border-color: var(--ctl-on-bg);
+}
 /* A lone switch sizes to its name rather than filling the line. */
 .lone .button {
   flex: 0 0 auto;

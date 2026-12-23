@@ -96,20 +96,6 @@
   background: var(--edit);
 }
 
-div.viewSwitch {
-  flex: none;
-  margin: 0;
-}
-/* Filled like the buttons beside it, and green for the view that is on. */
-div.viewSwitch button {
-  background: #2b2b36;
-  min-width: calc(var(--ctl-h) + 2px);
-}
-div.viewSwitch button[aria-checked='true'] {
-  background: var(--ctl-on-bg);
-  color: var(--ctl-on-fg);
-  border-color: var(--ctl-on-bg);
-}
 .catalogTools {
   display: flex;
   gap: var(--space-xs);

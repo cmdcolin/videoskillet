@@ -82,7 +82,8 @@ export function AppMenu(props: {
   showFps: boolean
   onToggleFps: () => void
   onShowPalette: () => void
-  onSearch: () => void
+  // Absent where the panel it searches is not on this screen.
+  onSearch?: () => void
   // Signing in or out, as a row. Handed the menu's id, which the row closes.
   account: (menu: string) => ReactNode
   onShowAllSettings: () => void
@@ -108,9 +109,7 @@ export function AppMenu(props: {
         <button
           className={cx(
             stage ? styles.stageTrigger : ui.solidIcon,
-            !stage &&
-              (zoomed || props.tap !== 0 || props.recording) &&
-              styles.badged,
+            !stage && (zoomed || props.tap !== 0) && styles.badged,
             props.recording && styles.recording,
           )}
           popoverTarget={attrs.popoverTarget}
@@ -132,9 +131,8 @@ export function AppMenu(props: {
             <span className={styles.triggerTap}>{tapFor(props.tap).short}</span>
           )}
           {/* Spelt out over the picture, where the nearest reader may be at the
-              back of a room, and a dot in the masthead, which is a 22px square
-              an arm's length from the eye — the button goes red either way. */}
-          {props.recording ? (stage ? '● rec' : '●') : null}
+              back of a room. In the panel the button goes red, beside a `stop`. */}
+          {props.recording && stage ? '● rec' : null}
         </button>
       )}
     >
@@ -150,14 +148,16 @@ export function AppMenu(props: {
             closes={id}
             onClick={props.onShowPalette}
           />
-          <MenuItem
-            icon="⌕"
-            label="search controls"
-            hint="/"
-            title="filter the controls — artifact words work: rainbow, ghost, tear, roll"
-            closes={id}
-            onClick={props.onSearch}
-          />
+          {props.onSearch === undefined ? null : (
+            <MenuItem
+              icon="⌕"
+              label="search controls"
+              hint="/"
+              title="filter the controls — artifact words work: rainbow, ghost, tear, roll"
+              closes={id}
+              onClick={props.onSearch}
+            />
+          )}
           <MenuItem
             icon="≡"
             label="all settings"

@@ -1,6 +1,4 @@
-/* Inline in the sidebar masthead, between the wordmark and the GitHub link.
-   Sized down from the old canvas overlay so all three fit on one line in a
-   332px panel. */
+/* On a line of its own under the panel's top row, beside the midi button. */
 .monitor {
   display: flex;
   flex-direction: row;

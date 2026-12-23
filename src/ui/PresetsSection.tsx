@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 
 import { clamp01 } from '../core/math'
@@ -9,6 +9,7 @@ import { Dialog } from './Dialog'
 import { BulbIcon, GridIcon, MenuIcon } from './icons'
 import { groupPresets, STARTERS } from './presetOrder'
 import {
+  matchPreset,
   PRESET_BY_NAME,
   PRESETS,
   presetLabel,
@@ -25,6 +26,7 @@ import { useClickWord } from './useMediaQuery'
 import { useRecentPresets } from './useRecentPresets'
 
 import type { Controls } from '../core/controls'
+import type { MorphStore } from './morph'
 import type { PresetDef, PresetWeights } from './presets'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -495,6 +497,11 @@ export function PresetMatches(props: {
 
 export function PresetsSection(props: {
   active: PresetDef | undefined
+  // Where a morph in flight is heading, or null with none. The board it left is
+  // the settled one until it lands, so without this the preset you came from
+  // stays lit for as long as the morph takes.
+  morphStore: MorphStore
+  getGlideTarget: () => Controls | null
   lastPreset: string | null
   weights: PresetWeights
   onUseSynth: (() => void) | undefined
@@ -511,7 +518,11 @@ export function PresetsSection(props: {
   const [showDemos, setShowDemos] = useState(false)
   const [showAll, setShowAll] = usePersistedFlag(ALL_STORE)
   const [asText, setAsText] = usePersistedFlag(TEXT_STORE, true)
-  const { active } = props
+  const heading = useSyncExternalStore(
+    props.morphStore.subscribe,
+    props.getGlideTarget,
+  )
+  const active = heading === null ? props.active : matchPreset(heading)
   const bodyRef = useRef<HTMLDivElement>(null)
 
   return (
@@ -528,15 +539,6 @@ export function PresetsSection(props: {
         }
         help={({ open }) => (
           <>
-            {showAll && open ? (
-              <button
-                className={styles.headerBtn}
-                title="fold the catalog back to your shortlist"
-                onClick={() => setShowAll(false)}
-              >
-                show less
-              </button>
-            ) : null}
             {open ? (
               <ToggleButtonGroup
                 label="how the presets are shown"
@@ -544,7 +546,7 @@ export function PresetsSection(props: {
                 icons={[<GridIcon key="pictures" />, <MenuIcon key="names" />]}
                 iconOnly
                 value={asText ? 1 : 0}
-                className={styles.viewSwitch}
+                solid
                 onChange={v => setAsText(v === 1)}
               />
             ) : null}

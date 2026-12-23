@@ -21,6 +21,8 @@ export function ToggleButtonGroup(props: {
   dense?: boolean
   // Smaller segments sized to their words, for a quiet choice under a picture.
   small?: boolean
+  // The sidebar's solid buttons: filled at rest, green for the chosen one.
+  solid?: boolean
   // The cell a control row wants this in. A row is a grid and the switch is one
   // of its three items, so which area it lands in is the row's to say — see
   // Slider.module.css, where the narrow panel moves that area under the label.
@@ -37,6 +39,7 @@ export function ToggleButtonGroup(props: {
         styles.group,
         props.dense === true && styles.dense,
         props.small === true && styles.small,
+        props.solid === true && styles.solid,
         props.className,
       )}
       role="radiogroup"

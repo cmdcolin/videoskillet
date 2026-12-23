@@ -91,7 +91,7 @@ export function resolveShortcut(e: Keystroke): Shortcut | null {
   if (e.typing || mod) return null
   // The panel's own find. `/` rather than ⌘F, which past the guard above belongs
   // to the browser — and the filter box was the one door in the sidebar with no
-  // key at all, reachable only by clicking the ⌕.
+  // key at all, reachable only from a menu.
   if (key === '/') return { do: 'search' }
   if (key === 'f') return { do: 'fullscreen' }
   if (key === 'b') return e.repeat ? null : { do: 'sidebar' }

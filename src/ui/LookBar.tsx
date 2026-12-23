@@ -176,6 +176,15 @@ export function CompareButton(props: {
   )
 }
 
+// The board button's name, with how the last save went. The mark and the colour
+// say it on screen.
+const BOARD_SAYS = {
+  idle: 'board',
+  saved: 'board, saved',
+  failed: 'board, not saved',
+  'needs-auth': 'board, sign in to save',
+}
+
 // Everything about the board that a session reaches for once in a while. The
 // button carries what cannot wait for the menu to open: how far a morph has
 // got, whether a save landed, and the way to stop a recording.
@@ -197,7 +206,7 @@ function BoardMenu(props: {
     <div className={styles.pair} style={{ anchorName: BOARD_ANCHOR }}>
       {props.recording ? (
         <button
-          className={cx(styles.btn, styles.btnOn, styles.pairLeft)}
+          className={cx(styles.btn, styles.stopRec, styles.pairLeft)}
           onClick={props.onStopRecording}
           title="stop recording and save the video (r)"
         >
@@ -216,14 +225,14 @@ function BoardMenu(props: {
               flash === 'needs-auth' && styles.boardWarn,
               flash === 'failed' && styles.boardFailed,
             )}
-            aria-label="board"
+            aria-label={BOARD_SAYS[flash ?? 'idle']}
             title="share, save or reset this board, choose how changes arrive, and see every control it moves"
           >
             <MorphFill store={props.morphStore} />
             {props.recording ? null : (
               <span className={styles.flightLabel}>board</span>
             )}
-            <span className={styles.boardMark}>
+            <span className={styles.boardMark} aria-hidden>
               {flash === 'saved' ? '✓' : flash === 'failed' ? '✕' : '▾'}
             </span>
           </button>
@@ -527,7 +536,7 @@ function MorphControl(props: {
         <span className={cx(travelling && styles.morphHidden)}>
           <ToggleButtonGroup
             label="how long changes take to arrive"
-            small
+            solid
             options={MORPH_OPTIONS}
             value={MORPH_SECONDS.indexOf(props.morphSeconds)}
             onChange={i => props.onSetMorph(MORPH_SECONDS[i] ?? 1)}

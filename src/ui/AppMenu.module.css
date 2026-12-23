@@ -34,8 +34,7 @@
 }
 
 /* The masthead trigger once it has a badge to carry. `ui.solidIcon` is a 22px
-   square, and that fixed width is what makes the three chrome buttons read as
-   one row, so a badge has to buy the width back here.
+   square, so a badge has to buy the width back here.
 
    The selector carries the element on purpose: .solidIcon is unlayered, so one
    class against one class would be settled by whichever stylesheet the bundler

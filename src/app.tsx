@@ -1755,6 +1755,8 @@ export function App() {
       ) : (
         <PresetsSection
           active={activePreset}
+          morphStore={morphStore}
+          getGlideTarget={getGlideTarget}
           onUseSynth={useSynth}
           lastPreset={mix.lastPreset}
           weights={mix.weights}
@@ -2027,6 +2029,9 @@ export function App() {
               <AppMenu
                 variant="stage"
                 {...menuProps}
+                onSearch={
+                  fullscreen || popout !== null ? undefined : openSearch
+                }
                 onHideBar={() => setBarHidden(true)}
               />
             )}

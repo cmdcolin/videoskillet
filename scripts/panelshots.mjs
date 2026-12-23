@@ -105,7 +105,7 @@ const STATES = [
     // section is in the frame without an open editor. `fbMix` is the routing
     // panelcheck seeds.
     seed: [{ target: 'fbMix', source: 'sine', rateHz: 0.5, depth: 0.4 }],
-    // Pressing the count narrows the panel to the driven row. The meter dots
+    // The palette's "show what is moving" narrows the panel to the driven row. The meter dots
     // follow the running wave, so they are hidden to keep the shot still.
     steps: [
       () => {
@@ -114,11 +114,26 @@ const STATES = [
           'span[class*="_meter_"] > span { visibility: hidden }'
         document.head.append(style)
         const b = [...document.querySelectorAll('button')].find(b =>
-          /^\d+ mod/.test(b.textContent ?? ''),
+          (b.textContent ?? '').includes('jump to anything'),
         )
-        if (b === undefined)
-          throw new Error('no mod count in the Modulation section')
+        if (b === undefined) throw new Error('no palette row in the app menu')
         b.click()
+      },
+      () => {
+        const box = document.querySelector('dialog input')
+        if (box === null) throw new Error('the palette has no box to type in')
+        Object.getOwnPropertyDescriptor(
+          HTMLInputElement.prototype,
+          'value',
+        ).set.call(box, 'show what is moving')
+        box.dispatchEvent(new Event('input', { bubbles: true }))
+      },
+      () => {
+        document
+          .querySelector('dialog input')
+          ?.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+          )
       },
     ],
   },

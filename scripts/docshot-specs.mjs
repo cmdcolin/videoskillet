@@ -198,7 +198,7 @@ export const SPECS = [
   // too — from the panel's first button down to the foot of Presets is the
   // same rectangle and cannot land on the wrong one. No pad, unlike the map
   // below: the masthead sits at the top of the panel, and any margin at all
-  // takes a sliced-off row of `sign in` and the menu glyph with the crop.
+  // takes the window's edge with the crop.
   {
     ...WINDOW,
     format: 'png',
