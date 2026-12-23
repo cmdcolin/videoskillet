@@ -481,6 +481,7 @@ export class Graph {
           lineParams,
           outBuf: compB,
           audio,
+          bComp: bCompBuf,
         }),
         dispatch: perLineT,
       },
