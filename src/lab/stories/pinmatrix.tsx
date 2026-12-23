@@ -8,6 +8,7 @@ import {
   sourceLabel,
   targetLabel,
 } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
 import { FAST, SONG, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
@@ -18,6 +19,7 @@ import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'
+import { holds, useReopened } from '../reopened'
 import { StepGrid } from '../StepGrid'
 import { useHashState } from '../useHashState'
 import { watcherOn } from '../watch'
@@ -535,6 +537,24 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const meters = useRef(new Map<number, HTMLElement>())
   const [adding, setAdding] = useState({ source: 0, knob: 0 })
   const addAt = cell(adding.source, adding.knob)
+  // The rig is the patch's settings on the board, which other experiments can
+  // change. A patch that moves through scenes may have been left on any one.
+  const reopened = useReopened()
+  const [lost, setLost] = useState(() => {
+    if (!reopened) return false
+    const board = engine.getControls()
+    const boards = SCENE_CELLS[rig]?.length ?? 1
+    return !Array.from({ length: boards }, (_, i) => i).some(i =>
+      holds(board, rigPatch(rig, i)),
+    )
+  })
+  const putBack = () => {
+    setLost(false)
+    wear(engine, {
+      patch: rigPatch(rig, scene),
+      mod: slotsFor(pins, rates, depth, rig, scene, pulled),
+    })
+  }
   const deck = useDeckB()
   const putOnB = useRef(false)
 
@@ -669,7 +689,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
 
   // A patch that has moved on to one of its scenes still shows as in.
   const patched = PATCH_CELLS.findIndex((own, i) => {
-    const rigged = rigIndexOf(PIN_PATCHES[i]!) === rig
+    const rigged = !lost && rigIndexOf(PIN_PATCHES[i]!) === rig
     const cells = rigged && scene > 0 ? SCENE_CELLS[rig]![scene]! : own
     return (
       rigged &&
@@ -684,6 +704,10 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   // rest.
   const patch = (index: number) => {
     const chosen = PIN_PATCHES[index]!
+    // The rig effect runs only for a change of rig.
+    if (lost && rigIndexOf(chosen) === rig)
+      wear(engine, { patch: rigPatch(rig, 0) })
+    setLost(false)
     setPins(PATCH_CELLS[index]!)
     setRig(rigIndexOf(chosen))
     setScene(0)
@@ -913,6 +937,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
           onPick={patch}
         />
       </div>
+      {lost ? <Changed onPutBack={putBack} /> : null}
       <ul className={styles.bay} aria-label="Running now">
         {routings.map((routing, i) => {
           const { key, own, slot } = routing

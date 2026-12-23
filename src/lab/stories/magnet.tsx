@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { clamp } from '../../core/math'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -12,6 +14,7 @@ import {
   wear,
   wobble,
 } from '../looks'
+import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 
@@ -122,16 +125,20 @@ const THROWS: readonly Throw[] = [
 ]
 
 const AT = pointCodec(numberCodec(0, 1), numberCodec(0, 1))
-const useMagnetAt = () => useHashState('at', AT, HOME)
-
 const unit = (v: number) => Math.min(1, Math.max(0, v))
+
+const useMagnetAt = (engine: Engine) =>
+  useHashState('at', AT, HOME, () => {
+    const { magX, magY } = engine.getControls()
+    return { x: unit(magX), y: unit(magY) }
+  })
 
 const hold = (engine: Engine, x: number, y: number) =>
   engine.applyControls({ magX: unit(x), magY: unit(y) })
 
 // The magnet follows the pointer over the glass and stays where it is let go.
 export function MagnetStage({ engine }: StoryProps) {
-  const [at, setAt] = useMagnetAt()
+  const [at, setAt] = useMagnetAt(engine)
   const held = useRef(false)
   const move = (x: number, y: number) => setAt({ x: unit(x), y: unit(y) })
 
@@ -195,8 +202,22 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
     'strength',
     numberCodec(0, 1.5),
     1,
+    () => clamp(engine.getControls().magField, 0, 1.5),
   )
   const { look } = OVER[over]!
+  const reopened = useReopened()
+  const [lost, setLost] = useState(
+    () =>
+      reopened &&
+      !holds(engine.getControls(), look.patch, ['magX', 'magY', 'magField']),
+  )
+  const [take, setTake] = useState(0)
+  const pick = (index: number) => {
+    setOver(index)
+    if (lost) setStrength(1)
+    setLost(false)
+    setTake(n => n + 1)
+  }
 
   useEffect(() => {
     const { magX, magY } = engine.getControls()
@@ -205,7 +226,7 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
       patch: { ...look.patch, magX, magY, magField: strength },
     })
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, look])
+  }, [engine, look, take])
 
   useEffect(() => {
     engine.applyControls({ magField: strength })
@@ -216,9 +237,10 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
       <ToggleButtonGroup
         label="Magnet over"
         options={OVER.map(o => o.name)}
-        value={over}
-        onChange={setOver}
+        value={lost ? -1 : over}
+        onChange={pick}
       />
+      {lost ? <Changed onPutBack={() => pick(over)} /> : null}
       <Throws engine={engine} throws={THROWS} label="Coil and magnet" />
       <label className={styles.fader}>
         Magnet

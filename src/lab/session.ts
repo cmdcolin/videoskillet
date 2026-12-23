@@ -68,6 +68,7 @@ export class Session {
   private readonly rewired = new Listeners()
   private script: ModSlot[] = []
   private laid: readonly ModSlot[] = []
+  private linked: Controls | null = null
 
   // The page calls this while it renders, so it tells no listener. The panel
   // renders with the page and reads the bay again then.
@@ -77,6 +78,8 @@ export class Session {
     this.engine = engine
     this.editors.clear()
     this.lay()
+    if (this.linked !== null) engine.applyControls(this.linked)
+    this.linked = null
   }
 
   // Called as an experiment comes on screen, before it mounts. A new `retry`
@@ -132,11 +135,14 @@ export class Session {
   }
 
   // A linked session: the experiments it names count as set up already, with
-  // the modulation they patched.
+  // the modulation they patched, over its board. Called before the engine is
+  // attached, so the experiment on screen opens again over the linked board.
   restore(
     seen: readonly string[],
     mods: readonly (readonly [string, ModSlot[]])[],
+    board: Controls | null = null,
   ) {
+    this.linked = board
     for (const id of seen) this.seen.add(id)
     for (const [id, slots] of mods)
       if (id === SCRIPT) this.script = slots

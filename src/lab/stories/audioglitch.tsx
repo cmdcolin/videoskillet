@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { clamp } from '../../core/math'
 import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import { DrumKeys } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import {
@@ -14,11 +16,13 @@ import {
 } from '../hashParams'
 import styles from '../lab.module.css'
 import { FAILING_SET, LOOP_LETS_GO, wear, wobble } from '../looks'
+import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
 import { XYPad } from '../XYPad'
 
+import type { Controls, ModSlot } from '../../core/controls'
 import type { Drums } from '../drumMachine'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
@@ -383,6 +387,24 @@ const twist = (look: Look, knob: Knob, value: number): Look =>
 const turned = ({ look, x, y }: Patch, at: PadPoint): Look =>
   twist(twist(look, x, at.x), y, at.y)
 
+// A knob's value as the board and the bay have it.
+const knobOn = (board: Controls, slots: readonly ModSlot[], knob: Knob) =>
+  clamp(
+    knob.slot === undefined
+      ? board[knob.key]
+      : sign(knob) * (slots.find(s => s.id === knob.slot)?.depth ?? 0),
+    knob.min,
+    knob.max,
+  )
+
+// Whether the board still has what this preset set, leaving out its knobs.
+const kept = (board: Controls, { look, x, y, fix }: Patch, fixed: boolean) =>
+  holds(
+    board,
+    fix && fixed ? { ...look.patch, ...fix.patch } : look.patch,
+    [x, y].filter(knob => knob.slot === undefined).map(knob => knob.key),
+  )
+
 const spanCodec = ({ min, max }: PadAxis) => numberCodec(min, max)
 
 const padCodec = ({ x, y }: Patch) => pointCodec(spanCodec(x), spanCodec(y))
@@ -418,12 +440,33 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
   drums,
 }: StoryProps & { drums: Drums }) {
   const [chosen, setChosen] = useState(patchFromHash)
-  const [fixed, setFixed] = useHashState('fix', flagCodec, false)
   const whole = chosen === SONG
   const patch = PATCHES[chosen] ?? PATCHES[0]!
+  const [fixed, setFixed] = useHashState('fix', flagCodec, false, () => {
+    const board = engine.getControls()
+    return patch.fix !== undefined && holds(board, patch.fix.patch)
+  })
   const fix = whole ? undefined : patch.fix
   const home = rest(patch)
-  const [at, setAt] = useHashState('pad', padCodec(patch), home)
+  const [at, setAt] = useHashState('pad', padCodec(patch), home, () => {
+    const board = engine.getControls()
+    const slots = engine.getModSlots()
+    return {
+      x: knobOn(board, slots, patch.x),
+      y: knobOn(board, slots, patch.y),
+    }
+  })
+  const reopened = useReopened()
+  const [lost, setLost] = useState(
+    () => reopened && !whole && !kept(engine.getControls(), patch, fixed),
+  )
+  const pick = (index: number) => {
+    writeParam('patch', CHOICES[index]!.slug)
+    dropParam('pad')
+    setChosen(index)
+    setAt(rest(PATCHES[index] ?? PATCHES[0]!))
+    setLost(false)
+  }
 
   useEffect(() => onWhack(drums.thump))
   useEffect(() => onSoundFile(drums.openOwn))
@@ -450,18 +493,21 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
         <ToggleButtonGroup
           label="The sound goes into"
           options={CHOICES.map(p => p.name)}
-          value={chosen}
-          onChange={index => {
-            writeParam('patch', CHOICES[index]!.slug)
-            dropParam('pad')
-            setChosen(index)
-            setAt(rest(PATCHES[index] ?? PATCHES[0]!))
-          }}
+          value={lost ? -1 : chosen}
+          onChange={pick}
         />
         {fix ? (
-          <ToggleButton label={fix.name} pressed={fixed} onChange={setFixed} />
+          <ToggleButton
+            label={fix.name}
+            pressed={fixed}
+            onChange={to => {
+              setLost(false)
+              setFixed(to)
+            }}
+          />
         ) : null}
       </div>
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       {whole ? null : (
         <XYPad
           label={`${patch.name} patch`}
@@ -469,7 +515,10 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
           y={patch.y}
           at={at}
           home={home}
-          onMove={setAt}
+          onMove={to => {
+            setLost(false)
+            setAt(to)
+          }}
         />
       )}
       <Throws engine={engine} throws={THROWS} />

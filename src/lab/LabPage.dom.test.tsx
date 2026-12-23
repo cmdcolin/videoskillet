@@ -527,3 +527,32 @@ describe('the picture on A', () => {
     expect(named('B')).toContain('Camera')
   })
 })
+
+describe('a session link whose panel and board disagree', () => {
+  test('shows the board, as an experiment opened again does', () => {
+    location.hash =
+      '#story=feedback&loop=colour&fader=1&pad=2,1.1&board=cfbLines:-6,chromaGain:0.3'
+    render(<LabPage />)
+    expect(lab.engine!.getControls().chromaGain).toBe(0.3)
+    expect(
+      screen.getByRole<HTMLInputElement>('slider', { name: 'Feedback' }).value,
+    ).toBe('0')
+    expect(screen.getByRole('button', { name: 'Put it back' })).toBeTruthy()
+    expect(lead('colour trails')).toBe('false')
+  })
+
+  test('keeps a link whose panel and board agree as it was', () => {
+    location.hash = '#story=feedback&loop=colour'
+    render(<LabPage />)
+    const board = lab.engine!.getControls()
+    flushParams()
+    const link = location.hash
+    cleanup()
+    lab.engine = fakeEngine()
+    location.hash = link
+    render(<LabPage />)
+    expect(lab.engine.getControls()).toEqual(board)
+    expect(screen.queryByRole('button', { name: 'Put it back' })).toBe(null)
+    expect(lead('colour trails')).toBe('true')
+  })
+})

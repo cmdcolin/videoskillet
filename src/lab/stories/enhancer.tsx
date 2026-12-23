@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 
-import { DEFAULT_CONTROLS } from '../../core/controls'
+import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
+import { clamp, clamp01 } from '../../core/math'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
@@ -121,6 +122,24 @@ const rest = ({ patch, x, y }: Bend) => ({
   y: patch[y.key] ?? DEFAULT_CONTROLS[y.key],
 })
 
+const onAxis = (board: Controls, { key, min, max }: PadAxis) =>
+  clamp(board[key], min, max)
+
+// How far the fader is up, read off a control it sweeps and the pad does not.
+const faultOn = (board: Controls, { patch, from, x, y }: Bend) => {
+  const swept = CONTROL_KEYS.find(
+    key =>
+      key !== x.key &&
+      key !== y.key &&
+      from[key] !== undefined &&
+      from[key] !== patch[key],
+  )!
+  if (board[swept] === DEFAULT_CONTROLS[swept]) return 0
+  const start = from[swept]!
+  const amount = clamp01((board[swept] - start) / (patch[swept]! - start))
+  return Number(amount.toFixed(4))
+}
+
 const faultText = (amount: number) =>
   amount === 0 ? 'stock' : `bent ${Math.round(amount * 100)}%`
 
@@ -154,11 +173,19 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
     slugCodec(BENDS.map(b => b.slug)),
     0,
   )
-  const [amount, setAmount] = useHashState('fault', numberCodec(0, 1), 1)
   const bend = BENDS[chosen]!
   const home = rest(bend)
-  const [at, setAt] = useHashState('pad', padCodec(bend), home)
-
+  const [amount, setAmount] = useHashState('fault', numberCodec(0, 1), 1, () =>
+    faultOn(engine.getControls(), bend),
+  )
+  const [at, setAt] = useHashState('pad', padCodec(bend), home, () =>
+    amount === 0
+      ? home
+      : {
+          x: onAxis(engine.getControls(), bend.x),
+          y: onAxis(engine.getControls(), bend.y),
+        },
+  )
   useEffect(() => {
     engine.applyControls({
       ...DEFAULT_CONTROLS,

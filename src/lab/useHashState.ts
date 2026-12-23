@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { CONTROL_KEYS } from '../core/controls'
 import { keepParamAs, readParamAs } from './hashParams'
+import { useReopened } from './reopened'
 
 import type { Controls } from '../core/controls'
 import type { Codec } from './hashParams'
@@ -9,8 +10,26 @@ import type { Codec } from './hashParams'
 // State that starts from the hash param `name` and writes each change back to
 // it, so the address bar always links to what is on screen. A hash that changes
 // under the page, from Back, Forward or an edited address, sets the state too.
-export function useHashState<T>(name: string, codec: Codec<T>, fallback: T) {
-  const [value, setValue] = useState(() => readParamAs(name, codec, fallback))
+//
+// State that sets controls passes `onBoard`, which reads it back off the board.
+// An experiment that opens again starts from that, and writes it to the hash.
+export function useHashState<T>(
+  name: string,
+  codec: Codec<T>,
+  fallback: T,
+  onBoard?: () => T,
+) {
+  const reopened = useReopened()
+  const [start] = useState(() =>
+    reopened && onBoard !== undefined
+      ? { value: onBoard(), read: true }
+      : { value: readParamAs(name, codec, fallback), read: false },
+  )
+  const [value, setValue] = useState(start.value)
+  useEffect(() => {
+    if (start.read) keepParamAs(name, codec, fallback, start.value)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
   const mounted = useRef(false)
   useEffect(() => {
     const follow = () => {

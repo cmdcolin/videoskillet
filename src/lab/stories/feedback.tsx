@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { clamp, clamp01 } from '../../core/math'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import {
   dropParam,
   numberCodec,
@@ -19,6 +21,7 @@ import {
   wear,
   wobble,
 } from '../looks'
+import { holds, useReopened } from '../reopened'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -389,6 +392,18 @@ const rest = ({ look, x, y }: (typeof PATCHES)[number]) => ({
   y: look.patch[y.key] ?? DEFAULT_CONTROLS[y.key],
 })
 
+const onAxis = (board: Controls, { key, min, max }: PadAxis) =>
+  clamp(board[key], Math.min(min, max), Math.max(min, max))
+
+// How far up the fader is, read off whichever loop the preset runs.
+const fedOn = (board: Controls, { patch }: Look) => {
+  const key = patch.cfbMix ? 'cfbMix' : 'fbMix'
+  return clamp01(board[key] / (patch[key] ?? 1))
+}
+
+const kept = (board: Controls, { look, x, y }: (typeof PATCHES)[number]) =>
+  holds(board, look.patch, [x.key, y.key, 'cfbMix', 'fbMix'])
+
 const withHits = ({ look, hits }: (typeof PATCHES)[number]) => ({
   patch: look.patch,
   mod: [...(look.mod ?? []), ...hits.map(hit => hit.slot)],
@@ -408,10 +423,30 @@ const colourSurge = () => ({
 
 export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   const [chosen, setChosen] = useState(loopFromHash)
-  const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1)
   const patch = PATCHES[chosen]!
   const home = rest(patch)
-  const [at, setAt] = useHashState('pad', padCodec(patch), home)
+  const [amount, setAmount] = useHashState('fader', numberCodec(0, 1), 1, () =>
+    fedOn(engine.getControls(), patch.look),
+  )
+  const [at, setAt] = useHashState('pad', padCodec(patch), home, () => ({
+    x: onAxis(engine.getControls(), patch.x),
+    y: onAxis(engine.getControls(), patch.y),
+  }))
+  const reopened = useReopened()
+  const [lost, setLost] = useState(
+    () => reopened && !kept(engine.getControls(), patch),
+  )
+  // Counts the picks, so picking the preset already chosen puts it on again.
+  const [take, setTake] = useState(0)
+  const pick = (index: number) => {
+    writeParam('loop', PATCHES[index]!.slug)
+    dropParam('pad')
+    setChosen(index)
+    setAt(rest(PATCHES[index]!))
+    if (lost) setAmount(1)
+    setLost(false)
+    setTake(n => n + 1)
+  }
   useJolt(
     { engine, onWhack },
     patch.slug === 'colour' ? colourSurge : loopKnockedOpen,
@@ -420,7 +455,7 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   useEffect(() => {
     wear(engine, withHits(patch))
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [patch])
+  }, [patch, take])
 
   useEffect(() => {
     engine.applyControls({
@@ -429,21 +464,17 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
       [patch.y.key]: at.y,
     })
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [patch, amount, at])
+  }, [patch, amount, at, take])
 
   return (
     <div className={styles.booth}>
       <ToggleButtonGroup
         label="Loop"
         options={PATCHES.map(p => p.name)}
-        value={chosen}
-        onChange={index => {
-          writeParam('loop', PATCHES[index]!.slug)
-          dropParam('pad')
-          setChosen(index)
-          setAt(rest(PATCHES[index]!))
-        }}
+        value={lost ? -1 : chosen}
+        onChange={pick}
       />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <XYPad
         label={`${patch.name} loop`}
         x={patch.x}

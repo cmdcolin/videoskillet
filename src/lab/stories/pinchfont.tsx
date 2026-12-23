@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ChyronBends, LabDrawing, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import { slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
+import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
 import { pageRows } from './chyronPage'
@@ -98,15 +100,25 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
     slugCodec(FILLS.map(f => f.slug)),
     0,
   )
-  const [from] = useState(() => benchFromHash(START))
+  const reopened = useReopened()
+  const [from] = useState(() =>
+    reopened ? engine.getControls() : benchFromHash(START),
+  )
   const board = useRef<Controls>(from)
   const { look } = FILLS[fill]!
+  const [lost, setLost] = useState(() => reopened && !holds(from, look.patch))
+  const [take, setTake] = useState(0)
+  const pick = (index: number) => {
+    setFill(index)
+    setLost(false)
+    setTake(n => n + 1)
+  }
 
   useEffect(() => {
     engine.applyControls({ ...board.current, ...look.patch })
     engine.setModSlots([...(look.mod ?? [])])
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [look])
+  }, [look, take])
 
   useEffect(() => {
     engine.setCaption(pageRows(words).join('\n'))
@@ -118,9 +130,10 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
       <ToggleButtonGroup
         label="Fill"
         options={FILLS.map(f => f.name)}
-        value={fill}
-        onChange={setFill}
+        value={lost ? -1 : fill}
+        onChange={pick}
       />
+      {lost ? <Changed onPutBack={() => pick(fill)} /> : null}
       <label className={styles.caption}>
         Caption
         <input

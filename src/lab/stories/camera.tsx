@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 import { valueNoise } from '../../core/signal/noise'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, either } from '../jolt'
 import styles from '../lab.module.css'
 import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear } from '../looks'
+import { holds, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 
 import type { Controls } from '../../core/controls'
@@ -198,6 +200,17 @@ class Head {
     } else if (!this.held) this.run()
   }
 
+  // Takes the head to where the board has it, for a story that opens again
+  // over a camera another one moved.
+  adopt({ fbShiftX, fbShiftY, fbRotateDeg, fbZoom }: Controls) {
+    this.stop()
+    const to = [fbShiftX, fbShiftY, fbRotateDeg - REST_TURN]
+    this.pos = each(i => clamp(to[i]!, -limits[i]!, limits[i]!))
+    this.vel = [0, 0, 0]
+    this.aim = [...this.pos]
+    this.zoom = clamp(fbZoom, ZOOM.min, ZOOM.max)
+  }
+
   // The story opens with the camera square to the monitor.
   square() {
     this.stop()
@@ -270,7 +283,9 @@ const turned = (from: number, to: number) =>
 // it with Shift or two fingers to turn it, and scroll or pinch to zoom.
 export function CameraStage({ engine }: StoryProps) {
   const head = headOn(engine)
-  const [zoom, setZoom] = useHashState('zoom', ZOOM_CODEC, REST_ZOOM)
+  const [zoom, setZoom] = useHashState('zoom', ZOOM_CODEC, REST_ZOOM, () =>
+    clamp(engine.getControls().fbZoom, ZOOM.min, ZOOM.max),
+  )
   const [held, setHeld] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const touches = useRef(new Map<number, Touch>())
@@ -439,10 +454,24 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
   const head = headOn(engine)
   const [mode, setMode] = useHashState('head', slugCodec(HEADS), 0)
 
-  useEffect(() => {
-    head.square()
+  const reopened = useReopened()
+  const [lost, setLost] = useState(
+    () =>
+      reopened &&
+      !holds(engine.getControls(), CAMERA_ON_MONITOR, [
+        'fbZoom',
+        'fbRotateDeg',
+      ]),
+  )
+  const putOn = () =>
     wear(engine, { patch: { ...CAMERA_ON_MONITOR, ...head.controls() } })
+
+  useEffect(() => {
+    if (reopened) head.adopt(engine.getControls())
+    else head.square()
+    putOn()
     return () => head.stop()
+    // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, head])
 
   useEffect(() => {
@@ -464,6 +493,15 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
           Knock the tripod
         </Button>
       </div>
+      {lost ? (
+        <Changed
+          onPutBack={() => {
+            head.square()
+            putOn()
+            setLost(false)
+          }}
+        />
+      ) : null}
       <HeadDrawing engine={engine} />
     </div>
   )

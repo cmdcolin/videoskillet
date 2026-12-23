@@ -183,6 +183,27 @@ const linkAtLoad = () => {
 
 // The panel covers the page below 1200 px, so a saved "open" from a wide
 // window is not carried over to a narrow one; an explicit #code=open still is.
+// A session link: each experiment's settings and modulation, and the board.
+// Deck B and picture A are read by the page's own state.
+const sessionAtLoad = () => {
+  const session = new Session()
+  const board = readParam('board')
+  if (board === null) return session
+  const params = [...new URLSearchParams(location.hash.slice(1))]
+  recallStories(location.hash)
+  session.restore(
+    [
+      storyFromHash(),
+      ...params.flatMap(([k]) => (k.startsWith('s.') ? [k.slice(2)] : [])),
+    ],
+    params.flatMap(([k, v]) =>
+      k.startsWith('m.') ? [[k.slice(2), modsFrom(v)] as const] : [],
+    ),
+    boardFrom(board),
+  )
+  return session
+}
+
 const codeOpenAtStart = () => {
   const asked = readParam('code')
   return asked === null
@@ -201,7 +222,7 @@ export function LabPage() {
   useEffect(() => {
     shownId.current = story.id
   }, [story.id])
-  const [session] = useState(() => new Session())
+  const [session] = useState(sessionAtLoad)
   if (engine !== null) {
     session.attach(engine)
     session.open(story, retries[story.id] ?? 0)
@@ -554,32 +575,6 @@ export function LabPage() {
   useEffect(() => {
     document.title = `${story.name} · videoskillet lab`
   }, [story.name])
-
-  // The experiment on screen has mounted and written what it sets up; what it
-  // writes from here on is the reader's.
-  // A session link: the board, each experiment's settings and modulation,
-  // deck B and picture A, read once as the engine comes up. The experiment on
-  // screen has already set itself up from its own settings by then, and the
-  // board goes over it.
-  const linked = useRef(false)
-  useEffect(() => {
-    if (engine === null || linked.current) return
-    linked.current = true
-    const board = readParam('board')
-    if (board === null) return
-    const params = new URLSearchParams(location.hash.slice(1))
-    const keys = [...params.keys()]
-    const others = keys.filter(k => k.startsWith('s.')).map(k => k.slice(2))
-    recallStories(location.hash)
-    session.restore(
-      [story.id, ...others],
-      [...params]
-        .filter(([k]) => k.startsWith('m.'))
-        .map(([k, v]) => [k.slice(2), modsFrom(v)] as const),
-    )
-    engine.applyControls(boardFrom(board))
-    // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine])
 
   // The address bar keeps the whole session, so a reload or a shared link
   // brings back what the reader built.

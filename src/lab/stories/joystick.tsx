@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
 import { OWN, withDrums } from '../drumMachine'
 import { createGestureLoop } from '../gestureLoop'
 import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
@@ -9,6 +10,7 @@ import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
+import { holds, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -190,6 +192,20 @@ const playAt = (p: SynthPatch, at: { x: number; y: number }) => ({
   [p.up.key]: along(p.up, (1 - at.y) / 2),
 })
 
+// Where along an axis a control's value sits, from 0 to 1.
+const alongOf = ({ min, max, log }: Axis, value: number) => {
+  const t = log
+    ? Math.log(value / min) / Math.log(max / min)
+    : (value - min) / (max - min)
+  return Number.isFinite(t) ? Math.min(1, Math.max(0, t)) : 0
+}
+
+// `playAt` read backwards: where the stick is when the board has these values.
+const stickOn = (p: SynthPatch, board: Controls) => ({
+  x: alongOf(p.across, board[p.across.key]) * 2 - 1,
+  y: 1 - alongOf(p.up, board[p.up.key]) * 2,
+})
+
 // Every knob any patch puts on the stick, at rest. A look starts from these,
 // so a knob the stick turned for one patch does not stay turned under the next.
 const STICK_KEYS = Object.fromEntries(
@@ -352,6 +368,8 @@ function StickSurface({
       el.current?.setAttribute('data-flying', String(s.flying))
     }
     stick.follow.add(follow)
+    // The picture may have placed the stick before this one was listening.
+    follow(stick)
     return () => {
       stick.follow.delete(follow)
     }
@@ -439,8 +457,10 @@ function PanelStick({
 // The joystick is the picture itself: wherever the hand is on the screen, the
 // stick is there, and the patch's two knobs follow it.
 export function JoystickStage({ engine }: StoryProps) {
-  const [at, setAt] = useHashState('at', AT, HOME)
   const stick = stickFor(engine)
+  const [at, setAt] = useHashState('at', AT, HOME, () =>
+    stickOn(PATCHES[stick.patch]!, engine.getControls()),
+  )
   const { loop } = stick
   const trail = useRef<(Point & { t: number })[]>([])
   const fling = useRef(0)
@@ -640,19 +660,36 @@ export const JoystickPanel = withDrums(function JoystickBooth(
     20,
   )
 
+  const reopened = useReopened()
+  const [lost, setLost] = useState(
+    () =>
+      reopened &&
+      !holds(engine.getControls(), lookOf(playing, HOME).patch, [
+        playing.across.key,
+        playing.up.key,
+      ]),
+  )
+  const [take, setTake] = useState(0)
+  const pick = (index: number) => {
+    setChosen(index)
+    setLost(false)
+    setTake(n => n + 1)
+  }
+
   useEffect(() => {
     choose(stick, chosen)
     wear(engine, lookOf(PATCHES[chosen]!, stick.at))
-  }, [engine, stick, chosen])
+  }, [engine, stick, chosen, take])
 
   return (
     <div className={styles.booth}>
       <ToggleButtonGroup
         label="Patch"
         options={PATCHES.map(p => p.label)}
-        value={chosen}
-        onChange={i => setChosen(i)}
+        value={lost ? -1 : chosen}
+        onChange={pick}
       />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <div className={styles.stickRow}>
         <PanelStick stick={stick} knobs={playing.knobs} />
         <div className={styles.stickSide}>
