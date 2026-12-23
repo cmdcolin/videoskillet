@@ -15,7 +15,13 @@ import { FAST, SONG, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
 import { flagCodec, numberCodec, slugCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
-import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
+import {
+  COLOUR_IN_THE_DARK,
+  STEADY_TAPE,
+  TUBE_CAMERA,
+  wear,
+  wobble,
+} from '../looks'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'
@@ -311,23 +317,28 @@ const DESTINATIONS: readonly Destination[] = [
 // The rig under the board: a colour loop sends part of the picture's colour back
 // round the mixer two lines late, and a camera films the set at a slight turn,
 // so a pin on its pan streams the trails. Both loops lose a little on every
-// lap, so with no pins in the picture holds. The ghost sits nine microseconds
+// lap, so with no pins in the picture holds. The tape drops out, the tube
+// camera is slow to let go of light, and the set's supply sags under bright
+// picture, so every patch plays on a machine that is already failing. The ghost sits nine microseconds
 // behind the picture with no level, and every other knob on the board sits at
 // rest, until a pin moves it.
 const RIG: Partial<Controls> = {
   ...COLOUR_IN_THE_DARK.patch,
+  ...STEADY_TAPE,
+  ...TUBE_CAMERA,
+  hvSagUs: 11,
   cfbMix: 0.62,
   cfbGain: 1,
-  chromaGain: 1.25,
-  crtSat: 1.15,
+  chromaGain: 1.7,
+  crtSat: 1.3,
   killThresh: 0,
   hHold: 0.3,
   scrambleMode: 3,
-  fbGain: 1.04,
+  fbGain: 1.1,
   fbFocus: 0.9,
   fbRotateDeg: 0.4,
   fbZoom: 1.01,
-  fbMix: 0.35,
+  fbMix: 0.5,
   ghostDelayUs: 9,
 }
 

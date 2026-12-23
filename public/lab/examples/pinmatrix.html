@@ -94,14 +94,24 @@
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
       // A colour loop that sends part of the picture's colour back round the
-      // mixer two lines late, and a camera on the set with its fader well
-      // down. Every other knob rests until a pin moves it.
+      // mixer two lines late, and a tube camera on a set whose supply sags.
+      // Every other knob rests until a pin moves it.
       const START = {
         cfbMix: 0.62,
         cfbLines: 2,
-        chromaGain: 1.25,
-        crtSat: 1.15,
-        noiseIre: 1.2,
+        chromaGain: 1.7,
+        crtSat: 1.3,
+        noiseIre: 2,
+        dropoutRate: 7,
+        dropoutLenUs: 9,
+        hvRing: 0.6,
+        abl: 0.6,
+        fbLag: 0.5,
+        fbComet: 0.5,
+        crtBloom: 0.5,
+        crtHalation: 0.4,
+        scanBloom: 0.4,
+        hvSagUs: 11,
         cfbGenlock: 1,
         cfbGain: 1,
         cfbDelayUs: 0.419,
@@ -109,11 +119,11 @@
         killThresh: 0,
         hHold: 0.3,
         scrambleMode: 3,
-        fbGain: 1.04,
+        fbGain: 1.1,
         fbFocus: 0.9,
         fbRotateDeg: 0.4,
         fbZoom: 1.01,
-        fbMix: 0.35,
+        fbMix: 0.5,
         ghostDelayUs: 9,
       }
 
@@ -384,10 +394,30 @@
         },
       ]
 
+      // START is a failing machine. These rigs bring their own faults, so they
+      // put a sound machine back first.
+      const SOUND_MACHINE = {
+        noiseIre: 1.2,
+        dropoutRate: 0,
+        dropoutLenUs: 5,
+        hvSagUs: 0,
+        hvRing: 0.5,
+        abl: 0,
+        fbLag: 0,
+        fbComet: 0,
+        crtBloom: 0.2,
+        crtHalation: 0.15,
+        scanBloom: 0,
+        crtSat: 1.15,
+        fbGain: 1.04,
+        fbMix: 0.35,
+      }
+
       // The colour loop keyed into the shadows and stepped four lines a lap, on
       // a channel whose scrambler turns some lines negative. The loop carries
       // those lines up through the dark parts of the picture as stripes.
       const ZEBRA_RIG = {
+        ...SOUND_MACHINE,
         cfbMix: 0.9,
         cfbGain: 1.05,
         cfbDelayUs: 0.14,
@@ -421,6 +451,7 @@
       // grains the picture, a break and a drop that tears it. This example
       // keeps the first.
       const BURST_RIG = {
+        ...SOUND_MACHINE,
         chromaGain: 9,
         abl: 0.5,
         fbMix: 0.97,
@@ -469,6 +500,7 @@
       // recording 30° in hue. Part of the picture goes into the fill each lap,
       // which fades her copies, and a pin on Copies takes it out.
       const COPIES_RIG = {
+        ...SOUND_MACHINE,
         bGain: 1,
         bGenlock: 1,
         bKey: 1,
@@ -491,6 +523,7 @@
       // it pulls the picture's signal down past black, and the picture tears
       // along her outline. A pin on Sync pull opens the tear.
       const RIBBON_RIG = {
+        ...SOUND_MACHINE,
         bGain: 0,
         synthCvSrc: 2,
         synthSyncIre: 5,
@@ -505,6 +538,140 @@
         accLagLines: 30,
         afpcLagLines: 40,
         matrixClip: 1,
+      }
+
+      // A creased tape into a set whose sync hunts, with both loops out, so a
+      // kick on Tape tear shears whole strips of the picture sideways.
+      const CREASED_RIG = {
+        syncSlicer: 2,
+        hHold: 0.08,
+        hvSagUs: 5,
+        abl: 0.6,
+        agc: 0.3,
+        killThresh: 0,
+        accLagLines: 30,
+        afpcLagLines: 40,
+        chromaGain: 2.2,
+        crtSat: 1.4,
+        cfbMix: 0,
+        fbMix: 0,
+        colorUnderMix: 1,
+        lumaMHz: 2.6,
+        noiseIre: 3,
+        chromaNoiseIre: 6,
+        underJitterDeg: 4,
+        tbWowNs: 2500,
+        tbStickNs: 1500,
+        headSwitchNoise: 1,
+        headSwitchShiftUs: 8,
+        dropoutRate: 10,
+        dropoutLenUs: 40,
+      }
+
+      // A tube camera that trails, filming low, so colour runs down the screen.
+      const MELT_RIG = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+        hvRing: 0.6,
+        abl: 0.6,
+        agc: 0.6,
+        syncSlicer: 2,
+        hHold: 0.25,
+        hvSagUs: 6,
+        cfbMix: 0,
+        fbMix: 0.74,
+        fbGain: 1.15,
+        fbZoom: 1,
+        fbRotateDeg: 0,
+        fbShiftY: -0.014,
+        fbFocus: 0.3,
+        fbBlack: 0.05,
+        fbKnee: 0.6,
+        fbVign: 0.4,
+        fbComet: 0.8,
+        chromaGain: 1.3,
+        crtSat: 1.2,
+      }
+
+      // An old set with no loop. A kick on Field hold throws the frame up.
+      const ROLL_RIG = {
+        syncSlicer: 2,
+        hHold: 0.08,
+        hvSagUs: 12,
+        abl: 0,
+        agc: 0.4,
+        killThresh: 0,
+        accLagLines: 30,
+        afpcLagLines: 40,
+        chromaGain: 2.2,
+        crtSat: 1.4,
+        cfbMix: 0,
+        fbMix: 0,
+        noiseIre: 3,
+      }
+
+      // The picture's own brightness sweeps a delay line on its cable, which
+      // draws hue contours round it.
+      const CONTOUR_RIG = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+        hvRing: 0.6,
+        abl: 0.6,
+        agc: 0.6,
+        syncSlicer: 2,
+        hHold: 0.25,
+        cfbMix: 0,
+        fbMix: 0,
+        hvSagUs: 10,
+        chromaGain: 2.6,
+        crtSat: 1.5,
+        synthCvSrc: 1,
+        synthDelayUs: 1.4,
+        synthVca: 0.35,
+        synthJitterUs: 8,
+        synthDriftPct: 3,
+      }
+
+      // A worn tape with no loop, for a pin on Line hold that leans the picture.
+      const SLANT_RIG = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+        cfbMix: 0,
+        fbMix: 0,
+        hvSagUs: 8,
+        chromaGain: 2,
+        accLagLines: 12,
+        afpcLagLines: 12,
       }
 
       // Boards of pins that go in together, each pin a source and a knob. The
@@ -524,19 +691,15 @@
           mod: BURST_MOD,
         },
         {
-          slug: 'strobe',
-          name: 'Strobe',
-          pins: ['kick-cable', 'kick-punch', 'walk-camera'],
-        },
-        {
           slug: 'acid',
           name: 'Acid',
           pins: ['kick-subcarrier', 'kick-sag', 'hold-tint', 'walk-camera'],
         },
         {
-          slug: 'negative',
-          name: 'Negative',
-          pins: ['kick-negative', 'kick-punch', 'walk-camera'],
+          slug: 'roll',
+          name: 'Roll',
+          pins: ['kick-field', 'chaos-sag'],
+          rig: ROLL_RIG,
         },
         {
           slug: 'ghosts',
@@ -546,12 +709,14 @@
         {
           slug: 'tearing',
           name: 'Tearing',
-          pins: ['kick-tear', 'hold-line', 'walk-camera'],
+          pins: ['kick-tear', 'chaos-sag'],
+          rig: CREASED_RIG,
         },
         {
           slug: 'melt',
           name: 'Melt',
-          pins: ['hold-tint', 'kick-sag', 'walk-zoom'],
+          pins: ['hold-tint', 'kick-sag'],
+          rig: MELT_RIG,
         },
         {
           slug: 'scrambled',
@@ -592,12 +757,14 @@
         {
           slug: 'melody',
           name: 'Melody',
-          pins: ['note-tint', 'kick-punch', 'hat-cable', 'walk-camera'],
+          pins: ['note-tint', 'kick-punch'],
+          rig: CONTOUR_RIG,
         },
         {
           slug: 'slant',
           name: 'Slant',
-          pins: ['note-line', 'kick-sag', 'hat-negative'],
+          pins: ['note-line', 'kick-sag'],
+          rig: SLANT_RIG,
         },
         {
           slug: 'copies',

@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { DEFAULT_CONTROLS } from '../../core/controls'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
 import { labApi } from '../labApi'
@@ -345,19 +346,31 @@ describe('the pin matrix', () => {
     const patch = (name: string) => screen.getByRole('radio', { name })
     expect(patch('Drift').getAttribute('aria-checked')).toBe('true')
     fireEvent.click(patch('Tearing'))
-    expect(routed(engine)).toEqual([
-      'walk>fbShiftX',
-      'hold>hDetuneHz',
-      'hit>tbStickNs',
-    ])
+    expect(routed(engine)).toEqual(['lorenz>hvSagUs', 'hit>tbStickNs'])
     expect(patch('Tearing').getAttribute('aria-checked')).toBe('true')
     pullOut('Kick', 'Tape tear')
     expect(patch('Tearing').getAttribute('aria-checked')).toBe('false')
   })
 
+  test('plays Burst on a sound machine, whatever faults the board’s rig has', () => {
+    const { engine } = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'Burst' }))
+    expect(engine.getControls()).toMatchObject({
+      noiseIre: 1.2,
+      dropoutRate: 0,
+      hvSagUs: 0,
+      abl: 0.5,
+      fbLag: 0,
+      fbComet: 0,
+      crtBloom: DEFAULT_CONTROLS.crtBloom,
+      crtSat: 1.15,
+      fbGain: 0.95,
+    })
+  })
+
   test('picks a patch with a number key', () => {
     const { engine } = open()
-    fireEvent.keyDown(window, { key: '7' })
+    fireEvent.keyDown(window, { key: '6' })
     expect(
       screen
         .getByRole('radio', { name: 'Tearing' })
@@ -470,7 +483,7 @@ describe('the pin matrix', () => {
     expect(play).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('radio', { name: 'Overload' }))
     expect(play).toHaveBeenCalledTimes(1)
-    fireEvent.click(screen.getByRole('radio', { name: 'Strobe' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Acid' }))
     expect(play).toHaveBeenCalledTimes(1)
   })
 
@@ -485,7 +498,7 @@ describe('the pin matrix', () => {
       'kick-ghost',
     ])
     expect(routed(engine)).toContain('hit>ghostGain')
-    expect(() => pins.patch('moon')).toThrow(/drift, burst, strobe/)
+    expect(() => pins.patch('moon')).toThrow(/drift, burst, acid/)
   })
 
   test('names every patch pin after a hole on the board', () => {

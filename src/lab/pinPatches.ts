@@ -5,6 +5,9 @@
 // can also carry a rig: settings that go on over the board's own rig while the
 // patch is in.
 
+import { DEFAULT_CONTROLS } from '../core/controls'
+import { FAILING_SET, OLD_SET, WEAK_SUPPLY, WORN_TAPE } from './looks'
+
 import type { ControlKey, Controls, ModSlot } from '../core/controls'
 
 export interface PinPatch {
@@ -42,12 +45,32 @@ export interface PinScene {
 
 const RIBBON_GYMNAST = 0
 
+// The board's rig is a failing machine. These rigs and Burst bring their
+// own faults, so they put a sound machine back first.
+const SOUND_MACHINE: Partial<Controls> = {
+  noiseIre: 1.2,
+  dropoutRate: DEFAULT_CONTROLS.dropoutRate,
+  dropoutLenUs: DEFAULT_CONTROLS.dropoutLenUs,
+  hvSagUs: DEFAULT_CONTROLS.hvSagUs,
+  hvRing: DEFAULT_CONTROLS.hvRing,
+  abl: DEFAULT_CONTROLS.abl,
+  fbLag: DEFAULT_CONTROLS.fbLag,
+  fbComet: DEFAULT_CONTROLS.fbComet,
+  crtBloom: DEFAULT_CONTROLS.crtBloom,
+  crtHalation: DEFAULT_CONTROLS.crtHalation,
+  scanBloom: DEFAULT_CONTROLS.scanBloom,
+  crtSat: 1.15,
+  fbGain: 1.04,
+  fbMix: 0.35,
+}
+
 // A keyer cuts the gymnast out of her green backing and fills the green from
 // the frame store, which records every third frame and turns each recording
 // 30° in hue. The camera and colour loops are off, so her copies are the only
 // trails. Part of the picture goes into the fill each lap, which fades the
 // copies, and a pin on Copies takes it out.
 const COPIES_RIG: Partial<Controls> = {
+  ...SOUND_MACHINE,
   bGain: 1,
   bGenlock: 1,
   bKey: 1,
@@ -70,6 +93,7 @@ const COPIES_RIG: Partial<Controls> = {
 // lines up through the dark parts of the picture as stripes. The scrambler
 // rests part way up, so the stripes hold while no pin is on it.
 const ZEBRA_RIG: Partial<Controls> = {
+  ...SOUND_MACHINE,
   cfbMix: 0.9,
   cfbGain: 1.05,
   cfbDelayUs: 0.14,
@@ -96,6 +120,7 @@ const ZEBRA_RIG: Partial<Controls> = {
 // that as extra sync, and the picture tears along her outline. The pull rests
 // low, and a pin on Sync pull opens the tear.
 const RIBBON_RIG: Partial<Controls> = {
+  ...SOUND_MACHINE,
   bGain: 0,
   synthCvSrc: 2,
   synthSyncIre: 5,
@@ -134,6 +159,7 @@ const SCRAMBLED_RIG: Partial<Controls> = {
 // picture torn, so the second drop climbs the decoder box's timing slip
 // instead.
 const BLOOM_SET: Partial<Controls> = {
+  ...SOUND_MACHINE,
   chromaGain: 9,
   abl: 0.5,
   fbMix: 0.97,
@@ -152,6 +178,7 @@ const BLOOM_SET: Partial<Controls> = {
 }
 
 const GRAIN_SET: Partial<Controls> = {
+  ...SOUND_MACHINE,
   chromaGain: 2.91,
   noiseIre: 1.3,
   fbMix: 0.49,
@@ -182,6 +209,7 @@ const GRAIN_SET: Partial<Controls> = {
 }
 
 const TEAR_SET: Partial<Controls> = {
+  ...SOUND_MACHINE,
   burstLock: 0.3,
   matrixClip: 1,
   scDetuneKHz: 0.06,
@@ -340,6 +368,86 @@ const BURST_SCENES: readonly PinScene[] = [
   },
 ]
 
+// The tape is creased and the set's sync hunts, and both loops are out, so a kick
+// on Tape tear shears whole strips of the picture sideways in its own colours.
+const CREASED_RIG: Partial<Controls> = {
+  ...OLD_SET,
+  cfbMix: 0,
+  fbMix: 0,
+  colorUnderMix: 1,
+  lumaMHz: 2.6,
+  noiseIre: 3,
+  chromaNoiseIre: 6,
+  underJitterDeg: 4,
+  tbWowNs: 2500,
+  tbStickNs: 1500,
+  headSwitchNoise: 1,
+  headSwitchShiftUs: 8,
+  dropoutRate: 10,
+  dropoutLenUs: 40,
+}
+
+// The camera sits low on a tube that trails, so colour runs down the screen, and
+// each new tint goes round the loop under the ones before it.
+const MELT_RIG: Partial<Controls> = {
+  ...WORN_TAPE,
+  ...WEAK_SUPPLY,
+  hvSagUs: 6,
+  cfbMix: 0,
+  fbMix: 0.74,
+  fbGain: 1.15,
+  fbZoom: 1,
+  fbRotateDeg: 0,
+  fbShiftY: -0.014,
+  fbFocus: 0.3,
+  fbBlack: 0.05,
+  fbKnee: 0.6,
+  fbVign: 0.4,
+  fbComet: 0.8,
+  chromaGain: 1.3,
+  crtSat: 1.2,
+}
+
+// An old set on its own, with no loop, so a kick on Field hold throws the whole
+// frame up and the set hauls it back.
+const ROLL_RIG: Partial<Controls> = {
+  ...OLD_SET,
+  cfbMix: 0,
+  fbMix: 0,
+  agc: 0.4,
+  abl: 0,
+  noiseIre: 3,
+  hvSagUs: 12,
+}
+
+// The picture's own brightness sweeps the delay line on its cable, which draws
+// hue contours round it, and the tune turns them.
+const CONTOUR_RIG: Partial<Controls> = {
+  ...FAILING_SET,
+  hvSagUs: 10,
+  cfbMix: 0,
+  fbMix: 0,
+  chromaGain: 2.6,
+  crtSat: 1.5,
+  synthCvSrc: 1,
+  synthDelayUs: 1.4,
+  synthVca: 0.35,
+  synthJitterUs: 8,
+  synthDriftPct: 3,
+}
+
+// Each note leans the picture to a new angle. Both loops are out, because a loop
+// turns leaning lines into rainbow rows.
+const SLANT_RIG: Partial<Controls> = {
+  ...WORN_TAPE,
+  hvSagUs: 8,
+  cfbMix: 0,
+  fbMix: 0,
+  chromaGain: 2,
+  accLagLines: 12,
+  afpcLagLines: 12,
+}
+
 export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'drift',
@@ -357,19 +465,15 @@ export const PIN_PATCHES: readonly PinPatch[] = [
     scenes: BURST_SCENES,
   },
   {
-    slug: 'strobe',
-    name: 'Strobe',
-    pins: ['kick-cable', 'kick-punch', 'walk-camera'],
-  },
-  {
     slug: 'acid',
     name: 'Acid',
     pins: ['kick-subcarrier', 'kick-sag', 'hold-tint', 'walk-camera'],
   },
   {
-    slug: 'negative',
-    name: 'Negative',
-    pins: ['kick-negative', 'kick-punch', 'walk-camera'],
+    slug: 'roll',
+    name: 'Roll',
+    pins: ['kick-field', 'chaos-sag'],
+    rig: ROLL_RIG,
   },
   {
     slug: 'ghosts',
@@ -379,12 +483,14 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'tearing',
     name: 'Tearing',
-    pins: ['kick-tear', 'hold-line', 'walk-camera'],
+    pins: ['kick-tear', 'chaos-sag'],
+    rig: CREASED_RIG,
   },
   {
     slug: 'melt',
     name: 'Melt',
-    pins: ['hold-tint', 'kick-sag', 'walk-zoom'],
+    pins: ['hold-tint', 'kick-sag'],
+    rig: MELT_RIG,
   },
   {
     slug: 'scrambled',
@@ -425,12 +531,14 @@ export const PIN_PATCHES: readonly PinPatch[] = [
   {
     slug: 'melody',
     name: 'Melody',
-    pins: ['note-tint', 'kick-punch', 'hat-cable', 'walk-camera'],
+    pins: ['note-tint', 'kick-punch'],
+    rig: CONTOUR_RIG,
   },
   {
     slug: 'slant',
     name: 'Slant',
-    pins: ['note-line', 'kick-sag', 'hat-negative'],
+    pins: ['note-line', 'kick-sag'],
+    rig: SLANT_RIG,
   },
   {
     slug: 'copies',
