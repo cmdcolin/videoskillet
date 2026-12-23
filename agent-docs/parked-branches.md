@@ -6,16 +6,8 @@ file with the last one.
 
 ## Worth landing
 
-- **`pro-fixes`** (2026-11-15, 29 commits, 688 behind, about 16 files conflict).
-  Fixes for live sets and recording: a steadier MIDI clock tempo, beat-locked
-  rates on the wall clock, whole-look rundown rows, a take that survives an
-  encoder failure, a blackout and tap tempo on keys and pads, saved looks
-  offline and as a file. Port it in batches, since main has changed the recorder
-  since. Its handoff lists what to check in a browser and what to build next:
-  `git show pro-fixes:docs/handoffs/2026-11-15-a-set-and-an-edit-and-what-is-left.md`.
-  - Take `2656806b` first. Main still divides by `vFreqHz - audioRoll * hit`
-    (`src/core/gpu/uniforms.ts`). When that reaches zero, the infinite roll rate
-    leaves NaN in the sync servo's phase until a reload.
+- **`pro-fixes`** (2026-11-15, 29 commits). Fixes for live sets and recording.
+  See [`handoffs/port-pro-fixes.md`](handoffs/port-pro-fixes.md).
 - **`burst-clap`** (2026-12-21, one commit). Burst plays the feedback loops and
   changes scene every two bars, with no flashes. Main has reworked Burst since,
   so compare the two before porting.
