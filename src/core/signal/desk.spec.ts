@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
-import { SAMPLE_RATE, SAMPLES_PER_LINE, SYNC_LEN } from './constants'
-import { DESK_STEP, deskValues, howlEdge } from './desk'
+import { F_H, SAMPLE_RATE, SAMPLES_PER_LINE, SYNC_LEN } from './constants'
+import { DESK_BASS, DESK_STEP, deskValues, howlEdge } from './desk'
 
 const STOCK = {
   quality: 0.3,
@@ -16,6 +16,10 @@ const STOCK = {
   pedalKHz: 90,
   pedalSpeed: 1,
   pedalChunk: 120,
+  bassDb: 0,
+  boom: 0,
+  boomHz: 1,
+  dry: 0,
 }
 
 // The linear part of desk.wgsl's loop: three poles and the feedback patch.
@@ -107,3 +111,41 @@ test('a pedal playing two lines backwards mirrors the line and keeps its sync', 
   expect(readAt(300) - readAt(301)).toBeCloseTo(1, 6)
   for (const s of [0, 20, 40, 60]) expect(readAt(s)).toBeLessThan(SYNC_LEN)
 })
+
+test.each([
+  [12, 0.7, 1],
+  [15, 1.5, 10],
+  [24, 3, 1],
+])(
+  'bass feedback surges on its own from 1 up at %d dB, %d Hz, gain %d',
+  (bassDb, boomHz, gain) => {
+    // The slow part of desk_slow.wgsl after a one-frame thump, short of the rails.
+    const surge = (boom: number) => {
+      const k = deskValues({ ...STOCK, gain, bassDb, boom, boomHz })
+      const trace: number[] = []
+      let bass = 0
+      let cap = 0
+      let back = 0
+      for (let line = 0; line < (F_H * 12) / boomHz; line++) {
+        const x = back + (line < 525 ? 1 : 0)
+        bass += DESK_BASS * (x - bass)
+        const level = x + k.deskBass * bass
+        cap += k.deskBoomCap * (level - cap)
+        back = k.deskBoom * (level - cap)
+        trace.push(level)
+      }
+      return trace
+    }
+    const cycle = Math.round(F_H / boomHz)
+    const grows = (boom: number) => {
+      const t = surge(boom)
+      return peak(t.slice(-2 * cycle)) / peak(t.slice(2 * cycle, 4 * cycle))
+    }
+    expect(grows(0.95)).toBeLessThan(0.9)
+    expect(grows(1.05)).toBeGreaterThan(1.1)
+    const steady = surge(1).slice(-5 * cycle)
+    const rises = steady.filter((v, i) => i > 0 && v >= 0 && steady[i - 1]! < 0)
+    expect(rises.length).toBeGreaterThanOrEqual(4)
+    expect(rises.length).toBeLessThanOrEqual(6)
+  },
+)

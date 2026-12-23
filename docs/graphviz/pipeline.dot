@@ -118,6 +118,10 @@ digraph ntsc_js {
   desk [passes="deskSlow,desk" fillcolor="@OUT@" style="rounded,filled,dashed"
         label="deskSlow → desk — audio mixer\nblur · late sync · feedback · delay pedal\n525 lines, one thread each"];
 
+  // The same deck, recording what the audio mixer puts out.
+  misfireLate [passes="relockLate,misfireLate" fillcolor="@OUT@" style="rounded,filled,dashed"
+               label="relockLate → misfireLate — the same boxes\nrecording the audio mixer's output"];
+
   // The satellite link: modulate, filter, demodulate, one thread a line.
   dish [passes="dish" fillcolor="@OUT@" style="rounded,filled,dashed"
         label="dish — satellite link\nFM · receiver filter · clicks\n525 lines, one thread each"];
@@ -203,7 +207,8 @@ digraph ntsc_js {
   misfire -> lineLoop [label="  compA"];
   lineLoop -> osd [label="  compA"];
   osd -> desk [label="  compA"];
-  desk -> dish [label="  compA"];
+  desk -> misfireLate [label="  compA"];
+  misfireLate -> dish [label="  compA"];
   dish -> enhancer [label="  compA"];
   enhancer -> cable [label="  compA"];
   cable -> sync [label="  compA" lhead=cluster_rx];

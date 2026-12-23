@@ -254,7 +254,7 @@ describe('a query that reaches nothing on the trunk', () => {
   })
 
   it('still finds a branch', () => {
-    const c = chain({ query: 'bass' })
+    const c = chain({ query: 'input trim' })
     expect(lit(c.nodes)).toEqual([])
     expect(lit(c.branches)).toEqual([SOUND_STAGE])
     expect(c.anyStage).toBe(true)

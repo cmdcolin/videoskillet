@@ -406,6 +406,11 @@
 420 relockPull step=0.01 default=0
 421 relockLevelIre step=1 default=40
 422 relockNoiseIre step=0.5 default=6
+423 deskBassDb step=0.5 default=0
+424 deskBoom step=0.01 default=0
+425 deskBoomHz step=0.05 default=1
+426 deskDry step=0.01 default=0
+427 deckAfterMixer step=1 default=0 choices=before the mixer|after the mixer
 
 # ?mod= sources, by name
 sine

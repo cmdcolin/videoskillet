@@ -126,8 +126,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
       p2 = p2 + P.deskEchoPole * (p1 - p2);
     }
     if (n >= own) {
-      comp[n] = 0.5 * (was + out) * P.deskOut + P.deskLeak * leak0;
-      comp[n + 1u] = out * P.deskOut + P.deskLeak * leak;
+      comp[n] = 0.5 * (was + out) * P.deskOut + P.deskLeak * leak0 + P.deskDry * x.y;
+      comp[n + 1u] = out * P.deskOut + P.deskLeak * leak + P.deskDry * x.z;
       if (pedal && s % DESK_ECHO_STEP == 0u) {
         echoNext[n / DESK_ECHO_STEP] =
           PEDAL_RAIL * tanh(P.deskSend * (p2 - held.y) / PEDAL_RAIL);

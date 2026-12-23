@@ -1012,6 +1012,10 @@ misfireWanderUs  (patch wander)
   0..12 step 0.1 µs  default 2.8
   How far the tape and the delay line disagree about where a line starts. It bends the held lines into ripples and turns their colours. At 0 they hang straight down.
 
+deckAfterMixer  (misfiring deck)
+  0=before the mixer 1=after the mixer  default 0
+  Where the deck that misfires sits. After the audio mixer, a surge of light from the mixer pushes the picture through the level that sets the deck off.
+
 relockPull  (edge lock)
   0..1 step 0.01 x  default 0
   A timebase corrector restarts each line at its sync pulse to steady the picture. This one takes the first edge in the picture for sync, so the lines tear along the outline of the subject. At 1 the outline is pulled into a straight line.
@@ -1261,6 +1265,22 @@ deskQuality  (mixer quality)
 deskGain  (mixer gain)
   1..50 step 0.1 x  default 1
   The gain knob on the channel, with the output fader turned down to match. An op-amp has a fixed product of gain and bandwidth, so turning this up blurs the picture further, and past the supply rails it clips.
+
+deskBassDb  (mixer bass)
+  -15..24 step 0.5 dB  default 0
+  The bass knob, a shelf at 80 Hz. A field of video takes a sixtieth of a second, so bass is the brightness of whole areas of the screen: turned up, bright areas flood the lines below them and kicks on the next channel land as bands of light. Use the `fixed` or `peak` sync slicer, because the `AC` one takes the light back out line by line.
+
+deskBoom  (bass feedback)
+  0..3 step 0.01  default 0
+  The mixer's output patched back into its input the right way up. With the bass up, light builds on itself until the mixer runs out of supply, then drains away. Just under 1 a kick or a bright shape sets off a surge that dies down. From 1 up it surges on its own.
+
+deskBoomHz  (surge rate)
+  0.1..3 step 0.05 Hz  default 1
+  How often the bass feedback surges, set by the coupling capacitor in the patch. A surge that hits the supply rails takes longer.
+
+deskDry  (picture past the mixer)
+  0..1 step 0.01 x  default 0
+  A Y lead ahead of the mixer. The picture goes straight to the set and what comes out of the mixer is added to it, so the detail and the sync stay sharp under the light. Turn the mixer output down to match.
 
 deskHowl  (mixer feedback)
   0..1.2 step 0.01  default 0

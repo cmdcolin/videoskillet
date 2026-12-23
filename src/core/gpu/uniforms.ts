@@ -374,6 +374,10 @@ export function uniformValues(c: Controls, env: UniformEnv) {
       pedalKHz: c.deskPedalKHz,
       pedalSpeed: c.deskPedalSpeed,
       pedalChunk: c.deskPedalChunk,
+      bassDb: c.deskBassDb,
+      boom: c.deskBoom,
+      boomHz: c.deskBoomHz,
+      dry: c.deskDry,
     }),
     ...dishValues({
       offMHz: c.dishOffMHz,

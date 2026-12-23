@@ -39,6 +39,7 @@ import {
 } from '../signal/datasync'
 import {
   DESK_AC,
+  DESK_BASS,
   DESK_ECHO_AC,
   DESK_FB_AC,
   DESK_STEP,
@@ -484,6 +485,10 @@ export const PARAM_DEFS = [
   ['deskEchoPole', 'f32'], // the pedal's poles, per step
   ['deskSpeed', 'f32'], // the pedal's playback speed, 1 as recorded, negative backwards
   ['deskChunk', 'f32'], // samples it plays at that speed before it starts again
+  ['deskBass', 'f32'], // what the bass knob adds below 80 Hz, 0 flat
+  ['deskBoom', 'f32'], // output returned to the input the right way up
+  ['deskBoomCap', 'f32'], // that patch's coupling capacitor, a pole per line
+  ['deskDry', 'f32'], // the picture past the mixer on a Y lead, 0..1
   // composite over an FM satellite link (signal/dish.ts)
   ['dishOff', 'f32'], // receiver's tuning error, cycles per step
   ['dishDev', 'f32'], // carrier's swing at peak white, cycles per step
@@ -690,6 +695,7 @@ const DESK_ECHO_STEP = ${ECHO_STEP}u;
 const DESK_ECHO_LEN = ${ECHO_LEN}u;
 const DESK_CHARGE = ${LINES + 1}u; // the capacitors' charge, past the per-line offsets
 const DESK_AC = ${DESK_AC};
+const DESK_BASS = ${DESK_BASS};
 const DESK_FB_AC = ${DESK_FB_AC};
 const DESK_ECHO_AC = ${DESK_ECHO_AC};
 const DISH_MID = ${DISH_MID}.0;

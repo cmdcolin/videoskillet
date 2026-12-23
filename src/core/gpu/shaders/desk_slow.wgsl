@@ -21,7 +21,7 @@ const TAP_STEP = 5u;
 
 var<workgroup> means: array<vec2f, NLINES>;
 var<workgroup> offsets: array<vec2f, NLINES + 1u>;
-var<workgroup> charge: array<vec2f, 2>;
+var<workgroup> charge: array<vec2f, 4>;
 
 @compute @workgroup_size(LANES, 1, 1)
 fn main(@builtin(local_invocation_index) lane: u32) {
@@ -32,7 +32,7 @@ fn main(@builtin(local_invocation_index) lane: u32) {
     }
     means[r] = vec2f(sum * f32(TAP_STEP) / f32(SPL), P.deskAudio * audio[r]);
   }
-  if (lane < 2u) {
+  if (lane < 4u) {
     charge[lane] = slow[DESK_CHARGE + lane];
   }
   workgroupBarrier();
@@ -40,6 +40,9 @@ fn main(@builtin(local_invocation_index) lane: u32) {
     var ac = charge[0].x;
     var fb = charge[0].y;
     var pedal = charge[1].x;
+    var bass = charge[2].x;
+    var boomCap = charge[2].y;
+    var boom = charge[3].x;
     if (charge[1].y == 0.0) {
       // A mixer that has just been patched in starts with its input settled.
       var sum = 0.0;
@@ -50,28 +53,34 @@ fn main(@builtin(local_invocation_index) lane: u32) {
     }
     for (var r = 0u; r < NLINES; r = r + 1u) {
       let m = means[r];
-      offsets[r] = vec2f(m.y - ac - P.deskFb * fb / P.deskGain, pedal);
+      // The bass knob's shelf and the patch the right way up are both far
+      // slower than a line, so a line's worth of delay around them is nothing.
+      let slowIn = m.y - ac + boom;
+      bass = bass + DESK_BASS * (m.x + slowIn - bass);
+      let held = slowIn + P.deskBass * bass;
+      offsets[r] = vec2f(held - P.deskFb * fb / P.deskGain, pedal);
       let level = clamp(
-        (P.deskGain * (m.x - ac + m.y) - P.deskFb * fb) / (1.0 - P.deskFb),
+        (P.deskGain * (m.x + held) - P.deskFb * fb) / (1.0 - P.deskFb),
         -P.deskRail,
         P.deskRail,
       );
+      boomCap = boomCap + P.deskBoomCap * (level / P.deskGain - boomCap);
+      boom = P.deskBoom * (level / P.deskGain - boomCap);
       ac = ac + DESK_AC * (m.x - ac);
       fb = fb + DESK_FB_AC * (level - fb);
       pedal = pedal + DESK_ECHO_AC * (level / P.deskGain - pedal);
     }
-    offsets[NLINES] = vec2f(
-      means[NLINES - 1u].y - ac - P.deskFb * fb / P.deskGain,
-      pedal,
-    );
+    offsets[NLINES] = offsets[NLINES - 1u];
     charge[0] = vec2f(ac, fb);
     charge[1] = vec2f(pedal, 1.0);
+    charge[2] = vec2f(bass, boomCap);
+    charge[3] = vec2f(boom, 0.0);
   }
   workgroupBarrier();
   for (var r = lane; r <= NLINES; r = r + LANES) {
     slow[r] = offsets[r];
   }
-  if (lane < 2u) {
+  if (lane < 4u) {
     slow[DESK_CHARGE + lane] = charge[lane];
   }
 }

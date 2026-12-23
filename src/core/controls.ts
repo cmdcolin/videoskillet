@@ -200,6 +200,7 @@ export const DEFAULT_CONTROLS = {
   misfireNoiseIre: 15, // noise on the detector
   misfireDashUs: 1.7, // how long the detector stays tripped
   misfireWanderUs: 2.8, // tape wander against its delay line
+  deckAfterMixer: 0, // the misfiring deck records the audio mixer's output
   relockPull: 0, // timebase corrector locking to an edge in the picture, 1 = all the way
   relockLevelIre: 40, // the brightness it takes for an edge
   relockNoiseIre: 6,
@@ -221,6 +222,10 @@ export const DEFAULT_CONTROLS = {
   deskEchoLines: 16, // how far down the next frame a repeat lands
   deskPedalKHz: 90, // the pedal's bandwidth
   deskPedalSpeed: 1, // how fast the pedal plays back: -1 backwards, 2 an octave up
+  deskBassDb: 0, // the channel's bass knob
+  deskBoom: 0, // output patched back the right way up, 1 = it surges on its own
+  deskBoomHz: 1, // how often
+  deskDry: 0, // the picture past the mixer on a Y lead
   deskPedalChunk: 120, // lines it plays at that speed before it starts again
   // composite sent over an FM satellite link, between the deck and the set
   dishOn: 0,

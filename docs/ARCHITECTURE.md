@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [relock] → [misfire] → [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [relock] → [misfire] → [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [relockLate] → [misfireLate] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -127,7 +127,8 @@ fires on bright or dark picture and holds the last good line. The tape's wander
 against its delay line is the same along a whole line, so each thread follows
 one column of the delay line down the frame. Both read a copy in `compB`, and
 both run ahead of the frame store, so a mixer loop goes through them again on
-every lap.
+every lap. With `deckAfterMixer` set, the deck records the audio mixer's output:
+`relockLate` and `misfireLate` run after `desk` in their place.
 
 `lineLoop` is a deck's one-line colour delay patched back into itself. Each line
 needs the one before it, so one workgroup walks the frame with a lane to a
@@ -143,7 +144,10 @@ so `deskSlow` walks the line averages down the frame first and leaves each row
 the level to start from. Both read a copy in `compB`. The delay pedal on its
 auxiliary send reads what it was sent last frame, so its shortest delay is about
 one frame. `deskPedalSpeed` slides its read point along that frame, and
-backwards over a chunk of two lines the repeat is a mirror image.
+backwards over a chunk of two lines the repeat is a mirror image. The bass knob
+and the bass feedback are slower than a line, so `deskSlow` walks them too. The
+set's AC-coupled slicer clamps black on every line and takes their light back
+out, so presets that use them leave `syncSlicer` at 0 or 1.
 
 `dish` sends the composite over an FM satellite link, sync and burst included.
 An FM receiver hears one level per frequency, so a receiver tuned to one side

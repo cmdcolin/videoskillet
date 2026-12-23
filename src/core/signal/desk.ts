@@ -66,6 +66,26 @@ export function howlEdge(preamp: number, bus: number): number {
   return 1 / loop(high).gain
 }
 
+// The bass knob is a low shelf at 80 Hz, as on the UB802, which puts it a little
+// above the field rate: it lifts whatever is slower than a third of the screen.
+const BASS_HZ = 80
+
+// The output patched back into the input the right way up can only build where
+// the bass knob makes up what the patch loses. The shelf lags, the patch's
+// coupling capacitor leads, and the loop surges where the two cancel, so the
+// capacitor follows from the rate asked for. `edge` is the return at which it
+// keeps itself going.
+export function boomLoop(bass: number, hz: number) {
+  const f = hz / BASS_HZ
+  const re = 1 + (bass - 1) / (1 + f * f)
+  const im = (-(bass - 1) * f) / (1 + f * f)
+  const lag = Math.max(Math.atan2(-im, re), 1e-3)
+  return {
+    capHz: hz * Math.tan(lag),
+    edge: 1 / (Math.hypot(re, im) * Math.cos(lag)),
+  }
+}
+
 export interface DeskKnobs {
   quality: number
   gain: number
@@ -79,6 +99,10 @@ export interface DeskKnobs {
   pedalKHz: number
   pedalSpeed: number
   pedalChunk: number
+  bassDb: number
+  boom: number
+  boomHz: number
+  dry: number
 }
 
 export function deskValues(k: DeskKnobs) {
@@ -104,6 +128,8 @@ export function deskValues(k: DeskKnobs) {
     dead > 0 ? DEAD_BAND_WARM : MIN_WARM,
     MAX_WARM,
   )
+  const bass = 10 ** (k.bassDb / 20)
+  const boom = boomLoop(bass, k.boomHz)
   return {
     deskGain: gain,
     deskPre: kPre,
@@ -126,6 +152,11 @@ export function deskValues(k: DeskKnobs) {
     deskEchoPole: poleStep(pedalHz),
     deskSpeed: k.pedalSpeed,
     deskChunk: Math.max(k.pedalChunk, 1) * SAMPLES_PER_LINE,
+    deskBass: bass - 1,
+    // The inverted patch turns the bus down, so this one has to make that up.
+    deskBoom: k.boom * boom.edge * (1 + feedback),
+    deskBoomCap: poleStep(boom.capHz, F_H),
+    deskDry: k.dry,
   }
 }
 
@@ -134,3 +165,4 @@ export function deskValues(k: DeskKnobs) {
 export const DESK_AC = poleStep(10, F_H)
 export const DESK_FB_AC = poleStep(20, F_H)
 export const DESK_ECHO_AC = poleStep(40, F_H)
+export const DESK_BASS = poleStep(BASS_HZ, F_H)

@@ -685,8 +685,7 @@ export class Engine implements EngineApi {
   private fbCompositePass: Pass
   private storePrevPass: Pass
   private cablePass: Pass
-  private relockPass: Pass
-  private misfirePass: Pass
+  private readsCopy: Set<Pass>
   private deskSlowPass: Pass
   private dishPass: Pass
   private deskPass: Pass
@@ -870,7 +869,7 @@ export class Engine implements EngineApi {
     this.osdEdgeBuf = storage(LINES * 4)
     this.lineCellsBuf = storage(LINES * LINE_CELLS * 8)
     this.lineGlassBuf = storage(LINE_CELLS * 8)
-    this.deskSlowBuf = storage((LINES + 3) * 8)
+    this.deskSlowBuf = storage((LINES + 5) * 8)
     this.deskEchoBufs = [storage(ECHO_LEN * 4), storage(ECHO_LEN * 4)]
     // and the traffic in the other direction: one (mean, deviation, impulse
     // load) measurement per line, read back to the sound detector
@@ -1321,31 +1320,22 @@ export class Engine implements EngineApi {
       { buffer: this.deskEchoBufs[side === 0 ? 1 : 0] },
     ]
     const lineLoopOn = () => c.lineLoopGain !== 0
+    // The deck's timebase corrector and dropout compensator, each reading a copy
+    // in compB. The deck plays the tape, or records what the audio mixer puts
+    // out, where a surge of light from the mixer can set it off.
+    const deckResources = [
+      { buffer: this.paramsBuf },
+      { buffer: this.compB },
+      { buffer: this.compA },
+    ]
+    const perColumn: [number, number] = [Math.ceil(ACTIVE_WIDTH / 64), 1]
+    const relocking = (after: boolean) => () =>
+      c.relockPull !== 0 && after === (c.deckAfterMixer !== 0)
+    const misfiring = (after: boolean) => () =>
+      c.misfireMode !== 0 && after === (c.deckAfterMixer !== 0)
     this.postPasses = [
-      // The deck's timebase corrector and dropout compensator, on what comes
-      // off the last dub. Each reads a copy in compB.
-      pass(
-        'relock',
-        relockPl,
-        [
-          { buffer: this.paramsBuf },
-          { buffer: this.compB },
-          { buffer: this.compA },
-        ],
-        perRow,
-        () => c.relockPull !== 0,
-      ),
-      pass(
-        'misfire',
-        misfirePl,
-        [
-          { buffer: this.paramsBuf },
-          { buffer: this.compB },
-          { buffer: this.compA },
-        ],
-        [Math.ceil(ACTIVE_WIDTH / 64), 1],
-        () => c.misfireMode !== 0,
-      ),
+      pass('relock', relockPl, deckResources, perRow, relocking(false)),
+      pass('misfire', misfirePl, deckResources, perColumn, misfiring(false)),
       // The deck's one-line colour delay patched back into itself.
       pass(
         'lineLoopIn',
@@ -1421,6 +1411,8 @@ export class Engine implements EngineApi {
         deskOn,
       ),
       pass('desk', deskPl, deskResources(0), perRow, deskOn),
+      pass('relockLate', relockPl, deckResources, perRow, relocking(true)),
+      pass('misfireLate', misfirePl, deckResources, perColumn, misfiring(true)),
       // The satellite link. It reads a copy in compB, which renderFrame takes
       // just ahead of it, because a row's filters settle on the line before.
       pass(
@@ -1583,8 +1575,9 @@ export class Engine implements EngineApi {
     ]
     this.storePrevPass = byLabel(this.postPasses, 'storePrev')
     this.cablePass = byLabel(this.postPasses, 'cable')
-    this.relockPass = byLabel(this.postPasses, 'relock')
-    this.misfirePass = byLabel(this.postPasses, 'misfire')
+    this.readsCopy = new Set(
+      this.postPasses.filter(p => /^(relock|misfire)/.test(p.label)),
+    )
     this.deskSlowPass = byLabel(this.postPasses, 'deskSlow')
     this.dishPass = byLabel(this.postPasses, 'dish')
     this.deskPass = byLabel(this.postPasses, 'desk')
@@ -3478,8 +3471,7 @@ export class Engine implements EngineApi {
         enc.copyBufferToBuffer(this.compPrev, 0, this.prevSnap, 0, N * 4)
       }
       if (
-        (p === this.relockPass ||
-          p === this.misfirePass ||
+        (this.readsCopy.has(p) ||
           p === this.cablePass ||
           p === this.deskSlowPass ||
           p === this.dishPass) &&
