@@ -1,7 +1,7 @@
 # Parked branches
 
 Triaged 2026-12-23 against main at `fdb6977c`. Each branch below holds commits
-that main does not have. Nothing has been deleted. Remove an entry when its
+that main does not have. Remove an entry when its
 branch lands or goes, and this file with the last one.
 
 ## Worth landing
