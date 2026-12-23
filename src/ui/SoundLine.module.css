@@ -9,11 +9,24 @@
 }
 
 .text {
-  flex: 1 1 100%;
+  flex: 1 1 150px;
+}
+
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .meter {
-  flex: 1 1 60px;
+  flex: 0 0 32px;
+}
+
+.meterWide {
+  flex: 1 1 32px;
 }
 
 .act {

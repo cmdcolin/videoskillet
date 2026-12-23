@@ -20,9 +20,15 @@ interface Setup {
   mode?: AudioMode
   controls?: Partial<Controls>
   error?: string | null
+  slots?: ModSlotsApi['slots']
 }
 
-function mount({ mode = 'file', controls = {}, error = null }: Setup = {}) {
+function mount({
+  mode = 'file',
+  controls = {},
+  error = null,
+  slots = [],
+}: Setup = {}) {
   const audio = new AudioState()
   const board = { ...DEFAULT_CONTROLS, ...controls }
   const onMove = vi.fn()
@@ -30,9 +36,7 @@ function mount({ mode = 'file', controls = {}, error = null }: Setup = {}) {
     <ControlStoreContext
       value={{ subscribe: () => () => {}, get: () => board }}
     >
-      <ModSlotsContext
-        value={{ slots: [], master: 1 } as unknown as ModSlotsApi}
-      >
+      <ModSlotsContext value={{ slots, master: 1 } as unknown as ModSlotsApi}>
         <SoundLine
           mode={mode}
           audioState={audio}
@@ -55,21 +59,41 @@ describe('the line under the source pickers', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  test('offers to move a picture that nothing is patched into', () => {
-    const { onMove } = mount()
+  const press = (setup: Setup) => {
+    const { onMove } = mount(setup)
     const button = move()
     if (button === null) throw new Error('no button')
     fireEvent.click(button)
-    expect(onMove).toHaveBeenCalledWith(
-      expect.objectContaining({ audioRoll: 5, audioTear: 400 }),
-    )
+    return onMove.mock.calls[0]![0] as Partial<Controls>
+  }
+
+  test('patches the sound in and wears the tape on the clean preset', () => {
+    expect(press({})).toMatchObject({ audioTear: 400, noiseIre: 3 })
   })
 
-  test('names what the sound moves, and offers nothing over it', () => {
+  test('adds no wear to a board somebody has set', () => {
+    expect(press({ controls: { noiseIre: 12 } })).toEqual({
+      audioRoll: 5,
+      audioTear: 400,
+      audioSagUs: 24,
+    })
+  })
+
+  test('names what the sound drives, and offers nothing over it', () => {
     mount({ controls: { audioRoll: 2, audioHueDeg: 30 } })
     expect(screen.getByRole('status').textContent).toBe(
-      'sound moves vertical hold, hue.',
+      'sound drives roll, hue.',
     )
+    expect(move()).toBeNull()
+  })
+
+  test('counts a routing that pulls its control down', () => {
+    mount({
+      slots: [
+        { target: 'fbMix', source: 'hit', rateHz: 1, depth: -0.55, on: true },
+      ],
+    })
+    expect(screen.getByRole('status').textContent).toContain('sound drives')
     expect(move()).toBeNull()
   })
 
@@ -80,7 +104,7 @@ describe('the line under the source pickers', () => {
       vi.advanceTimersByTime(3500)
     })
     expect(screen.getByRole('status').textContent).toContain(
-      'no sound is reaching the microphone',
+      'no sound from the microphone',
     )
     audio.level = 0.5
     act(() => {
