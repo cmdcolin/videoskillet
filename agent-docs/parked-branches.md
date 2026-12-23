@@ -1,8 +1,8 @@
 # Parked branches
 
 Triaged 2026-12-23 against main at `fdb6977c`. Each branch below holds commits
-that main does not have. Remove an entry when its
-branch lands or goes, and this file with the last one.
+that main does not have. Remove an entry when its branch lands or goes, and this
+file with the last one.
 
 ## Worth landing
 
@@ -38,9 +38,3 @@ branch lands or goes, and this file with the last one.
 
 - **`agent-eval`**: see `docs/IDEAS.md` › Agent interface.
 - **`parked/dark-effects`**: cited by ADR 0016.
-
-## Superseded
-
-- **`spike-shell`**: a spike for the shell now in `scripts/desktop`. Its
-  worktree holds an untracked copy of the NDI SDK in `scripts/shell-spike/.ndi`,
-  so move that somewhere before removing it.
