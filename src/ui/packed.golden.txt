@@ -382,7 +382,7 @@
 396 deskAudioV step=0.01 default=0
 397 deskLeakPct step=0.1 default=11
 398 deskSend step=0.01 default=0
-399 deskEchoLines step=0.05 default=16
+399 deskEchoLines step=0.01 default=16
 400 lineLoopGain step=0.005 default=0
 401 lineLoopFeed step=0.01 default=0.1
 402 lineLoopDelayNs step=0.1 default=0
@@ -393,6 +393,11 @@
 407 dishDevMHz step=0.1 default=6
 408 dishWidthMHz step=0.1 default=7.2
 409 dishSnow step=0.01 default=0.22
+410 deskPedalSpeed step=0.001 default=1
+411 deskPedalChunk step=1 default=120
+412 deskPedalKHz step=10 default=90
+413 deskFader step=0.01 default=1
+414 deskPedalFlip step=1 default=0 choices=normal|upside down
 
 # ?mod= sources, by name
 sine

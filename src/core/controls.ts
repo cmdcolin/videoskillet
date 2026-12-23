@@ -206,8 +206,13 @@ export const DEFAULT_CONTROLS = {
   deskHowl: 0, // output patched back to the input upside down, 1 = the edge of oscillation
   deskAudioV: 0, // the analysed sound on the next channel, volts at the bus
   deskLeakPct: 11, // stray capacitance from input to output, which carries the colour
+  deskFader: 1, // output fader
   deskSend: 0, // auxiliary send into a delay pedal
+  deskPedalFlip: 0, // the pedal's output upside down
   deskEchoLines: 16, // how far down the next frame a repeat lands
+  deskPedalKHz: 90, // the pedal's bandwidth
+  deskPedalSpeed: 1, // how fast the pedal plays back: -1 backwards, 2 an octave up
+  deskPedalChunk: 120, // lines it plays at that speed before it starts again
   // composite sent over an FM satellite link, between the deck and the set
   dishOn: 0,
   dishOffMHz: 2.2, // receiver's tuning error: + loses the bright end, - the dark end and sync

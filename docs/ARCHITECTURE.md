@@ -133,7 +133,8 @@ forget within a fraction of a line, so each row runs on its own thread from
 so `deskSlow` walks the line averages down the frame first and leaves each row
 the level to start from. Both read a copy in `compB`. The delay pedal on its
 auxiliary send reads what it was sent last frame, so its shortest delay is about
-one frame.
+one frame. `deskPedalSpeed` slides its read point along that frame, and
+backwards over a chunk of two lines the repeat is a mirror image.
 
 `dish` sends the composite over an FM satellite link, sync and burst included.
 An FM receiver hears one level per frequency, so a receiver tuned to one side

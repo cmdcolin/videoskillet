@@ -502,6 +502,17 @@ the limits it was left with:
   the picture as much between the kicks as on them (a ratio of 1.0 to 1.1 on a
   techno track). The presets open the channel with the `hit` follower, which
   gave 3 to 7.
+- **A kick on the send of a pedal that is upside down.** Each frame subtracts
+  the one before it, so a sudden step in the send rings dark and bright at frame
+  rate for several frames. It measured 12 to 57 on the beat, and it is a strobe.
+  "Negative mirror" holds the send still and puts the kick on the next channel.
+- **An octave fuzz on the send**, which folds the repeat about its mid level.
+  The set lost lock and went dark at most settings.
+- **A compressor and a gate on the channel**, working a line at a time. Hard
+  compression turned highlights green, and the rest looked like a level change.
+- **The line loop's delay pulled by brightness or by sound.** Brightness drew
+  evenly spaced rainbow stripes at 12 ns, and sound did not follow the beat
+  (0.9).
 - **A kick on the line loop's delay.** At 24 ns the set lost its colour on some
   kicks, and the beat was no clearer.
 

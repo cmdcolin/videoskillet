@@ -11,7 +11,8 @@
 // Two things can be patched around it. The output returned to the input upside
 // down is negative feedback through three lagging stages, which rings on every
 // edge and howls once `deskFb` reaches the loop's edge. A delay pedal on the
-// auxiliary send returns the picture one frame and `deskEcho` samples later.
+// auxiliary send returns the picture one frame and `deskEcho` samples later. The
+// pedal can also play what it holds at another speed, or backwards.
 //
 // One thread per row, walking the line in order, because the slew limit and the
 // rails make the recurrence nonlinear. The amplifiers forget within a fraction
@@ -40,6 +41,25 @@ fn echoAt(n: f32) -> f32 {
   return mix(echoLast[i], echoLast[(i + 1u) % DESK_ECHO_LEN], p - f32(i));
 }
 
+// A pedal that plays at the wrong speed slides its read point along the delay
+// line until it runs out of chunk and has to jump back. Two read points half a
+// chunk apart take turns, each one faded out while it jumps. Backwards over a
+// chunk of two lines, each line plays from its end to its start, which is a
+// mirror image.
+fn pedalAt(n: f32) -> f32 {
+  let at = n - P.deskEcho;
+  if (P.deskSpeed == 1.0) {
+    return echoAt(at);
+  }
+  let slide = fract(n * (1.0 - P.deskSpeed) / P.deskChunk);
+  let near = 1.0 - abs(2.0 * slide - 1.0);
+  return mix(
+    echoAt(at - fract(slide + 0.5) * P.deskChunk),
+    echoAt(at - slide * P.deskChunk),
+    smoothstep(0.35, 0.65, near),
+  );
+}
+
 fn deadband(v: f32) -> f32 {
   return sign(v) * max(abs(v) - P.deskDead, 0.0);
 }
@@ -54,7 +74,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let warm = u32(P.deskWarm);
   var n = select(own - warm, 0u, own < warm);
   let end = own + SPL;
-  let pedal = P.deskSend > 0.0;
+  let pedal = P.deskSend != 0.0;
   let per = 1.0 / f32(SPL);
   let reach = P.deskRail + P.deskDead;
 
@@ -83,7 +103,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let held = mix(head, tail, f32(s) * per);
     var drive = dot(x, vec4f(0.25)) + held.x + P.deskFb * out / P.deskGain;
     if (pedal) {
-      drive = drive + echoAt(f32(n) - P.deskEcho);
+      drive = drive + pedalAt(f32(n));
     }
     pre = clamp(
       pre + clamp((P.deskGain * drive - pre) * P.deskPre, -P.deskSlew, P.deskSlew),

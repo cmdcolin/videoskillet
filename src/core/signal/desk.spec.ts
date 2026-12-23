@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { SAMPLE_RATE, SAMPLES_PER_LINE } from './constants'
+import { SAMPLE_RATE, SAMPLES_PER_LINE, SYNC_LEN } from './constants'
 import { DESK_STEP, deskValues, howlEdge } from './desk'
 
 const STOCK = {
@@ -11,6 +11,11 @@ const STOCK = {
   leakPct: 11,
   send: 0,
   echoLines: 16,
+  fader: 1,
+  pedalFlip: false,
+  pedalKHz: 90,
+  pedalSpeed: 1,
+  pedalChunk: 120,
 }
 
 // The linear part of desk.wgsl's loop: three poles and the feedback patch.
@@ -82,4 +87,23 @@ test('a row runs up for longer over a dead band or a ringing loop', () => {
     SAMPLES_PER_LINE * 2,
   )
   expect(warm({ howl: 0.42 }) % DESK_STEP).toBe(0)
+})
+
+test('a pedal playing two lines backwards mirrors the line and keeps its sync', () => {
+  const k = deskValues({
+    ...STOCK,
+    send: 0.8,
+    echoLines: -0.07,
+    pedalSpeed: -1,
+    pedalChunk: 2,
+  })
+  // Where desk.wgsl's first read point is on the line, `n` samples in.
+  const readAt = (n: number) => {
+    const turns = (n * (1 - k.deskSpeed)) / k.deskChunk
+    const slide = turns - Math.floor(turns)
+    const at = n - k.deskEcho - slide * k.deskChunk
+    return at - Math.floor(at / SAMPLES_PER_LINE) * SAMPLES_PER_LINE
+  }
+  expect(readAt(300) - readAt(301)).toBeCloseTo(1, 6)
+  for (const s of [0, 20, 40, 60]) expect(readAt(s)).toBeLessThan(SYNC_LEN)
 })

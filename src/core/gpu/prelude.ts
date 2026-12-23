@@ -469,9 +469,11 @@ export const PARAM_DEFS = [
   ['deskLeak', 'f32'], // input wiring to output past 1.5 MHz, 0..1
   ['deskAudio', 'f32'], // the sound on the next channel, IRE per unit
   ['deskWarm', 'f32'], // samples a row runs before its own
-  ['deskSend', 'f32'], // auxiliary send into the delay pedal
+  ['deskSend', 'f32'], // auxiliary send into the delay pedal, negative upside down
   ['deskEcho', 'f32'], // where a repeat lands past one frame, samples
   ['deskEchoPole', 'f32'], // the pedal's poles, per step
+  ['deskSpeed', 'f32'], // the pedal's playback speed, 1 as recorded, negative backwards
+  ['deskChunk', 'f32'], // samples it plays at that speed before it starts again
   // composite over an FM satellite link (signal/dish.ts)
   ['dishOff', 'f32'], // receiver's tuning error, cycles per step
   ['dishDev', 'f32'], // carrier's swing at peak white, cycles per step

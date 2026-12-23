@@ -358,6 +358,11 @@ export function uniformValues(c: Controls, env: UniformEnv) {
       leakPct: c.deskLeakPct,
       send: c.deskSend,
       echoLines: c.deskEchoLines,
+      fader: c.deskFader,
+      pedalFlip: c.deskPedalFlip !== 0,
+      pedalKHz: c.deskPedalKHz,
+      pedalSpeed: c.deskPedalSpeed,
+      pedalChunk: c.deskPedalChunk,
     }),
     ...dishValues({
       offMHz: c.dishOffMHz,

@@ -14,14 +14,13 @@ import { F_H, LINES, SAMPLE_RATE, SAMPLES_PER_LINE } from './constants'
 // half the sample rate still carries everything they let through, and 910
 // samples a line divides by it.
 export const DESK_STEP = 2
-// The pedal's delay line keeps one value every this many samples, which is
-// 1 MHz and 65 to a line. The pedal passes 90 kHz.
-export const ECHO_STEP = 14
+// The pedal's delay line keeps one value every this many samples, which carries
+// the widest pedal the knob reaches.
+export const ECHO_STEP = DESK_STEP
 export const ECHO_LEN = (SAMPLES_PER_LINE / ECHO_STEP) * LINES
 
 const STEP_RATE = SAMPLE_RATE / DESK_STEP
 const IRE_PER_VOLT = 140
-const PEDAL_HZ = 90e3
 // Three equal poles are 3 dB down at this fraction of one pole's corner.
 const TRIPLE_POLE = 0.51
 // The run-up a row takes before the samples it writes, in samples. The output
@@ -75,6 +74,11 @@ export interface DeskKnobs {
   leakPct: number
   send: number
   echoLines: number
+  fader: number
+  pedalFlip: boolean
+  pedalKHz: number
+  pedalSpeed: number
+  pedalChunk: number
 }
 
 export function deskValues(k: DeskKnobs) {
@@ -90,7 +94,8 @@ export function deskValues(k: DeskKnobs) {
   // for longer, by the real part its poles have left.
   const settle = SAMPLE_RATE / (2 * Math.PI * preamp)
   const damping = Math.max(1 - Math.cbrt(clamp01(k.howl)), 0.02)
-  const pedal = k.send > 0 ? SAMPLE_RATE / (2 * Math.PI * PEDAL_HZ) : 0
+  const pedalHz = k.pedalKHz * 1e3
+  const pedal = k.send === 0 ? 0 : SAMPLE_RATE / (2 * Math.PI * pedalHz)
   // An output pair with no bias current passes nothing until it is driven past
   // its two base-emitter drops.
   const dead = 84 * Math.max(0, 1 - q / 0.35)
@@ -109,14 +114,18 @@ export function deskValues(k: DeskKnobs) {
     deskDead: dead,
     deskFb: -feedback,
     // The inverted loop turns the picture down as well as ringing it, and the
-    // pedal's repeats pile up. The hand on the output fader rides both.
-    deskOut: ((1 + 0.6 * feedback) * (1 - 0.65 * clamp01(k.send))) / gain,
+    // pedal's repeats pile up. Upside down they swing past the picture instead.
+    // The hand on the output fader rides all of it.
+    deskOut:
+      (k.fader * (1 + 0.6 * feedback) * (1 - 0.65 * clamp01(k.send))) / gain,
     deskLeak: k.leakPct / 100,
     deskAudio: k.audioV * IRE_PER_VOLT,
     deskWarm: DESK_STEP * Math.ceil(warm / DESK_STEP),
-    deskSend: k.send,
+    deskSend: k.pedalFlip ? -k.send : k.send,
     deskEcho: clamp(k.echoLines, -LINES, LINES) * SAMPLES_PER_LINE,
-    deskEchoPole: poleStep(PEDAL_HZ),
+    deskEchoPole: poleStep(pedalHz),
+    deskSpeed: k.pedalSpeed,
+    deskChunk: Math.max(k.pedalChunk, 1) * SAMPLES_PER_LINE,
   }
 }
 
