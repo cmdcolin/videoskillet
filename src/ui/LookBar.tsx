@@ -172,16 +172,12 @@ export function LookBar(props: {
           onSurpriseOne={props.onSurpriseOne}
           onSpike={props.onSpike}
           onCross={props.onCross}
-        />
-        {/* Next to the rolls, because that is what it is: the gentlest of them,
-            on a timer, forever. Nothing else in the app plays itself. */}
-        <Drifts
           drifting={props.drifting}
-          onToggle={props.onToggleDrift}
-          mode={props.driftMode}
-          onPick={props.onPickDriftMode}
+          onToggleDrift={props.onToggleDrift}
+          driftMode={props.driftMode}
+          onPickDriftMode={props.onPickDriftMode}
           gated={props.gated}
-          onToggleGate={props.onToggleStab}
+          onToggleStab={props.onToggleStab}
         />
         <MorphControl
           morphSeconds={props.morphSeconds}
@@ -247,6 +243,12 @@ function Rolls(props: {
   onSurpriseOne: () => void
   onSpike: (amount: MutateAmount) => void
   onCross: () => void
+  drifting: boolean
+  onToggleDrift: () => void
+  driftMode: DriftMode
+  onPickDriftMode: (mode: DriftMode) => void
+  gated: boolean
+  onToggleStab: () => void
 }) {
   const [held, setHeld] = useState<RollName>('look')
   // A record rather than a list the face searches, so the held name always
@@ -303,19 +305,28 @@ function Rolls(props: {
   return (
     <div className={styles.pair}>
       <button
-        className={cx(styles.btn, styles.pairLeft)}
-        onClick={e => roll(held, mutateAmountFor(e))}
-        title={face.title}
+        className={cx(
+          styles.btn,
+          styles.pairLeft,
+          props.drifting && styles.btnOn,
+        )}
+        onClick={e =>
+          props.drifting
+            ? props.onToggleDrift()
+            : roll(held, mutateAmountFor(e))
+        }
+        title={props.drifting ? DRIFT_STOP : face.title}
       >
-        {face.label}
+        {props.drifting ? DRIFT_MODES[props.driftMode].stop : face.label}
       </button>
       <Popover
+        align="start"
         trigger={attrs => (
           <button
             {...attrs}
             className={cx(styles.btn, styles.pairRight, styles.caret)}
             aria-label="pick a kind of roll"
-            title="the other ways this row has of rolling you one. Picking one rolls it, and it stays on the button, so going again is one press"
+            title="the other kinds of roll, which stay on the button once picked, and the ways to let the board play by itself"
           >
             ▾
           </button>
@@ -334,6 +345,31 @@ function Rolls(props: {
                 onClick={() => roll(name, 'normal')}
               />
             ))}
+            <div className={styles.menuHead}>plays by itself</div>
+            {DRIFT_ORDER.map(mode => (
+              <MenuItem
+                key={mode}
+                icon={DRIFT_MODES[mode].icon}
+                label={DRIFT_MODE_WORDS[mode].label}
+                hint=""
+                title={DRIFT_MODES[mode].title}
+                closes={id}
+                onClick={() => props.onPickDriftMode(mode)}
+              />
+            ))}
+            {/* A switch rather than a shape, so it never takes the face. */}
+            <MenuItem
+              icon="▮"
+              label={props.gated ? 'stop the stab gate' : 'stab gate'}
+              hint={props.gated ? `${STAB_ON_HZ}/s` : ''}
+              title={
+                props.gated
+                  ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
+                  : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
+              }
+              closes={id}
+              onClick={props.onToggleStab}
+            />
           </>
         )}
       </Popover>
@@ -341,14 +377,9 @@ function Rolls(props: {
   )
 }
 
-// The shape the board plays itself in, behind one switch (ui/drift.ts).
-//
-// A pair rather than a word, which is the shape the rolls beside it already
-// have: the face is the switch, the caret is where the three shapes are chosen,
-// and picking one sets it going at once. It differs from the rolls in the one
-// way a mode differs from a press — the face says which of its two states it is
-// in, because a switch whose only tell is a lit border is one you have to press
-// to find out about.
+// The shapes the board plays itself in (ui/drift.ts), in the rolls' menu because
+// a drift is the gentlest roll on a timer. Picking one sets it going, and the
+// button beside the caret stops it for as long as it runs.
 //
 // The three are one axis: how far the board is allowed to get from the look you
 // set going. A wander never comes back, a cycle comes back to it every other
@@ -358,20 +389,20 @@ function Rolls(props: {
 // shows, and the sentence that explains the shape.
 const DRIFT_MODES: Record<
   DriftMode,
-  { running: string; icon: string; title: string }
+  { stop: string; icon: string; title: string }
 > = {
   wander: {
-    running: 'drifting…',
+    stop: 'stop drifting',
     icon: '↝',
     title: `let the board wander with nobody at the keyboard: every ${DRIFT_SECONDS} seconds it nudges itself somewhere near where it stands and travels most of the way there, so the picture never cuts. It stays around the board you set drifting rather than wandering off`,
   },
   cycle: {
-    running: 'cycling…',
+    stop: 'stop cycling',
     icon: '⇄',
     title: `travel out to one board and back, over and over: the board sets off every ${DRIFT_SECONDS} seconds and morphs most of the way there, so every other leg lands exactly on the board you set going. The far end is a nudge to that board, rolled once when you press this`,
   },
   tour: {
-    running: 'touring…',
+    stop: 'stop touring',
     icon: '↻',
     title: `the same round trip with a fresh far end every time: out to a board you have not seen, home to yours exactly, then out again somewhere else. Your board comes back every other leg however long it runs, so this is the one mode you can leave on all night and still find what you started with`,
   },
@@ -384,83 +415,6 @@ const DRIFT_ORDER: DriftMode[] = ['wander', 'cycle', 'tour']
 // has got to, and the step behind it is the one you set going.
 const DRIFT_STOP =
   'stop here and keep the board wherever it has got to. One ctrl+z then puts back the board you set going — none of the legs between is in the walk (d)'
-
-function Drifts(props: {
-  drifting: boolean
-  onToggle: () => void
-  mode: DriftMode
-  onPick: (mode: DriftMode) => void
-  gated: boolean
-  onToggleGate: () => void
-}) {
-  const face = DRIFT_MODES[props.mode]
-  return (
-    <div className={styles.pair}>
-      <button
-        className={cx(
-          styles.btn,
-          styles.pairLeft,
-          props.drifting && styles.btnOn,
-        )}
-        onClick={props.onToggle}
-        title={props.drifting ? DRIFT_STOP : `${face.title} (d)`}
-      >
-        {props.drifting ? face.running : DRIFT_MODE_WORDS[props.mode].label}
-      </button>
-      <Popover
-        trigger={attrs => (
-          <button
-            {...attrs}
-            className={cx(styles.btn, styles.pairRight, styles.caret)}
-            aria-label="pick a shape for the board to play itself in"
-            title="the other two shapes this switch has: out and back to one board, or out and back to a new one every time. Picking one sets it going, and it stays on the button. The stab gate is here too, which is the same trip at frames instead of seconds"
-          >
-            ▾
-          </button>
-        )}
-      >
-        {id => (
-          <>
-            {DRIFT_ORDER.map(mode => (
-              <MenuItem
-                key={mode}
-                icon={DRIFT_MODES[mode].icon}
-                label={DRIFT_MODE_WORDS[mode].label}
-                hint=""
-                title={DRIFT_MODES[mode].title}
-                closes={id}
-                onClick={() => props.onPick(mode)}
-              />
-            ))}
-            {/* The gate, which is the same gesture as the three above it at a
-                thousandth of the period: the board leaves and comes back. It is
-                a switch and not a shape, so it keeps its state in the hint
-                column and never takes the face — what the face says is what the
-                button beside it will do, and this is not it.
-
-                It is here at all because the gate was reachable only by opening
-                the MODULATION box on the map, and nothing on screen said the
-                word until it was already running. Switching it on is also what
-                makes the panel's Modulation section appear, which is where its
-                own rows are then one press away. */}
-            <MenuItem
-              icon="▮"
-              label={props.gated ? 'stop the stab gate' : 'stab gate'}
-              hint={props.gated ? `${STAB_ON_HZ}/s` : ''}
-              title={
-                props.gated
-                  ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
-                  : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
-              }
-              closes={id}
-              onClick={props.onToggleGate}
-            />
-          </>
-        )}
-      </Popover>
-    </div>
-  )
-}
 
 // The morph slot, which holds one of two things: the duration a look *will*
 // take, or — while one is travelling — how far along it is and the way to stop
@@ -533,11 +487,7 @@ function MorphSelect(props: {
 }) {
   return (
     <select
-      className={cx(
-        styles.btn,
-        styles.morphSelect,
-        props.morphSeconds > 0 && styles.btnOn,
-      )}
+      className={cx(styles.btn, styles.morphSelect)}
       value={props.morphSeconds}
       onChange={e => {
         const picked = MORPH_SECONDS.find(s => String(s) === e.target.value)

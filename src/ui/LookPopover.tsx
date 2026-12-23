@@ -53,7 +53,8 @@ export function LookPopover(props: {
   if (stale) setHeld(props.sliders)
   const list = stale ? props.sliders : held
   const count = props.sliders.length
-  const label = `this board${count === 0 ? '' : ` ${count}`}`
+  const label =
+    count === 0 ? 'no changes' : `${count} change${count === 1 ? '' : 's'}`
   if (stacked)
     return (
       <button

@@ -325,9 +325,16 @@ button.filledChosen:hover:not(:disabled) {
   background: linear-gradient(
     to right,
     #3a6355 var(--w, 0%),
-    var(--surface-raised) var(--w, 0%)
+    var(--chip-bg, var(--surface-raised)) var(--w, 0%)
   );
   touch-action: pan-y pinch-zoom;
+}
+/* The chosen preset, in the grey of every other choice. The fill stays free to
+   say how much of it is in the mix. */
+button.presetOn {
+  --chip-bg: var(--chosen-bg);
+  color: var(--fg);
+  border-color: var(--fg3);
 }
 .presetBtn:hover {
   cursor: ew-resize;

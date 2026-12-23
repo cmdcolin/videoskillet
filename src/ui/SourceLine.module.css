@@ -30,6 +30,9 @@
   color: var(--fg4);
   font-size: var(--fs-xs);
 }
+.pickOff .name {
+  color: var(--fg3);
+}
 .off {
   opacity: 0.45;
 }

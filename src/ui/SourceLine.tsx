@@ -93,7 +93,7 @@ function SourceMenu<T extends Mode>(props: {
       trigger={attrs => (
         <button
           type="button"
-          className={cx(styles.pick, deck.mode === 'none' && styles.off)}
+          className={cx(styles.pick, deck.mode === 'none' && styles.pickOff)}
           popoverTarget={attrs.popoverTarget}
           style={attrs.style}
           title={SOURCE_DESC[deck.mode]}
@@ -167,7 +167,7 @@ function SoundMenu(props: {
           className={cx(
             styles.pick,
             styles.sound,
-            props.mode === 'off' && styles.off,
+            props.mode === 'off' && styles.pickOff,
           )}
           popoverTarget={attrs.popoverTarget}
           style={attrs.style}

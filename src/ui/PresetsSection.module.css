@@ -98,11 +98,6 @@
     border-bottom: 16px solid var(--app-bg);
   }
 }
-.captionCount {
-  color: var(--edit);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 
 .presetGroup {
   margin: 10px 0 var(--space-xs);

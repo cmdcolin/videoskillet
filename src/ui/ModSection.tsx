@@ -26,20 +26,17 @@ import { useTouchTrack } from './useTouchTrack'
 
 import type { ModTarget } from '../core/controls'
 import type { UiSlot } from './modSlots'
-import type { ReactNode, RefObject } from 'react'
+import type { CSSProperties, ReactNode, RefObject } from 'react'
 
 // Everything the bay is driving, and one fader that scales all of it. Shown
 // only once something is patched or the gate is dialed on; with an empty bay
 // there is nothing to list or scale. The editors stay in the MODULATION box on
-// the map, which the footer opens.
+// the map, which “modulation” on the path's heading opens.
 export function ModSection(props: {
-  moving: boolean
-  onToggleMoving: () => void
   openStages: ReadonlySet<string>
   onOpenGroup: (stage: string, group: string) => void
-  onOpenBay: () => void
 }) {
-  const { slots, master, setMaster, stab, stabHz, bpm } = useModSlotsApi()
+  const { slots, master, setMaster, stab, stabHz } = useModSlotsApi()
   const api = useControlsApi()
   const hold = useHold(master, setMaster)
   const coarse = useMediaQuery('(pointer: coarse)')
@@ -58,6 +55,11 @@ export function ModSection(props: {
   const rate = stabHz.toFixed(1).replace(/\.0$/, '')
   const gateName = gateFlips(stab) ? 'board flip' : 'stab gate'
   const pct = Math.round(master * 100)
+  const fill: CSSProperties & Record<'--lo' | '--hi' | '--def', string> = {
+    '--lo': '0%',
+    '--hi': `${pct}%`,
+    '--def': '100%',
+  }
   const summary = hold.frozen
     ? 'frozen'
     : [
@@ -70,40 +72,8 @@ export function ModSection(props: {
 
   const bind = api.bindLabel(MOTION)
   const armed = api.armed === MOTION
-  const label = (s: (typeof patched)[number]) =>
-    `${targetLabel(s.target)} (${modReading(s, bpm)})`
-
   return (
-    <Section
-      title="Modulation"
-      summary={summary}
-      help={
-        <button
-          className={cx(styles.count, props.moving && styles.countOn)}
-          aria-pressed={props.moving}
-          title={[
-            driven.length === 0
-              ? 'nothing is moving'
-              : driven.map(label).join(', '),
-            stilled.length === 0
-              ? ''
-              : `held still: ${stilled.map(label).join(', ')}`,
-            props.moving
-              ? 'showing every patched row — click to show the whole panel again'
-              : 'click to narrow the panel down to every patched row',
-          ]
-            .filter(s => s !== '')
-            .join(' — ')}
-          onClick={props.onToggleMoving}
-        >
-          {`${driven.length} mod`}
-          {stilled.length === 0 ? null : (
-            <span className={styles.parked}>{`+${stilled.length}`}</span>
-          )}
-          {gated && stabHz > 0 ? ` ${rate}/s` : null}
-        </button>
-      }
-    >
+    <Section title="Modulation" summary={summary}>
       <div className={styles.strip}>
         <button
           className={cx(styles.freeze, hold.frozen && styles.frozen)}
@@ -128,6 +98,7 @@ export function ModSection(props: {
             ref={masterInput}
             id="motion-amount"
             className={styles.range}
+            style={fill}
             type="range"
             min={0}
             max={1}
@@ -167,13 +138,6 @@ export function ModSection(props: {
           </li>
         ) : null}
       </RoutingList>
-      <button
-        className={styles.open}
-        title="open the MODULATION box on the map to edit sources, rates and depths"
-        onClick={props.onOpenBay}
-      >
-        edit in the bay ›
-      </button>
     </Section>
   )
 }

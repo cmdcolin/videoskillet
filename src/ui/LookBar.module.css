@@ -168,3 +168,11 @@ button.btnOff {
   padding-left: 5px;
   padding-right: 5px;
 }
+
+.menuHead {
+  margin-top: var(--space-xs);
+  padding: var(--space-sm) var(--space-md) var(--space-2xs);
+  border-top: 1px solid var(--border-faint);
+  color: var(--fg3);
+  font-size: var(--fs-sm);
+}

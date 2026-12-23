@@ -1807,13 +1807,7 @@ export function App() {
         </Section>
       )}
 
-      <ModSection
-        moving={query.moving}
-        onToggleMoving={toggleMoving}
-        openStages={openStages}
-        onOpenGroup={nav.openAt}
-        onOpenBay={() => nav.jumpPhase(MOD_STAGE)}
-      />
+      <ModSection openStages={openStages} onOpenGroup={nav.openAt} />
       <SignalPath
         nodes={chain.nodes}
         branches={chain.branches}

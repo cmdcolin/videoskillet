@@ -50,8 +50,8 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
         fault or twenty for a whole-board effect, spread across every stage of
         the chain, because that is what it takes to recreate a particular signal
         fault or device. The line under the presets says what the one you picked
-        does and how many controls it moves. “this board” in the bar above then
-        lists every one of them as a live row you can drag.
+        does. “changes” in the bar above then lists every control it moved as a
+        live row you can drag.
       </p>
       <p className={ui.helpText}>
         The favourite button under the presets keeps the one you picked in a row
@@ -143,7 +143,7 @@ function PresetButton(props: {
               ui.btn,
               styles.chip,
               mixable && ui.presetBtn,
-              props.active && ui.active,
+              props.active && ui.presetOn,
               props.edited && ui.edited,
             )
       }
@@ -352,10 +352,6 @@ function PresetCatalog(props: {
             ? `a bank of controls at once — ${click} one`
             : ''
           : `modified from "${presetLabelFor(props.lastPreset)}"`
-  const captionDef = hoveredDef ?? fired ?? props.active
-  const captionTouches =
-    captionDef === undefined ? 0 : Object.keys(captionDef.patch).length
-
   const renderButton = presetButtons({
     ...props,
     favourites,
@@ -446,11 +442,6 @@ function PresetCatalog(props: {
       <div className={props.showAll ? styles.pinned : undefined}>
         <SynthOffer onUseSynth={props.onUseSynth} />
         <div className={styles.caption} title={presetCaption}>
-          {captionTouches === 0 ? null : (
-            <span className={styles.captionCount}>
-              {captionTouches} controls ·{' '}
-            </span>
-          )}
           {presetCaption}
         </div>
         {chosen === undefined || chosen.name === 'clean' ? null : (
@@ -552,25 +543,29 @@ export function PresetsSection(props: {
             >
               demos
             </button>
-            <button
-              className={styles.helpBtn}
-              title="what are presets?"
-              onClick={() => setShowHelp(true)}
-            >
-              ?
-            </button>
+            {showAll && open ? (
+              <button
+                className={styles.helpBtn}
+                title="what are presets?"
+                onClick={() => setShowHelp(true)}
+              >
+                ?
+              </button>
+            ) : null}
           </>
         )}
       >
         <div ref={bodyRef}>
-          <ToggleButtonGroup
-            label="how the presets are shown"
-            options={['tiles', 'names']}
-            icons={[<GridIcon key="tiles" />, <MenuIcon key="names" />]}
-            value={asText ? 1 : 0}
-            className={styles.viewSwitch}
-            onChange={v => setAsText(v === 1)}
-          />
+          {showAll ? (
+            <ToggleButtonGroup
+              label="how the presets are shown"
+              options={['tiles', 'names']}
+              icons={[<GridIcon key="tiles" />, <MenuIcon key="names" />]}
+              value={asText ? 1 : 0}
+              className={styles.viewSwitch}
+              onChange={v => setAsText(v === 1)}
+            />
+          ) : null}
           <PresetCatalog
             key={showAll ? 'catalog' : 'shortlist'}
             active={active}

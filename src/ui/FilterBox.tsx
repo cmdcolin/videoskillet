@@ -35,7 +35,7 @@ export function FilterBox({
           title="showing only what this board moves off stock — click to drop it"
           onClick={() => props.onToggleLook()}
         >
-          this board ×
+          changes only ×
         </button>
       ) : null}
       {/* autoFocus rather than a focusing ref callback: an inline callback is
