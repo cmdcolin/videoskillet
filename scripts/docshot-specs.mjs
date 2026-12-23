@@ -137,7 +137,13 @@ export const SPECS = [
     // names, in the picture rather than in the 360px panel.
     annotations: [
       { target: 'canvas', text: 'the picture', at: 'tl', dx: 40, dy: 40 },
-      { target: { title: 'menu (' }, text: 'menu', at: 'tl', dx: -66, dy: 14 },
+      {
+        target: { text: 'randomize' },
+        text: 'actions',
+        at: 'tl',
+        dx: -100,
+        dy: 6,
+      },
       {
         target: { section: 'Presets' },
         text: 'presets',
@@ -150,7 +156,7 @@ export const SPECS = [
         text: 'sources',
         at: 'tl',
         dx: -100,
-        dy: 10,
+        dy: 20,
       },
       {
         target: MAP,
