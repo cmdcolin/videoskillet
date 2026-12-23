@@ -1,8 +1,7 @@
 # 0012 — The account keeps one session per visit, up to a cap
 
 **Status:** accepted, 2026-09-17, cap raised and manual delete added 2026-09-19,
-resume made a new entry 2026-11-12.
-Supersedes the single `current` session in
+resume made a new entry 2026-12-23. Supersedes the single `current` session in
 [0010](0010-the-account-holds-the-session.md).
 
 ## Context
@@ -26,14 +25,14 @@ from that load replaces its own entry and moves it to the front. A later load
 adds a new entry. An entry whose query matches the one being written is the same
 board and gives up its place too.
 
-**Resuming starts a new entry.** The home page's Resume link opens the
-session's board in a page load like any other, which mints its own id, so the
-session it resumed stays in the list as an earlier session. A resumed board that
-is never changed writes nothing (`observe` in `session-gate`), so a look-and-leave
-adds no entry. Until 2026-11-12 the Resume link handed its session's id to the
-app through `sessionStorage`, and the resumed load replaced the old entry. That
-kept one session's lineage from filling a list of 8, but with a cap of 1000 it
-mostly hid the board a visitor had resumed from.
+**Resuming starts a new entry.** The home page's Resume link opens the session's
+board in a page load like any other, which mints its own id, so the session it
+resumed stays in the list as an earlier session. A resumed board that is never
+changed writes nothing (`observe` in `session-gate`), so a look-and-leave adds
+no entry. Until 2026-12-23 the Resume link handed its session's id to the app
+through `sessionStorage`, and the resumed load replaced the old entry. That kept
+one session's lineage from filling a list of 8, but with a cap of 1000 it mostly
+hid the board a visitor had resumed from.
 
 **Each entry has its own still,** `stills/_session-{id}`. A write that pushes an
 entry off the list deletes that entry's still, best effort.
