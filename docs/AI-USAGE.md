@@ -113,9 +113,9 @@ board's verbs under the same names, such as `videoskillet_find` and
 
 - **The engine.** `window.vf` is the engine under both.
   `vf.applyControls({...})` and `vf.getControls()` write and read controls
-  directly, and `ctrl+z` does not undo those writes. In the app, a routing
-  written with `vf.setModSlots` lasts until the next change to the bay, so use
-  `vfBoard.route`.
+  directly, and those writes are not a step that `ctrl+z` takes back on its own.
+  In the app, a routing written with `vf.setModSlots` lasts until the next
+  change to the bay, so use `vfBoard.route`.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,

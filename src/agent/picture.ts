@@ -151,22 +151,23 @@ const lightSaid = (r: Pick<PictureReading, 'brightness' | 'contrast'>) =>
 const says = (r: Omit<PictureReading, 'says'>, heard: number) => {
   if (r.frames < 2)
     return 'No new frames were drawn: the tab is hidden or the engine is stopped.'
+  // Black, white and flat leave no colour or motion to speak of.
+  const light = lightSaid(r)
+  if (light !== null) return light
   const beat =
-    r.beat === null
-      ? heard > 0 && r.fps < BEAT_FPS
-        ? `${r.fps} frames a second are too few to judge the beat.`
-        : null
-      : r.beat.landed >= r.beat.hits * 0.75
+    r.beat !== null
+      ? r.beat.landed >= r.beat.hits * 0.75
         ? `It jumps on the beat: ${r.beat.landed} of ${r.beat.hits} hits.`
         : `It does not follow the beat: ${r.beat.landed} of ${r.beat.hits} hits moved it more than the time between them.`
+      : heard === 0
+        ? 'No kick was heard.'
+        : r.fps < BEAT_FPS
+          ? `${r.fps} frames a second are too few to judge the beat.`
+          : 'Too few kicks were heard to judge the beat: measure for longer.'
   return [
-    lightSaid(r),
-    r.colour < GREY ? 'It is grey.' : null,
-    r.motion < STILL ? 'It is still.' : 'It is moving.',
+    `The picture is ${r.motion < STILL ? 'still' : 'moving'}${r.colour < GREY ? ' and grey' : ''}.`,
     beat,
-  ]
-    .filter(s => s !== null)
-    .join(' ')
+  ].join(' ')
 }
 
 export function readPicture(samples: readonly Sample[]): PictureReading {

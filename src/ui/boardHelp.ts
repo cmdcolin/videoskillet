@@ -8,6 +8,6 @@ export const BOARD_HELP = `window.vfBoard plays videoskillet. Every verb returns
 - sound('video') plays the clip's sound and lets hit, level and climb follow it; sound('off') stops it. A person picks a microphone or a file.
 - await measure(3) watches the picture for 3 seconds and says whether it is black, grey, still or moving, and how many of the kicks moved it. It waits for the last change to reach the picture first. Give a beat at least 4 seconds.
 - apply('#preset=vhs&set=noiseIre:9&mod=tbStickNs:hit:1:0.5&vurl=https://…') lands a whole board from a link. What it does not name goes back to stock, and the sources stay.
-- undo() takes back the last set, route or apply.
+- undo() takes back the last set, route or apply. A source it put on stays.
 - read() is the board as text, demos() lists the gallery's boards with a link each, and controls() lists every control's range.
 A picture worth keeping has damage in its signal path, such as tape, sync or RF faults. Look at a full-size frame before calling it done: measure() cannot tell good from bad.`

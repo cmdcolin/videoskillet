@@ -13,6 +13,9 @@ const MAX_SECONDS = 15
 // Frames to let past first, so a control written just before is in the picture.
 const SETTLE_FRAMES = 3
 const SETTLE_MS = 1000
+// A frame takes a refresh or two to come back, so waiting for each would miss
+// every other one.
+const IN_FLIGHT = 4
 
 const pause = (ms: number) =>
   new Promise(resolve => {
@@ -39,20 +42,31 @@ export async function measure(
     !engine.isDestroyed
   )
     await pause(4)
-  const samples: Sample[] = []
+  const reads: Promise<Sample | null>[] = []
+  let waiting = 0
   const from = performance.now()
   let last = -1
   while (performance.now() - from < seconds * 1000 && !engine.isDestroyed) {
     const now = engine.frameNo()
-    if (now === last) {
+    if (now === last || waiting === IN_FLIGHT) {
       await pause(4)
       continue
     }
     last = now
     const at = performance.now()
     const { hit } = engine.audioState
-    const rgba = await engine.readFrame()
-    samples.push({ at, hit, cells: cellsOf(rgba, ACTIVE_WIDTH, ACTIVE_HEIGHT) })
+    waiting++
+    reads.push(
+      engine.readFrame().then(
+        rgba => {
+          waiting--
+          return { at, hit, cells: cellsOf(rgba, ACTIVE_WIDTH, ACTIVE_HEIGHT) }
+        },
+        // The device went away under the read.
+        () => null,
+      ),
+    )
   }
-  return readPicture(samples)
+  const samples = await Promise.all(reads)
+  return readPicture(samples.filter(s => s !== null))
 }

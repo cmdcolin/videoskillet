@@ -65,11 +65,11 @@ const app = (over: Partial<BoardDesk> = {}) => {
     writeControls: engine.applyControls,
     bank: () => {
       const was = engine.getControls()
-      steps.push(() => engine.applyControls(was))
-    },
-    bankBay: () => {
-      const was = slots
-      steps.push(() => setSlots(was))
+      const bay = slots
+      steps.push(() => {
+        engine.applyControls(was)
+        setSlots(bay)
+      })
     },
     canUndo: steps.length > 0,
     undo: () => steps.pop()?.(),

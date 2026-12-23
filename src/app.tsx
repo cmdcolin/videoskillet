@@ -1093,7 +1093,7 @@ export function App() {
   ): BoardApplied => {
     const link = boardQuery(text)
     const session = parseSessionParams(link)
-    snapshotForUndo()
+    snapshotBayForUndo()
     eng.showSession({ ...session, controls: {} }, 0)
     land(presetControls(session.controls))
     modApi.setRoutings(session.mod ?? [])
@@ -1917,8 +1917,7 @@ export function App() {
     boardOf,
     apply: text => applyBoard(text, writeControls),
     writeControls,
-    bank: snapshotForUndo,
-    bankBay: snapshotBayForUndo,
+    bank: snapshotBayForUndo,
     canUndo: mix.canUndo,
     undo: mix.undo,
   })

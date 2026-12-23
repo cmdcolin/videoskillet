@@ -36,9 +36,14 @@ describe('reading a picture', () => {
       [0, 16, 32].map(at => ({ at, hit: 0, cells }))
     expect(readPicture(frames(field(0))).says).toContain('black')
     const grey = readPicture(frames(field(0.5)))
-    expect(grey.says).toContain('grey')
-    expect(grey.says).toContain('still')
+    expect(grey.says).toBe('The picture is a flat field.')
     expect(grey.beat).toBeNull()
+    const stripes = Float32Array.from({ length: N }, (_, i) =>
+      Math.floor(i / 30) % 2 === 0 ? 0.2 : 0.7,
+    )
+    expect(readPicture(frames(stripes)).says).toBe(
+      'The picture is still and grey. No kick was heard.',
+    )
     expect(readPicture(frames(field(0.6, 0.2, 0.2))).says).not.toContain('grey')
   })
 

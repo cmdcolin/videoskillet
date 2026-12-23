@@ -40,8 +40,8 @@ export interface BoardDesk {
   boardOf: (controls: Controls) => Board
   apply: (text: string) => BoardApplied
   writeControls: (next: Controls) => void
+  // Keeps the controls and the bay for undo.
   bank: () => void
-  bankBay: () => void
   canUndo: boolean
   undo: () => void
 }
@@ -157,7 +157,7 @@ export const boardApi = (desk: () => BoardDesk): BoardApi => ({
     }
     flushSync(() => {
       if (slots === bay.slots) return
-      desk().bankBay()
+      desk().bank()
       bay.setSlots(slots)
       // A frozen bay would take the routing and show nothing.
       if (routes.length > 0 && bay.master === 0) bay.setMaster(1)
