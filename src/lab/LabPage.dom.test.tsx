@@ -465,6 +465,8 @@ describe('the session', () => {
         .getByRole('link', { name: 'Video feedback' })
         .getAttribute('href') ?? '',
     )
+    // The chroma key puts the set on a worn tape, so the loop has to be put back.
+    fireEvent.click(screen.getByRole('button', { name: 'Put it back' }))
     expect(
       screen
         .getByRole('radio', { name: 'comet tails' })
