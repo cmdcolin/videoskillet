@@ -26,6 +26,12 @@ In the order they matter:
      encoder's priming, and `mp4.ts` writes an edit list for the picture only.
      Only Chrome encodes AAC. Opus carries its pre-skip in `dOps`.
    - Measure what `outputLatency` returns and whether it moves the sync median.
+   - Run `stridecheck.mjs --browser=chrome`, then
+     `rectakecheck.mjs --browser=chrome --size=1500x950`. That canvas is 1134
+     wide, so its rows are padded, and padded rows sheared takes in Firefox
+     until 260ff6e1. Watch the console for `[Invalid CommandBuffer]`, seen once
+     during a take in Firefox. 86fcbac5 fixed one way to cause it, and nobody
+     has confirmed that it was the cause.
    - Run `rectakecheck.mjs --browser=chrome`. Its "frames came off the engine"
      check fails if the take fell back to reading the canvas, which the first
      reported Chromium take (Edge 157 on Windows, v2.25.6) would have needed: 0
@@ -40,12 +46,11 @@ In the order they matter:
    Firefox encodes about 34 fps at full size and 49 fps at 720p. `FrameRead`
    already scales a resized window into the take's size, which is the pass a
    smaller size would reuse.
-4. **The camera page** still reads its canvas per frame: `cam/useShutter.ts`
-   passes no `engine` to `useCapture`. ADR 0013 names moving it onto the
-   engine's frame sink.
-5. **Bluetooth output.** A large `outputLatency` should delay the speakers' bus
-   into the take by the same amount, and leave the mic on the frame that reacts
-   to it. `rectakecheck.mjs`'s sync clip measures the bus side.
+4. **Bluetooth output.** 1759c2ef delays the speakers' bus into the take by the
+   output latency and leaves the mic on the frame that reacts to it. Nobody has
+   tried it with a real Bluetooth speaker.
+
+The camera page moved onto the engine's frames in a0f11bb6.
 
 ## Measurements
 

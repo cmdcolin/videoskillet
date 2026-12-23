@@ -623,6 +623,56 @@ Four smaller items sit next to this:
   amplitudes adjacent rows stair-step. Resampling the tile with `catmull` would
   smooth it, at the cost of restructuring the staging.
 
+## The loop camera and the picture as a control voltage
+
+`fbRegShiftPx` and `fbRegSizePct` (tube registration) and `synthCvSrc` (a
+picture driving input A's delay line, level control and sync pull) shipped in
+b6153b23.
+
+- **No preset uses any of the three.** The lab does use `synthCvSrc`. On a chart
+  at `fbMix` 0.9, `fbGain` 1.08, `fbZoom` 1.004 and `fbFocus` 0, 2 px of
+  centring turned grey bars into spectrum bands. Picture A on the delay line
+  wants 0.5 to 3 µs. Screen each on a moving portrait first.
+- **The selector row is hard to find.** `those boxes, driven by` sits in the
+  Video synth group, though a picture on the control input leaves the synth out
+  of it. Feed A's cable group is the better home, and moving it changes the
+  chain map and `schematicKeys.ts`.
+- **Lens barrel distortion on the loop camera.** A radial term on the zoom makes
+  the centre expand while the edges contract, which gives an expanding loop a
+  ring where the round trip is unity.
+- **Tube camera on source A.** `tubeRead` acts on the loop return alone. Pointed
+  at source A it would give a webcam orange lag and comet tails with no loop.
+- **Hand-held camera on the loop.** One control that wanders shift, rotate and
+  zoom by sub-percent amounts from `signal/noise.ts`, so a near-unity loop over
+  a still keeps moving.
+- **The picture as a modulation source.** `buzz_tap` already reads each line's
+  mean level back to the CPU, so average picture level and frame-to-frame change
+  could drive any control in the bay.
+
+## Frame time
+
+Leads from the headless profiler (2026-08-21, WX 3200). Take a fresh `gpuprof`
+reading before starting one, since the passes have changed since.
+
+- **`enhancer` (0.5 ms on four presets) and `buzz_tap` (0.3 ms on three).** Each
+  walks a 910-sample serial chain per line. One lane per workgroup was twice as
+  slow. Untried: binding the line a second time as `array<vec4f>`, for four
+  samples a load. A per-line reduction in `buzz_tap` is not bit-exact, and would
+  be the moment to fix its variance, which reads 0.1 to 0.7 IRE of deviation on
+  flat white lines.
+- **`timebase` at stock is an identity copy** (0.09 ms). A `copyBufferToBuffer`
+  behind a predicate on the line state is the cheap version.
+- **`crt_face` with convergence up** runs three spot integrals. Skipping two
+  where the landing error is under a quarter pixel saves most of 0.5 ms and is
+  not exact.
+- **Not measured:** `mixB`'s dirty path in parts, dub generations since
+  `channel` changed (`--set=dubGens=4,colorUnderMix=1`), `pictureCv`,
+  `camTubes`, and `present` at full-screen size, which the profiler leaves out.
+
+Declined: fusing `chromaExtract` into `channel`, which doubles the FIR work, and
+`rgba16float` for the gamma'd screen, where half-rate filtering gives most of
+the win back.
+
 ## Screen-domain effects
 
 - **Per-channel bloom radius.** One radius serves all three channels; the
@@ -658,12 +708,6 @@ generation stops being uniform.)
   exists the consumer digital-effects buttons follow as one mechanism each —
   mosaic and multi-image are decimation with no prefilter, so the tiles alias
   and the subsample pattern beats against the mask.
-- **Frame-recursive noise reducer.** A corrective box whose failure mode is the
-  effect, which is why it is more interesting than the TBC declined below. Frame
-  averaging gated on a motion threshold: below it, noise freezes into fixed
-  plateaus and the picture goes plasticky; above it, motion drags a soft trail
-  with a hard edge where the gate trips. Put the threshold in the noise floor
-  and the grain drives the detector, so still areas breathe.
 - **Setup mismatch** — a 0 IRE deck into a 7.5 IRE set and back, for crushed or
   milky blacks. The last of the smaller trims.
 
@@ -752,10 +796,6 @@ them. Not built:
   seconds, and the key here holds for a random 3 to 25 seconds.
 - Sigma's boosted byte, one of the three on each line, and the 15.75 kHz
   modulation on its sound carrier.
-- A vertical integrator that fires on picture content. It scores the field-sync
-  rows alone, so a channel with no field pulses rolls at the oscillator's own
-  rate. With the AC-coupled separator a wide shadow would trigger it, and the
-  frame would hitch on dark scenes.
 - A positive-trap jamming carrier (US 4,074,311): a carrier 2.257 MHz above the
   picture carrier at the same level, modulated 80% at 15 Hz and 1 kHz. The 1 kHz
   tone draws about seventeen bars down each field and they move every field,
@@ -766,6 +806,11 @@ them. Not built:
 - Tocom's burst inversion, and the random clear fields of US 4,222,068, which
   sent about one field in sixty in the clear.
 - Pixel checks for the scrambler.
+- Rougher tears. Against six recordings of real scrambled channels (2026-11-11),
+  `scrambledChannel` drew wide smooth curves where the tapes add sharp jumps
+  every few lines. The per-line charging slice below is the likely mechanism.
+  Show a sharper variant beside the current one before changing the preset,
+  since the picture should mostly hold.
 - For the AC-coupled separator (ADR 0015): a per-line charging slice, sawtooth
   harmonics in the phase comparator, and a fast loop on lost lock.
 
@@ -785,19 +830,12 @@ virtual port; audio in by sharing the tab or app it plays out of
 (`AudioState.enableSystem`) or via a loopback device, either of which reaches
 `audioBendUs` / `audioLoad` / `audioIre`; Jitter output in as a webcam through a
 Syphon→virtual-camera bridge; and output back out by pointing an OBS browser
-source at the page. The gaps below are what would make it feel like a patchable
-module rather than a coincidence.
+source at the page. The desktop shell (`scripts/desktop/README.md`) adds OSC in,
+NDI out and, on Linux, a virtual camera. It has not been released. What is left:
 
-- **OSC control, via a local WebSocket bridge.** Browsers can't speak UDP, so
-  this needs a small node process doing OSC↔WebSocket. Worth it because
-  `DEFAULT_CONTROLS` is already a flat named record and `useMidi` already
-  funnels every store-origin change through one `writeControl(key, value)`: a
-  bridge lets Max address `/hHold`, `/scDetuneKHz`, `/bendUs` by name, with
-  float precision and no 128-control CC ceiling. The app side is a thin client
-  that validates the key against `ControlKey` and calls the existing write path.
-- **Bidirectional state.** The same channel in reverse, so a Max patch's UI
-  tracks the app and presets can be recalled from outside. Needs a loop guard on
-  the write path.
+- **OSC out.** The shell listens and never sends, so a Max patch's own knobs do
+  not follow the app. Sending needs a loop guard on the write path.
+- **Syphon and Spout output, and audio over NDI,** from the shell.
 - **A saved look on a pad.** The note-binding family shipped (`ActionTarget` in
   `ui/midi.ts`), so the wire exists — what it carries is the thirteen gestures
   that need nothing but a velocity. A saved look is a different shape: its name
@@ -809,10 +847,6 @@ module rather than a coincidence.
 - **MIDI transport, not just clock.** `midi.ts` handles `0xF8`/`0xFC`; honouring
   `0xFA` start / `0xFB` continue would let clock-locked rates reset phase on
   downbeat instead of free-running from whenever the tick stream began.
-- **Live low-latency output.** WebRTC to a local peer, or NDI via a native
-  helper, for feeding the result back into Jitter without the OBS round-trip.
-  Meaningfully more work than the rest of this list; only worth it for
-  performance use.
 
 Hosting the app inside a patch (Max's `jweb`) waits on that web view exposing
 WebGPU. Until then it is a separate app you route into.
@@ -939,8 +973,10 @@ It does not report the freeze, device-loss, hang and GPU-error callbacks, or the
 PLL, AGC and sync-separator lock that `timingBuf` holds.
 
 **The eval** would build on `scripts/agentreel.mjs`, which already runs a real
-`claude` against a Chrome it launched and has a stop condition. It lacks a
-grader.
+`claude` against a Chrome it launched and has a stop condition. The `agent-eval`
+branch (2026-11-06) holds a first version with graders, solutions, near misses
+and `--self-check`. It predates the find, route, measure and undo verbs
+(6ef39256), so its tasks and prompt need porting.
 
 - Tasks are graded on control values and receiver state after the session, and
   never on the transcript.
@@ -975,6 +1011,13 @@ Left out until the eval shows a need:
 
 ## Not worth building
 
+- **A frame-recursive noise reducer.** Built and removed on 2026-11-01 (commit
+  b82ebcfc). A motion-gated frame average with a short memory word, as an
+  outboard box ahead of the enhancer. Its failure looks were frozen grain
+  plateaus with trails behind motion, which read as phosphor persistence, and a
+  one-frame store that cancels chroma on still areas, which leaves most of the
+  picture grey. Neither looks like a fault in an analog signal, and the box cost
+  two passes and a frame store.
 - **WebMCP tools for the app.** An agent with a page-reading browser or a shell
   already evaluates JavaScript on the page. jbrowse-components uses MCP only on
   Desktop, where no page exists, and there it is four tools around

@@ -200,6 +200,7 @@ Most of this already works, with no code on either side:
   through a Syphon → virtual-camera bridge.
 - **Video out** — point an OBS browser source at the page.
 
-OSC, NDI and WebRTC output are not built; browsers cannot send UDP, so OSC would
-need a small local bridge. Running the app inside a patch, through Max's `jweb`
-for instance, depends on that web view having WebGPU.
+OSC in and NDI out need more than a browser page can do. The desktop shell in
+`scripts/desktop` has both, and it has to be run from the source for now. WebRTC
+output is not built. Running the app inside a patch, through Max's `jweb` for
+instance, depends on that web view having WebGPU.

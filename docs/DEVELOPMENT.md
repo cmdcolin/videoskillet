@@ -596,6 +596,11 @@ anyone next ran it, in three classes:
   nothing, because the modules it imports fail to resolve first and the call
   degrades to `any`.
 
+Run one profiler at a time. Two at once contend on the card, and a change that
+was 0.15 ms faster read 0.07 ms slower. Compare dumps taken at the same frame
+count, since the noise seeds are keyed on the frame, and give each arm its own
+file names.
+
 So run it after any pass-graph change, not only when you want a number, and read
 the console. Then confirm a win in Firefox with `perf.mjs` once — and only once,
 it takes the screen.
