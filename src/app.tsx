@@ -26,6 +26,7 @@ import { boardControls, boardQuery } from './ui/boardText'
 import { BoardTextSheet } from './ui/BoardTextSheet'
 import { Button } from './ui/Button'
 import { CaptionContext } from './ui/CaptionContext'
+import { ChangeList } from './ui/ChangeList'
 import { ClipLibraryDialog } from './ui/ClipLibraryDialog'
 import { ClipPicker } from './ui/ClipPicker'
 import { CommandPalette } from './ui/CommandPalette'
@@ -64,8 +65,7 @@ import { FilterContext, filterActive, sliderMatches } from './ui/filter'
 import { FilterBox } from './ui/FilterBox'
 import { FpsMonitor } from './ui/FpsMonitor'
 import { labNotice } from './ui/labMod'
-import { LookBar } from './ui/LookBar'
-import { LookPopover } from './ui/LookPopover'
+import { BOARD_ANCHOR, LookBar } from './ui/LookBar'
 import { MediaBrowserDialog } from './ui/MediaBrowserDialog'
 import { MenuRow } from './ui/MenuRow'
 import { MidiPanel } from './ui/MidiPanel'
@@ -1333,7 +1333,7 @@ export function App() {
 
   // Everything the current look actually moves, gathered out of the six stages
   // it is scattered across. The same walk the chain map's `• N` does, kept as
-  // rows rather than reduced to a count — see LookPopover.
+  // rows rather than reduced to a count — see ChangeList.
   const edited = offStock.sliders
   const filtering = filterActive(query)
   const presetHits = presetsMatching(query.text)
@@ -1705,15 +1705,33 @@ export function App() {
       {/* Acts on the whole board, so it sits above the sections rather than
           inside any one of them — and stays reachable with Presets folded. */}
       <LookBar
-        look={
-          <LookPopover
+        changes={menu => (
+          <ChangeList
             sliders={edited}
+            closes={menu}
             openStages={openStages}
             onOpenGroup={nav.openAt}
             showing={lookKeys !== null}
             onToggleShowing={toggleLook}
           />
+        )}
+        saved={
+          <SavedProfiles
+            anchor={BOARD_ANCHOR}
+            profiles={profiles.profiles}
+            suggestedName={suggestedProfileName}
+            status={profiles.status}
+            error={profiles.error}
+            onSignIn={profiles.signIn}
+            onSave={askSave}
+            onRecall={recallProfile}
+            onOpen={openProfile}
+            onDelete={profiles.deleteProfile}
+            onCopyLink={profile => copyQuery(profile.query)}
+            onWhy={() => setWhy({ pending: null })}
+          />
         }
+        saveFlash={profiles.flash}
         comparing={comparing}
         onStartCompare={startCompare}
         onEndCompare={endCompare}
@@ -1776,22 +1794,6 @@ export function App() {
           onMixStart={mix.startMix}
           onMix={mix.setPresetWeight}
           onOpenDemo={link => applyBoard(link, next => landLook(next))}
-          saved={
-            <SavedProfiles
-              profiles={profiles.profiles}
-              suggestedName={suggestedProfileName}
-              flash={profiles.flash}
-              status={profiles.status}
-              error={profiles.error}
-              onSignIn={profiles.signIn}
-              onSave={askSave}
-              onRecall={recallProfile}
-              onOpen={openProfile}
-              onDelete={profiles.deleteProfile}
-              onCopyLink={profile => copyQuery(profile.query)}
-              onWhy={() => setWhy({ pending: null })}
-            />
-          }
         />
       )}
 

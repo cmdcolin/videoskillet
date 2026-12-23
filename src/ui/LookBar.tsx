@@ -7,32 +7,21 @@ import { STAB_ON_HZ } from './modSlots'
 import { MORPH_LABELS, MORPH_SECONDS } from './morph'
 import { mutateAmountFor } from './mutate'
 import { MenuItem, Popover } from './Popover'
+import { ToggleButtonGroup } from './ToggleButtonGroup'
 
 import type { DriftMode } from './drift'
 import type { MorphSeconds, MorphStore } from './morph'
 import type { MutateAmount } from './mutate'
+import type { ProfileFlash } from './useSavedProfiles'
 import type { ReactNode } from 'react'
 
-// The verbs that act on the whole look, in one row under the masthead.
-//
-// They used to sit at the foot of Presets, where they were the last 58px of the
-// section that already took a quarter of the sidebar — and none of them is a
-// preset. Compare previews the stock signal, the two random rolls move the
-// board wherever it happens to be, undo walks the history: all of them apply
-// just as much to a look built slider by slider as to one picked off a chip.
-//
-// Chrome, not controls, so they wear the quiet outline the masthead icons and
-// the catalog handle wear rather than the filled look of the preset chips and
-// the control rows. That is the distinction the row is drawing: these do things
-// to the board, the buttons below it are the board.
-//
-// "copy link" used to be the widest of them, and it was a button for something
-// the address bar was already doing: useUrlState mirrors the live look into the
-// query string every time it changes, so the URL is always the link and copying
-// it is the browser's own gesture. It survives in the ⌘K palette for anyone who
-// wants one keystroke for it. Losing it is what lets the row carry the panel's
-// ordinary type size and still hold all five verbs — including redo, which
-// never fit before at either size.
+// What the board menu, and the saved presets it opens, hang off.
+export const BOARD_ANCHOR = '--board-menu'
+
+// The verbs that act on the whole board, in one row under the masthead: roll a
+// new one, compare it with the clean signal, and walk back and forth. Anything
+// done once in a while (share, save, reset, how changes arrive, the list of what
+// moved) is in the board menu at the end of the row.
 export function LookBar(props: {
   comparing: boolean
   onStartCompare: () => void
@@ -83,18 +72,20 @@ export function LookBar(props: {
   // it down here. Subscribed to by the one button that draws it.
   morphStore: MorphStore
   onStopMorph: () => void
-  // The look's own rows, as a menu. First in the row: it is what the board is,
-  // and everything after it is something done to it.
-  look: ReactNode
-  // The whole board back to stock, after the rolls: it is one more way to a
-  // new board, and it keeps clear of compare, whose held press shows stock
-  // without wiping anything.
+  // The rows of every control off stock, at the foot of the board menu. Handed
+  // the menu's id, so a caption can close it.
+  changes: (menu: string) => ReactNode
+  // The library of saved presets, as a row of the board menu.
+  saved: ReactNode
+  // What just happened to a save. The board button answers for it, since ctrl+S
+  // saves with the menu shut.
+  saveFlash: ProfileFlash | null
+  // The whole board back to stock.
   onReset: () => void
   // The look on its way out of the app, beside the other verbs about the look
   // as it stands.
   onShare: () => void
-  // While a video records, share's place says so and stops it. The menu's red
-  // dot is the only other sign, and it names no way out.
+  // While a video records, a button beside the board menu stops it.
   recording: boolean
   onStopRecording: () => void
   canUndo: boolean
@@ -102,16 +93,27 @@ export function LookBar(props: {
   canRedo: boolean
   onRedo: () => void
 }) {
-  // Groups that each wrap as a unit: the look as it stands, then undo and redo
-  // at the first line's right end, then what makes a new one. Undo and redo are
-  // both always drawn, so pressing one never reflows the row under the pointer.
+  // Undo and redo are both always drawn, and compare keeps its word while it is
+  // held, so no press reflows the row under the pointer.
   return (
     <div className={styles.bar}>
       <div className={styles.group}>
-        {props.look}
-        {/* Held, not clicked, so it stays a gesture: press and the picture goes
-            to stock, release and it comes back. The label says which state you
-            are in, since the button is under your finger while it happens. */}
+        <Rolls
+          onSurprise={props.onSurprise}
+          onMutate={props.onMutate}
+          onRollMotion={props.onRollMotion}
+          onSurpriseOne={props.onSurpriseOne}
+          onSpike={props.onSpike}
+          onCross={props.onCross}
+          drifting={props.drifting}
+          onToggleDrift={props.onToggleDrift}
+          driftMode={props.driftMode}
+          onPickDriftMode={props.onPickDriftMode}
+          gated={props.gated}
+          onToggleStab={props.onToggleStab}
+        />
+        {/* Held, not clicked: press and the picture goes to stock, release and
+            it comes back. */}
         <button
           className={cx(styles.btn, props.comparing && styles.btnShown)}
           aria-pressed={props.comparing}
@@ -130,18 +132,7 @@ export function LookBar(props: {
           onBlur={() => props.comparing && props.onEndCompare()}
           title="hold to preview the clean signal, release to return (or hold C)"
         >
-          {props.comparing ? 'showing clean…' : 'compare'}
-        </button>
-        <button
-          className={cx(styles.btn, props.recording && styles.btnOn)}
-          onClick={props.recording ? props.onStopRecording : props.onShare}
-          title={
-            props.recording
-              ? 'stop recording and save the video (r)'
-              : 'copy a link to this board, save a still or record a video'
-          }
-        >
-          {props.recording ? 'stop rec' : 'share'}
+          compare
         </button>
       </div>
       <div className={cx(styles.group, styles.history)}>
@@ -163,36 +154,106 @@ export function LookBar(props: {
         >
           ↷
         </button>
-      </div>
-      <div className={styles.group}>
-        <Rolls
-          onSurprise={props.onSurprise}
-          onMutate={props.onMutate}
-          onRollMotion={props.onRollMotion}
-          onSurpriseOne={props.onSurpriseOne}
-          onSpike={props.onSpike}
-          onCross={props.onCross}
-          drifting={props.drifting}
-          onToggleDrift={props.onToggleDrift}
-          driftMode={props.driftMode}
-          onPickDriftMode={props.onPickDriftMode}
-          gated={props.gated}
-          onToggleStab={props.onToggleStab}
-        />
-        <MorphControl
+        <BoardMenu
+          changes={props.changes}
+          saved={props.saved}
+          saveFlash={props.saveFlash}
+          onReset={props.onReset}
+          onShare={props.onShare}
+          recording={props.recording}
+          onStopRecording={props.onStopRecording}
           morphSeconds={props.morphSeconds}
           onSetMorph={props.onSetMorph}
-          store={props.morphStore}
-          onStop={props.onStopMorph}
+          morphStore={props.morphStore}
+          onStopMorph={props.onStopMorph}
         />
-        <button
-          className={styles.btn}
-          onClick={() => props.onReset()}
-          title="put the whole board back to stock: every control, the modulation bay and the stab gate — the same as the “clean” chip. Your sources and where you are looking stay as they are, and ctrl+z undoes it"
-        >
-          reset
-        </button>
       </div>
+    </div>
+  )
+}
+
+// Everything about the board that a session reaches for once in a while. The
+// button carries what cannot wait for the menu to open: how far a morph has
+// got, whether a save landed, and the way to stop a recording.
+function BoardMenu(props: {
+  changes: (menu: string) => ReactNode
+  saved: ReactNode
+  saveFlash: ProfileFlash | null
+  onReset: () => void
+  onShare: () => void
+  recording: boolean
+  onStopRecording: () => void
+  morphSeconds: MorphSeconds
+  onSetMorph: (seconds: MorphSeconds) => void
+  morphStore: MorphStore
+  onStopMorph: () => void
+}) {
+  const flash = props.saveFlash?.kind
+  return (
+    <div className={styles.pair} style={{ anchorName: BOARD_ANCHOR }}>
+      {props.recording ? (
+        <button
+          className={cx(styles.btn, styles.btnOn, styles.pairLeft)}
+          onClick={props.onStopRecording}
+          title="stop recording and save the video (r)"
+        >
+          stop
+        </button>
+      ) : null}
+      <Popover
+        trigger={attrs => (
+          <button
+            {...attrs}
+            className={cx(
+              styles.btn,
+              styles.board,
+              props.recording && cx(styles.pairRight, styles.caret),
+              flash === 'saved' && styles.btnOn,
+              flash === 'needs-auth' && styles.boardWarn,
+              flash === 'failed' && styles.boardFailed,
+            )}
+            aria-label="board"
+            title="share, save or reset this board, choose how changes arrive, and see every control it moves"
+          >
+            <MorphFill store={props.morphStore} />
+            {props.recording ? null : (
+              <span className={styles.flightLabel}>board</span>
+            )}
+            <span className={styles.boardMark}>
+              {flash === 'saved' ? '✓' : flash === 'failed' ? '✕' : '▾'}
+            </span>
+          </button>
+        )}
+      >
+        {id => (
+          <>
+            <MenuItem
+              icon="↗"
+              label="share"
+              hint=""
+              title="copy a link to this board, save a still or record a video"
+              closes={id}
+              onClick={props.onShare}
+            />
+            {props.saved}
+            <MenuItem
+              icon="↺"
+              label="reset"
+              hint=""
+              title="put the whole board back to stock: every control, the modulation bay and the stab gate — the same as the “clean” preset. Your sources and where you are looking stay as they are, and ctrl+z undoes it"
+              closes={id}
+              onClick={props.onReset}
+            />
+            <MorphControl
+              morphSeconds={props.morphSeconds}
+              onSetMorph={props.onSetMorph}
+              store={props.morphStore}
+              onStop={props.onStopMorph}
+            />
+            {props.changes(id)}
+          </>
+        )}
+      </Popover>
     </div>
   )
 }
@@ -416,94 +477,63 @@ const DRIFT_ORDER: DriftMode[] = ['wander', 'cycle', 'tour']
 const DRIFT_STOP =
   'stop here and keep the board wherever it has got to. One ctrl+z then puts back the board you set going — none of the legs between is in the walk (d)'
 
-// The morph slot, which holds one of two things: the duration a look *will*
-// take, or — while one is travelling — how far along it is and the way to stop
-// it. One slot rather than two, because they are one widget read two ways and
-// this row has no sixth place to give.
+// How far a morph has got, swept across the board button. A long morph is
+// otherwise indistinguishable from an app that ignored you: at 30s the first
+// second of an undo moves almost nothing.
 //
-// Everything this one slot can say: the five durations the select steps
-// through, and the word it becomes while a morph runs. The row is set in the
-// panel's proportional font, so no character count describes how wide the
-// widest of them is the way `--ring-ch` does for the strip's monospaced chips
-// — the sizers below hand the words to the browser and let it measure them.
-const morphLabel = (seconds: MorphSeconds) => `morph: ${MORPH_LABELS[seconds]}`
-const STOP_LABEL = 'stop here'
-const SLOT_LABELS = [...MORPH_SECONDS.map(morphLabel), STOP_LABEL]
+// Progress moves every frame, so only the two components that draw it subscribe.
+// Held in App it would re-render the whole panel at the frame rate.
+function MorphFill(props: { store: MorphStore }) {
+  const progress = useSyncExternalStore(props.store.subscribe, props.store.get)
+  return progress === null ? null : (
+    <span
+      className={styles.flightFill}
+      style={{ transform: `scaleX(${progress})` }}
+    />
+  )
+}
 
-// The flight readout is worth drawing at all because a long morph is otherwise
-// indistinguishable from an app that ignored you: at 30s the first second of a
-// step back moves almost nothing, and undo is exactly the verb where "did that
-// register?" is the question. The bar answers it, and pressing it answers "I
-// liked it better half way" — which until now you could only say by grabbing a
-// slider, that is, by changing the look you wanted to keep.
-//
-// This is the only component that subscribes to the morph, and that is the
-// point: progress moves every frame, so anything holding it as state re-renders
-// at the frame rate. Held here it costs one button per frame, for the seconds a
-// morph lasts. Held in App — which builds the whole panel — it would cost ~200
-// control rows per frame, which is why the engine publishes it as a store
-// instead of the app threading it down as a prop.
+const MORPH_OPTIONS = MORPH_SECONDS.map(s => MORPH_LABELS[s])
+
+// How long a board takes to arrive, and while one travels, the way to stop it
+// half way and keep what is there. The durations stay in the cell while the stop
+// button covers them, so the menu keeps its size.
 function MorphControl(props: {
   morphSeconds: MorphSeconds
   onSetMorph: (seconds: MorphSeconds) => void
   store: MorphStore
   onStop: () => void
 }) {
-  const progress = useSyncExternalStore(props.store.subscribe, props.store.get)
-  return (
-    <span className={styles.morphSlot}>
-      {SLOT_LABELS.map(label => (
-        <span className={styles.morphSizer} key={label}>
-          {label}
-        </span>
-      ))}
-      {progress === null ? (
-        <MorphSelect
-          morphSeconds={props.morphSeconds}
-          onSetMorph={props.onSetMorph}
-        />
-      ) : (
-        <button
-          className={cx(styles.btn, styles.flight)}
-          onClick={() => props.onStop()}
-          title={`travelling to the new board over ${props.morphSeconds}s — press to stop here and keep the half-way board, which is a board like any other. Grabbing any slider does the same`}
-        >
-          <span
-            className={styles.flightFill}
-            style={{ transform: `scaleX(${progress})` }}
-          />
-          <span className={styles.flightLabel}>{STOP_LABEL}</span>
-        </button>
-      )}
-    </span>
+  const travelling = useSyncExternalStore(
+    props.store.subscribe,
+    () => props.store.get() !== null,
   )
-}
-
-// How long a look takes to arrive. Split out only so the row above reads as the
-// five verbs it is rather than as four verbs and a select's worth of markup.
-function MorphSelect(props: {
-  morphSeconds: MorphSeconds
-  onSetMorph: (seconds: MorphSeconds) => void
-}) {
   return (
-    <select
-      className={cx(styles.btn, styles.morphSelect)}
-      value={props.morphSeconds}
-      onChange={e => {
-        const picked = MORPH_SECONDS.find(s => String(s) === e.target.value)
-        if (picked !== undefined) props.onSetMorph(picked)
-      }}
-      title={
-        props.morphSeconds > 0
-          ? `presets, both rolls and undo travel to the new board over ${props.morphSeconds}s instead of cutting to it — change it here. While one travels this button becomes the way to stop it. Rolling again mid-morph carries on from wherever the board has got to`
-          : 'presets, rolls and undo land in one frame — pick a duration to make them travel there instead, which is where the states between two presets live'
-      }
+    <div
+      className={styles.morphRow}
+      title="how long presets, rolls and undo take to arrive. Rolling again on the way carries on from wherever the board has got to"
     >
-      {MORPH_SECONDS.map(s => (
-        <option key={s} value={s}>
-          {morphLabel(s)}
-        </option>
-      ))}
-    </select>
+      <span>morph</span>
+      <span className={styles.morphSlot}>
+        <span className={cx(travelling && styles.morphHidden)}>
+          <ToggleButtonGroup
+            label="how long changes take to arrive"
+            small
+            options={MORPH_OPTIONS}
+            value={MORPH_SECONDS.indexOf(props.morphSeconds)}
+            onChange={i => props.onSetMorph(MORPH_SECONDS[i] ?? 1)}
+          />
+        </span>
+        {travelling ? (
+          <button
+            className={cx(styles.btn, styles.flight)}
+            onClick={() => props.onStop()}
+            title="stop here and keep the half-way board. Grabbing any slider does the same"
+          >
+            stop here
+          </button>
+        ) : null}
+      </span>
+    </div>
   )
 }

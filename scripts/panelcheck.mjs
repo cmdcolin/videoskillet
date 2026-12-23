@@ -92,26 +92,27 @@ const phase = async (name, { seed = null, query = '' } = {}, body) => {
 // so everything here addresses buttons by their text or their title.
 const HELPERS = `
   const byText = t => [...document.querySelectorAll('button')]
-    .find(b => (b.textContent ?? '') === t)
+    .find(b => (b.textContent ?? '') === t || b.getAttribute('aria-label') === t)
   const byPart = t => [...document.querySelectorAll('button')]
     .find(b => (b.textContent ?? '').includes(t))
   const byTitle = p => [...document.querySelectorAll('button')]
     .find(b => b.title.startsWith(p))
   const press = el => el?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   const chain = () => document.querySelector('svg[aria-label="signal chain"]')
-  // The modulation strip's count. Anchored at the head and open at the tail:
-  // the button reads its driven count, then a "+N" for anything held still, then
-  // the gate's rate if one is running — so an exact match found it only on a
-  // board where neither had happened, and every check that held a routing then
-  // read the count off a button it could no longer find. The digits in front of
-  // "mod" are what separate it from the badge a routed row wears, which is the
-  // bare word.
-  const strip = () => [...document.querySelectorAll('button')]
-    .find(b => /^\\d+ mod/.test(b.textContent ?? ''))
-  // What the strip reads, whole — the count, anything held, the gate's rate —
-  // for the checks that assert on the sentence rather than on the count at the
-  // head of it.
-  const stripText = () => strip()?.textContent ?? null
+  // What the Modulation section lists, as one line: how many routings are
+  // running, then the gate's rate if it is on. Null with nothing patched, when
+  // the section is not drawn.
+  const stripText = () => {
+    const head = [...document.querySelectorAll('h3')]
+      .find(h => (h.textContent ?? '').includes('Modulation'))
+    if (head === undefined) return null
+    const rows = [...(head.parentElement?.querySelectorAll('li') ?? [])]
+      .map(li => (li.textContent ?? '').trim())
+    const gate = rows.find(t => t.startsWith('whole board'))
+    const live = rows.filter(t => t !== gate && !/(held|frozen)/.test(t)).length
+    const rate = gate === undefined ? null : /([\\d.]+\\/s)$/.exec(gate)
+    return live + ' mod' + (rate ? ' ' + rate[1] : '')
+  }
   // A box on the chain map, by the name it opens. The two stages no wire
   // reaches are buttons on the path's heading, found by their title (\`free\`).
   const stage = name => [...document.querySelectorAll('svg[aria-label="signal chain"] g[role=button]')]
@@ -134,6 +135,16 @@ const HELPERS = `
 const runner = page => ({
   run: body => page.evaluate(`(() => {${HELPERS}\n${body}})()`),
   settle: (ms = 400) => new Promise(r => setTimeout(r, ms)),
+  // Down to the driven rows, by the palette's own entry for it.
+  showMoving: async () => {
+    await page.keyboard.down('Control')
+    await page.keyboard.press('k')
+    await page.keyboard.up('Control')
+    await new Promise(r => setTimeout(r, 400))
+    await page.keyboard.type('show what is moving')
+    await new Promise(r => setTimeout(r, 300))
+    await page.keyboard.press('Enter')
+  },
 })
 
 // A routing in the shape a session before the run switch existed would have left
@@ -154,7 +165,7 @@ await phase('filter', { seed: OLD_BAY }, async page => {
     panel: [...document.querySelectorAll('div')]
       .some(d => getComputedStyle(d).overflowY === 'auto' && d.scrollHeight > 400),
     chain: chain() !== null,
-    strip: strip()?.textContent ?? null,
+    strip: stripText(),
   }`)
   check(start.panel, 'no scrolling panel rendered at all')
   check(start.chain, 'the chain map is missing from a resting panel')
@@ -316,14 +327,14 @@ await phase('filter', { seed: OLD_BAY }, async page => {
 
 // --- a routing can be held still from its own row ---------------------------
 await phase('hold', { seed: OLD_BAY }, async page => {
-  const { run, settle } = runner(page)
-  await run(`press(strip()); return 0`) // the mod count filters to driven rows
+  const { run, settle, showMoving } = runner(page)
+  await showMoving()
   await settle(500)
   await run(`press(byTitle('hold mix still')); return 0`)
   await settle(500)
   const parked = await run(`
     return {
-      strip: strip()?.textContent ?? null,
+      strip: stripText(),
       said: byTitle('start mix moving again') !== undefined,
       stillRunning: byTitle('hold mix still') !== undefined,
     }`)
@@ -350,20 +361,18 @@ await phase(
   'held survives the link',
   { seed: HELD_BAY, query: MOD_QUERY },
   async page => {
-    const { run, settle } = runner(page)
-    const back = await run(`return { strip: strip()?.textContent ?? null }`)
+    const { run, settle, showMoving } = runner(page)
+    const back = await run(`return { strip: stripText() }`)
     check(
       back.strip?.startsWith('0 mod') === true,
       `?mod= cleared the hold on load — strip read ${back.strip}`,
     )
 
-    await run(`press(strip()); return 0`)
+    await showMoving()
     await settle(500)
     await run(`press(byTitle('start mix moving again')); return 0`)
     await settle(500)
-    const restarted = await run(
-      `return { strip: strip()?.textContent ?? null }`,
-    )
+    const restarted = await run(`return { strip: stripText() }`)
     check(
       restarted.strip?.startsWith('1 mod') === true,
       `restarting a held routing left the count at ${restarted.strip}`,
@@ -408,8 +417,8 @@ const storedTargets = page =>
       .filter(t => t !== ''),
   )
 await phase('remove from the row', { seed: WIRED_BAY }, async page => {
-  const { run, settle } = runner(page)
-  await run(`press(strip()); return 0`)
+  const { run, settle, showMoving } = runner(page)
+  await showMoving()
   await settle(500)
   const removed = await run(
     `const b = byTitle('remove the modulation from mix'); press(b); return b !== undefined`,
@@ -722,7 +731,7 @@ await phase('reset', {}, async page => {
   check(wrecked.gate === 4, `the gate is at ${wrecked.gate}, not 4`)
 
   const pressed = await run(`
-    const b = byText('reset')
+    const b = byText('↺reset')
     press(b)
     return b !== undefined`)
   // Long enough for the morph to land. Every verb in this row arrives however
@@ -737,7 +746,7 @@ await phase('reset', {}, async page => {
     gate: window.vf?.stab?.hz ?? null,
     controls: window.vf.getControls(),
   }`)
-  check(pressed === true, 'no "reset" button in the look bar')
+  check(pressed === true, 'no "reset" row in the board menu')
   check(
     after.strip === null || after.strip === '0 mod',
     `the reset left the bay reading "${after.strip}"`,

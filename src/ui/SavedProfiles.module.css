@@ -1,15 +1,3 @@
-.trigger {
-  composes: outline from './ui.module.css';
-}
-/* Lit for a second and a half after a save. Same accent the held `compare`
-   button wears, because it is saying the same kind of thing — this button just
-   did something — and ctrl+S needs *some* answer on screen or a save that
-   happened is indistinguishable from a keystroke that went nowhere. */
-button.justSaved {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 /* Name box and save, on one line at the head of the menu: what you came here to
    do is the first thing under the pointer, and the list below it is the other
    half of the same gesture. */
@@ -132,15 +120,6 @@ button.justSaved {
   }
 }
 
-/* Lit amber for two seconds when a save was asked for with nobody signed in —
-   ctrl+S, or the ⌘K row. It borrows the `edited` warning colour rather than the
-   accent the ✓ uses: this is not a thing that happened, it is a thing that
-   didn't, and the two must not read alike at a glance. */
-button.needsAuth {
-  border-color: #7f7f50;
-  color: #c9c98a;
-}
-
 /* The signed-out head of the menu: the sentence, then the button, stacked —
    unlike the name box and save, which are one line because they are one action.
    Here the sentence has to be read before the button means anything. */
@@ -171,12 +150,4 @@ button.needsAuth {
 
 .why:hover {
   color: var(--accent);
-}
-
-/* A write that was refused — offline, or rejected by the rules. The failure
-   colour the panel already uses for a danger action, because this is the one
-   flash that reports something the user cannot fix by pressing again. */
-button.failed {
-  border-color: #a05050;
-  color: #d08a8a;
 }

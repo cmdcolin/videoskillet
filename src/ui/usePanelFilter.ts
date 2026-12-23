@@ -26,11 +26,11 @@ export function usePanelFilter(edited: readonly SliderDef[]) {
   // for moving rows or for "ghost", never both — and left the ✕ clearing a mode
   // it could not tell from a search.
   const [moving, setMoving] = useState(false)
-  // The third half, raised from the look bar on a phone (see LookPopover): the
+  // The third half, raised from the look bar on a phone (see ChangeList): the
   // controls the look moves off stock, or null for the whole panel.
   const [look, setLook] = useState<ReadonlySet<ControlKey> | null>(null)
   const editedKeys = () => new Set(edited.map(s => s.key))
-  // The same sticky membership LookPopover holds, for the same reason: a row
+  // The same sticky membership ChangeList holds, for the same reason: a row
   // dragged back to stock stays put under the finger.
   if (
     look !== null &&

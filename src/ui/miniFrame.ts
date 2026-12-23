@@ -110,7 +110,7 @@ export const resizeAxis = (
 // changes size while a control is being written moves the frame, and
 // re-measuring it each pointermove then measures it *after* it has moved out
 // from under the pointer. That was sixty-eight pixels mid-gesture when the
-// look's rows still lived in the panel (they are a popover now, LookPopover);
+// look's rows still lived in the panel (they are a popover now, ChangeList);
 // the freeze stays because it makes a pad immune to whatever grows next.
 // PipFrame never had this because it works in deltas from the press.
 export const uvInRect = (r: DOMRect, clientX: number, clientY: number) => ({

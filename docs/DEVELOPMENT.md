@@ -1245,7 +1245,7 @@ pick time instead.
 A link specifies a look. The address bar carries the readable form —
 `#set=noiseIre:9`, every control that left stock, by name — so a look on screen
 can be read off it, edited in place, or handed to a harness. **share** in the
-app writes the other one: `#p=`, the same controls packed into bytes
+board menu writes the other one: `#p=`, the same controls packed into bytes
 (`src/ui/packed.ts`) and four times shorter.
 
 Both live after the `#`, and the app writes nothing to the query. The hash never

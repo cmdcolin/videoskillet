@@ -52,7 +52,9 @@ const browser = await launchFirefox({ media: true })
 // buttons by the text on them.
 const HELPERS = `
   const byText = t => [...document.querySelectorAll('button')]
-    .find(b => (b.textContent ?? '').trim() === t)
+    .find(b => b.checkVisibility() &&
+      ((b.textContent ?? '').trim() === t || b.getAttribute('aria-label') === t))
+  const changes = () => document.querySelector('[popover]:popover-open details')
   const controls = () => window.vf.getControls()
 `
 
@@ -100,6 +102,22 @@ try {
     await page.mouse.click(at.x, at.y)
     await settle()
   }
+  // Reset is a row of the board menu, and the rows a look has moved are folded
+  // at the foot of it. A press on a row closes the menu; escape closes it after
+  // the list.
+  const reset = async () => {
+    await press('board')
+    await press('↺reset')
+  }
+  const openChanges = async () => {
+    await press('board')
+    await run(`const d = changes(); if (d) d.open = true; return 0`)
+    await settle()
+  }
+  const closeMenu = async () => {
+    await page.keyboard.press('Escape')
+    await settle()
+  }
   // The other way a button is activated. A chip reached with the keyboard fires
   // a bare click and no pointer sequence at all, which is the path that lost its
   // step: nothing banks on the way in, so the verb's own bank is the only one.
@@ -112,12 +130,12 @@ try {
   }
   // The rolls live behind the ▾ next to "random stack".
   const roll = async label => {
-    await press('▾')
+    await press('pick a kind of roll')
     await press(label)
   }
 
   const takesBack = async (name, act) => {
-    await press('reset')
+    await reset()
     const before = await look()
     await act()
     const moved = await apart(before, await look())
@@ -130,9 +148,9 @@ try {
     )
   }
 
-  await takesBack('a preset chip', () => press('vhs'))
+  await takesBack('a preset chip', () => press('burnthrough'))
   await takesBack('a preset chip reached from the keyboard', () =>
-    activate('spiral'),
+    activate('violet tears'),
   )
   await takesBack('random stack', () => press('random stack'))
   await takesBack('random preset', () => roll('◆random preset'))
@@ -143,15 +161,15 @@ try {
   // The reset is the one verb that can take the gate off the board, and it is
   // the one whose step back is worth most: it is what a session reaches for
   // after a detour it cannot see out of.
-  await press('reset')
+  await reset()
   const clean = await look()
-  await press('vhs')
+  await press('burnthrough')
   const dialed = await look()
   check(
     (await apart(clean, dialed)) > 0,
     'the chip a reset is meant to wipe moved nothing',
   )
-  await press('reset')
+  await reset()
   const wiped = await apart(dialed, await look())
   check(
     wiped > 0,
@@ -170,27 +188,22 @@ try {
   // mistake was gone — and the undo that followed took back whatever whole-look
   // verb came before it instead, which is worse than doing nothing.
   //
-  // Reached through the "this board" section, where the rows a look has moved
-  // are gathered: a stage's own rows are behind a fold, and which fold depends
-  // on the preset.
-  await press('reset')
-  await press('vhs')
+  // Reached through the board menu, where the rows a look has moved are
+  // gathered: a stage's own rows are behind a fold, and which fold depends on the
+  // preset.
+  await reset()
+  await press('burnthrough')
   const dialed2 = await look()
-  await run(`
-    const h = [...document.querySelectorAll('button')]
-      .find(b => (b.textContent ?? '').includes('this board'))
-    if (h?.getAttribute('aria-expanded') === 'false') h.click()
-    return 0
-  `)
-  await settle()
+  await openChanges()
   const rowReset = await run(`
-    const b = [...document.querySelectorAll('button')]
+    const b = [...(changes()?.querySelectorAll('button') ?? [])]
       .find(b => /^reset .+ to /.test(b.getAttribute('aria-label') ?? ''))
     b?.click()
     return b?.getAttribute('aria-label') ?? null
   `)
   await settle()
-  check(rowReset !== null, 'no row ↺ under "this board" after a preset')
+  check(rowReset !== null, 'no row ↺ in the board menu after a preset')
+  await closeMenu()
   const put = await apart(dialed2, await look())
   check(put === 1, `a row's ↺ moved ${put} controls, not 1 (${rowReset})`)
   await press('undo')
@@ -203,22 +216,12 @@ try {
   // on a track banks the board, and the drag is one step like any other. A real
   // mouse drag here, thumb to a quarter along, since the bank rides on the
   // pointer sequence rather than on the value events.
-  await press('reset')
-  await press('vhs')
+  await reset()
+  await press('burnthrough')
   const held = await look()
-  await run(`
-    const h = [...document.querySelectorAll('button')]
-      .find(b => (b.textContent ?? '').includes('this board'))
-    if (h?.getAttribute('aria-expanded') === 'false') h.click()
-    return 0
-  `)
-  await settle()
-  // Under the section's own header rather than the first range on the page,
-  // which can be the Modulation section's `amount` — a slider that is not a control row.
+  await openChanges()
   const thumb = await run(`
-    const h = [...document.querySelectorAll('h3 button')]
-      .find(b => (b.textContent ?? '').includes('this board'))
-    const el = h?.closest('h3')?.parentElement?.querySelector('input[type=range]')
+    const el = changes()?.querySelector('input[type=range]')
     if (!el) return null
     el.scrollIntoView({ block: 'center' })
     const r = el.getBoundingClientRect()
@@ -227,13 +230,14 @@ try {
     return { x: r.left + 7 + at * (r.width - 14), y: r.top + r.height / 2,
       to: r.left + 7 + 0.25 * (r.width - 14) }
   `)
-  check(thumb !== null, 'no range input under "this board" after a preset')
+  check(thumb !== null, 'no range input in the board menu after a preset')
   if (thumb !== null) {
     await page.mouse.move(thumb.x, thumb.y)
     await page.mouse.down()
     await page.mouse.move(thumb.to, thumb.y, { steps: 8 })
     await page.mouse.up()
     await settle()
+    await closeMenu()
     const dragged = await apart(held, await look())
     check(dragged === 1, `a drag moved ${dragged} controls, not 1`)
     await press('undo')
@@ -245,11 +249,11 @@ try {
   }
 
   // Retraceable in both directions, which is the whole claim the walk makes.
-  await press('reset')
+  await reset()
   const stock = await look()
-  await press('vhs')
+  await press('burnthrough')
   const one = await look()
-  await press('spiral')
+  await press('violet tears')
   const two = await look()
   await press('undo')
   check((await apart(one, await look())) === 0, 'one step back missed look 1')

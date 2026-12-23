@@ -40,12 +40,11 @@ export const useFilter = () => use(FilterContext)
 //
 // A bare `∿` in the text used to mean the mode, so a pasted glyph or a note
 // could carry it. That went with the glyph: nothing in the panel wears ∿ as a
-// state any more (the row's badge says `mod`, the Modulation section's count says `N mod`),
+// state any more (the row's badge says `mod`),
 // so a mark meaning "modulated" would have been a key to a legend that no
 // longer exists. "moving", "modulated", "motion" and "lfo" mean themselves here
 // for the same reason they always have — typing "lfo" has to find the help text
-// explaining what an LFO does. The Modulation section's count and the palette's "show what is
-// moving" are the mode, and both are buttons.
+// explaining what an LFO does. The palette's "show what is moving" is the mode.
 export const readFilter = (
   raw: string,
   moving: boolean,

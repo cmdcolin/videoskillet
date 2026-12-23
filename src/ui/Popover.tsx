@@ -77,6 +77,10 @@ export function Popover(props: {
   // mounted once, while hidden, and never mounts again.
   onOpen?: () => void
   align?: 'start' | 'end'
+  // Another element's anchor name to hang off instead of the trigger. For a menu
+  // opened from a row of another: Firefox reads a row's place without the
+  // translate its own menu sits at, which put the second one off the screen.
+  anchor?: string
 }) {
   const id = useId()
   const anchorName = `--pop-${id.replaceAll(/\W/g, '')}`
@@ -88,7 +92,7 @@ export function Popover(props: {
         id={id}
         popover="auto"
         className={cx(styles.menu, props.align === 'start' && styles.start)}
-        style={{ positionAnchor: anchorName }}
+        style={{ positionAnchor: props.anchor ?? anchorName }}
         onToggle={e => {
           if (e.newState === 'open') onOpen?.()
         }}

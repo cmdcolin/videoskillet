@@ -243,7 +243,7 @@ function SlotHead(props: {
   // The stages that will actually open right now. A branch with nothing patched
   // into it opens onto nothing, and a look carried in from a preset or a link
   // can hold a routing into one — so this is a live question, not a property of
-  // the table. Same guard as LookPopover's captions.
+  // the table. Same guard as ChangeList's captions.
   openStages: ReadonlySet<string>
   onOpenGroup: (stage: string, group: string) => void
   // Unfold the editor under the row this slot drives, so the jump lands on

@@ -62,7 +62,7 @@
   /* Firefox computes `auto` here and then does not anchor, so the browser's
      version is a coin flip on the engine. Off outright leaves one behaviour
      everywhere. Nothing in the panel grows on its own any more — the look's
-     rows live in a popover off the look bar (LookPopover) — so nothing needs
+     rows live in a popover off the look bar (ChangeList) — so nothing needs
      anchoring. */
   overflow-anchor: none;
   padding: 10px 14px;

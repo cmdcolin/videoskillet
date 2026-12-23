@@ -1048,7 +1048,7 @@ word:
 - [ ] **The live state of every control** becomes **the board**, which
       `LookBar.tsx` already uses ("put the whole board back to stock", "a link
       to the board on screen"). Rewrite "the look on screen" and "every control
-      this look moves off stock" in `LookBar.tsx` and `LookPopover.tsx`.
+      this look moves off stock" in `LookBar.tsx` and `ChangeList.tsx`.
 - [ ] **A stored set of settings**, built in or saved by the user, becomes a
       **preset**. `presets.ts` already names the built-in ones that way. Covers
       "saved looks", "bank the look" and "a rolled look".
@@ -1057,7 +1057,7 @@ word:
 - [ ] **Running prose** names the control and its value ("with strobe hold at
       5"), or says "these settings".
 - [ ] Sweep the help text, the user guide, `docs/` and `site/posts/`.
-- [ ] Rename identifiers separately, after the strings: `LookBar`, `LookPopover`
+- [ ] Rename identifiers separately, after the strings: `LookBar`, `ChangeList`
       and the `look:` frontmatter field in posts, which the site build reads.
 
 Words considered and set aside: **patch** already means signal routing here;

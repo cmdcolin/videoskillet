@@ -46,8 +46,8 @@ to click. Each box is a stage. Click one and its controls open underneath.
 The address bar holds every control, so the page's URL is always a link to the
 board on screen, and whoever opens it gets the same board. `ctrl+k` → "share
 this board" gives a shorter link to send. A clip opened from your own disk is
-not in the link. To pass one on, press **share** and record a video or save a
-still.
+not in the link. To pass one on, open the **board** menu, press **share** and
+record a video or save a still.
 
 ## Where next
 

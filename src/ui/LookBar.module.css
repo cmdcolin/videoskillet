@@ -62,39 +62,8 @@ button.btnOff {
   border-bottom-left-radius: 0;
 }
 
-/* Firefox's menulist widget chrome ignores .btn's padding and pads out to its
-   own native minimum — appearance: none drops that chrome so the box hugs
-   the selected option's text the way every other member of this row hugs
-   its label. The dropped chrome takes the browser's own arrow glyph with it,
-   so a small drawn one stands in for it: two 1px lines forming a chevron,
-   sized to add back less than the native arrow's own reserved width. */
-.morphSelect {
-  appearance: none;
-  padding-right: var(--space-xl);
-  background-image:
-    linear-gradient(45deg, transparent 50%, currentColor 50%),
-    linear-gradient(135deg, currentColor 50%, transparent 50%);
-  background-position:
-    calc(100% - 9px) 55%,
-    calc(100% - 5px) 55%;
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
-}
-
-/* The morph's slot, sized to the widest thing it can ever say rather than to
-   what it says now. The control swaps out under itself: a select reading
-   `morph: cut` through `morph: 30s`, and, while one travels, a button reading
-   `stop here`. Measured at 1352px, the slot was 94.6 with the select up and
-   73.2 the moment a morph started — 21px that came back on arrival, on a row
-   whose wrap this one is sitting at the end of. Same failure as the strip's
-   stepping chips, one layer out.
-
-   Measured differently, though: `--ring-ch` works there because `.chip` is
-   monospaced, and this row is the panel's proportional font, where a character
-   count is not a width. So every label the slot can carry is rendered into the
-   same grid cell, hidden — the cell is as wide as the widest of them, the
-   browser having measured the actual words, and a duration added to
-   `MORPH_SECONDS` widens the slot rather than starting the shift again. */
+/* The morph's cell in the board menu: the durations, and the stop button laid
+   over them while one travels. */
 /* CROSS_REPO_SYNC(morph-slot) */
 .morphSlot {
   position: relative;
@@ -104,34 +73,41 @@ button.btnOff {
   grid-area: 1 / 1;
 }
 /* CROSS_REPO_SYNC_END(morph-slot) */
-.morphSizer {
-  composes: btn morphSelect;
+.morphHidden {
   visibility: hidden;
 }
-/* The sizers alone decide the box, and the live control is stretched over the
-   cell they made. Left in the flow it would have been one more thing the cell
-   had to fit, and a `select` is the one member of this row whose width is not
-   its label: both browsers size a menulist to its *widest* option whatever is
-   selected — which is why stepping the durations never moved anything, and why
-   the select sat 0.45px (Chrome) wider than the sizers agree on. Filling the
-   cell instead, Chrome holds 94.55 and Firefox 94.57 through every label and
-   through the swap. */
-.morphSlot > select,
-.morphSlot > button {
-  position: absolute;
-  inset: 0;
+.morphRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-xs) var(--space-md) var(--space-xs) 27px;
 }
-
-/* A morph in flight, in the select's own slot — same box, same border weight,
-   and `stop here` is one of the labels the slot above is sized to, so the row
-   neither shifts nor grows a line when one starts. It wears the accent
-   outright rather than the select's accent-when-armed, because this one is not
-   a setting that happens to be on: it is a thing happening right now. */
 .flight {
-  position: relative;
-  overflow: hidden;
+  min-height: 0;
   border-color: var(--accent);
   color: var(--accent);
+}
+
+/* The board button keeps one width through its caret, a save's ✓ or ✕ and the
+   fill a morph sweeps across it. */
+.board {
+  position: relative;
+  overflow: hidden;
+}
+.boardMark {
+  position: relative;
+  width: 0.7em;
+  text-align: center;
+}
+/* A save asked for with nobody signed in, and one the server refused. */
+button.boardWarn {
+  border-color: #7f7f50;
+  color: #c9c98a;
+}
+button.boardFailed {
+  border-color: #a05050;
+  color: #d08a8a;
 }
 /* Swept by transform rather than width: a scale is composited, so eighteen
    hundred frames of it never touch layout. Faint on purpose — it is a readout

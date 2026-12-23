@@ -1,13 +1,29 @@
-/* The trigger wears the look bar's own button. */
-.trigger {
-  composes: btn from './LookBar.module.css';
+/* Folded until asked for: the list runs to a screenful under most presets, and
+   the rows above it are what the menu is usually opened for. */
+.fold {
+  border-top: 1px solid var(--border-faint);
+  padding-top: var(--space-2xs);
+}
+.summary {
+  justify-content: flex-start;
+  gap: var(--space-md);
+  cursor: pointer;
+}
+.summary::before {
+  content: '▸';
+  width: 13px;
+  text-align: center;
+  color: var(--fg3);
+}
+.fold[open] > .summary::before {
+  content: '▾';
 }
 
 /* The list, sized like a panel section so the rows lay out as they do there.
    Its own scroller: a long look scrolls here instead of growing anything. */
 .body {
   width: 304px;
-  max-height: 70vh;
+  max-height: max(120px, calc(100vh - 300px));
   overflow-y: auto;
   overflow-x: hidden;
   padding: 0 var(--space-sm) var(--space-xs);
@@ -29,10 +45,4 @@
 }
 button.from:hover {
   color: var(--accent);
-}
-
-.empty {
-  margin: var(--space-sm) 0;
-  font-size: var(--fs-sm);
-  color: var(--fg3);
 }

@@ -30,7 +30,8 @@ and reads `sign in`), and the ⌘K row says why. (Since 2026-09-16 the library
 button reads `save` in every state, and the account sits in a control beside it,
 so the refusal still turns that button amber under a label that no longer
 changes. Splitting them was a legibility fix, and it leaves this decision as it
-is.)
+is. The library is now a row of the board menu, and the refusal turns the board
+button amber.)
 
 The alternative — local-first with the cloud as a mirror — was considered and
 declined. It is friendlier in the moment and it is what ytshuffle2 does, but it

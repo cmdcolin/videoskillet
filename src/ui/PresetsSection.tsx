@@ -26,7 +26,7 @@ import { useRecentPresets } from './useRecentPresets'
 
 import type { Controls } from '../core/controls'
 import type { PresetDef, PresetWeights } from './presets'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 
 const PRESET_GROUPS = groupPresets(PRESETS)
 
@@ -50,8 +50,8 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
         fault or twenty for a whole-board effect, spread across every stage of
         the chain, because that is what it takes to recreate a particular signal
         fault or device. The line under the presets says what the one you picked
-        does. “changes” in the bar above then lists every control it moved as a
-        live row you can drag.
+        does. The “board” menu above then lists every control it moved as a live
+        row you can drag.
       </p>
       <p className={ui.helpText}>
         The favourite button under the presets keeps the one you picked in a row
@@ -348,7 +348,7 @@ function PresetCatalog(props: {
       : props.active
         ? props.active.blurb
         : props.lastPreset === null
-          ? hintDismissed
+          ? !props.showAll || hintDismissed
             ? `a bank of controls at once — ${click} one`
             : ''
           : `modified from "${presetLabelFor(props.lastPreset)}"`
@@ -368,7 +368,7 @@ function PresetCatalog(props: {
 
   return (
     <>
-      {hintDismissed ? null : (
+      {hintDismissed || !props.showAll ? null : (
         <div className={cx(ui.hint, ui.dismissHint)}>
           <span className={ui.hintIcon}>
             <BulbIcon />
@@ -503,7 +503,6 @@ export function PresetsSection(props: {
   onMixStart: () => void
   onMix: (name: string, w: number) => void
   onOpenDemo: (query: string) => void
-  saved: ReactNode
 }) {
   const [showHelp, setShowHelp] = useState(false)
   const [showDemos, setShowDemos] = useState(false)
@@ -524,10 +523,9 @@ export function PresetsSection(props: {
               ? undefined
               : `from "${presetLabelFor(props.lastPreset)}"`
         }
-        help={({ open }) => (
-          <>
-            {props.saved}
-            {showAll && open ? (
+        help={({ open }) =>
+          showAll && open ? (
+            <>
               <button
                 className={styles.headerBtn}
                 title="fold the catalog back to your shortlist"
@@ -535,15 +533,13 @@ export function PresetsSection(props: {
               >
                 show less
               </button>
-            ) : null}
-            <button
-              className={styles.headerBtn}
-              title="whole boards from the gallery, sources included"
-              onClick={() => setShowDemos(true)}
-            >
-              demos
-            </button>
-            {showAll && open ? (
+              <button
+                className={styles.headerBtn}
+                title="whole boards from the gallery, sources included"
+                onClick={() => setShowDemos(true)}
+              >
+                demos
+              </button>
               <button
                 className={styles.helpBtn}
                 title="what are presets?"
@@ -551,9 +547,9 @@ export function PresetsSection(props: {
               >
                 ?
               </button>
-            ) : null}
-          </>
-        )}
+            </>
+          ) : null
+        }
       >
         <div ref={bodyRef}>
           {showAll ? (

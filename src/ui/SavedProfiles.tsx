@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 
 import { cx } from './cx'
 import { Popover } from './Popover'
+import menu from './Popover.module.css'
 import {
   PROFILE_NAME_MAX,
   PROFILE_SLOTS,
@@ -13,21 +14,16 @@ import { useFlash } from './useFlash'
 import { libraryErrorText } from './useSavedProfiles'
 
 import type { SavedProfile } from './profileModel'
-import type {
-  CloudStatus,
-  LibraryError,
-  ProfileFlash,
-} from './useSavedProfiles'
+import type { CloudStatus, LibraryError } from './useSavedProfiles'
 
-// The profile library: a button in the Presets header, beside `all`. A synth's
+// The profile library: a row of the board menu that opens onto the list. A synth's
 // save and recall: presets are the app's catalog, and this list is yours.
 //
-// The button says `save` in every state. `Account` in the masthead holds the
-// sign-in, and this popover offers one too, because a save needs somewhere to go.
-//
-// A popover keeps it out of the panel's height: saving takes two seconds and
-// recall is a list you open.
+// `Account` in the masthead holds the sign-in, and this pane offers one too,
+// because a save needs somewhere to go. The board button reports how a save went.
 export function SavedProfiles(props: {
+  // Where the pane opens: the board button, over the menu that opened it.
+  anchor: string
   profiles: readonly SavedProfile[]
   // What the name box offers when you type nothing: the name of the profile this
   // session is working in, or the board's own preset name, with a counter if that
@@ -45,10 +41,6 @@ export function SavedProfiles(props: {
   // Resolves false when the clipboard refused the write, so the ✓ below stands
   // for something that happened rather than for something that was attempted.
   onCopyLink: (profile: SavedProfile) => Promise<boolean>
-  // What just happened to a save, for a beat. Shown on the button, because two of
-  // the three ways to save leave this menu shut — so this is the only surface
-  // that can answer them.
-  flash: ProfileFlash | null
   // Whether the library can be written to at all. Saving is a signed-in act —
   // Firestore is the only store — so `status` decides whether this menu shows a
   // name box or a sign-in button.
@@ -96,6 +88,7 @@ export function SavedProfiles(props: {
 
   return (
     <Popover
+      anchor={props.anchor}
       // Caret straight in the name box, so opening the menu and typing a name is
       // one gesture. Not on a touch screen: there the keyboard would come up over
       // the list every time somebody opened this to *recall* something, which is
@@ -113,12 +106,7 @@ export function SavedProfiles(props: {
       }}
       trigger={attrs => (
         <button
-          className={cx(
-            styles.trigger,
-            props.flash?.kind === 'saved' && styles.justSaved,
-            props.flash?.kind === 'needs-auth' && styles.needsAuth,
-            props.flash?.kind === 'failed' && styles.failed,
-          )}
+          className={menu.menuItem}
           popoverTarget={attrs.popoverTarget}
           style={attrs.style}
           title={
@@ -127,11 +115,11 @@ export function SavedProfiles(props: {
               : 'the presets you keep under a name — an account holds the list, so this opens onto what an account is for'
           }
         >
-          {/* A glyph, never the name, so the header beside it does not shift
-              on every save. */}
-          save
-          {props.flash?.kind === 'saved' ? ' ✓' : ''}
-          {props.flash?.kind === 'failed' ? ' ✕' : ''}
+          <span className={menu.menuLabel}>
+            <span className={menu.menuIcon}>☆</span>
+            saved presets
+          </span>
+          <span className={menu.menuHint}>▸</span>
         </button>
       )}
     >
