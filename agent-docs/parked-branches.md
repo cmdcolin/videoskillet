@@ -41,13 +41,6 @@ branch lands or goes, and this file with the last one.
 
 ## Superseded
 
-- **`resume-new-session`**: landed 2026-12-23, in bender as well.
-- **`cam-design`** (2026-11-29, one commit): a restyle of the `/cam/` controls
-  into five shared parts, with sliders drawn as bars that fill. The stylesheet
-  has changed 28 times since and the owner does not remember it. Drop it.
-- **`scramble-vslip`**: landed as `1f00d69a`.
-- **`scramble-handoff`**: the frame slip it asks for is `1f00d69a`, and its
-  other open item is in `docs/IDEAS.md` › Scrambler follow-ons.
-- **`render-b`**: `scripts/render` has `--b`.
-- **`spike-shell`** and **`desktop-rust-outputs`**: spikes for the shell now in
-  `scripts/desktop`.
+- **`spike-shell`**: a spike for the shell now in `scripts/desktop`. Its
+  worktree holds an untracked copy of the NDI SDK in `scripts/shell-spike/.ndi`,
+  so move that somewhere before removing it.
