@@ -1062,6 +1062,27 @@ export const PRESETS: PresetDef[] = [
     ],
   },
   {
+    name: 'tornPaper',
+    displayName: 'torn paper',
+    group: 'Feedback loops',
+    blurb:
+      "A deck's dropout patcher firing on the highlights, inside a mixer loop that comes back inverted and 24 lines lower on every lap. The bright parts of the picture rip into black and white bands with ragged coloured edges, and the dark parts stay whole.",
+    patch: {
+      misfireMode: 1,
+      misfireLevelIre: 60,
+      cfbMix: 0.9,
+      cfbGain: -1.05,
+      cfbLines: 24,
+      cfbKey: 0.7,
+      cfbDelayUs: 0.279,
+      cfbGenlock: 1,
+      noiseIre: 2,
+      agc: 1,
+      chromaGain: 1.8,
+      crtSat: 1.4,
+    },
+  },
+  {
     name: 'diodeTrails',
     displayName: 'diode trails',
     group: 'Feedback loops',
@@ -4918,6 +4939,56 @@ export const PRESETS: PresetDef[] = [
       headSwitchShiftUs: 0.8,
       headSwitchNoise: 0.4,
     },
+  },
+  {
+    name: 'flowingGrain',
+    displayName: 'flowing grain',
+    group: 'Tape wear',
+    blurb:
+      "A deck's dropout patcher firing on anything bright. It holds the last good line and plays it over and over, a little off to one side each time, so bright areas turn into rippling coloured grain that flows around the subject.",
+    patch: {
+      misfireMode: 1,
+      misfireLevelIre: 55,
+      noiseIre: 3,
+      chromaGain: 1.8,
+      crtSat: 1.3,
+    },
+  },
+  {
+    name: 'tornToTheOutline',
+    displayName: 'torn to the outline',
+    group: 'Tape wear',
+    blurb:
+      "A timebase corrector that takes the edge of the subject for sync, so every scan line starts from the outline and the picture rips along it. The deck's dropout patcher fires on the highlights and fills them with old lines.",
+    patch: {
+      relockPull: 0.5,
+      misfireMode: 1,
+      misfireLevelIre: 60,
+      misfireNoiseIre: 20,
+      noiseIre: 4,
+      chromaGain: 1.6,
+      crtSat: 1.3,
+    },
+  },
+  {
+    name: 'shatterOnTheKick',
+    displayName: 'shatter on the kick',
+    group: 'Tape wear',
+    blurb:
+      "Each kick sets off a deck's dropout patcher and its timebase corrector together. The picture breaks into rippling old lines from the shadows up, tears sideways, and pulls itself back together before the next one. Pick a sound at ♪ above the presets.",
+    patch: {
+      misfireMode: 2,
+      misfireLevelIre: 0,
+      misfireNoiseIre: 10,
+      misfireWanderUs: 4,
+      noiseIre: 3,
+      chromaGain: 1.8,
+      crtSat: 1.3,
+    },
+    mod: [
+      { target: 'misfireLevelIre', source: 'hit', rateHz: 1, depth: 0.6 },
+      { target: 'relockPull', source: 'hit', rateHz: 1, depth: 0.6 },
+    ],
   },
   {
     name: 'tintInASlowHand',

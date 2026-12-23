@@ -398,6 +398,14 @@
 412 deskPedalKHz step=10 default=90
 413 deskFader step=0.01 default=1
 414 deskPedalFlip step=1 default=0 choices=normal|upside down
+415 misfireMode step=1 default=0 choices=dropouts only|bright picture|dark picture
+416 misfireLevelIre step=1 default=55
+417 misfireNoiseIre step=1 default=15
+418 misfireDashUs step=0.1 default=1.7
+419 misfireWanderUs step=0.1 default=2.8
+420 relockPull step=0.01 default=0
+421 relockLevelIre step=1 default=40
+422 relockNoiseIre step=0.5 default=6
 
 # ?mod= sources, by name
 sine

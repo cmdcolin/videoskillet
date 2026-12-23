@@ -516,6 +516,24 @@ the limits it was left with:
 - **A kick on the line loop's delay.** At 24 ns the set lost its colour on some
   kicks, and the beat was no clearer.
 
+## Boxes that misfire
+
+`relock.wgsl` and `misfire.wgsl` came from comparing the looks people liked with
+the ones they did not. On one portrait frame, the average step between
+neighbouring pixels was 0.5 to 0.9 for the audio mixer's presets, 1.1 for the
+clean clip, and 2 to 33 for the looks that landed. Those looks switch hard
+between two signals at full bandwidth, along the outline of the picture. Left
+out:
+
+- **A fixed slant in place of tape wander.** Held lines then run in ruler
+  straight diagonals, which read as digital pixel sorting.
+- **The patcher in an inverted loop that lands on the same lines.** The whole
+  frame flickers, by 8 levels in 255 a frame. Landing 24 lines lower brings that
+  to 3 and stacks the laps into bands.
+- **Grain that never stops, with a kick on the edge lock.** The grain moves as
+  much between kicks as on them (1.1 to 1.6). Resting whole and firing the
+  patcher on the kick gave 2.5 to 3.6.
+
 ## The satellite dish
 
 `dish.wgsl` sends the program bus over an FM link. Three things were tried with

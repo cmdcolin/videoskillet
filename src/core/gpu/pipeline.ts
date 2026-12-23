@@ -110,10 +110,12 @@ import lineAnalyzeSrc from './shaders/line_analyze.wgsl?raw'
 import lineLoopSrc from './shaders/line_loop.wgsl?raw'
 import lineLoopInSrc from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOutSrc from './shaders/line_loop_out.wgsl?raw'
+import misfireSrc from './shaders/misfire.wgsl?raw'
 import mixBSrc from './shaders/mix_b.wgsl?raw'
 import osdSrc from './shaders/osd.wgsl?raw'
 import osdSyncSrc from './shaders/osd_sync.wgsl?raw'
 import presentSrc from './shaders/present.wgsl?raw'
+import relockSrc from './shaders/relock.wgsl?raw'
 import storePrevSrc from './shaders/store_prev.wgsl?raw'
 import syncSrc from './shaders/sync.wgsl?raw'
 import syncMeasureSrc from './shaders/sync_measure.wgsl?raw'
@@ -273,6 +275,8 @@ const COMPUTE_SHADERS = [
   ['channel', channelSrc],
   ['timebase', timebaseSrc],
   ['cable', cableSrc],
+  ['relock', relockSrc],
+  ['misfire', misfireSrc],
   ['line_loop_in', lineLoopInSrc],
   ['line_loop', lineLoopSrc],
   ['line_loop_out', lineLoopOutSrc],
@@ -681,6 +685,8 @@ export class Engine implements EngineApi {
   private fbCompositePass: Pass
   private storePrevPass: Pass
   private cablePass: Pass
+  private relockPass: Pass
+  private misfirePass: Pass
   private deskSlowPass: Pass
   private dishPass: Pass
   private deskPass: Pass
@@ -943,6 +949,8 @@ export class Engine implements EngineApi {
     const channelPl = compute('channel')
     const timebasePl = compute('timebase')
     const cablePl = compute('cable')
+    const relockPl = compute('relock')
+    const misfirePl = compute('misfire')
     const lineLoopInPl = compute('line_loop_in')
     const lineLoopPl = compute('line_loop')
     const lineLoopOutPl = compute('line_loop_out')
@@ -1314,8 +1322,31 @@ export class Engine implements EngineApi {
     ]
     const lineLoopOn = () => c.lineLoopGain !== 0
     this.postPasses = [
-      // The deck's one-line colour delay patched back into itself, on what
-      // comes off the last dub.
+      // The deck's timebase corrector and dropout compensator, on what comes
+      // off the last dub. Each reads a copy in compB.
+      pass(
+        'relock',
+        relockPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+        ],
+        perRow,
+        () => c.relockPull !== 0,
+      ),
+      pass(
+        'misfire',
+        misfirePl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+        ],
+        [Math.ceil(ACTIVE_WIDTH / 64), 1],
+        () => c.misfireMode !== 0,
+      ),
+      // The deck's one-line colour delay patched back into itself.
       pass(
         'lineLoopIn',
         lineLoopInPl,
@@ -1552,6 +1583,8 @@ export class Engine implements EngineApi {
     ]
     this.storePrevPass = byLabel(this.postPasses, 'storePrev')
     this.cablePass = byLabel(this.postPasses, 'cable')
+    this.relockPass = byLabel(this.postPasses, 'relock')
+    this.misfirePass = byLabel(this.postPasses, 'misfire')
     this.deskSlowPass = byLabel(this.postPasses, 'deskSlow')
     this.dishPass = byLabel(this.postPasses, 'dish')
     this.deskPass = byLabel(this.postPasses, 'desk')
@@ -3445,7 +3478,9 @@ export class Engine implements EngineApi {
         enc.copyBufferToBuffer(this.compPrev, 0, this.prevSnap, 0, N * 4)
       }
       if (
-        (p === this.cablePass ||
+        (p === this.relockPass ||
+          p === this.misfirePass ||
+          p === this.cablePass ||
           p === this.deskSlowPass ||
           p === this.dishPass) &&
         live(p)

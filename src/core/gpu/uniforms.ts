@@ -20,6 +20,7 @@ import { demodReach } from '../signal/filters'
 import { keyMiss } from '../signal/keyreceiver'
 import { lineLoopValues } from '../signal/lineloop'
 import { COIL_BEAT } from '../signal/magnet'
+import { misfireValues } from '../signal/misfire'
 import { valueNoise } from '../signal/noise'
 import { cochannelAgc } from '../signal/rfstate'
 
@@ -344,6 +345,16 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     enhSlice: c.enhSliceIre,
     enhLoopGain: c.enhLoopGain,
     enhLoopHold: Math.exp(-1 / (c.enhLoopUs * 1e-6 * SAMPLE_RATE)),
+    ...misfireValues({
+      mode: c.misfireMode,
+      levelIre: c.misfireLevelIre,
+      noiseIre: c.misfireNoiseIre,
+      dashUs: c.misfireDashUs,
+      wanderUs: c.misfireWanderUs,
+      pull: c.relockPull,
+      edgeIre: c.relockLevelIre,
+      edgeNoiseIre: c.relockNoiseIre,
+    }),
     ...lineLoopValues({
       gain: c.lineLoopGain,
       feed: c.lineLoopFeed,

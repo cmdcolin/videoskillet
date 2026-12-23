@@ -194,6 +194,15 @@ export const DEFAULT_CONTROLS = {
   enhSliceIre: -20, // regenerator slice level
   enhLoopGain: 0, // output fed back around both stages (0 = loop open)
   enhLoopUs: 2, // time constant of the capacitor in the feedback path
+  // the deck's output boxes taking the picture for a fault
+  misfireMode: 0, // dropout compensator firing on: 0 dropouts only, 1 bright picture, 2 dark
+  misfireLevelIre: 55, // where its detector trips
+  misfireNoiseIre: 15, // noise on the detector
+  misfireDashUs: 1.7, // how long the detector stays tripped
+  misfireWanderUs: 2.8, // tape wander against its delay line
+  relockPull: 0, // timebase corrector locking to an edge in the picture, 1 = all the way
+  relockLevelIre: 40, // the brightness it takes for an edge
+  relockNoiseIre: 6,
   // the deck's one-line colour delay, patched back into itself
   lineLoopGain: 0, // what comes back each line: 0 out of circuit, 1 the edge of running away
   lineLoopFeed: 0.1, // how much of the picture's own colour goes in

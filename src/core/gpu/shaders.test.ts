@@ -37,10 +37,12 @@ import lineAnalyze from './shaders/line_analyze.wgsl?raw'
 import lineLoop from './shaders/line_loop.wgsl?raw'
 import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
+import misfire from './shaders/misfire.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
 import osd from './shaders/osd.wgsl?raw'
 import osdSync from './shaders/osd_sync.wgsl?raw'
 import present from './shaders/present.wgsl?raw'
+import relock from './shaders/relock.wgsl?raw'
 import rescale from './shaders/rescale.wgsl?raw'
 import storePrev from './shaders/store_prev.wgsl?raw'
 import sync from './shaders/sync.wgsl?raw'
@@ -83,6 +85,8 @@ const SHADERS: Record<string, string> = {
   grain_bake: grainBake,
   line_analyze: lineAnalyze,
   line_loop: lineLoop,
+  misfire,
+  relock,
   line_loop_in: lineLoopIn,
   line_loop_out: lineLoopOut,
   mix_b: mixB,

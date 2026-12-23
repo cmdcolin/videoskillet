@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [relock] → [misfire] → [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -119,6 +119,15 @@ An effect belongs in the stage that physically causes it. `enhancer` is an
 outboard box between the deck and the set — it runs after the last dub
 generation and before anything measures sync, so the pulses it stamps are the
 pulses the receiver has to lock to.
+
+`relock` and `misfire` are two boxes on the deck's output that take the picture
+for a fault. `relock` is a timebase corrector that starts each line at an edge
+in the picture, with a thread a line. `misfire` is a dropout compensator that
+fires on bright or dark picture and holds the last good line. The tape's wander
+against its delay line is the same along a whole line, so each thread follows
+one column of the delay line down the frame. Both read a copy in `compB`, and
+both run ahead of the frame store, so a mixer loop goes through them again on
+every lap.
 
 `lineLoop` is a deck's one-line colour delay patched back into itself. Each line
 needs the one before it, so one workgroup walks the frame with a lane to a

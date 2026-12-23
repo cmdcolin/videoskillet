@@ -8,7 +8,7 @@ clamped, not refused.
 Modulation sources for #mod=: sine, triangle, walk, smooth, hold, lorenz, level, hit, trig, pull, ring, climb.
 Up to 8 routings, rate 0.02..10 Hz, depth 0..1.
 
-Presets for #preset=: clean, vhs, protectedTape, wornTape, pictureSearch, stuckTape, trackingBand, servoHunt, hueRidesTheLight, overDeviatedWhite, oneLineBack, broadcast, mistunedRf, fringeReception, ignitionStorm, deadChannel, dimmerHash, scrambledChannel, gatedScramble, turboSyncLoss, almostDecoded, ssavi, triModeScrambler, crookedBox, driftingBox, looseBox, earlyBox, boxInALoop, sixDbBox, sineWaveScrambler, keyedSsavi, lineDelay, oakSigma, videoCipher, bootlegFight, marbledChannel, verticalHoldGone, bentScan, supplyChaos, fullCollapse, bassSmack, lineNineteen, collapsedAxes, diodeTrails, mixerLoop, strobeTrails, keyLoop, paperDolls, fbBloom, woundSpiral, shadowLadder, ladderClimb, subcarrierSiren, huntingServos, meltdown, zoomBloom, aimedAHairOff, turnedAHair, theIrisHoldsTheEdge, tunnelOut, spiral, subcarrierComb, ringLoop, ringLadder, ringStorm, ringOnTheBeat, invertedRungs, flipChain, ringInTheHighlights, ringInTheShadows, warpInTheHighlights, warpInTheShadows, rungsInTheLight, ringingInTheHighlights, chasingItsOwnColour, carvedByTheLivePicture, burnthrough, theHoleTheSubjectKeeps, itOnlyEatsTheRed, theFaceStaysOutOfIt, theWrongClock, clockAndCrystal, livingCells, colourInTheDark, greyUnderTheColour, noColourToTrade, theLightIsALapBehind, lightBecomesHue, theSecondCrystal, keyedOnWhatItMade, layeredByBrightness, intermodLoop, whereTheProductsLand, shearedAndStacked, servoWarp, bothLoops, runaway, syncInTheLoop, lorenzLoop, strobeBloom, beamBendsItsOwnScan, flagOnEveryLap, colourKeepsWalking, shearedEveryGeneration, encoderWiredBackwards, wheelBehindTheSubject, handOnTheChassis, colourWalksOffTheEdges, colourInPieces, shadowsHalfDecoded, negativeZebra, acidZebra, zebraOnAndOff, violetTears, warmTornShadows, swimmingRainbow, swayingInTheDark, crushedSyncInTheDark, tornCircleInTheDark, diamondTearInTheDark, heldGhostsInTheDark, cleanDissolve, dirtyMix, ringMix, outOfVolts, pauseFight, relayMidFrame, leakingFader, genlockLosesGrip, pirateFeed, negativeDrifter, shadowPuppets, neonLace, houseDeckHeld, differenceKey, greenScreen, matteFlood, keySweep, extrudedRibbons, keyOffADub, keyIntoTheLoop, zebraTrails, ghostOutlines, wipeFight, negative, signalAndGroundSwapped, sVideoMiswire, onlyTheChromaPin, crossedLeads, halfSeatedPlugs, mirroredLead, inRelief, noTerminator, daisyChained, looseConnector, bentEnhancer, contourLines, crushedContours, pouredColour, silkscreen, falseColour, tornBands, tornCircle, jitteryRingMod, slowSwim, crushedSync, lostOnTheBeat, blockColour, litAtTheEdges, contoursOnContours, ringPlaid, twoMultipliers, punchIn, rainbowStorm, neonTube, strobedTube, roundTube, burnedIn, degauss, greenTerminal, radarTube, noseAgainstTheGlass, bentDetailer, throughAnAudioMixer, mixerFeedback, pedalOnTheSend, kickOnTheNextChannel, kickInTheFeedback, mirrorPedal, negativeMirror, runningColour, mistunedDish, driftingSatellite, kickOnTheDish, dishInTheLoop, latchedEnhancer, latchedCameraLoop, howlroundLoom, falseSync, paperclipChroma, blackRestore, magnetised, misconverged, transmissionFault, nightMonitor, everyColourButOne, pastTheYoke, arcStorm, railSlam, chromaRails, outOfHeadroom, soundAtTheRails, lightThatStays, servicePosition, foldover, powerOff, powerOn, knockedSet, handOnTheEars, lightning, plugJiggle, channelChange, splitPhase, potMixer, partsDrawer, wiggledPlugs, threeServos, cometTails, nightTube, hairOffTheCrystal, clampInThePicture, colourAStepRight, aimedAtTheVcr, oneHeadPacked, tapeIn, tintInASlowHand, overmodulatedChyron, bentFontRom, scrambledCharacterRom, thePictureInTheType, scrambledIdent, typeEcho, fontCrawl, heldRaster, pageShuffle, wanderingInset.
+Presets for #preset=: clean, vhs, protectedTape, wornTape, pictureSearch, stuckTape, trackingBand, servoHunt, hueRidesTheLight, overDeviatedWhite, oneLineBack, broadcast, mistunedRf, fringeReception, ignitionStorm, deadChannel, dimmerHash, scrambledChannel, gatedScramble, turboSyncLoss, almostDecoded, ssavi, triModeScrambler, crookedBox, driftingBox, looseBox, earlyBox, boxInALoop, sixDbBox, sineWaveScrambler, keyedSsavi, lineDelay, oakSigma, videoCipher, bootlegFight, marbledChannel, verticalHoldGone, bentScan, supplyChaos, fullCollapse, bassSmack, lineNineteen, collapsedAxes, tornPaper, diodeTrails, mixerLoop, strobeTrails, keyLoop, paperDolls, fbBloom, woundSpiral, shadowLadder, ladderClimb, subcarrierSiren, huntingServos, meltdown, zoomBloom, aimedAHairOff, turnedAHair, theIrisHoldsTheEdge, tunnelOut, spiral, subcarrierComb, ringLoop, ringLadder, ringStorm, ringOnTheBeat, invertedRungs, flipChain, ringInTheHighlights, ringInTheShadows, warpInTheHighlights, warpInTheShadows, rungsInTheLight, ringingInTheHighlights, chasingItsOwnColour, carvedByTheLivePicture, burnthrough, theHoleTheSubjectKeeps, itOnlyEatsTheRed, theFaceStaysOutOfIt, theWrongClock, clockAndCrystal, livingCells, colourInTheDark, greyUnderTheColour, noColourToTrade, theLightIsALapBehind, lightBecomesHue, theSecondCrystal, keyedOnWhatItMade, layeredByBrightness, intermodLoop, whereTheProductsLand, shearedAndStacked, servoWarp, bothLoops, runaway, syncInTheLoop, lorenzLoop, strobeBloom, beamBendsItsOwnScan, flagOnEveryLap, colourKeepsWalking, shearedEveryGeneration, encoderWiredBackwards, wheelBehindTheSubject, handOnTheChassis, colourWalksOffTheEdges, colourInPieces, shadowsHalfDecoded, negativeZebra, acidZebra, zebraOnAndOff, violetTears, warmTornShadows, swimmingRainbow, swayingInTheDark, crushedSyncInTheDark, tornCircleInTheDark, diamondTearInTheDark, heldGhostsInTheDark, cleanDissolve, dirtyMix, ringMix, outOfVolts, pauseFight, relayMidFrame, leakingFader, genlockLosesGrip, pirateFeed, negativeDrifter, shadowPuppets, neonLace, houseDeckHeld, differenceKey, greenScreen, matteFlood, keySweep, extrudedRibbons, keyOffADub, keyIntoTheLoop, zebraTrails, ghostOutlines, wipeFight, negative, signalAndGroundSwapped, sVideoMiswire, onlyTheChromaPin, crossedLeads, halfSeatedPlugs, mirroredLead, inRelief, noTerminator, daisyChained, looseConnector, bentEnhancer, contourLines, crushedContours, pouredColour, silkscreen, falseColour, tornBands, tornCircle, jitteryRingMod, slowSwim, crushedSync, lostOnTheBeat, blockColour, litAtTheEdges, contoursOnContours, ringPlaid, twoMultipliers, punchIn, rainbowStorm, neonTube, strobedTube, roundTube, burnedIn, degauss, greenTerminal, radarTube, noseAgainstTheGlass, bentDetailer, throughAnAudioMixer, mixerFeedback, pedalOnTheSend, kickOnTheNextChannel, kickInTheFeedback, mirrorPedal, negativeMirror, runningColour, mistunedDish, driftingSatellite, kickOnTheDish, dishInTheLoop, latchedEnhancer, latchedCameraLoop, howlroundLoom, falseSync, paperclipChroma, blackRestore, magnetised, misconverged, transmissionFault, nightMonitor, everyColourButOne, pastTheYoke, arcStorm, railSlam, chromaRails, outOfHeadroom, soundAtTheRails, lightThatStays, servicePosition, foldover, powerOff, powerOn, knockedSet, handOnTheEars, lightning, plugJiggle, channelChange, splitPhase, potMixer, partsDrawer, wiggledPlugs, threeServos, cometTails, nightTube, hairOffTheCrystal, clampInThePicture, colourAStepRight, aimedAtTheVcr, oneHeadPacked, tapeIn, flowingGrain, tornToTheOutline, shatterOnTheKick, tintInASlowHand, overmodulatedChyron, bentFontRom, scrambledCharacterRom, thePictureInTheType, scrambledIdent, typeEcho, fontCrawl, heldRaster, pageShuffle, wanderingInset.
 
 ## Signal (source A)
 
@@ -989,6 +989,40 @@ dropoutLenUs  (dropout len)
 dubGens  (dub generations)
   1..4 step 1 x  default 1
   Runs the tape/channel stage this many times over: a copy of a copy. Each generation adds its own noise, dropouts and timebase wander on top of the last. The scrambler and the faults on the cable into the set act once, on the copy the set plays back.
+
+## Misfiring deck
+
+misfireMode  (patch fires on)
+  0=dropouts only 1=bright picture 2=dark picture  default 0
+  A deck patches a dropout by playing the line above from a delay line. This sets its detector wrong, so it fires on ordinary picture: on anything bright, or on anything dark. The last good line is held for as long as it stays tripped, so those areas fill with rippling old lines and the rest stays as it was.
+
+misfireLevelIre  (patch level)
+  0..110 step 1 IRE  default 55
+  The brightness the detector trips at. Set it just below the brightness of the background and the subject stays whole.
+
+misfireNoiseIre  (patch noise)
+  0..60 step 1 IRE  default 15
+  Noise on the detector. More of it lets new picture in more often, so the held lines break into shorter pieces and the edge of the area turns ragged.
+
+misfireDashUs  (patch length)
+  0.1..12 step 0.1 µs  default 1.7
+  How long the detector stays tripped once it fires. Short makes flecks, long makes streaks.
+
+misfireWanderUs  (patch wander)
+  0..12 step 0.1 µs  default 2.8
+  How far the tape and the delay line disagree about where a line starts. It bends the held lines into ripples and turns their colours. At 0 they hang straight down.
+
+relockPull  (edge lock)
+  0..1 step 0.01 x  default 0
+  A timebase corrector restarts each line at its sync pulse to steady the picture. This one takes the first edge in the picture for sync, so the lines tear along the outline of the subject. At 1 the outline is pulled into a straight line.
+
+relockLevelIre  (edge level)
+  0..110 step 1 IRE  default 40
+  The brightness that counts as an edge.
+
+relockNoiseIre  (edge noise)
+  0..40 step 0.5 IRE  default 6
+  Noise on the corrector, which makes it pick a different edge from line to line.
 
 ## RF / Tuner
 

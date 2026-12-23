@@ -69,6 +69,7 @@ import {
 } from '../signal/lineloop'
 import { DOWN_PER_SAMPLE } from '../signal/linestate'
 import { MASK_H, MASK_W } from '../signal/magnet'
+import { RELOCK_HOME } from '../signal/misfire'
 import { OSD_TRACKING } from '../signal/osdstate'
 import { MIX_POT_OHMS, POT_LOAD_OHMS, POT_OHMS } from '../signal/pot'
 import { SERIES_CAP_LOAD, SERIES_CAP_REACH } from '../signal/seriescap'
@@ -452,6 +453,15 @@ export const PARAM_DEFS = [
   ['enhSlice', 'f32'], // regenerator slice level, IRE
   ['enhLoopGain', 'f32'], // output fed back to the first stage's input, 0 open
   ['enhLoopHold', 'f32'], // feedback coupling capacitor's hold per sample
+  // output boxes that take the picture for a fault (signal/misfire.ts)
+  ['misfireSide', 'f32'], // 1 fires above the level, -1 below
+  ['misfireLevel', 'f32'], // IRE
+  ['misfireNoise', 'f32'], // on the detector, IRE rms
+  ['misfireDash', 'f32'], // samples the detector stays tripped
+  ['misfireWander', 'f32'], // tape wander against the delay line, samples
+  ['relockPull', 'f32'], // how far the corrector moves a line to its edge
+  ['relockLevel', 'f32'], // IRE
+  ['relockNoise', 'f32'], // on the separator, IRE rms
   // a one-line colour delay patched back into itself (signal/lineloop.ts)
   ['lineLoopGain', 'f32'], // what comes back each line, 0 out of circuit
   ['lineLoopFeed', 'f32'], // the picture's own colour into the loop
@@ -671,6 +681,7 @@ const MASK_W = ${MASK_W}u;
 const MASK_H = ${MASK_H}u;
 const BUF_LEN = ${SAMPLES_PER_LINE * LINES}u;
 const SAMPLE_HZ = ${SAMPLE_RATE};
+const RELOCK_HOME = ${RELOCK_HOME}.0;
 const LINE_CELLS = ${LINE_CELLS}u;
 const LINE_LOOP_RAIL = ${LINE_LOOP_RAIL}.0;
 const LINE_LOOP_SPREAD = ${LINE_LOOP_SPREAD};

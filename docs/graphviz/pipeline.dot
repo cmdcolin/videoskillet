@@ -98,8 +98,12 @@ digraph ntsc_js {
                    label="timebase\njitter / wow resample\n525 lines × 910 samples"];
   }
 
-  // The deck's one-line colour delay patched back into itself, on what comes off
-  // the last dub.
+  // The deck's timebase corrector and dropout compensator, set wrong, on what
+  // comes off the last dub.
+  misfire [passes="relock,misfire" fillcolor="@OUT@" style="rounded,filled,dashed"
+           label="relock → misfire — boxes that misfire\nlines start at an edge · old lines held\none thread a line, then one a column"];
+
+  // The deck's one-line colour delay patched back into itself.
   lineLoop [passes="lineLoopIn,lineLoop,lineLoopOut" fillcolor="@OUT@" style="rounded,filled,dashed"
             label="lineLoopIn → lineLoop → lineLoopOut\none-line colour delay on itself\n525 lines in turn, one lane a cycle"];
 
@@ -195,7 +199,8 @@ digraph ntsc_js {
   timebase -> chromaExtract [label="  ×dubGens (≤4)\l" style=bold penwidth=2.2
                              color="@DUB@" fontcolor="@DUB@" constraint=false];
 
-  timebase -> lineLoop [label="  compA"];
+  timebase -> misfire [label="  compA"];
+  misfire -> lineLoop [label="  compA"];
   lineLoop -> osd [label="  compA"];
   osd -> desk [label="  compA"];
   desk -> dish [label="  compA"];
