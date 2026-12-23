@@ -219,6 +219,36 @@ const PATCHES: readonly {
   hits: readonly Hit[]
   throws?: readonly Throw[]
 }[] = [
+  // The page opens on this one, so it has to fill in fast. It is at full
+  // brightness a quarter of a second after a clip arrives, where the frozen
+  // ghosts take two seconds to climb out of a store that starts black.
+  {
+    slug: 'zebra',
+    name: 'living zebra',
+    look: LIVING_ZEBRA,
+    x: {
+      key: 'fbHaloPx',
+      low: 'fine stripes',
+      high: 'broad stripes',
+      min: 9,
+      max: 30,
+      step: 0.5,
+    },
+    y: {
+      key: 'fbHalo',
+      low: 'faint stripes',
+      high: 'hard stripes',
+      min: 0.8,
+      max: 3,
+      step: 0.05,
+    },
+    hits: [
+      {
+        name: 'Jerk the zoom',
+        slot: wobble(14, 'fbZoom', 'trig', 1.5, 0.5, [1, 1.12]),
+      },
+    ],
+  },
   {
     slug: 'held',
     name: 'frozen ghosts',
@@ -339,33 +369,6 @@ const PATCHES: readonly {
       step: 2,
     },
     hits: [knockTheDelay(13, 2, 0.03)],
-  },
-  {
-    slug: 'zebra',
-    name: 'living zebra',
-    look: LIVING_ZEBRA,
-    x: {
-      key: 'fbHaloPx',
-      low: 'fine stripes',
-      high: 'broad stripes',
-      min: 9,
-      max: 30,
-      step: 0.5,
-    },
-    y: {
-      key: 'fbHalo',
-      low: 'faint stripes',
-      high: 'hard stripes',
-      min: 0.8,
-      max: 3,
-      step: 0.05,
-    },
-    hits: [
-      {
-        name: 'Jerk the zoom',
-        slot: wobble(14, 'fbZoom', 'trig', 1.5, 0.5, [1, 1.12]),
-      },
-    ],
   },
 ]
 

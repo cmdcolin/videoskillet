@@ -334,7 +334,7 @@ describe('the session', () => {
       'Video feedback',
     )
     expect(lab.engine?.getControls().bKey).toBe(1)
-    expect(lab.engine?.getControls().cfbMix).toBeGreaterThan(0)
+    expect(lab.engine?.getControls().fbMix).toBeGreaterThan(0)
     expect(onTheSet()).toMatch(/A\s*Nebula/)
     expect(onTheSet()).toMatch(/B\s*ribbon/)
   })
@@ -409,6 +409,8 @@ describe('the session', () => {
     render(<LabPage />)
     await settled()
     navigate('#story=feedback')
+    await settled()
+    fireEvent.click(screen.getByRole('radio', { name: 'frozen ghosts' }))
     await settled()
     navigate('#story=chromakey')
     await settled()

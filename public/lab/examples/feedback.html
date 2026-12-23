@@ -157,6 +157,33 @@
 
       const LOOPS = [
         {
+          name: 'living zebra',
+          pad: [
+            ['fbHaloPx', 'Stripe width', 9, 30, 0.5],
+            ['fbHalo', 'Stripe strength', 0.8, 3, 0.05],
+          ],
+          patch: {
+            ...WORN_TAPE,
+            ...WEAK_SUPPLY,
+            ...TUBE_CAMERA,
+            hvSagUs: 7,
+            fbMix: 0.5,
+            fbGain: 1.2,
+            fbZoom: 1.004,
+            fbShiftX: 0.012,
+            fbFocus: 3,
+            fbBlack: 0.04,
+            fbKnee: 1,
+            fbVign: 0.2,
+            fbHalo: 1.3,
+            fbHaloPx: 18,
+            chromaGain: 1.5,
+            crtSat: 1.3,
+          },
+          hits: [['Jerk the zoom', 14]],
+          mod: [wobble(14, 'fbZoom', 'trig', 1.5, 0.5, [1, 1.12])],
+        },
+        {
           name: 'frozen ghosts',
           pad: [
             ['cfbHold', 'Hold, frames', 3, 60, 1],
@@ -275,33 +302,6 @@
           },
           hits: [['Knock the delay', 13]],
           mod: [knockTheDelay(13, 2, 0.03)],
-        },
-        {
-          name: 'living zebra',
-          pad: [
-            ['fbHaloPx', 'Stripe width', 9, 30, 0.5],
-            ['fbHalo', 'Stripe strength', 0.8, 3, 0.05],
-          ],
-          patch: {
-            ...WORN_TAPE,
-            ...WEAK_SUPPLY,
-            ...TUBE_CAMERA,
-            hvSagUs: 7,
-            fbMix: 0.5,
-            fbGain: 1.2,
-            fbZoom: 1.004,
-            fbShiftX: 0.012,
-            fbFocus: 3,
-            fbBlack: 0.04,
-            fbKnee: 1,
-            fbVign: 0.2,
-            fbHalo: 1.3,
-            fbHaloPx: 18,
-            chromaGain: 1.5,
-            crtSat: 1.3,
-          },
-          hits: [['Jerk the zoom', 14]],
-          mod: [wobble(14, 'fbZoom', 'trig', 1.5, 0.5, [1, 1.12])],
         },
       ]
 
