@@ -98,6 +98,11 @@ digraph ntsc_js {
                    label="timebase\njitter / wow resample\n525 lines × 910 samples"];
   }
 
+  // The deck's one-line colour delay patched back into itself, on what comes off
+  // the last dub.
+  lineLoop [passes="lineLoopIn,lineLoop,lineLoopOut" fillcolor="@OUT@" style="rounded,filled,dashed"
+            label="lineLoopIn → lineLoop → lineLoopOut\none-line colour delay on itself\n525 lines in turn, one lane a cycle"];
+
   // The deck keys its own PLAY / PAUSE word into its output, after the tape,
   // timed from the sync edges it separates out of the playback signal.
   osd [passes="osdSync,osd" fillcolor="@OUT@" style="rounded,filled,dashed"
@@ -186,7 +191,8 @@ digraph ntsc_js {
   timebase -> chromaExtract [label="  ×dubGens (≤4)\l" style=bold penwidth=2.2
                              color="@DUB@" fontcolor="@DUB@" constraint=false];
 
-  timebase -> osd [label="  compA"];
+  timebase -> lineLoop [label="  compA"];
+  lineLoop -> osd [label="  compA"];
   osd -> desk [label="  compA"];
   desk -> enhancer [label="  compA"];
   enhancer -> cable [label="  compA"];

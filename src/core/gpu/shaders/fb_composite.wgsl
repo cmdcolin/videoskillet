@@ -356,5 +356,12 @@ fn main(
     }
     m = m * mix(1.0, gate, abs(P.cfbKey));
   }
-  comp[n] = rails(mix(comp[n], trim * fb, m));
+  let live = comp[n];
+  var out = mix(live, trim * fb, m);
+  if (P.cfbDiode != 0.0) {
+    // The fader opens the loop's side of the pair, so with it down the live
+    // picture has the bus to itself.
+    out = mix(out, mix(live, nonAdditive(live, trim * fb, sign(P.cfbDiode)), m), abs(P.cfbDiode));
+  }
+  comp[n] = rails(out);
 }

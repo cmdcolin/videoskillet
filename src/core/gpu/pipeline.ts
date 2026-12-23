@@ -23,6 +23,7 @@ import { ECHO_LEN } from '../signal/desk'
 import { Fault } from '../signal/fault'
 import { FILTER_STRIDE, NUM_SECTIONS } from '../signal/filters'
 import { Glide } from '../signal/glide'
+import { LINE_CELLS } from '../signal/lineloop'
 import { LineState } from '../signal/linestate'
 import { MASK_H, MASK_W, MaskField } from '../signal/magnet'
 import { MixState } from '../signal/mixstate'
@@ -105,6 +106,9 @@ import fbCompositeSrc from './shaders/fb_composite.wgsl?raw'
 import feedSrc from './shaders/feed.wgsl?raw'
 import grainBakeSrc from './shaders/grain_bake.wgsl?raw'
 import lineAnalyzeSrc from './shaders/line_analyze.wgsl?raw'
+import lineLoopSrc from './shaders/line_loop.wgsl?raw'
+import lineLoopInSrc from './shaders/line_loop_in.wgsl?raw'
+import lineLoopOutSrc from './shaders/line_loop_out.wgsl?raw'
 import mixBSrc from './shaders/mix_b.wgsl?raw'
 import osdSrc from './shaders/osd.wgsl?raw'
 import osdSyncSrc from './shaders/osd_sync.wgsl?raw'
@@ -268,6 +272,9 @@ const COMPUTE_SHADERS = [
   ['channel', channelSrc],
   ['timebase', timebaseSrc],
   ['cable', cableSrc],
+  ['line_loop_in', lineLoopInSrc],
+  ['line_loop', lineLoopSrc],
+  ['line_loop_out', lineLoopOutSrc],
   ['desk_slow', deskSlowSrc],
   ['desk', deskSrc],
   ['enhancer', enhancerSrc],
@@ -638,6 +645,9 @@ export class Engine implements EngineApi {
   private cgBuf: GPUBuffer
   private osdRomBuf: GPUBuffer
   private osdEdgeBuf: GPUBuffer
+  // The one-line colour loop: a frame of it, and the line still in the glass.
+  private lineCellsBuf: GPUBuffer
+  private lineGlassBuf: GPUBuffer
   // The audio mixer's capacitors, and the delay pedal's memory of the last
   // frame and this one.
   private deskSlowBuf: GPUBuffer
@@ -849,6 +859,8 @@ export class Engine implements EngineApi {
     this.osdRomBuf = storage(osdRom.byteLength, GPUBufferUsage.COPY_DST)
     d.queue.writeBuffer(this.osdRomBuf, 0, osdRom)
     this.osdEdgeBuf = storage(LINES * 4)
+    this.lineCellsBuf = storage(LINES * LINE_CELLS * 8)
+    this.lineGlassBuf = storage(LINE_CELLS * 8)
     this.deskSlowBuf = storage((LINES + 3) * 8)
     this.deskEchoBufs = [storage(ECHO_LEN * 4), storage(ECHO_LEN * 4)]
     // and the traffic in the other direction: one (mean, deviation, impulse
@@ -928,6 +940,9 @@ export class Engine implements EngineApi {
     const channelPl = compute('channel')
     const timebasePl = compute('timebase')
     const cablePl = compute('cable')
+    const lineLoopInPl = compute('line_loop_in')
+    const lineLoopPl = compute('line_loop')
+    const lineLoopOutPl = compute('line_loop_out')
     const deskSlowPl = compute('desk_slow')
     const deskPl = compute('desk')
     const enhancerPl = compute('enhancer')
@@ -1293,7 +1308,43 @@ export class Engine implements EngineApi {
       { buffer: this.deskEchoBufs[side] },
       { buffer: this.deskEchoBufs[side === 0 ? 1 : 0] },
     ]
+    const lineLoopOn = () => c.lineLoopGain !== 0
     this.postPasses = [
+      // The deck's one-line colour delay patched back into itself, on what
+      // comes off the last dub.
+      pass(
+        'lineLoopIn',
+        lineLoopInPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compA },
+          { buffer: this.lineCellsBuf },
+        ],
+        [Math.ceil(LINE_CELLS / 64), LINES],
+        lineLoopOn,
+      ),
+      pass(
+        'lineLoop',
+        lineLoopPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.lineCellsBuf },
+          { buffer: this.lineGlassBuf },
+        ],
+        [1, 1],
+        lineLoopOn,
+      ),
+      pass(
+        'lineLoopOut',
+        lineLoopOutPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.lineCellsBuf },
+          { buffer: this.compA },
+        ],
+        perLine,
+        lineLoopOn,
+      ),
       // The deck's on-screen display, keyed into its output after the tape and
       // timed from the sync edges the deck separates out of it.
       pass(
@@ -2084,6 +2135,8 @@ export class Engine implements EngineApi {
       this.maskBuf,
       this.buzzBuf,
       this.osdEdgeBuf,
+      this.lineCellsBuf,
+      this.lineGlassBuf,
       this.deskSlowBuf,
       ...this.deskEchoBufs,
       ...this.persistBufs,

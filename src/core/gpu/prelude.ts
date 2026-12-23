@@ -55,6 +55,11 @@ import {
   SEC_UNDER,
   TAPS,
 } from '../signal/filters'
+import {
+  LINE_CELLS,
+  LINE_LOOP_RAIL,
+  LINE_LOOP_SPREAD,
+} from '../signal/lineloop'
 import { DOWN_PER_SAMPLE } from '../signal/linestate'
 import { MASK_H, MASK_W } from '../signal/magnet'
 import { OSD_TRACKING } from '../signal/osdstate'
@@ -440,6 +445,11 @@ export const PARAM_DEFS = [
   ['enhSlice', 'f32'], // regenerator slice level, IRE
   ['enhLoopGain', 'f32'], // output fed back to the first stage's input, 0 open
   ['enhLoopHold', 'f32'], // feedback coupling capacitor's hold per sample
+  // a one-line colour delay patched back into itself (signal/lineloop.ts)
+  ['lineLoopGain', 'f32'], // what comes back each line, 0 out of circuit
+  ['lineLoopFeed', 'f32'], // the picture's own colour into the loop
+  ['lineLoopDelay', 'f32'], // delay past one line, samples (1 = 90 deg a line)
+  ['lineLoopDrift', 'f32'], // how far the glass wanders, samples
   // composite patched through an audio mixer (signal/desk.ts)
   ['deskGain', 'f32'], // preamp gain
   ['deskPre', 'f32'], // the preamp's pole, per step
@@ -506,6 +516,7 @@ export const PARAM_DEFS = [
   ['coilPhase', 'f32'], // the coil's mains phase at the top of the frame, cycles
   // mixer loop: previous frame's composite fed back electrically
   ['cfbMix', 'f32'], // crossfader position toward the loop bus
+  ['cfbDiode', 'f32'], // non-additive mix on that fader: -1 the darker side wins, 1 the lighter
   ['cfbGain', 'f32'], // loop proc-amp trim, negative inverts
   ['cfbDelay', 'f32'], // loop delay, samples (1 sample = 90 deg hue spin)
   ['cfbLines', 'f32'], // vertical offset per generation, lines
@@ -646,6 +657,9 @@ const MASK_W = ${MASK_W}u;
 const MASK_H = ${MASK_H}u;
 const BUF_LEN = ${SAMPLES_PER_LINE * LINES}u;
 const SAMPLE_HZ = ${SAMPLE_RATE};
+const LINE_CELLS = ${LINE_CELLS}u;
+const LINE_LOOP_RAIL = ${LINE_LOOP_RAIL}.0;
+const LINE_LOOP_SPREAD = ${LINE_LOOP_SPREAD};
 const DESK_STEP = ${DESK_STEP}u;
 const DESK_ECHO_STEP = ${ECHO_STEP}u;
 const DESK_ECHO_LEN = ${ECHO_LEN}u;
@@ -835,6 +849,17 @@ fn carrier(n: u32, frame: u32) -> vec2f {
   // these are only ever multiplied and summed, where the two are identical.)
   let sign = 1.0 - f32(j & 2u);
   return vec2f(f32(odd) * sign, f32(1u - odd) * sign);
+}
+
+// The one-line colour loop's cells: the sample each one is centred on, and
+// whether it is far enough inside the picture for the loop's gate to pass it.
+fn lineCellAt(k: u32) -> u32 {
+  return 4u * k + 2u;
+}
+
+fn lineLoopOpen(k: u32) -> bool {
+  let s = lineCellAt(k);
+  return s >= ACTIVE_START + 4u && s < ACTIVE_START + ACTIVE_W - 4u;
 }
 
 // The exact-lattice carrier rotated by a slow phase error (a detuned source's
@@ -1796,6 +1821,16 @@ fn gamutLimit(c: vec3f, slack: f32) -> vec3f {
   let reach = select(vec3f(1.0), room / max(abs(d), vec3f(1e-5)), moves);
   let s = clamp(min(reach.x, min(reach.y, reach.z)), 0.0, 1.0);
   return clamp(vec3f(l) + mix(s, 1.0, slack) * d, vec3f(0.0), vec3f(1.0));
+}
+
+// A non-additive mix: the two inputs on a pair of emitter followers sharing one
+// load, so the higher voltage drives the bus and the other transistor is cut
+// off. PNP followers pass the lower voltage. The handover follows the
+// junction's exponential, an e-fold in about 26 mV, which is 3.6 IRE.
+const NAM_KNEE = 3.6;
+
+fn nonAdditive(a: f32, b: f32, dir: f32) -> f32 {
+  return dir * (max(dir * a, dir * b) + NAM_KNEE * log(1.0 + exp(-abs(a - b) / NAM_KNEE)));
 }
 
 // An amplifier running out of supply. A hard clamp is a knife edge that mints a

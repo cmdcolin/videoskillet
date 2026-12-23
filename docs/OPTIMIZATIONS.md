@@ -4,7 +4,7 @@ Why the render path looks the way it does. [`ARCHITECTURE.md`](ARCHITECTURE.md)
 draws the path itself, and [the FAQ](FAQ.md#how-does-it-actually-work) is the
 one-page version of what a pass is.
 
-One frame is 477,750 f32 samples (910 × 525) through up to twenty-nine compute
+One frame is 477,750 f32 samples (910 × 525) through up to thirty-two compute
 dispatches, sixty times a second, and six of those passes are FIR filters 33 to
 63 taps wide. That budget is the reason for everything below. Every built-in
 preset lands **3.3–5.4 ms** against a 3.3 ms always-on floor, and the headroom
@@ -156,7 +156,7 @@ Three arms were reverted.
   slow** — the wave64 lockstep had been issuing those loads efficiently and
   workgroup launch dominated. `sync_measure` has since taken a workgroup per
   line with all 64 lanes sharing the line's scans, which is faster
-  ([Splitting one line's scan](#workgroup-memory-does-five-different-jobs-here)).
+  ([Splitting one line's scan](#workgroup-memory-does-six-different-jobs-here)).
 - **Tabling the FM fold's per-source threshold noise** alongside its decay cost
   0.2 ms at stock, where none of it runs; a padding array of the same size cost
   nothing, so it is not shared memory. The compiler does something with that
@@ -191,7 +191,7 @@ stock, and 0.13 ms of that was the write. `renderFrame` now issues one
 `clearBuffer` on the frame the tube goes idle, and the pass measures 0.088 ms.
 
 That change and the two to the sync passes below
-([Splitting one line's scan](#workgroup-memory-does-five-different-jobs-here),
+([Splitting one line's scan](#workgroup-memory-does-six-different-jobs-here),
 [The one serial pass](#the-one-serial-pass)) took stock 2.18 → 1.79 ms in
 gpuprof. Confirmed in Firefox with `perf.mjs`, two interleaved rounds: 2.517 →
 2.292 and 2.517 → 2.283 ms/frame.
@@ -234,10 +234,10 @@ subcarrier, so at 4x fsc every odd tap is zero, and the loop reads eleven
 samples against six coefficients. It adds 0.02 ms to `decode` in either comb
 mode (0.39 to 0.41 ms on the WX 3200) and nothing on the trap.
 
-## Workgroup memory does five different jobs here
+## Workgroup memory does six different jobs here
 
-Twelve shaders stage something in `var<workgroup>` before they barrier, and it
-is worth knowing which of five things each one is doing, because the reason
+Thirteen shaders stage something in `var<workgroup>` before they barrier, and it
+is worth knowing which of six things each one is doing, because the reason
 decides what may change.
 
 **Halo tiling, so a FIR reads storage once per sample rather than once per
@@ -315,6 +315,12 @@ reads max 0 here too.
 `line_analyze` is also the one place here where the win is **latency on an idle
 GPU** rather than throughput: 525 threads in 9 workgroups is a narrow dispatch,
 so the redundancy was never competing for occupancy.
+
+**Walking the frame a line at a time.** Each line of `line_loop` needs the one
+above it finished, so the pass is one workgroup with a barrier a line. It holds
+two lines in shared memory, one to read and one to write. Reducing the line to a
+U and V per subcarrier cycle first makes it 228 values, which fits one lane
+each, and turns the delay's hue rotation into a rotation of that pair.
 
 **Splitting one line's scan across the lanes.** `sync_measure` used to give each
 line one lane, which walked 189 five-tap windows for the line's deepest

@@ -16,7 +16,7 @@ import type { ControlKey } from '../core/controls'
 type Opens = Record<string, readonly ControlKey[]>
 
 export const MIXER_LOOP_OPENS = {
-  fader: ['cfbMix', 'cfbGain'],
+  fader: ['cfbMix', 'cfbGain', 'cfbDiode'],
   keyer: [
     'cfbKey',
     'cfbKeyExt',

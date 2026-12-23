@@ -482,13 +482,28 @@ in December 2026, and it did not earn a source mode:
 - **Feed-B faults miss the return** unless `feedB` reads the loop store, and
   `framestore.ts` has to go on recording in the mode.
 
-**A diode mix on the existing loop fader** came out of the same trial and looked
-better. The lighter of live and past wins at each sample in `fb_composite`, with
-`cfbGenlock` at 1 and a delay in phase with the subcarrier (`cfbDelayUs` 0.279,
-`cfbLines` 1). Highlights plough into layered ribbons and hold their hue through
-tape noise and dropouts. The keyed loop (`cfbKey` 1, `cfbKeyLevel` 45, `cfbMix`
-0.97) gets close with harder edges. A ghost inside the loop turned it grey, and
-letting the darker side win went black.
+The diode mix that came out of the same trial shipped as `cfbDiode`. These are
+the limits it was left with:
+
+- **Tape timing inside the loop turns it grey.** Wow turns the hue a little on
+  every lap, and the trails average to no colour. Noise and dropouts are safe.
+- **The lighter side also keeps the noise peaks**, so grain builds up in the
+  trails. The preset runs 1.5 IRE of noise.
+- **With the line loop running as well** (`lineLoopGain`), the colour goes round
+  both loops and clips into flat slabs.
+
+### Mixer patches tried and left out
+
+- **An op-amp whose output flips** when its input leaves the range it can
+  handle, as a TL072's does. The sync tips go furthest, so they flip first, and
+  the set shows a black picture with a few streaks. Flipping the highlights
+  instead changed nothing visible at gains that keep the picture.
+- **The sound channel left open on a full song.** The bassline and hats moved
+  the picture as much between the kicks as on them (a ratio of 1.0 to 1.1 on a
+  techno track). The presets open the channel with the `hit` follower, which
+  gave 3 to 7.
+- **A kick on the line loop's delay.** At 24 ns the set lost its colour on some
+  kicks, and the beat was no clearer.
 
 ## S-video
 

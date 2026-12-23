@@ -17,6 +17,7 @@ import {
 import { deskValues } from '../signal/desk'
 import { demodReach } from '../signal/filters'
 import { keyMiss } from '../signal/keyreceiver'
+import { lineLoopValues } from '../signal/lineloop'
 import { COIL_BEAT } from '../signal/magnet'
 import { valueNoise } from '../signal/noise'
 import { cochannelAgc } from '../signal/rfstate'
@@ -342,6 +343,12 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     enhSlice: c.enhSliceIre,
     enhLoopGain: c.enhLoopGain,
     enhLoopHold: Math.exp(-1 / (c.enhLoopUs * 1e-6 * SAMPLE_RATE)),
+    ...lineLoopValues({
+      gain: c.lineLoopGain,
+      feed: c.lineLoopFeed,
+      delayNs: c.lineLoopDelayNs,
+      driftNs: c.lineLoopDriftNs,
+    }),
     ...deskValues({
       quality: c.deskQuality,
       gain: c.deskGain,
@@ -459,6 +466,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     shuttlePhase: env.shuttlePhase,
     stripSkew: 0,
     cfbMix: c.cfbMix,
+    cfbDiode: c.cfbDiode,
     cfbGain: c.cfbGain,
     cfbDelay: c.cfbDelayUs * 1e-6 * SAMPLE_RATE,
     cfbLines: c.cfbLines,

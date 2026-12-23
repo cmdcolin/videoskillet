@@ -33,6 +33,9 @@ import fbComposite from './shaders/fb_composite.wgsl?raw'
 import feed from './shaders/feed.wgsl?raw'
 import grainBake from './shaders/grain_bake.wgsl?raw'
 import lineAnalyze from './shaders/line_analyze.wgsl?raw'
+import lineLoop from './shaders/line_loop.wgsl?raw'
+import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
+import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
 import osd from './shaders/osd.wgsl?raw'
 import osdSync from './shaders/osd_sync.wgsl?raw'
@@ -77,6 +80,9 @@ const SHADERS: Record<string, string> = {
   feed,
   grain_bake: grainBake,
   line_analyze: lineAnalyze,
+  line_loop: lineLoop,
+  line_loop_in: lineLoopIn,
+  line_loop_out: lineLoopOut,
   mix_b: mixB,
   osd,
   osd_sync: osdSync,

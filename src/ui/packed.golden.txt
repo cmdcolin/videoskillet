@@ -383,6 +383,11 @@
 397 deskLeakPct step=0.1 default=11
 398 deskSend step=0.01 default=0
 399 deskEchoLines step=0.05 default=16
+400 lineLoopGain step=0.005 default=0
+401 lineLoopFeed step=0.01 default=0.1
+402 lineLoopDelayNs step=0.1 default=0
+403 lineLoopDriftNs step=0.1 default=2
+404 cfbDiode step=0.01 default=0
 
 # ?mod= sources, by name
 sine

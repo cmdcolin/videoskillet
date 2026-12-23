@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [osdSync] → [osd] → [deskSlow] → [desk] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -119,6 +119,13 @@ An effect belongs in the stage that physically causes it. `enhancer` is an
 outboard box between the deck and the set — it runs after the last dub
 generation and before anything measures sync, so the pulses it stamps are the
 pulses the receiver has to lock to.
+
+`lineLoop` is a deck's one-line colour delay patched back into itself. Each line
+needs the one before it, so one workgroup walks the frame with a lane to a
+subcarrier cycle. `lineLoopIn` first reduces each line to a U and V per cycle,
+and `lineLoopOut` puts the difference back on the subcarrier. It runs after the
+last dub and ahead of the deck's display, so a mixer loop records its colour and
+the letters stay white.
 
 `desk` is an audio mixer the picture can be patched through. Its amplifiers
 forget within a fraction of a line, so each row runs on its own thread from

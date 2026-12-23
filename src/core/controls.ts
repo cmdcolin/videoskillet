@@ -194,6 +194,11 @@ export const DEFAULT_CONTROLS = {
   enhSliceIre: -20, // regenerator slice level
   enhLoopGain: 0, // output fed back around both stages (0 = loop open)
   enhLoopUs: 2, // time constant of the capacitor in the feedback path
+  // the deck's one-line colour delay, patched back into itself
+  lineLoopGain: 0, // what comes back each line: 0 out of circuit, 1 the edge of running away
+  lineLoopFeed: 0.1, // how much of the picture's own colour goes in
+  lineLoopDelayNs: 0, // delay past one line, 70 ns = 90 degrees of hue a line
+  lineLoopDriftNs: 2, // how far the delay wanders by itself
   // composite patched through a cheap audio mixer, between the deck and the set
   deskOn: 0,
   deskQuality: 0.3, // 0 junk .. 1 better than a small mixer
@@ -312,6 +317,7 @@ export const DEFAULT_CONTROLS = {
   degauss: 0, // current in the coil round the tube, 0..1: shakes the picture and wipes the mask
   // mixer loop (composite-level feedback)
   cfbMix: 0,
+  cfbDiode: 0, // non-additive mix on the loop fader: -1 the darker side wins, 1 the lighter
   cfbGain: 1,
   cfbDelayUs: 0.15,
   cfbLines: 0,
