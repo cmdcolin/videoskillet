@@ -10,7 +10,7 @@ import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
-import { holds, useReopened } from '../reopened'
+import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -671,6 +671,7 @@ export const JoystickPanel = withDrums(function JoystickBooth(
   )
   const [take, setTake] = useState(0)
   const pick = (index: number) => {
+    if (lost) engine.applyControls(STORE_AT_REST)
     setChosen(index)
     setLost(false)
     setTake(n => n + 1)

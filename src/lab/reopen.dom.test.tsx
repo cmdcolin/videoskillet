@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { fakeEngine, storyProps } from './fakeEngine'
+import { flushParams } from './hashParams'
 import { Reopened } from './reopened'
 import { Session } from './session'
 import { STORIES } from './stories'
@@ -140,6 +141,33 @@ describe('an experiment another one changed', () => {
   test.each(CASES)('%s%s keeps its preset over a new trim', (id, hash) => {
     const { fake, reopen } = bench(id, hash)
     reopen(() => fake.applyControls({ chromaGain: 0.3, crtSat: 0.4 }))
+    expect(putBack()).toBe(null)
+  })
+})
+
+describe('the chroma key’s ghosts taking the frame store', () => {
+  test.each([
+    ['feedback', '&loop=colour'],
+    ['joystick', '&patch=bars'],
+    ['audioglitch', '&patch=loop'],
+    ['pinchfont', '&fill=loop'],
+  ])('%s%s says so and takes the whole store back', (id, hash) => {
+    const { fake, reopen } = bench(id, hash)
+    const { cfbMix } = fake.getControls()
+    reopen(() => fake.applyControls({ cfbMix: 0, cfbHold: 29 }))
+    expect(putBack()).not.toBe(null)
+    fireEvent.click(putBack()!)
+    expect(fake.getControls().cfbHold).toBe(0)
+    expect(fake.getControls().cfbMix).toBeCloseTo(cfbMix, 3)
+  })
+
+  test('a fader the reader turned down is not a loss', () => {
+    const { reopen } = bench('feedback', '&loop=colour')
+    fireEvent.change(screen.getByRole('slider', { name: 'Feedback' }), {
+      target: { value: '0' },
+    })
+    flushParams()
+    reopen()
     expect(putBack()).toBe(null)
   })
 })

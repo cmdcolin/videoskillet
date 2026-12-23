@@ -9,6 +9,7 @@ import {
   numberCodec,
   pointCodec,
   readParam,
+  readParamAs,
   writeParam,
 } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
@@ -21,7 +22,7 @@ import {
   wear,
   wobble,
 } from '../looks'
-import { holds, useReopened } from '../reopened'
+import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -433,9 +434,16 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
     y: onAxis(engine.getControls(), patch.y),
   }))
   const reopened = useReopened()
-  const [lost, setLost] = useState(
-    () => reopened && !kept(engine.getControls(), patch),
-  )
+  // The fader reads the board, so a loop that has moved off the setting the
+  // reader left shows in the address before the fader writes over it.
+  const [lost, setLost] = useState(() => {
+    if (!reopened) return false
+    const left = readParamAs('fader', numberCodec(0, 1), 1)
+    const board = engine.getControls()
+    return (
+      !kept(board, patch) || Math.abs(fedOn(board, patch.look) - left) > 0.01
+    )
+  })
   // Counts the picks, so picking the preset already chosen puts it on again.
   const [take, setTake] = useState(0)
   const pick = (index: number) => {
@@ -443,7 +451,10 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
     dropParam('pad')
     setChosen(index)
     setAt(rest(PATCHES[index]!))
-    if (lost) setAmount(1)
+    if (lost) {
+      setAmount(1)
+      engine.applyControls(STORE_AT_REST)
+    }
     setLost(false)
     setTake(n => n + 1)
   }

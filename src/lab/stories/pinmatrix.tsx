@@ -19,7 +19,7 @@ import { COLOUR_IN_THE_DARK, wear, wobble } from '../looks'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'
-import { holds, useReopened } from '../reopened'
+import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { StepGrid } from '../StepGrid'
 import { useHashState } from '../useHashState'
 import { watcherOn } from '../watch'
@@ -550,6 +550,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   })
   const putBack = () => {
     setLost(false)
+    engine.applyControls(STORE_AT_REST)
     wear(engine, {
       patch: rigPatch(rig, scene),
       mod: slotsFor(pins, rates, depth, rig, scene, pulled),

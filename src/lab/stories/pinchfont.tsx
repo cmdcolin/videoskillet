@@ -7,7 +7,7 @@ import { slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
-import { holds, useReopened } from '../reopened'
+import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
 import { pageRows } from './chyronPage'
@@ -109,6 +109,7 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   const [lost, setLost] = useState(() => reopened && !holds(from, look.patch))
   const [take, setTake] = useState(0)
   const pick = (index: number) => {
+    if (lost) board.current = { ...board.current, ...STORE_AT_REST }
     setFill(index)
     setLost(false)
     setTake(n => n + 1)

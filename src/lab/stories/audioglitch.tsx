@@ -16,7 +16,7 @@ import {
 } from '../hashParams'
 import styles from '../lab.module.css'
 import { FAILING_SET, LOOP_LETS_GO, wear, wobble } from '../looks'
-import { holds, useReopened } from '../reopened'
+import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
@@ -465,6 +465,7 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
     dropParam('pad')
     setChosen(index)
     setAt(rest(PATCHES[index] ?? PATCHES[0]!))
+    if (lost) engine.applyControls(STORE_AT_REST)
     setLost(false)
   }
 
