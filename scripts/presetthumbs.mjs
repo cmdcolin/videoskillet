@@ -167,7 +167,7 @@ const RECIPES = {
   bassSmack: { at: '0.6', audio: kicks },
   kickOnTheNextChannel: { at: '0.6', audio: kicks },
   shatterOnTheKick: { at: '0.6', audio: kicks },
-  blastOnTheKick: { at: '0.57', audio: kicks },
+  blastOnTheKick: { at: '0.62', audio: kicks },
   kickOnTheDish: { at: '0.55', audio: kicks },
   // Nothing happens to a picture that holds still.
   heldRaster: { at: '1.5', a: cutToBars },
