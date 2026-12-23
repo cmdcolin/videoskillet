@@ -32,21 +32,24 @@ button.stopRec:hover:not(:disabled) {
 .btnShown {
   composes: outlineChosen from './ui.module.css';
 }
-/* The three columns of the A and B line under it (SourceLine.module.css), so the
-   edges of the two rows meet: randomize over A, undo and redo over the fader,
-   board over B. */
+/* On the three columns of the A and B line under it (SourceLine.module.css), so
+   the edges of the two rows meet: randomize over A, undo and redo over the
+   fader, board over B. Past a phone's width the buttons stop growing: the first
+   two sit together at the left and board keeps the right edge. */
 .columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(64px, 0.8fr) minmax(0, 1fr);
+  --col: calc((100% - 2 * var(--space-md)) / 2.8);
+  display: flex;
+  flex-wrap: nowrap;
   gap: var(--space-md);
   margin: 0 0 var(--space-xs);
 }
 .columns > .group {
   flex-wrap: nowrap;
+  width: min(var(--col), 124px);
   min-width: 0;
 }
-.columns > .history {
-  width: 100%;
+.columns > .walk {
+  width: min(0.8 * var(--col), 100px);
 }
 .columns .btn:not(.caret),
 .columns .pair {
