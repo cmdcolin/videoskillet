@@ -165,6 +165,7 @@ const RECIPES = {
   punchIn: { at: '0.5', set: 'hHold:1.6,bendUs:70' },
   // Driven by sound.
   bassSmack: { at: '0.6', audio: kicks },
+  kickOnTheNextChannel: { at: '0.6', audio: kicks },
   // Nothing happens to a picture that holds still.
   heldRaster: { at: '1.5', a: cutToBars },
   strobeTrails: { at: '1.2', a: orbitingFace },

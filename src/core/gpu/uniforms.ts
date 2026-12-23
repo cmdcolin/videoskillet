@@ -14,6 +14,7 @@ import {
   SAMPLE_RATE,
   SAMPLES_PER_LINE,
 } from '../signal/constants'
+import { deskValues } from '../signal/desk'
 import { demodReach } from '../signal/filters'
 import { keyMiss } from '../signal/keyreceiver'
 import { COIL_BEAT } from '../signal/magnet'
@@ -341,6 +342,15 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     enhSlice: c.enhSliceIre,
     enhLoopGain: c.enhLoopGain,
     enhLoopHold: Math.exp(-1 / (c.enhLoopUs * 1e-6 * SAMPLE_RATE)),
+    ...deskValues({
+      quality: c.deskQuality,
+      gain: c.deskGain,
+      howl: c.deskHowl,
+      audioV: c.deskAudioV,
+      leakPct: c.deskLeakPct,
+      send: c.deskSend,
+      echoLines: c.deskEchoLines,
+    }),
     fbMix: c.fbMix,
     fbZoom: c.fbZoom,
     fbRotate: (c.fbRotateDeg * Math.PI) / 180,

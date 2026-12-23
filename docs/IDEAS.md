@@ -463,36 +463,32 @@ Considered and left: **a house-reference selector** (letting B be the raster
 instead of A) would double the expressive range of all of the above, but B _is_
 the second raster — it is a restructure, not a knob.
 
-### The loop bus into the B input, sized but not built
+### The loop bus into the B input, tried and left out
 
-The one item from the loop-hardware pass that was started and put down. B's
-dirty path resamples a signal, so patching the mixer's own loop bus in there
-makes the machine's past arrive **non-genlocked**: `bLineHz` becomes a shear
-that compounds a lap, `bRollLps` a drift per lap, and `bDetuneHz` a continuous
-hue _rate_ where `cfbDelayUs` is a fixed rotation. Every feed-B fault then lands
-on the return — pause scatter, ground loop, dropouts, an SSAVI negative — and
-the return's own sync tips fight A's, so the receiver locks to the machine's
-past for bands of lines.
+The idea was to patch the mixer's own loop bus into B's dirty path, so that the
+machine's past arrives non-genlocked. A throwaway build rendered it on two clips
+in December 2026, and it did not earn a source mode:
 
-The shader half is nearly free: `mix_b` already binds `loopBus` for the keyer's
-fill, so the dirty-path resample is a choice of which buffer it reads. What
-stops it being cheap is everything around that:
+- **The existing loop already makes the picture.** With steady offsets the two
+  matched at 43 to 48 dB. A free-running B is a swept loop delay, and sweeping
+  `cfbDelayUs` and `cfbLines` slowly with `cfbGenlock` at 0 gives the same
+  drifting ghosts.
+- **What the loop cannot reach looked bad.** A at 1 with B at 0.6 settled near
+  white. A line-rate offset turned the hue a little further on every line, which
+  drew rainbow rows at 5 Hz and grey at 0.1 Hz.
+- **`bDetuneHz` would do nothing**, because `encode_composite_b` bakes it in
+  along with B's hue, gain and invert. `bLineHz` and `bRollLps` are running
+  totals, so the offset per lap keeps growing.
+- **Feed-B faults miss the return** unless `feedB` reads the loop store, and
+  `framestore.ts` has to go on recording in the mode.
 
-- **It wants to be a source-B mode, not a knob.** The gates (`bOn`, `bWaveOn`,
-  `bFeedOn`) all require `bEnabled`, so as a control it would need a B source
-  picked in order to patch the loop in _instead of_ a source. As a mode it is
-  `SOURCE_B_MODES`, `SOURCE_DESC`, `SOURCE_KIND`, the picker, and the docgen
-  source list.
-- **The B encoders have to stay off in that mode**, a fourth condition in gates
-  whose containment (`bFeedOn ⊆ bWaveOn ⊆ bChainOn`) is under test.
-- **The chroma keyer reads `uvfB`**, which does not exist for the loop bus.
-  Either the keyer is gated off in the mode or the loop's chroma is
-  materialized, and the first is the honest cheap answer.
-- **`SlotSource` has to carry it** or a device loss drops the patch, per the
-  three-setters rule in `ARCHITECTURE.md`.
-
-None of that is hard; it is a different size from the rest of that pass, and it
-crosses the source layer, which none of the others did.
+**A diode mix on the existing loop fader** came out of the same trial and looked
+better. The lighter of live and past wins at each sample in `fb_composite`, with
+`cfbGenlock` at 1 and a delay in phase with the subcarrier (`cfbDelayUs` 0.279,
+`cfbLines` 1). Highlights plough into layered ribbons and hold their hue through
+tape noise and dropouts. The keyed loop (`cfbKey` 1, `cfbKeyLevel` 45, `cfbMix`
+0.97) gets close with harder edges. A ghost inside the loop turned it grey, and
+letting the darker side win went black.
 
 ## S-video
 

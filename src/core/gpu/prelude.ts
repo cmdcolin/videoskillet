@@ -17,6 +17,7 @@ import {
   IRE_SYNC,
   IRE_VIDEO_RANGE,
   LINES,
+  SAMPLE_RATE,
   SAMPLES_PER_LINE,
   SYNC_LEN,
   VSYNC_FIRST,
@@ -36,6 +37,14 @@ import {
   SIGMA_DATA_SWING_IRE,
   SIGMA_PORCH_BIAS_IRE,
 } from '../signal/datasync'
+import {
+  DESK_AC,
+  DESK_ECHO_AC,
+  DESK_FB_AC,
+  DESK_STEP,
+  ECHO_LEN,
+  ECHO_STEP,
+} from '../signal/desk'
 import {
   FILTER_STRIDE,
   SEC_CHROMA_BP,
@@ -431,6 +440,21 @@ export const PARAM_DEFS = [
   ['enhSlice', 'f32'], // regenerator slice level, IRE
   ['enhLoopGain', 'f32'], // output fed back to the first stage's input, 0 open
   ['enhLoopHold', 'f32'], // feedback coupling capacitor's hold per sample
+  // composite patched through an audio mixer (signal/desk.ts)
+  ['deskGain', 'f32'], // preamp gain
+  ['deskPre', 'f32'], // the preamp's pole, per step
+  ['deskBus', 'f32'], // each output stage's pole, per step
+  ['deskSlew', 'f32'], // the most a stage can move, IRE per step
+  ['deskRail', 'f32'], // supply rail, IRE
+  ['deskDead', 'f32'], // the output pair's dead band, IRE either side of zero
+  ['deskFb', 'f32'], // output returned to the input, negative for upside down
+  ['deskOut', 'f32'], // output fader
+  ['deskLeak', 'f32'], // input wiring to output past 1.5 MHz, 0..1
+  ['deskAudio', 'f32'], // the sound on the next channel, IRE per unit
+  ['deskWarm', 'f32'], // samples a row runs before its own
+  ['deskSend', 'f32'], // auxiliary send into the delay pedal
+  ['deskEcho', 'f32'], // where a repeat lands past one frame, samples
+  ['deskEchoPole', 'f32'], // the pedal's poles, per step
   // feedback (camera-at-monitor)
   ['fbMix', 'f32'],
   ['fbZoom', 'f32'],
@@ -621,6 +645,14 @@ const NLINES = ${LINES}u;
 const MASK_W = ${MASK_W}u;
 const MASK_H = ${MASK_H}u;
 const BUF_LEN = ${SAMPLES_PER_LINE * LINES}u;
+const SAMPLE_HZ = ${SAMPLE_RATE};
+const DESK_STEP = ${DESK_STEP}u;
+const DESK_ECHO_STEP = ${ECHO_STEP}u;
+const DESK_ECHO_LEN = ${ECHO_LEN}u;
+const DESK_CHARGE = ${LINES + 1}u; // the capacitors' charge, past the per-line offsets
+const DESK_AC = ${DESK_AC};
+const DESK_FB_AC = ${DESK_FB_AC};
+const DESK_ECHO_AC = ${DESK_ECHO_AC};
 const SYNC_LEN = ${SYNC_LEN}u;
 const BURST_START = ${BURST_START}u;
 const BURST_LEN = ${BURST_LEN}u;

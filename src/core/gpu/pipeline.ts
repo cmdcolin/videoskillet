@@ -19,6 +19,7 @@ import {
   SAMPLE_RATE,
   TAP_STRIDE,
 } from '../signal/constants'
+import { ECHO_LEN } from '../signal/desk'
 import { Fault } from '../signal/fault'
 import { FILTER_STRIDE, NUM_SECTIONS } from '../signal/filters'
 import { Glide } from '../signal/glide'
@@ -94,6 +95,8 @@ import composeSrc from './shaders/compose.wgsl?raw'
 import composeBSrc from './shaders/compose_b.wgsl?raw'
 import crtFaceSrc from './shaders/crt_face.wgsl?raw'
 import decodeSrc from './shaders/decode.wgsl?raw'
+import deskSrc from './shaders/desk.wgsl?raw'
+import deskSlowSrc from './shaders/desk_slow.wgsl?raw'
 import encodeChromaBSrc from './shaders/encode_chroma_b.wgsl?raw'
 import encodeCompositeSrc from './shaders/encode_composite.wgsl?raw'
 import encodeCompositeBSrc from './shaders/encode_composite_b.wgsl?raw'
@@ -265,6 +268,8 @@ const COMPUTE_SHADERS = [
   ['channel', channelSrc],
   ['timebase', timebaseSrc],
   ['cable', cableSrc],
+  ['desk_slow', deskSlowSrc],
+  ['desk', deskSrc],
   ['enhancer', enhancerSrc],
   ['sync_measure', syncMeasureSrc],
   ['buzz_tap', buzzTapSrc],
@@ -633,6 +638,10 @@ export class Engine implements EngineApi {
   private cgBuf: GPUBuffer
   private osdRomBuf: GPUBuffer
   private osdEdgeBuf: GPUBuffer
+  // The audio mixer's capacitors, and the delay pedal's memory of the last
+  // frame and this one.
+  private deskSlowBuf: GPUBuffer
+  private deskEchoBufs: [GPUBuffer, GPUBuffer]
   private buzzBuf: GPUBuffer
   private buzzRead: BuzzRead
   // A live take's readback, while one is recording.
@@ -660,6 +669,10 @@ export class Engine implements EngineApi {
   private fbCompositePass: Pass
   private storePrevPass: Pass
   private cablePass: Pass
+  private deskSlowPass: Pass
+  private deskPass: Pass
+  private deskBgs: [GPUBindGroup, GPUBindGroup]
+  private deskPatched = false
   private encodeCompositePass: Pass
   private encodeCompositeBgs: [GPUBindGroup, GPUBindGroup]
   private encodeCompositeBPass: Pass
@@ -836,6 +849,8 @@ export class Engine implements EngineApi {
     this.osdRomBuf = storage(osdRom.byteLength, GPUBufferUsage.COPY_DST)
     d.queue.writeBuffer(this.osdRomBuf, 0, osdRom)
     this.osdEdgeBuf = storage(LINES * 4)
+    this.deskSlowBuf = storage((LINES + 3) * 8)
+    this.deskEchoBufs = [storage(ECHO_LEN * 4), storage(ECHO_LEN * 4)]
     // and the traffic in the other direction: one (mean, deviation, impulse
     // load) measurement per line, read back to the sound detector
     // (buzz_tap.wgsl, signal/buzz.ts)
@@ -913,6 +928,8 @@ export class Engine implements EngineApi {
     const channelPl = compute('channel')
     const timebasePl = compute('timebase')
     const cablePl = compute('cable')
+    const deskSlowPl = compute('desk_slow')
+    const deskPl = compute('desk')
     const enhancerPl = compute('enhancer')
     const syncMeasurePl = compute('sync_measure')
     const buzzTapPl = compute('buzz_tap')
@@ -1265,6 +1282,17 @@ export class Engine implements EngineApi {
       x: perPixelT[0],
       y: perPixelT[1],
     }
+    const deskOn = () => c.deskOn !== 0
+    // The pedal reads what it was sent last frame and writes this frame's, so
+    // its two buffers change places every frame.
+    const deskResources = (side: 0 | 1) => [
+      { buffer: this.paramsBuf },
+      { buffer: this.compB },
+      { buffer: this.compA },
+      { buffer: this.deskSlowBuf },
+      { buffer: this.deskEchoBufs[side] },
+      { buffer: this.deskEchoBufs[side === 0 ? 1 : 0] },
+    ]
     this.postPasses = [
       // The deck's on-screen display, keyed into its output after the tape and
       // timed from the sync edges the deck separates out of it.
@@ -1291,6 +1319,22 @@ export class Engine implements EngineApi {
         [1, LINES],
         () => this.osdStep.visible,
       ),
+      // The audio mixer the picture is patched through. Both passes read a copy
+      // in compB, which renderFrame takes just ahead of them, because a row
+      // runs up to its first sample through the row before.
+      pass(
+        'deskSlow',
+        deskSlowPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.audioBuf },
+          { buffer: this.deskSlowBuf },
+        ],
+        [1, 1],
+        deskOn,
+      ),
+      pass('desk', deskPl, deskResources(0), perRow, deskOn),
       // The enhancer is an outboard box between the deck and the set, so it
       // sits after the last dub generation and before the receiver measures
       // anything — the pulses it stamps are the pulses the TV has to lock to.
@@ -1440,6 +1484,9 @@ export class Engine implements EngineApi {
     ]
     this.storePrevPass = byLabel(this.postPasses, 'storePrev')
     this.cablePass = byLabel(this.postPasses, 'cable')
+    this.deskSlowPass = byLabel(this.postPasses, 'deskSlow')
+    this.deskPass = byLabel(this.postPasses, 'desk')
+    this.deskBgs = [this.deskPass.bg, bindGroup(deskPl, deskResources(1))]
     this.presentBg = d.createBindGroup({
       label: 'present',
       layout: this.presentPl.getBindGroupLayout(0),
@@ -2037,6 +2084,8 @@ export class Engine implements EngineApi {
       this.maskBuf,
       this.buzzBuf,
       this.osdEdgeBuf,
+      this.deskSlowBuf,
+      ...this.deskEchoBufs,
       ...this.persistBufs,
       this.targetBuf,
     ]
@@ -3313,11 +3362,18 @@ export class Engine implements EngineApi {
       )
     }
     this.decodePass.bg = this.decodeBgs[this.phosphorSide]
+    this.deskPass.bg = this.deskBgs[this.phosphorSide]
+    // A mixer patched back in starts with its capacitors settled and its pedal
+    // silent, whatever it was holding when it came out.
+    if (this.deskPatched && c.deskOn === 0)
+      for (const b of [this.deskSlowBuf, ...this.deskEchoBufs])
+        enc.clearBuffer(b)
+    this.deskPatched = c.deskOn !== 0
     for (const p of this.postPasses) {
       if (p === this.storePrevPass && this.store.records && c.cfbTrail > 0) {
         enc.copyBufferToBuffer(this.compPrev, 0, this.prevSnap, 0, N * 4)
       }
-      if (p === this.cablePass && live(p)) {
+      if ((p === this.cablePass || p === this.deskSlowPass) && live(p)) {
         enc.copyBufferToBuffer(this.compA, 0, this.compB, 0, N * 4)
       }
       run(p)

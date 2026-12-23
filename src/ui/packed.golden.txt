@@ -375,6 +375,14 @@
 389 fbPullPx step=0.1 default=0
 390 fbStick step=0.01 default=0
 391 fbStickS step=0.05 default=0.3
+392 deskOn step=1 default=0 choices=out|in
+393 deskQuality step=0.01 default=0.3
+394 deskGain step=0.1 default=1
+395 deskHowl step=0.01 default=0
+396 deskAudioV step=0.01 default=0
+397 deskLeakPct step=0.1 default=11
+398 deskSend step=0.01 default=0
+399 deskEchoLines step=0.05 default=16
 
 # ?mod= sources, by name
 sine

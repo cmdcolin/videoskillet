@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [osdSync] → [osd] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [osdSync] → [osd] → [deskSlow] → [desk] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -119,6 +119,14 @@ An effect belongs in the stage that physically causes it. `enhancer` is an
 outboard box between the deck and the set — it runs after the last dub
 generation and before anything measures sync, so the pulses it stamps are the
 pulses the receiver has to lock to.
+
+`desk` is an audio mixer the picture can be patched through. Its amplifiers
+forget within a fraction of a line, so each row runs on its own thread from
+`deskWarm` samples early. Its coupling capacitors remember for a frame or more,
+so `deskSlow` walks the line averages down the frame first and leaves each row
+the level to start from. Both read a copy in `compB`. The delay pedal on its
+auxiliary send reads what it was sent last frame, so its shortest delay is about
+one frame.
 
 `cable` is the run into the set's terminator, and the program bus's cable
 controls (the loose plug, the swapped pair and the termination) stand for it. It

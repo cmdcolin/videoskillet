@@ -103,6 +103,12 @@ digraph ntsc_js {
   osd [passes="osdSync,osd" fillcolor="@OUT@" style="rounded,filled,dashed"
        label="osdSync → osd — deck display\nPLAY · PAUSE · SLOW · CUE · REV\n525 lines × 910 samples"];
 
+  // The audio mixer the picture can be patched through. deskSlow walks the
+  // coupling capacitors down the frame on one thread, then desk runs a thread a
+  // row.
+  desk [passes="deskSlow,desk" fillcolor="@OUT@" style="rounded,filled,dashed"
+        label="deskSlow → desk — audio mixer\nblur · late sync · feedback · delay pedal\n525 lines, one thread each"];
+
   // Outboard, so it is neither channel nor receiver: it runs after the last dub
   // and before anything measures sync, so the pulses it stamps are the pulses
   // the set has to lock to.
@@ -181,7 +187,8 @@ digraph ntsc_js {
                              color="@DUB@" fontcolor="@DUB@" constraint=false];
 
   timebase -> osd [label="  compA"];
-  osd -> enhancer [label="  compA"];
+  osd -> desk [label="  compA"];
+  desk -> enhancer [label="  compA"];
   enhancer -> cable [label="  compA"];
   cable -> sync [label="  compA" lhead=cluster_rx];
   sync -> lineAnalyze [label="  timing[]"];

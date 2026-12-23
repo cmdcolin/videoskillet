@@ -194,6 +194,15 @@ export const DEFAULT_CONTROLS = {
   enhSliceIre: -20, // regenerator slice level
   enhLoopGain: 0, // output fed back around both stages (0 = loop open)
   enhLoopUs: 2, // time constant of the capacitor in the feedback path
+  // composite patched through a cheap audio mixer, between the deck and the set
+  deskOn: 0,
+  deskQuality: 0.3, // 0 junk .. 1 better than a small mixer
+  deskGain: 1, // preamp gain, which costs bandwidth
+  deskHowl: 0, // output patched back to the input upside down, 1 = the edge of oscillation
+  deskAudioV: 0, // the analysed sound on the next channel, volts at the bus
+  deskLeakPct: 11, // stray capacitance from input to output, which carries the colour
+  deskSend: 0, // auxiliary send into a delay pedal
+  deskEchoLines: 16, // how far down the next frame a repeat lands
   lumaPeak: 0,
   noiseIre: 0,
   noiseTilt: 0, // where the floor comes from: 0 IF-limited RF, 1 FM discriminator (triangular)
