@@ -60,9 +60,9 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
         of its own at the top, saved in this browser.
       </p>
       <div className={ui.muted}>
-        A mix lasts only until something else changes the board (a slider,
-        mutate, a saved preset). Then the fills reset, since a blend can’t be
-        traced back to exact amounts.
+        A mix lasts only until something else changes the board (a slider, a
+        random nudge, a saved preset). Then the fills reset, since a blend can’t
+        be traced back to exact amounts.
       </div>
     </Dialog>
   )

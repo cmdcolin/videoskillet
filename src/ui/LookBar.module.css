@@ -61,17 +61,7 @@ button.stopRec:hover:not(:disabled) {
   flex-basis: 0;
   padding-inline: 0;
 }
-/* The rolls read as one widget rather than a word and a separate arrow: no
-   gap, a shared edge, and only the outer corners rounded. The join costs the
-   row nothing — the 4px gap it drops pays for the 1px the two borders overlap
-   by — and nothing inside a half is taller than its own line box, so the row
-   does not grow a pixel taller either.
-
-   It used to hold three labels and a `⋯` at 321px, which took a whole line of
-   the row to itself (see the note on .btn above). One label and a caret is
-   108px with `random look` on the face and 125 at the widest of the six names,
-   so the set shares a line with the words around it: the row is 52px over two
-   lines where it was 81 over three. */
+/* The stop button and the board menu's caret, joined while a video records. */
 .pair {
   display: flex;
 }
@@ -158,17 +148,14 @@ button.boardFailed {
   position: relative;
 }
 
-/* Touch: fingertip height, like the shared .btn — but narrower than its 11px
-   sides, which put the six labels at 334px against a 332px row and wrapped it.
-   At 8px they come to 304px and stay on one line, and a second line of
-   fingertip-tall buttons is 40px of panel spent above the first control. */
+/* Touch: fingertip height. */
 @media (pointer: coarse) {
   .btn {
     padding: 7px var(--space-md);
   }
 }
 
-/* The caret half of the rolls button. Narrower than a label and it never
+/* The caret half of that pair. Narrower than a label and it never
    carries one: what it opens says what it is, and a caret this size beside a
    word reads as belonging to the word. */
 .caret {

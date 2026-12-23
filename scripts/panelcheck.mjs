@@ -51,11 +51,14 @@ const check = (ok, msg) => {
   if (!ok) fails.push(msg)
 }
 
+// ONLY='menus fit' runs the phase of that name alone.
+//
 // One browser per phase, and one WebGPU session per browser. A page driven
 // through several — a reload counts — detaches its frame partway, and every
 // evaluate after that dies with "Attempted to use detached Frame", which reads
 // exactly like the panel having crashed.
 const phase = async (name, { seed = null, query = '' } = {}, body) => {
+  if (process.env.ONLY !== undefined && process.env.ONLY !== name) return
   const browser = await launchFirefox({ media: true })
   try {
     const page = await browser.newPage()
@@ -777,6 +780,68 @@ await phase('reset', {}, async page => {
     `one undo should bring the whole look back, the strip read "${back.strip}"`,
   )
   check(back.gate === 4, `undo left the gate at ${back.gate} rather than 4`)
+})
+
+// --- every menu fits its window, and gives focus back ------------------------
+//
+// The app menu is longer than a phone is tall. A popover is in the top layer, so
+// one that runs past the bottom cannot be scrolled to by anything outside it.
+await phase('menus fit', {}, async page => {
+  const { run, settle } = runner(page)
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 500],
+  ]) {
+    await page.setViewport({ width, height })
+    await settle(600)
+    for (const name of ['menu', 'source A', 'board']) {
+      await run(`press(byText(${JSON.stringify(name)})); return 0`)
+      await settle(400)
+      const at = await run(`
+        const m = document.querySelector('[popover]:popover-open')
+        if (m === null) return null
+        const last = [...m.querySelectorAll('button')].filter(b => b.checkVisibility()).at(-1)
+        last?.scrollIntoView({ block: 'nearest' })
+        const r = m.getBoundingClientRect()
+        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right,
+          last: last?.getBoundingClientRect().bottom ?? 0, w: innerWidth, h: innerHeight }`)
+      const where = `${name} at ${width}x${height}`
+      check(at !== null, `${where} did not open`)
+      if (at !== null) {
+        check(
+          at.top >= 0 && at.bottom <= at.h && at.left >= 0 && at.right <= at.w,
+          `${where} runs off the window: ${JSON.stringify(at)}`,
+        )
+        check(at.last <= at.h, `the last row of ${where} cannot be reached`)
+      }
+      await page.keyboard.press('Escape')
+      await settle(300)
+    }
+  }
+
+  // Escape out of a list opened from a row of another lands on that row.
+  await page.setViewport({ width: 1440, height: 900 })
+  await settle(400)
+  await run(`byText('board').focus(); return 0`)
+  await page.keyboard.press('Enter')
+  await settle(300)
+  await run(`byPart('more ways to randomize').focus(); return 0`)
+  await page.keyboard.press('Enter')
+  await settle(300)
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Escape')
+  await settle(300)
+  const inner = await run(`return document.activeElement?.textContent ?? ''`)
+  check(
+    inner.includes('more ways to randomize'),
+    `escape from the nested list left focus on "${inner.slice(0, 40)}"`,
+  )
+  await page.keyboard.press('Escape')
+  await settle(300)
+  const outer = await run(
+    `return document.activeElement?.getAttribute('aria-label') ?? ''`,
+  )
+  check(outer === 'board', `escape from the menu left focus on "${outer}"`)
 })
 
 // --- a row's ↺ answers the press before the value can -----------------------

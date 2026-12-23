@@ -45,6 +45,47 @@ export function MenuItem(props: {
   )
 }
 
+// The gap a menu keeps from the edges of the window, and the least of a long one
+// worth opening below its trigger.
+const EDGE = 8
+const LEAST = 240
+
+// Caps a menu to the window below its trigger, and it scrolls from there. Where
+// that would leave a sliver, the menu moves up over its trigger instead. CSS has
+// no unit for the room under an anchor that every engine here reads.
+function fitWindow(menu: HTMLElement) {
+  const win = menu.ownerDocument.defaultView
+  if (win === null) return
+  menu.style.maxHeight = ''
+  menu.style.marginTop = ''
+  const { top, height } = menu.getBoundingClientRect()
+  const below = win.innerHeight - top - EDGE
+  if (height <= below) return
+  const cap = Math.max(below, Math.min(height, LEAST))
+  menu.style.maxHeight = `${cap}px`
+  if (cap > below) {
+    const margin = parseFloat(win.getComputedStyle(menu).marginTop)
+    menu.style.marginTop = `${margin - (cap - below)}px`
+  }
+}
+
+// The browser hands focus back only from the outermost menu, so a list opened
+// from a row of another dropped it on the page. Focus that has gone somewhere of
+// its own, such as a dialog the row opened, stays there.
+function giveFocusBack(menu: HTMLElement) {
+  const doc = menu.ownerDocument
+  const at = doc.activeElement
+  if (at !== null && at !== doc.body && !menu.contains(at)) return
+  for (const button of doc.querySelectorAll<HTMLElement>('[popovertarget]'))
+    if (
+      button.getAttribute('popovertarget') === menu.id &&
+      !menu.contains(button)
+    ) {
+      button.focus({ preventScroll: true })
+      return
+    }
+}
+
 // Click-to-open menu anchored to its trigger, built on the native popover.
 //
 // There is no open state and no event listener here on purpose. `popover="auto"`
@@ -98,7 +139,12 @@ export function Popover(props: {
         )}
         style={{ positionAnchor: props.anchor ?? anchorName }}
         onToggle={e => {
-          if (e.newState === 'open') onOpen?.()
+          // React bubbles this one, so a list inside this menu reports here too.
+          if (e.target !== e.currentTarget) return
+          if (e.newState === 'open') {
+            fitWindow(e.currentTarget)
+            onOpen?.()
+          } else giveFocusBack(e.currentTarget)
         }}
       >
         {props.children(id)}

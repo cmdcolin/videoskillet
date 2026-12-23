@@ -1,5 +1,3 @@
-import { useRef } from 'react'
-
 import { cx } from './cx'
 import styles from './MenuRow.module.css'
 import { Popover } from './Popover'
@@ -71,42 +69,12 @@ export function MenuRow<T extends string>(props: {
   // unplugged since it was picked — falls back to the value itself rather than
   // drawing an empty button.
   const current = props.options.find(o => o.value === props.value)
-  const listRef = useRef<HTMLDivElement>(null)
-  // Cap the list at the room actually left under the row, measured when it
-  // opens.
-  //
-  // **The rows past the fold are the ones a hand came for.** The menu opens
-  // downward from wherever its row happens to be, source A's list is twenty
-  // entries, and the band a session reaches for most — Your own, which is where
-  // File… and Clips… are — is second from the bottom. Left to a fixed cap the
-  // list simply ran off the screen at the panel's own bottom, scrollbox and all:
-  // not clipped, since a popover is in the top layer, but with its last inch
-  // below the viewport and nothing able to scroll to it.
-  //
-  // Measured rather than expressed in CSS because there is no CSS for it here:
-  // `anchor()` is valid in inset properties and not in `max-height`, and the
-  // engine this app is developed against honours neither `position-area` nor
-  // `position-try` (Popover.tsx). A viewport fraction is not the same question —
-  // the answer moves with how far the panel is scrolled.
-  //
-  // Off the list's own document, since the panel may be living in the popped-out
-  // window, and floored so a row at the very bottom of a short window still
-  // opens something rather than a sliver.
-  const fitList = () => {
-    const el = listRef.current
-    if (el === null) return
-    const win = el.ownerDocument.defaultView
-    if (win === null) return
-    const room = win.innerHeight - el.getBoundingClientRect().top - 12
-    el.style.maxHeight = `${Math.max(140, room)}px`
-  }
   return (
     <div className={styles.row}>
       <span className={styles.tag} title={props.title}>
         {props.tag}
       </span>
       <Popover
-        onOpen={fitList}
         trigger={attrs => (
           <button
             type="button"
@@ -124,7 +92,7 @@ export function MenuRow<T extends string>(props: {
         )}
       >
         {id => (
-          <div ref={listRef} className={styles.list}>
+          <div className={styles.list}>
             {/* Keyed by position, which is what a band is: two runs of the same
                 heading are two bands, and keying on the heading would collide
                 the moment a list ever had one. */}

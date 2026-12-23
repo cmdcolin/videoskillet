@@ -47,7 +47,7 @@ export function FilterBox({
         type="search"
         autoFocus={props.autoFocus}
         placeholder="rainbow, ghost, tear…"
-        title="matches names and descriptions, so artifact words work: rainbow, ghost, dot crawl, tear, roll… — the count on the modulation row narrows whatever is up here to the controls the bay is driving"
+        title="matches names and descriptions, so artifact words work: rainbow, ghost, dot crawl, tear, roll… “show what is moving” in ⌘K narrows this to the controls the bay is driving"
         value={props.text}
         onChange={e => props.onText(e.target.value)}
       />

@@ -77,6 +77,7 @@
 .list {
   display: flex;
   flex-direction: column;
+  min-height: 0;
   max-height: min(70vh, 520px);
   overflow-y: auto;
 }

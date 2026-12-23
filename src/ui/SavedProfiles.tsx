@@ -47,7 +47,7 @@ export function SavedProfiles(props: {
   status: CloudStatus
   error: LibraryError | null
   onSignIn: () => void
-  /** Opens the why-sign-in card, which the ⋮ menu and a signed-out save open
+  /** Opens the why-sign-in card, which the app menu and a signed-out save open
       too. The pane here gives the one-sentence version. */
   onWhy: () => void
 }) {

@@ -24,8 +24,14 @@ or photo file_ at the top of the list, drop the file on the window, or paste the
 address of a video file, such as one ending in .mp4 or .webm. Hold Shift while
 dropping to send it to B.
 
+**The top row** acts on the whole board. **randomize** mixes a few presets
+together, and **undo** takes back that or anything else. The **board** menu
+holds gentler ways to randomize, how long a change takes to arrive (**morph**),
+saved presets, sharing and reset.
+
 **Presets**, below the source line, is a shortlist of whole presets: click one
-and every control it names moves at once.
+and every control it names moves at once. The two icons beside the heading show
+them as pictures or as names. Hold **compare** to see the clean picture.
 
 **Signal path**, below the presets, is the map of the chain and the main thing
 to click. Each box is a stage. Click one and its controls open underneath.

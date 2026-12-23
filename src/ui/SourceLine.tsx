@@ -273,7 +273,7 @@ function MixMenu(props: { dim: boolean; wake: () => void }) {
       trigger={attrs => (
         <button
           type="button"
-          className={cx(styles.pick, props.dim && styles.off)}
+          className={styles.pick}
           popoverTarget={attrs.popoverTarget}
           style={attrs.style}
           title={`how A and B combine: ${MIX_MODE_TITLE[mode]}`}

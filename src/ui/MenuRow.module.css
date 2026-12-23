@@ -37,12 +37,10 @@
   font-size: var(--fs-xs);
 }
 
-/* Scrolls rather than growing past the picture: A's list is twenty entries and
-   the stage it opens from is only as tall as the frame beside it. The height
-   here is the floor the list is drawn at before it is measured — MenuRow's
-   `fitList` replaces it with the room actually left under the row, which is the
-   only number that survives the panel being scrolled. */
+/* Scrolls rather than growing past the picture: A's list is twenty entries. The
+   menu around it is capped to the window (Popover.tsx), and this gives way. */
 .list {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   overflow-y: auto;

@@ -50,7 +50,7 @@
   background: color-mix(in srgb, var(--mod) 30%, transparent);
 }
 
-/* Clears the query and hands the row back to the wordmark. Escape does both
+/* Clears the query and closes the box. Escape does both
    too (useShortcuts), but the × is the only one of the two that is visible. */
 .clear {
   composes: outline from './ui.module.css';

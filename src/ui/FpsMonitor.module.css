@@ -20,9 +20,7 @@
   border: 1px solid var(--border);
   border-radius: 2px;
 }
-/* Quiet until reached for: this sits between the wordmark and the GitHub link,
-   and an × bright enough to notice would read as a third thing in the
-   masthead rather than a handle on the second. */
+/* Quiet until reached for. */
 .dismiss {
   composes: bare from './ui.module.css';
   color: var(--fg4);

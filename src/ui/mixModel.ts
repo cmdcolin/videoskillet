@@ -19,7 +19,7 @@ export const MIX_MODE_TITLE: Record<MixMode, string> = {
 export const MIX_MODE_SHORT: Record<MixMode, string> = {
   sum: 'both at once, fighting for sync',
   dissolve: 'a clean crossfade',
-  wipe: 'an edge between them; press for shapes',
+  wipe: 'a moving edge; press for shapes',
   key: "A shows through B's green",
   inset: 'B in a small window',
 }
