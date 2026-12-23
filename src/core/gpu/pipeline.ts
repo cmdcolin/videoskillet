@@ -3283,6 +3283,7 @@ export class Engine implements EngineApi {
       bVPosLines: c.bVPosLines,
       bPause: c.bPause,
       bWanderUs: c.bWanderUs,
+      bOff: !bWaveOn(c, this.sources.bEnabled),
       wipePos: c.wipePos,
       wipeRateHz: c.wipeRate,
     })

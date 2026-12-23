@@ -25,6 +25,29 @@ const step = (m: MixState, c: Partial<MixControls>, n: number) => {
   return out
 }
 
+describe('B off the bus', () => {
+  const DRIFT = { bLineHz: 0.15, bRollLps: 0.1 }
+
+  it('comes back in step with A after a second out of sight', () => {
+    const m = new MixState()
+    const away = step(m, DRIFT, 300)
+    expect(away.bShift0).toBeGreaterThan(0)
+    expect(away.bRowOff).toBeGreaterThan(0)
+    step(m, { ...DRIFT, bOff: true }, 60)
+    const back = step(m, {}, 1)
+    expect(back.bShift0).toBe(0)
+    expect(back.bRowOff).toBe(0)
+  })
+
+  it('goes on drifting through a gap as short as one between kicks', () => {
+    const m = new MixState()
+    const before = step(m, DRIFT, 300)
+    const after = step(m, { ...DRIFT, bOff: true }, 30)
+    expect(after.bShift0).toBeGreaterThan(before.bShift0)
+    expect(after.bRowOff).toBeGreaterThan(before.bRowOff)
+  })
+})
+
 describe('B clock wander', () => {
   it('is zero when nothing is asked of it', () => {
     const out = step(new MixState(), {}, 60)

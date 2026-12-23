@@ -21,6 +21,11 @@ import { Wow, valueNoise } from './noise'
 
 const LINE_S = 1 / F_H
 
+// Frames B has to be off the bus before it comes back in step with A. A kick
+// that lets B through for a moment leaves it off for less than this, so B goes
+// on drifting between kicks.
+const OUT_OF_SIGHT = 60
+
 // One paused deck's servo state, as the feed pass consumes it. feed.wgsl reads
 // whichever deck's state its instance was handed off the shared bPause* uniform
 // fields, so this is the shape the feed uniform pack writes — not four loose
@@ -87,6 +92,7 @@ export interface MixControls {
   bVPosLines: number // where B's frame starts against A's, lines, positive downward
   bPause: number // B deck pause: 0 play, >0 held with this much servo damage
   bWanderUs: number // how far B's own clock strays from the house, µs
+  bOff?: boolean // nothing on the bus takes B
   wipePos: number // wipe position slider
   wipeRateHz: number // auto-sweep rate (ping-pong)
 }
@@ -111,6 +117,7 @@ export class MixState {
   private hShift = 0
   private scPhase = 0 // turns
   private vRoll = 0
+  private offFor = 0
   // The auto-sweep's offset from the wipe lever, and the lever position it was
   // last seen against — see the parking rule in update().
   private wipeT = 0
@@ -141,6 +148,14 @@ export class MixState {
     this.hShift = wrap(this.hShift + shiftPerLine * LINES, SAMPLES_PER_LINE)
     this.scPhase = wrap(this.scPhase + c.bDetuneHz * LINE_S * LINES, 1)
     this.vRoll = wrap(this.vRoll + c.bRollLps, LINES)
+    // The slip and the roll go on for as long as the engine runs, so without
+    // this a look that brings B in would find it wherever the page's age had
+    // left it.
+    this.offFor = c.bOff === true ? this.offFor + 1 : 0
+    if (this.offFor >= OUT_OF_SIGHT) {
+      this.hShift = 0
+      this.vRoll = 0
+    }
     // The sweep is an offset the auto-sweep walks on top of the wipe lever, and
     // stopping it parks the boundary where it stopped. Zeroing the offset
     // instead snapped the boundary back to the lever the instant the rate hit
