@@ -239,6 +239,20 @@ describe('the pad', () => {
     expect(engine.getModSlots().map(m => m.target)).toEqual(['hvSagUs'])
   })
 
+  test('sets how hard the kick floods the screen and the bass on the audio mixer', () => {
+    location.hash = '#story=audioglitch&patch=mixer&pad=0.2,6'
+    const engine = fakeEngine()
+    render(<AudioglitchPanel {...storyProps(engine)} />)
+    expect(engine.getControls()).toMatchObject({ deskOn: 1, deskBassDb: 6 })
+    expect(engine.getModSlots()).toContainEqual(
+      expect.objectContaining({
+        target: 'deskFader',
+        source: 'hit',
+        depth: 0.2,
+      }),
+    )
+  })
+
   test('goes back to rest when another patch is picked', () => {
     location.hash = '#story=audioglitch&patch=deflection&pad=60,30'
     const engine = fakeEngine()

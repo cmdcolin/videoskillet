@@ -359,6 +359,59 @@ const PATCHES: readonly Patch[] = [
       step: 0.05,
     },
   },
+  {
+    // The kick turns up an audio mixer beside the picture, whose bass is the
+    // brightness of whole areas of the screen. A worn deck records the flood
+    // and takes it for a fault, and a camera at the monitor lets it burn on.
+    slug: 'mixer',
+    name: 'audio mixer',
+    look: {
+      patch: {
+        deskOn: 1,
+        deskQuality: 0.4,
+        deskLeakPct: 0,
+        deskDry: 0.95,
+        deskFader: 0.12,
+        syncSlicer: 1,
+        deckAfterMixer: 1,
+        misfireMode: 1,
+        misfireLevelIre: 64,
+        misfireNoiseIre: 20,
+        misfireWanderUs: 9,
+        relockLevelIre: 80,
+        noiseIre: 3,
+        chromaGain: 2.6,
+        hvSagUs: 5,
+        fbMix: 0.3,
+        fbGain: 1,
+        fbZoom: 1.05,
+      },
+      mod: [
+        wobble(1, 'deskFader', 'hit', 1, 0.3, [0, 3]),
+        wobble(2, 'deskBassDb', 'hit', 1, 0.5, [-15, 24]),
+        wobble(3, 'relockPull', 'hit', 1, 1, [0, 1]),
+        wobble(4, 'vSize', 'hit', 1, 0.045, [0.01, 4]),
+        wobble(5, 'fbMix', 'hit', 1, 0.4, [0, 1]),
+      ],
+    },
+    x: {
+      key: 'deskFader',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick floods',
+      min: 0,
+      max: 0.6,
+      step: 0.01,
+    },
+    y: {
+      key: 'deskBassDb',
+      low: 'bass flat',
+      high: 'bass up',
+      min: 0,
+      max: 15,
+      step: 0.5,
+    },
+  },
 ]
 
 const sign = ({ pulls }: Knob) => (pulls ? -1 : 1)

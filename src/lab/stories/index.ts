@@ -197,6 +197,10 @@ export const STORIES: readonly Story[] = [
     playsSound: true,
     owns: [
       ...FAILING_MACHINE,
+      'deckAfterMixer',
+      'desk*',
+      'misfire*',
+      'relock*',
       'audio*',
       'mag*',
       'cfb*',

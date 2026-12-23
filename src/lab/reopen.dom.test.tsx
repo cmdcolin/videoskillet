@@ -105,6 +105,7 @@ const CASES = [
     'height',
     'ghost',
     'camera',
+    'mixer',
   ].map(slug => ['audioglitch', `&patch=${slug}`] as const),
   ...['bare', 'swirl', 'stripes'].map(
     slug => ['magnet', `&over=${slug}`] as const,

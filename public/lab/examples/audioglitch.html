@@ -268,6 +268,37 @@
             wobble(2, 'fbRotateDeg', 'hit', 1, 0.1, [-10, 10]),
           ],
         },
+        {
+          name: 'audio mixer',
+          says: 'Each kick turns up an audio mixer beside the picture, and the picture’s own light floods the screen.',
+          patch: {
+            deskOn: 1,
+            deskQuality: 0.4,
+            deskLeakPct: 0,
+            deskDry: 0.95,
+            deskFader: 0.12,
+            syncSlicer: 1,
+            deckAfterMixer: 1,
+            misfireMode: 1,
+            misfireLevelIre: 64,
+            misfireNoiseIre: 20,
+            misfireWanderUs: 9,
+            relockLevelIre: 80,
+            noiseIre: 3,
+            chromaGain: 2.6,
+            hvSagUs: 5,
+            fbMix: 0.3,
+            fbGain: 1,
+            fbZoom: 1.05,
+          },
+          mod: [
+            wobble(1, 'deskFader', 'hit', 1, 0.3, [0, 3]),
+            wobble(2, 'deskBassDb', 'hit', 1, 0.5, [-15, 24]),
+            wobble(3, 'relockPull', 'hit', 1, 1, [0, 1]),
+            wobble(4, 'vSize', 'hit', 1, 0.045, [0.01, 4]),
+            wobble(5, 'fbMix', 'hit', 1, 0.4, [0, 1]),
+          ],
+        },
       ]
 
       const ROOM = { dry: 1, reverb: 0 }
