@@ -1706,3 +1706,44 @@
     height: 26px;
   }
 }
+
+/* A phone shows the picture and its controls one above the other, so the set
+   stays at the top of the window while the controls scroll under it. The offset
+   lets the empty room above the cabinet scroll away. A set with rabbit ears
+   keeps them, because they are a control. A short window has no room for both. */
+@media (max-width: 720px) and (min-height: 560px) {
+  .set {
+    position: sticky;
+    top: -12vw;
+    z-index: 3;
+    padding-bottom: var(--space-xs);
+    background: var(--bg);
+  }
+
+  .set:has(.ears),
+  .set[data-set='none'] {
+    top: 0;
+  }
+
+  .set .pictureRow,
+  .set .setLine {
+    flex-basis: auto;
+  }
+}
+
+/* The stage fills the tube, which clips anything outside it, so its focus ring
+   is drawn inside its edge. */
+.dragStage:focus-visible,
+.cameraHead:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+
+/* The drawn power button is a few pixels high on a phone. */
+@media (pointer: coarse) {
+  .lab .setPower::after {
+    content: '';
+    position: absolute;
+    inset: -12px -6px;
+  }
+}
