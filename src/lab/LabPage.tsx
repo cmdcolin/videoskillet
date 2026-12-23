@@ -839,6 +839,16 @@ export function LabPage() {
                           : kept.current,
                         document.baseURI,
                         engine.getModSlots(),
+                        {
+                          channel,
+                          take: clip,
+                          backdrop:
+                            backdrop === null ? null : BACKDROPS[backdrop]!.url,
+                          own: own.from,
+                          deck: deck.spec,
+                          beat: sound.playing !== null,
+                          caption: engine.getCaption(),
+                        },
                       )
                 }
                 power={{

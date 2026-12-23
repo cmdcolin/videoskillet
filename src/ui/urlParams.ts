@@ -492,6 +492,7 @@ export function writeSessionParams(
   q.set('mod', modParam(state.mod))
   // The lab's form is read once, on arrival, and `mod` says the same from here.
   q.delete('labmod')
+  q.delete('labmissed')
   // A one-shot instruction, not part of the look: once the roll has happened,
   // `?set=` above IS what it rolled. Leaving it on would make the link reroll
   // over its own recorded look every time someone opened it.

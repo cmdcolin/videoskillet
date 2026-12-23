@@ -89,3 +89,33 @@ export function parseLabMod(raw: string): ModRouting[] {
     ]
   })
 }
+
+// What the lab said it could not carry over.
+const MISSED: ReadonlyMap<string, string> = new Map([
+  ['beat', 'the beat'],
+  ['a', 'your picture on A'],
+  ['b', 'your picture on B'],
+])
+
+const inWords = (parts: readonly string[]) =>
+  parts.length < 2
+    ? parts.join('')
+    : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`
+
+// One line for a board arriving from the lab with something left behind, or ''.
+// Only the names above are read out of the link.
+export function labNotice(query: string): string {
+  const q = new URLSearchParams(query)
+  const asked = new Set(q.get('labmissed')?.split(','))
+  const parts = [...MISSED].flatMap(([code, words]) =>
+    asked.has(code) ? [words] : [],
+  )
+  const raw = q.get('labmod')
+  const lost =
+    raw === null || raw === ''
+      ? 0
+      : raw.split(',').length - parseLabMod(raw).length
+  if (lost > 0)
+    parts.push(lost === 1 ? '1 moving control' : `${lost} moving controls`)
+  return parts.length === 0 ? '' : `Left in the lab: ${inWords(parts)}.`
+}

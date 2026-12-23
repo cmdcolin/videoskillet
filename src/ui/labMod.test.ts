@@ -3,6 +3,7 @@ import { expect, test } from 'vitest'
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { appLink } from '../lab/appLink'
 import { SLIDER_BY_KEY } from './controls'
+import { labNotice } from './labMod'
 import { parseSessionParams, writeSessionParams } from './urlParams'
 
 import type { ModSlot } from '../core/controls'
@@ -130,4 +131,20 @@ test('writes mod in place of labmod once the session is running', () => {
   )
   expect(q.has('labmod')).toBe(false)
   expect(q.get('mod')).toMatch(/^noiseIre:sine:1:/)
+})
+
+test('says in one line what stayed in the lab', () => {
+  expect(labNotice('set=noiseIre:9')).toBe('')
+  expect(labNotice('labmissed=beat,b')).toBe(
+    'Left in the lab: the beat and your picture on B.',
+  )
+  expect(
+    labNotice(
+      'labmissed=a&labmod=1:noiseIre:sine:1:0.5:0:20,2:nothing:sine:1:1:0:1',
+    ),
+  ).toBe('Left in the lab: your picture on A and 1 moving control.')
+})
+
+test('reads only its own words out of a link', () => {
+  expect(labNotice('labmissed=<b>hi</b>,__proto__,constructor')).toBe('')
 })

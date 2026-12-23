@@ -69,6 +69,7 @@ import { FatalScreen } from './ui/FatalScreen'
 import { FilterContext, filterActive, sliderMatches } from './ui/filter'
 import { FilterBox } from './ui/FilterBox'
 import { FpsMonitor } from './ui/FpsMonitor'
+import { labNotice } from './ui/labMod'
 import { LookBar } from './ui/LookBar'
 import { LookPopover } from './ui/LookPopover'
 import { MediaBrowserDialog } from './ui/MediaBrowserDialog'
@@ -863,6 +864,12 @@ export function App() {
   const activePreset = matched === '' ? undefined : PRESET_BY_NAME.get(matched)
   const lookName = activePreset ? activePreset.name : mix.lastPreset
   const [storageToast, setStorageToast] = useToast()
+  // Read before the first write of the address bar, which drops it.
+  useEffect(() => {
+    const notice = labNotice(location.hash.slice(1))
+    if (notice !== '') setStorageToast(notice)
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
   // A take records what the speakers play and the mic or shared screen that
   // drives the picture, and its frames come off the GPU without blocking the
   // page.
