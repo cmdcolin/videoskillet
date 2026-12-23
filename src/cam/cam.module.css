@@ -424,7 +424,8 @@
 
 .notice {
   position: relative;
-  max-width: min(320px, 86%);
+  /* Clear of the switches down each side of the picture. */
+  max-width: min(320px, calc(100% - 128px));
   margin: 0;
   padding: 14px 16px;
   border-radius: 12px;
@@ -1504,6 +1505,25 @@
   }
   .tile {
     touch-action: pan-y;
+  }
+  /* Six kinds of preset do not fit across the column, so they take two lines. */
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    mask-image: none;
+  }
+  .tab {
+    padding-block: 6px 9px;
+  }
+  .faultsTab::before {
+    top: 8px;
+    bottom: 11px;
+  }
+  .tabs > :first-child {
+    margin-left: 0;
+  }
+  .tabs > :last-child {
+    margin-right: 0;
   }
   .stripTip {
     margin: 0 10px 8px 0;

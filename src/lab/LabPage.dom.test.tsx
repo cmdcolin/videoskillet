@@ -179,7 +179,7 @@ describe('the lab address', () => {
   )
 
   const appHref = () => {
-    const link = screen.getByRole('link', { name: 'Open in the app' })
+    const link = screen.getByRole('link', { name: /open this in the app/i })
     fireEvent.pointerDown(link)
     return link.getAttribute('href') ?? ''
   }

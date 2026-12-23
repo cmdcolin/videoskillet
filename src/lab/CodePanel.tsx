@@ -9,6 +9,7 @@ import type { SourceKind } from './engineCode'
 const POLL_MS = 250
 const REPO =
   'https://github.com/cmdcolin/videoskillet/blob/main/src/lab/stories/'
+const AI_GUIDE = 'https://videoskillet.com/guide/ai/'
 const PACKAGE = 'https://jsr.io/@videoskillet/videoskillet'
 
 const SOURCES = import.meta.glob<string>(
@@ -19,7 +20,18 @@ const SOURCES = import.meta.glob<string>(
   },
 )
 
-type Tab = 'example' | 'calls' | 'source'
+type Tab = 'example' | 'calls' | 'source' | 'agent'
+
+const agentBrief = () =>
+  [
+    'Play the videoskillet lab, an analog TV simulator, in this tab:',
+    location.href,
+    '',
+    '- Run window.vfLab.help() in the page first. It lists every verb.',
+    '- window.vfLab.state() reads what is on the set.',
+    '- Look at a screenshot before you call a picture done.',
+    '- Keep the tab in front, because a hidden tab stops drawing.',
+  ].join('\n')
 
 const exampleUrl = (id: string) =>
   new URL(`examples/${id}.html`, document.baseURI).href
@@ -120,7 +132,13 @@ export function CodePanel({
   }, [tab, id, raw, rawKey])
 
   const text =
-    tab === 'calls' ? calls.text : raw?.key === rawKey ? raw.text : 'Loading…'
+    tab === 'agent'
+      ? agentBrief()
+      : tab === 'calls'
+        ? calls.text
+        : raw?.key === rawKey
+          ? raw.text
+          : 'Loading…'
   const body = useRef<HTMLPreElement>(null)
   const scriptAt =
     tab === 'example' ? text.indexOf('<script type="module">') : -1
@@ -177,6 +195,15 @@ export function CodePanel({
           >
             {id}.tsx
           </button>
+          <button
+            type="button"
+            className={styles.codeTab}
+            role="tab"
+            aria-selected={tab === 'agent'}
+            onClick={() => setTab('agent')}
+          >
+            Agent
+          </button>
         </div>
         <button
           type="button"
@@ -200,7 +227,16 @@ export function CodePanel({
         </button>
       </div>
       <p className={styles.codeNote}>
-        {tab === 'example' ? (
+        {tab === 'agent' ? (
+          <>
+            An AI agent such as Claude Code can play this experiment. Run{' '}
+            <code className={styles.command}>claude --chrome</code> and paste
+            this in.{' '}
+            <a href={AI_GUIDE} target="_blank" rel="noreferrer">
+              More on agents ↗
+            </a>
+          </>
+        ) : tab === 'example' ? (
           <>
             One HTML file that stands this experiment up on its own, with its
             controls, from <a href={PACKAGE}>@videoskillet/videoskillet</a>.{' '}
@@ -220,7 +256,7 @@ export function CodePanel({
           </>
         )}
       </p>
-      <pre ref={body} className={styles.codeBody}>
+      <pre ref={body} className={styles.codeBody} data-prose={tab === 'agent'}>
         <code>
           {text.split('\n').map((line, i) => (
             <span

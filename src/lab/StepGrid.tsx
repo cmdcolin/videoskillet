@@ -148,6 +148,13 @@ export function StepGrid({ drums }: { drums: Drums }) {
           </div>
         ))}
       </div>
+      <button
+        type="button"
+        className={styles.stepPlay}
+        onClick={() => drums.toggleTrack(STEPS)}
+      >
+        {drums.playing === STEPS ? 'Stop steps' : 'Play steps'}
+      </button>
       <ResetButton
         label="Reset steps"
         disabled={first}

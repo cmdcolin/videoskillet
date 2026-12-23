@@ -219,6 +219,7 @@ export function TvSet({
       <div className={styles.credit}>
         <div className={styles.pictureRow}>
           <a
+            className={styles.toApp}
             href="../app/"
             target="_blank"
             rel="noreferrer"
@@ -227,7 +228,7 @@ export function TvSet({
             onContextMenu={follow}
             onClick={follow}
           >
-            Open in the app
+            Open this in the app →
           </a>
         </div>
         <div className={styles.setLine}>

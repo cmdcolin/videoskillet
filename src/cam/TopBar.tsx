@@ -1,7 +1,7 @@
 import { publicUrl } from '../publicUrl'
 import { versionLabel } from '../version'
 import styles from './cam.module.css'
-import { ShareIcon, UndoIcon } from './icons'
+import { LinkIcon, UndoIcon } from './icons'
 
 export function TopBar(props: {
   help: boolean
@@ -31,7 +31,7 @@ export function TopBar(props: {
           aria-label="share a link to this preset"
           onClick={() => props.onShare()}
         >
-          <ShareIcon />
+          <LinkIcon />
         </button>
         <button
           className={styles.help}

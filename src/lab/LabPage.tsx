@@ -725,8 +725,8 @@ export function LabPage() {
               </button>
             </div>
             <p className={styles.lede}>
-              Every experiment works on the same set, so what you build in one
-              stays on for the next.
+              Drag a control, or hit the set with the mallet. What you change
+              stays on for the next experiment.
             </p>
             <div id="lab-stories" className={styles.groups} data-open={menu}>
               {GROUPS.map(group => (
