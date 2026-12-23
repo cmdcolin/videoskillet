@@ -66,7 +66,7 @@ import { labNotice } from './ui/labMod'
 import { BOARD_ANCHOR, CompareButton, LookBar } from './ui/LookBar'
 import { MediaBrowserDialog } from './ui/MediaBrowserDialog'
 import { MenuRow } from './ui/MenuRow'
-import { MidiPanel } from './ui/MidiPanel'
+import { MidiButton, MidiSheet } from './ui/MidiPanel'
 import { ModBay } from './ui/ModBay'
 import { ModSection } from './ui/ModSection'
 import {
@@ -470,7 +470,6 @@ export function App() {
   }
   const [fullscreen, setFullscreen] = useState(false)
   const [showAdvanced, setShowAdvanced] = useState(false)
-  const [showMidi, setShowMidi] = useState(false)
   const [showAbout, setShowAbout] = useState(false)
   // Why an account, and the name of the save waiting on the answer. `null` is
   // shut, and `{ pending: null }` is the card opened from a menu with no save
@@ -489,21 +488,18 @@ export function App() {
     return () => window.removeEventListener(CONNECT_AGENT_EVENT, open)
   }, [])
   const [showShare, setShowShare] = useState(false)
-  const [showBoardText, setShowBoardText] = useState(false)
-  const [showPalette, setShowPalette] = useState(false)
-  const [showAll, setShowAll] = useState(false)
+  // Which view has taken the sidebar over, if any. One value, so opening one
+  // closes whichever was up.
+  const [openSheet, setOpenSheet] = useState<
+    'palette' | 'board' | 'all' | 'midi' | null
+  >(null)
+  const closeSheet = () => setOpenSheet(null)
   // The "off stock only" switch on All settings, persisted because the sheet
   // is usually reopened for the question it was last opened for.
   const [allOffOnly, setAllOffOnly] = usePersistedFlag(ALL_OFF_ONLY_STORE)
-  // The sheet takes the sidebar, so opening it closes the other two. Mounting
-  // three hundred rows is a long render, so it runs as a transition, which
-  // yields to the frame loop while it works.
-  const openAll = () =>
-    startTransition(() => {
-      setShowPalette(false)
-      setShowBoardText(false)
-      setShowAll(true)
-    })
+  // Mounting three hundred rows is a long render, so All settings opens in a
+  // transition, which yields to the frame loop while it works.
+  const openAll = () => startTransition(() => setOpenSheet('all'))
   const [comparing, setComparing] = useState(false)
   // Which stage is being held at stock, if any — see holdStock.
   const [heldStage, setHeldStage] = useState<string | null>(null)
@@ -539,6 +535,9 @@ export function App() {
   // the key and do nothing visible with it.
   const filterBox = useRef<HTMLInputElement>(null)
   const openSearch = () => {
+    // The filter box and the rows it narrows are in the panel the MIDI view
+    // stands in for.
+    closeSheet()
     setSidebarHidden(false)
     setSearchOpen(true)
     filterBox.current?.focus()
@@ -551,7 +550,7 @@ export function App() {
   // The stage a jump out of the sheet opened, for the panel to scroll to.
   const [revealStage, setRevealStage] = useState<string | null>(null)
   const leaveAll = (stage: string) => {
-    setShowAll(false)
+    closeSheet()
     clearFilter()
     setSearchOpen(false)
     setRevealStage(stage)
@@ -1170,14 +1169,21 @@ export function App() {
     // on the map rather than a thing on screen to back out of.
     onSearch: openSearch,
     onEscape: () => {
-      if (showPalette || showBoardText || showAll) {
-        setShowPalette(false)
-        setShowBoardText(false)
-        setShowAll(false)
+      // In the MIDI view the first press cancels whatever is waiting on the
+      // controller, and the next one closes the view.
+      if (
+        openSheet === 'midi' &&
+        (armed !== null || armedNote !== null || learn !== null)
+      ) {
+        disarm()
+        stopLearn()
+        return
+      }
+      if (openSheet !== null) {
+        closeSheet()
         return
       }
       const mode =
-        showMidi ||
         filter !== '' ||
         movingOnly ||
         lookKeys !== null ||
@@ -1185,14 +1191,13 @@ export function App() {
         armed !== null ||
         armedNote !== null ||
         learn !== null
-      setShowMidi(false)
       clearFilter()
       setSearchOpen(false)
       disarm()
       stopLearn()
       if (!mode && !bench) nav.closePhase()
     },
-    onPalette: () => setShowPalette(true),
+    onPalette: () => setOpenSheet('palette'),
     onUndo: mix.undo,
     canUndo: mix.canUndo,
     onRedo: mix.redo,
@@ -1311,7 +1316,7 @@ export function App() {
       run: () => askSave(suggestedProfileName),
     },
     onCopyLink: () => setShowShare(true),
-    onBoardText: () => setShowBoardText(true),
+    onBoardText: () => setOpenSheet('board'),
     onAllSettings: openAll,
     onRecord: capture.toggleRecord,
     onStill: capture.grabStill,
@@ -1324,7 +1329,7 @@ export function App() {
     onShowMoving: showMoving,
     onOpenStage: nav.jumpPhase,
     onAdvanced: () => setShowAdvanced(true),
-    onMidi: () => setShowMidi(true),
+    onMidi: () => setOpenSheet('midi'),
     onAbout: () => setShowAbout(true),
   })
 
@@ -1583,7 +1588,7 @@ export function App() {
     onPopout: () => openPopout(benchOn),
     showFps,
     onToggleFps: () => setShowFps(!showFps),
-    onShowPalette: () => setShowPalette(true),
+    onShowPalette: () => setOpenSheet('palette'),
     onSearch: openSearch,
     account: (menu: string) => (
       <AccountRow
@@ -1606,7 +1611,7 @@ export function App() {
         : () => {
             setWhy({ pending: null })
           },
-    onMidi: midiStatus === 'idle' ? () => setShowMidi(true) : undefined,
+    onMidi: midiStatus === 'idle' ? () => setOpenSheet('midi') : undefined,
   }
 
   const panelBody = (
@@ -1692,7 +1697,7 @@ export function App() {
           }}
         />
       ) : null}
-      {showFps || showMidi || midiStatus !== 'idle' ? (
+      {showFps || midiStatus !== 'idle' ? (
         <div className={styles.readouts}>
           {showFps ? (
             <FpsMonitor
@@ -1701,12 +1706,7 @@ export function App() {
               onHide={() => setShowFps(false)}
             />
           ) : null}
-          <MidiPanel
-            midi={midi}
-            open={showMidi}
-            onToggle={() => setShowMidi(o => !o)}
-            onClose={() => setShowMidi(false)}
-          />
+          <MidiButton midi={midi} onOpen={() => setOpenSheet('midi')} />
         </div>
       ) : null}
 
@@ -1858,7 +1858,7 @@ export function App() {
           onMixStart={mix.startMix}
           onWriteControl={writeControl}
           onRevealControl={revealText}
-          onClose={() => setShowPalette(false)}
+          onClose={closeSheet}
         />
       )}
     </WithBoard>
@@ -1907,7 +1907,7 @@ export function App() {
           board={boardOf(board)}
           onCopy={copyUrl}
           onApply={text => applyBoard(text, next => landLook(next))}
-          onClose={() => setShowBoardText(false)}
+          onClose={closeSheet}
         />
       )}
     </WithBoard>
@@ -1944,16 +1944,16 @@ export function App() {
         leaveAll(stage)
         nav.openAt(stage, group)
       }}
-      onClose={() => setShowAll(false)}
+      onClose={closeSheet}
     />
   )
-  const sheet = showPalette
-    ? paletteSheet
-    : showBoardText
-      ? boardSheet
-      : showAll
-        ? allSheet
-        : null
+  const sheets = {
+    palette: paletteSheet,
+    board: boardSheet,
+    all: allSheet,
+    midi: <MidiSheet midi={midi} onClose={closeSheet} />,
+  }
+  const sheet = openSheet === null ? null : sheets[openSheet]
 
   // The filter and the control API reach the rows through the tree, so a group
   // renders the same whether the panel is docked or in the popout window.

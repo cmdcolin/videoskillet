@@ -79,14 +79,31 @@ await page.evaluate(() => {
   }
 })
 
+// The MIDI view takes the sidebar's place, so the panel's own rows are only on
+// screen while it is closed.
+const openMidi = async () => {
+  await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll('button')]
+    // The masthead button, or the app menu's row while MIDI is still off.
+    ;(
+      buttons.find(b => b.textContent?.trim().startsWith('midi')) ??
+      buttons.find(b => b.textContent?.trim() === '⚟midi')
+    )?.click()
+  })
+  await new Promise(r => setTimeout(r, 300))
+}
+const closeMidi = async () => {
+  await page.evaluate(() => {
+    ;[...document.querySelectorAll('section[aria-label="midi"] button')]
+      .find(b => b.textContent?.trim() === 'close')
+      ?.click()
+  })
+  await new Promise(r => setTimeout(r, 300))
+}
+
 // Turn MIDI on the way a user does: the midi row of the app menu, then
-// connect. The card is not modal, so it stays up for the rest of the run.
-await page.evaluate(() => {
-  ;[...document.querySelectorAll('button')]
-    .find(b => b.textContent?.trim() === '⚟midi')
-    ?.click()
-})
-await new Promise(r => setTimeout(r, 300))
+// connect.
+await openMidi()
 await page.evaluate(() => {
   ;[...document.querySelectorAll('button')]
     .find(b => b.textContent?.trim() === 'connect a controller')
@@ -99,7 +116,9 @@ const listed = (name, code) =>
   page.evaluate(
     (n, c) =>
       document
-        .querySelector(`dialog button[aria-label="unbind ${n}"]`)
+        .querySelector(
+          `section[aria-label="midi"] button[aria-label="unbind ${n}"]`,
+        )
         ?.parentElement?.textContent?.includes(c) === true,
     name,
     code,
@@ -110,16 +129,51 @@ const listed = (name, code) =>
 const strip = '#motion-amount'
 const readMotion = () => page.$eval(strip, el => Number(el.value))
 
-// --- the motion amount ---------------------------------------------------
-ok('the motion strip is on screen', (await page.$(strip)) !== null)
 ok(
-  'the midi card came up connected',
+  'the midi view came up connected',
   await page.evaluate(() =>
     document
-      .querySelector('dialog[aria-label="midi"]')
+      .querySelector('section[aria-label="midi"]')
       ?.textContent?.includes('learn in order'),
   ),
 )
+
+// --- the view's own control picker ----------------------------------------
+await page.evaluate(() => {
+  const sel = document.querySelector(
+    'select[aria-label="control to put on a knob"]',
+  )
+  const setter = Object.getOwnPropertyDescriptor(
+    HTMLSelectElement.prototype,
+    'value',
+  ).set
+  setter.call(sel, 'phosphor')
+  sel.dispatchEvent(new Event('change', { bubbles: true }))
+})
+await new Promise(r => setTimeout(r, 200))
+await page.evaluate(() => {
+  ;[...document.querySelectorAll('button')]
+    .find(b => b.textContent?.trim() === '⚟ knob')
+    ?.click()
+})
+await new Promise(r => setTimeout(r, 200))
+await page.evaluate(() => window.__cc(30, 64))
+await new Promise(r => setTimeout(r, 300))
+ok(
+  'the picker binds a control without its row on screen',
+  await listed('phosphor persistence', 'CC30'),
+)
+await page.evaluate(() => {
+  document
+    .querySelector(
+      'section[aria-label="midi"] button[aria-label="unbind phosphor persistence"]',
+    )
+    ?.click()
+})
+await closeMidi()
+
+// --- the motion amount ---------------------------------------------------
+ok('the motion strip is on screen', (await page.$(strip)) !== null)
 
 // Arm the strip's ⚟, then turn a knob.
 await page.evaluate(() => {
@@ -133,9 +187,14 @@ await page.evaluate(() => {
 })
 await new Promise(r => setTimeout(r, 200))
 ok(
-  'arming the strip says so in the panel',
+  'the armed strip says it is learning',
   await page.evaluate(() =>
-    document.body.textContent?.includes('to take motion amount'),
+    [
+      ...(document
+        .getElementById('motion-amount')
+        ?.closest('div')
+        ?.querySelectorAll('button') ?? []),
+    ].some(b => b.textContent?.includes('learn…')),
   ),
 )
 
@@ -152,10 +211,12 @@ ok(
     ].some(b => b.textContent?.includes('CC21')),
   ),
 )
+await openMidi()
 ok(
-  'the binding is listed in the midi card',
+  'the binding is listed in the midi view',
   await listed('motion amount', 'CC21'),
 )
+await closeMidi()
 
 // The first message binds rather than drives, so this is the first turn.
 await page.evaluate(() => window.__cc(21, 32))
@@ -201,6 +262,7 @@ ok(
 const controlsOf = () => page.evaluate(() => ({ ...window.vf.getControls() }))
 const clean = await controlsOf()
 
+await openMidi()
 await page.evaluate(() => {
   const sel = [...document.querySelectorAll('select')].find(s =>
     [...s.options].some(o => o.value === 'vhs'),
@@ -234,6 +296,7 @@ ok(
   'binding it changed nothing yet',
   JSON.stringify(await controlsOf()) === JSON.stringify(clean),
 )
+await closeMidi()
 
 // Half in.
 await page.evaluate(() => window.__cc(22, 64))
@@ -312,6 +375,7 @@ ok(
   await page.evaluate(() => JSON.stringify(window.__fired)),
 )
 
+await openMidi()
 // Pick a slot off the action picker — the select carrying `fire:2` — and arm it.
 await page.evaluate(() => {
   const sel = [...document.querySelectorAll('select')].find(s =>
@@ -387,7 +451,9 @@ ok(
 // binding would leave the keyboard dead with nothing on screen saying why.
 await page.evaluate(() => {
   document
-    .querySelector('dialog button[aria-label="unbind ⚡ fire slot 2"]')
+    .querySelector(
+      'section[aria-label="midi"] button[aria-label="unbind ⚡ fire slot 2"]',
+    )
     ?.click()
 })
 await new Promise(r => setTimeout(r, 300))
@@ -403,6 +469,8 @@ ok(
   ),
   await page.evaluate(() => JSON.stringify(window.__fired)),
 )
+
+await closeMidi()
 
 // --- a control still behaves like a control -------------------------------
 await page.evaluate(() => window.__cc(23, 40))

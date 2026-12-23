@@ -20,65 +20,11 @@ button.tabIdle {
   opacity: 0.85;
 }
 
-/* CROSS_REPO_SYNC(midi-card-css) */
-/* Shown, not modal: the ⚟ that binds a control is on the control, in the panel
-   behind this card. It opens in the panel's corner so it covers as little of
-   that panel as it can. */
-.card {
-  position: fixed;
-  /* The UA sheet sets inset-inline-start: 0 on every dialog, and with both
-     sides and a width set the start edge wins, opening the card in the far
-     corner of the window. */
-  left: auto;
-  right: 12px;
-  /* A shown dialog never reaches the top layer, so later siblings would paint
-     over it by DOM order without a stack level of its own. */
-  z-index: 10;
-  margin: 0;
-  max-width: min(440px, calc(100vw - 24px));
-  max-height: calc(100dvh - 88px);
-  overflow-y: auto;
-  padding: var(--space-md);
-  background: var(--surface);
-  color: var(--fg2);
-  border: 1px solid var(--border-hover);
-  border-radius: 5px;
-  box-shadow: var(--shadow-pop);
-}
-
-.cardHead {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-sm);
-  padding-bottom: var(--space-xs);
-}
-
-.cardTitle {
+/* The sheet's scrolling part, under its title row. */
+.body {
   flex: 1;
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--fg);
-}
-
-.close {
-  font: inherit;
-  background: none;
-  border: none;
-  color: var(--fg3);
-  font-size: var(--fs-md);
-  line-height: 1;
-  padding: 0 var(--space-2xs);
-  cursor: pointer;
-}
-
-.close:hover {
-  color: var(--fg);
-}
-/* CROSS_REPO_SYNC_END(midi-card-css) */
-
-/* Just under the masthead. */
-.card {
-  top: 40px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .row {
@@ -108,6 +54,14 @@ button.tabIdle {
 .select {
   composes: select from './ui.module.css';
 }
+.device {
+  composes: select from './ui.module.css';
+}
+/* Keeps its own width, so the two buttons wrap instead of clipping the name.
+   The element selector outranks the shared class's `flex`. */
+select.device {
+  flex-basis: auto;
+}
 .quiet {
   font-family: var(--mono);
   font-size: var(--fs-xs);
@@ -123,9 +77,6 @@ button.tabIdle {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  max-height: 220px;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
   padding: var(--space-2xs);
 }
 .bound {

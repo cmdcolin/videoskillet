@@ -93,7 +93,7 @@ export function AppMenu(props: {
   /** Opens the why-sign-in card. Undefined once there is an account behind the
       session, which is what keeps the row out of a signed-in menu. */
   onWhySignIn?: () => void
-  /** Opens the MIDI card. Defined only where the masthead leaves its midi
+  /** Opens the MIDI view. Defined only where the masthead leaves its midi
       button out: while the wire is off. */
   onMidi?: () => void
   // Only the stage's copy has this: the bar being hidden is the one it is in,

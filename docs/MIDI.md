@@ -16,7 +16,8 @@ Open the ☰ menu at the top of the panel and press **midi** (or `ctrl+k` →
 "midi"), click **connect a controller**, and allow the browser prompt. You
 connect once and the app reconnects on later visits.
 
-The card is not modal, so you can bind the controls behind it while it is up.
+The MIDI setup takes the panel's place until you press **close** or `Esc`. It
+has its own control picker, so you can bind from there.
 
 A **midi** button then stays at the top of the panel. It lights green once
 connected, and shows **3 waiting** in amber when knobs are waiting to pick up
@@ -25,10 +26,10 @@ Web MIDI in this browser, and **refused** means the browser denied access.
 
 ## Binding one knob
 
-Each slider has a **⚟** button. Click it and wiggle the knob, and the button
-reads **CC7**; `Esc` cancels. **×** in the midi card unbinds, and clicking
-**CC7** re-learns, so a control can move to another knob without unbinding
-first.
+Pick a control in the MIDI setup and click **⚟ knob**, or use the **⚟** in a
+slider's **⋮** menu. Click it and wiggle the knob, and the button reads **CC7**;
+`Esc` cancels. **×** in the MIDI setup unbinds, and clicking **CC7** re-learns,
+so a control can move to another knob without unbinding first.
 
 A CC drives one control at a time. Binding a knob that was already driving
 something moves it to the new control.
@@ -39,9 +40,9 @@ The **amount** fader in the Modulation section scales every modulation routing
 at once and has the same **⚟** button. So does the stab gate's **stabs** row: a
 knob on it sweeps the rate from 0, which is off, to 12 a second.
 
-Every preset is a fader too. Choose one in the midi card's preset picker, click
-**⚟ preset mix** and move a knob, and that knob moves everything the preset
-touches. Preset weights bound to different knobs layer on top of one another.
+Every preset is a fader too. Choose one in the preset picker, click **⚟ preset
+mix** and move a knob, and that knob moves everything the preset touches. Preset
+weights bound to different knobs layer on top of one another.
 
 The motion amount, the stab rate and a preset weight do no soft takeover, and
 all three take effect on the first message. A weight also resets once anything
@@ -50,19 +51,19 @@ screen.
 
 ## Pads and keys
 
-A gesture goes on a pad or a key: pick one in the midi card's gesture picker,
-click **⚟ pad**, hit the pad. The picker lists the modulation bay's one-shot
-envelopes, all at once or a slot at a time; the source cue and the jump back to
-it that `i` and `o` do from the keyboard; and the transitions. The app passes
-velocity through, so a soft hit gives a small envelope. Pads do no soft
-takeover, since there is no value to catch up to.
+A gesture goes on a pad or a key: pick one in the gesture picker, click **⚟
+pad**, hit the pad. The picker lists the modulation bay's one-shot envelopes,
+all at once or a slot at a time; the source cue and the jump back to it that `i`
+and `o` do from the keyboard; and the transitions. The app passes velocity
+through, so a soft hit gives a small envelope. Pads do no soft takeover, since
+there is no value to catch up to.
 
 A pad bound to a transition holds the fault while it is down and heals it on the
 note off, the same as a held fault key. A pad that sends its note off at once
 plays the whole fault.
 
 **With nothing bound, any note fires the whole bay.** Bind one pad and notes
-then fire only what the card lists.
+then fire only what the list shows.
 
 ## Mapping the whole device
 
@@ -85,7 +86,7 @@ mouse-only.
 A knob that does nothing when you turn it has not caught its control yet: a knob
 at 3 o'clock cannot report that the value is at 10 o'clock, so it stays inert
 until you sweep it **through** the current value. An **amber mark** on the track
-shows where the knob is waiting, and the card lists its name in amber.
+shows where the knob is waiting, and the MIDI setup lists its name in amber.
 
 Knobs lose their catch whenever a value is set from elsewhere: loading a preset,
 recalling a save, undoing, randomising.
@@ -95,8 +96,8 @@ of them land on the same value, and the reading moves in jumps.
 
 ## Locking a rate to the beat
 
-The tempo comes from **MIDI clock** if anything is sending it (the card shows
-**♩ 128.0**), otherwise from the top of the **MODULATION** box on the
+The tempo comes from **MIDI clock** if anything is sending it (the MIDI setup
+shows **♩ 128.0**), otherwise from the top of the **MODULATION** box on the
 signal-path map, where you type it or **tap** four times. Clock takes precedence
 while it runs, and the hand-set number applies again once it stops. Asking for a
 lock with no tempo sets one at 120 BPM. The app counts clock ticks, ignores

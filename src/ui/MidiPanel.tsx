@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { Button } from './Button'
-import { ALL_SLIDERS } from './controls'
+import { ALL_SLIDERS, GROUPS } from './controls'
 import { cx } from './cx'
 import {
   ACTIONS,
@@ -16,11 +16,11 @@ import {
   targetLabel,
 } from './midi'
 import styles from './MidiPanel.module.css'
+import { PanelSheet } from './PanelSheet'
 import { PRESETS, presetLabel, waitsForHit } from './presets'
 
 import type { ActionTarget, BindTarget, MidiStatus } from './midi'
 import type { useMidi } from './useMidi'
-import type { ReactNode } from 'react'
 
 type Midi = ReturnType<typeof useMidi>
 
@@ -30,6 +30,13 @@ const MIXABLE = PRESETS.filter(
   p => Object.keys(p.patch).length > 0 && !waitsForHit(p),
 )
 
+// Everything a knob can take apart from a preset's mix, which has its own row.
+const KNOB_TARGETS: BindTarget[] = [
+  MOTION,
+  STAB,
+  ...ALL_SLIDERS.map(s => s.key),
+]
+
 function Wired({ midi }: { midi: Midi }) {
   const { armed, armedNote, learn, bpm, bindings, notes, pickups } = midi
   const [deviceName, setDeviceName] = useState(DEVICE_PROFILES[0]!.name)
@@ -37,6 +44,7 @@ function Wired({ midi }: { midi: Midi }) {
     DEVICE_PROFILES.find(d => d.name === deviceName) ?? DEVICE_PROFILES[0]!
   const [presetName, setPresetName] = useState(MIXABLE[0]!.name)
   const [action, setAction] = useState<ActionTarget>(ACTIONS[0]!.target)
+  const [control, setControl] = useState<BindTarget>(MOTION)
   const presetArm = presetTarget(presetName)
 
   // A fixed order, so a row stays under the pointer as bindings come and go.
@@ -62,7 +70,7 @@ function Wired({ midi }: { midi: Midi }) {
           ? `move a knob to take ${targetLabel(armed)} — esc to cancel`
           : stranded > 0
             ? `${stranded} knob${stranded === 1 ? '' : 's'} out of step with the board — sweep each through its value to pick it up`
-            : 'press ⚟ on any control, then move a knob to bind it'
+            : 'pick something below, press its ⚟, then move a knob. A slider’s ⋮ menu has the same ⚟.'
   const waiting =
     learn !== null || armed !== null || armedNote !== null || stranded > 0
 
@@ -73,7 +81,7 @@ function Wired({ midi }: { midi: Midi }) {
       {learn === null ? (
         <div className={styles.row}>
           <select
-            className={styles.select}
+            className={styles.device}
             value={deviceName}
             onChange={e => setDeviceName(e.target.value)}
           >
@@ -103,6 +111,38 @@ function Wired({ midi }: { midi: Midi }) {
           stop learning — keep the {learn.done} bound so far
         </button>
       )}
+
+      <div className={styles.row}>
+        <select
+          className={styles.select}
+          aria-label="control to put on a knob"
+          value={control}
+          onChange={e =>
+            setControl(
+              KNOB_TARGETS.find(t => t === e.target.value) ?? KNOB_TARGETS[0]!,
+            )
+          }
+        >
+          <option value={MOTION}>{targetLabel(MOTION)}</option>
+          <option value={STAB}>{targetLabel(STAB)}</option>
+          {GROUPS.map(g => (
+            <optgroup key={g.name} label={g.name}>
+              {g.sliders.map(s => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <button
+          className={armed === control ? styles.btnOn : styles.btn}
+          title="Put this control on a knob."
+          onClick={() => midi.toggleArm(control)}
+        >
+          ⚟ knob
+        </button>
+      </div>
 
       <div className={styles.row}>
         <select
@@ -221,52 +261,34 @@ function Wired({ midi }: { midi: Midi }) {
   )
 }
 
-// The masthead button for the wire. The status stays on the button while the
-// card is shut, because a stranded knob does nothing until swept and nothing
-// else on screen says so.
-export function MidiPanel(props: {
-  midi: Midi
-  open: boolean
-  onToggle: () => void
-  onClose: () => void
-}) {
+// The masthead button for the wire. The status stays on it because a stranded
+// knob does nothing until swept and nothing else on screen says so.
+export function MidiButton(props: { midi: Midi; onOpen: () => void }) {
   const { midi } = props
   const stranded = Object.keys(midi.pickups).length
   const note = midiTabNote(midi.status, stranded)
 
   return (
-    <>
-      <Button
-        className={cx(
-          stranded > 0
-            ? styles.tabWaiting
-            : midi.status === 'ready' && styles.tabOn,
-          (midi.status === 'idle' || midi.status === 'unsupported') &&
-            styles.tabIdle,
-        )}
-        title={
-          midi.status === 'ready'
-            ? stranded > 0
-              ? `${stranded} bound knob${stranded === 1 ? ' is' : 's are'} out of step with the board and doing nothing until you sweep each through its value`
-              : 'the knobs and pads you have bound, and the clock on the wire'
-            : 'play the board from a MIDI controller: bind any control to a knob, and gestures to pads'
-        }
-        aria-expanded={props.open}
-        onClick={props.onToggle}
-      >
-        midi
-        {note === null ? null : <span className={styles.tabNote}>{note}</span>}
-      </Button>
-      {props.open && (
-        <MidiDialog
-          status={midi.status}
-          onEnable={midi.enable}
-          onClose={props.onClose}
-        >
-          <Wired midi={midi} />
-        </MidiDialog>
+    <Button
+      className={cx(
+        stranded > 0
+          ? styles.tabWaiting
+          : midi.status === 'ready' && styles.tabOn,
+        (midi.status === 'idle' || midi.status === 'unsupported') &&
+          styles.tabIdle,
       )}
-    </>
+      title={
+        midi.status === 'ready'
+          ? stranded > 0
+            ? `${stranded} bound knob${stranded === 1 ? ' is' : 's are'} out of step with the board and doing nothing until you sweep each through its value`
+            : 'the knobs and pads you have bound, and the clock on the wire'
+          : 'play the board from a MIDI controller: bind any control to a knob, and gestures to pads'
+      }
+      onClick={props.onOpen}
+    >
+      midi
+      {note === null ? null : <span className={styles.tabNote}>{note}</span>}
+    </Button>
   )
 }
 
@@ -280,55 +302,34 @@ function midiTabNote(status: MidiStatus, stranded: number): string | null {
 }
 // CROSS_REPO_SYNC_END(midi-tab-note)
 
-// Non-modal: every control binds from its own ⚟, in the panel behind this card,
-// so the panel has to stay reachable with the card up. A shown dialog gets no
-// `cancel` event, so Escape is the app's global shortcut (useShortcuts'
-// onEscape), which also covers the popout.
-function MidiDialog(props: {
-  status: MidiStatus
-  onEnable: () => void
-  onClose: () => void
-  children: ReactNode
-}) {
-  const { onClose } = props
+// The MIDI setup, in the sidebar's place. The sliders' own ⚟ are hidden while
+// it is up, which is why it carries a control picker of its own.
+export function MidiSheet(props: { midi: Midi; onClose: () => void }) {
+  const { midi } = props
   return (
-    <dialog
-      ref={el => {
-        if (el && !el.open) el.show()
-      }}
-      aria-label="midi"
-      className={styles.card}
-    >
-      <div className={styles.cardHead}>
-        <span className={styles.cardTitle}>midi</span>
-        <button
-          className={styles.close}
-          onClick={() => onClose()}
-          aria-label="close midi"
-        >
-          ×
-        </button>
+    <PanelSheet title="MIDI" label="midi" onClose={props.onClose}>
+      <div className={styles.body}>
+        {midi.status === 'ready' ? (
+          <Wired midi={midi} />
+        ) : midi.status === 'unsupported' ? (
+          <div className={styles.hint}>
+            this browser has no Web MIDI — try Chrome or Edge.
+          </div>
+        ) : (
+          <div className={styles.row}>
+            {/* Focus lands on the button that does the work, not on the close
+                that comes first in the markup. */}
+            <button className={styles.btn} autoFocus onClick={midi.enable}>
+              connect a controller
+            </button>
+            <span className={styles.hint}>
+              {midi.status === 'denied'
+                ? 'the browser refused — allow MIDI for this site and try again'
+                : 'the browser will ask once, then remember'}
+            </span>
+          </div>
+        )}
       </div>
-      {props.status === 'ready' ? (
-        props.children
-      ) : props.status === 'unsupported' ? (
-        <div className={styles.hint}>
-          this browser has no Web MIDI — try Chrome or Edge.
-        </div>
-      ) : (
-        <div className={styles.row}>
-          {/* Focus lands on the button that does the work, not on the close
-              that comes first in the markup. */}
-          <button className={styles.btn} autoFocus onClick={props.onEnable}>
-            connect a controller
-          </button>
-          <span className={styles.hint}>
-            {props.status === 'denied'
-              ? 'the browser refused — allow MIDI for this site and try again'
-              : 'the browser will ask once, then remember'}
-          </span>
-        </div>
-      )}
-    </dialog>
+    </PanelSheet>
   )
 }
