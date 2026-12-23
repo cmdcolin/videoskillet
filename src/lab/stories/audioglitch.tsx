@@ -348,7 +348,7 @@ const PATCHES: readonly Patch[] = [
         hHold: 0.3,
         scrambleMode: SUPPRESSED_SYNC,
       },
-      mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.7, [0, 1])],
+      mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.35, [0, 1])],
     },
     x: {
       key: 'scramble',
