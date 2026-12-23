@@ -159,10 +159,13 @@ export function bAirOn(c: Controls, bEnabled: boolean): boolean {
   return bEnabled && c.rfCochannel > 0
 }
 
+// Whether anything is patched to the select line of the A/B switch.
+const selectOn = (c: Controls) => c.busSound !== 0 || c.busKey !== 0
+
 // Who consumes B's materialized waveform: the dirty sum resamples it, and the
 // genlocked dissolve reads it at the output sample — only the PiP inset still
 // re-encodes from yuvB. B reaches the bus through the fader, the bus cut, the
-// crosspoint leak or (dirty only) the ring mod, so with those at zero the buffer
+// A/B switch, the crosspoint leak or (dirty only) the ring mod, so with those at zero the buffer
 // is never read. The genlocked fader is a crossfade the shader clamps to [0,1],
 // so a negative bGain left over from a session on the dirty path is a closed
 // fader, not a reason to re-encode B. The boxes on A's cable read the buffer
@@ -173,6 +176,7 @@ export function bWaveOn(c: Controls, bEnabled: boolean): boolean {
     bAirOn(c, bEnabled) ||
     (bEnabled &&
       (c.busCut > 0 ||
+        selectOn(c) ||
         c.bLeak > 0 ||
         (c.bGenlock < 0.5
           ? c.bGain !== 0 || c.bRing !== 0 || c.mixPot > 0
@@ -238,6 +242,7 @@ export function bOn(c: Controls, bEnabled: boolean): boolean {
     bEnabled &&
     (insetShown(c.pipMix) ||
       c.busCut > 0 ||
+      selectOn(c) ||
       c.bLeak > 0 ||
       (c.bGenlock < 0.5
         ? c.bGain !== 0 || c.bRing !== 0 || c.aGain !== 1 || c.mixPot > 0

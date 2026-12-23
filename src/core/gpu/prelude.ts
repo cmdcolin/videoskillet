@@ -196,6 +196,9 @@ export const PARAM_DEFS = [
   ['bRing', 'f32'], // ring modulation amount
   ['busClip', 'f32'], // how little headroom the summing amplifier has, 0 = plenty
   ['busDiode', 'f32'], // non-additive mix: -1 the darker input takes the bus, 1 the lighter, 0 a plain sum
+  ['busSound', 'f32'], // the sound on the select line of the A/B switch
+  ['busKey', 'f32'], // picture A on the same line
+  ['busSteps', 'f32'], // how many times that line flips the switch on its way up
   ['busCut', 'f32'], // the bus is switched to B for this fraction of the frame, from the bottom
   ['busBounce', 'f32'], // how worn the relay's contacts are: 0 a clean make, 1 forty lines of chatter
   ['bLeak', 'f32'], // stray-capacitance leak of B onto the bus, whatever the fader says

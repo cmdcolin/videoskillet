@@ -516,6 +516,31 @@ the limits it was left with:
 - **A kick on the line loop's delay.** At 24 ns the set lost its colour on some
   kicks, and the beat was no clearer.
 
+## A kick that does something other than bend the picture
+
+The lab's sound patches had all come to look alike, because each one let the
+sound push lines sideways. The colour burst, the A/B switch and the oil film
+came out of a round in December 2026 that ruled that out. Left out of it:
+
+- **A colour wheel out of step with its camera**, with each hue taken from a
+  different moment. Still picture stays true and movement fans out into a
+  spectrum, but on real clips it was a coloured fringe.
+- **Brightness picking the moment**, so each band of the picture shows a
+  different time. It read as a tint.
+- **The picture through a ring modulator with the colour oscillator**, so
+  brightness comes out as hue. It looked like a thermal camera.
+- **The picture coming off in grains** that fly apart on the kick. Dramatic, and
+  the grains read as square pixels.
+- **Highlights overflowing their columns** the way a CCD camera's do, turning
+  hue as they run. It worked on fire and hardly showed on a portrait. The best
+  of these to come back to.
+- **B's crystal at a 40 Hz offset** under the A/B switch. Its hue then jumps 240
+  degrees a frame, which is a colour strobe. At 61 Hz it turns once down the
+  frame and drifts a turn a second.
+
+The outlines read each lap out of the frame ring. A true loop films its own
+screen, which softens every lap, and the ridges are what make the look.
+
 ## Boxes that misfire
 
 `relock.wgsl` and `misfire.wgsl` came from comparing the looks people liked with

@@ -26,6 +26,7 @@
 // fill input is a wire someone would run, and what it buys is a loop that only
 // regenerates inside the keyed shape.
 @group(0) @binding(5) var<storage, read> loopBus: array<f32>;
+@group(0) @binding(6) var<storage, read> audio: array<f32>;
 
 // B's luma at a raster index, off the texel; none outside its active picture,
 // where a textureLoad past the edge returns whatever the backend chooses.
@@ -458,6 +459,27 @@ fn crosspoint(n: u32, row: u32, s: u32, cutN: u32) -> u32 {
   return xp;
 }
 
+// The A/B switch is an electronic one, and what takes it to B is a voltage on
+// its select line. Patch the sound to that line and the switch throws at the
+// rate of the sound, many times down one frame. Patch input A to it as well and
+// A's highlights throw it, so the edge between the pictures follows A's own
+// outline and the sound moves it. The switch passes sync and burst with the
+// picture, so with B off the house raster each throw hands the set the other
+// deck's timing. The comparator hisses, which leaves the edge ragged.
+const SELECT_AT = 0.5;
+
+fn selectsB(a: f32, n: u32, row: u32, s: u32) -> bool {
+  let next = audio[min(row + 1u, NLINES - 1u)];
+  let wave = mix(audio[row], next, f32(s) / f32(SPL));
+  let hiss = rand01(pcg(n ^ pcg(P.frame * 3266489917u + 0x5eu))) - 0.5;
+  let line = P.busSound * wave + P.busKey * (a - IRE_BLACK) / VIDEO_RANGE;
+  let v = (line + 0.08 * hiss) / SELECT_AT;
+  // A counter in front of the switch flips it on every step of the voltage, up
+  // or down, so each contour of A swaps the pictures.
+  let flips = u32(abs(v) * P.busSteps);
+  return select(v > 1.0, (flips & 1u) == 1u, P.busSteps > 1.0);
+}
+
 @compute @workgroup_size(64, 1, 1)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let s = gid.x;
@@ -475,10 +497,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // why it can land half way along a line.
   let cutN = u32(round((1.0 - clamp(P.busCut, 0.0, 1.0)) * f32(SPL * NLINES)));
   let xp = crosspoint(n, row, s, cutN);
-  let taken = xp == XP_B;
-  let opened = xp == XP_OPEN;
-
   let a = comp[n];
+  let thrown = (P.busSound != 0.0 || P.busKey != 0.0) && selectsB(a, n, row, s);
+  let taken = xp == XP_B || thrown;
+  let opened = xp == XP_OPEN && !thrown;
   let inActive = s >= ACTIVE_START && s < ACTIVE_START + ACTIVE_W &&
     row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H;
   // picture coordinates, shared by the wipe pattern and the PiP window below

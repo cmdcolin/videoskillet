@@ -12,6 +12,8 @@ import { CHROME } from '../../../scripts/browser.mjs'
 import { PRELUDE } from './prelude'
 import blitExt from './shaders/blit_ext.wgsl?raw'
 import blitTex from './shaders/blit_tex.wgsl?raw'
+import burst from './shaders/burst.wgsl?raw'
+import burstKey from './shaders/burst_key.wgsl?raw'
 import buzzTap from './shaders/buzz_tap.wgsl?raw'
 import cable from './shaders/cable.wgsl?raw'
 import camera from './shaders/camera.wgsl?raw'
@@ -39,6 +41,8 @@ import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
 import misfire from './shaders/misfire.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
+import oilFace from './shaders/oil_face.wgsl?raw'
+import oilWave from './shaders/oil_wave.wgsl?raw'
 import osd from './shaders/osd.wgsl?raw'
 import osdSync from './shaders/osd_sync.wgsl?raw'
 import present from './shaders/present.wgsl?raw'
@@ -62,6 +66,8 @@ import { join } from 'node:path'
 const SHADERS: Record<string, string> = {
   blit_ext: blitExt,
   blit_tex: blitTex,
+  burst,
+  burst_key: burstKey,
   buzz_tap: buzzTap,
   cable,
   camera,
@@ -90,6 +96,8 @@ const SHADERS: Record<string, string> = {
   line_loop_in: lineLoopIn,
   line_loop_out: lineLoopOut,
   mix_b: mixB,
+  oil_face: oilFace,
+  oil_wave: oilWave,
   osd,
   osd_sync: osdSync,
   present,

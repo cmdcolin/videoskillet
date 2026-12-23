@@ -50,6 +50,7 @@ import {
   TV_CORNER,
   TV_DARK,
 } from './captionrom'
+import { ColourBurst } from './colourburst'
 import {
   gpuPowerFromSearch,
   initGpu,
@@ -73,6 +74,7 @@ import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
 import { FrameRing } from './framering'
 import { FrameStore } from './framestore'
+import { OilFilm } from './oilfilm'
 import { buildOsdRom } from './osdfont'
 import {
   GEN_OFFSET,
@@ -712,7 +714,11 @@ export class Engine implements EngineApi {
   // Slot A's recent frames, made by the first `armRewind` or `rewind`, and
   // whether compose is reading one of them.
   private ring: FrameRing | null = null
-  private ringShown = false
+  private boxShown = false
+  // Two boxes on input A that work on the picture ahead of the encoder, each
+  // made the first time it is turned up.
+  private burst: ColourBurst | null = null
+  private oil: OilFilm | null = null
   private blitCropPl: GPUComputePipeline | null = null
   private sources: Sources
   private inputTex: GPUTexture
@@ -1168,6 +1174,8 @@ export class Engine implements EngineApi {
           // the mixer loop's bus, for the keyer's fill input — the same buffer
           // fbComposite crossfades from a few passes later
           { buffer: this.compPrev },
+          // the sound, for the A/B switch's select line
+          { buffer: this.audioBuf },
         ],
         perLine,
         bMixOn,
@@ -2144,6 +2152,14 @@ export class Engine implements EngineApi {
     })
   }
 
+  // The next frame that needs one makes it again, with nothing left in it.
+  private dropBoxes(): void {
+    this.burst?.destroy()
+    this.burst = null
+    this.oil?.destroy()
+    this.oil = null
+  }
+
   // Every buffer this engine owns, for `destroy` to hand back.
   // `pipeline-bufs.test.ts` fails on a `GPUBuffer` field missing from it.
   private allBufs(): GPUBuffer[] {
@@ -2280,6 +2296,7 @@ export class Engine implements EngineApi {
       this.copyCanvas = null
       this.pump.destroy()
       this.ring?.destroy()
+      this.dropBoxes()
       this.sources.destroy()
       // The audio graph is not the device's, so nothing above releases it — and
       // a mic left open keeps the browser's recording indicator lit long after
@@ -2672,6 +2689,7 @@ export class Engine implements EngineApi {
   // each, drawing from whichever dice `startTake` has just put in place.
   private resetSignal(): void {
     const d = this.gpu.device
+    this.dropBoxes()
     const enc = d.createCommandEncoder()
     for (const b of this.stateBufs()) enc.clearBuffer(b)
     enc.clearBuffer(this.ccBuf, CC_PAGE * 4, (CC_CURSOR + 1 - CC_PAGE) * 4)
@@ -3395,13 +3413,10 @@ export class Engine implements EngineApi {
         ACTIVE_WIDTH,
         ACTIVE_HEIGHT,
       )
-    if (this.ring !== null) {
-      const [w, h] = this.sources.sizeA
-      const old = this.ring.step(enc, this.sources.viewA(), w, h, this.now())
-      if (old !== null || this.ringShown)
-        this.composePass.bg = this.makeComposeBg(old ?? undefined)
-      this.ringShown = old !== null
-    }
+    const boxed = this.boxesOnA(enc)
+    if (boxed !== null || this.boxShown)
+      this.composePass.bg = this.makeComposeBg(boxed ?? undefined)
+    this.boxShown = boxed !== null
     // An engaged feed sits between its encoder and the buffer downstream
     // passes read, so the encoder detours through the compB scratch.
     this.encodeCompositePass.bg =
@@ -3524,6 +3539,52 @@ export class Engine implements EngineApi {
       if (this.frame === 1) void this.debugReadback()
     }
     this.frame += 1
+  }
+
+  // What compose reads in place of slot A's picture this frame: a frame from the
+  // ring, and that picture through whichever boxes are doing something. Null
+  // leaves it on the slot.
+  private boxesOnA(enc: GPUCommandEncoder): GPUTextureView | null {
+    const c = this.controls
+    const now = this.now()
+    if (c.burstLoop > 0) {
+      this.armRewind()
+      this.burst ??= new ColourBurst(this.gpu.device, this.linearSamp)
+    }
+    if (c.oilCharge > 0)
+      this.oil ??= new OilFilm(this.gpu.device, this.linearSamp)
+    let view: GPUTextureView | null = null
+    if (this.ring !== null) {
+      const [w, h] = this.sources.sizeA
+      view = this.ring.step(enc, this.sources.viewA(), w, h, now)
+      view =
+        this.burst?.step(
+          enc,
+          view ?? this.sources.viewA(),
+          this.ring,
+          now,
+          this.frame,
+          {
+            loop: c.burstLoop,
+            frames: c.burstFrames,
+            reach: c.burstReach,
+            turnDeg: c.burstTurnDeg,
+            hueHz: c.burstHueHz,
+            lifeS: c.burstLifeS,
+            key: c.burstKey,
+            grain: c.burstGrain,
+            detail: c.burstDetail,
+          },
+        ) ?? view
+    }
+    return (
+      this.oil?.step(enc, view ?? this.sources.viewA(), now, {
+        charge: c.oilCharge,
+        depthPx: c.oilDepthPx,
+        tint: c.oilTint,
+        settleS: c.oilSettleS,
+      }) ?? view
+    )
   }
 
   private async debugReadback(): Promise<void> {

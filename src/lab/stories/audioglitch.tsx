@@ -4,6 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
 import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
+import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import {
@@ -17,6 +18,7 @@ import {
 import styles from '../lab.module.css'
 import { FAILING_SET, STEADY_TAPE, wear, wobble } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
+import { anyTake, otherChannel } from '../shows'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
@@ -45,10 +47,24 @@ interface Patch {
   // kicks. The kick still lands on top.
   sway: Partial<Controls>
   fix?: { name: string; patch: Look['patch'] }
+  // The patch switches to deck B, so an empty deck B gets a station.
+  second?: boolean
 }
 
 // The amplifier draws on the set's own supply, so a kick pulls the raster over.
 const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
+
+// A tape in better shape and a supply that barely sags, for the two boxes ahead
+// of the deck. Their outlines are fine, and lines pushed sideways hide them.
+const BOXED_SET = {
+  ...FAILING_SET,
+  lumaMHz: 3.2,
+  demodMHz: 0.6,
+  tbWowNs: 300,
+  hvSagUs: 2,
+  chromaGain: 1.9,
+  crtSat: 1.35,
+}
 
 const PATCHES: readonly Patch[] = [
   {
@@ -101,6 +117,103 @@ const PATCHES: readonly Patch[] = [
     fix: {
       name: 'Regulated supply',
       patch: { audioSagUs: 0, audioRoll: 0, hvSagUs: 0 },
+    },
+  },
+  {
+    // The kick opens a camera loop with a keyer and a colorizer in it, so the
+    // subject's outlines fly out of the picture and break up into grain.
+    slug: 'burst',
+    name: 'colour burst',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'burstLoop', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { burstLoop: 0.5, burstLifeS: 0.9 },
+    x: {
+      key: 'burstLoop',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick bursts',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'burstHueHz',
+      low: 'one colour',
+      high: 'every colour',
+      min: 0,
+      max: 10,
+      step: 0.1,
+    },
+  },
+  {
+    // The sound and the picture both sit on the select line of the switch
+    // between the decks, so each contour of A swaps it for B and the sound
+    // moves the contours. Deck B's colour runs free, one turn down the frame.
+    slug: 'switch',
+    name: 'A/B switch',
+    second: true,
+    look: {
+      patch: {
+        ...BOXED_SET,
+        bGain: 0,
+        bGenlock: 0,
+        bLineHz: 0,
+        bRollLps: 0,
+        bDetuneHz: 61,
+        busSteps: 3,
+      },
+      mod: [
+        wobble(1, 'busSound', 'hit', 1, 0.6, [0, 2]),
+        wobble(2, 'busKey', 'hit', 1, 0.55, [0, 2]),
+      ],
+    },
+    sway: { busSound: 0.8, busKey: 0.6 },
+    x: {
+      key: 'busSound',
+      slot: 1,
+      low: 'follows the picture',
+      high: 'follows the sound',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'busSteps',
+      low: 'few cuts',
+      high: 'many cuts',
+      min: 1,
+      max: 8,
+      step: 0.1,
+    },
+  },
+  {
+    // The picture is projected through a film of oil, and the kick turns the
+    // beam up until ripples run out from its outlines and split the light.
+    slug: 'oil',
+    name: 'oil film',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'oilCharge', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { oilCharge: 0.4, oilSettleS: 0.25 },
+    x: {
+      key: 'oilCharge',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick ripples',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'oilSettleS',
+      low: 'thick oil',
+      high: 'thin oil',
+      min: 0.03,
+      max: 0.5,
+      step: 0.01,
     },
   },
   {
@@ -662,6 +775,7 @@ const patchFromHash = () =>
 
 export const AudioglitchPanel = withDrums(function AudioglitchBooth({
   engine,
+  channel,
   onWhack,
   onSoundFile,
   drums,
@@ -699,6 +813,18 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
     if (lost) engine.applyControls(STORE_AT_REST)
     setLost(false)
   }
+
+  const deck = useDeckB()
+  const wantsB = !whole && patch.second === true && deck.spec === null
+  useEffect(() => {
+    if (wantsB)
+      deck.set({
+        kind: 'station',
+        channel: otherChannel(channel),
+        take: anyTake(),
+      })
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [chosen])
 
   useEffect(() => onWhack(drums.thump))
   useEffect(() => onSoundFile(drums.openOwn))

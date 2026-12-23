@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
+import { DeckBContext } from '../deckB'
 import { DrumsContext, MIC, OWN, SONG, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { SONG_SCORE } from '../scores'
@@ -255,6 +256,48 @@ describe('the pad', () => {
         depth: 0.2,
       }),
     )
+  })
+
+  test('throws a burst and strikes the oil on the kick, and rests between', () => {
+    location.hash = '#story=audioglitch&patch=burst'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const kicked = () => engine.getModSlots().map(m => [m.target, m.source])
+    expect(engine.getControls().burstLoop).toBe(0)
+    expect(kicked()).toEqual([['burstLoop', 'hit']])
+    fireEvent.click(view.getByRole('radio', { name: 'oil film' }))
+    expect(engine.getControls().oilCharge).toBe(0)
+    expect(kicked()).toEqual([['oilCharge', 'hit']])
+  })
+
+  test('puts a station on an empty deck B for the A/B switch', () => {
+    location.hash = '#story=audioglitch&patch=burst'
+    const engine = fakeEngine()
+    const set = vi.fn()
+    const deck = { spec: null, set, video: null, cutout: 'loading' as const }
+    const view = render(
+      <DeckBContext value={deck}>
+        <AudioglitchPanel {...storyProps(engine, { channel: 4 })} />
+      </DeckBContext>,
+    )
+    expect(set).not.toHaveBeenCalled()
+    fireEvent.click(view.getByRole('radio', { name: 'A/B switch' }))
+    expect(set).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ kind: 'station', channel: 5 }),
+    )
+  })
+
+  test('leaves deck B alone when it already holds a picture', () => {
+    location.hash = '#story=audioglitch&patch=switch'
+    const set = vi.fn()
+    const spec = { kind: 'clip' as const, clip: 0 }
+    const deck = { spec, set, video: null, cutout: 'loading' as const }
+    render(
+      <DeckBContext value={deck}>
+        <AudioglitchPanel {...storyProps(fakeEngine())} />
+      </DeckBContext>,
+    )
+    expect(set).not.toHaveBeenCalled()
   })
 
   test('goes back to rest when another patch is picked', () => {

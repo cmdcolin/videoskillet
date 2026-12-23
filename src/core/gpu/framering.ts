@@ -100,8 +100,12 @@ export class RingClock {
       return null
     }
     const phase = t % p.span
-    const target = p.reverse ? p.end - phase : p.end - p.span + phase
-    // The latest frame at or before the target, or the oldest one left.
+    return this.at(p.reverse ? p.end - phase : p.end - p.span + phase)
+  }
+
+  // The ring slot holding the picture at `target` ms: the latest frame recorded
+  // at or before it, or the oldest one left.
+  at(target: number): number {
     let best = (this.head + RING_FRAMES - this.count) % RING_FRAMES
     for (let n = 0; n < this.count; n++) {
       const at = (this.head + RING_FRAMES - this.count + n) % RING_FRAMES
@@ -122,7 +126,8 @@ export class FrameRing {
   private device: GPUDevice
   private samp: GPUSampler
   private pl: GPUComputePipeline
-  private texs: GPUTexture[] = []
+  // One layer to a frame, so a shader can read several moments at once.
+  private tex: GPUTexture | null = null
   private w = 0
   private h = 0
 
@@ -158,15 +163,20 @@ export class FrameRing {
       this.clock.clear()
       this.w = w
       this.h = h
-      this.texs = Array.from({ length: RING_FRAMES }, () =>
-        this.device.createTexture({
-          size: [w, h],
-          format: 'rgba8unorm',
-          usage:
-            GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING,
-        }),
-      )
     }
+    this.tex ??= this.device.createTexture({
+      label: 'frame ring',
+      size: [w, h, RING_FRAMES],
+      format: 'rgba8unorm',
+      usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING,
+    })
+    const tex = this.tex
+    const layer = (n: number) =>
+      tex.createView({
+        dimension: '2d',
+        baseArrayLayer: n,
+        arrayLayerCount: 1,
+      })
     const at = this.clock.record(now)
     if (at !== null) {
       const cp = enc.beginComputePass()
@@ -179,7 +189,7 @@ export class FrameRing {
           entries: [
             { binding: 0, resource: src },
             { binding: 1, resource: this.samp },
-            { binding: 2, resource: this.texs[at]!.createView() },
+            { binding: 2, resource: layer(at) },
           ],
         }),
       )
@@ -187,12 +197,18 @@ export class FrameRing {
       cp.end()
     }
     const shown = this.clock.show(now)
-    return shown === null ? null : this.texs[shown]!.createView()
+    return shown === null ? null : layer(shown)
+  }
+
+  // Every recorded frame, by the slots `clock.at` names. Only after a `step`.
+  frames(): GPUTextureView {
+    if (this.tex === null) throw new Error('the frame ring holds no frames')
+    return this.tex.createView({ dimension: '2d-array' })
   }
 
   destroy(): void {
-    for (const t of this.texs) t.destroy()
-    this.texs = []
+    this.tex?.destroy()
+    this.tex = null
     this.w = 0
     this.h = 0
   }

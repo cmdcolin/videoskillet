@@ -242,6 +242,62 @@ aSeriesCapMHz  (A series capacitor)
   0..3 step 0.01 MHz  default 0
   A's S-video lead wired as the mirror image of its plug, into an S-video to composite adapter, so A's luma and sync go through the capacitor the adapter keeps for the chroma wire. The capacitor passes what changes faster than its corner: the picture arrives as its edges in relief, the sync as a spike at each end of the pulse, and the colour whole. 3 MHz is the adapter's own 470 pF, whose sync spikes are too shallow to hold the set. Lower corners are larger capacitors. Zero is a wire, and the lowest corner is 0.14 MHz.
 
+## Colour burst
+
+burstLoop  (burst)
+  0..1 step 0.01  default 0
+  Opens a camera loop on the picture. While it is open, coloured outlines of the subject leave it one after another, grow past the edges of the screen and break up into grain. Patch a kick to it and every kick throws a burst.
+
+burstReach  (burst reach)
+  0..8 step 0.1 ×  default 3
+  How much larger an outline grows before it goes. A long reach also moves faster.
+
+burstFrames  (burst spacing)
+  1..6 step 1 fr  default 1
+  Frames from one outline to the next. At 1 they pack into fine ridges, and higher settings throw a few wide bands.
+
+burstHueHz  (burst colour speed)
+  0..12 step 0.1 Hz  default 5
+  How fast the colour of a new outline goes round the wheel. At 0 every outline is the same colour.
+
+burstLifeS  (burst life)
+  0.1..1 step 0.01 s  default 0.7
+  How long an outline lasts.
+
+burstTurnDeg  (burst turn)
+  -90..90 step 1 °  default 0
+  Turns the outlines as they grow.
+
+burstKey  (burst key)
+  -0.3..0.3 step 0.01  default 0
+  The loop picks the subject out by how far it stands from the backdrop at the sides of the picture, and finds the level by itself. Turn this down to take in more of the picture, or up to take in less.
+
+burstGrain  (burst grain)
+  0..1.5 step 0.01  default 0.7
+  Noise on the edge of each outline and in its colour.
+
+burstDetail  (burst detail)
+  0..6 step 0.1  default 3
+  How strongly the subject's own lines and folds show in its outlines.
+
+## Oil film
+
+oilCharge  (oil charge)
+  0..1 step 0.01  default 0
+  Projects the picture through a film of oil, the way the Eidophor filled cinema screens with television. The beam pulls the oil along the outlines of the picture, and ripples run out from them and split the light into colours. Patch a kick to it and every kick strikes the film.
+
+oilDepthPx  (oil bend)
+  0..300 step 1 px  default 110
+  How far a ripple moves the picture seen through it.
+
+oilTint  (oil colour)
+  0..4 step 0.05  default 1.6
+  How strongly a ripple splits the light into colours.
+
+oilSettleS  (oil settles in)
+  0.02..1 step 0.01 s  default 0.1
+  How long the ripples take to die away. Thick oil settles at once, and thin oil keeps them crossing the picture.
+
 ## Camera feedback (optical)
 
 fbMix  (mix)
@@ -715,6 +771,18 @@ cgPageSlip  (cg page counter slip)
   The same slip on the page-memory counter, so the block walks diagonally through itself a cell at a time.
 
 ## Crosspoint
+
+busSound  (sound on the A/B switch)
+  0..2 step 0.01  default 0
+  Patches the sound to the switch that picks between input A and input B. The switch throws at the rate of the sound, so slabs of B roll down through A on the bass and split into single lines on the hats.
+
+busKey  (picture A on the A/B switch)
+  0..2 step 0.01  default 0
+  Patches input A's own brightness to the same switch. The cut between the two pictures then follows A's outlines, and the sound moves it.
+
+busSteps  (A/B switch steps)
+  1..10 step 0.1  default 1
+  At 1 the switch goes to B once, when the level on it is high enough. Above 1 it flips between A and B on every step the level climbs, so each contour of the picture swaps the two.
 
 busCut  (bus cut)
   0..1 step 0.001  default 0

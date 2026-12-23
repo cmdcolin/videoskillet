@@ -106,12 +106,26 @@ path measured there, unless the session carries `#vidext`.
 
 The frame ring (`framering.ts`, `blit_tex.wgsl`) is input staging too, and it is
 made by the first `armRewind` or `rewind`. Thirty times a second it copies slot
-A's texture into the next of sixty textures at 768 on the long edge, which is
-two seconds of picture in about 80 MB. `rewind` makes compose read one of those
-textures in place of the slot's for a while, so a beat jumps the picture back
+A's texture into the next of sixty layers at 768 on the long edge, which is two
+seconds of picture in about 80 MB. `rewind` makes compose read one of those
+layers in place of the slot's for a while, so a beat jumps the picture back
 without a seek on the `<video>`, whose cost is a decode from the previous
 keyframe (`scripts/loopseek.mjs`). The ring keeps recording the live picture
 under a rewind, and the clip and its sound run on.
+
+Two boxes on input A work on the picture before it is encoded (`boxesOnA` in
+`pipeline.ts`), so the tape and the set damage what they add. Each is made the
+first time its control is turned up, and compose goes back to the slot once the
+box has nothing left to show.
+
+- `colourburst.ts` is a camera loop with a keyer and a colorizer in it.
+  `signal/burst.ts` keeps where the loop's fader was on each lap, and
+  `burst.wgsl` reads each outline out of the frame ring at the moment it left.
+  `burst_key.wgsl` finds the keyer's level, its backdrop and the middle of the
+  subject from the picture.
+- `oilfilm.ts` is an Eidophor, a projector that writes the picture as charge on
+  a film of oil. `oil_wave.wgsl` steps the film at 480 Hz whatever the frame
+  rate, and `oil_face.wgsl` looks through it.
 
 The split matters: **encode** builds the waveform, **channel/timebase** damage
 it, **enhancer/sync/decode** is the receiver trying to make sense of the damage.
@@ -182,6 +196,11 @@ phase of the line's own burst. Time-base error and colour-under move the burst,
 the set takes hue from it, and chroma written at the house phase decodes as a
 different colour on every line. The deck's letters are white and the blue line
 carries its own burst, so `osd` needs neither.
+
+`mixB`'s A/B switch has a select line (`busSound`, `busKey`, `busSteps`) that
+takes the sound and picture A. It switches whole samples, sync and burst
+included, so with B off the house raster each throw hands the set the other
+deck's timing.
 
 **Each input also has its own feed** (`feedA`, `feedB`) — the deck, cable and
 head-end between that one source and the mixer, so a fault there (scramble,

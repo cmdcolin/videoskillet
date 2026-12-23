@@ -54,6 +54,21 @@ export const DEFAULT_CONTROLS = {
   synthColorSrc: 0, // what the colorizer slices: 0 its own oscillator, 1 the picture
   synthColorMode: 0, // how it slices: 0 three phase shifts, 1 three comparators
   synthColorSoftPx: 0, // the colorizer's own input filter, output pixels of blur
+  // a camera loop on input A, keyed and coloured, that a beat throws open
+  burstLoop: 0, // the loop's fader: 0 shut, 1 every lap throws a solid outline
+  burstReach: 3, // how much larger an outline grows before it goes
+  burstFrames: 1, // the loop's delay, frames to a lap
+  burstHueHz: 5, // the colorizer's oscillator, turns a second
+  burstLifeS: 0.7, // how long an outline lasts
+  burstTurnDeg: 0, // the camera turned, degrees for each picture size grown
+  burstKey: 0, // trim on the level the keyer finds for itself
+  burstGrain: 0.7, // noise on the keyer's slicer
+  burstDetail: 3, // the subject's own detail left in an outline
+  // input A projected through an Eidophor's film of oil
+  oilCharge: 0, // the beam's drive: 0 the film lies flat
+  oilDepthPx: 110, // how far a ripple moves the picture seen through it
+  oilTint: 1.6, // how strongly a ripple splits the light
+  oilSettleS: 0.1, // how long ripples take to die away
   // encoder
   encChromaMHz: 1.3,
   invert: 0, // polarity flip on the composite line (alligator-pin swap)
@@ -409,6 +424,9 @@ export const DEFAULT_CONTROLS = {
   busClip: 0, // headroom of the mixer's summing amplifier (0 = it never sees its rails)
   busDiode: 0, // non-additive mix on the dirty bus: -1 the darker input wins, 1 the lighter, 0 a plain sum
   busBounce: 0, // the cut relay's contacts chattering between A and B as they make
+  busSound: 0, // the sound on the select line of the A/B switch: past halfway up, the bus takes B
+  busKey: 0, // picture A on that same line, so the switch follows A's highlights
+  busSteps: 1, // times the switch throws across that line's travel: 1 a plain switch, more a counter that flips on every step
   busCut: 0, // fraction of the frame, from the bottom, the bus is switched to B for
   bLeak: 0, // high-pass crosstalk of B onto the program bus past a closed fader
   bWanderUs: 0, // how far B's own clock wanders, so genlock has something to hold

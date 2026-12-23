@@ -77,6 +77,8 @@
 
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+      const SECOND_FILM =
+        'https://myloveydove.com/videoskillet/lab/fireplace-fireplaceglenlakemi-11-06-07-512kb-1.h264.mp4'
 
       const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
         id,
@@ -126,6 +128,17 @@
         killThresh: 0,
       }
 
+      // A tape in better shape, for the patches with fine outlines.
+      const BOXED_SET = {
+        ...FAILING_SET,
+        lumaMHz: 3.2,
+        demodMHz: 0.6,
+        tbWowNs: 300,
+        hvSagUs: 2,
+        chromaGain: 1.9,
+        crtSat: 1.35,
+      }
+
       const PATCHES = [
         {
           name: 'power supply',
@@ -157,6 +170,39 @@
             name: 'Regulated supply',
             patch: { audioSagUs: 0, audioRoll: 0, hvSagUs: 0 },
           },
+        },
+        {
+          name: 'colour burst',
+          sway: { burstLoop: 0.5, burstLifeS: 0.9 },
+          says: 'Each kick opens a camera loop for a moment, and coloured outlines of the subject fly out of the picture and break up into grain.',
+          patch: { ...BOXED_SET },
+          mod: [wobble(1, 'burstLoop', 'hit', 1, 1, [0, 1])],
+        },
+        {
+          name: 'A/B switch',
+          second: true,
+          sway: { busSound: 0.8, busKey: 0.6 },
+          says: 'The kick and the picture throw the switch between two decks, so the second picture breaks through along the outlines of the first.',
+          patch: {
+            ...BOXED_SET,
+            bGain: 0,
+            bGenlock: 0,
+            bLineHz: 0,
+            bRollLps: 0,
+            bDetuneHz: 61,
+            busSteps: 3,
+          },
+          mod: [
+            wobble(1, 'busSound', 'hit', 1, 0.6, [0, 2]),
+            wobble(2, 'busKey', 'hit', 1, 0.55, [0, 2]),
+          ],
+        },
+        {
+          name: 'oil film',
+          sway: { oilCharge: 0.4, oilSettleS: 0.25 },
+          says: 'The picture is projected through a film of oil. Each kick strikes the film, and the ripples split the light into colours.',
+          patch: { ...BOXED_SET },
+          mod: [wobble(1, 'oilCharge', 'hit', 1, 1, [0, 1])],
         },
         {
           name: 'dropout patcher',
@@ -392,13 +438,17 @@
       const status = document.getElementById('status')
       const says = document.getElementById('says')
 
-      const video = document.createElement('video')
-      video.crossOrigin = 'anonymous'
-      video.muted = true
-      video.loop = true
-      video.playsInline = true
-      video.src = FILM
-      void video.play()
+      const play = src => {
+        const video = document.createElement('video')
+        video.crossOrigin = 'anonymous'
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.src = src
+        void video.play()
+        return video
+      }
+      const video = play(FILM)
 
       const fit = () => {
         const scale = Math.min(window.devicePixelRatio, 2)
@@ -429,6 +479,8 @@
 
       const wobbleButton = document.getElementById('wobble')
       let swaying = false
+      // The film on the second deck, loaded by the patch that switches to it.
+      let second = null
 
       // A supply that holds steady passes nothing of the sound on. The wobble
       // leaves the raw sound running through the picture between kicks.
@@ -449,6 +501,11 @@
         says.textContent = patch.says
         fixButton.hidden = !patch.fix
         fixButton.textContent = patch.fix?.name ?? ''
+        if (patch.second) {
+          second ??= play(SECOND_FILM)
+          engine.setVideoSourceB(second)
+        }
+        engine.setSourceBEnabled(patch.second === true)
         wear()
       }
 
