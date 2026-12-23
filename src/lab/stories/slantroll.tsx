@@ -12,8 +12,7 @@ import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
-// The camera loop and the colour killer, each set the same way in every
-// choice, so a choice puts back what the one before it changed.
+// Both choices set the same controls, so each puts back what the other changed.
 const NO_CAMERA = {
   fbMix: 0,
   fbGain: DEFAULT_CONTROLS.fbGain,
@@ -26,20 +25,19 @@ const NO_CAMERA = {
 
 // The colour killer is off and the colour is turned up, so on a torn line the
 // burst gate samples picture instead of burst and the colour locks to whatever
-// it finds there.
-const KILLER_OFF = {
+// it finds there. The colour circuits take dozens of lines to follow, so that
+// wrong hue bleeds down the picture. Bright picture pulls the supply down and
+// drags the lines sideways.
+const BARE_SET = {
   ...NO_CAMERA,
   killThresh: 0,
   chromaGain: 2.4,
   crtSat: 1.5,
-}
-
-// The factory setting: a line with no burst on it comes out grey.
-const KILLER_ON = {
-  ...NO_CAMERA,
-  killThresh: DEFAULT_CONTROLS.killThresh,
-  chromaGain: BROADCAST.patch.chromaGain ?? 1,
-  crtSat: 1,
+  accLagLines: 30,
+  afpcLagLines: 40,
+  hvSagUs: 22,
+  hvRing: 0.6,
+  abl: 0.6,
 }
 
 // A camera films the screen and its shot is mixed back into the picture the
@@ -56,20 +54,24 @@ const CAMERA = {
   killThresh: 0,
   chromaGain: 2.2,
   crtSat: 1.5,
+  accLagLines: 0,
+  afpcLagLines: 0,
+  hvSagUs: 0,
+  hvRing: DEFAULT_CONTROLS.hvRing,
+  abl: 0,
 }
 
 const SETS: readonly LabOption[] = [
-  { label: 'killer off', patch: KILLER_OFF },
-  { label: 'killer on', patch: KILLER_ON },
+  { label: 'bare set', patch: BARE_SET },
   { label: 'camera on the set', patch: CAMERA },
 ]
 
-const SET_IS: readonly ControlKey[] = ['fbMix', 'killThresh']
+const SET_IS: readonly ControlKey[] = ['fbMix']
 
 const START = {
   ...DEFAULT_CONTROLS,
   ...BROADCAST.patch,
-  ...KILLER_OFF,
+  ...BARE_SET,
   hHold: 0.15,
   vHold: 0.15,
   syncBendUs: 7,

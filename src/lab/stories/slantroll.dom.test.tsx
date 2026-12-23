@@ -26,20 +26,18 @@ describe('the rolling and tearing picture', () => {
     expect(c.hDetuneHz).toBe(120)
     expect(c.killThresh).toBe(0)
     expect(c.fbMix).toBe(0)
-    expect(screen.getByRole('radio', { name: 'killer off' }).ariaChecked).toBe(
+    expect(screen.getByRole('radio', { name: 'bare set' }).ariaChecked).toBe(
       'true',
     )
   })
 
-  test('turns the killer on and points a camera at the set', () => {
+  test('points a camera at the set and takes it away', () => {
     const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'killer on' }))
-    expect(engine.getControls().killThresh).toBeGreaterThan(0)
     fireEvent.click(screen.getByRole('radio', { name: 'camera on the set' }))
     expect(engine.getControls().fbMix).toBeGreaterThan(0.5)
     expect(engine.getControls().killThresh).toBe(0)
     expect(engine.getControls().tintDeg).not.toBe(0)
-    fireEvent.click(screen.getByRole('radio', { name: 'killer off' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'bare set' }))
     expect(engine.getControls().fbMix).toBe(0)
     expect(engine.getControls().tintDeg).toBe(0)
   })

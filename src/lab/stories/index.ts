@@ -78,6 +78,7 @@ export const STORIES: readonly Story[] = [
     id: 'pinmatrix',
     playsSound: true,
     owns: [
+      ...FAILING_MACHINE,
       'fb*',
       'cfb*',
       'chromaGain',
@@ -112,6 +113,12 @@ export const STORIES: readonly Story[] = [
   {
     id: 'vhs',
     owns: [
+      'syncSlicer',
+      'hvSagUs',
+      'abl',
+      'agc',
+      'accLagLines',
+      'afpcLagLines',
       'shuttleX',
       'track*',
       'tb*',
@@ -165,6 +172,7 @@ export const STORIES: readonly Story[] = [
     id: 'chromakey',
     cutsOwnB: true,
     owns: [
+      ...FAILING_MACHINE,
       'bKey*',
       'bGain',
       'bGenlock',
@@ -217,6 +225,14 @@ export const STORIES: readonly Story[] = [
   {
     id: 'pinchfont',
     owns: [
+      'syncSlicer',
+      'hHold',
+      'hvSagUs',
+      'abl',
+      'agc',
+      'killThresh',
+      'accLagLines',
+      'afpcLagLines',
       'cg*',
       'cfb*',
       'chromaGain',
@@ -233,7 +249,17 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'enhancer',
-    owns: ['enh*', 'chromaGain', 'noiseIre'],
+    owns: [
+      'hvSagUs',
+      'abl',
+      'killThresh',
+      'accLagLines',
+      'afpcLagLines',
+      'crtSat',
+      'enh*',
+      'chromaGain',
+      'noiseIre',
+    ],
     name: 'Circuit-bent enhancer',
     group: 'Between the station and the TV',
     Panel: EnhancerPanel,
@@ -241,6 +267,14 @@ export const STORIES: readonly Story[] = [
   {
     id: 'loosecable',
     owns: [
+      'syncSlicer',
+      'hvSagUs',
+      'abl',
+      'agc',
+      'accLagLines',
+      'afpcLagLines',
+      'crtSat',
+      'vHold',
       'aChromaPin',
       'aSeriesCapMHz',
       'aConnector*',
@@ -299,6 +333,13 @@ export const STORIES: readonly Story[] = [
   {
     id: 'slantroll',
     owns: [
+      'hvSagUs',
+      'hvRing',
+      'abl',
+      'fb*',
+      'tintDeg',
+      'accLagLines',
+      'afpcLagLines',
       'hDetuneHz',
       'vFreqHz',
       'syncBendUs',

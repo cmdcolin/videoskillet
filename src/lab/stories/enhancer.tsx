@@ -41,24 +41,38 @@ const CLAMP: PadAxis = {
   step: 0.1,
 }
 
+// The ring sits a little under the colour subcarrier, so the set decodes it as
+// colour whose hue turns across the line, and the shorted coil wanders the
+// tuning so the bands widen and close. Further below the subcarrier the ring is
+// fine grey bars, and they cover whatever was built under them. The set's sync
+// circuit stays as the reader left it, since a rolling picture built under the
+// enhancer goes black on a set whose sync hunts.
 const BENDS: readonly Bend[] = [
   {
     slug: 'ringing',
     name: 'ringing',
     patch: {
-      enhPeakMHz: 3.2,
-      enhPeakQ: 0.8,
-      enhPeakBoost: 1.3,
-      enhDroopUs: 120,
+      noiseIre: 2.5,
+      hvSagUs: 9,
+      abl: 0.6,
+      killThresh: 0,
+      accLagLines: 30,
+      afpcLagLines: 40,
+      chromaGain: 2,
+      crtSat: 1.4,
+      enhPeakMHz: 3.5,
+      enhPeakQ: 0.77,
+      enhPeakBoost: 0.7,
+      enhScrapeMHz: 0.3,
     },
-    from: { enhPeakQ: 0.775, enhPeakBoost: 1 },
+    from: { enhPeakQ: 0.74, enhPeakBoost: 0.2 },
     x: {
       key: 'enhPeakMHz',
-      low: 'grey bars',
-      high: 'colour fringes',
-      min: 2.4,
+      low: 'narrow bands',
+      high: 'broad bands',
+      min: 3.3,
       max: 3.6,
-      step: 0.05,
+      step: 0.01,
     },
     y: {
       key: 'enhScrapeMHz',
@@ -87,7 +101,7 @@ const BENDS: readonly Bend[] = [
   {
     slug: 'snapping',
     name: 'snapping',
-    patch: { enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
+    patch: { chromaGain: 4, enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
     from: { enhLoopGain: 0.6 },
     x: {
       key: 'enhLoopUs',

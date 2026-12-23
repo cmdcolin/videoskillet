@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { DEFAULT_CONTROLS } from '../../core/controls'
+import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
 import {
   Button,
   ChromaKeyBends,
@@ -13,7 +13,7 @@ import { useDeckB } from '../deckB'
 import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { wobble } from '../looks'
+import { FAILING_SET, wobble } from '../looks'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
 import { XYPad } from '../XYPad'
@@ -66,7 +66,12 @@ const SYNTH_OFF = {
   synthDriftPct: DEFAULT_CONTROLS.synthDriftPct,
 }
 
+// The set keeps a plain sync circuit here, because a slower one straightens
+// the sway.
 const SWAY = {
+  syncSlicer: 0,
+  hHold: 0.35,
+  agc: 0,
   synthDelayUs: 6,
   synthAHz: 60,
   synthShape: 2,
@@ -116,6 +121,17 @@ const MIXER_AT_REST = {
   ...FILLS.backdrop,
 }
 
+// The keyed picture goes onto a worn tape and into a set whose supply sags, so
+// the key's hard edges break up and the copies ripple.
+const TAPED = { ...FAILING_SET, hvSagUs: 14, chromaGain: 1.9, crtSat: 1.3 }
+
+// What takes the tape and the failing set off again.
+const UNTAPED = Object.fromEntries(
+  CONTROL_KEYS.filter(key => key in TAPED && !(key in MIXER_AT_REST)).map(
+    key => [key, DEFAULT_CONTROLS[key]],
+  ),
+)
+
 const BORDER = {
   bKeyEdge: 1,
   bKeyEdgeUs: 0.5,
@@ -126,8 +142,20 @@ const BORDER = {
 
 const KEY_ON = { bKey: 1 }
 
-const GHOSTS = { ...MIXER_AT_REST, ...FILLS.ghosts, ...BORDER, ...KEY_ON }
-const FROZEN = { ...MIXER_AT_REST, ...FILLS.freeze, ...BORDER, ...KEY_ON }
+const GHOSTS = {
+  ...MIXER_AT_REST,
+  ...TAPED,
+  ...FILLS.ghosts,
+  ...BORDER,
+  ...KEY_ON,
+}
+const FROZEN = {
+  ...MIXER_AT_REST,
+  ...TAPED,
+  ...FILLS.freeze,
+  ...BORDER,
+  ...KEY_ON,
+}
 
 const DELAY_BY_B = {
   synthCvSrc: FROM_B,
@@ -146,10 +174,10 @@ const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   },
   {
     label: 'B bends the nebula',
-    patch: { ...MIXER_AT_REST, ...KEY_ON, ...DELAY_BY_B },
+    patch: { ...MIXER_AT_REST, ...TAPED, ...KEY_ON, ...DELAY_BY_B },
     mod: [DELAY_SWINGS],
   },
-  { label: 'clean', patch: MIXER_AT_REST, mod: [] },
+  { label: 'clean', patch: { ...MIXER_AT_REST, ...UNTAPED }, mod: [] },
 ]
 
 // The controls that tell the patches apart. The store pad's two controls are

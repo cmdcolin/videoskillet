@@ -83,12 +83,20 @@
         {
           name: 'ringing',
           patch: {
-            enhPeakMHz: 3.2,
-            enhPeakQ: 0.8,
-            enhPeakBoost: 1.3,
-            enhDroopUs: 120,
+            hvSagUs: 9,
+            abl: 0.6,
+            killThresh: 0,
+            accLagLines: 30,
+            afpcLagLines: 40,
+            chromaGain: 2,
+            crtSat: 1.4,
+            noiseIre: 2.5,
+            enhPeakMHz: 3.5,
+            enhPeakQ: 0.77,
+            enhPeakBoost: 0.7,
+            enhScrapeMHz: 0.3,
           },
-          from: { enhPeakQ: 0.775, enhPeakBoost: 1 },
+          from: { enhPeakQ: 0.74, enhPeakBoost: 0.2 },
         },
         {
           name: 'sync from picture',
@@ -97,7 +105,12 @@
         },
         {
           name: 'snapping',
-          patch: { enhLoopGain: 1.02, enhLoopUs: 7, enhDroopUs: 120 },
+          patch: {
+            chromaGain: 4,
+            enhLoopGain: 1.02,
+            enhLoopUs: 7,
+            enhDroopUs: 120,
+          },
           from: { enhLoopGain: 0.6 },
         },
       ]

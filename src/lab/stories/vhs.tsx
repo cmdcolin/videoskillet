@@ -1,6 +1,7 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LabSwitch, PatchBench, TapeKeys } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
+import { OLD_SET } from '../looks'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
@@ -44,22 +45,23 @@ const RENTAL = {
   dropoutComp: 0,
 }
 
-// This tape is a copy of a copy, and each generation adds its own grain,
-// dropouts and time-base wander.
-const WORN = {
-  dubGens: 2,
-  lumaMHz: 2.2,
+// The deck has eaten this tape. The creases stick to the drum and jump free,
+// so whole strips of the picture shear sideways, and the head switch lands far
+// up the frame. The crease holds the tape off the head in long gaps.
+const CHEWED = {
+  dubGens: 1,
+  lumaMHz: 2.8,
   lumaPeak: 0,
-  noiseIre: 7,
-  chromaNoiseIre: 9,
-  underJitterDeg: 10,
-  tbJitterNs: 400,
-  tbWowNs: 900,
-  tbStickNs: 0,
-  headSwitchShiftUs: 1.6,
-  headSwitchNoise: 0.8,
-  dropoutRate: 25,
-  dropoutLenUs: 9,
+  noiseIre: 3,
+  chromaNoiseIre: 6,
+  underJitterDeg: 4,
+  tbJitterNs: 150,
+  tbWowNs: 2500,
+  tbStickNs: 9000,
+  headSwitchShiftUs: 8,
+  headSwitchNoise: 1,
+  dropoutRate: 10,
+  dropoutLenUs: 40,
   dropoutComp: 0,
 }
 
@@ -85,12 +87,12 @@ const SHEDDING = {
 }
 
 const TAPES: readonly LabOption[] = [
+  { label: 'chewed', patch: CHEWED },
   { label: 'rental', patch: RENTAL },
-  { label: 'worn dub', patch: WORN },
   { label: 'shedding', patch: SHEDDING },
 ]
 
-const TAPE_IS: readonly ControlKey[] = ['dubGens', 'dropoutComp', 'lumaMHz']
+const TAPE_IS: readonly ControlKey[] = ['dropoutComp', 'tbStickNs']
 
 // Locked, the head follows its track. Off track it reads part of the
 // neighbouring track, and a band of snow sits where the pad puts it. Hunting,
@@ -114,19 +116,16 @@ const DISPLAY: readonly LabOption[] = [
   { label: 'on', patch: { osd: 0.9, osdCounter: 1 } },
 ]
 
-// The set has a weak horizontal hold, so it tears under each noise bar, and
-// its colour killer is off, so a torn line keeps its colour.
+// The set tears under each noise bar, and its colour killer is off, so a torn
+// line keeps its colour and smears it into the lines below.
 const START = {
   ...DEFAULT_CONTROLS,
-  ...RENTAL,
+  ...CHEWED,
   ...TRACKING[0]!.patch,
   ...DISPLAY[1]!.patch,
   colorUnderMix: 1,
   demodMHz: 0.5,
-  hHold: 0.2,
-  killThresh: 0,
-  chromaGain: 1.5,
-  crtSat: 1.2,
+  ...OLD_SET,
   shuttleX: 0.25,
 }
 

@@ -7,8 +7,8 @@ import {
   ToggleButtonGroup,
 } from '../../ui/LabDiagram'
 import { dropParam, readParam, writeParam } from '../hashParams'
-import { between, useJolt } from '../jolt'
-import { wobble } from '../looks'
+import { useJolt } from '../jolt'
+import { OLD_SET, wobble } from '../looks'
 import { Throws } from '../throws'
 import { DrawingBench } from './DrawingBench'
 
@@ -17,9 +17,25 @@ import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 
-// One set takes both leads, with its colour turned up, its colour killer
-// turned all the way down and its horizontal hold off centre.
-const SET = { chromaGain: 2.6, hHold: 0.15, noiseIre: 2, killThresh: 0 }
+// One old set takes both leads.
+const SET = { ...OLD_SET, noiseIre: 2 }
+
+// The set slices sync at a fixed level here and nothing makes up a weak signal,
+// so the picture tears and rolls each time the luma pin sags.
+const SVIDEO_SET = {
+  ...SET,
+  syncSlicer: 0,
+  hHold: 0.15,
+  vHold: 0.3,
+  agc: 0,
+  abl: 0,
+  hvSagUs: 10,
+  chromaGain: 2.6,
+}
+
+// A lifted shield moves the signal's ground, so the brightness jumps in strips
+// and the set's weak supply drags each strip sideways by a different amount.
+const RCA_SET = { ...SET, agc: 0.7, hvSagUs: 20 }
 
 // The half-seated luma pin hangs on the lead's weight, so its springs sag and
 // grip again. The further out it sits, the further the contact wanders, from
@@ -27,7 +43,7 @@ const SET = { chromaGain: 2.6, hHold: 0.15, noiseIre: 2, killThresh: 0 }
 // line and its colour reference and finds them again. A seated pin holds.
 const sagging = ({ aChromaPin }: Controls): ModSlot[] =>
   aChromaPin > 0
-    ? [wobble(1, 'aChromaPin', 'walk', 0.6, 0.18 * aChromaPin, [-1, 1])]
+    ? [wobble(1, 'aChromaPin', 'walk', 0.6, 0.15 * aChromaPin, [-1, 1])]
     : []
 
 const LEADS = [
@@ -36,8 +52,8 @@ const LEADS = [
     name: 'S-video pin',
     start: {
       ...DEFAULT_CONTROLS,
-      ...SET,
-      aChromaPin: 0.55,
+      ...SVIDEO_SET,
+      aChromaPin: 0.78,
     },
     sag: sagging,
     resets: [
@@ -55,7 +71,7 @@ const LEADS = [
       {
         name: 'Tug the lead',
         key: 'a',
-        peak: { aChromaPin: 0.85 },
+        peak: { aChromaPin: 0.95 },
         frames: 30,
       },
     ] satisfies Throw[],
@@ -65,19 +81,24 @@ const LEADS = [
     name: 'RCA plug',
     start: {
       ...DEFAULT_CONTROLS,
-      ...SET,
-      aConnector: 0.5,
-      aConnectorMode: 0,
+      ...RCA_SET,
+      aConnector: 0.85,
+      aConnectorMode: 1,
     },
     sag: (): ModSlot[] => [],
     resets: [
       { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
     ] satisfies LabReset[],
     Drawing: FeedContactBends,
-    bounced: () => ({ aConnector: between(0.8, 1) }),
-    // A tug works the plug loose, so most lines lose contact.
+    bounced: () => ({ aConnector: 1, aConnectorMode: 2 }),
+    // A tug works the plug loose at both contacts, so most lines lose the signal.
     throws: [
-      { name: 'Tug the plug', key: 'a', peak: { aConnector: 1 }, frames: 30 },
+      {
+        name: 'Tug the plug',
+        key: 'a',
+        peak: { aConnector: 1, aConnectorMode: 2 },
+        frames: 30,
+      },
     ] satisfies Throw[],
   },
 ]

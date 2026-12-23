@@ -22,14 +22,14 @@ const pressed = (name: string) =>
   screen.getByRole('radio', { name }).ariaChecked
 
 describe('the VHS deck', () => {
-  test('opens in slow motion on a rental tape with the display up', () => {
+  test('opens in slow motion on a chewed tape with the display up', () => {
     const c = open().getControls()
     expect(c.shuttleX).toBe(0.25)
     expect(c.colorUnderMix).toBe(1)
     expect(c.dubGens).toBe(1)
     expect(c.osd).toBeGreaterThan(0)
     expect(pressed('slow ¼')).toBe('true')
-    expect(pressed('rental')).toBe('true')
+    expect(pressed('chewed')).toBe('true')
     expect(pressed('locked')).toBe('true')
   })
 
@@ -59,17 +59,14 @@ describe('the VHS deck', () => {
 
   test('changes the tape and puts the first one back', () => {
     const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'worn dub' }))
-    expect(engine.getControls().dubGens).toBe(2)
+    const { tbStickNs } = engine.getControls()
+    fireEvent.click(screen.getByRole('radio', { name: 'rental' }))
+    expect(engine.getControls().tbStickNs).toBe(0)
     fireEvent.click(screen.getByRole('radio', { name: 'shedding' }))
     expect(engine.getControls()).toMatchObject({ dubGens: 1, dropoutComp: 1 })
     expect(engine.getControls().tbStickNs).toBeGreaterThan(0)
-    fireEvent.click(screen.getByRole('radio', { name: 'rental' }))
-    expect(engine.getControls()).toMatchObject({
-      dubGens: 1,
-      dropoutComp: 0,
-      tbStickNs: 0,
-    })
+    fireEvent.click(screen.getByRole('radio', { name: 'chewed' }))
+    expect(engine.getControls()).toMatchObject({ dropoutComp: 0, tbStickNs })
   })
 
   test('takes the head off its track and sets the servo hunting', () => {

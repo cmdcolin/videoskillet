@@ -404,6 +404,16 @@ describe('the session', () => {
     expect(lab.engine.getControls().bKey).toBe(1)
   })
 
+  test('the camera on the rolling set reaches the TV', async () => {
+    location.hash = '#story=slantroll'
+    render(<LabPage />)
+    await settled()
+    fireEvent.click(screen.getByRole('radio', { name: 'camera on the set' }))
+    await settled()
+    expect(lab.engine?.getControls().fbMix).toBeGreaterThan(0.5)
+    expect(lab.engine?.getControls().tintDeg).not.toBe(0)
+  })
+
   test('the chroma key shows when another loop holds the frame store, and takes it back', async () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)

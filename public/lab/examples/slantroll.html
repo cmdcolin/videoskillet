@@ -96,12 +96,18 @@
 
       const SETS = [
         {
-          label: 'killer off',
-          patch: { ...NO_CAMERA, killThresh: 0, chromaGain: 2.4, crtSat: 1.5 },
-        },
-        {
-          label: 'killer on',
-          patch: { ...NO_CAMERA, killThresh: 2, chromaGain: 1.25, crtSat: 1 },
+          label: 'bare set',
+          patch: {
+            ...NO_CAMERA,
+            killThresh: 0,
+            chromaGain: 2.4,
+            crtSat: 1.5,
+            accLagLines: 30,
+            afpcLagLines: 40,
+            hvSagUs: 22,
+            hvRing: 0.6,
+            abl: 0.6,
+          },
         },
         {
           label: 'camera on the set',
@@ -116,6 +122,11 @@
             killThresh: 0,
             chromaGain: 2.2,
             crtSat: 1.5,
+            accLagLines: 0,
+            afpcLagLines: 0,
+            hvSagUs: 0,
+            hvRing: 0.5,
+            abl: 0,
           },
         },
       ]

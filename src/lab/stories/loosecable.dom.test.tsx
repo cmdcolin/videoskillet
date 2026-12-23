@@ -41,6 +41,7 @@ describe('the tug on the lead', () => {
     )
     expect(engine.startFault.mock.lastCall?.[0].peak).toEqual({
       aConnector: 1,
+      aConnectorMode: 2,
     })
   })
 

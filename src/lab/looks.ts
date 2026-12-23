@@ -75,6 +75,23 @@ export const TUBE_CAMERA = {
 // The two together, for a fault that runs once through the set.
 export const FAILING_SET = { ...WORN_TAPE, ...WEAK_SUPPLY, hvSagUs: 5 }
 
+// An old set at the end of a bad cable. Its AC-coupled separator hunts for sync
+// when the picture gets in the way. Its colour circuits hold their reference
+// for dozens of lines, so past a tear they measure the colour against the wrong
+// stretch and the hues smear.
+export const OLD_SET = {
+  syncSlicer: 2,
+  hHold: 0.08,
+  hvSagUs: 5,
+  abl: 0.6,
+  agc: 0.3,
+  killThresh: 0,
+  accLagLines: 30,
+  afpcLagLines: 40,
+  chromaGain: 2.2,
+  crtSat: 1.4,
+}
+
 // Damage a colour loop can take. A tape's timing faults turn the hue of each
 // line, and a colour loop adds that up lap after lap into rainbow rows. The sag
 // bends the picture after its colour is decoded, so the hue stays put.

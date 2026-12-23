@@ -6,7 +6,7 @@ import { Changed } from '../Changed'
 import { slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
+import { BROADCAST, COLOUR_IN_THE_DARK, OLD_SET } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
@@ -30,15 +30,21 @@ const CAPTION: Codec<string> = {
 const START = {
   ...DEFAULT_CONTROLS,
   ...BROADCAST.patch,
+  // The letters are the brightest thing on the screen, so they pull the set's
+  // supply down and drag the picture beside them sideways.
+  ...OLD_SET,
+  agc: 0,
+  hvSagUs: 18,
+  noiseIre: 3,
   cgMix: 1,
   cgX: 0,
   cgY: 0.25,
   cgScale: 6,
   cgEdgeX: 6,
   cgEdgeY: 4,
-  cgSat: 0.6,
+  cgSat: 0.9,
   cgHueDeg: 165,
-  cgFill: 75,
+  cgFill: 112,
   cgPageAddr: 2,
 }
 

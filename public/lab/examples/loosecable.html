@@ -100,11 +100,41 @@
       const FILM =
         'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
 
-      // One set takes both leads, with its colour turned up, its colour
-      // killer turned all the way down and its horizontal hold off centre.
-      const SET = { chromaGain: 2.6, hHold: 0.15, noiseIre: 2, killThresh: 0 }
-      const RCA = { ...SET, aConnector: 0.5, aConnectorMode: 0 }
-      const SVIDEO = { ...SET, aChromaPin: 0.55, aSeriesCapMHz: 0 }
+      // One old set takes both leads. Its colour circuits hold their
+      // reference for dozens of lines, so hues smear past a tear.
+      const SET = {
+        syncSlicer: 2,
+        hHold: 0.08,
+        hvSagUs: 5,
+        abl: 0.6,
+        agc: 0.3,
+        killThresh: 0,
+        accLagLines: 30,
+        afpcLagLines: 40,
+        chromaGain: 2.2,
+        crtSat: 1.4,
+        noiseIre: 2,
+      }
+      // A lifted shield moves the ground, so the brightness jumps in strips.
+      const RCA = {
+        ...SET,
+        agc: 0.7,
+        hvSagUs: 20,
+        aConnector: 0.85,
+        aConnectorMode: 1,
+      }
+      const SVIDEO = {
+        ...SET,
+        syncSlicer: 0,
+        hHold: 0.15,
+        vHold: 0.3,
+        agc: 0,
+        abl: 0,
+        hvSagUs: 10,
+        chromaGain: 2.6,
+        aChromaPin: 0.78,
+        aSeriesCapMHz: 0,
+      }
       // The half-seated luma pin hangs on the lead's weight, so its springs
       // sag and grip again: a random walk on the contact, wider the further
       // out the pin sits. A seated pin holds.
@@ -116,7 +146,7 @@
                 target: 'aChromaPin',
                 source: 'walk',
                 rateHz: 0.6,
-                depth: 0.18 * pin,
+                depth: 0.15 * pin,
                 min: -1,
                 max: 1,
               },

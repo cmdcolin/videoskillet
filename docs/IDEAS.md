@@ -16,12 +16,10 @@ opens again, puts back only its `needs`. The address carries the whole session.
 A panel that opens again reads its knobs from the board (`src/lab/reopened.ts`).
 These are the gaps left.
 
-- **Stacked experiments may still wash out.** Before 996832cd, feedback's
-  "runaway colour" loop and the enhancer's "ringing" bend at full strength
-  turned whatever was built under them grey. Nobody has checked the stack since
-  `owns` and `needs` replaced the name-prefix filter. Stack the two over another
-  experiment, measure saturation with `scripts/colourcheck.mjs`, and add to
-  `needs` or retune the two starting settings if it still greys.
+- **A tape under a colour loop still grinds to coloured rows.** The enhancer's
+  ringing bend no longer greys what is built under it. The VHS deck with colour
+  trails and that bend on top does: the tape's timing faults turn the hue of
+  each line, and the loop adds that up every lap.
 - **Nobody has measured a full setup.** Measure the frame rate with four or five
   experiments stacked, and try the lab on a phone. Dragging the keyed dancer may
   block scrolling when a finger lands on the TV.

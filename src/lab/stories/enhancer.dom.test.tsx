@@ -63,8 +63,8 @@ describe('the enhancer’s pad', () => {
     const { engine, pad } = open('#story=enhancer&bend=snapping&fault=1')
     fireEvent.keyDown(pad, { key: 'ArrowRight' })
     fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))
-    expect(engine.getControls().enhPeakMHz).toBe(3.2)
-    expect(engine.getControls().enhScrapeMHz).toBe(0)
+    expect(engine.getControls().enhPeakMHz).toBe(3.5)
+    expect(engine.getControls().enhScrapeMHz).toBe(0.3)
   })
 })
 
