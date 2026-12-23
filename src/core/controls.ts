@@ -258,6 +258,9 @@ export const DEFAULT_CONTROLS = {
   fbRegSizePct: 0, // tube registration, size: red's scan is this much larger than green's, blue's as much smaller
   fbHalo: 0, // image-orthicon halo on the camera's luma tube: a highlight drains the charge round it
   fbHaloPx: 16, // how far from the highlight that charge is drained, output pixels
+  fbPullPx: 0, // beam bending: charge on a bright area pulls the reading beam over its edge, output pixels
+  fbStick: 0, // image-orthicon sticking: the glass target keeps a slow negative of what it has seen
+  fbStickS: 0.3, // how long that negative takes to form and to fade, seconds
   // CRT faceplate (what the feedback camera and display photograph)
   crtCutoff: 0, // beam cutoff, 0 = off (identity, no black crush)
   crtGamma: 1, // gun gamma, 1 = linear passthrough

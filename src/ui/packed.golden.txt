@@ -372,6 +372,9 @@
 386 magSide step=0.01 default=0
 387 magHold step=0.01 default=0
 388 degauss step=0.01 default=0
+389 fbPullPx step=0.1 default=0
+390 fbStick step=0.01 default=0
+391 fbStickS step=0.05 default=0.3
 
 # ?mod= sources, by name
 sine

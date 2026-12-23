@@ -270,9 +270,10 @@ fault through `timing[]` will spin hue that should have stayed put.
   burn controls sit at zero.
 - **`targetBuf`** — the feedback camera's pickup-tube target, same packing: the
   charge the reading beam left behind last field. `compose` reads and writes it
-  at the same pixel, so one buffer serves. `renderFrame` clears it on the frame
-  the tube controls go to zero, and the shader leaves it alone while they stay
-  there.
+  at the same pixel, so one buffer serves. The fourth `f16` is the slow negative
+  that the luma tube's glass holds (`fbStick`). `renderFrame` clears the buffer
+  on the frame the tube controls go to zero, and the shader leaves it alone
+  while they stay there.
 
 - **`maskBuf`** — the shadow mask's magnetisation, a 64 by 48 grid of `vec2f`
   over the glass, in the units of the magnet's own field. `MaskField`

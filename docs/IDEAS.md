@@ -114,7 +114,10 @@ What is left, in rough payoff order:
   each pass zooms and rotates the previous generation's pattern and adds its
   own, breeding grain into structure with nothing drawing it; and gain noise
   coupled to the camera's own auto-gain, so noise pumps against the iris hunt at
-  a third rhythm alongside the beam limiter.
+  a third rhythm alongside the beam limiter. A spike of the fixed-pattern half
+  at 15% per photosite, plus a column error, over a zoom of 1.012 drew an even
+  corduroy across the whole frame that ignored the picture. It needs a form that
+  follows the picture before it is worth a control.
 - **Flicker (1/f) and popcorn noise in the video amplifier.** Everything
   aperiodic in the chain is per-sample and everything slow is periodic (hum).
   Missing: a random-walk level, so black level and brightness breathe sub-Hz,

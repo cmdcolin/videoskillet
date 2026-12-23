@@ -449,6 +449,9 @@ export const PARAM_DEFS = [
   ['fbRegSize', 'f32'], // camera tube size error, fraction: red's scan larger, blue's smaller
   ['fbHalo', 'f32'], // image-orthicon halo: share of the surrounding light subtracted from the camera's luma
   ['fbHaloPx', 'f32'], // radius of that surround, output pixels
+  ['fbPull', 'f32'], // beam bending: how far a full-contrast edge pulls the reading beam toward the light, output pixels
+  ['fbStick', 'f32'], // image-orthicon sticking: the glass target's slow negative, as a share of the light that made it
+  ['fbStickRate', 'f32'], // share of the way that negative moves toward the present picture each field
   // CRT faceplate: the emissive screen the camera photographs (and the display
   // shows). Sits between the decoded signal and the camera/lens model above.
   ['crtCutoff', 'f32'], // beam cutoff: drive below the knee emits no light (true black background)

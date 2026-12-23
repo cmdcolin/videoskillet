@@ -32,9 +32,22 @@ test('the flip turns over once per submitted frame, right after the submit', () 
 
 test('the pickup tube is cleared once as it goes idle, and compose writes it only while it is on', () => {
   const compose = readFileSync('src/core/gpu/shaders/compose.wgsl', 'utf8')
-  expect([...compose.matchAll(/tube\[[^\]]+\] = /g)]).toHaveLength(2)
-  expect(compose).not.toMatch(/tube\[[^\]]+\] = 0u/)
+  const writes = (wgsl: string) =>
+    [...wgsl.matchAll(/tube\[[^\]]+\] = /g)].length
+  const between = (from: string, to: string) => {
+    const start = compose.indexOf(from)
+    expect(start).toBeGreaterThan(-1)
+    return compose.slice(start, compose.indexOf(to, start))
+  }
+  // Two in the reading beam, two emptying its half while only the glass is in
+  // use, and one in the glass. All of them sit behind their own controls.
+  expect(writes(between('fn tubeRead(', '\n}\n'))).toBe(2)
+  expect(writes(between('} else if (sticks) {', '\n  }\n'))).toBe(2)
+  expect(writes(between('fn stick(', '\n}\n'))).toBe(1)
+  expect(writes(compose)).toBe(5)
+  expect(compose).toMatch(/if \(tubeOn\) \{\n\s*fb = pow\(tubeRead\(/)
+  expect(compose).toMatch(/if \(sticks\) \{\n\s*fb = stick\(/)
   expect(source).toMatch(
-    /const tubeOn = vals\.fbLag > 0 \|\| vals\.fbComet > 0\n\s*if \(this\.tubeCharged && !tubeOn\) enc\.clearBuffer\(this\.targetBuf\)\n\s*this\.tubeCharged = tubeOn\n/,
+    /const tubeOn = vals\.fbLag > 0 \|\| vals\.fbComet > 0 \|\| vals\.fbStick > 0\n\s*if \(this\.tubeCharged && !tubeOn\) enc\.clearBuffer\(this\.targetBuf\)\n\s*this\.tubeCharged = tubeOn\n/,
   )
 })

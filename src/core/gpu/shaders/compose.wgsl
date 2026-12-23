@@ -15,7 +15,7 @@
 @group(0) @binding(5) var<storage, read> timing: array<f32>;
 // The pickup tube's target: the charge the reading beam left behind last
 // field, as linear light, two f16 per pixel pair like the phosphor store in
-// decode. Read and written at the same pixel only, so one buffer serves.
+// decode. The fourth f16 is the negative the target's glass holds (`stick`). Read and written at the same pixel only, so one buffer serves.
 @group(0) @binding(6) var<storage, read_write> tube: array<u32>;
 @group(0) @binding(7) var<storage, read> synthLine: array<vec2f>;
 
@@ -202,17 +202,25 @@ fn halo(uv: vec2f, c: vec3f) -> vec3f {
 // lens defocus: center tap + 6-point ring at the focus radius. prevTex is the
 // glass through an sRGB view, so the lens blurs light; the camera's own gamma
 // then hands the sensor chain below the signal it was tuned on.
-fn cam(uv: vec2f) -> vec3f {
+fn lens(uv: vec2f) -> vec3f {
   let r = vec2f(P.fbFocus / f32(ACTIVE_W), P.fbFocus / f32(ACTIVE_H));
   var acc = textureSampleLevel(prevTex, samp, uv, 0.0).rgb * 0.25;
   for (var i = 0u; i < 6u; i = i + 1u) {
     let a = f32(i) * PI / 3.0;
     acc = acc + textureSampleLevel(prevTex, samp, uv + vec2f(cos(a), sin(a)) * r, 0.0).rgb * 0.125;
   }
+  return acc;
+}
+
+fn sensed(uv: vec2f, light: vec3f) -> vec3f {
   if (P.fbHalo > 0.0) {
-    acc = halo(uv, acc);
+    return toDrive(halo(uv, light));
   }
-  return toDrive(acc);
+  return toDrive(light);
+}
+
+fn cam(uv: vec2f) -> vec3f {
+  return sensed(uv, lens(uv));
 }
 
 // A three-tube camera splits the lens's image onto a red, a green and a blue
@@ -225,15 +233,62 @@ fn cam(uv: vec2f) -> vec3f {
 // smaller. In the loop the camera shoots its own misregistered picture, so
 // each lap moves red and blue the same step further and an echo's edges fan
 // out into a spectrum.
+//
+// The beam that reads a target is slow by the time it lands, so the charge on
+// the target steers it. Light leaves positive charge, and a beam aimed just
+// outside a bright area is pulled over its edge and reads the light instead.
+// Bright shapes come out swollen, by an amount that depends on the picture. In
+// the loop each lap swells the last lap's shapes, so they round off, meet and
+// press into cells. Each tube carries its own colour's charge, so the three
+// colours swell apart. The pull levels off on a steep edge, where the beam is
+// already landing on the charge that pulls it.
+const PULL_REACH = 5.0;
+const PULL_KNEE = 0.15;
+
+fn landing(uv: vec2f, slope: vec2f) -> vec2f {
+  let px = vec2f(1.178 / f32(ACTIVE_W), 1.0 / f32(ACTIVE_H));
+  return uv + P.fbPull * px * slope / (PULL_KNEE + length(slope));
+}
+
 fn camTubes(uv: vec2f) -> vec3f {
-  if (P.fbRegShift == 0.0 && P.fbRegSize == 0.0) {
+  let shifted = P.fbRegShift != 0.0 || P.fbRegSize != 0.0;
+  if (!shifted && P.fbPull == 0.0) {
     return cam(uv);
   }
   let d = vec2f(P.fbRegShift, 0.0);
   let c = uv - vec2f(0.5);
-  let r = cam(vec2f(0.5) + c / (1.0 + P.fbRegSize) - d).r;
-  let b = cam(vec2f(0.5) + c * (1.0 + P.fbRegSize) + d).b;
-  return vec3f(r, cam(uv).g, b);
+  var r = vec2f(0.5) + c / (1.0 + P.fbRegSize) - d;
+  var g = uv;
+  var b = vec2f(0.5) + c * (1.0 + P.fbRegSize) + d;
+  if (P.fbPull > 0.0) {
+    let e = PULL_REACH * vec2f(1.178 / f32(ACTIVE_W), 1.0 / f32(ACTIVE_H));
+    let x = textureSampleLevel(prevTex, samp, uv + vec2f(e.x, 0.0), 0.0).rgb
+      - textureSampleLevel(prevTex, samp, uv - vec2f(e.x, 0.0), 0.0).rgb;
+    let y = textureSampleLevel(prevTex, samp, uv + vec2f(0.0, e.y), 0.0).rgb
+      - textureSampleLevel(prevTex, samp, uv - vec2f(0.0, e.y), 0.0).rgb;
+    r = landing(r, vec2f(x.r, y.r));
+    g = landing(g, vec2f(x.g, y.g));
+    b = landing(b, vec2f(x.b, y.b));
+    // The halo is the luma tube's, so one gather round green's landing serves
+    // all three.
+    return sensed(g, vec3f(lens(r).r, lens(g).g, lens(b).b));
+  }
+  return vec3f(cam(r).r, cam(g).g, cam(b).b);
+}
+
+// An image orthicon's target is a film of glass, and an ageing one conducts so
+// slowly that the charge a picture leaves inside it outlasts the picture. The
+// tube's next pictures come out with that charge taken off them, so a scene
+// leaves its own negative behind. In the loop this is the slow half of an
+// oscillator: the halo and the gain grow a stripe within a few laps, the
+// negative builds under it and puts it out, and the stripe comes up again where
+// the glass has rested. Only the luma tube is an orthicon, so what is taken off
+// is grey and the colour is left standing on nearly no brightness.
+fn stick(pi: u32, fb: vec3f, held: f32) -> vec3f {
+  let now = mix(held, luma(fb), P.fbStickRate);
+  let i = pi * 2u + 1u;
+  tube[i] = pack2x16float(vec2f(unpack2x16float(tube[i]).x, now));
+  return max(fb - vec3f(P.fbStick * now), vec3f(0.0));
 }
 
 @compute @workgroup_size(8, 8, 1)
@@ -347,8 +402,21 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // no stale picture.
   let pi = gid.y * ACTIVE_W + gid.x;
   let tubeOn = P.fbLag > 0.0 || P.fbComet > 0.0;
+  let sticks = P.fbStick > 0.0;
+  var held = 0.0;
+  if (sticks) {
+    held = unpack2x16float(tube[pi * 2u + 1u]).y;
+  }
   if (tubeOn) {
     fb = pow(tubeRead(pi, pow(fb, vec3f(2.2))), vec3f(1.0 / 2.2));
+  } else if (sticks) {
+    // The lag's half of the target stays empty while only the glass is in use,
+    // so raising the lag later reads no stale picture.
+    tube[pi * 2u] = 0u;
+    tube[pi * 2u + 1u] = 0u;
+  }
+  if (sticks) {
+    fb = stick(pi, fb, held);
   }
   if (inside || tubeOn) {
     // sensor black cut, then full-well saturation

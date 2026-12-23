@@ -31,6 +31,11 @@ In order of what actually moves the number:
 - **`crt_face`'s bloom + halation gather** is ~0.30 ms of a 4.90 ms frame
   ([Tiering](#tiering-because-tap-count-is-the-only-lever)).
 - **Per-source feed snow** ~0.9 ms per engaged feed.
+- **The camera's beam pull and sticky picture** cost ~0.19 ms and ~0.09 ms in
+  `compose` over a running camera loop, and nothing at zero (gpuprof, December
+  2026). The pull reads the lens once per colour tube. The orthicon halo belongs
+  to the luma tube alone, so with the pull on it is gathered once for all three,
+  which took the living cells preset's `compose` from 0.87 to 0.55 ms.
 - **The deck display** (`osdSync`, `osd`) ~0.03 ms with its word up (0.016 and
   0.012 ms in gpuprof, December 2026), and ~0.09 ms during the blue background,
   which rewrites the whole raster on house timing. `osdSync` finds the sync edge

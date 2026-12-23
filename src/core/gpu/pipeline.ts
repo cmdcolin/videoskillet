@@ -3259,7 +3259,7 @@ export class Engine implements EngineApi {
       this.encodeCompositeBgs[this.aFeedOn() ? 1 : 0]
     this.encodeCompositeBPass.bg =
       this.encodeCompositeBBgs[this.bFeedOn() ? 1 : 0]
-    const tubeOn = vals.fbLag > 0 || vals.fbComet > 0
+    const tubeOn = vals.fbLag > 0 || vals.fbComet > 0 || vals.fbStick > 0
     if (this.tubeCharged && !tubeOn) enc.clearBuffer(this.targetBuf)
     this.tubeCharged = tubeOn
     for (const p of this.prePasses) {
