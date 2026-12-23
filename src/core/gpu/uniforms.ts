@@ -15,6 +15,7 @@ import {
   SAMPLES_PER_LINE,
 } from '../signal/constants'
 import { deskValues } from '../signal/desk'
+import { dishValues } from '../signal/dish'
 import { demodReach } from '../signal/filters'
 import { keyMiss } from '../signal/keyreceiver'
 import { lineLoopValues } from '../signal/lineloop'
@@ -357,6 +358,12 @@ export function uniformValues(c: Controls, env: UniformEnv) {
       leakPct: c.deskLeakPct,
       send: c.deskSend,
       echoLines: c.deskEchoLines,
+    }),
+    ...dishValues({
+      offMHz: c.dishOffMHz,
+      devMHz: c.dishDevMHz,
+      widthMHz: c.dishWidthMHz,
+      snow: c.dishSnow,
     }),
     fbMix: c.fbMix,
     fbZoom: c.fbZoom,

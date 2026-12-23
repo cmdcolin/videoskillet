@@ -4044,6 +4044,61 @@ export const PRESETS: PresetDef[] = [
     },
   },
   {
+    name: 'mistunedDish',
+    displayName: 'mistuned dish',
+    group: 'RF / Broadcast',
+    blurb:
+      'A satellite receiver tuned to one side of the satellite. The link is FM, so the brightest parts of the picture are the frequencies nearest the edge of its filter. Past the edge there is only noise, and flames, skies and white walls tear open around whatever is dark.',
+    patch: {
+      dishOn: 1,
+      dishOffMHz: 3,
+      hHold: 0.25,
+      hvRing: 0.6,
+      hvSagUs: 5,
+      abl: 0.6,
+      agc: 0.6,
+    },
+  },
+  {
+    name: 'driftingSatellite',
+    displayName: 'drifting satellite',
+    group: 'RF / Broadcast',
+    blurb:
+      'A satellite receiver whose tuning will not hold still. Drifting one way it loses the bright parts of the picture, which tear out to black. Drifting the other way it loses the shadows and then the sync pulses, and the picture rolls. In between it is nearly clean.',
+    patch: { dishOn: 1, dishOffMHz: 0 },
+    mod: [{ target: 'dishOffMHz', source: 'lorenz', rateHz: 1.2, depth: 0.5 }],
+  },
+  {
+    name: 'kickOnTheDish',
+    displayName: 'kick on the dish',
+    group: 'RF / Broadcast',
+    blurb:
+      'A satellite dish that every kick drum knocks off its satellite. The bright parts of the picture explode into black and white streaks on the beat, and the receiver finds the picture again before the next one. Pick a sound at ♪ above the presets.',
+    patch: {
+      dishOn: 1,
+      hvRing: 0.6,
+      hvSagUs: 5,
+      abl: 0.6,
+      agc: 0.6,
+    },
+    mod: [{ target: 'dishOffMHz', source: 'hit', rateHz: 1, depth: 0.14 }],
+  },
+  {
+    name: 'dishInTheLoop',
+    displayName: 'dish in the loop',
+    group: 'Feedback loops',
+    blurb:
+      'A camera pointed at a set that is fed by a mistuned satellite receiver, and the camera feeds the satellite. The holes the receiver tears in the highlights are filmed and sent round again, so they fill with colour the picture never had.',
+    patch: {
+      dishOn: 1,
+      dishOffMHz: 2.4,
+      fbMix: 0.75,
+      fbGain: 1.03,
+      fbZoom: 1.01,
+      fbRotateDeg: 0.4,
+    },
+  },
+  {
     name: 'latchedEnhancer',
     displayName: 'latched enhancer',
     group: 'Circuit bent',

@@ -114,6 +114,10 @@ digraph ntsc_js {
   desk [passes="deskSlow,desk" fillcolor="@OUT@" style="rounded,filled,dashed"
         label="deskSlow → desk — audio mixer\nblur · late sync · feedback · delay pedal\n525 lines, one thread each"];
 
+  // The satellite link: modulate, filter, demodulate, one thread a line.
+  dish [passes="dish" fillcolor="@OUT@" style="rounded,filled,dashed"
+        label="dish — satellite link\nFM · receiver filter · clicks\n525 lines, one thread each"];
+
   // Outboard, so it is neither channel nor receiver: it runs after the last dub
   // and before anything measures sync, so the pulses it stamps are the pulses
   // the set has to lock to.
@@ -194,7 +198,8 @@ digraph ntsc_js {
   timebase -> lineLoop [label="  compA"];
   lineLoop -> osd [label="  compA"];
   osd -> desk [label="  compA"];
-  desk -> enhancer [label="  compA"];
+  desk -> dish [label="  compA"];
+  dish -> enhancer [label="  compA"];
   enhancer -> cable [label="  compA"];
   cable -> sync [label="  compA" lhead=cluster_rx];
   sync -> lineAnalyze [label="  timing[]"];

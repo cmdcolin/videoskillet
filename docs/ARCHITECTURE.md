@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -134,6 +134,13 @@ so `deskSlow` walks the line averages down the frame first and leaves each row
 the level to start from. Both read a copy in `compB`. The delay pedal on its
 auxiliary send reads what it was sent last frame, so its shortest delay is about
 one frame.
+
+`dish` sends the composite over an FM satellite link, sync and burst included.
+An FM receiver hears one level per frequency, so a receiver tuned to one side
+loses the bright end of the picture or the dark end. Where its filter has cut
+the carrier off, the discriminator follows the noise and puts out full-scale
+clicks. Each row walks at twice the raster's sample rate on its own thread, from
+48 samples early in a copy in `compB`.
 
 `cable` is the run into the set's terminator, and the program bus's cable
 controls (the loose plug, the swapped pair and the termination) stand for it. It

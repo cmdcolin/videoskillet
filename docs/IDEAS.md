@@ -505,6 +505,37 @@ the limits it was left with:
 - **A kick on the line loop's delay.** At 24 ns the set lost its colour on some
   kicks, and the beat was no clearer.
 
+## The satellite dish
+
+`dish.wgsl` sends the program bus over an FM link. Three things were tried with
+it in December 2026 and left out:
+
+- **The mixer loop through the dish** went grey on lava and on the runway, at a
+  `cfbMix` of 0.88. The camera loop keeps its colour, and the `dishInTheLoop`
+  preset uses it.
+- **The last frame as a second satellite on the same channel.** An FM receiver
+  follows whichever carrier is stronger, so moving parts of the picture filled
+  with one-line streaks of random colour.
+- **A reflection of the same satellite** a microsecond late put a grey double
+  edge on the picture.
+
+Each line starts with the carrier at the same phase. On a real link the phase
+runs on, which only matters to a second carrier.
+
+### Signal faults tried beside it
+
+These rendered on the same clips and were too subtle to add:
+
+- **A dispersive line.** A chain of allpass sections delays each frequency by a
+  different amount, so colour spreads off edges in waves. Fourteen sections took
+  6 ms on a WX 3200.
+- **A burst gate stuck open.** The colour oscillator is pulled by the picture's
+  own chroma, which bends rainbow contours across pale backgrounds.
+- **The loop fader's switch chattering at the subcarrier.** What differs between
+  the live picture and the store is chopped onto the carrier, so movement turns
+  to colour. It added no measurable time. At a depth of 1.5 the loop ran away to
+  black.
+
 ## S-video
 
 Every pass after the encoders reads one composite buffer, and the mixer sums the

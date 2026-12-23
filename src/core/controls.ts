@@ -208,6 +208,12 @@ export const DEFAULT_CONTROLS = {
   deskLeakPct: 11, // stray capacitance from input to output, which carries the colour
   deskSend: 0, // auxiliary send into a delay pedal
   deskEchoLines: 16, // how far down the next frame a repeat lands
+  // composite sent over an FM satellite link, between the deck and the set
+  dishOn: 0,
+  dishOffMHz: 2.2, // receiver's tuning error: + loses the bright end, - the dark end and sync
+  dishDevMHz: 6, // how far full white swings the carrier
+  dishWidthMHz: 7.2, // receiver's IF filter, edge to edge
+  dishSnow: 0.22, // noise against the carrier, rms, 1 = as strong as the satellite
   lumaPeak: 0,
   noiseIre: 0,
   noiseTilt: 0, // where the floor comes from: 0 IF-limited RF, 1 FM discriminator (triangular)

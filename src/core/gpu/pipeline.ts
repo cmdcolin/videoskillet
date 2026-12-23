@@ -98,6 +98,7 @@ import crtFaceSrc from './shaders/crt_face.wgsl?raw'
 import decodeSrc from './shaders/decode.wgsl?raw'
 import deskSrc from './shaders/desk.wgsl?raw'
 import deskSlowSrc from './shaders/desk_slow.wgsl?raw'
+import dishSrc from './shaders/dish.wgsl?raw'
 import encodeChromaBSrc from './shaders/encode_chroma_b.wgsl?raw'
 import encodeCompositeSrc from './shaders/encode_composite.wgsl?raw'
 import encodeCompositeBSrc from './shaders/encode_composite_b.wgsl?raw'
@@ -277,6 +278,7 @@ const COMPUTE_SHADERS = [
   ['line_loop_out', lineLoopOutSrc],
   ['desk_slow', deskSlowSrc],
   ['desk', deskSrc],
+  ['dish', dishSrc],
   ['enhancer', enhancerSrc],
   ['sync_measure', syncMeasureSrc],
   ['buzz_tap', buzzTapSrc],
@@ -680,6 +682,7 @@ export class Engine implements EngineApi {
   private storePrevPass: Pass
   private cablePass: Pass
   private deskSlowPass: Pass
+  private dishPass: Pass
   private deskPass: Pass
   private deskBgs: [GPUBindGroup, GPUBindGroup]
   private deskPatched = false
@@ -945,6 +948,7 @@ export class Engine implements EngineApi {
     const lineLoopOutPl = compute('line_loop_out')
     const deskSlowPl = compute('desk_slow')
     const deskPl = compute('desk')
+    const dishPl = compute('dish')
     const enhancerPl = compute('enhancer')
     const syncMeasurePl = compute('sync_measure')
     const buzzTapPl = compute('buzz_tap')
@@ -1386,6 +1390,19 @@ export class Engine implements EngineApi {
         deskOn,
       ),
       pass('desk', deskPl, deskResources(0), perRow, deskOn),
+      // The satellite link. It reads a copy in compB, which renderFrame takes
+      // just ahead of it, because a row's filters settle on the line before.
+      pass(
+        'dish',
+        dishPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+        ],
+        perRow,
+        () => c.dishOn !== 0,
+      ),
       // The enhancer is an outboard box between the deck and the set, so it
       // sits after the last dub generation and before the receiver measures
       // anything — the pulses it stamps are the pulses the TV has to lock to.
@@ -1536,6 +1553,7 @@ export class Engine implements EngineApi {
     this.storePrevPass = byLabel(this.postPasses, 'storePrev')
     this.cablePass = byLabel(this.postPasses, 'cable')
     this.deskSlowPass = byLabel(this.postPasses, 'deskSlow')
+    this.dishPass = byLabel(this.postPasses, 'dish')
     this.deskPass = byLabel(this.postPasses, 'desk')
     this.deskBgs = [this.deskPass.bg, bindGroup(deskPl, deskResources(1))]
     this.presentBg = d.createBindGroup({
@@ -3426,7 +3444,12 @@ export class Engine implements EngineApi {
       if (p === this.storePrevPass && this.store.records && c.cfbTrail > 0) {
         enc.copyBufferToBuffer(this.compPrev, 0, this.prevSnap, 0, N * 4)
       }
-      if ((p === this.cablePass || p === this.deskSlowPass) && live(p)) {
+      if (
+        (p === this.cablePass ||
+          p === this.deskSlowPass ||
+          p === this.dishPass) &&
+        live(p)
+      ) {
         enc.copyBufferToBuffer(this.compA, 0, this.compB, 0, N * 4)
       }
       run(p)

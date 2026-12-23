@@ -3671,6 +3671,64 @@ export const GROUPS: Group[] = [
     ],
   },
   {
+    name: 'Satellite dish',
+    place: 'Channel',
+    sliders: [
+      {
+        key: 'dishOn',
+        id: 405,
+        label: 'satellite dish',
+        min: 0,
+        max: 1,
+        step: 1,
+        unit: '',
+        choices: ['out', 'in'],
+        help: 'Sends the whole signal over a satellite link on its way to the set. The link is FM, so each level in the picture is a frequency, and the receiver starts out tuned a little to one side.',
+      },
+      {
+        key: 'dishOffMHz',
+        id: 406,
+        label: 'dish tuning',
+        min: -6,
+        max: 6,
+        step: 0.01,
+        unit: 'MHz',
+        help: 'How far the receiver is tuned off the satellite. Above 0 it loses the frequencies that carry the brightest parts of the picture, and they tear out into black holes and streaks. Below 0 it loses the darkest parts and then the sync pulses, and the picture rolls.',
+      },
+      {
+        key: 'dishDevMHz',
+        id: 407,
+        label: 'dish deviation',
+        min: 2,
+        max: 12,
+        step: 0.1,
+        unit: 'MHz',
+        help: "How far the picture swings the satellite's frequency. A wide swing runs past the edges of the receiver's filter, so more of the picture breaks up.",
+      },
+      {
+        key: 'dishWidthMHz',
+        id: 408,
+        label: 'receiver width',
+        min: 3,
+        max: 18,
+        step: 0.1,
+        unit: 'MHz',
+        help: 'The band of frequencies the receiver lets through. Narrow it and saturated colour and sharp edges break up along with the brightest and darkest parts.',
+      },
+      {
+        key: 'dishSnow',
+        id: 409,
+        label: 'dish noise',
+        min: 0,
+        max: 2,
+        step: 0.01,
+        redline: [0, 1],
+        unit: '',
+        help: 'Noise against the strength of the satellite. A little of it only shows where the tuning has already lost the picture. Near 1 it breaks through everywhere as coloured dashes, and at 2 only a shadow of the picture is left.',
+      },
+    ],
+  },
+  {
     name: 'Enhancer (bent)',
     place: 'Channel',
     sliders: [
@@ -5072,6 +5130,12 @@ const deskIn: SliderNeed = {
   fix: 1,
   hint: 'the audio mixer patched in',
 }
+const dishIn: SliderNeed = {
+  key: 'dishOn',
+  ok: above0,
+  fix: 1,
+  hint: 'the satellite dish patched in',
+}
 const pipKeyed: SliderNeed = {
   key: 'pipKey',
   ok: nonzero,
@@ -5279,6 +5343,10 @@ export const NEEDS: Partial<Record<ControlKey, SliderNeed>> = {
     fix: 0.6,
     hint: 'pedal send above 0',
   },
+  dishOffMHz: dishIn,
+  dishDevMHz: dishIn,
+  dishWidthMHz: dishIn,
+  dishSnow: dishIn,
   enhPeakQ: enhPeaking,
   enhPeakBoost: enhPeaking,
   enhLoopUs: {

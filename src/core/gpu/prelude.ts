@@ -46,6 +46,13 @@ import {
   ECHO_STEP,
 } from '../signal/desk'
 import {
+  DISH_MID,
+  DISH_PRE_HI,
+  DISH_PRE_LO,
+  DISH_PRE_POLE,
+  DISH_SWING,
+} from '../signal/dish'
+import {
   FILTER_STRIDE,
   SEC_CHROMA_BP,
   SEC_DEMOD,
@@ -465,6 +472,11 @@ export const PARAM_DEFS = [
   ['deskSend', 'f32'], // auxiliary send into the delay pedal
   ['deskEcho', 'f32'], // where a repeat lands past one frame, samples
   ['deskEchoPole', 'f32'], // the pedal's poles, per step
+  // composite over an FM satellite link (signal/dish.ts)
+  ['dishOff', 'f32'], // receiver's tuning error, cycles per step
+  ['dishDev', 'f32'], // carrier's swing at peak white, cycles per step
+  ['dishCorner', 'f32'], // IF filter's prewarped corner
+  ['dishSnow', 'f32'], // noise against a carrier of 1, rms per axis
   // feedback (camera-at-monitor)
   ['fbMix', 'f32'],
   ['fbZoom', 'f32'],
@@ -667,6 +679,11 @@ const DESK_CHARGE = ${LINES + 1}u; // the capacitors' charge, past the per-line 
 const DESK_AC = ${DESK_AC};
 const DESK_FB_AC = ${DESK_FB_AC};
 const DESK_ECHO_AC = ${DESK_ECHO_AC};
+const DISH_MID = ${DISH_MID}.0;
+const DISH_SWING = ${DISH_SWING}.0;
+const DISH_PRE_LO = ${DISH_PRE_LO};
+const DISH_PRE_HI = ${DISH_PRE_HI};
+const DISH_PRE_POLE = ${DISH_PRE_POLE};
 const SYNC_LEN = ${SYNC_LEN}u;
 const BURST_START = ${BURST_START}u;
 const BURST_LEN = ${BURST_LEN}u;

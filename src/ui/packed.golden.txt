@@ -388,6 +388,11 @@
 402 lineLoopDelayNs step=0.1 default=0
 403 lineLoopDriftNs step=0.1 default=2
 404 cfbDiode step=0.01 default=0
+405 dishOn step=1 default=0 choices=out|in
+406 dishOffMHz step=0.01 default=2.2
+407 dishDevMHz step=0.1 default=6
+408 dishWidthMHz step=0.1 default=7.2
+409 dishSnow step=0.01 default=0.22
 
 # ?mod= sources, by name
 sine
