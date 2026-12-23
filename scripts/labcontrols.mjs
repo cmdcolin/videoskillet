@@ -27,6 +27,7 @@ const STORIES = [
   'enhancer',
   'loosecable',
   'pirate',
+  'dish',
   'scrambler',
   'slantroll',
   'magnet',

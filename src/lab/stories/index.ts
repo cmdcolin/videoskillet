@@ -3,6 +3,7 @@ import { CameraPanel, CameraStage } from './camera'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
 import { NEBULA_CREDIT, NEBULA_URL } from './chromakeyClips'
 import { DirtymixerPanel } from './dirtymixer'
+import { DishPanel } from './dish'
 import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
@@ -308,6 +309,13 @@ export const STORIES: readonly Story[] = [
     Panel: PiratePanel,
     aerial: true,
     ownOnB: true,
+  },
+  {
+    id: 'dish',
+    owns: ['dish*', 'fb*', 'hHold', 'hvRing', 'hvSagUs', 'abl', 'agc'],
+    name: 'Satellite dish',
+    group: 'Between the station and the TV',
+    Panel: DishPanel,
   },
   {
     id: 'scrambler',

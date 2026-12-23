@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Satellite dish · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Satellite dish</h1>
+    <canvas id="screen"></canvas>
+    <div id="links" class="row"></div>
+    <div class="row">
+      <button id="knock" type="button">Knock the dish</button>
+      <button id="sync" type="button">Lose the sync</button>
+    </div>
+    <div class="controls">
+      <label for="tuning">Tuning</label>
+      <input id="tuning" type="range" min="-6" max="6" step="0.05" />
+      <output id="tuningOut"></output>
+      <span></span>
+      <label for="noise">Noise</label>
+      <input id="noise" type="range" min="0" max="1.5" step="0.01" />
+      <output id="noiseOut"></output>
+      <span></span>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      const pushed = (id, source, rateHz, depth) => ({
+        id,
+        target: 'dishOffMHz',
+        source,
+        rateHz,
+        depth,
+        min: -6,
+        max: 6,
+      })
+
+      // Once the engine has some audio to listen to, each kick knocks the
+      // receiver further off the satellite.
+      const KICKED = pushed(1, 'hit', 1, 0.14)
+
+      const LINKS = [
+        {
+          // The set's supply sags under the torn highlights and drags the
+          // lines sideways.
+          name: 'mistuned dish',
+          patch: {
+            dishOffMHz: 3,
+            hHold: 0.25,
+            hvRing: 0.6,
+            hvSagUs: 5,
+            abl: 0.6,
+            agc: 0.6,
+          },
+          mod: [KICKED],
+        },
+        {
+          name: 'drifting satellite',
+          patch: { dishOffMHz: 0 },
+          mod: [KICKED, pushed(2, 'lorenz', 1.2, 0.5)],
+        },
+        {
+          // A camera films the set and feeds the satellite, so the holes go
+          // round again and fill with colour.
+          name: 'dish in the loop',
+          patch: {
+            dishOffMHz: 2.4,
+            fbMix: 0.75,
+            fbGain: 1.03,
+            fbZoom: 1.01,
+            fbRotateDeg: 0.4,
+          },
+          mod: [KICKED],
+        },
+      ]
+
+      const look = ({ patch, mod }) => ({
+        controls: { dishOn: 1, dishSnow: 0.22, ...patch },
+        mod,
+      })
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const tuning = document.getElementById('tuning')
+      const noise = document.getElementById('noise')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const read = () => {
+        document.getElementById('tuningOut').textContent =
+          `${Number(tuning.value).toFixed(2)} MHz`
+        document.getElementById('noiseOut').textContent = noise.value
+      }
+      const steer = () => {
+        engine.applyControls({
+          dishOffMHz: Number(tuning.value),
+          dishSnow: Number(noise.value),
+        })
+        read()
+      }
+      tuning.addEventListener('input', steer)
+      noise.addEventListener('input', steer)
+
+      const buttons = LINKS.map(link => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = link.name
+        button.addEventListener('click', () => choose(link))
+        document.getElementById('links').append(button)
+        return button
+      })
+      const choose = link => {
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(LINKS[i] === link)),
+        )
+        const { controls, mod } = look(link)
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...controls })
+        engine.setModSlots(mod)
+        tuning.value = controls.dishOffMHz
+        noise.value = controls.dishSnow
+        read()
+      }
+      choose(LINKS[0])
+
+      // Each button holds its fault while it is down and springs back after.
+      const whileHeld = (id, peak) => {
+        const button = document.getElementById(id)
+        let release = null
+        button.addEventListener('pointerdown', () => {
+          release = engine.startFault({
+            peak,
+            frames: 16,
+            cut: 0.5,
+            held: true,
+            onCut: () => {},
+          })
+        })
+        const end = () => {
+          release?.()
+          release = null
+        }
+        button.addEventListener('pointerup', end)
+        button.addEventListener('pointercancel', end)
+      }
+      whileHeld('knock', { dishOffMHz: 5.5 })
+      whileHeld('sync', { dishOffMHz: -4.5 })
+    </script>
+  </body>
+</html>

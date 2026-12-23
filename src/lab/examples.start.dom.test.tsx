@@ -61,6 +61,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: [START, GENLOCKED][${i}] }`,
     },
   },
+  dish: {
+    opens: 'look(LINKS[0])',
+    choices: {
+      names: 'LINKS.map(l => l.name)',
+      state: i => `look(LINKS[${i}])`,
+    },
+  },
   enhancer: {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
     choices: {
