@@ -24,10 +24,10 @@ or photo file_ at the top of the list, drop the file on the window, or paste the
 address of a video file, such as one ending in .mp4 or .webm. Hold Shift while
 dropping to send it to B.
 
-**The top row** acts on the whole board. **randomize** mixes a few presets
-together, and **undo** takes back that or anything else. The **board** menu
-holds gentler ways to randomize, how long a change takes to arrive (**morph**),
-saved presets, sharing and reset.
+**The row under the name** acts on the whole board. **randomize** mixes a few
+presets together, and **undo** takes back that or anything else. The **board**
+menu holds gentler ways to randomize, how long a change takes to arrive
+(**morph**), saved presets, sharing and reset.
 
 **Presets**, below the source line, is a shortlist of whole presets: click one
 and every control it names moves at once. The two icons beside the heading show
