@@ -137,3 +137,44 @@ describe('useMix under a morph', () => {
     expect(mix().weights).toEqual(both)
   })
 })
+
+describe('undo and the preset it names', () => {
+  const setup = () => {
+    const h = mount(0)
+    const click = (name: string) => {
+      h.run(() => h.mix().startMix())
+      h.run(() => h.mix().applyPreset(name, patchOf(name)))
+    }
+    return { ...h, click }
+  }
+
+  it('puts back the preset and its fill, and redo returns them', () => {
+    const { mix, run, click } = setup()
+    click('bentDetailer')
+    click('noseAgainstTheGlass')
+    run(() => mix().undo())
+    expect(mix().lastPreset).toBe('bentDetailer')
+    expect(mix().weights).toEqual(new Map([['bentDetailer', 1]]))
+    run(() => mix().redo())
+    expect(mix().lastPreset).toBe('noseAgainstTheGlass')
+    expect(mix().weights.get('noseAgainstTheGlass')).toBe(1)
+  })
+
+  it('names the preset again after undoing a random nudge', () => {
+    const { mix, run, click } = setup()
+    click('bentDetailer')
+    run(() => mix().mutateLook())
+    expect(mix().lastPreset).toBeNull()
+    run(() => mix().undo())
+    expect(mix().lastPreset).toBe('bentDetailer')
+    expect(mix().weights).toEqual(new Map([['bentDetailer', 1]]))
+  })
+
+  it('names nothing after undoing the first preset', () => {
+    const { mix, run, click } = setup()
+    click('bentDetailer')
+    run(() => mix().undo())
+    expect(mix().lastPreset).toBeNull()
+    expect(mix().weights.size).toBe(0)
+  })
+})

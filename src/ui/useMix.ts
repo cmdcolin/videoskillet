@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import {
   EMPTY_HISTORY,
   record,
@@ -49,6 +49,15 @@ interface Look {
   controls: Controls
   slots: readonly UiSlot[]
   stab: Stab
+  recipe: Recipe
+}
+
+// What produced a look: the preset weights over their baseline, and the preset
+// the caption names. A step back restores it with the controls, so the chips
+// and the caption describe the board undo landed on.
+interface Recipe {
+  mix: { base: Controls; weights: PresetWeights }
+  lastPreset: string | null
 }
 
 // Two looks are the same look when the controls match. The bay is deliberately
@@ -154,11 +163,23 @@ export function useMix(args: {
     rand,
     mod,
   } = args
-  const [lastPreset, setLastPreset] = useState<string | null>(null)
+  const [made, setMade] = useState<Recipe>(() => ({
+    mix: { base: DEFAULT_CONTROLS, weights: new Map() },
+    lastPreset: null,
+  }))
+  const { mix, lastPreset } = made
+  // The same recipe for `banked` to read. Every row verb banks a step, and one
+  // that closed over the state would change on each step of a preset drag and
+  // re-render every mounted row.
+  const recipeRef = useRef(made)
+  const writeRecipe = (part: Partial<Recipe>) => {
+    recipeRef.current = { ...recipeRef.current, ...part }
+    setMade(recipeRef.current)
+  }
+  const setMix = (next: Recipe['mix']) => writeRecipe({ mix: next })
+  const setLastPreset = (name: string | null) =>
+    writeRecipe({ lastPreset: name })
   const [history, setHistory] = useState<History<Look>>(EMPTY_HISTORY)
-  const [mix, setMix] = useState<{ base: Controls; weights: PresetWeights }>(
-    () => ({ base: DEFAULT_CONTROLS, weights: new Map() }),
-  )
   // The weights only describe the look while nothing else has moved it. Once a
   // randomize, slider, MIDI or saved-look recall changes the controls, "how much of
   // preset X is in this" is unrecoverable — blendPresets sums each preset's
@@ -203,6 +224,7 @@ export function useMix(args: {
       controls: settled,
       slots: mod.slots,
       stab: mod.stab,
+      recipe: recipeRef.current,
     }
   }
 
@@ -304,6 +326,7 @@ export function useMix(args: {
       land(out.value.controls, EVERY_VIEW_KEY)
       mod.setSlots(out.value.slots)
       mod.setStab(out.value.stab)
+      writeRecipe(out.value.recipe)
     }
   }
 
