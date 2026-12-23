@@ -107,6 +107,7 @@ import { SignalPath } from './ui/SignalPath'
 import { SignalTapContext } from './ui/SignalTapContext'
 import { Rack } from './ui/Slider'
 import { SoundLine } from './ui/SoundLine'
+import { takenBack } from './ui/soundMove'
 import { SourceDrop } from './ui/SourceDrop'
 import { SourceLine } from './ui/SourceLine'
 import { HiddenFilePicker, SourceSlot } from './ui/SourceSlot'
@@ -177,9 +178,11 @@ import type { ModSlotsApi } from './ui/ModSlotsContext'
 import type { FreeStage } from './ui/panelChain'
 import type { SavedProfile } from './ui/profileModel'
 import type { AnySlotView } from './ui/slotView'
+import type { SoundMove } from './ui/soundMove'
 import type { PickSlot } from './ui/SourceSlot'
 import type { RenderFrom } from './ui/StripTray'
 import type { TransitionName } from './ui/transitions'
+import type { AudioMode } from './ui/useAudio'
 import type { SourcePrompt } from './ui/useSourcePrompt'
 import type { CSSProperties, ReactNode } from 'react'
 
@@ -1000,6 +1003,22 @@ export function App() {
   // strip takes its transport: ▶ on a rundown starts the picked track from the
   // top so the two are locked at frame zero.
   const audio = useAudio(engine, eng.setVideoAudio)
+  // What the sound row's button added to the board, until the sound is off.
+  const soundMove = useRef<SoundMove | null>(null)
+  // Only the reader's own "off" puts the board back. Going from one sound to
+  // another passes through off, and the picture keeps following the next one.
+  const selectSound = (next: AudioMode) => {
+    const move = next === 'off' ? soundMove.current : null
+    if (move !== null) {
+      soundMove.current = null
+      const back = takenBack(move, controlStore.get())
+      if (Object.keys(back).length > 0) {
+        snapshotForUndo()
+        writeControls({ ...controlStore.get(), ...back })
+      }
+    }
+    audio.select(next)
+  }
 
   // The offline render, which is the recorder's opposite number: `capture`
   // follows the picture in real time, this takes the frames away from the
@@ -1513,7 +1532,7 @@ export function App() {
           onReverb={eng.changeReverb}
           dry={eng.dry}
           onDry={eng.changeDry}
-          onSelect={audio.select}
+          onSelect={selectSound}
           onSeek={audio.seek}
           mics={audio.mics}
           micId={audio.micId}
@@ -1667,7 +1686,7 @@ export function App() {
         sound={{
           mode: audio.mode,
           name: audio.name,
-          select: audio.select,
+          select: selectSound,
         }}
       />
       <SoundLine
@@ -1676,8 +1695,10 @@ export function App() {
         audioState={audio.audioState}
         error={audio.error}
         onMove={patch => {
+          const before = controlStore.get()
+          soundMove.current = { added: patch, before }
           mix.snapshotForUndo()
-          writeControls({ ...controlStore.get(), ...patch })
+          writeControls({ ...before, ...patch })
         }}
         onSettings={() => nav.jumpPhase(SOUND_STAGE)}
       />

@@ -7,6 +7,7 @@ import { targetLabel } from './modSlots'
 import { useModSlotsApi } from './ModSlotsContext'
 import { matchPreset } from './presets'
 import styles from './SoundLine.module.css'
+import { MOVE_WITH_SOUND, TAPE_WEAR } from './soundMove'
 
 import type { Controls } from '../core/controls'
 import type { AudioState } from '../core/signal/audiostate'
@@ -35,31 +36,6 @@ const HEARING: ReadonlySet<ModSource> = new Set([
   'climb',
   'note',
 ])
-
-// Added on top of the board on screen. The offer shows only while every
-// control in PATCHED_BY is at 0, so it overwrites no setting. `audioLoad` and
-// `audioBendUs` stay out because a low note draws a clean sine down the raster
-// through either one.
-const MOVE_WITH_SOUND = {
-  audioRoll: 5,
-  audioTear: 400,
-  audioSagUs: 24,
-}
-
-// Added with it on the clean preset only, where the picture would otherwise
-// shift and bend with no damage on it. The tape's chroma noise and timing
-// faults stay out because the hold faults turn them into rainbow rows.
-const TAPE_WEAR = {
-  noiseIre: 3,
-  lumaMHz: 2.6,
-  headSwitchNoise: 0.8,
-  headSwitchShiftUs: 1.5,
-  dropoutRate: 8,
-  dropoutLenUs: 9,
-  ghostGain: 0.2,
-  ghostDelayUs: 2.5,
-  hvSagUs: 4,
-}
 
 // How long the input has to stay silent before the line says so.
 const QUIET_MS = 3000
