@@ -61,6 +61,9 @@
     </div>
     <div id="patches" class="controls">
       <button id="fix" type="button" aria-pressed="false" hidden></button>
+      <button id="wobble" type="button" aria-pressed="false">
+        Wobble all the time
+      </button>
     </div>
     <p id="says"></p>
     <div id="throws" class="controls"></div>
@@ -126,6 +129,14 @@
       const PATCHES = [
         {
           name: 'power supply',
+          sway: {
+            audioLoad: 2.5,
+            vHold: 0.5,
+            hHold: 0.35,
+            hvSagUs: 8,
+            syncSlicer: 0,
+            agc: 0,
+          },
           says: 'Each kick empties the supply that the sound amplifier shares with the scan circuits, so the picture rolls and folds into snow.',
           patch: {
             ...FAILING_SET,
@@ -149,6 +160,7 @@
         },
         {
           name: 'dropout patcher',
+          sway: { audioBendUs: 25, relockPull: 0.35 },
           says: 'Each kick sets off a deck’s dropout patcher and its timebase corrector, and the picture shatters into old lines.',
           patch: {
             misfireMode: 2,
@@ -166,6 +178,7 @@
         },
         {
           name: 'audio mixer',
+          sway: { audioBendUs: 30, deskAudioV: 0.02 },
           says: 'Each kick turns up an audio mixer beside the picture, and the picture’s own light floods the screen.',
           patch: {
             deskOn: 1,
@@ -196,7 +209,43 @@
           ],
         },
         {
+          name: 'video enhancer',
+          sway: { enhLoopGain: 0.8, audioBendUs: 30, audioHueDeg: 120 },
+          says: 'The kick closes a feedback path round a video enhancer, which howls at the edges of the picture and pulls the colour crystal off frequency.',
+          patch: {
+            ...FAILING_SET,
+            enhLoopUs: 7,
+            chromaGain: 3,
+            crtSat: 1.3,
+          },
+          mod: [
+            wobble(1, 'enhLoopGain', 'hit', 1, 1, [0, 1.5]),
+            wobble(2, 'scDetuneKHz', 'hit', 1, 0.15, [-200, 200]),
+            wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
+            wobble(4, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+          ],
+        },
+        {
+          name: 'sticky tape',
+          sway: { tbStickNs: 6000, audioBendUs: 25, audioHueDeg: 60 },
+          says: 'Each kick makes the tape grab the drum and shed its oxide, so the picture shears into bands and the gaps are patched in the opposite hue.',
+          patch: {
+            ...FAILING_SET,
+            dropoutComp: 1,
+            dropoutLenUs: 30,
+            chromaGain: 2.4,
+            crtSat: 1.3,
+          },
+          mod: [
+            wobble(1, 'tbStickNs', 'hit', 1, 1, [0, 15000]),
+            wobble(2, 'dropoutRate', 'hit', 1, 1, [0, 240]),
+            wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
+            wobble(4, 'relockPull', 'hit', 1, 0.5, [0, 1]),
+          ],
+        },
+        {
           name: 'ghost',
+          sway: { audioBendUs: 30, audioHueDeg: 60, agc: 0, syncSlicer: 0 },
           says: 'An envelope follower turns up a reflected copy of the signal and moves it further to the right on each kick.',
           patch: {
             ...FAILING_SET,
@@ -213,6 +262,7 @@
         },
         {
           name: 'video cable',
+          sway: { audioBendUs: 40, audioIre: 10 },
           says: 'Each kick puts the audio on the video cable, over the sync and the picture alike.',
           patch: {
             ...FAILING_SET,
@@ -228,6 +278,7 @@
         },
         {
           name: 'deflection',
+          sway: { audioBendUs: 45, audioHueDeg: 140 },
           says: 'Each kick lets the audio into the horizontal deflection and the tint, one sample per scan line.',
           patch: {
             ...FAILING_SET,
@@ -243,6 +294,7 @@
         },
         {
           name: 'camera loop',
+          sway: { fbMix: 0.5, audioBendUs: 22, audioHueDeg: 50 },
           says: 'Each kick opens a camera that points at the monitor, so the hit leaves trails that burn out before the next one.',
           patch: {
             ...FAILING_SET,
@@ -264,6 +316,7 @@
         },
         {
           name: 'scrambler',
+          sway: { audioBendUs: 35, audioHueDeg: 90 },
           says: 'An envelope follower turns up a cable scrambler’s sync suppression on each kick.',
           patch: {
             ...FAILING_SET,
@@ -279,6 +332,7 @@
         },
         {
           name: 'picture height',
+          sway: { audioBendUs: 20, audioLoad: 3 },
           says: 'Each kick starves the vertical deflection, so the picture squashes into a bright band.',
           patch: {
             ...FAILING_SET,
@@ -294,6 +348,7 @@
         },
         {
           name: 'colour loop',
+          sway: { audioLoad: 4, hvSagUs: 10 },
           says: 'An envelope follower opens the gain of a colour feedback loop and lengthens its delay on each kick, so the colour builds on itself and turns with the drum.',
           patch: {
             ...STEADY_TAPE,
@@ -316,6 +371,7 @@
         },
         {
           name: 'subcarrier',
+          sway: { audioHueDeg: 180, audioLoad: 3 },
           says: 'Each kick pulls the colour oscillator off frequency, so the hue runs along every line.',
           patch: { ...FAILING_SET, chromaGain: 2.6, crtSat: 1.6 },
           mod: [
@@ -371,10 +427,18 @@
       let chosen = PATCHES[0]
       let fixed = false
 
+      const wobbleButton = document.getElementById('wobble')
+      let swaying = false
+
+      // A supply that holds steady passes nothing of the sound on. The wobble
+      // leaves the raw sound running through the picture between kicks.
       const wear = () => {
-        const fix = fixed && chosen.fix ? chosen.fix.patch : {}
-        engine.applyControls({ ...DEFAULT_CONTROLS, ...chosen.patch, ...fix })
-        engine.setModSlots(fixed && chosen.fix ? [] : [...chosen.mod])
+        const held = fixed && chosen.fix
+        const extra = held ? chosen.fix.patch : swaying ? chosen.sway : {}
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...chosen.patch, ...extra })
+        engine.setModSlots(held ? [] : [...chosen.mod])
+        fixButton.setAttribute('aria-pressed', String(fixed))
+        wobbleButton.setAttribute('aria-pressed', String(swaying))
       }
 
       const choose = patch => {
@@ -390,7 +454,12 @@
 
       fixButton.addEventListener('click', () => {
         fixed = !fixed
-        fixButton.setAttribute('aria-pressed', String(fixed))
+        if (fixed) swaying = false
+        wear()
+      })
+      wobbleButton.addEventListener('click', () => {
+        swaying = !swaying
+        if (swaying) fixed = false
         wear()
       })
       choose(PATCHES[0])

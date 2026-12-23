@@ -2,10 +2,12 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
 import { DrumsContext, MIC, OWN, SONG, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { SONG_SCORE } from '../scores'
 import { AudioglitchPanel } from './audioglitch'
+import { STORIES } from './index'
 
 import type { Drums } from '../drumMachine'
 import type { FakeEngine } from '../fakeEngine'
@@ -265,6 +267,76 @@ describe('the pad', () => {
     fireEvent.click(view.getByRole('radio', { name: 'subcarrier' }))
     expect(depths()).not.toHaveProperty('audioBendUs')
     expect(location.hash).not.toContain('pad=')
+  })
+})
+
+describe('wobble all the time', () => {
+  const wobbleKey = (view: ReturnType<typeof render>) =>
+    view.getByRole('button', { name: 'Wobble all the time' })
+
+  test('runs the raw sound into the picture and leaves the kick on top', () => {
+    location.hash = '#story=audioglitch&patch=deflection'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const kicks = engine.getModSlots()
+    expect(engine.getControls()).toMatchObject({ audioBendUs: 0 })
+    fireEvent.click(wobbleKey(view))
+    expect(engine.getControls()).toMatchObject({
+      audioBendUs: 45,
+      audioHueDeg: 140,
+    })
+    expect(engine.getModSlots()).toEqual(kicks)
+    fireEvent.click(wobbleKey(view))
+    expect(engine.getControls()).toMatchObject({
+      audioBendUs: 0,
+      audioHueDeg: 0,
+    })
+  })
+
+  test('stays on for the next patch, and starts on when the address says so', () => {
+    location.hash = '#story=audioglitch&patch=cable&wobble=1'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    expect(engine.getControls().audioIre).toBe(10)
+    fireEvent.click(view.getByRole('radio', { name: 'colour loop' }))
+    expect(wobbleKey(view).getAttribute('aria-pressed')).toBe('true')
+    expect(engine.getControls()).toMatchObject({ audioIre: 0, audioLoad: 4 })
+  })
+
+  test('and the regulated supply take each other off', () => {
+    location.hash = '#story=audioglitch'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const fix = view.getByRole('button', { name: 'Regulated supply' })
+    fireEvent.click(wobbleKey(view))
+    fireEvent.click(fix)
+    expect(wobbleKey(view).getAttribute('aria-pressed')).toBe('false')
+    expect(engine.getControls().audioLoad).toBe(0)
+    fireEvent.click(wobbleKey(view))
+    expect(fix.getAttribute('aria-pressed')).toBe('false')
+    expect(engine.getControls().audioLoad).toBe(2.5)
+  })
+
+  test('writes only controls the experiment owns, on every patch', () => {
+    location.hash = '#story=audioglitch&wobble=1'
+    const { owns } = STORIES.find(s => s.id === 'audioglitch')!
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const strays = new Set<string>()
+    for (const patch of view.getAllByRole('radio')) {
+      if (patch.textContent === 'whole set') continue
+      fireEvent.click(patch)
+      const board = engine.getControls()
+      for (const key of CONTROL_KEYS)
+        if (
+          board[key] !== DEFAULT_CONTROLS[key] &&
+          !owns.some(o =>
+            o.endsWith('*') ? key.startsWith(o.slice(0, -1)) : o === key,
+          )
+        )
+          strays.add(key)
+    }
+    expect([...strays]).toEqual([])
   })
 })
 

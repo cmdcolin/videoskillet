@@ -199,6 +199,8 @@ export const STORIES: readonly Story[] = [
       ...FAILING_MACHINE,
       'deckAfterMixer',
       'desk*',
+      'dropoutComp',
+      'enhLoop*',
       'misfire*',
       'relock*',
       'audio*',

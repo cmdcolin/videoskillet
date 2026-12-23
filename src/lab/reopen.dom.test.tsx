@@ -107,6 +107,10 @@ const CASES = [
     'camera',
     'mixer',
     'patcher',
+    'enhancer',
+    'sticky',
+    'supply&wobble=1',
+    'enhancer&wobble=1',
   ].map(slug => ['audioglitch', `&patch=${slug}`] as const),
   ...['bare', 'swirl', 'stripes'].map(
     slug => ['magnet', `&over=${slug}`] as const,
@@ -128,8 +132,8 @@ describe('an experiment nothing else touched', () => {
 })
 
 describe('an experiment another one changed', () => {
-  // Only the enhancer touches the enhancer's controls, so it has nothing to
-  // lose.
+  // The enhancer's fader reads its fault off the board, so it has nothing to
+  // put back.
   test.each(CASES.filter(([id]) => id !== 'enhancer'))(
     '%s%s says so and puts itself back',
     (id, hash) => {

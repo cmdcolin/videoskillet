@@ -41,6 +41,9 @@ interface Patch {
   look: Look
   x: Knob
   y: Knob
+  // The settings that leave the raw sound running through the picture between
+  // kicks. The kick still lands on top.
+  sway: Partial<Controls>
   fix?: { name: string; patch: Look['patch'] }
 }
 
@@ -69,6 +72,14 @@ const PATCHES: readonly Patch[] = [
         wobble(2, 'vSize', 'hit', 1, 0.12, [0.01, 4]),
         wobble(3, 'noiseIre', 'hit', 1, 0.12, [0, 150]),
       ],
+    },
+    sway: {
+      audioLoad: 2.5,
+      vHold: 0.5,
+      hHold: 0.35,
+      hvSagUs: 8,
+      syncSlicer: 0,
+      agc: 0,
     },
     x: {
       key: 'audioLoad',
@@ -112,6 +123,7 @@ const PATCHES: readonly Patch[] = [
         wobble(2, 'relockPull', 'hit', 1, 0.6, [0, 1]),
       ],
     },
+    sway: { audioBendUs: 25, relockPull: 0.35 },
     x: {
       key: 'misfireLevelIre',
       slot: 1,
@@ -166,6 +178,7 @@ const PATCHES: readonly Patch[] = [
         wobble(5, 'fbMix', 'hit', 1, 0.4, [0, 1]),
       ],
     },
+    sway: { audioBendUs: 30, deskAudioV: 0.02 },
     x: {
       key: 'deskFader',
       slot: 1,
@@ -185,6 +198,85 @@ const PATCHES: readonly Patch[] = [
     },
   },
   {
+    // The kick closes a feedback path round a video enhancer, which howls at
+    // the picture's edges and pulls the colour crystal off frequency.
+    slug: 'enhancer',
+    name: 'video enhancer',
+    look: {
+      patch: {
+        ...FAILING_SET,
+        enhLoopUs: 7,
+        chromaGain: 3,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'enhLoopGain', 'hit', 1, 1, [0, 1.5]),
+        wobble(2, 'scDetuneKHz', 'hit', 1, 0.15, [-200, 200]),
+        wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
+        wobble(4, 'relockPull', 'hit', 1, 0.6, [0, 1]),
+      ],
+    },
+    sway: { enhLoopGain: 0.8, audioBendUs: 30, audioHueDeg: 120 },
+    x: {
+      key: 'enhLoopGain',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick howls',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'scDetuneKHz',
+      slot: 2,
+      low: 'colour holds',
+      high: 'colour spins',
+      min: 0,
+      max: 0.5,
+      step: 0.01,
+    },
+  },
+  {
+    // The kick makes the tape grab the drum and shed its oxide. The compensator
+    // patches the gaps from the line above, in the complementary hue.
+    slug: 'sticky',
+    name: 'sticky tape',
+    look: {
+      patch: {
+        ...FAILING_SET,
+        dropoutComp: 1,
+        dropoutLenUs: 30,
+        chromaGain: 2.4,
+        crtSat: 1.3,
+      },
+      mod: [
+        wobble(1, 'tbStickNs', 'hit', 1, 1, [0, 15000]),
+        wobble(2, 'dropoutRate', 'hit', 1, 1, [0, 240]),
+        wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
+        wobble(4, 'relockPull', 'hit', 1, 0.5, [0, 1]),
+      ],
+    },
+    sway: { tbStickNs: 6000, audioBendUs: 25, audioHueDeg: 60 },
+    x: {
+      key: 'tbStickNs',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick shears',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'dropoutRate',
+      slot: 2,
+      low: 'oxide holds',
+      high: 'oxide sheds',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+  },
+  {
     slug: 'ghost',
     name: 'ghost',
     look: {
@@ -201,6 +293,7 @@ const PATCHES: readonly Patch[] = [
         wobble(2, 'ghostDelayUs', 'hit', 1, 0.2, [0, 20]),
       ],
     },
+    sway: { audioBendUs: 30, audioHueDeg: 60, agc: 0, syncSlicer: 0 },
     x: {
       key: 'ghostGain',
       slot: 1,
@@ -237,6 +330,7 @@ const PATCHES: readonly Patch[] = [
         wobble(2, 'hvSagUs', 'hit', 1, 0.13, [-100, 100]),
       ],
     },
+    sway: { audioBendUs: 40, audioIre: 10 },
     x: {
       key: 'audioIre',
       slot: 1,
@@ -273,6 +367,7 @@ const PATCHES: readonly Patch[] = [
         wobble(3, 'relockPull', 'hit', 1, 0.6, [0, 1]),
       ],
     },
+    sway: { audioBendUs: 45, audioHueDeg: 140 },
     x: {
       key: 'audioBendUs',
       slot: 1,
@@ -316,6 +411,7 @@ const PATCHES: readonly Patch[] = [
         wobble(3, 'relockPull', 'hit', 1, 0.8, [0, 1]),
       ],
     },
+    sway: { fbMix: 0.5, audioBendUs: 22, audioHueDeg: 50 },
     x: {
       key: 'fbMix',
       slot: 1,
@@ -350,6 +446,7 @@ const PATCHES: readonly Patch[] = [
       },
       mod: [SUPPLY_SLUMPS, wobble(1, 'scramble', 'hit', 1, 0.35, [0, 1])],
     },
+    sway: { audioBendUs: 35, audioHueDeg: 90 },
     x: {
       key: 'scramble',
       slot: 1,
@@ -381,6 +478,7 @@ const PATCHES: readonly Patch[] = [
         wobble(3, 'crtBloom', 'hit', 1, 0.35, [0, 6]),
       ],
     },
+    sway: { audioBendUs: 20, audioLoad: 3 },
     x: {
       key: 'vSize',
       slot: 1,
@@ -423,6 +521,7 @@ const PATCHES: readonly Patch[] = [
         wobble(3, 'hvSagUs', 'hit', 1, 0.2, [-100, 100]),
       ],
     },
+    sway: { audioLoad: 4, hvSagUs: 10 },
     x: {
       key: 'cfbGain',
       slot: 1,
@@ -452,6 +551,7 @@ const PATCHES: readonly Patch[] = [
         wobble(3, 'relockPull', 'hit', 1, 0.8, [0, 1]),
       ],
     },
+    sway: { audioHueDeg: 180, audioLoad: 3 },
     x: {
       key: 'scDetuneKHz',
       slot: 1,
@@ -494,9 +594,18 @@ const twist = (look: Look, knob: Knob, value: number): Look =>
         ),
       }
 
-// The patch with the pad's two knobs turned to `at`.
-const turned = ({ look, x, y }: Patch, at: PadPoint): Look =>
-  twist(twist(look, x, at.x), y, at.y)
+// What the patch sets beside its two knobs. A supply that holds steady passes
+// nothing of the sound on, so it takes out the kick and the wobble alike.
+const worn = (
+  { look, sway, fix }: Patch,
+  fixed: boolean,
+  swaying: boolean,
+): Look =>
+  fix && fixed
+    ? { patch: { ...look.patch, ...fix.patch } }
+    : swaying
+      ? { ...look, patch: { ...look.patch, ...sway } }
+      : look
 
 // A knob's value as the board and the bay have it.
 const knobOn = (board: Controls, slots: readonly ModSlot[], knob: Knob) =>
@@ -509,11 +618,18 @@ const knobOn = (board: Controls, slots: readonly ModSlot[], knob: Knob) =>
   )
 
 // Whether the board still has what this preset set, leaving out its knobs.
-const kept = (board: Controls, { look, x, y, fix }: Patch, fixed: boolean) =>
+const kept = (
+  board: Controls,
+  patch: Patch,
+  fixed: boolean,
+  swaying: boolean,
+) =>
   holds(
     board,
-    fix && fixed ? { ...look.patch, ...fix.patch } : look.patch,
-    [x, y].filter(knob => knob.slot === undefined).map(knob => knob.key),
+    worn(patch, fixed, swaying).patch,
+    [patch.x, patch.y]
+      .filter(knob => knob.slot === undefined)
+      .map(knob => knob.key),
   )
 
 const spanCodec = ({ min, max }: PadAxis) => numberCodec(min, max)
@@ -557,6 +673,9 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
     const board = engine.getControls()
     return patch.fix !== undefined && holds(board, patch.fix.patch)
   })
+  const [swaying, setSwaying] = useHashState('wobble', flagCodec, false, () =>
+    holds(engine.getControls(), patch.sway),
+  )
   const fix = whole ? undefined : patch.fix
   const home = rest(patch)
   const [at, setAt] = useHashState('pad', padCodec(patch), home, () => {
@@ -569,7 +688,8 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
   })
   const reopened = useReopened()
   const [lost, setLost] = useState(
-    () => reopened && !whole && !kept(engine.getControls(), patch, fixed),
+    () =>
+      reopened && !whole && !kept(engine.getControls(), patch, fixed, swaying),
   )
   const pick = (index: number) => {
     writeParam('patch', CHOICES[index]!.slug)
@@ -587,14 +707,12 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
 
   useEffect(() => {
     if (whole) return
-    const look = turned(patch, at)
-    wear(
-      engine,
-      // A supply that holds steady passes nothing of the kick on.
-      fix && fixed ? { patch: { ...look.patch, ...fix.patch } } : look,
-    )
+    const { x, y } = patch
+    const regulated = patch.fix !== undefined && fixed
+    const look = worn(patch, fixed, swaying)
+    wear(engine, regulated ? look : twist(twist(look, x, at.x), y, at.y))
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [patch, fixed, at, whole])
+  }, [patch, fixed, swaying, at, whole])
 
   return (
     <div className={styles.booth}>
@@ -616,9 +734,21 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
             onChange={to => {
               setLost(false)
               setFixed(to)
+              if (to) setSwaying(false)
             }}
           />
         ) : null}
+        {whole ? null : (
+          <ToggleButton
+            label="Wobble all the time"
+            pressed={swaying}
+            onChange={to => {
+              setLost(false)
+              setSwaying(to)
+              if (to) setFixed(false)
+            }}
+          />
+        )}
       </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       {whole ? null : (
