@@ -26,13 +26,8 @@
 interface AnalysisSource {
   sampleRate: number
   timeDomain: (out: Float32Array) => void
+  now: () => number
 }
-
-// `AnalyserNode.fftSize` as `audiostate.ts` configures it. Restated for the
-// same reason as the interface, and it is checked at runtime: the engine sizes
-// its own buffers off `setAnalysisSource`, so a disagreement would show as a
-// short window rather than a crash.
-const ANALYSIS_FFT = 2048
 
 // Mono, float, at one rate whatever the file holds. The onset
 // detector works in Hz, so the rate only has to be *known*.
@@ -82,6 +77,10 @@ export class OfflineAnalysis implements AnalysisSource {
   // Where in the track frame `n` is. The render's clock, not a wall clock.
   seek(frame: number): void {
     this.at = Math.round((frame / this.fps) * AUDIO_RATE)
+  }
+
+  now(): number {
+    return this.at / AUDIO_RATE
   }
 
   timeDomain(out: Float32Array): void {

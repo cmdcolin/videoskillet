@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react'
 
-import { hearSong } from '../core/signal/hearsong'
+import { hearSong, hearSound } from '../core/signal/hearsong'
 import { BAR, scorePlayer, songScore, stepAt } from '../core/signal/songscore'
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
@@ -261,6 +261,8 @@ export function useDrumMachine(engine: Engine, level: number) {
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [tracks, own, hit])
+
+  useEffect(() => engine.audioState.learnBeat(hearSound), [engine])
 
   useEffect(() => {
     engine.audioState.setVolume(level)

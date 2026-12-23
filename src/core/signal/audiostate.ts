@@ -15,9 +15,11 @@
 
 import { BuzzOut } from './buzz'
 import { LINES } from './constants'
-import { HIT_RELEASE, kickLevel, SILENT_ONSET, stepOnset } from './onset'
+import { liveBeat } from './livebeat'
+import { HIT_RELEASE, kickEar } from './onset'
 
 import type { Rand } from '../rng'
+import type { HearSound, LiveBeat } from './livebeat'
 
 // Quietest input the auto-gain will still normalize against. Below this it
 // stops chasing the signal down, so silence stays silent.
@@ -105,12 +107,19 @@ interface Graph {
 // without Web Audio can satisfy. See `setAnalysisSource`.
 export interface AnalysisSource {
   sampleRate: number
-  // The most recent window of samples, filling `out` (length `ANALYSIS_FFT`).
+  // The most recent window of samples, filling `out`, whose length is
+  // `analysisWindow(sampleRate)`.
   timeDomain: (out: Float32Array) => void
+  // Where the sound has got to, in seconds. A source with no clock is taken to
+  // move on a sixtieth of a second each frame.
+  now?: () => number
 }
 
-// The window the live analyser uses, so an offline source is sized the same.
-export const ANALYSIS_FFT = 2048
+// The window the analyser keeps, as a power of two holding at least 80 ms. The
+// detector looks back through it for a kick that landed while a slow frame was
+// being drawn.
+export const analysisWindow = (sampleRate: number) =>
+  2 ** Math.ceil(Math.log2(sampleRate * 0.08))
 
 // The analysed input as something else can listen to: a recorder taking the
 // sound with the picture. `listen` wires the input into `node` and hands back
@@ -133,10 +142,12 @@ const wire = (src: AudioNode, node: AudioNode) => {
 
 export class AudioState {
   readonly data: Float32Array<ArrayBuffer> = new Float32Array(LINES)
-  private scratch = new Float32Array(2048)
+  // The last field of sound at one sample per line, before the gain.
+  private readonly lines = new Float32Array(LINES)
+  private scratch = new Float32Array(0)
   private peak = PEAK_FLOOR
-  private onset = SILENT_ONSET
-  private readonly kickLevel = kickLevel()
+  private readonly ear = kickEar()
+  private beat: LiveBeat | null = null
   private stream: MediaStream | null = null
   // ONE context for the lifetime of this object. A media element binds to one
   // AudioContext for life, so tearing the context down to switch input source
@@ -181,7 +192,10 @@ export class AudioState {
   // its line to 1 at the top, while a sound that knows its notes is playing.
   note: number | null = null
   private struckFor = 0
-  private struckNow = false
+  // Whether a drawn frame has used `hit` as it stands. A kick holds at its
+  // full strength until one has, so a board running slower than the screen
+  // sees every kick from the top.
+  private seen = true
 
   // Strikes the onset envelope to `level` at once. A sequencer calls this on
   // each of its kicks, so every kick reads the same, and the detector's own
@@ -189,7 +203,13 @@ export class AudioState {
   strike(level = 1): void {
     this.hit = level
     this.struckFor = STRUCK_HOLD
-    this.struckNow = true
+    this.seen = false
+  }
+
+  // Learns the beat of whatever plays from here on, with `hear` working each
+  // half minute of it out. Without it the detector goes by loudness alone.
+  learnBeat(hear: HearSound): void {
+    this.beat = liveBeat(hear)
   }
 
   get active(): boolean {
@@ -230,7 +250,7 @@ export class AudioState {
     if (this.graph === null) {
       const ctx = new AudioContext()
       const analyser = ctx.createAnalyser()
-      analyser.fftSize = 2048
+      analyser.fftSize = analysisWindow(ctx.sampleRate)
       this.scratch = new Float32Array(analyser.fftSize)
       const bus = ctx.createGain()
       bus.gain.value = this.volume
@@ -429,6 +449,7 @@ export class AudioState {
     if (els.length > 0 || this.graph !== null) {
       const g = this.ensureGraph()
       for (const el of this.routed) this.mediaSources.get(el)?.disconnect()
+      if (els.some(el => !this.routed.includes(el))) this.beat?.forget()
       this.routed = [...els]
       for (const el of els) {
         const src = this.sourceFor(g, el)
@@ -489,11 +510,10 @@ export class AudioState {
 
   // Analyse audio this object was handed rather than audio it is listening to.
   //
-  // `update` and `lowEnergy` are the only two readers of the AnalyserNode, and
-  // between them they want three things: a sample rate, the last window of
-  // samples, and that window's spectrum. A runtime with no Web Audio can supply
-  // all three — so it is those three that are injectable, and every line after
-  // them (the peak tracker, the per-line resample, `stepHit`) stays exactly the
+  // `hear` is the only reader of the AnalyserNode, and it wants a sample rate,
+  // the last window of samples and a clock. A runtime with no Web Audio can
+  // supply all three, so those are injectable, and every line after them (the
+  // peak tracker, the per-line resample, the onset detector) stays exactly the
   // code the live path runs. That is what makes an offline render the same
   // instrument rather than a second one.
   //
@@ -506,7 +526,7 @@ export class AudioState {
   setAnalysisSource(src: AnalysisSource | null): void {
     this.analysis = src
     if (src !== null) {
-      this.scratch = new Float32Array(ANALYSIS_FFT)
+      this.scratch = new Float32Array(analysisWindow(src.sampleRate))
     }
   }
 
@@ -547,16 +567,19 @@ export class AudioState {
   disconnect(): void {
     this.releaseInput()
     this.data.fill(0)
+    this.lines.fill(0)
     this.level = 0
     this.hit = 0
+    this.struckFor = 0
     this.peak = PEAK_FLOOR
-    this.onset = SILENT_ONSET
+    this.ear.forget()
   }
 
   private releaseInput(): void {
     this.asked++
     this.input?.disconnect()
     this.input = null
+    this.beat?.forget()
     for (const t of this.stream?.getTracks() ?? []) t.stop()
     this.stream = null
   }
@@ -569,6 +592,7 @@ export class AudioState {
   close(): void {
     this.closed = true
     this.disconnect()
+    this.beat = null
     this.buzz?.close()
     this.buzz = null
     void this.graph?.ctx.close()
@@ -579,25 +603,22 @@ export class AudioState {
     this.routed = []
   }
 
-  // Resample the most recent field's worth of audio down to one sample per
-  // line, normalized against a slowly-decaying peak so any input level is
-  // usable without riding a gain slider.
-  update(gain: number): Float32Array<ArrayBuffer> {
+  // Reads the sound up to this moment and moves `level` and `hit`. The engine
+  // calls it at the top of a frame, before anything patched to them is read.
+  hear(): void {
     const a = this.analysis
     const g = this.graph
     if (a !== null || g !== null) {
       const sampleRate = a?.sampleRate ?? g!.ctx.sampleRate
       if (a !== null) a.timeDomain(this.scratch)
       else g!.analyser.getFloatTimeDomainData(this.scratch)
-      const field = Math.round(sampleRate / 60)
-      const span = Math.min(this.scratch.length, field)
+      const span = Math.min(this.scratch.length, Math.round(sampleRate / 60))
       const start = this.scratch.length - span
-
       let hi = 0
       let sum = 0
       for (let row = 0; row < LINES; row++) {
         const v = this.scratch[start + Math.floor((row / LINES) * span)]!
-        this.data[row] = v
+        this.lines[row] = v
         hi = Math.max(hi, Math.abs(v))
         sum += v * v
       }
@@ -605,25 +626,48 @@ export class AudioState {
       // the floor a quiet passage lets the divisor decay toward zero and the
       // gain runs away, so room noise gets amplified to full-scale deflection
       // and the picture detonates — the auto-gain has to give up rather than
-      // chase silence. Deflection is then clamped, so no input can drive it past
-      // the range the sliders describe.
+      // chase silence.
       this.peak = Math.max(hi, this.peak * 0.995, PEAK_FLOOR)
-      const norm = gain / this.peak
-      for (let row = 0; row < LINES; row++) {
-        this.data[row] = Math.max(-2, Math.min(2, this.data[row]! * norm))
-      }
       this.level = Math.min(Math.sqrt(sum / LINES) / this.peak, 2)
-      this.updateHit(sampleRate)
+      this.moveHit(
+        this.kickNow(sampleRate, a === null ? g!.ctx.currentTime : a.now?.()),
+      )
     }
-    return this.data
   }
 
-  private updateHit(sampleRate: number): void {
-    this.onset = stepOnset(this.onset, this.kickLevel(this.scratch, sampleRate))
-    if (this.struckFor > 0) {
-      this.struckFor--
-      if (!this.struckNow) this.hit *= HIT_RELEASE
-      this.struckNow = false
-    } else this.hit = this.onset.hit
+  // A sequencer's sound needs no beat learned, so the learning rests while one
+  // plays.
+  private kickNow(sampleRate: number, at: number | undefined): boolean {
+    const learning = this.struckFor === 0 && at !== undefined
+    if (learning) this.beat?.keep(this.scratch, sampleRate, at)
+    return this.ear.hear(
+      this.scratch,
+      sampleRate,
+      at,
+      learning ? this.beat : null,
+    )
+  }
+
+  private moveHit(kick: boolean): void {
+    if (this.seen) {
+      this.hit *= HIT_RELEASE
+      if (this.struckFor > 0) this.struckFor--
+    }
+    if (kick && this.struckFor === 0) {
+      this.hit = 1
+      this.seen = false
+    }
+  }
+
+  // The most recent field's worth of audio at one sample per line, normalized
+  // against the slowly-decaying peak so any input level is usable without
+  // riding a gain slider. Deflection is clamped, so no input can drive it past
+  // the range the sliders describe. Called once for each frame drawn.
+  update(gain: number): Float32Array<ArrayBuffer> {
+    const norm = gain / this.peak
+    for (let row = 0; row < LINES; row++)
+      this.data[row] = Math.max(-2, Math.min(2, this.lines[row]! * norm))
+    this.seen = true
+    return this.data
   }
 }

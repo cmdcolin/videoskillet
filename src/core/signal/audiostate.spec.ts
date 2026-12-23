@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { rngFor } from '../rng'
-import { ANALYSIS_FFT, AudioState, hallTail } from './audiostate'
+import { analysisWindow, AudioState, hallTail } from './audiostate'
 
 import type { AnalysisSource } from './audiostate'
 
@@ -65,6 +65,7 @@ describe('analysis source', () => {
   it('drives the per-line data from an injected window', () => {
     const a = new AudioState()
     a.setAnalysisSource(sourceOf(i => (i % 2 === 0 ? 0.5 : -0.5)))
+    a.hear()
     const data = a.update(1)
     expect(data.some(v => v !== 0)).toBe(true)
     // The auto-gain normalises against the running peak, so a half-scale input
@@ -76,6 +77,7 @@ describe('analysis source', () => {
   it('clamps however hard it is driven', () => {
     const a = new AudioState()
     a.setAnalysisSource(sourceOf(() => 40))
+    a.hear()
     const data = a.update(8)
     expect(Math.max(...data)).toBeLessThanOrEqual(2)
     expect(Math.min(...data)).toBeGreaterThanOrEqual(-2)
@@ -87,10 +89,10 @@ describe('analysis source', () => {
     a.setAnalysisSource(
       sourceOf(i => loud * Math.sin((2 * Math.PI * 60 * i) / 48000)),
     )
-    a.update(1)
+    a.hear()
     expect(a.hit).toBe(0)
     loud = 0.6
-    a.update(1)
+    a.hear()
     expect(a.hit).toBe(1)
   })
 
@@ -103,10 +105,10 @@ describe('analysis source', () => {
         asked = out.length
       },
     })
-    a.update(1)
+    a.hear()
     // The offline renderer's own window is sized off this, so a disagreement
     // here is a short read there rather than an error.
-    expect(asked).toBe(ANALYSIS_FFT)
+    expect(asked).toBe(analysisWindow(48000))
   })
 
   it('hands the buzz to a sink instead of the speakers', () => {
@@ -136,9 +138,41 @@ describe('analysis source', () => {
 })
 
 describe('a struck onset envelope', () => {
-  it('reads full on the frame of a strike, whatever the detector hears', () => {
+  const quiet = () => {
     const a = new AudioState()
+    a.setAnalysisSource(sourceOf(() => 0))
+    return a
+  }
+
+  it('reads full on the frame of a strike, whatever the detector hears', () => {
+    const a = quiet()
     a.strike()
+    a.hear()
+    expect(a.hit).toBe(1)
+  })
+
+  it('falls away once a frame has been drawn with it', () => {
+    const a = quiet()
+    a.strike()
+    a.hear()
+    a.hear()
+    expect(a.hit).toBe(1)
+    a.update(1)
+    a.hear()
+    expect(a.hit).toBeLessThan(0.9)
+  })
+
+  it('leaves the next input to the detector when a sequenced one goes', () => {
+    const a = new AudioState()
+    let loud = 0
+    a.setAnalysisSource(
+      sourceOf(i => loud * Math.sin((2 * Math.PI * 60 * i) / 48000)),
+    )
+    a.strike()
+    a.disconnect()
+    a.hear()
+    loud = 0.6
+    a.hear()
     expect(a.hit).toBe(1)
   })
 })

@@ -306,10 +306,13 @@ CPU-side per-frame state (`LineState`, `MixState`, `AudioState`) lives in
 `src/core/signal/` and is either uploaded as a buffer or folded into uniforms.
 
 `AudioState.hit` is the envelope every kick-driven effect reads. The live
-detector in `audiostate.ts` fills it for a sound that arrives as it plays. A
-sound whose notes are known fills it from a score through `scorePlayer`
-(`songscore.ts`), and `songear.ts` works that score out from a picked file in a
-worker.
+detector (`onset.ts`) fills it for a sound that arrives as it plays, and
+`livebeat.ts` has `songear.ts` work out the last half minute of that sound in a
+worker, so the detector knows which moments a kick is due at. A sound whose
+notes are known fills it from a score through `scorePlayer` (`songscore.ts`),
+and `songear.ts` works that score out from a picked file. The engine calls
+`AudioState.hear` ahead of the modulation bay, so a kick moves what it is
+patched to in the frame that hears it.
 
 ## Direct-manipulation miniatures
 

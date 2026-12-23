@@ -16,6 +16,7 @@ export const fakeAudio = () => ({
   enableMic: vi.fn<
     (deviceId: string | null, onEnded?: () => void) => Promise<string | null>
   >(() => Promise.resolve('')),
+  learnBeat: vi.fn(),
   disconnect: vi.fn(),
   close: vi.fn(),
 })

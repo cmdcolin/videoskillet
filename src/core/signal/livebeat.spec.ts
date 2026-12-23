@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest'
+
+import { agreement, beatOf, liveBeat } from './livebeat'
+
+import type { SongScore } from './songscore'
+
+const BPM = 120
+const STEP = 15 / BPM
+const FOUR = [0, 4, 8, 12]
+
+const score = (steps: readonly number[], bars = 8): SongScore => ({
+  bpm: BPM,
+  start: 0,
+  steps: bars * 16,
+  kick: Array.from({ length: bars }, (_, b) =>
+    steps.map(n => b * 16 + n),
+  ).flat(),
+})
+
+// A second of sound at a time, 60 frames of it, from `from` to `to`.
+const listen = async (
+  beat: ReturnType<typeof liveBeat>,
+  from: number,
+  to: number,
+) => {
+  const window = new Float32Array(4096)
+  for (let s = from; s < to; s++) {
+    for (let i = 0; i < 60; i++) beat.keep(window, 48000, s + i / 60)
+    await Promise.resolve()
+    await Promise.resolve()
+  }
+}
+
+describe('the bar a kick has been playing', () => {
+  it('is read from the last four bars, whatever played before them', () => {
+    const early = score([0, 8], 4)
+    const late = score(FOUR, 4).kick.map(n => n + 64)
+    const beat = beatOf(
+      { ...early, steps: 128, kick: [...early.kick, ...late] },
+      3,
+      19,
+    )!
+    expect(beat.start).toBe(3)
+    expect(beat.kick.flatMap((on, n) => (on ? [n] : []))).toEqual(FOUR)
+  })
+
+  it('is nothing in a break', () => {
+    expect(beatOf(score([]), 0, 16)).toBeNull()
+  })
+
+  it('agrees with the kicks heard next when they fall where it said', () => {
+    const beat = beatOf(score(FOUR), 0, 16)!
+    expect(agreement(beat, score(FOUR, 12), 0, 24)).toBeGreaterThan(0.9)
+    expect(agreement(beat, score([2, 6, 10, 14], 12), 0, 24)).toBe(0)
+  })
+})
+
+describe('a beat learned as the sound plays', () => {
+  it('knows nothing until it has heard enough, then says when a kick is due', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 10)
+    expect(beat.due(10)).toBe('unknown')
+    await listen(beat, 10, 16)
+    expect(beat.due(16.02)).toBe('due')
+    expect(beat.due(16.02 + 2 * STEP)).toBe('unknown')
+  })
+
+  it('says where no kick plays once it has proved right', async () => {
+    const beat = liveBeat(sound =>
+      Promise.resolve(score(FOUR, Math.floor(sound.length / 22050 / 2))),
+    )
+    await listen(beat, 0, 32)
+    expect(beat.due(32.02 + 2 * STEP)).toBe('off')
+  })
+
+  it('gives one kick step one strike', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 16)
+    expect(beat.due(16.02)).toBe('due')
+    beat.kicked()
+    expect(beat.due(16.03)).toBe('unknown')
+    expect(beat.due(16.02 + 4 * STEP)).toBe('due')
+  })
+
+  it('lets a beat go when its kicks stop coming', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 16)
+    const said = Array.from({ length: 12 }, (_, i) =>
+      beat.due(16.02 + i * 4 * STEP),
+    )
+    expect(said[0]).toBe('due')
+    expect(said.at(-1)).toBe('unknown')
+  })
+
+  it('starts over after a long gap or a new sound', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 16)
+    await listen(beat, 30, 31)
+    expect(beat.due(31.02)).toBe('unknown')
+  })
+
+  it('goes on without a beat when the sound cannot be heard', async () => {
+    const beat = liveBeat(() => Promise.reject(new Error('no worker')))
+    await listen(beat, 0, 16)
+    expect(beat.due(16.02)).toBe('unknown')
+  })
+})

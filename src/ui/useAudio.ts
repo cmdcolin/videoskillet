@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { hearSong } from '../core/signal/hearsong'
+import { hearSong, hearSound } from '../core/signal/hearsong'
 import { scorePlayer, songScore } from '../core/signal/songscore'
 import { usePersistedString } from './storage'
 
@@ -72,6 +72,10 @@ export function useAudio(
     }
     return () => clearInterval(id)
   }, [mode, engine])
+
+  // A microphone, a shared tab or a clip has no file to read ahead, so its beat
+  // is learned from the last half minute of it.
+  useEffect(() => engine?.audioState.learnBeat(hearSound), [engine])
 
   // A song with a steady beat plays the picture from its score, which takes a
   // few seconds to work out. Until then, and for any other sound, the engine's

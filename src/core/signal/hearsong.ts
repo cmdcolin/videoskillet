@@ -24,7 +24,8 @@ const mono = (buffer: AudioBuffer) => {
   return out
 }
 
-const listen = (sound: Float32Array<ArrayBuffer>) =>
+// Works a score out from a mono sound at EAR_RATE, in a worker.
+export const hearSound = (sound: Float32Array<ArrayBuffer>) =>
   new Promise<SongScore | null>((resolve, reject) => {
     const worker = new Worker(new URL('./songearworker.ts', import.meta.url), {
       type: 'module',
@@ -55,7 +56,7 @@ export const hearSong = async (
     const seconds = await secondsOf(url).finally(() => URL.revokeObjectURL(url))
     if (!(seconds <= LONGEST_SECONDS)) return null
     const ear = new OfflineAudioContext(1, 1, EAR_RATE)
-    return await listen(
+    return await hearSound(
       mono(await ear.decodeAudioData(await blob.arrayBuffer())),
     )
   } catch {

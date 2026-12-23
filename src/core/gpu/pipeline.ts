@@ -3018,6 +3018,9 @@ export class Engine implements EngineApi {
     if (this.lockPhase !== 0) return false
     this.advanceGlide()
     this.trackKnob = this.controls.trackPos
+    // Ahead of the bay, so a kick moves what it is patched to in the frame that
+    // hears it.
+    this.audioState.hear()
     const restoreMod = this.applyMod()
     // After the bay, and restored before it: the stab saves values the mod has
     // already written, so handing the board back has to unwind in that order or
