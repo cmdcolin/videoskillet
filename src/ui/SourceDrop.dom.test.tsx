@@ -10,14 +10,16 @@ afterEach(cleanup)
 function mount(container?: HTMLElement) {
   const files: [StashSlot, string][] = []
   const urls: [StashSlot, string][] = []
+  const songs: string[] = []
   render(
     <SourceDrop
       onFile={(slot, file) => files.push([slot, file.name])}
       onUrl={(slot, url) => urls.push([slot, url])}
+      onSound={file => songs.push(file.name)}
     />,
     container === undefined ? {} : { container },
   )
-  return { files, urls }
+  return { files, urls, songs }
 }
 
 function popout() {
@@ -29,6 +31,7 @@ function popout() {
 }
 
 const video = new File(['x'], 'clip.mp4', { type: 'video/mp4' })
+const song = new File(['x'], 'song.mp3', { type: 'audio/mpeg' })
 const text = new File(['x'], 'notes.txt', { type: 'text/plain' })
 
 function drag(
@@ -71,7 +74,14 @@ describe('dropping a file on the window', () => {
     expect(files).toEqual([['b', 'clip.mp4']])
   })
 
-  test('skips a file that is not a picture', () => {
+  test('plays a dropped song as the sound, on neither deck', () => {
+    const { files, songs } = mount()
+    drag('drop', [song])
+    expect(songs).toEqual(['song.mp3'])
+    expect(files).toEqual([])
+  })
+
+  test('skips a file that is not a picture or a sound', () => {
     const { files } = mount()
     drag('drop', [text])
     expect(files).toEqual([])

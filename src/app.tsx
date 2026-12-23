@@ -2164,6 +2164,7 @@ export function App() {
       <SourceDrop
         onFile={(slot, file) => (slot === 'a' ? eng.a : eng.b).onFile(file)}
         onUrl={(slot, url) => (slot === 'a' ? eng.a : eng.b).loadUrl(url)}
+        onSound={audio.onFile}
       />
       <HiddenFilePicker
         inputRef={eng.fileInputRef}

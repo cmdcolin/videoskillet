@@ -8,6 +8,8 @@ import type { StashSlot } from './fileStash'
 
 const playable = (file: File) => /^(video|image)\//.test(file.type)
 
+const sound = (file: { type: string }) => file.type.startsWith('audio/')
+
 const hasFiles = (e: DragEvent) =>
   e.dataTransfer?.types.includes('Files') === true
 
@@ -39,20 +41,29 @@ const typing = (target: EventTarget | null) =>
 interface Over {
   slot: StashSlot
   body: HTMLElement
+  song: boolean
 }
 
 export function SourceDrop(props: {
   onFile: (slot: StashSlot, file: File) => void
   onUrl: (slot: StashSlot, url: string) => void
+  // A dropped or pasted song. It takes no source slot.
+  onSound: (file: File) => void
 }) {
   const anchor = useRef<HTMLSpanElement>(null)
   const [over, setOver] = useState<Over | null>(null)
-  const { onFile, onUrl } = props
+  const { onFile, onUrl, onSound } = props
   useEffect(() => {
-    const show = (slot: StashSlot, body: HTMLElement) =>
+    const show = (e: DragEvent, body: HTMLElement) => {
+      const slot = e.shiftKey ? 'b' : 'a'
+      const items = [...(e.dataTransfer?.items ?? [])]
+      const song = items.length > 0 && items.every(sound)
       setOver(prev =>
-        prev?.slot === slot && prev.body === body ? prev : { slot, body },
+        prev?.slot === slot && prev.body === body && prev.song === song
+          ? prev
+          : { slot, body, song },
       )
+    }
     const paste = (e: ClipboardEvent) => {
       if (!typing(e.target)) {
         const file = [...(e.clipboardData?.files ?? [])].find(playable)
@@ -60,7 +71,9 @@ export function SourceDrop(props: {
           e.clipboardData?.getData('text') ?? '',
           window.location.origin,
         )
+        const song = [...(e.clipboardData?.files ?? [])].find(sound)
         if (file !== undefined) onFile('a', file)
+        else if (song !== undefined) onSound(song)
         else if (url !== null) onUrl('a', url)
       }
     }
@@ -69,13 +82,13 @@ export function SourceDrop(props: {
       const enter = (e: DragEvent) => {
         if (hasFiles(e)) {
           depth++
-          show(e.shiftKey ? 'b' : 'a', view.document.body)
+          show(e, view.document.body)
         }
       }
       const move = (e: DragEvent) => {
         if (hasFiles(e)) {
           e.preventDefault()
-          show(e.shiftKey ? 'b' : 'a', view.document.body)
+          show(e, view.document.body)
         }
       }
       const leave = (e: DragEvent) => {
@@ -89,8 +102,11 @@ export function SourceDrop(props: {
           e.preventDefault()
           depth = 0
           setOver(null)
-          const file = [...(e.dataTransfer?.files ?? [])].find(playable)
+          const files = [...(e.dataTransfer?.files ?? [])]
+          const file = files.find(playable)
+          const song = files.find(sound)
           if (file !== undefined) onFile(e.shiftKey ? 'b' : 'a', file)
+          else if (song !== undefined) onSound(song)
         }
       }
       view.addEventListener('dragenter', enter)
@@ -111,7 +127,7 @@ export function SourceDrop(props: {
     return () => {
       for (const stop of stops) stop()
     }
-  }, [onFile, onUrl])
+  }, [onFile, onUrl, onSound])
   return (
     <>
       <span ref={anchor} hidden />
@@ -120,12 +136,18 @@ export function SourceDrop(props: {
         : createPortal(
             <div className={styles.overlay}>
               <div className={styles.card}>
-                drop to play on {over.slot.toUpperCase()}
-                <small>
-                  {over.slot === 'a'
-                    ? 'hold shift for source B'
-                    : 'let go of shift for source A'}
-                </small>
+                {over.song ? (
+                  'drop to play this song'
+                ) : (
+                  <>
+                    drop to play on {over.slot.toUpperCase()}
+                    <small>
+                      {over.slot === 'a'
+                        ? 'hold shift for source B'
+                        : 'let go of shift for source A'}
+                    </small>
+                  </>
+                )}
               </div>
             </div>,
             over.body,
