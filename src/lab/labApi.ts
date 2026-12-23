@@ -4,9 +4,12 @@
 // An experiment that has more to say registers its own verbs while it is on
 // screen, as the pin matrix does under `pins`.
 
+import { checkStory } from './checkStory'
 import { HITS } from './hits'
 
-import type { Controls } from '../core/controls'
+import type { PictureReading } from '../agent/picture'
+import type { FoundControl, Running } from '../agent/verbs'
+import type { Controls, ControlWrite } from '../core/controls'
 import type { SongScore } from '../core/signal/songscore'
 import type { Watch } from './watch'
 
@@ -60,7 +63,44 @@ export interface StepsApi {
   play: () => void
 }
 
-export interface LabApi {
+export interface LabState {
+  story: string
+  // Every control off stock.
+  controls: Partial<Controls>
+  // Every routing the engine is running, a pin's and a script's.
+  motion: Running[]
+  // The pin matrix while it is open.
+  pins: {
+    in: string[]
+    rates: Record<string, number>
+    depth: number
+    rig: string | null
+    scene: string | null
+  } | null
+  sound: { playing: string | null; level: number; hit: number }
+  canUndo: boolean
+  link: string
+}
+
+// The verbs the app's `window.vfBoard` has too. The lab fetches the control
+// table when one is first called, so each answers with a promise.
+export interface LabVerbs {
+  find: (words: string, limit?: number) => Promise<{ controls: FoundControl[] }>
+  state: () => Promise<LabState>
+  measure: (seconds?: number) => Promise<PictureReading>
+  set: (
+    patch: Readonly<Record<string, number | string>>,
+  ) => Promise<ControlWrite & { problems: string[] }>
+  route: (
+    patch: Readonly<
+      Record<string, { source: string; rateHz?: number; depth?: number } | null>
+    >,
+  ) => Promise<{ motion: Running[]; problems: string[] }>
+  // Takes back the last `set` or `route`.
+  undo: () => Promise<{ undone: boolean; state: LabState }>
+}
+
+export interface LabApi extends Partial<LabVerbs> {
   stories: () => { id: string; name: string }[]
   story: () => string
   read: () => string
@@ -88,7 +128,9 @@ declare global {
   }
 }
 
-const HELP = `window.vfLab plays the videoskillet lab.
+const HELP = `window.vfLab plays the videoskillet lab. Await every call.
+- find('tape tear') searches the controls by plain words. state() is what is on now: the experiment, every control off stock, every routing, the pins, the sound and the link. set({ tbStickNs: 4000 }) moves controls, route({ tbStickNs: { source: 'hit', depth: 0.5 } }) drives one and null pulls it, and undo() takes back the last set or route. Each says in \`problems\` what did not land and names the nearest valid choice. The app's window.vfBoard has the same verbs.
+- measure(5) watches the picture on the set for 5 seconds and says whether it is black, grey, still or moving, and how many of the kicks moved it.
 - stories() lists the experiments; story() names the one on screen.
 - read() returns the address of what is on screen; apply(link) opens one. A link with story= replaces the address; a link without it changes only the settings it names, such as apply('#depth=0.6').
 - show(url) puts a video from a link on the set, as vurl= in the address does.
@@ -96,7 +138,7 @@ const HELP = `window.vfLab plays the videoskillet lab.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - vfLab.steps writes the Steps loop, a bar of sixteenths for each of kick, clap, hat and acid that repeats for four bars: describe(), set('kick', [1, 5, 9, 13]), toggle('clap', 5), reset(), and play(). A change is heard about a step later, and set and toggle start the Steps loop. The kick strikes the picture like the lab's loops do, and the clap is the backbeat, or the hat in a bar with no clap. The grid sits on the pin matrix, and beat= in the address carries the pattern.
 - play(url, score) plays a song from a link, from a host that lets this page read it, and plays the picture from the song's score as the lab plays its own loops: every kick strikes the picture at full strength, and the backbeat, hats, bars, phrases and notes reach the pins. The score is { bpm, start, steps, kick, backbeat, hat, notes }: start is the second the first sixteenth falls on, steps is the song's length in sixteenths, kick, backbeat and hat list the sixteenths, counted from 0, that each voice plays, and notes gives each sixteenth's note in semitones, or null. A score with no backbeat takes the offbeat hats. Leave the score out, as in play(url), and the lab works it out from the sound in a few seconds: it resolves to the score, so a script can plan the picture from the song's bars, or to null for a song with no steady beat, which plays from the live detector. A file dropped on the page is scored the same way. apply('#story=audioglitch&patch=song') plays the whole set from the song's parts: each kick knocks the picture, a break opens a camera loop until the kick comes back and clears it, and the look changes every eight bars.
-- window.vf is the engine: vf.getControls() reads every control, vf.applyControls({...}) writes some. vf.setModSlots([...vf.getModSlots(), { id: 1, target: 'tintDeg', source: 'sine', rateHz: 1, depth: 0.1, min: -180, max: 180 }]) adds a routing to what is running: target is any control, source is one of sine, triangle, walk, smooth, hold, lorenz, level, hit, trig, pull, ring, climb and note, and depth is a share of min to max. Give each routing an id under 1000 of its own, and vf.fireMod(1) strikes a trig, pull or ring. The pin matrix lists every routing running, yours included, with a meter that follows it. Yours stay in while pins change, and come out when a patch goes in, on Pull all pins, or when you leave them out of the list you write.
+- route() takes sine, triangle, walk, smooth, hold and lorenz, which run at rateHz; hit, level, climb and note, which follow the sound; and trig, pull and ring, which wait for vf.fireMod(). Your routings are listed on the pin matrix, stay in while pins change, and come out when a patch goes in or on Pull all pins. window.vf is the engine underneath, with vf.getControls(), vf.getModSlots() and vf.setModSlots().
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.
 - vfLab.pins.patches() lists boards of pins that go in together, and patch('overload') puts one in. A patch on the kick or the climb follows the beat, and starts the Fast techno loop when no sound is playing. The lab plays its own loops from their score, so the kick lands at full strength on every kick, the clap or snare strikes the envelope and the ring, and the climb builds over two bars and drops on the downbeat. The 'copies' and 'ribbon' patches also put a gymnast's clip on input B. A patch such as 'zebra' also carries a rig, settings that stay on until another patch goes in, and describe().rig names it. 'burst' plays the Song, a 20-bar loop with an intro, a build, two drops and a break, and moves through eleven boards on the song's bars. Every kick punches the picture in, and describe().scene names the board that is in.
 - vfLab.pins.rewind('kick', 2) jumps the picture two sixteenths back on every kick of a loop played from its score and plays on from there, while the clip and the sound run on underneath. The voice is 'kick', 'backbeat' or 'hat', the steps reach back up to two seconds, rewind('backbeat', 1, { repeats: 4 }) stutters one sixteenth four times, { reverse: true } plays the stretch backwards, and rewind(null) turns it off.`
@@ -118,6 +160,7 @@ export const labApi: LabApi = {
   story: () => new URLSearchParams(location.hash.slice(1)).get('story') ?? '',
   read: () => location.href,
   apply: link => {
+    checkStory(link, labApi.stories())
     location.hash = linkedHash(location.hash, link)
   },
   help: () => HELP,

@@ -22,12 +22,7 @@ import { offStockKeys } from './ui/allSettings'
 import { AllSettingsSheet } from './ui/AllSettingsSheet'
 import { AppMenu, ShowMenuButton, ShowSidebarButton } from './ui/AppMenu'
 import { AudioHint, AudioInput, SoundOut } from './ui/AudioInput'
-import {
-  boardControls,
-  boardQuery,
-  boardText,
-  controlRanges,
-} from './ui/boardText'
+import { boardControls, boardQuery } from './ui/boardText'
 import { BoardTextSheet } from './ui/BoardTextSheet'
 import { Button } from './ui/Button'
 import { CaptionContext } from './ui/CaptionContext'
@@ -61,7 +56,6 @@ import {
 import { cx } from './ui/cx'
 import { Deck } from './ui/Deck'
 import { barCut, deckLoad } from './ui/deckModel'
-import { DEMOS } from './ui/demos'
 import { CONNECT_AGENT_EVENT } from './ui/desktopShell'
 import { isShut } from './ui/diagram'
 import { DRIFT_BOARD, DRIFT_WAKE } from './ui/drift'
@@ -130,6 +124,7 @@ import ui from './ui/ui.module.css'
 import { parseSessionParams, unknownSetKeys } from './ui/urlParams'
 import { useAudio } from './ui/useAudio'
 import { useAutomation } from './ui/useAutomation'
+import { useBoardApi } from './ui/useBoardApi'
 import { useCapture } from './ui/useCapture'
 import { useClipLibrary } from './ui/useClipLibrary'
 import { useClockSync } from './ui/useClockSync'
@@ -1911,20 +1906,21 @@ export function App() {
       )}
     </WithBoard>
   )
-  // The same board for a script running in the page, beside `window.vf`. No dep
-  // array, like the MIDI sinks above: both verbs close over this render.
-  useEffect(() => {
-    const api: BoardApi = {
-      apply: text => applyBoard(text, next => writeControls(next)),
-      read: () => boardText(boardOf(controlStore.get())),
-      demos: () =>
-        DEMOS.map(d => ({ name: d.name, says: d.says, link: d.link })),
-      controls: controlRanges,
-    }
-    window.vfBoard = api
-    return () => {
-      window.vfBoard = undefined
-    }
+  // The same board for a script running in the page, beside `window.vf`.
+  useBoardApi({
+    bay: modApi,
+    decks: { a: eng.a, b: eng.b },
+    audio,
+    lastPreset: mix.lastPreset,
+    error: eng.error,
+    getControls: controlStore.get,
+    boardOf,
+    apply: text => applyBoard(text, writeControls),
+    writeControls,
+    bank: snapshotForUndo,
+    bankBay: snapshotBayForUndo,
+    canUndo: mix.canUndo,
+    undo: mix.undo,
   })
   const allSheet = (
     <AllSettingsSheet

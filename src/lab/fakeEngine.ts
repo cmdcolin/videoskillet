@@ -8,6 +8,7 @@ import type { FaultPlan } from '../core/signal/fault'
 import type { Bay, StoryProps } from './story'
 
 export const fakeAudio = () => ({
+  level: 0,
   hit: 0,
   routeMedia: vi.fn<(els: HTMLMediaElement[], room: unknown) => void>(),
   releaseMedia: vi.fn<(el: HTMLMediaElement) => void>(),

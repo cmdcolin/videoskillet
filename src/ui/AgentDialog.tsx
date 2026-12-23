@@ -11,9 +11,9 @@ const agentPrompt = (look: string) =>
     '',
     `- Every control key, its range, and the link parameters: ${URL_API_URL}`,
     `- How an agent drives the app: ${AI_GUIDE_URL}`,
-    '- In the videoskillet tab, window.vf.applyControls({...}) sets controls and window.vf.getControls() reads them back.',
-    '- window.vfBoard.apply(link) lands a whole board (sources, controls, motion) in one undoable step, and window.vfBoard.read() returns it as text.',
-    '- window.vfBoard.demos() lists the gallery demos with a link each to pass to apply.',
+    '- In the videoskillet tab, run window.vfBoard.help() first. It lists the verbs that find a control or a preset by plain words, set and route controls, measure whether the picture moves and follows the beat, and undo.',
+    '- Read `problems` in each answer: it names what did not land and the nearest valid choice.',
+    '- Look at a screenshot before you call a picture done.',
   ].join('\n')
 
 // The route for the desktop app: an MCP client launches this install's own
@@ -98,14 +98,13 @@ export function AgentDialog(props: { onClose: () => void }) {
       </h3>
       <p className={styles.body}>
         Run <code>claude --chrome</code> and describe the picture you want in
-        plain words. Claude Code works in this tab and calls the engine
-        directly:
+        plain words. Claude Code works in this tab and calls the board directly:
       </p>
       <pre className={styles.code}>
-        {`window.vf.applyControls({ bKey: 1, bKeyHueDeg: 241 })
-window.vf.getControls()
-window.vfBoard.apply('#preset=vhs&set=noiseIre:9')
-window.vfBoard.read()`}
+        {`window.vfBoard.help()
+window.vfBoard.find('tape tear')
+window.vfBoard.set({ tbStickNs: 1500 })
+window.vfBoard.state()`}
       </pre>
       <p className={styles.body}>
         Keep the tab in front, because a hidden tab stops drawing frames. A

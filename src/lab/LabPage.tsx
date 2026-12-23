@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '../ui/LabDiagram'
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
+import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
 import { useBackdrop } from './broadcast'
 import { CodePanel, CodeToggle } from './CodePanel'
@@ -635,6 +636,8 @@ export function LabPage() {
     history.replaceState(null, '', bareStoryHash(story.id))
     setRetries(r => ({ ...r, [story.id]: (r[story.id] ?? 0) + 1 }))
   }
+
+  useAgentVerbs(engine, sound.name)
 
   useEffect(() => {
     labApi.stories = () => STORIES.map(({ id, name }) => ({ id, name }))

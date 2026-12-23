@@ -39,134 +39,83 @@ when it looks right.
 The app's **agent** button, in the sidebar's masthead, copies a prompt that
 starts the agent from the look on screen.
 
-The agent has four ways to drive the tab:
+The agent has four ways to drive the tab. The desktop app's MCP tools carry the
+board's verbs under the same names, such as `videoskillet_find` and
+`videoskillet_measure`.
 
-- **The engine.** `window.vf` is the live engine, and two methods cover most
-  work:
-
-  ```js
-  window.vf.applyControls({ bGain: 1, bGenlock: 1, bKey: 1, bKeyHueDeg: 241 })
-  window.vf.getControls()
-  ```
-
-  `applyControls` takes any subset of control keys and leaves the others where
-  they are. A value out of range clamps to the slider's range, and a key the app
-  does not have is left out. It returns `{applied, clamped, rejected, unknown}`,
-  so the agent can tell which values were applied.
-
-- **A whole board.** `window.vfBoard` applies and reads the board in one call:
+- **The board.** `window.vfBoard` finds, sets, routes, checks and undoes.
+  `help()` describes every verb, so an agent can start there:
 
   ```js
-  window.vfBoard.apply('#preset=vhs&set=noiseIre:9&mod=')
-  window.vfBoard.read()
+  vfBoard.help()
+  vfBoard.find('tape tear')
+  vfBoard.set({ noiseIre: 3, colorUnderMix: 1, tbStickNs: 1500 })
+  vfBoard.route({ tbStickNs: { source: 'hit', depth: 0.5 } })
+  vfBoard.sound('video')
+  await vfBoard.measure(5)
+  vfBoard.undo()
   ```
 
-  `apply` takes a link, a bare query such as `preset=vhs&set=noiseIre:9`, or a
-  whole board text, and lands the sources, the controls and the modulation bay
-  in one step that `ctrl+z` undoes. Every control the link does not name goes
-  back to stock, and a link with no `mod=` stops all motion. It returns
-  `{unknown, damaged}`: the `set=` keys that are not controls, and whether a
-  packed `p=` look failed its check. `read` returns the board as text.
-  `window.vfBoard.demos()` lists the gallery's demos as `{name, says, link}`,
-  and `apply(link)` lands one, sources included. `window.vfBoard.controls()`
-  lists every control as `{key, label, min, max, step}`, the range its slider
-  covers.
+  Every verb that changes the board returns `problems`, a sentence for each
+  thing that did not land, with the nearest valid choice:
 
-- **The lab.** On a lab page, `window.vfLab` opens and plays the experiments,
-  beside the same `window.vf` engine:
+  ```
+  No control "trackingError". Nearest: trackAmt, srcNoiseLine, cfbClockPct.
+  fbZoom does nothing until mix above 0 (fbMix: 0.5).
+  No source "kick". For that, use "hit". Sources are sine, triangle, …
+  ```
+
+  `state()` returns the preset, the sources, every control off stock, every
+  routing running, the sound and the link as JSON. `measure(seconds)` says
+  whether the picture is black, grey, still or moving, and how many of the kicks
+  moved it. It judges a beat only above 20 frames a second, and it cannot tell a
+  good picture from a bad one, so an agent still looks at a frame.
+
+  `apply(link)` lands a whole board in one step that `ctrl+z` undoes:
 
   ```js
-  window.vfLab.help()
-  window.vfLab.apply('#story=pinmatrix')
-  window.vfLab.pins.set(['walk-camera', 'chaos-turn', 'env-gain'])
-  window.vfLab.pins.rate('walk', 1.5)
+  vfBoard.apply('#preset=vhs&set=noiseIre:9&mod=')
   ```
 
-  `stories()` lists the experiments, `read()` returns the address of what is on
-  screen, and `apply(link)` opens a link. `show(url)` puts a video from a link
-  on the set, as `vurl=` in the address does. `watch()` returns the clip's
-  brightness and motion, the seconds since it last cut, and the sound's level
-  and beat, so a script can react to the picture. `hit(name)` knocks the set
-  once and lets it settle, on any experiment, and `hits()` lists the names. A
-  link without `story=` changes only the settings it names. While the pin matrix
-  is open, `vfLab.pins` changes its pins, rates and depth without reopening the
-  board, and `describe()` lists the pin names it takes, and `pins.auto(true)`
-  lets the board play by itself, as **Play by itself** does. `pins.patches()`
-  lists boards of pins that go in together, and `pins.patch('overload')` puts
-  one in, as the **Patch** line and the keys 1 to 9 do. A patch with the kick in
-  it follows the beat, and it starts the Fast techno loop when no sound is
-  playing. A patch such as `zebra` also carries a rig: settings that go on over
-  the board's own and stay until another patch goes in or every pin is pulled.
-  `describe().rig` names the patch whose rig is on, and `rig=zebra` in a link
-  opens on it. A Ring pin waits for `strike()`, as an Envelope pin does.
-  `pins.rewind('kick', 2)` jumps the picture two sixteenths back on every kick
-  of a loop played from its score and plays on from there, while the clip and
-  the sound run on. The voice is `kick`, `backbeat` or `hat`, `{ repeats: 4 }`
-  plays the stretch four times, `{ reverse: true }` plays it backwards, and
-  `rewind(null)` turns it off. The pin matrix also plays from a MIDI controller
-  after you press **Connect MIDI**. Pads from C2 toggle the pins, a source at a
-  time and then the next knob, CC 0 to 3 set the first four rates, and CC 4 sets
-  the depth.
+  It takes a link, a bare query or a whole board text. Every control the link
+  does not name goes back to stock, and a link with no `mod=` stops all motion.
+  `demos()` lists the gallery's boards with a link each.
 
-  The pin matrix lists every routing running on the engine, one to a row, with a
-  meter that follows it. A routing you add with `vf.setModSlots` gets a row too:
+- **The lab.** On a lab page, `window.vfLab` has the same `find`, `state`,
+  `set`, `route`, `measure` and `undo`, and each returns a promise. It also
+  opens the experiments and plays songs:
 
   ```js
-  window.vf.setModSlots([
-    ...window.vf.getModSlots(),
-    {
-      id: 1,
-      target: 'tintDeg',
-      source: 'sine',
-      rateHz: 1,
-      depth: 0.1,
-      min: -180,
-      max: 180,
-    },
-  ])
+  vfLab.help()
+  vfLab.apply('#story=pinmatrix')
+  vfLab.pins.patch('tearing')
+  await vfLab.measure(5)
+  vfLab.pins.set(['kick-tear', 'walk-camera'])
+  await vfLab.route({ hvSagUs: { source: 'hit', depth: 0.3 } })
   ```
 
-  Give each of yours an id under 1000 of its own. They stay in while pins change
-  and travel in the page's link. They come out when a patch goes in, on **Pull
-  all pins**, on their row's **Pull**, or when you write the list without them.
-  A pin you leave out of the list comes off the board.
+  `help()` covers every verb, including `hit(name)` for a one-shot knock,
+  `steps` for writing a drum pattern, and `play(url, score)` for a song whose
+  score drives the picture. The pin matrix lists every routing running on the
+  engine with a meter beside it, a script's own included.
 
-  `vfLab.steps` writes the Steps loop on any experiment: a bar of sixteenths for
-  each of kick, clap, hat and acid, repeated for four bars at 136 BPM.
-  `steps.set('kick', [1, 4, 7, 11, 13])` sets a voice's bar, with steps counted
-  from 1, `steps.toggle('clap', 5)` flips one step, and `describe()`, `reset()`
-  and `play()` do what they say. A change is heard about a step later. The kick
-  strikes the picture as the lab's own loops do, the clap is the backbeat that
-  strikes the Envelope and Ring pins, the hats strike the Hat pins, and each
-  acid note sets the Note pins to its pitch and holds it until the next note.
-  `pins.patch('burst')` plays the Song, a 20-bar loop at 136 BPM with an intro,
-  a build, a drop, a break and a second drop, and its board moves on with the
-  song's bars. The intro and the build bloom a camera loop blue and magenta, the
-  first drop grains the picture through a keyed colour loop, and the second drop
-  tears it through a decoder box whose timing slips on each kick. Every kick
-  punches the picture in. `pins.describe().scene` names the board that is in,
-  and a pin changed by hand stops the boards from moving on.
-
-  `vfLab.play(url, score)` plays a real song from a link and plays the picture
-  from the song's score, as the lab plays its own loops. The score is
-  `{ bpm, start, steps, kick, backbeat, hat, notes }`: `start` is the second the
-  song's first sixteenth falls on, `steps` is its length in sixteenths, and
-  `kick`, `backbeat` and `hat` list the sixteenths, counted from 0, on which
-  each voice plays. `notes` gives each sixteenth's note in semitones, or null. A
-  score with no backbeat takes the offbeat hats. `vfLab.play(url)` with no score
-  works one out from the sound in about five seconds and resolves to it, so a
-  script can plan the picture from the song's bars. It resolves to `null` for a
-  song with no steady beat, which plays from the engine's live detector instead.
-  A song dropped on the page or picked in the app is scored the same way.
+  `vfLab.play(url)` works a song's score out from its sound in about five
+  seconds and resolves to it, so a script can plan the picture from the song's
+  bars. It resolves to `null` for a song with no steady beat, and it throws when
+  the link has no sound the page can read.
   `vfLab.apply('#story=audioglitch&patch=song')` plays the whole set from the
-  song's parts: each kick knocks the picture or clears a loop that has grown
-  over it, a clap in a break throws the picture round a magnet, a build grows
-  stripes until the kick comes back, and the look changes every eight bars.
-  `pins.patch('slant')` puts the tune on horizontal hold, so the picture shears
-  to a new angle on every note, and `pins.patch('melody')` puts it on the tint.
-  A patch with a Hat or Note pin starts the Steps loop when no sound is playing.
-  The pin matrix shows the pattern as a grid, and `beat=` in the address carries
-  it.
+  song's parts. `pins.patch('burst')` plays a 20-bar loop whose board changes
+  with its intro, build, drops and break.
+
+  The pin matrix also plays from a MIDI controller after you press **Connect
+  MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
+  knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.
+
+- **The engine.** `window.vf` is the engine under both.
+  `vf.applyControls({...})` and `vf.getControls()` write and read controls
+  directly, and `ctrl+z` does not undo those writes. In the app, a routing
+  written with `vf.setModSlots` lasts until the next change to the bay, so use
+  `vfBoard.route`.
 
 - **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
   control's name and a value in one line, such as `head switch 9` or `noise 12`,
@@ -176,8 +125,8 @@ The agent has four ways to drive the tab:
 ### Scripted runs
 
 A coding agent with a shell can also launch its own browser with Playwright or
-Puppeteer and call `window.vf` the same way. Use this for batch work, such as
-rendering a still for each of twenty looks:
+Puppeteer and call `window.vfBoard` the same way. Use this for batch work, such
+as rendering a still for each of twenty looks:
 
 ```
 node scripts/shot.mjs 'http://localhost:5199/app/#preset=vhs&set=headSwitchShiftUs:9' out.png 6000
@@ -192,9 +141,9 @@ harness; `scripts/shot.mjs` launches it with the right prefs.
 The picture is a `<canvas>`, so a screenshot shows what a fault looks like and
 never what a control is set to. Read state as text:
 
+- `vfBoard.state()` returns the board as JSON, and `vfBoard.read()` as the text
+  the sidebar shows. In the lab, `vfLab.state()` does the same.
 - `window.vf.getControls()` returns every control's value.
-- `window.vfBoard.read()` returns the board as text, the same block the sidebar
-  shows.
 - The **board as text** section of the sidebar lists the look, both sources,
   every control off stock with its key, reading and stock value, every
   modulation routing, and the link. A link or a board pasted into the box under
@@ -219,9 +168,11 @@ key, its range and the fault it models. Both are generated from
 - **A backgrounded or minimized tab draws about one frame a second.** It still
   reports `visible`, so a screenshot of it is seconds stale. Keep the tab in
   front, or step frames with `window.vf.step()`.
-- **`#set=` ignores an unrecognized key** and reports no error. Read the address
-  bar or `getControls()` back after writing, or apply the link with
-  `window.vfBoard.apply`, which returns the keys it left out as `unknown`.
+- **A link opened in the address bar drops what it does not recognize** and
+  reports no error. Apply it with `vfBoard.apply`, which lists what it dropped
+  under `problems`.
+- **A clip that is missing or unreadable leaves the last picture up.**
+  `vfBoard.state().problems` names it.
 - **A feedback look opens black without `#snow`.** The loop needs something to
   amplify, and `#snow` seeds it with a burst of noise.
 - **A hash-only change does not reload the page.** The app notices and reloads

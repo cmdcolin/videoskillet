@@ -4,7 +4,10 @@ import { ALL_SLIDERS } from './controls'
 import { readingOf } from './format'
 import { groupOf } from './placement'
 
-import type { Controls } from '../core/controls'
+import type { FoundPreset } from '../agent/link'
+import type { PictureReading } from '../agent/picture'
+import type { FoundControl, Running } from '../agent/verbs'
+import type { Controls, ControlWrite } from '../core/controls'
 
 // The whole board in one block of labelled text: what look is up, what is on
 // each deck, every control sitting off stock with its reading and its stock
@@ -54,11 +57,53 @@ export interface BoardApplied {
   damaged: boolean
 }
 
-// The board for a script in the page: `window.vfBoard.apply(link)` lands a whole
-// board in one undoable step, `read()` is the board text, and `demos()` lists
-// the gallery's boards with a link each for `apply`.
+// The board on screen as plain JSON, for a script to branch on.
+export interface BoardState {
+  // The preset on the board, or the last one it was built from when `edited`.
+  preset: string | null
+  edited: boolean
+  sources: Record<
+    'a' | 'b',
+    { mode: string; name: string; playing: boolean | null }
+  >
+  // Every control off stock.
+  controls: Partial<Controls>
+  // Every routing the engine is running, a script's own included.
+  motion: Running[]
+  sound: BoardSound
+  canUndo: boolean
+  problems: string[]
+  link: string
+}
+
+export interface BoardSound {
+  input: string
+  level: number
+  hit: number
+}
+
+// The board for a script in the page, as `window.vfBoard`. `help()` says what
+// each verb does. `problems` holds a sentence for each part of a request that
+// did not land.
 export interface BoardApi {
-  apply: (text: string) => BoardApplied
+  help: () => string
+  find: (
+    words: string,
+    limit?: number,
+  ) => { controls: FoundControl[]; presets: FoundPreset[] }
+  state: () => BoardState
+  measure: (seconds?: number) => Promise<PictureReading>
+  apply: (text: string) => BoardApplied & { problems: string[] }
+  set: (patch: Readonly<Record<string, number | string>>) => ControlWrite & {
+    problems: string[]
+  }
+  route: (
+    patch: Readonly<
+      Record<string, { source: string; rateHz?: number; depth?: number } | null>
+    >,
+  ) => { motion: Running[]; problems: string[] }
+  sound: (input: 'video' | 'off') => BoardSound
+  undo: () => { undone: boolean; state: BoardState }
   read: () => string
   demos: () => { name: string; says: string; link: string }[]
   controls: () => ControlRange[]

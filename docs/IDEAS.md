@@ -926,39 +926,22 @@ Words considered and set aside: **patch** already means signal routing here;
 **snapshot** fits a stored state and not the live one; **scene** suggests the
 picture's content; **E-MEM**, the vision-mixer term, is too obscure.
 
-## Agent interface: an eval before anything more
+## Agent interface: the eval is still missing
 
 `AgentDialog` and [`AI-USAGE.md`](AI-USAGE.md) send a coding agent to
-`window.vf.applyControls` for single controls and to `window.vfBoard` for a
-whole board. `vfBoard.apply` takes a link or a board text, lands it in one step
-that ctrl+z undoes, and reports what it left out. The sibling repo
-`~/src/jbrowse-components` gives agents a facade, `window.jb`
-(`packages/app-core/src/JbApi/`), with evals in `scripts/agent-evals/`. A facade
-that wraps the whole engine was set aside for two reasons:
+`window.vfBoard`, which finds, sets, routes, measures and undoes, and to
+`window.vfLab`, which has the same verbs on a lab page (`src/agent/`). They were
+built from one session of driving the app by its own guide, and the agent that
+drove it wrote the fixes. No eval has shown that another agent does better with
+them.
 
-- **`window.vf` is replaced on every device-loss rebuild and hot update**
-  (`useEngine.ts`, `cam/useCamEngine.ts`), which matters only to code that holds
-  a reference across a rebuild. A browsing agent evaluates `window.vf.…` afresh
-  on each call and always reaches the live engine.
-- **It is the concrete `Engine`**, typed as unstable. That is a documentation
-  problem, and a second global does not change it.
+`measure()` reads the tube face back while it runs and never calls `step()`,
+which draws past the frame lock and reports a healthy picture over a frozen tab.
+It does not report the freeze, device-loss, hang and GPU-error callbacks, or the
+PLL, AGC and sync-separator lock that `timingBuf` holds.
 
-What the agent surface still lacks, all of which needs the app layer:
-
-- **Undo for `applyControls`.** `vfBoard.apply` is one ctrl+z step. An engine
-  write through `window.vf.applyControls` is probably not one, because the walk
-  banks the app's own gestures (`beginHand`, `landCard` in
-  `ControlsContext.ts`). Unverified.
-- **Discovery.** There is no `find` or `describe`; an agent reads
-  `llms-full.txt`. `find` would reuse `score()` from `paletteQuery.ts`.
-- **Health.** There is no single call that says the picture is advancing. It
-  would watch `frameNo()` advance and report the freeze, device-loss, hang and
-  GPU-error callbacks, and never call `step()`, which draws past the frame lock
-  and reports a healthy picture over a frozen tab. `timingBuf` holds the PLL,
-  AGC and sync-separator lock.
-
-**The eval comes first**, built on `scripts/agentreel.mjs`, which already runs a
-real `claude` against a Chrome it launched and has a stop condition. It lacks a
+**The eval** would build on `scripts/agentreel.mjs`, which already runs a real
+`claude` against a Chrome it launched and has a stop condition. It lacks a
 grader.
 
 - Tasks are graded on control values and receiver state after the session, and
@@ -974,13 +957,10 @@ grader.
   (`scripts/render/take.ts`, `openStage`) and checks only that the frame is not
   black and not frozen.
 
-Undo, discovery and health get built when the eval shows agents failing for want
-of them, as methods on `window.vf` or as a facade if they cannot live on the
-engine. Also left out until then:
+Left out until the eval shows a need:
 
-- A pixel `capture()` with statistics. Claude in Chrome has a screenshot tool,
-  its JS tool returns text so a PNG arrives as base64, and counting dropouts
-  from pixels detects the artifact where the repo models the mechanism.
+- A pixel `capture()`. Claude in Chrome has a screenshot tool, and its JS tool
+  returns text, so a PNG arrives as base64.
 - CLI `--frame=N out.png` and `controls --json`. `llms-full.txt` lists every
   key, and `videoskillet in out -` already writes raw frames to a pipe.
 

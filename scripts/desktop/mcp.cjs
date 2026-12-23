@@ -55,12 +55,13 @@ const call = async (verb, args = {}) => {
   )
 }
 
-const INSTRUCTIONS = `These tools drive videoskillet, a real-time NTSC signal-path simulator, running as a desktop app. A board is the whole look: sources, every control, and the modulation bay.
-- Look before and after a change with videoskillet_snapshot; the picture is what matters.
-- videoskillet_read_board describes the board as text, including a link that rebuilds it.
-- videoskillet_set_controls changes some controls and leaves the rest; videoskillet_list_controls gives each key, its range and its value now.
-- videoskillet_apply_board lands a whole board from a link such as '#preset=vhs&set=noiseIre:9&mod=', a bare query, or a board text. Controls the link does not name go back to stock. videoskillet_list_demos gives curated boards to start from.
-- videoskillet_run_js evaluates JavaScript in the app's page for anything else: window.vf is the engine, window.vfBoard the board, and on a lab page window.vfLab (call window.vfLab.help()). The guide for agents is https://videoskillet.com/guide/ai-usage/.`
+const INSTRUCTIONS = `These tools drive videoskillet, a real-time NTSC signal-path simulator, running as a desktop app. A board is the whole look: sources, every control, and the routings that move them.
+- Start with videoskillet_state, and videoskillet_find to turn plain words into controls and presets.
+- videoskillet_set_controls and videoskillet_route change some of the board; videoskillet_apply_board lands a whole one from a link such as '#preset=vhs&set=noiseIre:9&mod=tbStickNs:hit:1:0.5'. videoskillet_undo takes back the last of these. Read \`problems\` in each answer: it names what did not land and the nearest valid choice.
+- videoskillet_measure says whether the picture is black, grey, still or moving, and whether it follows the beat. videoskillet_snapshot shows it. Look at a snapshot before calling a picture done.
+- videoskillet_run_js reaches everything else: window.vfBoard.help() lists the board's verbs, and window.vfLab.help() the lab's. The guide for agents is https://videoskillet.com/guide/ai/.`
+
+const text = value => [{ type: 'text', text: JSON.stringify(value) }]
 
 const TOOLS = [
   {
@@ -81,6 +82,57 @@ const TOOLS = [
     },
   },
   {
+    name: 'videoskillet_state',
+    description:
+      'The board now as JSON: preset, sources, every control off stock, every routing running, the sound, problems such as a clip that did not load, and the link that rebuilds it.',
+    inputSchema: { type: 'object', properties: {} },
+    run: async () => text(await call('state')),
+  },
+  {
+    name: 'videoskillet_find',
+    description:
+      'Search the controls and presets by plain words, such as "tape tear" or "picture rolls". Returns each control with its key, range, value and what it waits for, and each preset with its link.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        words: { type: 'string' },
+        limit: { type: 'number', description: 'Most of each, default 6.' },
+      },
+      required: ['words'],
+    },
+    run: async args => text(await call('find', args)),
+  },
+  {
+    name: 'videoskillet_route',
+    description:
+      'Drive controls from a source: {"tbStickNs": {"source": "hit", "depth": 0.5}}, or null to pull one. hit follows each kick, level the loudness; sine, triangle, walk, smooth, hold and lorenz run at rateHz. Depth is a share of the slider, 0 to 1. The rest of the board stays.',
+    inputSchema: {
+      type: 'object',
+      properties: { routings: { type: 'object' } },
+      required: ['routings'],
+    },
+    run: async args => text(await call('route', args)),
+  },
+  {
+    name: 'videoskillet_undo',
+    description:
+      'Take back the last change to the board, and return the board it left.',
+    inputSchema: { type: 'object', properties: {} },
+    run: async () => text(await call('undo')),
+  },
+  {
+    name: 'videoskillet_measure',
+    description:
+      'Watch the picture for some seconds and say in numbers and a sentence whether it is black, grey, still or moving, and how many of the kicks moved it. Give a beat at least 4 seconds.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        seconds: { type: 'number', description: 'Up to 15, default 3.' },
+      },
+    },
+    run: async args => text(await call('measure', args)),
+  },
+  {
     name: 'videoskillet_read_board',
     description:
       'The board as text: the preset, the sources, every control moved from stock, the motion, and a link that rebuilds it.',
@@ -90,7 +142,7 @@ const TOOLS = [
   {
     name: 'videoskillet_apply_board',
     description:
-      'Land a whole board in one undoable step, from a link, a bare query or a board text. Returns the keys it did not know.',
+      'Land a whole board in one undoable step, from a link, a bare query or a board text. Returns the problems: what it did not know, and the nearest valid choice.',
     inputSchema: {
       type: 'object',
       properties: { link: { type: 'string' } },
@@ -103,11 +155,14 @@ const TOOLS = [
   {
     name: 'videoskillet_set_controls',
     description:
-      'Set some controls by key, such as {"noiseIre": 9}. Values clamp to the range; the rest of the board stays. Returns what was applied, clamped and rejected.',
+      'Set some controls by key, such as {"noiseIre": 9}. Values clamp to the range; the rest of the board stays. Returns what was applied, clamped and rejected, and problems, which also names a control that waits for another.',
     inputSchema: {
       type: 'object',
       properties: {
-        controls: { type: 'object', additionalProperties: { type: 'number' } },
+        controls: {
+          type: 'object',
+          additionalProperties: { type: ['number', 'string'] },
+        },
       },
       required: ['controls'],
     },
