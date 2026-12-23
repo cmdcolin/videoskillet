@@ -206,35 +206,24 @@
         },
         {
           name: 'static shock',
-          sway: { staticVolts: 0.3, staticHoldS: 0.25 },
           says: 'Each kick charges the film until sparks jump off the outlines of the picture and branch across it.',
           patch: { ...BOXED_SET },
           mod: [wobble(1, 'staticVolts', 'hit', 1, 1, [0, 1])],
         },
         {
           name: 'film burn',
-          sway: { filmBurn: 0.6, filmBurnLipS: 0.26 },
           says: 'Each kick stops the film in the gate, and the lamp burns through it to another print with other colours.',
           patch: { ...BOXED_SET },
           mod: [wobble(1, 'filmBurn', 'hit', 1, 1, [0, 1])],
         },
         {
-          name: 'liquid light',
-          sway: { liquidStir: 0.35, liquidUnwindS: 0.25 },
-          says: 'The picture is coloured liquid in a dish. Each kick stirs it, and it runs back to a whole picture.',
-          patch: { ...BOXED_SET },
-          mod: [wobble(1, 'liquidStir', 'hit', 1, 1, [0, 1])],
-        },
-        {
           name: 'melting film',
-          sway: { meltHeat: 0.2, meltSetS: 0.1 },
           says: 'Each kick heats the film until the picture runs down in strings.',
           patch: { ...BOXED_SET },
           mod: [wobble(1, 'meltHeat', 'hit', 1, 1, [0, 1])],
         },
         {
           name: 'photocopier',
-          sway: { copyLamp: 0.7, copySweepS: 0.4, copyInkS: 0.6 },
           says: 'Each kick sends a photocopier’s lamp down the picture, and every line stays as the lamp found it, printed in one ink.',
           patch: { ...BOXED_SET },
           mod: [wobble(1, 'copyLamp', 'hit', 1, 1, [0, 1])],
@@ -536,6 +525,7 @@
         says.textContent = patch.says
         fixButton.hidden = !patch.fix
         fixButton.textContent = patch.fix?.name ?? ''
+        wobbleButton.hidden = !patch.sway
         if (patch.second) {
           second ??= play(SECOND_FILM)
           engine.setVideoSourceB(second)

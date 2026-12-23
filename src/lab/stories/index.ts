@@ -209,7 +209,6 @@ export const STORIES: readonly Story[] = [
       'oil*',
       'static*',
       'filmBurn*',
-      'liquid*',
       'melt*',
       'copy*',
       'deckAfterMixer',

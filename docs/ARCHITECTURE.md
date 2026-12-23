@@ -113,7 +113,7 @@ without a seek on the `<video>`, whose cost is a decode from the previous
 keyframe (`scripts/loopseek.mjs`). The ring keeps recording the live picture
 under a rewind, and the clip and its sound run on.
 
-Seven boxes on input A work on the picture before it is encoded (`boxesOnA` in
+Six boxes on input A work on the picture before it is encoded (`boxesOnA` in
 `pipeline.ts`), so the tape and the set damage what they add. Each is made the
 first time its control is turned up, and compose goes back to the slot once the
 box has nothing left to show. `boxkit.ts` holds what they share on the GPU, and
@@ -138,11 +138,9 @@ moment of a kick in a control, for the boxes that start something on one.
 - `filmburn.ts` is film burning in the gate. Each cell of the film counts down
   from the step it caught and holds the number of the print it is burning
   through to, so one burn can run into the one before it.
-- `liquid.ts` stirs the picture as liquid in a dish. Each cell holds the way
-  back to where its liquid started, so the picture keeps its detail however far
-  it is carried, and shrinking that way to nothing unwinds the swirls.
-- `melt.ts` runs the film down the picture, with the same way back kept for each
-  column.
+- `melt.ts` runs the film down the picture in strings. Each cell holds how far
+  above it the film now over it started, so the picture keeps its detail however
+  far it runs.
 - `copier.ts` is a photocopier. Each line reads the frame ring at the moment the
   lamp passed it.
 

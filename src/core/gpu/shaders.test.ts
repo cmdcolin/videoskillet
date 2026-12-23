@@ -47,9 +47,6 @@ import lineAnalyze from './shaders/line_analyze.wgsl?raw'
 import lineLoop from './shaders/line_loop.wgsl?raw'
 import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
-import liquidCarry from './shaders/liquid_carry.wgsl?raw'
-import liquidFace from './shaders/liquid_face.wgsl?raw'
-import liquidFlow from './shaders/liquid_flow.wgsl?raw'
 import meltFace from './shaders/melt_face.wgsl?raw'
 import meltRun from './shaders/melt_run.wgsl?raw'
 import misfire from './shaders/misfire.wgsl?raw'
@@ -90,9 +87,6 @@ const SHADERS: Record<string, string> = {
   burn_face: BOX_LIB + burnFace,
   burn_film: BOX_LIB + burnFilm,
   copier: BOX_LIB + copier,
-  liquid_carry: BOX_LIB + liquidCarry,
-  liquid_face: BOX_LIB + liquidFace,
-  liquid_flow: BOX_LIB + liquidFlow,
   melt_face: BOX_LIB + meltFace,
   melt_run: BOX_LIB + meltRun,
   buzz_tap: buzzTap,

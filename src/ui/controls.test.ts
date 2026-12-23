@@ -166,7 +166,6 @@ describe('control tables', () => {
       'Static',
       'Film burn',
       'Melt',
-      'Liquid',
       'Copier',
     ]
     const shape = (name: string) =>

@@ -1221,58 +1221,12 @@ export const GROUPS: Group[] = [
     ],
   },
   {
-    name: 'Liquid',
-    place: 'Source A',
-    sliders: [
-      {
-        key: 'liquidStir',
-        id: 456,
-        label: 'liquid stir',
-        min: 0,
-        max: 1,
-        step: 0.01,
-        unit: '',
-        help: 'Turns the picture into coloured liquid in a dish and stirs it, like a liquid light show. The liquid turns round the light and dark parts of the picture, and runs back along the same paths when the stirring stops.',
-      },
-      {
-        key: 'liquidSwirlPx',
-        id: 457,
-        label: 'swirl size',
-        min: 20,
-        max: 300,
-        step: 1,
-        unit: 'px',
-        help: 'How wide the swirls are.',
-      },
-      {
-        key: 'liquidDyes',
-        id: 458,
-        label: 'liquid colour split',
-        min: 0,
-        max: 0.8,
-        step: 0.01,
-        unit: '',
-        help: 'How far apart the red, green and blue of the picture are carried.',
-      },
-      {
-        key: 'liquidUnwindS',
-        id: 459,
-        label: 'liquid runs back in',
-        min: 0.02,
-        max: 1,
-        step: 0.01,
-        unit: 's',
-        help: 'How long the liquid takes to run back to a whole picture.',
-      },
-    ],
-  },
-  {
     name: 'Copier',
     place: 'Source A',
     sliders: [
       {
         key: 'copyLamp',
-        id: 460,
+        id: 456,
         label: 'copier',
         min: 0,
         max: 1,
@@ -1282,7 +1236,7 @@ export const GROUPS: Group[] = [
       },
       {
         key: 'copySweepS',
-        id: 461,
+        id: 457,
         label: 'copier sweep',
         min: 0.05,
         max: 2,
@@ -1292,7 +1246,7 @@ export const GROUPS: Group[] = [
       },
       {
         key: 'copyInkS',
-        id: 462,
+        id: 458,
         label: 'ink lasts',
         min: 0.05,
         max: 2,
@@ -1302,7 +1256,7 @@ export const GROUPS: Group[] = [
       },
       {
         key: 'copyHueDeg',
-        id: 463,
+        id: 459,
         label: 'ink step',
         min: 0,
         max: 180,
@@ -1312,7 +1266,7 @@ export const GROUPS: Group[] = [
       },
       {
         key: 'copyGrain',
-        id: 464,
+        id: 460,
         label: 'toner grain',
         min: 0,
         max: 2,
@@ -5782,12 +5736,6 @@ const meltHot: SliderNeed = {
   fix: 0.6,
   hint: 'melt above 0',
 }
-const liquidStirred: SliderNeed = {
-  key: 'liquidStir',
-  ok: above0,
-  fix: 0.6,
-  hint: 'liquid stir above 0',
-}
 const copierOn: SliderNeed = {
   key: 'copyLamp',
   ok: above0,
@@ -6028,9 +5976,6 @@ export const NEEDS: Partial<Record<ControlKey, SliderNeed>> = {
   meltStringPx: meltHot,
   meltDyes: meltHot,
   meltSetS: meltHot,
-  liquidSwirlPx: liquidStirred,
-  liquidDyes: liquidStirred,
-  liquidUnwindS: liquidStirred,
   copySweepS: copierOn,
   copyInkS: copierOn,
   copyHueDeg: copierOn,

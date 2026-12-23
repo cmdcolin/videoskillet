@@ -352,24 +352,6 @@ meltSetS  (melt sets in)
   0.02..1 step 0.01 s  default 0.04
   How long the film takes to draw back up once the heat is off.
 
-## Liquid
-
-liquidStir  (liquid stir)
-  0..1 step 0.01  default 0
-  Turns the picture into coloured liquid in a dish and stirs it, like a liquid light show. The liquid turns round the light and dark parts of the picture, and runs back along the same paths when the stirring stops.
-
-liquidSwirlPx  (swirl size)
-  20..300 step 1 px  default 85
-  How wide the swirls are.
-
-liquidDyes  (liquid colour split)
-  0..0.8 step 0.01  default 0.3
-  How far apart the red, green and blue of the picture are carried.
-
-liquidUnwindS  (liquid runs back in)
-  0.02..1 step 0.01 s  default 0.05
-  How long the liquid takes to run back to a whole picture.
-
 ## Copier
 
 copyLamp  (copier)

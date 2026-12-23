@@ -44,8 +44,9 @@ interface Patch {
   x: Knob
   y: Knob
   // The settings that leave the raw sound running through the picture between
-  // kicks. The kick still lands on top.
-  sway: Partial<Controls>
+  // kicks. The kick still lands on top. A patch that starts something on the
+  // kick has none, since left on it loses the beat.
+  sway?: Partial<Controls>
   fix?: { name: string; patch: Look['patch'] }
   // The patch switches to deck B, so an empty deck B gets a station.
   second?: boolean
@@ -225,7 +226,6 @@ const PATCHES: readonly Patch[] = [
       patch: { ...BOXED_SET },
       mod: [wobble(1, 'staticVolts', 'hit', 1, 1, [0, 1])],
     },
-    sway: { staticVolts: 0.3, staticHoldS: 0.25 },
     x: {
       key: 'staticVolts',
       slot: 1,
@@ -253,7 +253,6 @@ const PATCHES: readonly Patch[] = [
       patch: { ...BOXED_SET },
       mod: [wobble(1, 'filmBurn', 'hit', 1, 1, [0, 1])],
     },
-    sway: { filmBurn: 0.6, filmBurnLipS: 0.26 },
     x: {
       key: 'filmBurnSpeed',
       low: 'slow burn',
@@ -272,34 +271,6 @@ const PATCHES: readonly Patch[] = [
     },
   },
   {
-    // The picture is liquid in a dish. Each kick stirs it round its own light
-    // and dark parts, and it runs back to a whole picture.
-    slug: 'liquid',
-    name: 'liquid light',
-    look: {
-      patch: { ...BOXED_SET },
-      mod: [wobble(1, 'liquidStir', 'hit', 1, 1, [0, 1])],
-    },
-    sway: { liquidStir: 0.35, liquidUnwindS: 0.25 },
-    x: {
-      key: 'liquidStir',
-      slot: 1,
-      low: 'kick ignored',
-      high: 'kick stirs',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    y: {
-      key: 'liquidUnwindS',
-      low: 'springs back',
-      high: 'stays marbled',
-      min: 0.02,
-      max: 0.4,
-      step: 0.01,
-    },
-  },
-  {
     // Each kick heats the film until the picture runs down in strings.
     slug: 'melt',
     name: 'melting film',
@@ -307,7 +278,6 @@ const PATCHES: readonly Patch[] = [
       patch: { ...BOXED_SET },
       mod: [wobble(1, 'meltHeat', 'hit', 1, 1, [0, 1])],
     },
-    sway: { meltHeat: 0.2, meltSetS: 0.1 },
     x: {
       key: 'meltHeat',
       slot: 1,
@@ -335,7 +305,6 @@ const PATCHES: readonly Patch[] = [
       patch: { ...BOXED_SET },
       mod: [wobble(1, 'copyLamp', 'hit', 1, 1, [0, 1])],
     },
-    sway: { copyLamp: 0.7, copySweepS: 0.4, copyInkS: 0.6 },
     x: {
       key: 'copyInkS',
       low: 'ink fades',
@@ -924,8 +893,11 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
     const board = engine.getControls()
     return patch.fix !== undefined && holds(board, patch.fix.patch)
   })
-  const [swaying, setSwaying] = useHashState('wobble', flagCodec, false, () =>
-    holds(engine.getControls(), patch.sway),
+  const [swaying, setSwaying] = useHashState(
+    'wobble',
+    flagCodec,
+    false,
+    () => patch.sway !== undefined && holds(engine.getControls(), patch.sway),
   )
   const fix = whole ? undefined : patch.fix
   const home = rest(patch)
@@ -1001,7 +973,7 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
             }}
           />
         ) : null}
-        {whole ? null : (
+        {whole || patch.sway === undefined ? null : (
           <ToggleButton
             label="Wobble all the time"
             pressed={swaying}

@@ -74,11 +74,6 @@ export const DEFAULT_CONTROLS = {
   filmBurnSpeed: 1, // how fast the burn runs
   filmBurnLipS: 0.15, // how long a point takes to burn through
   filmBurnPrintDeg: 119, // how far round the wheel the colours of the next print are
-  // input A as liquid in a dish, stirred
-  liquidStir: 0, // the hand on the glass: 0 lets go and the liquid runs back
-  liquidSwirlPx: 85, // how wide the liquid's own swirls are
-  liquidDyes: 0.3, // how far apart the dyes are carried
-  liquidUnwindS: 0.05, // how long the liquid takes to run back
   // input A's film melting, so it runs down the picture in strings
   meltHeat: 0, // the lamp: 0 the film is set
   meltStringPx: 14, // how wide a string is

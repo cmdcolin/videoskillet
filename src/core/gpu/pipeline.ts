@@ -76,7 +76,6 @@ import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
 import { FrameRing } from './framering'
 import { FrameStore } from './framestore'
-import { Liquid } from './liquid'
 import { FilmMelt } from './melt'
 import { OilFilm } from './oilfilm'
 import { buildOsdRom } from './osdfont'
@@ -727,7 +726,6 @@ export class Engine implements EngineApi {
   private subject: SubjectKey | null = null
   private burst: ColourBurst | null = null
   private burnt: FilmBurn | null = null
-  private liquid: Liquid | null = null
   private filmMelt: FilmMelt | null = null
   private staticArc: StaticArc | null = null
   private copier: Copier | null = null
@@ -2173,8 +2171,6 @@ export class Engine implements EngineApi {
     this.burst = null
     this.burnt?.destroy()
     this.burnt = null
-    this.liquid?.destroy()
-    this.liquid = null
     this.filmMelt?.destroy()
     this.filmMelt = null
     this.staticArc?.destroy()
@@ -3578,7 +3574,6 @@ export class Engine implements EngineApi {
     if (c.burstLoop > 0 || c.copyLamp > 0) this.armRewind()
     if (c.burstLoop > 0) this.burst ??= new ColourBurst(device, samp)
     if (c.filmBurn > 0) this.burnt ??= new FilmBurn(device, samp)
-    if (c.liquidStir > 0) this.liquid ??= new Liquid(device, samp)
     if (c.meltHeat > 0) this.filmMelt ??= new FilmMelt(device, samp)
     if (c.staticVolts > 0) this.staticArc ??= new StaticArc(device, samp)
     if (c.copyLamp > 0) this.copier ??= new Copier(device, samp)
@@ -3637,13 +3632,6 @@ export class Engine implements EngineApi {
         stringPx: c.meltStringPx,
         dyes: c.meltDyes,
         setS: c.meltSetS,
-      }) ?? shown
-    shown =
-      this.liquid?.step(enc, src(), now, {
-        stir: c.liquidStir,
-        swirlPx: c.liquidSwirlPx,
-        dyes: c.liquidDyes,
-        unwindS: c.liquidUnwindS,
       }) ?? shown
     return (
       this.oil?.step(enc, src(), now, {

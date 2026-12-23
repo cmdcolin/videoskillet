@@ -539,9 +539,14 @@ came out of a round in December 2026 that ruled that out. Left out of it:
   degrees a frame, which is a colour strobe. At 61 Hz it turns once down the
   frame and drifts a turn a second.
 
-Static, film burning in the gate, liquid, melting film and the copier came out
-of a second round under the same rule. Left out of that one:
+Static, film burning in the gate, melting film and the copier came out of a
+second round under the same rule. Left out of that one:
 
+- **The picture as liquid in a dish**, stirred round its own light and dark
+  parts and run back. It was built, and taken out the same day. The swirls were
+  a smooth warp of a whole picture with tape noise over the top, which looks
+  like a paint program, and nothing in the signal was breaking. A look has to
+  tear the picture along its scan lines to read as analog.
 - **Wet paint**, where the kick holds the picture and whatever moves next drags
   it along. Fire smeared into slabs of green smoke, and a portrait that hardly
   moves only got ragged edges. The best of these to come back to, on dancers.

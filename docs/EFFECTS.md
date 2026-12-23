@@ -158,15 +158,6 @@ What either deck can be fed:
 | **melt colour split** | 0–0.5    | How far apart the red, green and blue of the film run.                                                                                                               |
 | **melt sets in**      | 0.02–1 s | How long the film takes to draw back up once the heat is off.                                                                                                        |
 
-### Liquid
-
-| Control                 | Range     | The fault it models                                                                                                                                                                                                  |
-| ----------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **liquid stir**         | 0–1       | Turns the picture into coloured liquid in a dish and stirs it, like a liquid light show. The liquid turns round the light and dark parts of the picture, and runs back along the same paths when the stirring stops. |
-| **swirl size**          | 20–300 px | How wide the swirls are.                                                                                                                                                                                             |
-| **liquid colour split** | 0–0.8     | How far apart the red, green and blue of the picture are carried.                                                                                                                                                    |
-| **liquid runs back in** | 0.02–1 s  | How long the liquid takes to run back to a whole picture.                                                                                                                                                            |
-
 ### Copier
 
 | Control          | Range    | The fault it models                                                                                                                                                                                                                                 |
