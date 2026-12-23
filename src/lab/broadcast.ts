@@ -256,13 +256,20 @@ export function useBroadcast(
         video: warmUp(channel, take + 1),
       }
     }
+    // A clip can play before it has reached the place it starts from, and has no
+    // frame to show until it gets there.
+    const ready = () => {
+      if (video.seeking) video.addEventListener('seeked', air, { once: true })
+      else air()
+    }
     video.addEventListener('error', failed)
     if (video.error !== null) failed()
-    else if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) air()
-    else video.addEventListener('canplay', air, { once: true })
+    else if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) ready()
+    else video.addEventListener('canplay', ready, { once: true })
     return () => {
       video.removeEventListener('error', failed)
-      video.removeEventListener('canplay', air)
+      video.removeEventListener('canplay', ready)
+      video.removeEventListener('seeked', air)
       if (onAir.current !== video) unload(video)
     }
     // oxlint-disable-next-line react/exhaustive-deps

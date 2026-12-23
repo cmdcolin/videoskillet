@@ -407,6 +407,66 @@
   height: 100%;
 }
 
+.snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #555;
+  pointer-events: none;
+}
+
+.snow[data-drawn='true'] {
+  animation: snowClears 0.3s linear forwards;
+}
+
+@keyframes snowClears {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* One tile of noise, drawn once and thrown to a new place each step. */
+.snow::before {
+  content: '';
+  position: absolute;
+  inset: -256px;
+  background: url('./snow.svg');
+  animation: snow 0.4s step-end infinite;
+}
+
+@keyframes snow {
+  0% {
+    transform: translate(0, 0);
+  }
+  14% {
+    transform: translate(-97px, 141px);
+  }
+  28% {
+    transform: translate(163px, -58px);
+  }
+  42% {
+    transform: translate(-203px, -119px);
+  }
+  57% {
+    transform: translate(71px, 187px);
+  }
+  71% {
+    transform: translate(-139px, 37px);
+  }
+  85% {
+    transform: translate(211px, 103px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow::before {
+    animation: none;
+  }
+}
+
 .notice,
 .fatal {
   position: absolute;

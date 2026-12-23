@@ -48,8 +48,12 @@ function siteFiles(dir = join(SRC, '..', 'site')): string[] {
 // spells out.
 const COMPOSES = /composes:\s*([\w\s-]+?)\s+from\s+'([^']+)'\s*;/g
 
+// The same goes for the name of a file in a `url()`.
 function stripComposes(css: string): string {
-  return css.replaceAll(COMPOSES, '').replaceAll(/composes:[^;]*;/g, '')
+  return css
+    .replaceAll(COMPOSES, '')
+    .replaceAll(/composes:[^;]*;/g, '')
+    .replaceAll(/url\([^)]*\)/g, 'none')
 }
 
 // Class names a stylesheet defines. Comments go first so a name mentioned in

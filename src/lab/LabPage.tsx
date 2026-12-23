@@ -55,6 +55,7 @@ import {
   modsParam,
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
+import { Snow } from './Snow'
 import { useSongVerb } from './songApi'
 import { useStepsVerbs } from './stepsApi'
 import { STORIES } from './stories'
@@ -861,6 +862,7 @@ export function LabPage() {
               >
                 <div className={styles.stage}>
                   <canvas ref={canvasRef} className={styles.canvas} />
+                  {fatal === null ? <Snow engine={engine} /> : null}
                   {engine === null ? null : backdrop === null ? (
                     <Footage
                       channel={channel}

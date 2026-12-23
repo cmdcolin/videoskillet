@@ -54,6 +54,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     getModSlots: () => slots,
     readModLive: () => ({ slots, values: slots.map(() => 0) }),
     startFault: vi.fn((_plan: FaultPlan) => () => {}),
+    frameNo: () => 2,
     fireMod: vi.fn<(id?: number, level?: number) => void>(),
     armRewind: vi.fn(),
     rewind: vi.fn(),
@@ -80,6 +81,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     setVideoSourceB: vi.fn<(el: HTMLVideoElement | null) => void>(),
     setImageSourceB: vi.fn<(source: OffscreenCanvas) => void>(),
     setImageSource: vi.fn(),
+    setNoiseSource: vi.fn<(kind: number) => void>(),
     destroy: vi.fn(),
   }
 }

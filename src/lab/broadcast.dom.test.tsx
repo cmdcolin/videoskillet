@@ -68,6 +68,18 @@ describe('a station on the set', () => {
     expect(first.hasAttribute('src')).toBe(false)
   })
 
+  test('waits for a clip to reach the place it starts from', () => {
+    const { made, put, canPlay, onSet } = watch()
+    const first = made[0]!
+    Object.defineProperty(first, 'seeking', { value: true })
+    canPlay(first)
+    expect(put).not.toHaveBeenCalled()
+    act(() => {
+      first.dispatchEvent(new Event('seeked'))
+    })
+    expect(onSet()).toBe(first)
+  })
+
   test('plays the clip it loaded ahead, without loading it twice', () => {
     const { made, rerender, canPlay } = watch()
     canPlay(made[0]!)

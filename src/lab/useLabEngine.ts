@@ -11,7 +11,11 @@ export type Picture =
   | { kind: 'image'; bitmap: ImageBitmap }
   | { kind: 'video'; el: HTMLVideoElement }
 
-const show = (engine: Engine, picture: Picture | null) => {
+const TV_STATIC = 1
+
+// A set with nothing tuned in shows static. The first clip takes a second or
+// two to arrive, and the static gives a feedback loop something to grow from.
+export const show = (engine: Engine, picture: Picture | null) => {
   if (picture?.kind === 'image') {
     engine.setVideoSource(null)
     engine.setImageSource(
@@ -20,7 +24,7 @@ const show = (engine: Engine, picture: Picture | null) => {
     )
   } else if (picture?.kind === 'video') {
     engine.setVideoSource(picture.el)
-  }
+  } else engine.setNoiseSource(TV_STATIC)
 }
 
 export const handOver = (created: Engine, dead: Engine | null) => {
