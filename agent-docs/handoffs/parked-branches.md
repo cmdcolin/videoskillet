@@ -21,13 +21,17 @@ that main does not have. Nothing has been deleted.
 
 ## Waiting on the owner
 
-- **`newsletter`** (2026-11-11). A signup with double opt-in, held back from
-  deploy on purpose. Handoff:
-  `git show newsletter:agent-docs/handoffs/newsletter.md`.
 - **`resume-new-session`** (2026-11-12, one commit). Resuming opens a new entry
   in the session list and leaves the old one. Main still replaces the old one.
 - **`cam-design`** (2026-11-29, one commit). One set of parts for the camera
   page's controls. The page's stylesheet has changed many times since.
+
+## On hold
+
+- **`newsletter`** (2026-11-11). A signup with double opt-in, built and not
+  deployed. The owner said "no newsletter yet" on 2026-12-23, so keep the branch
+  and leave it alone until they bring it up. Handoff:
+  `git show newsletter:agent-docs/handoffs/newsletter.md`.
 
 ## Needs a check on a phone
 
