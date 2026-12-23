@@ -11,7 +11,7 @@ import { checkRoutes, checkSet, hears } from './verbs'
 import type { PresetDef } from '../ui/presets'
 
 export const LINK_PARAMS: readonly string[] =
-  'p set preset mod labmod src srcb iurl iurlb vurl vurlb yt ytb text textb crawl crawlb boil boilb garble garbleb caption speeda speedb reverb dry cuea cueb debug surprise seed snow dbg'.split(
+  'p set preset mod labmod labmissed src srcb iurl iurlb vurl vurlb yt ytb text textb crawl crawlb boil boilb garble garbleb caption speeda speedb reverb dry cuea cueb debug surprise seed snow dbg'.split(
     ' ',
   )
 

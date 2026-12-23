@@ -540,13 +540,13 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
 const ACTIVE_US = 52.66
 const ACTIVE_LINES = 480
 
-// Dragging the picture turns the genlock's H and V phase, so deck B and its key
-// move together across the house raster and the frame store keeps every place
-// the dancer has been. A double click brings deck B home.
 // One press of an arrow key moves deck B this far.
 const NUDGE_US = 1
 const NUDGE_LINES = 6
 
+// Dragging the picture turns the genlock's H and V phase, so deck B and its key
+// move together across the house raster and the frame store keeps every place
+// the dancer has been. A double click brings deck B home.
 export function ChromakeyStage({ engine }: StoryProps) {
   const held = useRef<{ x: number; y: number; h: number; v: number } | null>(
     null,

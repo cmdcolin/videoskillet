@@ -182,8 +182,6 @@ const linkAtLoad = () => {
   }
 }
 
-// The panel covers the page below 1200 px, so a saved "open" from a wide
-// window is not carried over to a narrow one; an explicit #code=open still is.
 // A session link: each experiment's settings and modulation, and the board.
 // Deck B and picture A are read by the page's own state.
 const sessionAtLoad = () => {
@@ -205,6 +203,8 @@ const sessionAtLoad = () => {
   return session
 }
 
+// The panel covers the page below 1200 px, so a saved "open" from a wide
+// window is not carried over to a narrow one; an explicit #code=open still is.
 const codeOpenAtStart = () => {
   const asked = readParam('code')
   return asked === null

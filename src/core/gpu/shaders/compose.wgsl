@@ -15,7 +15,8 @@
 @group(0) @binding(5) var<storage, read> timing: array<f32>;
 // The pickup tube's target: the charge the reading beam left behind last
 // field, as linear light, two f16 per pixel pair like the phosphor store in
-// decode. The fourth f16 is the negative the target's glass holds (`stick`). Read and written at the same pixel only, so one buffer serves.
+// decode. The fourth f16 is the negative the target's glass holds (`stick`).
+// Read and written at the same pixel only, so one buffer serves.
 @group(0) @binding(6) var<storage, read_write> tube: array<u32>;
 @group(0) @binding(7) var<storage, read> synthLine: array<vec2f>;
 
