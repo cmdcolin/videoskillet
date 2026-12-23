@@ -920,9 +920,8 @@ on a picture the last one already changed, because most of the panel reads as
 nothing alone. The hand moves fast — a glide onto a control is 0.2-0.35 s, a
 press dwells 0.4 s, a drag takes 0.5-0.7 s. And a preset chip is a fader, so two
 chips part way in are a look neither is alone, where the same pair at full
-strength is an op-art spiral with no subject left in it. The screening behind
-each timeline is in
-[`handoffs/2026-09-04-the-reel-on-the-edge-of-chaos.md`](handoffs/2026-09-04-the-reel-on-the-edge-of-chaos.md).
+strength is an op-art spiral with no subject left in it.
+`scripts/reelscreen.mjs` screens candidates for a timeline.
 
 Both harnesses want the dev server, ffmpeg and cwebp, and a browser — Chrome on
 macOS, Firefox Nightly elsewhere. Both take `--keep` to leave the JPEG frames on
@@ -1008,9 +1007,8 @@ cards were opening alongside the picture in front of the reader.
 truth and stays readable on GitHub; the site adds the nav, the live links and
 the styling. It is an Astro project rooted at [`../site`](../site), with `docs/`
 as a content collection. To add a page, add it to `GUIDE` or `NOTES` in
-[`../site/lib/pages.mjs`](../site/lib/pages.mjs) — the decision records and the
-handoffs are read off their own directories, so one of those is a page as soon
-as it is a file.
+[`../site/lib/pages.mjs`](../site/lib/pages.mjs) — the decision records are read
+off their own directory, so one is a page as soon as it is a file.
 
 Astro builds everything in `dist/`: the site, the guide and the two app pages
 (`site/pages/{app,cam}/`). Each app page is an `.astro` shell around a
@@ -1392,8 +1390,7 @@ until both repos have landed it.
   editor can conform
 - [`CURATION.md`](CURATION.md) — screening presets, and what the eye added to
   the numbers
-- [`adr/`](adr/) — the decision records, and [`handoffs/`](handoffs/) for the
-  evidence under them
+- [`adr/`](adr/) — the decision records
 - [`EFFECTS.md`](EFFECTS.md) — every control, **generated** by
   `scripts/docgen.mjs`. Edit `src/ui/controls.ts`, then run `pnpm docgen`;
   `pnpm build` runs `--check` and fails on a stale copy

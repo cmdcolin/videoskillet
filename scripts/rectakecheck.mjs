@@ -19,8 +19,7 @@
 // the sound came out, and the bars say whether each take came out upright.
 // The bar is lip sync, 45 ms either way at the median, because the engine
 // samples a `<video>` at render time and that alone spreads single flashes by
-// a frame or two; agent-docs/handoffs/record-clip-audio.md has the
-// measurements.
+// a frame or two.
 //
 // The default window keeps the canvas small enough for Firefox's encoder to
 // keep up. At a full 1920x1080 window it manages about 34 fps, so the take

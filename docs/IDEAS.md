@@ -901,6 +901,41 @@ since the filter bank is redesigned whenever a filter control moves. That is
 also why this is the gate's job and not a mod slot's: a routing drives one
 `ControlKey`, and two looks is every key at once.
 
+## Recording
+
+[ADR 0013](adr/0013-a-live-take-runs-on-the-wall-clock.md) records how a live
+take works, and `scripts/rectakecheck.mjs` checks one in Firefox Nightly. What
+is open:
+
+- **Chrome, on the MacBook.** This box's Chrome has no WebGPU.
+  - AAC takes probably start 21-48 ms late. `recordAudio.ts` ignores the
+    encoder's priming, and `mp4.ts` writes an edit list for the picture only.
+    Only Chrome encodes AAC. Opus carries its pre-skip in `dOps`.
+  - Measure what `outputLatency` returns and whether it moves the sync median.
+  - Run `stridecheck.mjs --browser=chrome`, then
+    `rectakecheck.mjs --browser=chrome --size=1500x950`. That canvas is 1134
+    wide, so its rows are padded, and padded rows sheared takes in Firefox until
+    260ff6e1. Watch the console for `[Invalid CommandBuffer]`, seen once during
+    a take in Firefox. 86fcbac5 fixed one way to cause it, and nobody has
+    confirmed that it was the cause.
+  - Run `rectakecheck.mjs --browser=chrome`. Its "frames came off the engine"
+    check fails if the take fell back to reading the canvas, which the first
+    reported Chromium take (Edge 157 on Windows, v2.25.6) would have needed: 0
+    frames reached the recorder.
+- **Editors and players on a take with held frames.** A live take holds a frame
+  as one longer sample on the 1/60 s grid (ADR 0013). Import one into Resolve
+  and Premiere, and open it in Photos and QuickTime: holds should keep their
+  length, sound should stay in sync, and nothing should resample the file.
+- **A recording-size setting.** Takes record at full size, the default the owner
+  chose. The setting goes in the Advanced dialog beside render scale and frame
+  lock. Smaller sizes (1080p, 720p) encode faster: at a full window Firefox
+  encodes about 34 fps at full size and 49 fps at 720p. `FrameRead` already
+  scales a resized window into the take's size, which is the pass a smaller size
+  would reuse.
+- **Bluetooth output.** 1759c2ef delays the speakers' bus into the take by the
+  output latency and leaves the mic on the frame that reacts to it. Nobody has
+  tried it with a real Bluetooth speaker.
+
 ## Clip cues
 
 `ui/cue.ts` marks a cue on a clip's own timeline and loops a stretch of it, with

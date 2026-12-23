@@ -22,7 +22,7 @@
 //      This is the number the whole route is being bought for, and it has to be
 //      read against pullstep's `play` floor (2-3ms, the same `createImageBitmap`
 //      on a rolling element) rather than against zero.
-//   3. **Does the GPU take a `VideoFrame`?** `docs/handoffs/2026-08-05` found
+//   3. **Does the GPU take a `VideoFrame`?** A 2026-08 Nightly had
 //      `copyExternalImageToTexture` rejecting one outright and
 //      `importExternalTexture` undefined (bug 1827116), which is why the engine
 //      has a capability-gated `direct` mode at all. If that has changed, the

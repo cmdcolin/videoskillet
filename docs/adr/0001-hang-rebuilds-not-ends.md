@@ -76,5 +76,5 @@ underneath a hidden tab's live device — was subsequently tested and **does not
 happen** (`scripts/gpusleep.mjs`; the card is pinned awake for as long as a
 device is open on it). The decision stands on its own: stopping a hang from
 ending the session is correct whatever the hang turns out to be. The full
-working-out, including the disproof, is in
-`docs/handoffs/2026-08-05-freezes-and-the-worker.md`.
+working-out, including the disproof, is in git history:
+`git show 09b6307d:docs/handoffs/2026-08-05-freezes-and-the-worker.md`.

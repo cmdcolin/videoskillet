@@ -1,7 +1,8 @@
 # Parked branches
 
 Triaged 2026-12-23 against main at `fdb6977c`. Each branch below holds commits
-that main does not have. Nothing has been deleted.
+that main does not have. Nothing has been deleted. Remove an entry when its
+branch lands or goes, and this file with the last one.
 
 ## Worth landing
 
@@ -18,13 +19,6 @@ that main does not have. Nothing has been deleted.
 - **`burst-clap`** (2026-12-21, one commit). Burst plays the feedback loops and
   changes scene every two bars, with no flashes. Main has reworked Burst since,
   so compare the two before porting.
-
-## Waiting on the owner
-
-- **`resume-new-session`** (2026-11-12, one commit). Resuming opens a new entry
-  in the session list and leaves the old one. Main still replaces the old one.
-- **`cam-design`** (2026-11-29, one commit). One set of parts for the camera
-  page's controls. The page's stylesheet has changed many times since.
 
 ## On hold
 
@@ -47,6 +41,10 @@ that main does not have. Nothing has been deleted.
 
 ## Superseded
 
+- **`resume-new-session`**: landed 2026-12-23, in bender as well.
+- **`cam-design`** (2026-11-29, one commit): a restyle of the `/cam/` controls
+  into five shared parts, with sliders drawn as bars that fill. The stylesheet
+  has changed 28 times since and the owner does not remember it. Drop it.
 - **`scramble-vslip`**: landed as `1f00d69a`.
 - **`scramble-handoff`**: the frame slip it asks for is `1f00d69a`, and its
   other open item is in `docs/IDEAS.md` › Scrambler follow-ons.

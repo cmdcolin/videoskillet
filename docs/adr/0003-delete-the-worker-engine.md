@@ -73,8 +73,9 @@ say so in their own headers rather than leaving them justified by a ghost:
 - The recorder, the harnesses and the device-loss rebuild all get to assume a
   page. That is a simplification, not a limitation to apologise for.
 - If this is ever wrong, the code is three `git show`s away and the handoff
-  keeps the full "if it is picked back up" list — the visibility gap, the trace
-  gap, the audio gap, and the `transferControlToOffscreen`-once constraint.
+  (`git show 09b6307d:docs/handoffs/2026-08-05-freezes-and-the-worker.md`) keeps
+  the full "if it is picked back up" list — the visibility gap, the trace gap,
+  the audio gap, and the `transferControlToOffscreen`-once constraint.
   Rebuilding from that list is cheaper than maintaining an unused second engine
   against a moving one.
 - Nothing about the freeze changes. Deleting this does not fix anything and was

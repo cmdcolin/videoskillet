@@ -9,8 +9,8 @@
 That holds for the offline render (`ui/render.ts`), which steps the engine and
 drops nothing. The main app's live recorder used the same stamping, fed one
 frame per rAF, and three things went wrong with it. All were measured in Firefox
-Nightly on a 47.89 Hz panel; `agent-docs/handoffs/record-clip-audio.md` has the
-runs.
+Nightly on a 47.89 Hz panel;
+`git show 09b6307d:agent-docs/handoffs/record-clip-audio.md` has the runs.
 
 **A live take played fast.** The engine renders below 60 Hz whenever the display
 or the frame lock says so, and every render counted as 1/60 s. A 10.03 s take at

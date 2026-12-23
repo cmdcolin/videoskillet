@@ -20,8 +20,8 @@ renumbered. Keep the shape:
 - **Consequences** — what this costs, and what it forbids. The forbidding is the
   point: it is what stops the decision being quietly undone.
 
-Where the working-out lives, when it is long: `docs/handoffs/`. An ADR should be
-readable without it.
+An ADR should be readable on its own. Handoff notes from before 2026-12-23 are
+in git history: `git show 09b6307d:docs/handoffs/`.
 
 | #                                                    | decision                                                                            |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |

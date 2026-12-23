@@ -5,7 +5,7 @@
 // (1494x933), which is a whole frame at 48 Hz. Copying the swapchain texture
 // into a mappable buffer inside the frame's own submit costs nothing to
 // encode. The map lands 10-25 ms later, when building the VideoFrame is one
-// memcpy, about 3 ms at that size (agent-docs/handoffs/record-clip-audio.md).
+// memcpy, about 3 ms at that size (ADR 0013).
 //
 // The pool is the buzz readback's (buzzread.ts): a frame that finds every
 // buffer still in flight is skipped, and the recorder keeps the frame before it

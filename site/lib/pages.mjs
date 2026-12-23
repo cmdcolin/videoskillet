@@ -28,7 +28,6 @@ const NOTES = [
   { file: 'docs/IDEAS.md', slug: 'ideas', nav: 'Ideas' },
   { file: 'docs/CURATION.md', slug: 'curation', nav: 'Curation' },
   { file: 'docs/adr/README.md', slug: 'decisions', nav: 'Decisions' },
-  { file: 'docs/handoffs/README.md', slug: 'handoffs', nav: 'Handoffs' },
 ]
 
 // The address a page is read at. Every link on the site is written in this
@@ -66,7 +65,6 @@ const folder = (dir, prefix) =>
     }))
 
 const ADRS = folder('docs/adr', 'adr')
-const HANDOFFS = folder('docs/handoffs', 'handoff')
 
 // The records borrow the notes nav with Decisions marked, since their own index
 // is that page and a nav of eight numbered titles is a wall.
@@ -89,12 +87,6 @@ const GROUPS = [
     nav: NOTES,
     mark: () => 'decisions',
   },
-  {
-    label: 'handoff',
-    pages: HANDOFFS,
-    nav: NOTES,
-    mark: () => 'handoffs',
-  },
 ]
 
 export const ALL = GROUPS.flatMap(group =>
@@ -110,5 +102,4 @@ export const ALL = GROUPS.flatMap(group =>
 export const LINKS = new Map([
   ...ALL.map(spec => [spec.file, href(spec.slug)]),
   ['docs/adr', href('decisions')],
-  ['docs/handoffs', href('handoffs')],
 ])

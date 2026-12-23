@@ -3,9 +3,7 @@
 // The freeze this project chased is slow and quiet by construction — a queue
 // growing a few ms a frame, a main thread that stalls the completion callbacks
 // the loop reads liveness from — so it does not show in a six-second shot. It
-// shows after a while, with a video source playing. That is exactly the trigger
-// docs/handoffs/2026-08-05-freezes-and-the-worker.md sets for deciding whether
-// the parked worker engine gets finished or deleted, and it was a manual "run it
+// shows after a while, with a video source playing. It was a manual "run it
 // for a bit and see", which is not a thing anyone re-runs or can compare against.
 //
 //   pnpm build
@@ -28,7 +26,7 @@
 //   video       *accumulated positive* currentTime deltas. Never end-minus-start:
 //               a looping clip measured over roughly one loop period reads as
 //               frozen, and three A/B runs were once thrown away believing that.
-//   lateness    setInterval drift, the main-thread-blocked proxy the handoff
+//   lateness    setInterval drift, the main-thread-blocked proxy the 2026-08 handoff
 //               used (median 4 ms, p95 ~28 ms, blocks >50 ms 0.3% after 990b3d5)
 //   rss         the browser tree's resident memory, read from /proc — Firefox
 //               has no performance.memory, and "stable" and "leaking slowly"
