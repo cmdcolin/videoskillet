@@ -113,19 +113,38 @@ without a seek on the `<video>`, whose cost is a decode from the previous
 keyframe (`scripts/loopseek.mjs`). The ring keeps recording the live picture
 under a rewind, and the clip and its sound run on.
 
-Two boxes on input A work on the picture before it is encoded (`boxesOnA` in
+Seven boxes on input A work on the picture before it is encoded (`boxesOnA` in
 `pipeline.ts`), so the tape and the set damage what they add. Each is made the
 first time its control is turned up, and compose goes back to the slot once the
-box has nothing left to show.
+box has nothing left to show. `boxkit.ts` holds what they share on the GPU, and
+`boxlib.ts` the WGSL put ahead of their shaders. `subjectkey.ts` reads the
+picture once a frame for the ones that need its backdrop, the level that cuts
+the subject out of it, or its darkest and lightest parts.
+
+Each box has a clock of its own in `signal/`, which turns a control into steps
+that run at the same speed whatever the frame rate. `strikes.ts` finds the
+moment of a kick in a control, for the boxes that start something on one.
 
 - `colourburst.ts` is a camera loop with a keyer and a colorizer in it.
   `signal/burst.ts` keeps where the loop's fader was on each lap, and
   `burst.wgsl` reads each outline out of the frame ring at the moment it left.
-  `burst_key.wgsl` finds the keyer's level, its backdrop and the middle of the
-  subject from the picture.
 - `oilfilm.ts` is an Eidophor, a projector that writes the picture as charge on
   a film of oil. `oil_wave.wgsl` steps the film at 480 Hz whatever the frame
   rate, and `oil_face.wgsl` looks through it.
+- `staticarc.ts` is static sparking across film. `arc_path.wgsl` works out the
+  easiest way from every point of an uneven sheet back to an outline of the
+  subject, `arc_run.wgsl` sends 4,096 sparks home along those ways, and
+  `arc_face.wgsl` draws a way as thick as the number of sparks that took it.
+- `filmburn.ts` is film burning in the gate. Each cell of the film counts down
+  from the step it caught and holds the number of the print it is burning
+  through to, so one burn can run into the one before it.
+- `liquid.ts` stirs the picture as liquid in a dish. Each cell holds the way
+  back to where its liquid started, so the picture keeps its detail however far
+  it is carried, and shrinking that way to nothing unwinds the swirls.
+- `melt.ts` runs the film down the picture, with the same way back kept for each
+  column.
+- `copier.ts` is a photocopier. Each line reads the frame ring at the moment the
+  lamp passed it.
 
 The split matters: **encode** builds the waveform, **channel/timebase** damage
 it, **enhancer/sync/decode** is the receiver trying to make sense of the damage.

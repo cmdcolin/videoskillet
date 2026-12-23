@@ -9,11 +9,18 @@ import puppeteer, { type Browser } from 'puppeteer-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { CHROME } from '../../../scripts/browser.mjs'
+import { BOX_LIB } from './boxlib'
 import { PRELUDE } from './prelude'
+import arcFace from './shaders/arc_face.wgsl?raw'
+import arcGlow from './shaders/arc_glow.wgsl?raw'
+import arcPath from './shaders/arc_path.wgsl?raw'
+import arcRun from './shaders/arc_run.wgsl?raw'
+import arcSheet from './shaders/arc_sheet.wgsl?raw'
 import blitExt from './shaders/blit_ext.wgsl?raw'
 import blitTex from './shaders/blit_tex.wgsl?raw'
+import burnFace from './shaders/burn_face.wgsl?raw'
+import burnFilm from './shaders/burn_film.wgsl?raw'
 import burst from './shaders/burst.wgsl?raw'
-import burstKey from './shaders/burst_key.wgsl?raw'
 import buzzTap from './shaders/buzz_tap.wgsl?raw'
 import cable from './shaders/cable.wgsl?raw'
 import camera from './shaders/camera.wgsl?raw'
@@ -23,6 +30,7 @@ import chromaExtract from './shaders/chroma_extract.wgsl?raw'
 import chyron from './shaders/chyron.wgsl?raw'
 import compose from './shaders/compose.wgsl?raw'
 import composeB from './shaders/compose_b.wgsl?raw'
+import copier from './shaders/copier.wgsl?raw'
 import crtFace from './shaders/crt_face.wgsl?raw'
 import decode from './shaders/decode.wgsl?raw'
 import desk from './shaders/desk.wgsl?raw'
@@ -39,6 +47,11 @@ import lineAnalyze from './shaders/line_analyze.wgsl?raw'
 import lineLoop from './shaders/line_loop.wgsl?raw'
 import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
+import liquidCarry from './shaders/liquid_carry.wgsl?raw'
+import liquidFace from './shaders/liquid_face.wgsl?raw'
+import liquidFlow from './shaders/liquid_flow.wgsl?raw'
+import meltFace from './shaders/melt_face.wgsl?raw'
+import meltRun from './shaders/melt_run.wgsl?raw'
 import misfire from './shaders/misfire.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
 import oilFace from './shaders/oil_face.wgsl?raw'
@@ -49,6 +62,7 @@ import present from './shaders/present.wgsl?raw'
 import relock from './shaders/relock.wgsl?raw'
 import rescale from './shaders/rescale.wgsl?raw'
 import storePrev from './shaders/store_prev.wgsl?raw'
+import subjectKey from './shaders/subject_key.wgsl?raw'
 import sync from './shaders/sync.wgsl?raw'
 import syncMeasure from './shaders/sync_measure.wgsl?raw'
 import timebase from './shaders/timebase.wgsl?raw'
@@ -66,8 +80,21 @@ import { join } from 'node:path'
 const SHADERS: Record<string, string> = {
   blit_ext: blitExt,
   blit_tex: blitTex,
-  burst,
-  burst_key: burstKey,
+  burst: BOX_LIB + burst,
+  subject_key: BOX_LIB + subjectKey,
+  arc_face: BOX_LIB + arcFace,
+  arc_glow: BOX_LIB + arcGlow,
+  arc_path: BOX_LIB + arcPath,
+  arc_run: BOX_LIB + arcRun,
+  arc_sheet: BOX_LIB + arcSheet,
+  burn_face: BOX_LIB + burnFace,
+  burn_film: BOX_LIB + burnFilm,
+  copier: BOX_LIB + copier,
+  liquid_carry: BOX_LIB + liquidCarry,
+  liquid_face: BOX_LIB + liquidFace,
+  liquid_flow: BOX_LIB + liquidFlow,
+  melt_face: BOX_LIB + meltFace,
+  melt_run: BOX_LIB + meltRun,
   buzz_tap: buzzTap,
   cable,
   camera,
@@ -96,8 +123,8 @@ const SHADERS: Record<string, string> = {
   line_loop_in: lineLoopIn,
   line_loop_out: lineLoopOut,
   mix_b: mixB,
-  oil_face: oilFace,
-  oil_wave: oilWave,
+  oil_face: BOX_LIB + oilFace,
+  oil_wave: BOX_LIB + oilWave,
   osd,
   osd_sync: osdSync,
   present,

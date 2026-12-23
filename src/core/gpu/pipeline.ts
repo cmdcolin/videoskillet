@@ -57,6 +57,7 @@ import {
   releaseGpu,
   underErrorScopes,
 } from './context'
+import { Copier } from './copier'
 import { debugOn, directVideoPath, pageSearch, userAgent } from './env'
 import {
   aFeedOn,
@@ -69,11 +70,14 @@ import {
   feedDeck,
   feedShuttle,
 } from './feedgates'
+import { FilmBurn } from './filmburn'
 import { designFilterBank, FILTER_KEYS } from './filterbank'
 import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
 import { FrameRing } from './framering'
 import { FrameStore } from './framestore'
+import { Liquid } from './liquid'
+import { FilmMelt } from './melt'
 import { OilFilm } from './oilfilm'
 import { buildOsdRom } from './osdfont'
 import {
@@ -125,6 +129,8 @@ import timebaseSrc from './shaders/timebase.wgsl?raw'
 import underDownSrc from './shaders/under_down.wgsl?raw'
 import virSrc from './shaders/vir.wgsl?raw'
 import { Sources } from './sources'
+import { StaticArc } from './staticarc'
+import { SubjectKey } from './subjectkey'
 import { trace } from './trace'
 import {
   dubGenerations,
@@ -715,9 +721,16 @@ export class Engine implements EngineApi {
   // whether compose is reading one of them.
   private ring: FrameRing | null = null
   private boxShown = false
-  // Two boxes on input A that work on the picture ahead of the encoder, each
-  // made the first time it is turned up.
+  // The boxes on input A that work on the picture ahead of the encoder, each
+  // made the first time it is turned up, and what some of them read the picture
+  // with.
+  private subject: SubjectKey | null = null
   private burst: ColourBurst | null = null
+  private burnt: FilmBurn | null = null
+  private liquid: Liquid | null = null
+  private filmMelt: FilmMelt | null = null
+  private staticArc: StaticArc | null = null
+  private copier: Copier | null = null
   private oil: OilFilm | null = null
   private blitCropPl: GPUComputePipeline | null = null
   private sources: Sources
@@ -2154,8 +2167,20 @@ export class Engine implements EngineApi {
 
   // The next frame that needs one makes it again, with nothing left in it.
   private dropBoxes(): void {
+    this.subject?.destroy()
+    this.subject = null
     this.burst?.destroy()
     this.burst = null
+    this.burnt?.destroy()
+    this.burnt = null
+    this.liquid?.destroy()
+    this.liquid = null
+    this.filmMelt?.destroy()
+    this.filmMelt = null
+    this.staticArc?.destroy()
+    this.staticArc = null
+    this.copier?.destroy()
+    this.copier = null
     this.oil?.destroy()
     this.oil = null
   }
@@ -3548,24 +3573,30 @@ export class Engine implements EngineApi {
   private boxesOnA(enc: GPUCommandEncoder): GPUTextureView | null {
     const c = this.controls
     const now = this.now()
-    if (c.burstLoop > 0) {
-      this.armRewind()
-      this.burst ??= new ColourBurst(this.gpu.device, this.linearSamp)
-    }
-    if (c.oilCharge > 0)
-      this.oil ??= new OilFilm(this.gpu.device, this.linearSamp)
-    let view: GPUTextureView | null = null
+    const { device } = this.gpu
+    const samp = this.linearSamp
+    if (c.burstLoop > 0 || c.copyLamp > 0) this.armRewind()
+    if (c.burstLoop > 0) this.burst ??= new ColourBurst(device, samp)
+    if (c.filmBurn > 0) this.burnt ??= new FilmBurn(device, samp)
+    if (c.liquidStir > 0) this.liquid ??= new Liquid(device, samp)
+    if (c.meltHeat > 0) this.filmMelt ??= new FilmMelt(device, samp)
+    if (c.staticVolts > 0) this.staticArc ??= new StaticArc(device, samp)
+    if (c.copyLamp > 0) this.copier ??= new Copier(device, samp)
+    if (c.oilCharge > 0) this.oil ??= new OilFilm(device, samp)
+
+    let shown: GPUTextureView | null = null
+    const src = () => shown ?? this.sources.viewA()
     if (this.ring !== null) {
       const [w, h] = this.sources.sizeA
-      view = this.ring.step(enc, this.sources.viewA(), w, h, now)
-      view =
-        this.burst?.step(
-          enc,
-          view ?? this.sources.viewA(),
-          this.ring,
-          now,
-          this.frame,
-          {
+      shown = this.ring.step(enc, this.sources.viewA(), w, h, now)
+    }
+    if (this.burst ?? this.burnt ?? this.staticArc ?? this.copier) {
+      this.subject ??= new SubjectKey(device, samp)
+      this.subject.step(enc, src())
+      const key = this.subject.buf
+      if (this.ring !== null) {
+        shown =
+          this.burst?.step(enc, src(), key, this.ring, now, this.frame, {
             loop: c.burstLoop,
             frames: c.burstFrames,
             reach: c.burstReach,
@@ -3575,16 +3606,52 @@ export class Engine implements EngineApi {
             key: c.burstKey,
             grain: c.burstGrain,
             detail: c.burstDetail,
-          },
-        ) ?? view
+          }) ?? shown
+        shown =
+          this.copier?.step(enc, src(), key, this.ring, now, {
+            lamp: c.copyLamp,
+            sweepS: c.copySweepS,
+            inkS: c.copyInkS,
+            hueDeg: c.copyHueDeg,
+            grain: c.copyGrain,
+          }) ?? shown
+      }
+      shown =
+        this.burnt?.step(enc, src(), key, now, this.frame, {
+          lamp: c.filmBurn,
+          speed: c.filmBurnSpeed,
+          lipS: c.filmBurnLipS,
+          printDeg: c.filmBurnPrintDeg,
+        }) ?? shown
+      shown =
+        this.staticArc?.step(enc, src(), key, now, this.frame, {
+          volts: c.staticVolts,
+          crooked: c.staticCrooked,
+          thick: c.staticThick,
+          holdS: c.staticHoldS,
+        }) ?? shown
     }
+    shown =
+      this.filmMelt?.step(enc, src(), now, {
+        heat: c.meltHeat,
+        stringPx: c.meltStringPx,
+        dyes: c.meltDyes,
+        setS: c.meltSetS,
+      }) ?? shown
+    shown =
+      this.liquid?.step(enc, src(), now, {
+        stir: c.liquidStir,
+        swirlPx: c.liquidSwirlPx,
+        dyes: c.liquidDyes,
+        unwindS: c.liquidUnwindS,
+      }) ?? shown
     return (
-      this.oil?.step(enc, view ?? this.sources.viewA(), now, {
+      this.oil?.step(enc, src(), now, {
         charge: c.oilCharge,
         depthPx: c.oilDepthPx,
         tint: c.oilTint,
         settleS: c.oilSettleS,
-      }) ?? view
+      }) ?? shown
     )
   }
 

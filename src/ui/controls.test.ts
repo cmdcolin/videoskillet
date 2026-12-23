@@ -158,9 +158,17 @@ describe('control tables', () => {
     // showing a generated source — which is the flag they carry to be listed
     // only while one is (panelChain.ts), so a third generator declares itself
     // here rather than being pattern-matched out by name.
-    // Input A also carries two boxes that work on its picture ahead of the
+    // Input A also carries the boxes that work on its picture ahead of the
     // encoder. Input B has no counterpart to them.
-    const onlyOnA = ['Colour burst', 'Oil film']
+    const onlyOnA = [
+      'Colour burst',
+      'Oil film',
+      'Static',
+      'Film burn',
+      'Melt',
+      'Liquid',
+      'Copier',
+    ]
     const shape = (name: string) =>
       stageGroups(name)
         .filter(g => g.generator === undefined && !onlyOnA.includes(g.name))

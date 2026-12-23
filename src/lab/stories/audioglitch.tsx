@@ -54,7 +54,7 @@ interface Patch {
 // The amplifier draws on the set's own supply, so a kick pulls the raster over.
 const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
 
-// A tape in better shape and a supply that barely sags, for the two boxes ahead
+// A tape in better shape and a supply that barely sags, for the boxes ahead
 // of the deck. Their outlines are fine, and lines pushed sideways hide them.
 const BOXED_SET = {
   ...FAILING_SET,
@@ -213,6 +213,143 @@ const PATCHES: readonly Patch[] = [
       high: 'thin oil',
       min: 0.03,
       max: 0.5,
+      step: 0.01,
+    },
+  },
+  {
+    // Each kick charges the film until sparks jump off the outlines of the
+    // picture and branch across it.
+    slug: 'static',
+    name: 'static shock',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'staticVolts', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { staticVolts: 0.3, staticHoldS: 0.25 },
+    x: {
+      key: 'staticVolts',
+      slot: 1,
+      low: 'short sparks',
+      high: 'long sparks',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'staticCrooked',
+      low: 'straight',
+      high: 'crooked',
+      min: 0,
+      max: 16,
+      step: 0.5,
+    },
+  },
+  {
+    // Each kick stops the film in the gate. The lamp burns through it to
+    // another print with other colours, and the next kick burns through that.
+    slug: 'filmburn',
+    name: 'film burn',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'filmBurn', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { filmBurn: 0.6, filmBurnLipS: 0.26 },
+    x: {
+      key: 'filmBurnSpeed',
+      low: 'slow burn',
+      high: 'fast burn',
+      min: 0.3,
+      max: 2.5,
+      step: 0.05,
+    },
+    y: {
+      key: 'filmBurnLipS',
+      low: 'thin edge',
+      high: 'wide edge',
+      min: 0.05,
+      max: 0.5,
+      step: 0.01,
+    },
+  },
+  {
+    // The picture is liquid in a dish. Each kick stirs it round its own light
+    // and dark parts, and it runs back to a whole picture.
+    slug: 'liquid',
+    name: 'liquid light',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'liquidStir', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { liquidStir: 0.35, liquidUnwindS: 0.25 },
+    x: {
+      key: 'liquidStir',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick stirs',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'liquidUnwindS',
+      low: 'springs back',
+      high: 'stays marbled',
+      min: 0.02,
+      max: 0.4,
+      step: 0.01,
+    },
+  },
+  {
+    // Each kick heats the film until the picture runs down in strings.
+    slug: 'melt',
+    name: 'melting film',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'meltHeat', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { meltHeat: 0.2, meltSetS: 0.1 },
+    x: {
+      key: 'meltHeat',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick melts',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'meltStringPx',
+      low: 'fine strings',
+      high: 'thick strings',
+      min: 3,
+      max: 50,
+      step: 1,
+    },
+  },
+  {
+    // Each kick sends a photocopier's lamp down the picture, and every line
+    // stays as the lamp found it, printed in that pass's ink.
+    slug: 'copier',
+    name: 'photocopier',
+    look: {
+      patch: { ...BOXED_SET },
+      mod: [wobble(1, 'copyLamp', 'hit', 1, 1, [0, 1])],
+    },
+    sway: { copyLamp: 0.7, copySweepS: 0.4, copyInkS: 0.6 },
+    x: {
+      key: 'copyInkS',
+      low: 'ink fades',
+      high: 'ink stays',
+      min: 0.1,
+      max: 1.5,
+      step: 0.01,
+    },
+    y: {
+      key: 'copySweepS',
+      low: 'fast lamp',
+      high: 'slow lamp',
+      min: 0.1,
+      max: 1,
       step: 0.01,
     },
   },

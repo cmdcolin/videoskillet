@@ -5,7 +5,7 @@
 // is ragged and it goes to grain as it wears out.
 
 struct Burst {
-  count: u32,
+  count: f32,
   keyTrim: f32,
   grain: f32,
   detail: f32,
@@ -25,6 +25,9 @@ struct Key {
   mid: vec2f,
   level: f32,
   held: f32,
+  low: f32,
+  high: f32,
+  pad: vec2f,
 }
 
 @group(0) @binding(0) var<uniform> B: Burst;
@@ -33,27 +36,6 @@ struct Key {
 @group(0) @binding(3) var samp: sampler;
 @group(0) @binding(4) var<storage, read> key: Key;
 @group(0) @binding(5) var outTex: texture_storage_2d<rgba8unorm, write>;
-
-const LUMA = vec3f(0.299, 0.587, 0.114);
-
-fn yuv(c: vec3f) -> vec3f {
-  let y = dot(c, LUMA);
-  return vec3f(y, 0.492 * (c.b - y), 0.877 * (c.r - y));
-}
-
-fn rgb(c: vec3f) -> vec3f {
-  return vec3f(c.x + 1.14 * c.z, c.x - 0.395 * c.y - 0.581 * c.z, c.x + 2.032 * c.y);
-}
-
-fn hash(a: vec3u) -> f32 {
-  var v = a * 1664525u + 1013904223u;
-  v.x += v.y * v.z;
-  v.y += v.z * v.x;
-  v.z += v.x * v.y;
-  v = v ^ (v >> vec3u(16u));
-  v.x += v.y * v.z;
-  return f32(v.x) / 4294967295.0;
-}
 
 // How far a colour stands from the backdrop at that point across the picture.
 fn standsOff(c: vec3f, x: f32) -> f32 {
@@ -89,7 +71,7 @@ fn burst(@builtin(global_invocation_id) gid: vec3u) {
   let level = key.level + B.keyTrim;
   var col = live;
   if (standsOff(live, uv.x) + (grain - 0.5) * 0.06 < level) {
-    for (var k = 0u; k < B.count; k++) {
+    for (var k = 0u; k < u32(B.count); k++) {
       let lap = B.laps[k];
       let turn = B.turns[k];
       let d = (uv - key.mid) * shape;

@@ -532,11 +532,23 @@ came out of a round in December 2026 that ruled that out. Left out of it:
 - **The picture coming off in grains** that fly apart on the kick. Dramatic, and
   the grains read as square pixels.
 - **Highlights overflowing their columns** the way a CCD camera's do, turning
-  hue as they run. It worked on fire and hardly showed on a portrait. The best
-  of these to come back to.
+  hue as they run. It worked on fire and hardly showed on a portrait. With the
+  level taken from the picture's own highlights it shows on a portrait as well,
+  as a tint on the backdrop.
 - **B's crystal at a 40 Hz offset** under the A/B switch. Its hue then jumps 240
   degrees a frame, which is a colour strobe. At 61 Hz it turns once down the
   frame and drifts a turn a second.
+
+Static, film burning in the gate, liquid, melting film and the copier came out
+of a second round under the same rule. Left out of that one:
+
+- **Wet paint**, where the kick holds the picture and whatever moves next drags
+  it along. Fire smeared into slabs of green smoke, and a portrait that hardly
+  moves only got ragged edges. The best of these to come back to, on dancers.
+- **Bags of coloured powder** going off along the outlines. Lit from one side
+  they looked embossed, and without that they were spots of flat colour.
+- **Fruit-machine reels**, with the picture on strips that spin and land one by
+  one. The blur leaves smooth bars with no detail in them.
 
 The outlines read each lap out of the frame ring. A true loop films its own
 screen, which softens every lap, and the ridges are what make the look.

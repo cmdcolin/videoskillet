@@ -427,6 +427,27 @@
 441 busSound step=0.01 default=0
 442 busKey step=0.01 default=0
 443 busSteps step=0.1 default=1
+444 staticVolts step=0.01 default=0
+445 staticCrooked step=0.5 default=6
+446 staticThick step=0.05 default=1
+447 staticHoldS step=0.01 default=0.15
+448 filmBurn step=0.01 default=0
+449 filmBurnSpeed step=0.05 default=1
+450 filmBurnLipS step=0.01 default=0.15
+451 filmBurnPrintDeg step=1 default=119
+452 meltHeat step=0.01 default=0
+453 meltStringPx step=1 default=14
+454 meltDyes step=0.01 default=0.32
+455 meltSetS step=0.01 default=0.04
+456 liquidStir step=0.01 default=0
+457 liquidSwirlPx step=1 default=85
+458 liquidDyes step=0.01 default=0.3
+459 liquidUnwindS step=0.01 default=0.05
+460 copyLamp step=0.01 default=0
+461 copySweepS step=0.01 default=0.24
+462 copyInkS step=0.01 default=0.36
+463 copyHueDeg step=1 default=133
+464 copyGrain step=0.05 default=0.6
 
 # ?mod= sources, by name
 sine

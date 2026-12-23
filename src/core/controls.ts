@@ -69,6 +69,32 @@ export const DEFAULT_CONTROLS = {
   oilDepthPx: 110, // how far a ripple moves the picture seen through it
   oilTint: 1.6, // how strongly a ripple splits the light
   oilSettleS: 0.1, // how long ripples take to die away
+  // input A's film stopped in the gate, where the lamp burns through it
+  filmBurn: 0, // a jump sets the film alight, and held up it burns over and over
+  filmBurnSpeed: 1, // how fast the burn runs
+  filmBurnLipS: 0.15, // how long a point takes to burn through
+  filmBurnPrintDeg: 119, // how far round the wheel the colours of the next print are
+  // input A as liquid in a dish, stirred
+  liquidStir: 0, // the hand on the glass: 0 lets go and the liquid runs back
+  liquidSwirlPx: 85, // how wide the liquid's own swirls are
+  liquidDyes: 0.3, // how far apart the dyes are carried
+  liquidUnwindS: 0.05, // how long the liquid takes to run back
+  // input A's film melting, so it runs down the picture in strings
+  meltHeat: 0, // the lamp: 0 the film is set
+  meltStringPx: 14, // how wide a string is
+  meltDyes: 0.32, // how far apart the dyes run
+  meltSetS: 0.04, // how long the film takes to draw back up
+  // static on input A's film, sparking off the picture's outlines
+  staticVolts: 0, // the charge, and how far the sparks reach
+  staticCrooked: 6, // how uneven the film is, so how much a spark wanders
+  staticThick: 1, // how wide a spark burns
+  staticHoldS: 0.15, // how long the afterglow lasts
+  // input A on the glass of a photocopier
+  copyLamp: 0, // a jump sends the lamp down the glass, and held up it keeps going
+  copySweepS: 0.24, // how long the lamp takes from top to bottom
+  copyInkS: 0.36, // how long a line stays printed
+  copyHueDeg: 133, // how far round the wheel the next ink is
+  copyGrain: 0.6, // toner grain
   // encoder
   encChromaMHz: 1.3,
   invert: 0, // polarity flip on the composite line (alligator-pin swap)
