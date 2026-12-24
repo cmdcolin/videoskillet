@@ -11,7 +11,7 @@ import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
-import { Pads } from '../XYPad'
+import { MoreButton, Pads } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -658,12 +658,16 @@ function useKicks(drums: Drums, on: boolean, kicked: () => void) {
   }, [on, wired])
 }
 
+// The sticks the page opens with, beside the one that is playing.
+const OUT_FRONT = ['sway', 'bands', 'slant']
+
 export const JoystickPanel = withDrums(function JoystickBooth(
   props: StoryProps & { drums: Drums },
 ) {
   const { engine, drums } = props
   const [chosen, setChosen] = useHashState('patch', PATCH, 0)
   const [beat, setBeat] = useHashState('beat', BEAT, false)
+  const [more, setMore] = useHashState('more', flagCodec, false)
   const stick = stickFor(engine)
   const playing = PATCHES[chosen]!
 
@@ -726,15 +730,17 @@ export const JoystickPanel = withDrums(function JoystickBooth(
     <div className={styles.booth}>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <Pads>
-        {PATCHES.map((p, i) => (
-          <PatchStick
-            key={p.slug}
-            stick={stick}
-            patch={p}
-            lit={!lost && i === chosen}
-            grab={() => grab(i)}
-          />
-        ))}
+        {PATCHES.map((p, i) =>
+          more || i === chosen || OUT_FRONT.includes(p.slug) ? (
+            <PatchStick
+              key={p.slug}
+              stick={stick}
+              patch={p}
+              lit={!lost && i === chosen}
+              grab={() => grab(i)}
+            />
+          ) : null,
+        )}
       </Pads>
       <p className={styles.stickHint}>{playing.hint}</p>
       <div className={styles.stickButtons}>
@@ -748,6 +754,7 @@ export const JoystickPanel = withDrums(function JoystickBooth(
           Throw on the beat
         </button>
         <LoopButton loop={stick.loop} of="joystick" />
+        <MoreButton of="joysticks" more={more} onChange={setMore} />
       </div>
     </div>
   )

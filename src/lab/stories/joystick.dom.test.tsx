@@ -32,7 +32,7 @@ afterEach(() => {
 })
 
 const open = () => {
-  location.hash = '#story=joystick'
+  location.hash = '#story=joystick&more=1'
   const engine = fakeEngine()
   const props = storyProps(engine)
   render(
@@ -203,6 +203,24 @@ describe("the joystick's sticks in the panel", () => {
     screen
       .getAllByRole('button', { pressed: true })
       .map(button => button.textContent)
+
+  test('folds to three, and keeps the one that is playing', () => {
+    open()
+    const shown = () =>
+      screen
+        .getAllByRole('slider', { name: / stick$/ })
+        .map(pad => pad.getAttribute('aria-label'))
+    fireEvent.click(screen.getByRole('button', { name: 'lost sync' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Fewer joysticks' }))
+    expect(shown()).toEqual([
+      'sway stick',
+      'torn bands stick',
+      'lost sync stick',
+      'slant stick',
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'slant' }))
+    expect(shown()).toEqual(['sway stick', 'torn bands stick', 'slant stick'])
+  })
 
   test('shows all six at once with their knobs named, the playing one lit', () => {
     open()

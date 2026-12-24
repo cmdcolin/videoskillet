@@ -19,7 +19,7 @@ afterEach(() => {
 const JOYSTICKS = ['Echo', 'Bite', 'Howl', 'Aim', 'Spin and zoom', 'Stripes']
 
 const open = (hash: string) => {
-  location.hash = `#story=feedback${hash}`
+  location.hash = `#story=feedback${hash.includes('more=') ? '' : '&more=1'}${hash}`
   const engine = fakeEngine()
   render(<FeedbackPanel {...storyProps(engine)} />)
   return engine
@@ -32,6 +32,21 @@ const reading = (name: string) =>
 const words = (name: string) => reading(name).match(/\([^)]+\)/g)
 
 describe('the joysticks', () => {
+  test('three show until the rest are asked for', () => {
+    open('&more=0')
+    const shown = () =>
+      screen
+        .getAllByRole('slider', { name: / joystick$/ })
+        .map(pad => pad.getAttribute('aria-label'))
+    expect(shown()).toEqual([
+      'Echo joystick',
+      'Howl joystick',
+      'Spin and zoom joystick',
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'More joysticks' }))
+    expect(shown()).toEqual(JOYSTICKS.map(name => `${name} joystick`))
+  })
+
   test('all of them show under every preset, and none changes its job', () => {
     open('')
     const jobs = JOYSTICKS.map(words)

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { ResetButton } from '../ui/LabDiagram'
+import { Button, ResetButton } from '../ui/LabDiagram'
 import { useGestureLoop, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
 import { LoopButton } from './LoopButton'
@@ -181,8 +181,25 @@ export function XYPad({
   )
 }
 
-// Joysticks side by side, all of them on show. Each keeps the same job
-// whatever preset is on, so a preset only moves the pucks.
+// Joysticks side by side. Each keeps the same job whatever preset is on, so a
+// preset only moves the pucks.
 export function Pads({ children }: { children: ReactNode }) {
   return <div className={styles.pads}>{children}</div>
+}
+
+// Unfolds what a page keeps back, so it opens on three joysticks.
+export function MoreButton({
+  of,
+  more,
+  onChange,
+}: {
+  of: string
+  more: boolean
+  onChange: (more: boolean) => void
+}) {
+  return (
+    <Button type="button" aria-expanded={more} onClick={() => onChange(!more)}>
+      {`${more ? 'Fewer' : 'More'} ${of}`}
+    </Button>
+  )
 }

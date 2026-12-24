@@ -23,7 +23,7 @@ import { fireOn } from '../songLook'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
-import { Pads, XYPad } from '../XYPad'
+import { MoreButton, Pads, XYPad } from '../XYPad'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { Voice } from '../../core/signal/songscore'
@@ -1005,13 +1005,7 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
             onChange={to => pick(to ? SONG : 0)}
           />
         )}
-        <Button
-          type="button"
-          aria-expanded={more}
-          onClick={() => setMore(!more)}
-        >
-          {more ? 'Fewer patches' : 'More patches'}
-        </Button>
+        <MoreButton of="patches" more={more} onChange={setMore} />
       </div>
       {more ? (
         <div className={styles.intoRows}>

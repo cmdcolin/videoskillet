@@ -1963,15 +1963,6 @@
   }
 }
 
-/* One loop's fader over its own joysticks. */
-.loopDesk {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  padding: var(--space-sm) 0 0;
-  border-top: 1px solid var(--border-faint);
-}
-
 /* A gate in a row of six, lit while its patch is playing. */
 .smallGate {
   width: auto;

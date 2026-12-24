@@ -4,14 +4,14 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { slugCodec } from '../hashParams'
+import { flagCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
-import { Pads, XYPad } from '../XYPad'
+import { MoreButton, Pads, XYPad } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Codec } from '../hashParams'
@@ -21,6 +21,8 @@ import type { PadAxis } from '../XYPad'
 
 interface Joystick {
   title: string
+  // Whether the page opens with it. The others come up with More joysticks.
+  front?: boolean
   x: PadAxis
   y: PadAxis
 }
@@ -47,6 +49,7 @@ const MIXER: Loop = {
   joysticks: [
     {
       title: 'Echo',
+      front: true,
       x: {
         key: 'cfbDelayUs',
         low: 'tight',
@@ -87,6 +90,7 @@ const MIXER: Loop = {
       // A resonant circuit across the loop. Low, it rings in ripples, and near
       // the colour subcarrier the set decodes the ringing as colour.
       title: 'Howl',
+      front: true,
       x: {
         key: 'cfbFilterMHz',
         low: 'ripples',
@@ -137,6 +141,7 @@ const CAMERA: Loop = {
     },
     {
       title: 'Spin and zoom',
+      front: true,
       x: {
         key: 'fbRotateDeg',
         low: 'spins left',
@@ -386,6 +391,7 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   const [knobs, setKnobs] = useHashState('knobs', knobsCodec(home), home, () =>
     knobsOn(engine.getControls()),
   )
+  const [more, setMore] = useHashState('more', flagCodec, false)
   const reopened = useReopened()
   const [lost, setLost] = useState(
     () => reopened && !holds(engine.getControls(), patch, KNOB_KEYS),
@@ -443,27 +449,26 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         <ThrowButtons engine={engine} throws={THROWS} />
       </div>
       {LOOPS.map(loop => (
-        <section
-          key={loop.name}
-          className={styles.loopDesk}
-          aria-label={loop.name}
-        >
-          <label className={styles.fader}>
-            {loop.name}
-            <input
-              type="range"
-              min="0"
-              max={loop.max}
-              step="0.01"
-              value={knobs[loop.fader]}
-              onChange={e => {
-                const amount = Number(e.currentTarget.value)
-                setKnobs(now => ({ ...now, [loop.fader]: amount }))
-              }}
-            />
-          </label>
-          <Pads>
-            {loop.joysticks.map(({ title, x, y }) => (
+        <label key={loop.name} className={styles.fader}>
+          {loop.name}
+          <input
+            type="range"
+            min="0"
+            max={loop.max}
+            step="0.01"
+            value={knobs[loop.fader]}
+            onChange={e => {
+              const amount = Number(e.currentTarget.value)
+              setKnobs(now => ({ ...now, [loop.fader]: amount }))
+            }}
+          />
+        </label>
+      ))}
+      <Pads>
+        {LOOPS.flatMap(loop =>
+          loop.joysticks
+            .filter(joystick => more || joystick.front)
+            .map(({ title, x, y }) => (
               <XYPad
                 key={title}
                 label={`${title} joystick`}
@@ -473,10 +478,12 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
                 at={{ x: knobs[x.key]!, y: knobs[y.key]! }}
                 onMove={at => move(loop, { [x.key]: at.x, [y.key]: at.y })}
               />
-            ))}
-          </Pads>
-        </section>
-      ))}
+            )),
+        )}
+      </Pads>
+      <div className={styles.row}>
+        <MoreButton of="joysticks" more={more} onChange={setMore} />
+      </div>
     </div>
   )
 }
