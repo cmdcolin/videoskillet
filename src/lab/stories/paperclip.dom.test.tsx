@@ -1,10 +1,17 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { fakeEngine, storyProps } from '../fakeEngine'
+import { ClipContact } from '../../core/signal/clip'
+import { HIT_RELEASE } from '../../core/signal/onset'
+import { DrumsContext, useDrumMachine } from '../drumMachine'
+import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
 import { BOARD, PINS } from './CircuitBoard'
 import { PaperclipPanel } from './paperclip'
+
+import type { Drums } from '../drumMachine'
+import type { FakeEngine } from '../fakeEngine'
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
@@ -53,6 +60,19 @@ const at = (x: number, y: number) => ({
   button: 0,
   pointerId: 1,
 })
+
+let drums: Drums
+function WithDrums({ engine }: { engine: FakeEngine }) {
+  const own = useDrumMachine(asEngine(engine), 1)
+  useEffect(() => {
+    drums = own
+  })
+  return (
+    <DrumsContext value={own}>
+      <PaperclipPanel {...storyProps(engine)} />
+    </DrumsContext>
+  )
+}
 
 describe('the paperclip', () => {
   test('opens dangling on the sync pin', () => {
@@ -104,5 +124,35 @@ describe('the paperclip', () => {
     act(whack)
     expect(engine.getControls().clipPoint).not.toBe(0)
     expect(engine.getControls().clipHz).toBe(3.2)
+  })
+  test('each kick shorts the pin, and it lets go before the next at 30 frames a second', () => {
+    location.hash = '#story=paperclip'
+    const engine = fakeEngine()
+    render(<WithDrums engine={engine} />)
+    act(() => drums.toggleTrack(0))
+    const { clipHz, clipDwellMs, clipBite, clipChatter } = engine.getControls()
+    const [slot] = engine.getModSlots()
+    expect(slot).toMatchObject({ target: 'clipHz', source: 'hit' })
+    const { depth, min, max } = slot!
+    const clip = new ClipContact()
+    const beat = Math.floor((60 / 128) * 30)
+    for (let kick = 0; kick < 4; kick++) {
+      const levels = Array.from(
+        { length: beat },
+        (_, n) =>
+          clip.step(
+            {
+              hz: clipHz + depth * (max - min) * HIT_RELEASE ** n,
+              dwellMs: clipDwellMs,
+              bite: clipBite,
+              chatter: clipChatter,
+              point: 'sync',
+            },
+            () => 0.5,
+          )?.depth ?? 0,
+      )
+      expect(Math.max(...levels)).toBeGreaterThan(0.95)
+      expect(levels.at(-1)).toBeLessThan(0.2)
+    }
   })
 })
