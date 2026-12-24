@@ -96,14 +96,17 @@ describe('lab hash params', () => {
     vi.useFakeTimers()
     location.hash = '#story=enhancer&bend=snapping&fault=0.4'
     render(<EnhancerPanel {...storyProps(fakeEngine())} />)
-    const bends = within(screen.getByRole('radiogroup', { name: 'Bend' }))
-    expect(bends.getByRole('radio', { checked: true }).textContent).toBe(
+    const bends = within(
+      screen.getByRole('group', { name: 'Faults in the box' }),
+    )
+    expect(bends.getByRole('button', { pressed: true }).textContent).toBe(
       'snapping',
     )
     const fader = screen.getByRole('slider', { name: /Fault/ })
     expect((fader as HTMLInputElement).value).toBe('0.4')
     fireEvent.change(fader, { target: { value: '1' } })
-    fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))
+    fireEvent.click(bends.getByRole('button', { name: 'ringing' }))
+    fireEvent.click(bends.getByRole('button', { name: 'snapping' }))
     act(() => {
       vi.advanceTimersByTime(300)
     })

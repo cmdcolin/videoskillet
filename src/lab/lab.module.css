@@ -1549,39 +1549,6 @@
   cursor: grabbing;
 }
 
-/* The camera story's pan head, drawn from above between its stops. */
-.headDrawing {
-  width: min(100%, 10rem);
-  overflow: visible;
-}
-
-.headDrawing text {
-  fill: var(--fg4);
-  font-size: 7px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.headStops {
-  fill: var(--surface);
-  stroke: var(--border);
-}
-
-.headSquare {
-  stroke: var(--border);
-  stroke-dasharray: 2 2;
-}
-
-.headNeedle {
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-}
-
-.headDot {
-  fill: var(--accent);
-}
-
 /* Where the joystick's stick is, marked on the picture while a hand is on it
    or it is flying. */
 .stickDot {
@@ -1766,21 +1733,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-}
-
-/* The panel's stick beside what it does and the beat and record buttons. */
-.stickRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.25rem;
-}
-
-.stickSide {
-  display: flex;
-  flex: 1 1 14rem;
-  flex-direction: column;
-  gap: 0.75rem;
 }
 
 /* The gate the stick stands in. Its padding holds the knob names and lets the
@@ -2007,6 +1959,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  padding-top: var(--space-sm);
+  padding: var(--space-sm) 0 0;
   border-top: 1px solid var(--border-faint);
+}
+
+/* A gate in a row of six, lit while its patch is playing. */
+.smallGate {
+  width: auto;
+}
+
+.smallGate[data-lit='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }

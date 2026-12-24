@@ -55,7 +55,8 @@ export function XYPad({
   x: PadAxis
   y: PadAxis
   at: PadPoint
-  // Where Reset pad puts the puck. Left off, the pad has no reset.
+  // Where Reset pad puts the puck. Left off, the pad has no reset, and nor does
+  // a pad in a row, where picking the preset again puts every puck back.
   home?: PadPoint
   // A name shown over the pad, for one that stands beside others in `Pads`.
   title?: string
@@ -148,7 +149,7 @@ export function XYPad({
       </div>
       <div className={styles.row}>
         <LoopButton loop={loop} of={label} />
-        {home === undefined ? null : (
+        {home === undefined || title !== undefined ? null : (
           <ResetButton
             label="Reset pad"
             disabled={!looping && at.x === home.x && at.y === home.y}

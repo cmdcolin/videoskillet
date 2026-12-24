@@ -3,58 +3,116 @@ import { useEffect, useRef, useState } from 'react'
 import { valueNoise } from '../../core/signal/noise'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { numberCodec, slugCodec } from '../hashParams'
+import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either } from '../jolt'
 import styles from '../lab.module.css'
 import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear } from '../looks'
 import { holds, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
+import { Pads, XYPad } from '../XYPad'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { StoryProps } from '../story'
+import type { PadAxis } from '../XYPad'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
 // A tube camera on a pan head, pointed at the monitor that shows its own
-// picture. The fader keeps most of the live picture in the mix, so the loop
-// leaves ghosts behind what moves and the subject stays on screen. The
-// monitor's tint knob is a little off, so each older ghost is a little warmer,
-// and the tube's lag smears what moves. The monitor's supply sags under bright
-// picture and the camera films the sag, so the ghosts streak off sideways.
+// picture, a few degrees off square. The camera's luma tube is an image
+// orthicon, whose highlights drain the charge round them, and the loop grows
+// that halo into stripes that crawl and curl as the head moves. The fader keeps
+// enough of the live picture in the mix for the subject to stay on screen.
 const CAMERA_ON_MONITOR: Partial<Controls> = {
   ...WORN_TAPE,
   ...WEAK_SUPPLY,
   ...TUBE_CAMERA,
   hvSagUs: 6,
-  fbMix: 0.66,
-  fbGain: 1.12,
-  fbZoom: 1.015,
-  fbComet: 0.8,
   chromaNoiseIre: 3,
-  fbRotateDeg: 0.3,
-  fbFocus: 0.95,
-  fbKnee: 0.45,
-  fbBlack: 0.03,
-  tintDeg: -24,
+  fbMix: 0.66,
+  fbGain: 1.3,
+  fbZoom: 1.01,
+  fbRotateDeg: 4,
+  fbFocus: 0.3,
+  fbBlack: 0.05,
+  fbKnee: 0.6,
+  fbVign: 0.4,
+  fbHalo: 1.6,
+  fbHaloPx: 18,
   chromaGain: 1.5,
-  crtSat: 1.15,
+  crtSat: 1.3,
 }
 
 const REST_TURN = CAMERA_ON_MONITOR.fbRotateDeg ?? 0
 const REST_ZOOM = CAMERA_ON_MONITOR.fbZoom ?? 1
+const REST_STRIPES = {
+  x: CAMERA_ON_MONITOR.fbHaloPx ?? 0,
+  y: CAMERA_ON_MONITOR.fbHalo ?? 0,
+}
 
-// How far the head travels from square to the monitor before it hits its
-// stops: a pan in screen widths per lap, a turn in degrees per lap.
-export const TRAVEL = { pan: 0.03, turn: 3 }
-const ZOOM = { min: 0.97, max: 1.04 }
+// How far the head travels before it hits its stops: a pan in screen widths per
+// lap either side of centre, and a turn in degrees per lap either side of
+// square.
+export const TRAVEL = { pan: 0.08, turn: 12 }
+const ZOOM = { min: 0.9, max: 1.12 }
 
 // A drag across the whole picture pans the head end to end, and a twist across
 // it turns the head end to end.
 const PAN_PER_WIDTH = 2 * TRAVEL.pan
 const TURN_PER_WIDTH = 2 * TRAVEL.turn
-const KEY_PAN = 0.004
-const KEY_TURN = 0.4
-const KEY_ZOOM = 0.004
+const KEY_PAN = 0.006
+const KEY_TURN = 0.6
+const KEY_ZOOM = 0.005
+
+const AIM_X: PadAxis = {
+  key: 'fbShiftX',
+  low: 'left',
+  high: 'right',
+  min: -TRAVEL.pan,
+  max: TRAVEL.pan,
+  step: 0.002,
+}
+const AIM_Y: PadAxis = {
+  key: 'fbShiftY',
+  low: 'down',
+  high: 'up',
+  min: TRAVEL.pan,
+  max: -TRAVEL.pan,
+  step: 0.002,
+}
+const TURN: PadAxis = {
+  key: 'fbRotateDeg',
+  low: 'turn left',
+  high: 'turn right',
+  min: -TRAVEL.turn,
+  max: TRAVEL.turn,
+  step: 0.1,
+}
+const ZOOMED: PadAxis = {
+  key: 'fbZoom',
+  low: 'zoom out',
+  high: 'zoom in',
+  min: ZOOM.min,
+  max: ZOOM.max,
+  step: 0.002,
+}
+// A halo under the low end stops striping, and a pale picture floods with one
+// colour.
+const STRIPE_WIDTH: PadAxis = {
+  key: 'fbHaloPx',
+  low: 'fine',
+  high: 'broad',
+  min: 12,
+  max: 40,
+  step: 0.5,
+}
+const STRIPE_DEPTH: PadAxis = {
+  key: 'fbHalo',
+  low: 'soft',
+  high: 'hard',
+  min: 1.5,
+  max: 3.5,
+  step: 0.05,
+}
 
 // Each axis of the head rings at its own rate, so a swing traces a loop
 // rather than a line. The damping is a worn friction pad: it grips and slips
@@ -113,9 +171,11 @@ const settled = (pos: Triple, vel: Triple, rest: Triple) =>
 // buttons. Panning the camera right moves the picture it films left, so a
 // drag to the right pans the head left.
 class Head {
-  pos: Triple = [0, 0, 0]
+  pos: Triple = [0, 0, REST_TURN]
   vel: Triple = [0, 0, 0]
-  aim: Triple = [0, 0, 0]
+  aim: Triple = [0, 0, REST_TURN]
+  // Called on every move, so the pads follow the head.
+  follow = new Set<() => void>()
   zoom = REST_ZOOM
   mode: HeadMode = 'sprung'
   held = false
@@ -129,17 +189,18 @@ class Head {
     return {
       fbShiftX: this.pos[0],
       fbShiftY: this.pos[1],
-      fbRotateDeg: REST_TURN + this.pos[2],
+      fbRotateDeg: this.pos[2],
       fbZoom: this.zoom,
     }
   }
 
   apply() {
     this.engine.applyControls(this.controls())
+    for (const f of this.follow) f()
   }
 
   private rest(): Triple {
-    return this.mode === 'sprung' ? [0, 0, 0] : this.aim
+    return this.mode === 'sprung' ? [0, 0, REST_TURN] : this.aim
   }
 
   hold() {
@@ -155,6 +216,16 @@ class Head {
         i => 0.5 * this.vel[i]! + (0.5 * (to[i]! - this.pos[i]!)) / dt,
       )
     this.pos = to
+    this.apply()
+  }
+
+  // A pad sets the head down where it is put, sprung or locked.
+  place(to: Triple) {
+    this.stop()
+    this.held = false
+    this.vel = [0, 0, 0]
+    this.pos = each(i => clamp(to[i]!, -limits[i]!, limits[i]!))
+    this.aim = [...this.pos]
     this.apply()
   }
 
@@ -206,7 +277,7 @@ class Head {
   // over a camera another one moved.
   adopt({ fbShiftX, fbShiftY, fbRotateDeg, fbZoom }: Controls) {
     this.stop()
-    const to = [fbShiftX, fbShiftY, fbRotateDeg - REST_TURN]
+    const to = [fbShiftX, fbShiftY, fbRotateDeg]
     this.pos = each(i => clamp(to[i]!, -limits[i]!, limits[i]!))
     this.vel = [0, 0, 0]
     this.aim = [...this.pos]
@@ -216,9 +287,9 @@ class Head {
   // The story opens with the camera square to the monitor.
   square() {
     this.stop()
-    this.pos = [0, 0, 0]
+    this.pos = [0, 0, REST_TURN]
     this.vel = [0, 0, 0]
-    this.aim = [0, 0, 0]
+    this.aim = [0, 0, REST_TURN]
   }
 
   setZoom(zoom: number) {
@@ -265,6 +336,10 @@ export const headOn = (engine: Engine) => {
 }
 
 const ZOOM_CODEC = numberCodec(ZOOM.min, ZOOM.max)
+const STRIPES_CODEC = pointCodec(
+  numberCodec(STRIPE_WIDTH.min, STRIPE_WIDTH.max),
+  numberCodec(STRIPE_DEPTH.min, STRIPE_DEPTH.max),
+)
 
 interface Touch {
   x: number
@@ -297,6 +372,15 @@ export function CameraStage({ engine }: StoryProps) {
     head.setZoom(zoom)
   }, [head, zoom])
 
+  // The zoom pad moves the head's zoom, which this stage keeps in the link.
+  useEffect(() => {
+    const follow = () => setZoom(head.zoom)
+    head.follow.add(follow)
+    return () => {
+      head.follow.delete(follow)
+    }
+  }, [head, setZoom])
+
   useEffect(() => () => head.stop(), [head])
 
   useEffect(() => {
@@ -304,7 +388,7 @@ export function CameraStage({ engine }: StoryProps) {
     if (el === null) return undefined
     const wheel = (e: WheelEvent) => {
       e.preventDefault()
-      setZoom(z => clamp(z * Math.exp(-e.deltaY * 0.0002), ZOOM.min, ZOOM.max))
+      setZoom(z => clamp(z * Math.exp(-e.deltaY * 0.0004), ZOOM.min, ZOOM.max))
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
@@ -340,7 +424,7 @@ export function CameraStage({ engine }: StoryProps) {
         dt,
       )
       const ratio = spread(a1, b1) / Math.max(1, spread(a0, b0))
-      setZoom(z => clamp(z * ratio ** 0.05, ZOOM.min, ZOOM.max))
+      setZoom(z => clamp(z * ratio ** 0.1, ZOOM.min, ZOOM.max))
       return
     }
     const dx = (to.x - was.x) / width
@@ -410,68 +494,58 @@ export function CameraStage({ engine }: StoryProps) {
   )
 }
 
-// The pan head seen from above: the box is its travel between the stops, the
-// dot is where the pan sits, and the needle is the turn. It follows the
-// controls the engine is running, so a swing shows ringing down.
-function HeadDrawing({ engine }: { engine: Engine }) {
-  const dot = useRef<SVGCircleElement>(null)
-  const needle = useRef<SVGLineElement>(null)
-  useEffect(() => {
-    let frame = requestAnimationFrame(function read() {
-      const c = engine.getControls()
-      const x = 50 + 40 * clamp(c.fbShiftX / TRAVEL.pan, -1, 1)
-      const y = 50 + 40 * clamp(c.fbShiftY / TRAVEL.pan, -1, 1)
-      const a =
-        ((clamp(c.fbRotateDeg / TRAVEL.turn, -1, 1) * 60 - 90) * Math.PI) / 180
-      dot.current?.setAttribute('cx', `${x}`)
-      dot.current?.setAttribute('cy', `${y}`)
-      needle.current?.setAttribute('x1', `${x}`)
-      needle.current?.setAttribute('y1', `${y}`)
-      needle.current?.setAttribute('x2', `${x + 14 * Math.cos(a)}`)
-      needle.current?.setAttribute('y2', `${y + 14 * Math.sin(a)}`)
-      frame = requestAnimationFrame(read)
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [engine])
-  return (
-    <svg
-      className={styles.headDrawing}
-      viewBox="0 0 100 100"
-      role="img"
-      aria-label="Pan head between its stops"
-    >
-      <rect x="10" y="10" width="80" height="80" className={styles.headStops} />
-      <line x1="50" y1="10" x2="50" y2="90" className={styles.headSquare} />
-      <line x1="10" y1="50" x2="90" y2="50" className={styles.headSquare} />
-      <text x="50" y="99" textAnchor="middle">
-        pan head
-      </text>
-      <line ref={needle} className={styles.headNeedle} />
-      <circle ref={dot} r="4" className={styles.headDot} />
-    </svg>
-  )
-}
-
 export function CameraPanel({ engine, onWhack }: StoryProps) {
   const head = headOn(engine)
   const [mode, setMode] = useHashState('head', slugCodec(HEADS), 0)
 
   const reopened = useReopened()
+  const [stripes, setStripes] = useHashState(
+    'stripes',
+    STRIPES_CODEC,
+    REST_STRIPES,
+    () => {
+      const { fbHaloPx, fbHalo } = engine.getControls()
+      return {
+        x: clamp(fbHaloPx, STRIPE_WIDTH.min, STRIPE_WIDTH.max),
+        y: clamp(fbHalo, STRIPE_DEPTH.min, STRIPE_DEPTH.max),
+      }
+    },
+  )
+  const [view, setView] = useState(() => head.controls())
   const [lost, setLost] = useState(
     () =>
       reopened &&
       !holds(engine.getControls(), CAMERA_ON_MONITOR, [
         'fbZoom',
         'fbRotateDeg',
+        'fbHalo',
+        'fbHaloPx',
       ]),
   )
   const putOn = () =>
-    wear(engine, { patch: { ...CAMERA_ON_MONITOR, ...head.controls() } })
+    wear(engine, {
+      patch: {
+        ...CAMERA_ON_MONITOR,
+        ...head.controls(),
+        fbHaloPx: stripes.x,
+        fbHalo: stripes.y,
+      },
+    })
+
+  useEffect(() => {
+    const follow = () => setView(head.controls())
+    head.follow.add(follow)
+    return () => {
+      head.follow.delete(follow)
+    }
+  }, [head])
 
   useEffect(() => {
     if (reopened) head.adopt(engine.getControls())
     else head.square()
     putOn()
+    // Tells the pads where the head stands.
+    head.apply()
     return () => head.stop()
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, head])
@@ -481,6 +555,10 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
   }, [head, mode])
 
   useEffect(() => onWhack(() => head.knock()))
+
+  useEffect(() => {
+    engine.applyControls({ fbHaloPx: stripes.x, fbHalo: stripes.y })
+  }, [engine, stripes])
 
   return (
     <div className={styles.booth}>
@@ -507,7 +585,38 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
       <p className={styles.stickHint}>
         Drag the picture to aim the camera. Pinch or scroll to zoom.
       </p>
-      <HeadDrawing engine={engine} />
+      <Pads>
+        <XYPad
+          title="Aim"
+          label="Aim of the camera"
+          x={AIM_X}
+          y={AIM_Y}
+          at={{ x: view.fbShiftX, y: view.fbShiftY }}
+          home={{ x: 0, y: 0 }}
+          onMove={to => head.place([to.x, to.y, head.pos[2]])}
+        />
+        <XYPad
+          title="Turn and zoom"
+          label="Turn and zoom of the camera"
+          x={TURN}
+          y={ZOOMED}
+          at={{ x: view.fbRotateDeg, y: view.fbZoom }}
+          home={{ x: REST_TURN, y: REST_ZOOM }}
+          onMove={to => {
+            head.setZoom(to.y)
+            head.place([head.pos[0], head.pos[1], to.x])
+          }}
+        />
+        <XYPad
+          title="Stripes"
+          label="Stripes on the monitor"
+          x={STRIPE_WIDTH}
+          y={STRIPE_DEPTH}
+          at={stripes}
+          home={REST_STRIPES}
+          onMove={setStripes}
+        />
+      </Pads>
     </div>
   )
 }

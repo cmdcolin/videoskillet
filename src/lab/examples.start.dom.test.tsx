@@ -39,7 +39,12 @@ const UNCHECKED: ReadonlyMap<string, string> = new Map([
 
 interface Check {
   opens: string
-  choices?: { names: string; state: (index: number) => string }
+  choices?: {
+    names: string
+    state: (index: number) => string
+    // What the panel draws a choice as.
+    role?: 'button'
+  }
 }
 
 const CHECKS: Readonly<Record<string, Check>> = {
@@ -80,9 +85,12 @@ const CHECKS: Readonly<Record<string, Check>> = {
   },
   enhancer: {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
+    // The faults run together, so each button after the first adds one.
     choices: {
-      names: 'BENDS.map(b => b.name)',
-      state: i => `{ controls: { ...SET, ...BENDS[${i}].patch } }`,
+      role: 'button',
+      names: 'BENDS.slice(1).map(b => b.name)',
+      state: i =>
+        `{ controls: Object.assign({ ...SET }, ...BENDS.slice(0, ${i + 2}).map(b => b.patch)) }`,
     },
   },
   feedback: {
@@ -117,6 +125,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
   joystick: {
     opens: 'look(PATCHES[0], HOME)',
     choices: {
+      role: 'button',
       names: 'PATCHES.map(p => p.name)',
       state: i => `look(PATCHES[${i}], HOME)`,
     },
@@ -273,7 +282,7 @@ describe('the standalone example for each lab story', () => {
         const options = names(id, choices.names)
         expect(options.length).toBeGreaterThan(1)
         for (const [i, name] of options.entries()) {
-          fireEvent.click(screen.getByRole('radio', { name }))
+          fireEvent.click(screen.getByRole(choices.role ?? 'radio', { name }))
           await settle()
           const wanted = example(id, choices.state(i))
           expect(shown(engine, wanted.mod !== null), name).toEqual(wanted)

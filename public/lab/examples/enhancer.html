@@ -77,38 +77,52 @@
 
       const SET = { chromaGain: 1.4, noiseIre: 1.5 }
 
-      // Fault 0 is the stock box. Above 0 the jumper's tuning is in place and
-      // the fader sweeps only the values in `from`, up to the full bend.
+      // Fault 0 is the stock box. Above 0 each fault that is in has its wiring
+      // in place, and the fader sweeps only the values in `from`, up to the full
+      // bend. The three stages are in series, so they run together.
       const BENDS = [
         {
           name: 'ringing',
           patch: {
+            noiseIre: 2.5,
             hvSagUs: 9,
             abl: 0.6,
             killThresh: 0,
             accLagLines: 30,
             afpcLagLines: 40,
-            chromaGain: 2,
-            crtSat: 1.4,
-            noiseIre: 2.5,
-            enhPeakMHz: 3.5,
-            enhPeakQ: 0.77,
-            enhPeakBoost: 0.7,
+            chromaGain: 2.6,
+            crtSat: 1.5,
+            enhPeakMHz: 3.45,
+            enhPeakQ: 0.8,
+            enhPeakBoost: 1,
             enhScrapeMHz: 0.3,
           },
-          from: { enhPeakQ: 0.74, enhPeakBoost: 0.2 },
+          from: { enhPeakQ: 0.74 },
         },
         {
           name: 'sync from picture',
-          patch: { enhSync: 1, enhSliceIre: 45 },
-          from: { enhSliceIre: 10 },
+          patch: {
+            enhSync: 1,
+            enhSliceIre: 40,
+            hHold: 0.35,
+            syncSlicer: 2,
+            hvSagUs: 10,
+            hvRing: 0.6,
+            abl: 0.6,
+            killThresh: 0,
+            accLagLines: 30,
+            afpcLagLines: 40,
+            chromaGain: 2.2,
+            crtSat: 1.4,
+          },
+          from: { enhSync: 0.3 },
         },
         {
           name: 'snapping',
           patch: {
-            chromaGain: 4,
+            chromaGain: 2.5,
             enhLoopGain: 1.02,
-            enhLoopUs: 7,
+            enhLoopUs: 5,
             enhDroopUs: 120,
           },
           from: { enhLoopGain: 0.6 },
@@ -142,23 +156,27 @@
       })
       engine.setVideoSource(video)
 
-      let chosen = BENDS[0]
+      const inBox = new Set([BENDS[0]])
+
+      const bent = ({ patch, from }, amount) => ({
+        ...patch,
+        ...Object.fromEntries(
+          Object.entries(from).map(([key, start]) => [
+            key,
+            start + (patch[key] - start) * amount,
+          ]),
+        ),
+      })
 
       const apply = () => {
-        const amount = Number(fault.value) / 100
-        const bent =
-          amount === 0
-            ? {}
-            : {
-                ...chosen.patch,
-                ...Object.fromEntries(
-                  Object.entries(chosen.from).map(([key, start]) => [
-                    key,
-                    start + (chosen.patch[key] - start) * amount,
-                  ]),
-                ),
-              }
-        engine.applyControls({ ...DEFAULT_CONTROLS, ...SET, ...bent })
+        const amount = inBox.size === 0 ? 0 : Number(fault.value) / 100
+        const faults = BENDS.filter(bend => amount > 0 && inBox.has(bend))
+        engine.applyControls(
+          Object.assign(
+            { ...DEFAULT_CONTROLS, ...SET },
+            ...faults.map(bend => bent(bend, amount)),
+          ),
+        )
         document.getElementById('faultOut').textContent =
           amount === 0 ? 'stock' : `bent ${fault.value}%`
       }
@@ -167,22 +185,24 @@
         const button = document.createElement('button')
         button.type = 'button'
         button.textContent = bend.name
-        button.addEventListener('click', () => choose(bend))
+        button.addEventListener('click', () => {
+          if (!inBox.delete(bend)) inBox.add(bend)
+          show()
+        })
         bends.append(button)
         return button
       })
 
-      const choose = bend => {
-        chosen = bend
+      const show = () => {
         buttons.forEach((button, i) =>
-          button.setAttribute('aria-pressed', String(BENDS[i] === bend)),
+          button.setAttribute('aria-pressed', String(inBox.has(BENDS[i]))),
         )
         engine.setModSlots([])
         apply()
       }
 
       fault.addEventListener('input', apply)
-      choose(BENDS[0])
+      show()
     </script>
   </body>
 </html>

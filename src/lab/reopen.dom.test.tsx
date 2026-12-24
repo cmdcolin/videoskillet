@@ -81,12 +81,13 @@ const bench = (id: string, hash = '') => {
 
 const putBack = () => screen.queryByRole('button', { name: 'Put it back' })
 const checked = () =>
-  screen
-    .queryAllByRole('radio', { checked: true })
-    .map(radio => radio.textContent)
+  [
+    ...screen.queryAllByRole('radio', { checked: true }),
+    ...screen.queryAllByRole('button', { pressed: true }),
+  ].map(choice => choice.textContent)
 
 const CASES = [
-  ...['both', 'echoes', 'zebra', 'howl', 'burn', 'trails', 'colour'].map(
+  ...['both', 'echoes', 'zebra', 'howl', 'burn', 'colour'].map(
     slug => ['feedback', `&loop=${slug}`] as const,
   ),
   ...['ringing', 'sync', 'snapping'].map(
@@ -222,7 +223,7 @@ describe('a reopened panel reads the board', () => {
     reopen(() => fake.applyControls({ synthVca: 1 }))
     expect(
       screen
-        .getByRole('slider', { name: 'Stick' })
+        .getByRole('slider', { name: 'crushed bars stick' })
         .getAttribute('aria-valuetext'),
     ).toContain('up 1.00')
   })

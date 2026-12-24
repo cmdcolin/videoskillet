@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
@@ -39,12 +46,29 @@ const open = () => {
 
 const stick = () => screen.getByRole('slider', { name: 'Joystick' })
 
+// An event takes its `timeStamp` from the clock, and a throw reads the hand's
+// speed off it, so these set it.
+// React reads a `timeStamp` of 0 as none, so the times start from a second in.
+const at = (event: Event, el: Element, timeStamp: number) => {
+  Object.defineProperty(event, 'timeStamp', { value: 1000 + timeStamp })
+  fireEvent(el, event)
+}
+
 const grab = (x: number, y: number, timeStamp = 0) => {
   const el = stick()
   el.setPointerCapture = vi.fn()
   el.getBoundingClientRect = () =>
     ({ left: 0, top: 0, width: 400, height: 300 }) as DOMRect
-  fireEvent.pointerDown(el, { clientX: x, clientY: y, pointerId: 1, timeStamp })
+  at(
+    createEvent.pointerDown(el, { clientX: x, clientY: y, pointerId: 1 }),
+    el,
+    timeStamp,
+  )
+}
+
+const release = (timeStamp: number) => {
+  const el = stick()
+  at(createEvent.pointerUp(el, { pointerId: 1 }), el, timeStamp)
 }
 
 const frames = (n: number) => {
@@ -63,7 +87,7 @@ describe('the video synth joystick', () => {
   test('opens on the sway with the stick in the middle of both knobs', () => {
     const c = open().getControls()
     expect(c.synthAHz).toBeCloseTo(30 * Math.sqrt(8))
-    expect(c.synthDelayUs).toBeCloseTo(7)
+    expect(c.synthDelayUs).toBeCloseTo(10)
     expect(c.synthBSrc).toBe(0)
     expect(c.hvSagUs).toBeGreaterThan(0)
   })
@@ -72,10 +96,10 @@ describe('the video synth joystick', () => {
     const engine = open()
     grab(0, 300)
     expect(engine.getControls().synthAHz).toBeCloseTo(30)
-    expect(engine.getControls().synthDelayUs).toBeCloseTo(2)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(6)
     fireEvent.pointerMove(stick(), { clientX: 400, clientY: 0, pointerId: 1 })
     expect(engine.getControls().synthAHz).toBeCloseTo(240)
-    expect(engine.getControls().synthDelayUs).toBeCloseTo(12)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(14)
     fireEvent.pointerUp(stick(), { pointerId: 1 })
     fireEvent.pointerMove(stick(), { clientX: 200, clientY: 150, pointerId: 1 })
     expect(engine.getControls().synthAHz).toBeCloseTo(240)
@@ -84,11 +108,11 @@ describe('the video synth joystick', () => {
   test('plays the next patch from where the stick is and lets go of the last', () => {
     const engine = open()
     grab(400, 0)
-    fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 1000 })
-    fireEvent.click(screen.getByRole('radio', { name: 'oil slick' }))
+    release(1000)
+    fireEvent.click(screen.getByRole('button', { name: 'oil slick' }))
     const c = engine.getControls()
-    expect(c.synthDelayUs).toBeCloseTo(2)
-    expect(c.synthVca).toBeCloseTo(0.7)
+    expect(c.synthDelayUs).toBeCloseTo(8)
+    expect(c.synthVca).toBeCloseTo(0.5)
     expect(c.synthAHz).toBe(15834)
     expect(c.cfbMix).toBe(0)
     expect(screen.queryByText(/how far the bright parts slide/)).not.toBe(null)
@@ -97,20 +121,20 @@ describe('the video synth joystick', () => {
   test('moves the stick with the arrow keys', () => {
     const engine = open()
     fireEvent.keyDown(stick(), { key: 'ArrowUp' })
-    expect(engine.getControls().synthDelayUs).toBeCloseTo(7.25)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(10.2)
   })
 
   test('throws the stick when the hand lets go mid-move', () => {
     fakeFrames()
     const engine = open()
     grab(200, 150, 0)
-    fireEvent.pointerMove(stick(), {
-      clientX: 240,
-      clientY: 150,
-      pointerId: 1,
-      timeStamp: 40,
-    })
-    fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 40 })
+    const el = stick()
+    at(
+      createEvent.pointerMove(el, { clientX: 240, clientY: 150, pointerId: 1 }),
+      el,
+      40,
+    )
+    release(40)
     const letGo = engine.getControls().synthAHz
     frames(10)
     expect(engine.getControls().synthAHz).toBeGreaterThan(letGo * 1.2)
@@ -121,7 +145,7 @@ describe('the video synth joystick', () => {
     fakeFrames()
     const engine = open()
     grab(200, 150, 0)
-    fireEvent.pointerUp(stick(), { pointerId: 1, timeStamp: 500 })
+    release(500)
     frames(10)
     expect(engine.getControls().synthAHz).toBeCloseTo(30 * Math.sqrt(8))
   })
@@ -153,42 +177,72 @@ describe('the video synth joystick', () => {
 
   test('cuts into sync on lost sync and lets go of it on the next patch', () => {
     const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'lost sync' }))
-    expect(engine.getControls().synthSyncIre).toBeCloseTo(29)
-    fireEvent.click(screen.getByRole('radio', { name: 'oil slick' }))
+    fireEvent.click(screen.getByRole('button', { name: 'lost sync' }))
+    expect(engine.getControls().synthSyncIre).toBeCloseTo(41)
+    fireEvent.click(screen.getByRole('button', { name: 'oil slick' }))
     const c = engine.getControls()
     expect(c.synthSyncIre).toBe(0)
     expect(c.synthCvSrc).toBe(1)
-    expect(c.synthVca).toBeCloseTo(0.35)
+    expect(c.synthVca).toBeCloseTo(0.25)
   })
 })
 
-describe("the joystick's stick in the panel", () => {
-  const panelStick = () => screen.getByRole('slider', { name: 'Stick' })
+describe("the joystick's sticks in the panel", () => {
+  const panelStick = (patch = 'sway') =>
+    screen.getByRole('slider', { name: `${patch} stick` })
 
-  test('turns the same two knobs as the picture and names them', () => {
-    const engine = open()
-    const el = panelStick()
+  const press = (patch: string, x: number, y: number) => {
+    const el = panelStick(patch)
     el.setPointerCapture = vi.fn()
     el.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 100, height: 100 }) as DOMRect
-    fireEvent.pointerDown(el, { clientX: 100, clientY: 0, pointerId: 1 })
-    expect(engine.getControls().synthAHz).toBeCloseTo(240)
-    expect(engine.getControls().synthDelayUs).toBeCloseTo(12)
+    fireEvent.pointerDown(el, { clientX: x, clientY: y, pointerId: 1 })
+  }
+
+  const lit = () =>
+    screen
+      .getAllByRole('button', { pressed: true })
+      .map(button => button.textContent)
+
+  test('shows all six at once with their knobs named, the playing one lit', () => {
+    open()
+    expect(screen.getAllByRole('slider', { name: / stick$/ })).toHaveLength(6)
     expect(screen.getByText('bends')).not.toBe(null)
-    expect(screen.getByText('swing')).not.toBe(null)
+    expect(screen.getByText('roll')).not.toBe(null)
+    expect(lit()).toEqual(['sway'])
   })
 
-  test('follows the stick when the picture moves it', () => {
+  test('turns the same two knobs as the picture', () => {
+    const engine = open()
+    press('sway', 100, 0)
+    expect(engine.getControls().synthAHz).toBeCloseTo(240)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(14)
+  })
+
+  test('puts a stick’s patch on when it is grabbed, and plays it there', () => {
+    const engine = open()
+    press('slant', 100, 0)
+    const c = engine.getControls()
+    expect(c.synthAHz).toBeCloseTo(70)
+    expect(c.synthDelayUs).toBeCloseTo(20)
+    expect(c.hvSagUs).toBe(0)
+    expect(lit()).toEqual(['slant'])
+  })
+
+  test('puts a stick’s patch on from the arrow keys', () => {
+    const engine = open()
+    fireEvent.keyDown(panelStick('lost sync'), { key: 'ArrowUp' })
+    expect(engine.getControls().synthSyncIre).toBeCloseTo(41.35)
+    expect(lit()).toEqual(['lost sync'])
+  })
+
+  test('follows the stick when the picture moves it, and rests the others', () => {
     open()
     grab(0, 300)
     expect(panelStick().getAttribute('aria-valuenow')).toBe('-1')
-  })
-
-  test('renames its edges with the patch', () => {
-    open()
-    fireEvent.click(screen.getByRole('radio', { name: 'slant' }))
-    expect(screen.getByText('roll')).not.toBe(null)
-    expect(screen.getByText('lean')).not.toBe(null)
+    const ball = (patch: string) =>
+      panelStick(patch).querySelector('circle:last-child')!.getAttribute('cx')
+    expect(ball('sway')).toBe('-1')
+    expect(ball('slant')).toBe('0')
   })
 })

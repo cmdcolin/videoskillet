@@ -62,11 +62,11 @@ describe('the camera on the monitor', () => {
   test('opens square to the monitor with the live picture in the mix', () => {
     const c = open().engine.getControls()
     expect(c.fbMix).toBeGreaterThan(0.4)
-    expect(c.fbMix * c.fbGain).toBeLessThan(0.8)
-    expect(c.tintDeg).not.toBe(0)
+    expect(c.fbMix * c.fbGain).toBeLessThan(1)
+    expect(c.fbHalo).toBeGreaterThan(1)
     expect(c.fbShiftX).toBe(0)
-    expect(c.fbRotateDeg).toBeCloseTo(0.3)
-    expect(c.fbZoom).toBeCloseTo(1.015)
+    expect(c.fbRotateDeg).toBeCloseTo(4)
+    expect(c.fbZoom).toBeCloseTo(1.01)
   })
 
   test('pans the camera against the drag, so the picture follows the hand', () => {
@@ -81,10 +81,10 @@ describe('the camera on the monitor', () => {
   test('turns the camera on a Shift drag', () => {
     const { engine } = open()
     grab(200, 150)
-    move(300, 150, { shiftKey: true })
+    move(225, 150, { shiftKey: true })
     const c = engine.getControls()
     expect(c.fbShiftX).toBe(0)
-    expect(c.fbRotateDeg).toBeCloseTo(0.3 + 0.25 * 2 * TRAVEL.turn)
+    expect(c.fbRotateDeg).toBeCloseTo(4 + (25 / 400) * 2 * TRAVEL.turn)
   })
 
   test('turns the camera with a two-finger twist', () => {
@@ -102,7 +102,7 @@ describe('the camera on the monitor', () => {
       pointerId: 2,
     })
     const turn = (Math.atan2(20, 200) * 180) / Math.PI / 4
-    expect(engine.getControls().fbRotateDeg).toBeCloseTo(0.3 + turn)
+    expect(engine.getControls().fbRotateDeg).toBeCloseTo(4 + turn)
     expect(engine.getControls().fbShiftY).toBeCloseTo(
       (-10 / 400) * 2 * TRAVEL.pan,
     )
@@ -196,7 +196,7 @@ describe('the camera on the monitor', () => {
     run(100)
     expect(engine.getControls().fbShiftX).toBeLessThan(0)
     fireEvent.keyDown(camera(), { key: '+' })
-    expect(engine.getControls().fbZoom).toBeCloseTo(1.014)
+    expect(engine.getControls().fbZoom).toBeCloseTo(1.015)
   })
 
   test('steps a locked head with the arrow keys and turns it with Shift', () => {
@@ -204,10 +204,36 @@ describe('the camera on the monitor', () => {
     fireEvent.keyDown(camera(), { key: 'ArrowLeft' })
     fireEvent.keyDown(camera(), { key: 'ArrowUp', shiftKey: true })
     run(500)
-    expect(engine.getControls().fbShiftX).toBeCloseTo(0.004)
-    expect(engine.getControls().fbRotateDeg).toBeCloseTo(0.3)
+    expect(engine.getControls().fbShiftX).toBeCloseTo(0.006)
+    expect(engine.getControls().fbRotateDeg).toBeCloseTo(4)
     fireEvent.keyDown(camera(), { key: 'ArrowRight', shiftKey: true })
-    expect(engine.getControls().fbRotateDeg).toBeCloseTo(0.7)
+    expect(engine.getControls().fbRotateDeg).toBeCloseTo(4.6)
+  })
+
+  test('aims, turns and zooms from the pads, sprung or locked', () => {
+    const { engine } = open()
+    const pad = (name: RegExp) => screen.getByRole('slider', { name })
+    fireEvent.keyDown(pad(/^Aim/), { key: 'ArrowRight' })
+    fireEvent.keyDown(pad(/^Turn/), { key: 'ArrowRight' })
+    fireEvent.keyDown(pad(/^Turn/), { key: 'ArrowUp' })
+    fireEvent.keyDown(pad(/^Stripes/), { key: 'ArrowRight' })
+    run(500)
+    const c = engine.getControls()
+    expect(c.fbShiftX).toBeCloseTo(0.002)
+    expect(c.fbRotateDeg).toBeCloseTo(4.1)
+    expect(c.fbZoom).toBeCloseTo(1.012)
+    expect(c.fbHaloPx).toBeCloseTo(18.5)
+  })
+
+  test('keeps the pads in step with the picture', () => {
+    open('&head=locked')
+    grab(200, 150)
+    act(() => move(300, 150))
+    expect(
+      screen
+        .getByRole('slider', { name: /^Aim/ })
+        .getAttribute('aria-valuenow'),
+    ).toBe(`${-TRAVEL.pan / 2}`)
   })
 
   test('rings down unevenly rather than as a clean sine', () => {

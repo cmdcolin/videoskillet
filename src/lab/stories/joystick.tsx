@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { OWN, withDrums } from '../drumMachine'
 import { createGestureLoop } from '../gestureLoop'
@@ -12,6 +11,7 @@ import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
+import { Pads } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -74,7 +74,7 @@ const PATCHES: readonly SynthPatch[] = [
       chromaGain: 1.8,
     },
     across: { key: 'synthAHz', min: 30, max: 240, log: true },
-    up: { key: 'synthDelayUs', min: 2, max: 12 },
+    up: { key: 'synthDelayUs', min: 6, max: 14 },
     loop: false,
   },
   // A ramp near twice line rate against a second ramp near line rate, through
@@ -94,7 +94,7 @@ const PATCHES: readonly SynthPatch[] = [
       synthDriftPct: 3,
     },
     across: { key: 'synthAHz', min: 15800, max: 64000, log: true },
-    up: { key: 'synthDelayUs', min: 0.8, max: 3 },
+    up: { key: 'synthDelayUs', min: 1.5, max: 5 },
     loop: true,
   },
   // The synth is subtracted from A's cable, which pulls the picture down
@@ -109,13 +109,14 @@ const PATCHES: readonly SynthPatch[] = [
     patch: {
       ...VIVID,
       ...FAILING_SET,
+      hvSagUs: 24,
       synthShape: 2,
       synthJitterUs: 20,
       synthDriftPct: 2,
       synthDirt: 0.7,
     },
-    across: { key: 'synthAHz', min: 120, max: 600, log: true },
-    up: { key: 'synthSyncIre', min: 22, max: 36 },
+    across: { key: 'synthAHz', min: 190, max: 600, log: true },
+    up: { key: 'synthSyncIre', min: 34, max: 48 },
     loop: false,
   },
   // A pulse oscillator near line rate on a VCA in A's cable turns the picture
@@ -151,7 +152,7 @@ const PATCHES: readonly SynthPatch[] = [
       synthDriftPct: 2,
     },
     across: { key: 'synthAHz', min: 50, max: 70 },
-    up: { key: 'synthDelayUs', min: 6, max: 14 },
+    up: { key: 'synthDelayUs', min: 9, max: 20 },
     loop: false,
   },
   // The picture's own brightness sweeps the delay line in A's cable, so the
@@ -169,15 +170,17 @@ const PATCHES: readonly SynthPatch[] = [
     patch: {
       ...VIVID,
       ...FAILING_SET,
-      hvSagUs: 10,
-      chromaGain: 2.6,
+      hvSagUs: 32,
+      chromaGain: 3.4,
+      chromaNoiseIre: 2,
+      noiseIre: 1.2,
       crtSat: 1.5,
       synthCvSrc: 1,
       synthJitterUs: 8,
       synthDriftPct: 3,
     },
-    across: { key: 'synthDelayUs', min: 0.8, max: 2 },
-    up: { key: 'synthVca', min: 0, max: 0.7 },
+    across: { key: 'synthDelayUs', min: 1, max: 8 },
+    up: { key: 'synthVca', min: 0, max: 0.5 },
     loop: false,
   },
 ]
@@ -352,11 +355,14 @@ function StickSurface({
   stick,
   label,
   className,
+  onGrab,
   children,
 }: {
   stick: Stick
   label: string
   className: string | undefined
+  // Called before a hand or an arrow key moves the stick from here.
+  onGrab?: () => void
   children: (at: Point) => ReactNode
 }) {
   const [held, setHeld] = useState(false)
@@ -392,6 +398,7 @@ function StickSurface({
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId)
         setHeld(true)
+        onGrab?.()
         stick.hand?.down(unit(e), e.timeStamp)
       }}
       onPointerMove={e => {
@@ -409,6 +416,7 @@ function StickSurface({
         const d = ARROWS[e.key]
         if (d === undefined) return
         e.preventDefault()
+        onGrab?.()
         const by = e.shiftKey ? 4 : 1
         stick.hand?.nudge(d[0] * by, d[1] * by)
       }}
@@ -418,38 +426,63 @@ function StickSurface({
   )
 }
 
-// The stick drawn in the panel: a shaft from the middle of its gate to the
-// ball, with the patch's two knobs named along the edges it turns them toward.
-function PanelStick({
+// One patch's stick: a shaft from the middle of its gate to the ball, with the
+// patch's two knobs named along the edges it turns them toward. The sticks of
+// the patches that are not playing rest in the middle.
+function PatchStick({
   stick,
-  knobs,
+  patch,
+  lit,
+  grab,
 }: {
   stick: Stick
-  knobs: SynthPatch['knobs']
+  patch: SynthPatch
+  lit: boolean
+  // Puts this patch on, before the hand's move reaches the stick.
+  grab: () => void
 }) {
   return (
-    <div className={styles.gate}>
-      <span className={styles.gateName} data-edge="bottom">
-        {knobs[0]}
-      </span>
-      <span className={styles.gateName} data-edge="left">
-        {knobs[1]}
-      </span>
-      <StickSurface stick={stick} label="Stick" className={styles.gateWell}>
-        {at => (
-          <svg className={styles.stickArt} viewBox="-1 -1 2 2" aria-hidden>
-            <circle className={styles.stickBase} r={0.3} />
-            <line
-              className={styles.stickShaft}
-              x1={0}
-              y1={0}
-              x2={at.x}
-              y2={at.y}
-            />
-            <circle className={styles.stickBall} cx={at.x} cy={at.y} r={0.17} />
-          </svg>
-        )}
-      </StickSurface>
+    <div className={styles.padCell}>
+      <button
+        type="button"
+        className={styles.loopButton}
+        aria-pressed={lit}
+        data-state={lit ? 'playing' : 'idle'}
+        onClick={grab}
+      >
+        {patch.label}
+      </button>
+      <div className={`${styles.gate} ${styles.smallGate}`} data-lit={lit}>
+        <span className={styles.gateName} data-edge="bottom">
+          {patch.knobs[0]}
+        </span>
+        <span className={styles.gateName} data-edge="left">
+          {patch.knobs[1]}
+        </span>
+        <StickSurface
+          stick={stick}
+          label={`${patch.label} stick`}
+          className={styles.gateWell}
+          onGrab={grab}
+        >
+          {at => {
+            const { x, y } = lit ? at : HOME
+            return (
+              <svg className={styles.stickArt} viewBox="-1 -1 2 2" aria-hidden>
+                <circle className={styles.stickBase} r={0.3} />
+                <line
+                  className={styles.stickShaft}
+                  x1={0}
+                  y1={0}
+                  x2={x}
+                  y2={y}
+                />
+                <circle className={styles.stickBall} cx={x} cy={y} r={0.17} />
+              </svg>
+            )
+          }}
+        </StickSurface>
+      </div>
     </div>
   )
 }
@@ -677,6 +710,13 @@ export const JoystickPanel = withDrums(function JoystickBooth(
     setTake(n => n + 1)
   }
 
+  // Grabbing the stick of another patch puts that patch on.
+  const grab = (index: number) => {
+    if (index === chosen && !lost) return
+    choose(stick, index)
+    pick(index)
+  }
+
   useEffect(() => {
     choose(stick, chosen)
     wear(engine, lookOf(PATCHES[chosen]!, stick.at))
@@ -684,30 +724,30 @@ export const JoystickPanel = withDrums(function JoystickBooth(
 
   return (
     <div className={styles.booth}>
-      <ToggleButtonGroup
-        label="Patch"
-        options={PATCHES.map(p => p.label)}
-        value={lost ? -1 : chosen}
-        onChange={pick}
-      />
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
-      <div className={styles.stickRow}>
-        <PanelStick stick={stick} knobs={playing.knobs} />
-        <div className={styles.stickSide}>
-          <p className={styles.stickHint}>{playing.hint}</p>
-          <div className={styles.stickButtons}>
-            <button
-              type="button"
-              className={styles.loopButton}
-              aria-pressed={beat}
-              data-state={beat ? 'playing' : 'idle'}
-              onClick={toggleBeat}
-            >
-              Throw on the beat
-            </button>
-            <LoopButton loop={stick.loop} of="joystick" />
-          </div>
-        </div>
+      <Pads>
+        {PATCHES.map((p, i) => (
+          <PatchStick
+            key={p.slug}
+            stick={stick}
+            patch={p}
+            lit={!lost && i === chosen}
+            grab={() => grab(i)}
+          />
+        ))}
+      </Pads>
+      <p className={styles.stickHint}>{playing.hint}</p>
+      <div className={styles.stickButtons}>
+        <button
+          type="button"
+          className={styles.loopButton}
+          aria-pressed={beat}
+          data-state={beat ? 'playing' : 'idle'}
+          onClick={toggleBeat}
+        >
+          Throw on the beat
+        </button>
+        <LoopButton loop={stick.loop} of="joystick" />
       </div>
     </div>
   )

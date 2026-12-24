@@ -19,7 +19,7 @@ const open = (hash: string) => {
   return {
     engine,
     fader: screen.getByRole('slider', { name: /Fault/ }),
-    pad: screen.getByRole('slider', { name: /bend$/ }),
+    pad: (bend: string) => screen.getByRole('slider', { name: `${bend} bend` }),
   }
 }
 
@@ -39,7 +39,7 @@ describe('the enhancer’s Fault fader', () => {
   test('puts the jumper’s tuning in place from the first notch and sweeps the rest', () => {
     const { engine, fader } = open('#story=enhancer&bend=snapping&fault=0')
     fireEvent.change(fader, { target: { value: '0.01' } })
-    expect(engine.getControls().enhLoopUs).toBe(7)
+    expect(engine.getControls().enhLoopUs).toBe(5)
     expect(engine.getControls().enhScrapeMHz).toBe(0)
     const low = engine.getControls().enhLoopGain
     fireEvent.change(fader, { target: { value: '1' } })
@@ -49,22 +49,52 @@ describe('the enhancer’s Fault fader', () => {
   })
 })
 
-describe('the enhancer’s pad', () => {
-  test('steers the bend’s own controls and leaves the fader’s alone', () => {
+describe('the enhancer’s pads', () => {
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }))
+
+  test('stand side by side, one to a fault', () => {
+    open('#story=enhancer')
+    expect(screen.getAllByRole('slider', { name: / bend$/ })).toHaveLength(3)
+  })
+
+  test('steers its own controls and leaves the fader’s alone', () => {
     const { engine, pad } = open('#story=enhancer&bend=snapping&fault=1')
-    expect(engine.getControls().enhLoopUs).toBe(7)
     const swept = engine.getControls().enhLoopGain
-    fireEvent.keyDown(pad, { key: 'ArrowRight' })
-    expect(engine.getControls().enhLoopUs).toBeGreaterThan(7)
+    fireEvent.keyDown(pad('snapping'), { key: 'ArrowRight' })
+    expect(engine.getControls().enhLoopUs).toBeGreaterThan(5)
     expect(engine.getControls().enhLoopGain).toBe(swept)
   })
 
-  test('starts the next bend from its own tuning', () => {
-    const { engine, pad } = open('#story=enhancer&bend=snapping&fault=1')
-    fireEvent.keyDown(pad, { key: 'ArrowRight' })
-    fireEvent.click(screen.getByRole('radio', { name: 'ringing' }))
-    expect(engine.getControls().enhPeakMHz).toBe(3.5)
-    expect(engine.getControls().enhScrapeMHz).toBe(0.3)
+  test('puts its fault in when touched, beside the ones already in', () => {
+    const { engine, pad } = open('#story=enhancer')
+    expect(engine.getControls().enhSync).toBe(0)
+    fireEvent.keyDown(pad('sync from picture'), { key: 'ArrowRight' })
+    const c = engine.getControls()
+    expect(c.enhSync).toBe(1)
+    expect(c.enhSliceIre).toBeGreaterThan(40)
+    expect(c.enhPeakBoost).toBe(1)
+  })
+
+  test('brings its fault in alone from a stock box', () => {
+    const { engine, fader, pad } = open('#story=enhancer&fault=0')
+    fireEvent.keyDown(pad('snapping'), { key: 'ArrowUp' })
+    expect(fader.getAttribute('aria-valuetext')).toBe('bent 100%')
+    expect(engine.getControls().enhLoopGain).toBeCloseTo(1.02)
+    expect(engine.getControls().enhPeakBoost).toBe(0)
+  })
+
+  test('take a fault out from its button, down to a stock box', () => {
+    const { engine, fader } = open('#story=enhancer&bend=ringing.snapping')
+    expect(engine.getControls().enhLoopGain).toBeGreaterThan(0)
+    press('snapping')
+    expect(engine.getControls().enhLoopGain).toBe(0)
+    expect(engine.getControls().enhPeakBoost).toBe(1)
+    press('ringing')
+    expect(engine.getControls().enhPeakBoost).toBe(0)
+    expect(fader.getAttribute('aria-valuetext')).toBe('stock')
+    fireEvent.change(fader, { target: { value: '0.5' } })
+    expect(engine.getControls().enhPeakBoost).toBe(1)
   })
 })
 
