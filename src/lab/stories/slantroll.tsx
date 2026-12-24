@@ -115,20 +115,46 @@ const THROWS: readonly Throw[] = [
     peak: { vFreqHz: 52, hDetuneHz: 900, hHold: 0.02, vHold: 0 },
     frames: 40,
   },
+  {
+    // The sync leads are bent hard while the supply sags, so the whole raster
+    // buckles.
+    name: 'Buckle the lines',
+    key: 's',
+    peak: {
+      syncBendUs: -40,
+      hHold: 0.9,
+      hDetuneHz: 0,
+      vFreqHz: 59.94,
+      hvSagUs: 60,
+    },
+    frames: 16,
+  },
+  {
+    name: 'Film the set',
+    key: 'd',
+    peak: {
+      fbMix: 0.82,
+      fbGain: 1.08,
+      fbZoom: 1.06,
+      fbRotateDeg: 9,
+      tintDeg: 35,
+    },
+    frames: 30,
+  },
 ]
 
-const RESEAT_FRAMES = 60
+const SHAKE_FRAMES = 60
 
-const reseated = () => ({
-  hDetuneHz: DEFAULT_CONTROLS.hDetuneHz,
-  vFreqHz: DEFAULT_CONTROLS.vFreqHz,
-  hHold: 0.6,
-  vHold: DEFAULT_CONTROLS.vHold,
+// A whack on the cabinet throws both oscillators off their rates.
+const shaken = () => ({
+  hDetuneHz: either() * between(300, 400),
+  vFreqHz: 60 + either() * 3,
+  hHold: 0.05,
   syncBendUs: either() * between(25, 40),
 })
 
 export function SlantrollPanel(props: StoryProps) {
-  useJolt(props, reseated, RESEAT_FRAMES)
+  useJolt(props, shaken, SHAKE_FRAMES)
   return (
     <>
       <Throws engine={props.engine} throws={THROWS} label="Hold knobs" />
