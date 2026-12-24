@@ -53,16 +53,27 @@ test('every hero button says what it opens', () => {
     page.indexOf('class="heroCta"'),
     page.indexOf('class="req gpuwarn"'),
   )
-  const labels = [
-    ...hero.matchAll(/href="([^"]+)"[^>]*>\s*([^<→]+?)\s*→?\s*</g),
-  ]
-  expect(new Set(labels.map(m => `${m[1]} ${m[2]}`))).toEqual(
-    new Set([
-      '/app/ Open the app',
-      '/lab/ Open the lab',
-      '/cam/ Open the camera',
-    ]),
-  )
+  const links = [
+    ...hero.matchAll(/<a class="([^"]+)" href="([^"]+)"[^>]*>(.*?)<\/a>/gs),
+  ].map(([, kind = '', href, inner = '']) => ({
+    kind: kind.split(' '),
+    says: `${href} ${inner
+      .replaceAll(/<[^>]+>|→/g, '')
+      .replaceAll(/\s+/g, ' ')
+      .trim()}`,
+  }))
+  const shownWithout = (hidden: string) =>
+    links.filter(l => !l.kind.includes(hidden)).map(l => l.says)
+  expect(shownWithout('onPhone')).toEqual([
+    '/app/ Open the app',
+    '/lab/ Open the lab',
+    '/cam/ Open the camera',
+  ])
+  expect(shownWithout('offPhone')).toEqual([
+    '/cam/ Open the camera',
+    '/app/ Open the app',
+    '/lab/ Open the lab',
+  ])
 })
 
 // The bar hides its links on a phone, which leaves the footer to carry them.

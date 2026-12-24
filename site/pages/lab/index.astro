@@ -17,6 +17,7 @@ const bar = `
 @media (max-width: 44rem) {
   .siteBar .barBrand { margin-right: 0; }
   .siteBar .barBrand span {
+    display: block;
     position: absolute;
     width: 1px;
     height: 1px;
@@ -25,7 +26,8 @@ const bar = `
   }
   .siteBar .barNav {
     display: flex;
-    gap: 0.9rem;
+    gap: 0.65rem;
+    padding: 0.5rem 0.2rem;
     overflow-x: auto;
     scrollbar-width: none;
   }
