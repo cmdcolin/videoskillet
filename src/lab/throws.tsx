@@ -37,7 +37,8 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
 
   const press = (t: Throw) => {
     clearTimeout(timer.current)
-    if (tapping.current) dropped.current()
+    // One throw is in at a time, so the last one's hold goes as this one comes.
+    if (tapping.current || live.current !== null) dropped.current()
     tapping.current = false
     const heal = engine.startFault({
       peak: t.peak,

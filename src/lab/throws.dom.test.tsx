@@ -71,6 +71,34 @@ describe('a throw', () => {
     expect(roll.className).not.toMatch(/thrown/)
   })
 
+  test('one thrown over another lets go of what the first held', () => {
+    const first = vi.fn()
+    const second = vi.fn()
+    render(
+      <Throws
+        engine={asEngine(fakeEngine())}
+        throws={[
+          { ...ROLL, hold: () => first },
+          { ...FLIP, hold: () => second },
+        ]}
+      />,
+    )
+    fireEvent.keyDown(window, { key: 'a' })
+    act(() => {
+      vi.advanceTimersByTime(BEAT_MS * 2)
+    })
+    fireEvent.keyDown(window, { key: 's' })
+    expect(first).toHaveBeenCalledOnce()
+    act(() => {
+      vi.advanceTimersByTime(BEAT_MS * 2)
+    })
+    fireEvent.keyUp(window, { key: 'a' })
+    expect(second).not.toHaveBeenCalled()
+    fireEvent.keyUp(window, { key: 's' })
+    expect(first).toHaveBeenCalledOnce()
+    expect(second).toHaveBeenCalledOnce()
+  })
+
   test('its key throws it and holds it while the key is down', () => {
     const { engine, letGo } = setUp()
     fireEvent.keyDown(window, { key: 's' })
