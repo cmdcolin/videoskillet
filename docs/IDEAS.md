@@ -1027,17 +1027,34 @@ also why this is the gate's job and not a mod slot's: a routing drives one
 ## Finding the kick
 
 `songear.ts` listens for the kick twice, above the bass and at the bottom, and
-keeps the kicks that fall where the sound attacks at both ends. It was checked
-on kicks picked out by hand and matched by waveform. On seven songs with a
-steady kick that were kept out of its making, it finds 97% of the kicks, up from
-82%, with 14 strikes away from a kick, down from 626.
+keeps the kicks that fall where the sound attacks at both ends. It times a swung
+sixteenth on its own, drops a beat that has a snare's sound above the bass and
+little low end, and hears a stretch with few kicks again for a tempo of its own.
+When the likeliest tempo is refused it tries the next two.
 
-- **Broken beats.** Of two such songs kept out, it refuses one, and in the other
-  it finds two thirds of the kicks and strikes 164 times where there is none.
-  The kick's template is built from the sounds on the beat, so a kick that
-  mostly plays between the beats may be learned from too few examples.
-- **Songs that change.** One tempo and one place for the beat have to fit the
-  whole song, so in a mix of two songs only one of them is followed.
+It was checked on kicks marked by eye and matched by waveform. On thirty songs,
+counting the kicks of a song it refuses as missed, it finds 94% with 128 strikes
+away from a kick. Eight harder songs, most of them hip-hop, garage and broken
+beats, were kept out of its making. It found 49% of their kicks before it tried
+a second tempo, which those songs showed the need for, and finds 72% since. New
+songs are needed for the next blind test.
+
+- **Songs it still follows badly.** Of those eight, one has kicks 14 dB quieter
+  at the bottom than its others, and those are missed. One has snares only 15 dB
+  below its kick at the bottom, and they are struck. One changes from 86 to 94
+  bpm and only the second part is followed. One plays half its kicks at one
+  place off the beat, and none of those are found.
+- **Live bands.** On the 23 recordings of MDB Drums, whose kicks people marked
+  by hand, it refuses seven and finds 75% of the kicks in the rest. The kicks it
+  misses fall 20 ms from their sixteenth at the median, and the ones it finds
+  fall 12 ms from it. It looks 12 ms either side.
+- **A part at the same tempo with the beat moved.** A stretch heard at the
+  song's tempo, or a simple ratio of it, is left as a break, because a bassline
+  in a break can pass for a kick. A song edited so that its beat moves by part
+  of a sixteenth goes still until the beat comes back. Comparing the kick's
+  sound in the two parts might tell them apart.
+- **A kick with its bass taken out.** An intro that keeps only the kick's click
+  has no hits. It costs one song 69 seconds.
 - **Striking live sound on the predicted beat.** `livebeat.ts` places its beats
   within about 6 ms, but striking on every one would hit 79% of the kicks on
   twelve songs and add a false strike for every seven. The detector would have

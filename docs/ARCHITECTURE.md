@@ -361,12 +361,14 @@ detector (`onset.ts`) fills it for a sound that arrives as it plays, and
 `livebeat.ts` has `songear.ts` work out the last half minute of that sound in a
 worker, so the detector knows which moments a kick is due at. A sound whose
 notes are known fills it from a score through `scorePlayer` (`songscore.ts`),
-and `songear.ts` works that score out from a picked file. The detector stays out
-while a score plays, so a break with no kick in it has no hits. The engine calls
-`AudioState.hear` ahead of the modulation bay, so a kick moves what it is
-patched to in the frame that hears it. The envelope fades by the clock, because
-the sound keeps its pace when frames are slow. The bay's own sources step by the
-frame and slow down with the picture.
+and `songear.ts` works that score out from a picked file. A score's `swing` says
+how late each of the beat's four sixteenths plays, and its `stretches` hold the
+parts of a song that have a tempo of their own, each with its own score. The
+detector stays out while a score plays, so a break with no kick in it has no
+hits. The engine calls `AudioState.hear` ahead of the modulation bay, so a kick
+moves what it is patched to in the frame that hears it. The envelope fades by
+the clock, because the sound keeps its pace when frames are slow. The bay's own
+sources step by the frame and slow down with the picture.
 
 A score is played from an `AudioState.onFrame` cue at the position
 `AudioState.heardAt` gives, which is what the room hears as that frame is seen

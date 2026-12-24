@@ -99,10 +99,12 @@ board's verbs under the same names, such as `videoskillet_find` and
   score drives the picture. The pin matrix lists every routing running on the
   engine with a meter beside it, a script's own included.
 
-  `vfLab.play(url)` works a song's score out from its sound in about five
-  seconds and resolves to it, so a script can plan the picture from the song's
-  bars. It resolves to `null` for a song with no steady beat, and it throws when
-  the link has no sound the page can read.
+  `vfLab.play(url)` works a song's score out from its sound and resolves to it,
+  so a script can plan the picture from the song's bars. Most songs take a few
+  seconds, and one that changes tempo takes longer. A part with its own tempo
+  has its own score under `stretches`, and `swing` says how late each of a
+  beat's sixteenths plays. It resolves to `null` for a song with no steady beat,
+  and it throws when the link has no sound the page can read.
   `vfLab.apply('#story=audioglitch&patch=song')` plays the whole set from the
   song's parts. `pins.patch('burst')` plays a 20-bar loop whose board changes
   with its intro, build, drops and break.
