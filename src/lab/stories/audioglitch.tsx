@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
@@ -37,9 +37,13 @@ const SUPPRESSED_SYNC = 3
 // carries the kick into that control. With `pulls`, the kick lowers the control.
 type Knob = PadAxis & { slot?: number; pulls?: boolean }
 
+type Place = 'studio' | 'way' | 'tv'
+
 interface Patch {
   slug: string
   name: string
+  // The part of the signal path the sound gets into.
+  place: Place
   look: Look
   x: Knob
   y: Knob
@@ -73,6 +77,7 @@ const PATCHES: readonly Patch[] = [
     // rings, grows and rolls, and snow comes up as the tuner starves.
     slug: 'supply',
     name: 'power supply',
+    place: 'tv',
     look: {
       patch: {
         ...FAILING_SET,
@@ -125,6 +130,7 @@ const PATCHES: readonly Patch[] = [
     // subject's outlines fly out of the picture and break up into grain.
     slug: 'burst',
     name: 'colour burst',
+    place: 'studio',
     look: {
       patch: { ...BOXED_SET },
       mod: [wobble(1, 'burstLoop', 'hit', 1, 1, [0, 1])],
@@ -154,6 +160,7 @@ const PATCHES: readonly Patch[] = [
     // moves the contours. Deck B's colour runs free, one turn down the frame.
     slug: 'switch',
     name: 'A/B switch',
+    place: 'studio',
     second: true,
     look: {
       patch: {
@@ -196,6 +203,7 @@ const PATCHES: readonly Patch[] = [
     // the gain hold still, so the picture does not flash white as it comes back.
     slug: 'satellite',
     name: 'satellite link',
+    place: 'way',
     look: {
       patch: {
         ...BOXED_SET,
@@ -236,6 +244,7 @@ const PATCHES: readonly Patch[] = [
     // timebase corrector takes the outline of the picture for sync.
     slug: 'patcher',
     name: 'dropout patcher',
+    place: 'studio',
     look: {
       patch: {
         misfireMode: 2,
@@ -277,6 +286,7 @@ const PATCHES: readonly Patch[] = [
     // and takes it for a fault, and a camera at the monitor lets it burn on.
     slug: 'mixer',
     name: 'audio mixer',
+    place: 'studio',
     look: {
       patch: {
         deskOn: 1,
@@ -330,6 +340,7 @@ const PATCHES: readonly Patch[] = [
     // the picture's edges and pulls the colour crystal off frequency.
     slug: 'enhancer',
     name: 'video enhancer',
+    place: 'way',
     look: {
       patch: {
         ...FAILING_SET,
@@ -369,6 +380,7 @@ const PATCHES: readonly Patch[] = [
     // patches the gaps from the line above, in the complementary hue.
     slug: 'sticky',
     name: 'sticky tape',
+    place: 'studio',
     look: {
       patch: {
         ...FAILING_SET,
@@ -407,6 +419,7 @@ const PATCHES: readonly Patch[] = [
   {
     slug: 'ghost',
     name: 'ghost',
+    place: 'way',
     look: {
       patch: {
         ...FAILING_SET,
@@ -445,6 +458,7 @@ const PATCHES: readonly Patch[] = [
     // and picture alike.
     slug: 'cable',
     name: 'video cable',
+    place: 'way',
     look: {
       patch: {
         ...FAILING_SET,
@@ -482,6 +496,7 @@ const PATCHES: readonly Patch[] = [
     // the picture for as long as the kick lasts.
     slug: 'deflection',
     name: 'deflection',
+    place: 'tv',
     look: {
       patch: {
         ...FAILING_SET,
@@ -520,6 +535,7 @@ const PATCHES: readonly Patch[] = [
     // after the hit, and the corrector rips them along the outlines.
     slug: 'camera',
     name: 'camera loop',
+    place: 'studio',
     look: {
       patch: {
         ...FAILING_SET,
@@ -561,6 +577,7 @@ const PATCHES: readonly Patch[] = [
   {
     slug: 'scrambler',
     name: 'scrambler',
+    place: 'way',
     look: {
       patch: {
         ...FAILING_SET,
@@ -598,6 +615,7 @@ const PATCHES: readonly Patch[] = [
     // thinner raster, so the squashed picture burns brighter.
     slug: 'height',
     name: 'picture height',
+    place: 'tv',
     look: {
       patch: { ...FAILING_SET, chromaGain: 1.8, crtSat: 1.4, crtBloom: 0.6 },
       mod: [
@@ -629,6 +647,7 @@ const PATCHES: readonly Patch[] = [
   {
     slug: 'loop',
     name: 'colour loop',
+    place: 'studio',
     look: {
       patch: {
         ...STEADY_TAPE,
@@ -671,6 +690,7 @@ const PATCHES: readonly Patch[] = [
   {
     slug: 'subcarrier',
     name: 'subcarrier',
+    place: 'tv',
     look: {
       patch: { ...FAILING_SET, chromaGain: 2.6, crtSat: 1.6 },
       mod: [
@@ -782,6 +802,21 @@ const WHOLE_SET = { slug: 'song', name: 'whole set' }
 const CHOICES = [...PATCHES, WHOLE_SET]
 const SONG = PATCHES.length
 
+// The choices a row at a time: the whole set, then the patches in the order the
+// signal meets them, which is the order of the lab's own list of experiments.
+const patchesAt = (place: Place) =>
+  PATCHES.flatMap((p, i) => (p.place === place ? [i] : []))
+const ROWS = [
+  { name: 'Into', label: 'The sound goes into', choices: [SONG] },
+  { name: 'Studio', label: 'Studio equipment', choices: patchesAt('studio') },
+  {
+    name: 'On the way',
+    label: 'Between the station and the TV',
+    choices: patchesAt('way'),
+  },
+  { name: 'In the TV', label: 'Inside the TV', choices: patchesAt('tv') },
+]
+
 const patchFromHash = () =>
   Math.max(
     0,
@@ -861,16 +896,22 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
   return (
     <div className={styles.booth}>
       <DrumKeys drums={drums} play />
+      <div className={styles.intoRows}>
+        {ROWS.map(({ name, label, choices }) => (
+          <Fragment key={name}>
+            <span className={styles.lineLabel} aria-hidden="true">
+              {name}
+            </span>
+            <ToggleButtonGroup
+              label={label}
+              options={choices.map(i => CHOICES[i]!.name)}
+              value={lost ? -1 : choices.indexOf(chosen)}
+              onChange={i => pick(choices[i]!)}
+            />
+          </Fragment>
+        ))}
+      </div>
       <div className={styles.intoRow}>
-        <span className={styles.lineLabel} aria-hidden="true">
-          Into
-        </span>
-        <ToggleButtonGroup
-          label="The sound goes into"
-          options={CHOICES.map(p => p.name)}
-          value={lost ? -1 : chosen}
-          onChange={pick}
-        />
         {fix ? (
           <ToggleButton
             label={fix.name}

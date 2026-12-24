@@ -1068,7 +1068,7 @@
 
 /* The audio story's two lines. Sound: the sound choice, Bass hit in the same
    segment style, and the reader's file name. Until a sound plays, the chosen
-   one calls. Into: where the sound goes, and the fix for that patch. */
+   one calls. Into: the switches for the patch the sound goes into. */
 .drumKeys,
 .intoRow {
   display: flex;
@@ -1077,9 +1077,26 @@
   gap: 2px;
 }
 
-.drumKeys > [role='radiogroup'],
-.intoRow > [role='radiogroup'] {
+.drumKeys > [role='radiogroup'] {
   flex: 1 1 auto;
+}
+
+/* A patch with no switches of its own leaves no gap. */
+.intoRow:empty {
+  display: none;
+}
+
+/* Where the sound goes, a row for each part of the signal path, with the row
+   names in a column of their own so every row of choices starts on one edge. */
+.intoRows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-sm);
+}
+
+.intoRows > [role='radiogroup'] {
+  margin: 0;
 }
 
 /* Opens the steps for the computer's own sound. It reads as a link with a
@@ -1137,10 +1154,9 @@
   font: inherit;
 }
 
-/* A short name before a row of segments, so the sound row and the patch row
-   read as two different choices. */
+/* A short name before a row of segments. */
 .lineLabel {
-  flex: 0 0 3.2em;
+  white-space: nowrap;
   color: var(--fg3);
   font-size: var(--fs-xs);
 }

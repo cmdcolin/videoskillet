@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
@@ -185,6 +185,43 @@ describe('the audio story', () => {
     act(() => drums.toggleTrack(0))
     expect(engine.audioState.disconnect).toHaveBeenCalledTimes(1)
     expect(drums.playing).toBe(0)
+  })
+})
+
+describe('the rows of patches', () => {
+  const rows = (view: ReturnType<typeof render>) =>
+    view.getAllByRole('radiogroup').map(row => ({
+      label: row.getAttribute('aria-label'),
+      names: within(row)
+        .getAllByRole('radio')
+        .map(radio => radio.textContent),
+    }))
+  const checked = (view: ReturnType<typeof render>) =>
+    view
+      .getAllByRole('radio', { checked: true })
+      .map(radio => radio.textContent)
+
+  test('put the whole set first and every patch under its part of the path', () => {
+    location.hash = '#story=audioglitch'
+    const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
+    expect(rows(view)[0]?.names).toEqual(['whole set'])
+    expect(rows(view).map(row => row.label)).toEqual([
+      'The sound goes into',
+      'Studio equipment',
+      'Between the station and the TV',
+      'Inside the TV',
+    ])
+    expect(rows(view).flatMap(row => row.names)).toHaveLength(17)
+  })
+
+  test('have one patch chosen between them', () => {
+    location.hash = '#story=audioglitch'
+    const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
+    expect(checked(view)).toEqual(['power supply'])
+    fireEvent.click(view.getByRole('radio', { name: 'sticky tape' }))
+    expect(checked(view)).toEqual(['sticky tape'])
+    fireEvent.click(view.getByRole('radio', { name: 'whole set' }))
+    expect(checked(view)).toEqual(['whole set'])
   })
 })
 
