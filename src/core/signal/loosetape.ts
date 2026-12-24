@@ -1,0 +1,113 @@
+// Two faults that play the past back into the picture, each from a recording of
+// the composite (shaders/loose_pull.wgsl, loose_old.wgsl and trip.wgsl).
+//
+// A pulled tape: the heads cross many tracks on one sweep, and each track holds
+// another moment. While a head straddles two it hears both FM carriers, and the
+// deck's limiter keeps the stronger.
+//
+// A tape recorded over without being wiped: the head hears the new recording
+// and the old one together.
+//
+// And a switch with its own output on its second input, thrown by edges in the
+// picture.
+
+import { SAMPLE_RATE, SAMPLES_PER_LINE } from './constants'
+
+// The pulled tape holds every other frame, two seconds of them. The other two
+// hold every frame, for as many as a lap can take.
+export const TAPE_TRACKS = 64
+export const LAP_FRAMES = 8
+
+// Counts the frames a recording has run without a gap, 0 on its first. A frame
+// counter that jumps is a take starting or ending, and what was recorded before
+// it is under other numbers.
+export class RunClock {
+  private from: number | null = null
+  private last = 0
+
+  step(on: boolean, frame: number): number {
+    if (!on) this.from = null
+    else if (this.from === null || frame !== this.last + 1) this.from = frame
+    this.last = frame
+    return this.from === null ? 0 : frame - this.from
+  }
+}
+
+export const recorded = (frame: number) => frame % 2 === 0
+
+// How many tracks back the tape goes at `frame`, `ran` frames after it was
+// patched in.
+export const tracksBack = (frame: number, ran: number): number =>
+  Math.min(
+    TAPE_TRACKS - 1,
+    Math.max(0, Math.floor(frame / 2) - Math.ceil((frame - ran) / 2)),
+  )
+
+const lapOf = (frames: number) =>
+  Math.min(LAP_FRAMES - 1, Math.max(1, Math.round(frames)))
+
+// Where a lap's recording is, and how far back along the raster its samples are
+// read. A whole sample is a quarter turn of hue, and so is nothing smaller,
+// since the recording is read without a filter.
+const lapped = (frame: number, frames: number, lines: number, slipNs: number) =>
+  [
+    (frame + LAP_FRAMES - lapOf(frames)) % LAP_FRAMES,
+    Math.round(lines) * SAMPLES_PER_LINE +
+      Math.round(slipNs * 1e-9 * SAMPLE_RATE),
+  ] as const
+
+export interface LooseKnobs {
+  pull: number
+  at: number
+  skewUs: number
+  old: number
+  lap: number
+  slipNs: number
+  roll: number
+}
+
+// Under one track the heads stay on the present. Under a fiftieth of the new
+// recording's strength the old one never wins.
+export const pulled = (tracks: number) => tracks >= 1
+export const heard = (old: number) => old >= 0.02
+
+export const looseValues = (k: LooseKnobs, frame: number, ran: number) => {
+  const [looseSlot, looseBack] = lapped(frame, k.lap, 1, k.slipNs)
+  return {
+    loosePull: k.pull,
+    looseAt: k.at,
+    looseSkew: 4 * Math.round((k.skewUs * 1e-6 * SAMPLE_RATE) / 4),
+    looseTracks: tracksBack(frame, ran),
+    looseOld: ran >= lapOf(k.lap) ? k.old : 0,
+    looseSlot,
+    looseBack,
+    looseRoll: k.roll,
+  }
+}
+
+export interface TripKnobs {
+  reachIre: number
+  noiseIre: number
+  lap: number
+  lines: number
+  slipNs: number
+  self: number
+}
+
+// The slicer rests here, above anything a picture holds, and reaches down from
+// it. The first few IRE of the reach find nothing.
+const TRIP_TOP = 130
+export const trips = (reachIre: number) => reachIre > 5
+
+// Until its own output goes back a lap, the switch has only the picture to put
+// on its second input, so it throws at nothing.
+export const tripValues = (k: TripKnobs, frame: number, ran: number) => {
+  const [tripSlot, tripBack] = lapped(frame, k.lap, k.lines, k.slipNs)
+  return {
+    tripLevel: ran >= lapOf(k.lap) ? TRIP_TOP - k.reachIre : 1e3,
+    tripNoise: k.noiseIre,
+    tripSelf: k.self,
+    tripSlot,
+    tripBack,
+  }
+}

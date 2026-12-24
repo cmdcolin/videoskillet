@@ -423,6 +423,21 @@
 441 busSound step=0.01 default=0
 442 busKey step=0.01 default=0
 443 busSteps step=0.1 default=1
+444 looseOn step=1 default=0 choices=out|in
+445 loosePull step=1 default=0
+446 looseAt step=0.01 default=0.5
+447 looseSkewUs step=0.28 default=0
+448 looseOld step=0.01 default=0
+449 looseLap step=1 default=4
+450 looseSlipNs step=70 default=350
+451 looseRoll step=1 default=0 choices=picture|picture and sync
+452 tripOn step=1 default=0 choices=out|in
+453 tripReachIre step=1 default=0
+454 tripNoiseIre step=0.5 default=3
+455 tripLap step=1 default=1
+456 tripLines step=1 default=1
+457 tripSlipNs step=70 default=350
+458 tripSelf step=0.01 default=0
 
 # ?mod= sources, by name
 sine

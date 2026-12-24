@@ -54,7 +54,7 @@ describe('choicesFitTrack', () => {
     expect(choicesFitTrack(['a', 'b', 'a', 'b', 'a'])).toBe(false)
   })
 
-  it('is what decides the panel: eleven switches earn a one-line row', () => {
+  it('is what decides the panel: thirteen switches earn a one-line row', () => {
     const inline = ALL_SLIDERS.filter(
       s => s.choices !== undefined && choicesFitTrack(s.choices),
     ).map(s => s.label)
@@ -65,9 +65,11 @@ describe('choicesFitTrack', () => {
       'mixed by',
       'B deinterlace',
       'colour framing',
+      'loose tape',
       'box inverter',
       'tape counter',
       'audio mixer',
+      'tripped switch',
       'satellite dish',
       'caption decoder',
     ])

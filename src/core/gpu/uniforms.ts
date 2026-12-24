@@ -19,6 +19,7 @@ import { dishValues } from '../signal/dish'
 import { demodReach } from '../signal/filters'
 import { keyMiss } from '../signal/keyreceiver'
 import { lineLoopValues } from '../signal/lineloop'
+import { looseValues, tripValues } from '../signal/loosetape'
 import { COIL_BEAT } from '../signal/magnet'
 import { misfireValues } from '../signal/misfire'
 import { valueNoise } from '../signal/noise'
@@ -120,6 +121,9 @@ export interface UniformEnv {
   // Retrace flag from tape tension, µs, over the hand's syncBendUs.
   flagUs: number
   dbgView: number
+  // How many frames the loose tape and the tripped switch have been recording.
+  looseRan: number
+  tripRan: number
 }
 
 // The genlock's H and V phase as the mixer reads them. They step in whole
@@ -385,6 +389,31 @@ export function uniformValues(c: Controls, env: UniformEnv) {
       widthMHz: c.dishWidthMHz,
       snow: c.dishSnow,
     }),
+    ...looseValues(
+      {
+        pull: c.loosePull,
+        at: c.looseAt,
+        skewUs: c.looseSkewUs,
+        old: c.looseOld,
+        lap: c.looseLap,
+        slipNs: c.looseSlipNs,
+        roll: c.looseRoll,
+      },
+      env.frame,
+      env.looseRan,
+    ),
+    ...tripValues(
+      {
+        reachIre: c.tripReachIre,
+        noiseIre: c.tripNoiseIre,
+        lap: c.tripLap,
+        lines: c.tripLines,
+        slipNs: c.tripSlipNs,
+        self: c.tripSelf,
+      },
+      env.frame,
+      env.tripRan,
+    ),
     fbMix: c.fbMix,
     fbZoom: c.fbZoom,
     fbRotate: (c.fbRotateDeg * Math.PI) / 180,

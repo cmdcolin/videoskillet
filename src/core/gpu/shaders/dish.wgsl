@@ -25,10 +25,6 @@ const DAMP_B = 0.7654;
 const LO = -60.0;
 const HI = 150.0;
 
-fn cis(turns: f32) -> vec2f {
-  return vec2f(cos(2.0 * PI * turns), sin(2.0 * PI * turns));
-}
-
 @compute @workgroup_size(64, 1, 1)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   let row = gid.x;

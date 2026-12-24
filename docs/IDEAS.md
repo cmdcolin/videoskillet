@@ -69,13 +69,12 @@ really does sit at a fixed wrong frequency), and the decode bend ripple
   noise in saturated reds. Modelling the luma FM properly is expensive; the
   honest cheap version is the beat product alone.
 
-- **Search strips from different moments.** At a search speed each strip between
-  the noise bars comes off a different track, so it shows a different field. A
-  spike read each strip out of the frame ring (`framering.ts`) and sliced a
-  spinning skirt into steps. At a true track spacing the steps are small, and
-  spread over a second they look like digital slices, so it was dropped. The cue
-  keys on the VHS deck are the place for it if the steps can be made to look
-  like tape.
+- **Search strips on the VHS deck.** At a search speed each strip between the
+  noise bars comes off a different track, so it shows a different field. Read
+  out of the frame ring the strips look like digital slices. `loose_pull.wgsl`
+  makes the same steps look like tape, because the head hears two tracks at once
+  and the change from one to the next tears. The deck's cue keys still play one
+  moment.
 
 ## Noise mechanisms not modelled
 
@@ -585,6 +584,27 @@ out:
 - **Grain that never stops, with a kick on the edge lock.** The grain moves as
   much between kicks as on them (1.1 to 1.6). Resting whole and firing the
   patcher on the kick gave 2.5 to 3.6.
+
+## The loose tape and the tripped switch
+
+`loose_pull.wgsl`, `loose_old.wgsl` and `trip.wgsl` play the past back into the
+picture (`signal/loosetape.ts`). They began as seven circuits tried in
+December 2026. Left out:
+
+- **Two films on one tape**, the old one breaking through the bright parts of
+  the new. On a beat it looked like a video transition, and the person who asked
+  for it called it cheesy. One subject against its own past is what worked.
+- **The switch onto earlier moments of the tape.** It looks like cut paper. Its
+  own output is what makes the outlines nest.
+- **The switch hearing itself on a kick.** It takes about a second to fill in,
+  and on a short hit it tints the whole subject one colour. It is on a held key.
+- **A valve amplifier that cuts out after a highlight.** The hole is a fixed
+  length and the picture past it comes through undamaged, like a cutout.
+- **A four-head tape machine** drew even slats, **an amplifier that oscillates**
+  gave only a tint, and **a line memory that starts over** went grey.
+
+Both want a moving subject with a strong outline, best on a dark ground. A still
+face gives them little.
 
 ## The satellite dish
 

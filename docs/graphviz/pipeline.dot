@@ -98,6 +98,10 @@ digraph ntsc_js {
                    label="timebase\njitter / wow resample\n525 lines × 910 samples"];
   }
 
+  // The deck's tape off its guides, on what comes off the last dub.
+  loose [passes="keepTrack,loosePull,looseOld,looseKeep" fillcolor="@OUT@" style="rounded,filled,dashed"
+         label="keepTrack → loosePull → looseOld → looseKeep\ntape pulled past the heads · recorded over unwiped\n525 lines, one thread each"];
+
   // The deck's timebase corrector and dropout compensator, set wrong, on what
   // comes off the last dub.
   misfire [passes="relock,misfire" fillcolor="@OUT@" style="rounded,filled,dashed"
@@ -121,6 +125,10 @@ digraph ntsc_js {
   // The same deck, recording what the audio mixer puts out.
   misfireLate [passes="relockLate,misfireLate" fillcolor="@OUT@" style="rounded,filled,dashed"
                label="relockLate → misfireLate — the same boxes\nrecording the audio mixer's output"];
+
+  // A switch the picture throws, onto its own output.
+  trip [passes="trip,tripKeep" fillcolor="@OUT@" style="rounded,filled,dashed"
+        label="trip → tripKeep — switch thrown by the picture\nits own output on the second input\none thread a line"];
 
   // The satellite link: modulate, filter, demodulate, one thread a line.
   dish [passes="dish" fillcolor="@OUT@" style="rounded,filled,dashed"
@@ -203,12 +211,14 @@ digraph ntsc_js {
   timebase -> chromaExtract [label="  ×dubGens (≤4)\l" style=bold penwidth=2.2
                              color="@DUB@" fontcolor="@DUB@" constraint=false];
 
-  timebase -> misfire [label="  compA"];
+  timebase -> loose [label="  compA"];
+  loose -> misfire [label="  compA"];
   misfire -> lineLoop [label="  compA"];
   lineLoop -> osd [label="  compA"];
   osd -> desk [label="  compA"];
   desk -> misfireLate [label="  compA"];
-  misfireLate -> dish [label="  compA"];
+  misfireLate -> trip [label="  compA"];
+  trip -> dish [label="  compA"];
   dish -> enhancer [label="  compA"];
   enhancer -> cable [label="  compA"];
   cable -> sync [label="  compA" lhead=cluster_rx];

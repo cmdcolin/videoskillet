@@ -25,6 +25,15 @@ import { FILTER_STRIDE, NUM_SECTIONS } from '../signal/filters'
 import { Glide } from '../signal/glide'
 import { LINE_CELLS } from '../signal/lineloop'
 import { LineState } from '../signal/linestate'
+import {
+  heard,
+  LAP_FRAMES,
+  pulled,
+  recorded,
+  RunClock,
+  TAPE_TRACKS,
+  trips,
+} from '../signal/loosetape'
 import { MASK_H, MASK_W, MaskField } from '../signal/magnet'
 import { MixState } from '../signal/mixstate'
 import { driveAt, driveSlots, ModState } from '../signal/modstate'
@@ -108,10 +117,14 @@ import enhancerSrc from './shaders/enhancer.wgsl?raw'
 import fbCompositeSrc from './shaders/fb_composite.wgsl?raw'
 import feedSrc from './shaders/feed.wgsl?raw'
 import grainBakeSrc from './shaders/grain_bake.wgsl?raw'
+import keepLapSrc from './shaders/keep_lap.wgsl?raw'
+import keepTrackSrc from './shaders/keep_track.wgsl?raw'
 import lineAnalyzeSrc from './shaders/line_analyze.wgsl?raw'
 import lineLoopSrc from './shaders/line_loop.wgsl?raw'
 import lineLoopInSrc from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOutSrc from './shaders/line_loop_out.wgsl?raw'
+import looseOldSrc from './shaders/loose_old.wgsl?raw'
+import loosePullSrc from './shaders/loose_pull.wgsl?raw'
 import misfireSrc from './shaders/misfire.wgsl?raw'
 import mixBSrc from './shaders/mix_b.wgsl?raw'
 import osdSrc from './shaders/osd.wgsl?raw'
@@ -122,6 +135,7 @@ import storePrevSrc from './shaders/store_prev.wgsl?raw'
 import syncSrc from './shaders/sync.wgsl?raw'
 import syncMeasureSrc from './shaders/sync_measure.wgsl?raw'
 import timebaseSrc from './shaders/timebase.wgsl?raw'
+import tripSrc from './shaders/trip.wgsl?raw'
 import underDownSrc from './shaders/under_down.wgsl?raw'
 import virSrc from './shaders/vir.wgsl?raw'
 import { Sources } from './sources'
@@ -216,6 +230,20 @@ interface Pass {
 
 const NOOP = () => {}
 
+// One frame of composite as the tapes keep it, a byte a sample.
+const TAPE_FRAME_BYTES = Math.ceil(N / 4) * 4
+
+const bindTo = (
+  d: GPUDevice,
+  pl: GPUComputePipeline,
+  resources: GPUBindingResource[],
+): GPUBindGroup =>
+  d.createBindGroup({
+    label: pl.label,
+    layout: pl.getBindGroupLayout(0),
+    entries: resources.map((resource, binding) => ({ binding, resource })),
+  })
+
 const live = (p: Pass) => p.when === undefined || p.when()
 
 // Look a pass up in an array by its label. The graph test parses the pass
@@ -278,6 +306,10 @@ const COMPUTE_SHADERS = [
   ['channel', channelSrc],
   ['timebase', timebaseSrc],
   ['cable', cableSrc],
+  ['keep_track', keepTrackSrc],
+  ['loose_pull', loosePullSrc],
+  ['loose_old', looseOldSrc],
+  ['keep_lap', keepLapSrc],
   ['relock', relockSrc],
   ['misfire', misfireSrc],
   ['line_loop_in', lineLoopInSrc],
@@ -285,6 +317,7 @@ const COMPUTE_SHADERS = [
   ['line_loop_out', lineLoopOutSrc],
   ['desk_slow', deskSlowSrc],
   ['desk', deskSrc],
+  ['trip', tripSrc],
   ['dish', dishSrc],
   ['enhancer', enhancerSrc],
   ['sync_measure', syncMeasureSrc],
@@ -666,6 +699,11 @@ export class Engine implements EngineApi {
   // frame and this one.
   private deskSlowBuf: GPUBuffer
   private deskEchoBufs: [GPUBuffer, GPUBuffer]
+  // What the pulled tape holds, which is 31 MB and so a stub until the tape is
+  // patched in, and what the unwiped tape and the tripped switch last put out.
+  private tapeBuf: GPUBuffer
+  private looseLapBuf: GPUBuffer
+  private tripLapBuf: GPUBuffer
   private buzzBuf: GPUBuffer
   private buzzRead: BuzzRead
   // A live take's readback, while one is recording.
@@ -696,6 +734,12 @@ export class Engine implements EngineApi {
   private readsCopy: Set<Pass>
   private deskSlowPass: Pass
   private dishPass: Pass
+  private keepTrackPass: Pass
+  private loosePullPass: Pass
+  private looseRun = new RunClock()
+  private tripRun = new RunClock()
+  private looseRan = 0
+  private tripRan = 0
   private deskPass: Pass
   private deskBgs: [GPUBindGroup, GPUBindGroup]
   private deskPatched = false
@@ -884,6 +928,9 @@ export class Engine implements EngineApi {
     this.lineGlassBuf = storage(LINE_CELLS * 8)
     this.deskSlowBuf = storage((LINES + 5) * 8)
     this.deskEchoBufs = [storage(ECHO_LEN * 4), storage(ECHO_LEN * 4)]
+    this.tapeBuf = storage(4)
+    this.looseLapBuf = storage(TAPE_FRAME_BYTES * LAP_FRAMES)
+    this.tripLapBuf = storage(TAPE_FRAME_BYTES * LAP_FRAMES)
     // and the traffic in the other direction: one (mean, deviation, impulse
     // load) measurement per line, read back to the sound detector
     // (buzz_tap.wgsl, signal/buzz.ts)
@@ -961,6 +1008,11 @@ export class Engine implements EngineApi {
     const channelPl = compute('channel')
     const timebasePl = compute('timebase')
     const cablePl = compute('cable')
+    const keepTrackPl = compute('keep_track')
+    const loosePullPl = compute('loose_pull')
+    const looseOldPl = compute('loose_old')
+    const keepLapPl = compute('keep_lap')
+    const tripPl = compute('trip')
     const relockPl = compute('relock')
     const misfirePl = compute('misfire')
     const lineLoopInPl = compute('line_loop_in')
@@ -1020,12 +1072,7 @@ export class Engine implements EngineApi {
     const bindGroup = (
       pl: GPUComputePipeline,
       resources: GPUBindingResource[],
-    ): GPUBindGroup =>
-      d.createBindGroup({
-        label: pl.label,
-        layout: pl.getBindGroupLayout(0),
-        entries: resources.map((resource, binding) => ({ binding, resource })),
-      })
+    ) => bindTo(d, pl, resources)
     const pass = (
       label: string,
       pl: GPUComputePipeline,
@@ -1348,7 +1395,57 @@ export class Engine implements EngineApi {
       c.relockPull !== 0 && after === (c.deckAfterMixer !== 0)
     const misfiring = (after: boolean) => () =>
       c.misfireMode !== 0 && after === (c.deckAfterMixer !== 0)
+    const perWord: [number, number] = [Math.ceil(N / 4 / 64), 1]
+    const looseIn = () => c.looseOn !== 0
     this.postPasses = [
+      // The deck's tape, pulled past the heads and recorded over unwiped. The
+      // tape goes on recording between pulls, and so do the laps.
+      pass(
+        'keepTrack',
+        keepTrackPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compA },
+          { buffer: this.tapeBuf },
+        ],
+        perWord,
+        () => looseIn() && recorded(this.frame),
+      ),
+      pass(
+        'loosePull',
+        loosePullPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+          { buffer: this.tapeBuf },
+        ],
+        perRow,
+        () => looseIn() && pulled(c.loosePull),
+      ),
+      pass(
+        'looseOld',
+        looseOldPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+          { buffer: this.looseLapBuf },
+        ],
+        perRow,
+        () => looseIn() && heard(c.looseOld),
+      ),
+      pass(
+        'looseKeep',
+        keepLapPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compA },
+          { buffer: this.looseLapBuf },
+        ],
+        perWord,
+        looseIn,
+      ),
       pass('relock', relockPl, deckResources, perRow, relocking(false)),
       pass('misfire', misfirePl, deckResources, perColumn, misfiring(false)),
       // The deck's one-line colour delay patched back into itself.
@@ -1428,6 +1525,30 @@ export class Engine implements EngineApi {
       pass('desk', deskPl, deskResources(0), perRow, deskOn),
       pass('relockLate', relockPl, deckResources, perRow, relocking(true)),
       pass('misfireLate', misfirePl, deckResources, perColumn, misfiring(true)),
+      // The switch the picture throws, onto its own output a lap ago.
+      pass(
+        'trip',
+        tripPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compB },
+          { buffer: this.compA },
+          { buffer: this.tripLapBuf },
+        ],
+        perRow,
+        () => c.tripOn !== 0 && trips(c.tripReachIre),
+      ),
+      pass(
+        'tripKeep',
+        keepLapPl,
+        [
+          { buffer: this.paramsBuf },
+          { buffer: this.compA },
+          { buffer: this.tripLapBuf },
+        ],
+        perWord,
+        () => c.tripOn !== 0,
+      ),
       // The satellite link. It reads a copy in compB, which renderFrame takes
       // just ahead of it, because a row's filters settle on the line before.
       pass(
@@ -1591,10 +1712,14 @@ export class Engine implements EngineApi {
     this.storePrevPass = byLabel(this.postPasses, 'storePrev')
     this.cablePass = byLabel(this.postPasses, 'cable')
     this.readsCopy = new Set(
-      this.postPasses.filter(p => /^(relock|misfire)/.test(p.label)),
+      this.postPasses.filter(p =>
+        /^(relock|misfire|loosePull|looseOld|trip$)/.test(p.label),
+      ),
     )
     this.deskSlowPass = byLabel(this.postPasses, 'deskSlow')
     this.dishPass = byLabel(this.postPasses, 'dish')
+    this.keepTrackPass = byLabel(this.postPasses, 'keepTrack')
+    this.loosePullPass = byLabel(this.postPasses, 'loosePull')
     this.deskPass = byLabel(this.postPasses, 'desk')
     this.deskBgs = [this.deskPass.bg, bindGroup(deskPl, deskResources(1))]
     this.presentBg = d.createBindGroup({
@@ -2168,6 +2293,32 @@ export class Engine implements EngineApi {
     this.burst = null
   }
 
+  // Winds the pulled tape on or off. Two seconds of composite is 31 MB, so a
+  // board without the tape holds a stub in its place.
+  private holdTape(on: boolean): void {
+    const size = on ? TAPE_FRAME_BYTES * TAPE_TRACKS : 4
+    if (this.tapeBuf.size === size) return
+    const d = this.gpu.device
+    this.tapeBuf.destroy()
+    this.tapeBuf = d.createBuffer({
+      size,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
+    })
+    const params = { buffer: this.paramsBuf }
+    const tape = { buffer: this.tapeBuf }
+    this.keepTrackPass.bg = bindTo(d, this.keepTrackPass.pl, [
+      params,
+      { buffer: this.compA },
+      tape,
+    ])
+    this.loosePullPass.bg = bindTo(d, this.loosePullPass.pl, [
+      params,
+      { buffer: this.compB },
+      { buffer: this.compA },
+      tape,
+    ])
+  }
+
   // Every buffer this engine owns, for `destroy` to hand back.
   // `pipeline-bufs.test.ts` fails on a `GPUBuffer` field missing from it.
   private allBufs(): GPUBuffer[] {
@@ -2207,6 +2358,9 @@ export class Engine implements EngineApi {
       this.lineGlassBuf,
       this.deskSlowBuf,
       ...this.deskEchoBufs,
+      this.tapeBuf,
+      this.looseLapBuf,
+      this.tripLapBuf,
       ...this.persistBufs,
       this.targetBuf,
     ]
@@ -2446,6 +2600,8 @@ export class Engine implements EngineApi {
       trackAmt: this.track.amt,
       flagUs: this.track.flagUs,
       dbgView: this.dbgView,
+      looseRan: this.looseRan,
+      tripRan: this.tripRan,
     })
   }
 
@@ -3333,6 +3489,9 @@ export class Engine implements EngineApi {
       })
     )
       d.queue.writeBuffer(this.maskBuf, 0, this.mask.cells)
+    this.holdTape(c.looseOn !== 0)
+    this.looseRan = this.looseRun.step(c.looseOn !== 0, this.frame)
+    this.tripRan = this.tripRun.step(c.tripOn !== 0, this.frame)
     const vals = Object.assign(
       Object.assign(
         this.uniformValues(),

@@ -219,6 +219,23 @@ export const DEFAULT_CONTROLS = {
   lineLoopFeed: 0.1, // how much of the picture's own colour goes in
   lineLoopDelayNs: 0, // delay past one line, 70 ns = 90 degrees of hue a line
   lineLoopDriftNs: 2, // how far the delay wanders by itself
+  // the deck's tape, pulled past the heads and recorded over unwiped
+  looseOn: 0,
+  loosePull: 0, // tracks the heads cross on the way down, each 1/30 s older than the last
+  looseAt: 0.5, // where down the picture the present plays, 0 top .. 1 bottom
+  looseSkewUs: 0, // how far each track starts after the last
+  looseOld: 0, // what was on the tape before, 1 = as strong as the new recording
+  looseLap: 4, // frames until the heads record over the same stretch again
+  looseSlipNs: 350, // how far each lap lands from the last, 70 ns = 90 degrees of hue
+  looseRoll: 0, // the old recording covers the sync too
+  // a switch on the deck's output that edges in the picture throw
+  tripOn: 0,
+  tripReachIre: 0, // how far its slicer reaches down into the picture, white at 30
+  tripNoiseIre: 3,
+  tripLap: 1, // how many frames old its second input is, which is its own output
+  tripLines: 1, // how far down each lap lands, lines
+  tripSlipNs: 350, // and how far along
+  tripSelf: 0, // how much of its own output throws it, 1 = nothing else does
   // composite patched through a cheap audio mixer, between the deck and the set
   deskOn: 0,
   deskQuality: 0.3, // 0 junk .. 1 better than a small mixer

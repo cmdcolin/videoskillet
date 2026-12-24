@@ -35,10 +35,14 @@ import enhancer from './shaders/enhancer.wgsl?raw'
 import fbComposite from './shaders/fb_composite.wgsl?raw'
 import feed from './shaders/feed.wgsl?raw'
 import grainBake from './shaders/grain_bake.wgsl?raw'
+import keepLap from './shaders/keep_lap.wgsl?raw'
+import keepTrack from './shaders/keep_track.wgsl?raw'
 import lineAnalyze from './shaders/line_analyze.wgsl?raw'
 import lineLoop from './shaders/line_loop.wgsl?raw'
 import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
+import looseOld from './shaders/loose_old.wgsl?raw'
+import loosePull from './shaders/loose_pull.wgsl?raw'
 import misfire from './shaders/misfire.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
 import osd from './shaders/osd.wgsl?raw'
@@ -51,6 +55,7 @@ import subjectKey from './shaders/subject_key.wgsl?raw'
 import sync from './shaders/sync.wgsl?raw'
 import syncMeasure from './shaders/sync_measure.wgsl?raw'
 import timebase from './shaders/timebase.wgsl?raw'
+import trip from './shaders/trip.wgsl?raw'
 import underDown from './shaders/under_down.wgsl?raw'
 import vir from './shaders/vir.wgsl?raw'
 
@@ -91,7 +96,12 @@ const SHADERS: Record<string, string> = {
   line_analyze: lineAnalyze,
   line_loop: lineLoop,
   misfire,
+  keep_lap: keepLap,
+  keep_track: keepTrack,
+  loose_old: looseOld,
+  loose_pull: loosePull,
   relock,
+  trip,
   line_loop_in: lineLoopIn,
   line_loop_out: lineLoopOut,
   mix_b: mixB,

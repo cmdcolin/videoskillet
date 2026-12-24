@@ -53,7 +53,7 @@ const WORDS = [
   'twelve',
   'thirteen',
 ]
-const TENS = ['', '', 'twenty', 'thirty']
+const TENS = ['', '', 'twenty', 'thirty', 'forty']
 const word = (n: number): string => {
   if (n < WORDS.length) return WORDS[n]!
   const tens = TENS[Math.floor(n / 10)]!

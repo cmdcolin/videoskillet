@@ -73,7 +73,7 @@ One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 ```
 prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
-postPasses   [relock] → [misfire] → [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [relockLate] → [misfireLate] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
+postPasses   [keepTrack] → [loosePull] → [looseOld] → [looseKeep] → [relock] → [misfire] → [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [relockLate] → [misfireLate] → [trip] → [tripKeep] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
 ```
 
@@ -129,6 +129,22 @@ An effect belongs in the stage that physically causes it. `enhancer` is an
 outboard box between the deck and the set — it runs after the last dub
 generation and before anything measures sync, so the pulses it stamps are the
 pulses the receiver has to lock to.
+
+`loosePull` is the deck's tape pulled past the heads. One sweep then crosses
+many tracks, and each track holds another moment. The heads hear two tracks at a
+time, both FM, and the limiter keeps the stronger, so the change from one moment
+to the next tears and fringes. `keepTrack` lays every other frame down for it,
+two seconds of them at a byte a sample. That is 31 MB, so `holdTape` keeps a
+stub in its place until `looseOn` is set. `looseOld` is the same deck with its
+erase head off. It plays the new recording and its own output from a few frames
+ago as two carriers, and `looseKeep` records what comes out.
+
+`trip` is a switch meant to count sync pulses, set so that edges in the picture
+throw it. Its second input is its own output from `tripLap` frames ago, so the
+outlines of the subject nest. `tripKeep` records that output. Both tapes read
+whole samples, so each lap turns the hue by a multiple of 90 degrees.
+`signal/loosetape.ts` keeps each box from playing frames recorded before it was
+patched in.
 
 `relock` and `misfire` are two boxes on the deck's output that take the picture
 for a fault. `relock` is a timebase corrector that starts each line at an edge

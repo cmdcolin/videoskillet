@@ -832,6 +832,8 @@ export class Graph {
         // The display held up, which is the steady state worth timing.
         osd: { ...OSD_IDLE, visible: c.osd > 0, muted: c.osdBlueS > 0 },
         dbgView: this.dbgView,
+        looseRan: 0,
+        tripRan: 0,
       }),
       ...mixU,
       ...this.rfState.update(this.frame),

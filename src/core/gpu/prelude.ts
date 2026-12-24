@@ -69,6 +69,7 @@ import {
   LINE_LOOP_SPREAD,
 } from '../signal/lineloop'
 import { DOWN_PER_SAMPLE } from '../signal/linestate'
+import { LAP_FRAMES, TAPE_TRACKS } from '../signal/loosetape'
 import { MASK_H, MASK_W } from '../signal/magnet'
 import { RELOCK_HOME } from '../signal/misfire'
 import { OSD_TRACKING } from '../signal/osdstate'
@@ -497,6 +498,21 @@ export const PARAM_DEFS = [
   ['dishDev', 'f32'], // carrier's swing at peak white, cycles per step
   ['dishCorner', 'f32'], // IF filter's prewarped corner
   ['dishSnow', 'f32'], // noise against a carrier of 1, rms per axis
+  // tape pulled past the heads and recorded over unwiped (signal/loosetape.ts)
+  ['loosePull', 'f32'], // tracks crossed down the picture
+  ['looseAt', 'f32'], // where the present plays, 0 top .. 1 bottom
+  ['looseSkew', 'f32'], // samples each track starts after the last, whole cycles
+  ['looseTracks', 'f32'], // tracks recorded so far
+  ['looseOld', 'f32'], // the old recording's strength against the new one's
+  ['looseSlot', 'f32'], // which kept frame it is
+  ['looseBack', 'f32'], // samples back along the raster it is read
+  ['looseRoll', 'f32'], // 1 when it covers the sync too
+  // a switch thrown by the picture, onto its own output (signal/loosetape.ts)
+  ['tripLevel', 'f32'], // IRE
+  ['tripNoise', 'f32'], // on the slicer, IRE rms
+  ['tripSelf', 'f32'], // how much of its own output the slicer hears, 0..1
+  ['tripSlot', 'f32'],
+  ['tripBack', 'f32'], // samples back along the raster
   // feedback (camera-at-monitor)
   ['fbMix', 'f32'],
   ['fbZoom', 'f32'],
@@ -706,6 +722,8 @@ const DISH_SWING = ${DISH_SWING}.0;
 const DISH_PRE_LO = ${DISH_PRE_LO};
 const DISH_PRE_HI = ${DISH_PRE_HI};
 const DISH_PRE_POLE = ${DISH_PRE_POLE};
+const TAPE_TRACKS = ${TAPE_TRACKS}u;
+const LAP_FRAMES = ${LAP_FRAMES}u;
 const SYNC_LEN = ${SYNC_LEN}u;
 const BURST_START = ${BURST_START}u;
 const BURST_LEN = ${BURST_LEN}u;
@@ -1554,6 +1572,56 @@ fn gauss(seed: u32) -> f32 {
   let a = max(rand01(seed), 1e-7);
   let b = rand01(seed ^ 0x9E3779B9u);
   return sqrt(-2.0 * log(a)) * cos(2.0 * PI * b);
+}
+
+fn cis(turns: f32) -> vec2f {
+  return vec2f(cos(2.0 * PI * turns), sin(2.0 * PI * turns));
+}
+
+// Composite kept from other frames, eight bits a sample and four to a word.
+const TAPE_WORDS = (BUF_LEN + 3u) / 4u;
+const TAPE_LO = -60.0;
+const TAPE_HI = 150.0;
+
+fn toTape(v: vec4f) -> u32 {
+  return pack4x8unorm((v - TAPE_LO) / (TAPE_HI - TAPE_LO));
+}
+
+fn offTape(word: u32, i: u32) -> f32 {
+  return mix(TAPE_LO, TAPE_HI, unpack4x8unorm(word)[i % 4u]);
+}
+
+// A deck's FM recording at twice the raster's rate, with the satellite link's
+// pre-emphasis. The swing is in cycles a step, the hiss against a carrier of 1.
+const TAPE_DEV = 0.12;
+const TAPE_HISS = 0.012;
+const TAPE_PRE = DISH_PRE_HI - DISH_PRE_LO;
+
+// One track under the head: its pre-emphasis filter, then its carrier's phase.
+fn tapeStep(t: vec2f, v: f32) -> vec2f {
+  let pre = t.x + DISH_PRE_POLE * (v - t.x);
+  return vec2f(pre, fract(t.y + TAPE_DEV * (DISH_PRE_HI * v - TAPE_PRE * pre)));
+}
+
+// What the deck makes of everything under the head: two filter stages, the
+// discriminator and the de-emphasis.
+struct TapeEar {
+  a: vec2f,
+  b: vec2f,
+  post: f32,
+  heard: f32,
+}
+
+fn earRest() -> TapeEar {
+  return TapeEar(vec2f(0.0), vec2f(1.0, 0.0), 0.0, 0.0);
+}
+
+fn earStep(e: TapeEar, z: vec2f) -> TapeEar {
+  let a = e.a + 0.85 * (z - e.a);
+  let b = e.b + 0.85 * (a - e.b);
+  let turn = atan2(b.y * e.b.x - b.x * e.b.y, dot(b, e.b) + 1e-12) / (2.0 * PI);
+  let flat = (clamp(turn / TAPE_DEV, -6.0, 6.0) + TAPE_PRE * (1.0 - DISH_PRE_POLE) * e.post) / (DISH_PRE_HI - TAPE_PRE * DISH_PRE_POLE);
+  return TapeEar(a, b, e.post + DISH_PRE_POLE * (flat - e.post), flat);
 }
 
 // A counter that is not holding its count. Both of a character generator's

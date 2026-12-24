@@ -1040,6 +1040,40 @@ dubGens  (dub generations)
   1..4 step 1 x  default 1
   Runs the tape/channel stage this many times over: a copy of a copy. Each generation adds its own noise, dropouts and timebase wander on top of the last. The scrambler and the faults on the cable into the set act once, on the copy the set plays back.
 
+## Loose tape
+
+looseOn  (loose tape)
+  0=out 1=in  default 0
+  Takes the tape off its guides so that it can be pulled, and switches the erase head off. The deck keeps the last two seconds it played. The controls below then pull the tape and bring up what was on it before.
+
+loosePull  (tape pull)
+  0..62 step 1 tracks  default 0
+  How far the tape is pulled while the heads cross it. A track holds one moment, a thirtieth of a second older than the next, so the top and bottom of the picture come from different moments and the subject is torn through time.
+
+looseAt  (pull centre)
+  0..1 step 0.01  default 0.5
+  Where down the picture the present plays. The picture gets older with the distance from there, so at 0 the bottom is the oldest and at 1 the top is.
+
+looseSkewUs  (pull slant)
+  0..3 step 0.28 µs  default 0
+  How much later each track starts than the last. It leans the older parts of the picture over to one side. It moves by whole cycles of the colour signal, so the hues hold.
+
+looseOld  (old recording)
+  0..1.2 step 0.01 x  default 0
+  How strongly the old recording plays under the new one. The brighter of the two wins at each point, and what comes out is recorded again, so moving light leaves copies of itself behind. Above 1 the copies pile up.
+
+looseLap  (copy spacing)
+  1..7 step 1 frames  default 4
+  How many frames apart the copies are.
+
+looseSlipNs  (copy hue)
+  0..1050 step 70 ns  default 350
+  How far each copy lands from the last. Every 70 ns turns its hue by a quarter of the colour wheel.
+
+looseRoll  (old recording on)
+  0=picture 1=picture and sync  default 0
+  What the old recording covers. Over the sync pulses as well, the set loses its hold and the picture rolls.
+
 ## Misfiring deck
 
 misfireMode  (patch fires on)
@@ -1371,6 +1405,36 @@ deskPedalKHz  (pedal bandwidth)
 deskFader  (mixer output)
   0..3 step 0.01 x  default 1
   The output fader. Turn it down when the repeats pile up to white. The colour leak goes round the fader, so turning down also makes the colours stronger against the picture.
+
+## Tripped switch
+
+tripOn  (tripped switch)
+  0=out 1=in  default 0
+  Patches in a switch that is meant to count sync pulses. Its other input is its own output from a moment ago.
+
+tripReachIre  (trip reach)
+  0..130 step 1 IRE  default 0
+  How far down into the picture the detector reaches. At 30 only white throws the switch, and at 85 anything lighter than a dark grey does. Each edge it finds throws the switch over or back, so the outlines of the subject nest inside each other like wires. At 0 the switch rests.
+
+tripNoiseIre  (trip noise)
+  0..30 step 0.5 IRE  default 3
+  Noise on the detector. A little frays the outlines, and a lot breaks flat areas into dashes.
+
+tripLap  (wire delay)
+  1..7 step 1 frames  default 1
+  How old the output on the other input is. At 1 the wires fill in at once, and a longer delay leaves a wire for each place a moving subject has been.
+
+tripLines  (wire drop)
+  -6..6 step 1 lines  default 1
+  How far down each wire lands from the last.
+
+tripSlipNs  (wire spacing)
+  -2100..2100 step 70 ns  default 350
+  How far along each wire lands from the last. Every 70 ns also turns its hue by a quarter of the colour wheel.
+
+tripSelf  (hears itself)
+  0..1 step 0.01 x  default 0
+  How much of its own output the detector hears. Near 1 the edges it makes throw it again, and over about a second the wires fill in like marbled paper.
 
 ## Satellite dish
 
