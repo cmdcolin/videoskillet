@@ -17,7 +17,10 @@ export const SITE = {
   ],
   footer: [
     ['/app/', 'Open the app ↗'],
-    ['/guide/', 'Guide'],
+    ['/cam/', 'Camera'],
+    ['/lab/', 'Lab'],
+    ['/#gallery', 'Gallery'],
+    ['/guide/', 'User guide'],
     ['/blog/', 'Blog'],
     ['/about/', 'About'],
     ['https://github.com/cmdcolin/videoskillet', 'GitHub ↗'],

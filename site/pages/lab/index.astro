@@ -7,7 +7,29 @@ import Island from '../../../src/lab/main.tsx'
 import tokens from '../../styles/tokens.css?raw'
 import { SITE } from '../../lib/site'
 
-const fullWidthBar = '.barIn { max-width: none; }'
+// The bar's app button opens an empty board, so the lab leaves that job to the
+// link under the TV, which carries the experiment along. On a phone the button's
+// room goes to the site's links, which the shared bar hides there: this page has
+// no footer to hold them.
+const bar = `
+.barIn { max-width: none; }
+.siteBar .btn.primary { display: none; }
+@media (max-width: 44rem) {
+  .siteBar .barBrand { margin-right: 0; }
+  .siteBar .barBrand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .siteBar .barNav {
+    display: flex;
+    gap: 0.9rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}`
 
 // The skip link moves focus by script, because a #experiment hash would replace
 // the story the lab keeps in the hash.
@@ -49,7 +71,7 @@ const skip = `
     <link rel="canonical" href="https://videoskillet.com/lab/" />
     <style
       is:inline
-      set:html={designTokens + base + tokens + site + fullWidthBar + skip}
+      set:html={designTokens + base + tokens + site + bar + skip}
     ></style>
   </head>
   <body>

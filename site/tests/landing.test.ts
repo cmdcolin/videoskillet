@@ -8,6 +8,7 @@ import {
   showcase,
 } from '../../scripts/demos.mjs'
 import { beatSecs, CLIPS, NARROW, slides } from '../../scripts/reel.mjs'
+import { SITE } from '../lib/site'
 import Landing from '../pages/index.astro'
 
 import { readFileSync } from 'node:fs'
@@ -45,6 +46,30 @@ test('the headline is the title card, and it says the headline', () => {
   expect(page).toContain('srcset="/hero-title-narrow.webp"')
   expect(bytes('/hero-title.webp')).toBeGreaterThan(0)
   expect(bytes('/hero-title-narrow.webp')).toBeGreaterThan(0)
+})
+
+test('every hero button says what it opens', () => {
+  const hero = page.slice(
+    page.indexOf('class="heroCta"'),
+    page.indexOf('class="req gpuwarn"'),
+  )
+  const labels = [
+    ...hero.matchAll(/href="([^"]+)"[^>]*>\s*([^<→]+?)\s*→?\s*</g),
+  ]
+  expect(new Set(labels.map(m => `${m[1]} ${m[2]}`))).toEqual(
+    new Set([
+      '/app/ Open the app',
+      '/lab/ Open the lab',
+      '/cam/ Open the camera',
+    ]),
+  )
+})
+
+// The bar hides its links on a phone, which leaves the footer to carry them.
+test('the footer reaches every page the bar does', () => {
+  const footer: string[] = SITE.footer.map(([href]) => href)
+  for (const [href] of SITE.nav) expect(footer).toContain(href)
+  expect(footer).toContain('/cam/')
 })
 
 // The stylesheet is read off disk rather than out of the render: vitest resolves

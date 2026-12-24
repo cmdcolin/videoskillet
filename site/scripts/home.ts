@@ -274,7 +274,7 @@ function resumeSection(
   const row = el('p', 'resumeCta')
   const go = resumeLink(current, 'btn primary')
   const phone = isPhone()
-  go.textContent = phone ? 'Resume in the full app →' : 'Resume →'
+  go.textContent = phone ? 'Resume in the app →' : 'Resume →'
   const fresh = el('a', 'btn')
   fresh.href = phone ? '/cam/' : '/app/'
   fresh.textContent = phone ? 'Start in the camera' : 'Start fresh'

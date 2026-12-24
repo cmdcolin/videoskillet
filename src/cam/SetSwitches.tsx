@@ -29,7 +29,7 @@ export function SetSwitches(props: {
       <Switch
         on={open}
         label="more"
-        title="tilt, on side, sound, captions and the full app"
+        title="tilt, on side, sound, captions and the app"
         onClick={() => setOpen(!open)}
       >
         <MoreIcon />
@@ -77,8 +77,8 @@ export function SetSwitches(props: {
       {open ? (
         <SwitchLink
           href={props.fullHref}
-          label="full app"
-          title="open this preset in the full app"
+          label="open app"
+          title="open this preset in the app"
         >
           <OpenIcon />
         </SwitchLink>

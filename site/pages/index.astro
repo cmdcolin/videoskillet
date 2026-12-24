@@ -52,9 +52,8 @@ const SHARE_IMAGE_H = 630
     <section class="hero">
       <Hero />
       <div class="wrap heroBody">
-        <!-- A phone gets the camera first and the instrument beside it, and a
-             desktop the other way round. landing.css hides the pair that does
-             not apply, so no script rewrites the links. -->
+        <!-- A phone gets the camera first and a desktop the app. landing.css
+             hides the links that do not apply, so no script rewrites them. -->
         <p class="heroCta">
           <a class="btn primary onPhone" href="/cam/">
             Open the camera →
@@ -63,27 +62,22 @@ const SHARE_IMAGE_H = 630
             Open the app →
           </a>
           <a class="btn onPhone" href="/app/">
-            Full instrument
+            Open the app
           </a>
-          <a class="btn onPhone flask" href="/lab/">
-            Lab
-          </a>
-          <a class="btn offPhone flask" href="/lab/">
-            Lab
+          <a class="btn flask" href="/lab/">
+            Open the lab
           </a>
           <a class="btn offPhone" href="/cam/">
-            Simple mode
-          </a>
-          <a class="btn offPhone" href="/guide/">
-            User guide
+            Open the camera
           </a>
         </p>
 
         <p class="req gpuwarn">
-          Unfortunately, this browser has no WebGPU. You'll just get an error if
-          you try to open the app. Please try another browser or use Chrome
-          Canary or Firefox Nightly or look up how to enable WebGPU in your
-          browser!
+          WebGPU is not available in this browser, so the app, the lab and the
+          camera cannot run here. Try a current Chrome or Edge, or Firefox
+          Nightly on Linux. The{' '}
+          <a href="/guide/faq/#what-does-it-need-to-run">FAQ</a>
+          lists what works on each system.
         </p>
       </div>
     </section>

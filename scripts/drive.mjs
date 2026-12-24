@@ -50,6 +50,11 @@ export function seedStorage(seed) {
 // overlay, and the DOM pokes an action needs. Injected as source, so it closes
 // over nothing out here.
 export function installHelpers() {
+  // The dev server's toolbar floats over the bottom of the window.
+  const noToolbar = document.createElement('style')
+  noToolbar.textContent = 'astro-dev-toolbar { display: none !important; }'
+  document.head.append(noToolbar)
+
   const stage = () => document.querySelector('canvas').parentElement
   const ROLES = {
     canvas: () => document.querySelector('canvas'),
