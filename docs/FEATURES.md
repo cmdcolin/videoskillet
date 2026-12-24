@@ -115,7 +115,9 @@ through them.
 
 A song you pick as a file is read ahead: the app works out its tempo and which
 beats its kick plays, and every kick then strikes the picture at full strength.
-A microphone, a shared tab and a song with no steady beat are followed live.
+A microphone, a shared tab and a song with no steady beat are followed live. The
+app learns the beat in about fifteen seconds and then strikes the kick as it
+sounds.
 
 ## Intercarrier buzz
 

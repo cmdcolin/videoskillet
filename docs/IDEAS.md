@@ -1057,18 +1057,29 @@ songs are needed for the next blind test.
   has no hits. It costs one song 69 seconds.
 - **Live sound.** A microphone, a loopback, a shared tab and a clip are followed
   by `onset.ts` with the beat from `livebeat.ts`. On the 61 marked recordings,
-  as clean sound, it finds 90% of the kicks and strikes about once wrongly for
-  every two. Most of what is left is a bassline in a break, a song with no kick,
-  and the first fifteen seconds, before there is a beat. It finds 80% on the
-  eight harder songs, where the kick keeps moving.
+  as clean sound, it finds 92% of the kicks and strikes about once wrongly for
+  every two. It shows 73% of the kicks within 40 ms of the sound, and 11% when
+  it waited to hear each one. Most of what is left is a bassline in a break, a
+  song with no kick, and the first fifteen seconds, before there is a beat. On
+  the eight harder songs, where the kick keeps moving, it shows 45% in time and
+  strikes wrongly 30% more often than it did by waiting.
+- **An input that arrives very late.** Firefox on Linux hands over a loopback
+  about 210 ms after the speakers play it, so a kick the detector hears shows
+  270 ms late. Once there is a beat, such an input is struck by the beat alone.
+  Until then, and for a kick outside the beat, the picture is late or still.
 - **Telling a live kick by its sound.** At the moment of a strike, how alike the
   attack is to the song's last kicks separates right from wrong almost fully on
   some songs and hardly at all on others. At a cost of one kick in twenty it
   would take out about a third of the wrong strikes.
-- **Striking live sound on the predicted beat.** `livebeat.ts` places its beats
-  within about 6 ms, but striking on every one would hit 79% of the kicks on
-  twelve songs and add a false strike for every seven. The detector would have
-  to play the rest without striking twice, which is untested.
+- **Sound Firefox loses.** In the headless test setup, Firefox Nightly drops a
+  tenth to a half of a loopback's sound, in gaps of up to half a second. A blank
+  page does the same, and a recorder on the same loopback loses nothing. A beat
+  is learned late or lost when it is bad. Whether it happens in a window on real
+  speakers has not been checked.
+- **The delay of a microphone.** `inputlag.ts` times an input that hears the
+  page's own sweep, and takes any other to be 40 ms late, as Chrome's inputs
+  are. A microphone in Firefox with the speakers off is probably later than
+  that, and has not been timed.
 
 ## Recording
 

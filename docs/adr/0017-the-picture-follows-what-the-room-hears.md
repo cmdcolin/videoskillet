@@ -2,6 +2,9 @@
 
 **Status:** accepted, 2026-12-23.
 
+**Amended 2026-12-24:** live sound is struck on the beat it has been keeping,
+and the delay of an input is timed. See the amendment below.
+
 ## Context
 
 The lab and the app played a sound's score by reading `el.currentTime` in an
@@ -69,9 +72,8 @@ leaving a wired output to the flash in a Firefox window. Each row is two runs of
   not be timed the same way.
 - A kick shows on the frame that is up when it sounds, so at 30 frames a second
   the picture can lead it by 33 ms. An eye forgives that sooner than lateness.
-- A sound the detector follows still strikes about 20 ms after the attack, which
-  is how long the ear needs to tell a kick. A microphone also hears the room
-  with no time in hand.
+- A kick the detector hears still strikes about 20 ms after the attack, which is
+  how long the ear needs to tell a kick.
 - `songear.ts` places a kick within about 10 ms. A kick it misses is not struck,
   because the live detector stays out for as long as a score plays.
 - A take delays the speakers' bus by the output latency less the time to the
@@ -79,3 +81,46 @@ leaving a wired output to the flash in a Firefox window. Each row is two runs of
 - Forbidden: striking from an animation frame outside `onFrame`, timing the
   picture off a raw `el.currentTime`, and reading latency from
   `getOutputTimestamp()`.
+
+## Amendment, 2026-12-24 — live sound
+
+A sound from outside the page reaches it after the room has heard it. Clicks
+played by another program were timed at the output and again in the page, on
+Linux with PipeWire.
+
+| input                                 | after the speakers play it |
+| ------------------------------------- | -------------------------- |
+| Firefox Nightly, a loopback, settled  | 205 to 230 ms              |
+| Firefox Nightly, its first 10 seconds | 80 to 220 ms, growing      |
+| Chrome, a loopback                    | 37 ms                      |
+| Chrome, another tab's sound           | 42 ms                      |
+
+No browser reports this delay, and Firefox's is new each time an input is
+picked. A picture that waits for the sound cannot make it up, so the next kick
+of the beat `livebeat.ts` has learned is struck ahead of hearing it.
+`inputlag.ts` finds how far ahead: the page plays a quarter second between 15
+and 19 kHz at -50 dB and times it coming back in, every three seconds at first
+and then every thirty. It agreed with clicks to a millisecond, under music too.
+
+A song played by another program into Firefox Nightly through a loopback, over
+its last 53 seconds, 113 kicks:
+
+| strikes                    | waiting to hear each kick | on the beat |
+| -------------------------- | ------------------------- | ----------- |
+| kicks struck within 50 ms  | 19                        | 106         |
+| strikes away from any kick | 139                       | 3           |
+
+- A beat strikes ahead only while its last kick came, so a break costs one or
+  two strikes on nothing.
+- An input more than about 70 ms late has its beat struck alone once there is
+  one, because what the detector hears by then shows on the wrong sixteenth.
+- An input that does not hear the sweep is taken to be 40 ms late. A shared tab
+  never hears it.
+- The sweep goes to the speakers and is left out of the sound a take records
+  from the page. A loopback records it along with everything else the machine
+  plays.
+- A take that starts once there is a beat moves a captured sound back by its
+  delay, so a kick lands on the frame struck for it. The picture keeps to the
+  delay the take began with. With no beat the sound is recorded as it comes in,
+  which is when the picture reacts to it, and a voice stays with the camera's
+  picture.

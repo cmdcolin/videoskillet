@@ -116,6 +116,11 @@ automatic gain turned off, so the loopback arrives at full level. The sound
 still plays from your speakers as usual, and a take you record carries it along
 with the picture.
 
+The picture takes about fifteen seconds to learn the beat, and then strikes on
+it. While an input is on, the app plays a very quiet, very high sound now and
+then, and listens for it coming back to find out how late the browser hands the
+sound over.
+
 ## Can I install it on a phone or a desktop?
 
 Yes. A manifest, an icon set and a service worker ship with the build, so the
