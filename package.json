@@ -90,7 +90,7 @@
   "lint-staged": {
     "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}": [
       "oxlint --no-error-on-unmatched-pattern",
-      "oxfmt --check"
+      "oxfmt --check --no-error-on-unmatched-pattern"
     ],
     "*.astro": [
       "prettier --check"
