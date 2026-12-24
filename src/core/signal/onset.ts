@@ -12,7 +12,8 @@
 // the next one.
 //
 // Where the sound keeps a steady beat, `livebeat.ts` says which moments a kick
-// is due at, and an attack counts for more there.
+// is due at. An attack counts for more there, and for little or nothing where the
+// kick has not been playing.
 //
 // The settings come from a search over eleven songs whose kicks were known from
 // their scores (`songear.ts`), the same songs as a laptop's microphone hears
@@ -47,11 +48,19 @@ const REST = 22
 const BIGGER = 1.5
 const REST_BIGGER = 9
 // Where the beat says a kick is due, one this share of the usual counts, and it
-// may come right behind a bass note. Where the beat says none is, the share is
-// higher and still lets a kick through, because the beat can mistake a loud
-// bassline for the kick.
+// may come right behind a bass note. Where one is unlikely, only a full one does.
 const SHARE_DUE = 0.4
-const SHARE_OFF = 0.75
+const SHARE_UNLIKELY = 0.9
+// How big the song's kicks are is remembered from the ones that came where the
+// beat had them, and the usual attack is taken for no less than this share of
+// that. A break is quieter, and its bassline would soon pass for the usual kick.
+// The size fades by half in this many looks with no kick, so the kicks are heard
+// again after the sound is turned down, and each new one moves it this much.
+const LIKE_KICKS = 0.8
+const FADES = 16 / HOP
+const LEARNS = 0.15
+// An attack goes on growing for this many looks after it is first heard.
+const GROWING = 6
 // An attack has to be this much of the level it reaches, or a held note's own
 // ripple counts as one when nothing else is playing.
 const STEEP = 0.4
@@ -125,6 +134,9 @@ export interface Onset {
   // Looks since the last kick, and how big that kick's attack was.
   since: number
   last: number
+  // Whether the last kick came where one was due, and how big those are.
+  due: boolean
+  size: number
 }
 
 export const SILENT_ONSET: Onset = {
@@ -135,6 +147,8 @@ export const SILENT_ONSET: Onset = {
   held: 0,
   since: REST,
   last: 0,
+  due: false,
+  size: 0,
 }
 
 // How far the tones have risen, each from its lowest over the recent looks.
@@ -170,12 +184,14 @@ export const stepOnset = (
   const rested =
     s.since >= REST ||
     (s.since >= REST_BIGGER && (due === 'due' || rise > BIGGER * s.last))
-  const share = due === 'due' ? SHARE_DUE : due === 'off' ? SHARE_OFF : SHARE
+  const share =
+    due === 'due' ? SHARE_DUE : due === 'unlikely' ? SHARE_UNLIKELY : SHARE
   const kick =
+    due !== 'off' &&
     rested &&
     rise > QUIETEST &&
     rise > STEEP * now.reduce((a, b) => a + b, 0) &&
-    rise > share * usual(bigs)
+    rise > share * Math.max(usual(bigs), LIKE_KICKS * s.size)
   return {
     kick,
     recent: [...s.recent, now].slice(-BACK),
@@ -183,8 +199,14 @@ export const stepOnset = (
     big: grew ? rise : over ? 0 : s.big,
     held: grew || over ? 0 : s.held + 1,
     since: kick ? 1 : s.since + 1,
-    // An attack goes on growing for a few looks after it is first heard.
-    last: kick ? rise : s.since < 6 ? Math.max(s.last, rise) : s.last,
+    last: kick ? rise : s.since < GROWING ? Math.max(s.last, rise) : s.last,
+    due: kick ? due === 'due' : s.due,
+    size:
+      !s.due || s.since !== GROWING
+        ? s.size * 0.5 ** (1 / FADES)
+        : s.size === 0
+          ? s.last
+          : s.size + (s.last - s.size) * LEARNS,
   }
 }
 

@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 
 import { rngFor } from '../rng'
 import { analysisWindow } from './audiostate'
-import { kickEar, lowTones } from './onset'
+import { kickEar, lowTones, SILENT_ONSET, stepOnset } from './onset'
+
+import type { Due } from './livebeat'
 
 const RATE = 48000
 const FOUR = [0, 4, 8, 12]
@@ -160,5 +162,48 @@ describe('the live onset detector', () => {
       )
     expect(tone(65)).toBeGreaterThan(0.4)
     expect(tone(2000)).toBeLessThan(0.01)
+  })
+})
+
+describe('a kick against what the beat says', () => {
+  // A hit of one size every half second for `seconds`, with the same word from
+  // the beat at each, and how many are struck.
+  const hits = (
+    from: typeof SILENT_ONSET,
+    size: number,
+    due: Due,
+    seconds: number,
+  ) => {
+    let onset = from
+    let struck = 0
+    for (let look = 0; look < seconds * 120; look++) {
+      const level = size * Math.exp(-((look % 60) / 60) * 6)
+      onset = stepOnset(onset, [level, level, level, 0, 0], due)
+      if (onset.kick) struck++
+    }
+    return { onset, struck }
+  }
+
+  it('strikes where one is due, and never where none has played', () => {
+    const { onset, struck } = hits(SILENT_ONSET, 0.5, 'due', 10)
+    expect(struck).toBeGreaterThan(17)
+    expect(hits(onset, 0.5, 'off', 10).struck).toBe(0)
+  })
+
+  it('strikes only a full kick where one is unlikely', () => {
+    const { onset } = hits(SILENT_ONSET, 0.5, 'due', 10)
+    expect(hits(onset, 0.3, 'unlikely', 4).struck).toBe(0)
+    expect(hits(onset, 0.6, 'unlikely', 4).struck).toBeGreaterThan(5)
+  })
+
+  it('does not take a softer bassline for the kick when a break comes', () => {
+    const { onset } = hits(SILENT_ONSET, 0.5, 'due', 10)
+    expect(hits(onset, 0.18, 'unknown', 8).struck).toBe(0)
+  })
+
+  it('hears the kicks again after the sound is turned down', () => {
+    const { onset } = hits(SILENT_ONSET, 0.5, 'due', 10)
+    const { onset: later } = hits(onset, 0.12, 'due', 40)
+    expect(hits(later, 0.12, 'due', 10).struck).toBeGreaterThan(17)
   })
 })

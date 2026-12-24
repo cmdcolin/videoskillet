@@ -14,9 +14,10 @@ export type HearSound = (
   sound: Float32Array<ArrayBuffer>,
 ) => Promise<SongScore | null>
 
-// What the beat says of a moment: a kick is due, none is, or it cannot say. A
-// beat says none is due only once it has proved right.
-export type Due = 'due' | 'off' | 'unknown'
+// What the beat says of a moment: a kick is due, one has played there lately, or
+// none has. A beat that plays the same bar each time is sure of the last, and one
+// that keeps changing calls it unlikely. With no beat, nothing is known.
+export type Due = 'due' | 'unknown' | 'unlikely' | 'off'
 
 const MEMORY_SECONDS = 30
 const FIRST_SECONDS = 14
@@ -26,17 +27,17 @@ const AGAIN_HELD_SECONDS = 16
 // many of them have to agree.
 const BARS = 4
 const AGREE = 2
+// A beat is steady when this share of the kicks in its last few bars are the ones
+// it plays in every bar.
+const STEADY_BARS = 8
+const STEADY = 0.9
 // How far either side of its place on the grid a kick's attack shows.
 const EARLY = 0.015
 const LATE = 0.11
 // A beat is let go when under half of the last few kicks it promised came, as
 // at a change of song, and once it is this old.
-const RECORD = 8
+const RECORD = 6
 const OLDEST_SECONDS = 40
-// A beat is trusted to say where no kick plays once it has foretold this much
-// of what was heard next, with kicks this close to where it said.
-const TRUST = 0.8
-const SAME = 0.03
 // A longer gap in the sound, as when the tab was hidden, starts over.
 const LONGEST_GAP_SECONDS = 2
 
@@ -47,7 +48,11 @@ interface Beat {
   step: number
   // How late each of the beat's sixteenths plays.
   swing: readonly number[]
+  // The sixteenths of the bar the kick is about to play, and the ones it has
+  // played on at all, which may play again.
   kick: readonly boolean[]
+  open: readonly boolean[]
+  steady: boolean
   heardAt: number
 }
 
@@ -63,12 +68,29 @@ export const beatOf = (
   const bars = Math.floor((to - start) / step / BAR)
   const played = new Set(score.kick)
   const recent = Array.from({ length: BARS }, (_, i) => bars - BARS + i)
-  const kick = Array.from(
-    { length: BAR },
-    (_, n) => recent.filter(bar => played.has(bar * BAR + n)).length >= AGREE,
+  const everyStep = Array.from({ length: BAR }, (_, n) => n)
+  const kick = everyStep.map(
+    n => recent.filter(bar => played.has(bar * BAR + n)).length >= AGREE,
   )
+  const ever = new Set(score.kick.map(n => n % BAR))
+  const same = Array.from({ length: STEADY_BARS }, (_, i) => bars - 1 - i)
+    .map(bar => everyStep.map(n => played.has(bar * BAR + n)))
+    .filter(bar => bar.includes(true))
+    .flatMap(bar =>
+      everyStep
+        .filter(n => [bar[n], kick[n]].includes(true))
+        .map(n => bar[n] === kick[n]),
+    )
   return kick.includes(true)
-    ? { start, step, swing: score.swing ?? EVEN, kick, heardAt: to }
+    ? {
+        start,
+        step,
+        swing: score.swing ?? EVEN,
+        kick,
+        open: everyStep.map(n => ever.has(n)),
+        steady: same.filter(Boolean).length >= STEADY * same.length,
+        heardAt: to,
+      }
     : null
 }
 
@@ -77,39 +99,10 @@ const timeOf = (
   n: number,
 ) => start + n * step + swing[((n % 4) + 4) % 4]!
 
-// How well a beat foretold the kicks heard since: 1 when every kick fell where
-// it said and it said no others.
-export const agreement = (
-  beat: Beat,
-  score: SongScore,
-  from: number,
-  to: number,
-) => {
-  const heard = {
-    start: from + (score.start ?? 0),
-    step: 15 / score.bpm,
-    swing: score.swing ?? EVEN,
-  }
-  const kicks = score.kick
-    .map(n => timeOf(heard, n))
-    .filter(t => t > beat.heardAt && t < to)
-  const first = Math.ceil((beat.heardAt - beat.start) / beat.step)
-  const last = Math.floor((to - beat.start) / beat.step)
-  const told = Array.from({ length: last - first + 1 }, (_, i) => first + i)
-    .filter(n => beat.kick[((n % BAR) + BAR) % BAR])
-    .map(n => timeOf(beat, n))
-  const met = told.filter(t => kicks.some(k => Math.abs(k - t) < SAME)).length
-  return (2 * met) / Math.max(1, told.length + kicks.length)
-}
-
-// The kick step whose attack would show at `t`, counted from the beat's start,
-// or null when none would.
-const dueStep = (beat: Beat, t: number) => {
+// The sixteenth whose attack would show at `t`, counted from the beat's start.
+const stepNear = (beat: Beat, t: number) => {
   const even = Math.floor((t + EARLY - beat.start) / beat.step)
-  const n = [even + 1, even].find(s => t + EARLY >= timeOf(beat, s)) ?? even - 1
-  return beat.kick[((n % BAR) + BAR) % BAR]! && t - timeOf(beat, n) <= LATE
-    ? n
-    : null
+  return [even + 1, even].find(s => t + EARLY >= timeOf(beat, s)) ?? even - 1
 }
 
 export const liveBeat = (hear: HearSound) => {
@@ -129,7 +122,6 @@ export const liveBeat = (hear: HearSound) => {
   // The last step a kick was struck on. One step gets one strike.
   let struck: number | null = null
   let came: boolean[] = []
-  let trusted = false
 
   const forget = () => {
     turn++
@@ -140,7 +132,6 @@ export const liveBeat = (hear: HearSound) => {
     beat = null
     step = null
     came = []
-    trusted = false
   }
 
   const ask = (at: number) => {
@@ -155,10 +146,6 @@ export const liveBeat = (hear: HearSound) => {
       // A sound that has changed its beat goes on with the last one.
       const score = song === null ? null : scoreAt(song, at - from)
       const next = score === null ? null : beatOf(score, from, at)
-      trusted =
-        beat !== null &&
-        score !== null &&
-        agreement(beat, score, from, at) >= TRUST
       if (next !== null) {
         beat = next
         step = null
@@ -205,20 +192,24 @@ export const liveBeat = (hear: HearSound) => {
     // Whether a kick's attack would show at `t`.
     due: (t: number): Due => {
       if (beat === null) return 'unknown'
-      const now = dueStep(beat, t)
-      if (now !== null && now !== step) {
+      const now = stepNear(beat, t)
+      const inBar = ((now % BAR) + BAR) % BAR
+      const played = beat.kick[inBar]! && t - timeOf(beat, now) <= LATE
+      if (played && now !== step) {
+        step = now
         came = [...came, false].slice(-RECORD)
         if (
           came.length === RECORD &&
           came.filter(Boolean).length < RECORD / 2
         ) {
           beat = null
+          askedAt = -Infinity
           return 'unknown'
         }
       }
-      if (now !== null) step = now
-      if (now !== null && now !== struck) return 'due'
-      return trusted ? 'off' : 'unknown'
+      if (played) return now === struck ? 'off' : 'due'
+      if (beat.open[inBar]!) return 'unknown'
+      return beat.steady ? 'off' : 'unlikely'
     },
     // Told of each kick the detector struck at a moment one was due.
     kicked: () => {
