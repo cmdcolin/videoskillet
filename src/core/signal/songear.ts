@@ -22,20 +22,29 @@ const FASTEST = 176
 const LIKELY_BPM = 126
 const OCTAVES_WIDE = 0.55
 
-// The kick's band holds nothing above 200 Hz, so kicks are matched on every
-// fourth sample of it.
+// Where a kick is told from a bass note: its attack above the bass, which is the
+// same each time it plays. Below this band a loud bass hides the kick.
+const KICK_LOW = 150
+const KICK_HIGH = 2000
+// The band ends under half this rate, so kicks are matched on every fourth
+// sample of it.
 const THIN = 4
 const KICK_RATE = EAR_RATE / THIN
-const KICK_SECONDS = 0.09
+const KICK_SECONDS = 0.05
 const KICK_LEAD = 0.005
 const KICK_MATCH = 0.55
+// The kick's low end, which is what a filtered kick keeps, and rings for longer.
+const BODY_LOW = 40
+const BODY_HIGH = 180
+const BODY_SECONDS = 0.09
+// The kicks that go into its average, which more would not change.
+const MOST_AVERAGED = 150
 // The share of the song's kicks that have to fall on the grid for the score to
 // be believed. Kicks at random would put about a third of themselves there.
 const STEADY = 0.7
 const STEADY_BASS = 0.5
 const TOGETHER = 0.005
 const ON_GRID_SECONDS = 0.02
-const BEATS = [0, 4, 8, 12]
 
 // A biquad run in place. `pass` picks the RBJ low-pass or high-pass.
 const biquad = (
@@ -200,7 +209,7 @@ const unit = (x: Float32Array) => {
   return x.map(v => v / size)
 }
 
-// Where the low band's attacks land most in a beat, in envelope samples.
+// Where the attacks land most in a beat, in envelope samples.
 const phaseOf = (hits: Float32Array, length: number) => {
   let phase = 0
   let most = -1
@@ -217,26 +226,39 @@ const phaseOf = (hits: Float32Array, length: number) => {
 }
 
 const KICK_WIDTH = Math.round(KICK_SECONDS * KICK_RATE)
+const BODY_WIDTH = Math.round(BODY_SECONDS * KICK_RATE)
+const BODY_STRIDE = 2
 const KICK_SLACK = Math.round(0.012 * KICK_RATE)
 
-// How well the low band from `at` on matches the kick, whatever its loudness,
+const thinned = (x: Float32Array) =>
+  Float32Array.from(
+    { length: Math.floor(x.length / THIN) },
+    (_, i) => x[i * THIN]!,
+  )
+
+// How well the sound from `at` on matches the kick, whatever its loudness,
 // and how loud the kick in it is.
-const matchAt = (low: Float32Array, at: number, kick: Float32Array) => {
+const matchAt = (sound: Float32Array, at: number, kick: Float32Array) => {
   let dot = 0
   let power = 0
-  if (at >= 0 && at + KICK_WIDTH < low.length)
-    for (let i = 0; i < KICK_WIDTH; i++) {
-      const v = low[at + i]!
+  if (at >= 0 && at + kick.length < sound.length)
+    for (let i = 0; i < kick.length; i++) {
+      const v = sound[at + i]!
       dot += v * kick[i]!
       power += v * v
     }
   return { match: dot / (Math.sqrt(power) + 1e-9), size: dot }
 }
 
-const bestMatch = (low: Float32Array, near: number, kick: Float32Array) => {
+const bestMatch = (
+  sound: Float32Array,
+  near: number,
+  kick: Float32Array,
+  stride: number,
+) => {
   let best = { match: 0, size: 0, at: near }
-  for (let at = near - KICK_SLACK; at <= near + KICK_SLACK; at += 2) {
-    const { match, size } = matchAt(low, at, kick)
+  for (let at = near - KICK_SLACK; at <= near + KICK_SLACK; at += stride) {
+    const { match, size } = matchAt(sound, at, kick)
     if (match > best.match) best = { match, size, at }
   }
   return best
@@ -245,13 +267,18 @@ const bestMatch = (low: Float32Array, near: number, kick: Float32Array) => {
 // The song's kick: the average of its sharpest beats. Each pass lines the
 // beats up on the last pass's kick, so a few milliseconds of slack does not
 // blur the attack.
-const kickOf = (low: Float32Array, sharpest: readonly number[]) => {
-  const piece = (at: number) => unit(low.slice(at, at + KICK_WIDTH))
+const kickOf = (
+  sound: Float32Array,
+  sharpest: readonly number[],
+  width: number,
+  stride: number,
+) => {
+  const piece = (at: number) => unit(sound.slice(at, at + width))
   let kick = piece(sharpest[0]!)
   for (let pass = 0; pass < 4; pass++) {
-    const sum = new Float32Array(KICK_WIDTH)
+    const sum = new Float32Array(width)
     for (const near of sharpest) {
-      const { match, at } = bestMatch(low, near, kick)
+      const { match, at } = bestMatch(sound, near, kick, stride)
       if (pass === 0 || match > KICK_MATCH)
         piece(at).forEach((v, i) => {
           sum[i]! += v
@@ -263,28 +290,38 @@ const kickOf = (low: Float32Array, sharpest: readonly number[]) => {
 }
 
 // The share of the song's kicks that fall on the grid, with the kicks found
-// anywhere in the sound, on the grid or off it.
+// anywhere in the sound, on the grid or off it. `loudens` says whether to look
+// for one near an envelope sample.
 const onGrid = (
-  low: Float32Array,
+  sound: Float32Array,
   kick: Float32Array,
+  stride: number,
+  loudens: (hop: number) => boolean,
   least: { match: number; size: number },
   start: number,
   step: number,
 ) => {
-  const every = 2
-  const found = Array.from(
-    { length: Math.floor((low.length - KICK_WIDTH) / every) },
-    (_, i) => matchAt(low, i * every, kick),
-  )
-  const apart = Math.round((0.06 * KICK_RATE) / every)
+  const sizes = new Float32Array(sound.length)
+  const perHop = HOP / THIN
+  for (let hop = 0; hop * perHop < sound.length; hop++)
+    if (loudens(hop))
+      for (
+        let i = Math.ceil(hop * perHop);
+        i < Math.min(sound.length, (hop + 1) * perHop);
+        i += stride
+      ) {
+        const { match, size } = matchAt(sound, i, kick)
+        if (match >= least.match && size >= least.size) sizes[i] = size
+      }
+  const apart = Math.round(0.06 * KICK_RATE)
   let kicks = 0
   let fits = 0
-  found.forEach(({ match, size }, i) => {
-    if (match < least.match || size < least.size) return
+  sizes.forEach((size, i) => {
+    if (size === 0) return
     for (let k = Math.max(0, i - apart); k <= i + apart; k++)
-      if ((found[k]?.size ?? 0) > size) return
+      if ((sizes[k] ?? 0) > size) return
     kicks++
-    const at = ((i * every) / KICK_RATE + KICK_LEAD - start) / step
+    const at = (i / KICK_RATE + KICK_LEAD - start) / step
     if (Math.abs(at - Math.round(at)) * step < ON_GRID_SECONDS) fits++
   })
   return kicks === 0 ? 0 : fits / kicks
@@ -333,14 +370,154 @@ const phraseStart = (beats: readonly (readonly number[])[]) => {
   return change.indexOf(Math.max(...change))
 }
 
+// The attacks of a band, each counted for as much as the sound it brings in: an
+// attack out of silence is sharp however soft it is.
+const strikesOf = (hits: Float32Array, level: Float32Array) =>
+  hits.map((v, i) => v * peakNear(level, i + 2, 2))
+
+// What the finder listens to for a kick, and how close a sixteenth has to come
+// to the song's kick, in match and in size, to be one.
+interface Listening {
+  sound: Float32Array
+  hits: Float32Array
+  strikes: Float32Array
+  width: number
+  // The samples from one place a kick is tried at to the next.
+  stride: number
+  // The least attack, against the kick's, at which a kick is looked for off the
+  // grid. A held bass note matches the kick's low end without attacking, and it
+  // counts against a song with no kick, so the bottom is looked at everywhere.
+  seek: number
+  onBeat: { off: number; size: number }
+  // Between the beats a kick has to look more like the song's kick, because
+  // that is where the bass and the other drums play.
+  between: { off: number; size: number; attack: number }
+}
+
+// The kicks heard in one band: where the beat falls, in envelope samples, where
+// the first sixteenth is, in seconds, which sixteenths have a kick, and whether
+// the kicks keep to the grid. Null when there are none to speak of.
+const kicksIn = (
+  { sound, hits, strikes, width, stride, seek, onBeat, between }: Listening,
+  step: number,
+) => {
+  const hops = step * FPS
+  const phase = phaseOf(strikes, hops * 4)
+  const all = Array.from(
+    { length: Math.floor((hits.length - phase) / hops) },
+    (_, s) => s,
+  )
+  const hopAt = (s: number) => phase + s * hops
+  const attack = all.map(s => peakNear(hits, hopAt(s), 3))
+  const lead = Math.round(KICK_LEAD * KICK_RATE)
+  const near = (s: number) => Math.round((hopAt(s) * HOP) / THIN) - lead
+  const beatSteps = all.filter(
+    s => s % 4 === 0 && near(s) >= 0 && near(s) + width < sound.length,
+  )
+  if (beatSteps.length < 8) return null
+  const template = kickOf(
+    sound,
+    beatSteps
+      .toSorted((a, b) => attack[b]! - attack[a]!)
+      .slice(0, Math.max(8, Math.floor(beatSteps.length / 4)))
+      .map(near),
+    width,
+    stride,
+  )
+  const fits = all.map(s => bestMatch(sound, near(s), template, stride))
+  const clear = beatSteps.filter(s => fits[s]!.match > KICK_MATCH)
+  if (clear.length < 8) return null
+  const usual = (of: (s: number) => number) => quantile(clear.map(of), 0.5)
+  const usualMatch = usual(s => fits[s]!.match)
+  const usualSize = usual(s => fits[s]!.size)
+  const usualAttack = usual(s => attack[s]!)
+  const struck = all.map(s => {
+    const { match, size } = fits[s]!
+    const rule = s % 4 === 0 ? onBeat : between
+    return (
+      match > Math.max(KICK_MATCH, usualMatch - rule.off) &&
+      size > usualSize * rule.size &&
+      (s % 4 === 0 || attack[s]! > usualAttack * between.attack)
+    )
+  })
+
+  const first = phase / FPS
+  // How late the kick falls against the grid, in samples.
+  const late = (s: number) => fits[s]!.at - near(s)
+  const keepsTime = () => {
+    const usualLate = usual(late)
+    const steady = onGrid(
+      sound,
+      template,
+      stride,
+      hop => peakNear(hits, hop, 4) >= usualAttack * seek,
+      { match: Math.max(KICK_MATCH, usualMatch - 0.12), size: usualSize * 0.6 },
+      first + usualLate / KICK_RATE,
+      step,
+    )
+    // A rolling bass can sound like the kick and pull the share down. A song
+    // whose beats all strike at the same place against the grid is steady too.
+    const together =
+      clear.filter(s => Math.abs(late(s) - usualLate) <= TOGETHER * KICK_RATE)
+        .length / clear.length
+    return steady >= STEADY || (steady > STEADY_BASS && together > 0.9)
+  }
+  const at = fits.map(f => f.at)
+  return { phase, first, struck, clear, beatSteps, near, at, keepsTime }
+}
+type Kicks = NonNullable<ReturnType<typeof kicksIn>>
+
+// A song that sweeps a filter over its drums takes the kick's attack away and
+// leaves its low end, so a beat with no kick is matched against that too. The
+// bass plays there as well, and a bass note rings unlike the kick.
+const addFiltered = (low: Float32Array, kicks: Kicks) => {
+  const { struck, beatSteps, near, at } = kicks
+  const known = beatSteps.filter(s => struck[s])
+  const every = Math.ceil(known.length / MOST_AVERAGED)
+  const body = kickOf(
+    low,
+    known.filter((_, i) => i % every === 0).map(s => at[s]!),
+    BODY_WIDTH,
+    BODY_STRIDE,
+  )
+  const bodies = beatSteps.map(s => bestMatch(low, near(s), body, BODY_STRIDE))
+  const ofKicks = bodies.filter((_, i) => struck[beatSteps[i]!])
+  const usual = (of: (fit: { match: number; size: number }) => number) =>
+    quantile(ofKicks.map(of), 0.5)
+  const match = usual(b => b.match)
+  const size = usual(b => b.size)
+  bodies.forEach((b, i) => {
+    if (b.match > Math.max(KICK_MATCH, match - 0.25) && b.size > size * 0.5)
+      struck[beatSteps[i]!] = true
+  })
+}
+
+const mean = (x: readonly number[]) => meanOf(x, 0, x.length)
+
+// How well a set of kicks agrees with the sound: the correlation, over the
+// sixteenths, of a kick being there with the sound attacking as a kick does.
+const agreementOf = (kickLike: Float32Array, kicks: Kicks, step: number) => {
+  const { phase, struck } = kicks
+  const like = struck.map((_, s) =>
+    Math.sqrt(peakNear(kickLike, phase + s * step * FPS, 3)),
+  )
+  const usual = mean(like)
+  const spread = Math.sqrt(mean(like.map(v => (v - usual) ** 2))) + 1e-9
+  const share = mean(struck.map(k => (k ? 1 : 0)))
+  const apart =
+    mean(like.filter((_, s) => struck[s])) -
+    mean(like.filter((_, s) => !struck[s]))
+  return (apart / spread) * Math.sqrt(share * (1 - share))
+}
+
 // Hears a mono sound at EAR_RATE. Null when its kicks keep no steady grid, as
 // in speech, or in a song played loosely, and the detector is left to follow
 // those.
 export const hear = (sound: Float32Array): SongScore | null => {
   if (sound.length < EAR_RATE * 8) return null
-  const lowBand = band(sound, 40, 180)
-  const lowLevel = loudness(lowBand)
-  const lowHit = attacks(lowLevel)
+  const lowBand = band(sound, BODY_LOW, BODY_HIGH)
+  const low = loudness(lowBand)
+  const lowHit = attacks(low)
   const mid = loudness(band(sound, 1200, 5000))
   const midHit = attacks(mid)
   const high = loudness(band(sound, 7000, null))
@@ -352,77 +529,64 @@ export const hear = (sound: Float32Array): SongScore | null => {
   )
   const step = 15 / bpm
   const hops = step * FPS
-  // An attack out of silence is sharp however soft it is, so each counts for as
-  // much as the sound it brings in. A bass note between the kicks is as sharp
-  // as they are and softer.
-  const phase = phaseOf(
-    lowHit.map((v, i) => v * peakNear(lowLevel, i + 2, 2)),
-    hops * 4,
-  )
-  const steps = Math.floor((lowHit.length - phase) / hops)
-  const all = Array.from({ length: steps }, (_, s) => s)
-  const hopAt = (s: number) => phase + s * hops
-  const attack = all.map(s => peakNear(lowHit, hopAt(s), 3))
 
-  const low = Float32Array.from(
-    { length: Math.floor(lowBand.length / THIN) },
-    (_, i) => lowBand[i * THIN]!,
-  )
-  const lead = Math.round(KICK_LEAD * KICK_RATE)
-  const near = (s: number) => Math.round((hopAt(s) * HOP) / THIN) - lead
-  const beatSteps = all.filter(
-    s => s % 4 === 0 && near(s) >= 0 && near(s) + KICK_WIDTH < low.length,
-  )
-  const template = kickOf(
-    low,
-    beatSteps
-      .toSorted((a, b) => attack[b]! - attack[a]!)
-      .slice(0, Math.max(8, Math.floor(beatSteps.length / 4)))
-      .map(near),
-  )
-  const fits = all.map(s => bestMatch(low, near(s), template))
-  const clear = beatSteps.filter(s => fits[s]!.match > KICK_MATCH)
-  if (clear.length < 8) return null
-  const usual = (of: (s: number) => number) => quantile(clear.map(of), 0.5)
-  const usualMatch = usual(s => fits[s]!.match)
-  const usualSize = usual(s => fits[s]!.size)
-  const usualAttack = usual(s => attack[s]!)
-
-  // Between the beats a kick has to look more like the song's kick, because
-  // that is where a bassline plays.
-  const struck = all.map(s => {
-    const { match, size } = fits[s]!
-    return s % 4 === 0
-      ? match > Math.max(KICK_MATCH, usualMatch - 0.25) &&
-          size > usualSize * 0.4
-      : match > Math.max(KICK_MATCH, usualMatch - 0.12) &&
-          size > usualSize * 0.6 &&
-          attack[s]! > usualAttack * 0.5
-  })
-
-  // Kicks on the grid's own beat, before the bars are known.
-  const first = phase / FPS
-  const kicksAt = clear.filter(s => struck[s]).map(s => first + s * step)
-  const start = first + attackOffset(sound, kicksAt)
-  // How late the kick falls against the grid, in samples of the low band.
-  const late = (s: number) => fits[s]!.at - near(s)
-  const usualLate = usual(late)
-  const steady = onGrid(
-    low,
-    template,
-    { match: Math.max(KICK_MATCH, usualMatch - 0.12), size: usualSize * 0.6 },
-    first + usualLate / KICK_RATE,
+  // Above the bass, a snare can pass for the kick. At the bottom, a bass note
+  // can. A kick attacks at both ends, so the song is heard both ways, and the
+  // kicks that fall where it does so are kept.
+  const kickBand = band(sound, KICK_LOW, KICK_HIGH)
+  const kickLevel = loudness(kickBand)
+  const kickHit = attacks(kickLevel)
+  const above = strikesOf(kickHit, kickLevel)
+  const below = strikesOf(lowHit, low)
+  const thinLow = thinned(lowBand)
+  const overBass = kicksIn(
+    {
+      sound: thinned(kickBand),
+      hits: kickHit,
+      strikes: above,
+      width: KICK_WIDTH,
+      stride: 1,
+      seek: 0.2,
+      onBeat: { off: 0.3, size: 0.25 },
+      between: { off: 0.25, size: 0.35, attack: 0.4 },
+    },
     step,
   )
-  // A rolling bass can sound like the kick and pull the share down. A song
-  // whose beats all strike at the same place against the grid is steady too.
-  const together =
-    clear.filter(s => Math.abs(late(s) - usualLate) <= TOGETHER * KICK_RATE)
-      .length / clear.length
-  if (steady < STEADY && !(steady > STEADY_BASS && together > 0.9)) return null
+  if (overBass !== null) addFiltered(thinLow, overBass)
+  const atBottom = kicksIn(
+    {
+      sound: thinLow,
+      hits: lowHit,
+      strikes: below,
+      width: BODY_WIDTH,
+      stride: BODY_STRIDE,
+      seek: 0,
+      onBeat: { off: 0.25, size: 0.4 },
+      between: { off: 0.12, size: 0.6, attack: 0.5 },
+    },
+    step,
+  )
+  const kickLike = above.map((v, i) => Math.sqrt(v * peakNear(below, i, 3)))
+  const kicks = [overBass, atBottom]
+    .filter(k => k !== null)
+    .map(k => ({ k, agrees: agreementOf(kickLike, k, step) }))
+    .toSorted((a, b) => b.agrees - a.agrees)
+    .find(({ k }) => k.keepsTime())?.k
+  if (kicks === undefined) return null
+  const { phase, first, struck, clear } = kicks
+  const steps = struck.length
+  const all = struck.map((_, s) => s)
+  const hopAt = (s: number) => phase + s * hops
+  // Timed on the kicks of the grid's own beat, before the bars are known.
+  const start =
+    first +
+    attackOffset(
+      kickBand,
+      clear.filter(s => struck[s]).map(s => first + s * step),
+    )
 
   // Each band's level against its loudest, over a beat, for finding the bars.
-  const levels = [loudness(lowBand), mid, high].map(level => {
+  const levels = [low, mid, high].map(level => {
     const top = quantile(level, 0.95) + 1e-7
     return (s: number) => meanOf(level, hopAt(s), hopAt(s + 4)) / top
   })
@@ -438,17 +602,6 @@ export const hear = (sound: Float32Array): SongScore | null => {
   const bars = total / BAR
   const at = (bar: number, n: number) => bar * BAR + n - pad
   const everyBar = Array.from({ length: bars }, (_, bar) => bar)
-
-  // In a song with a kick on every beat, a low note that keeps falling at the
-  // same place between the beats is the bassline.
-  const full = everyBar.filter(bar => BEATS.every(n => struck[at(bar, n)]))
-  if (full.length > bars * 0.3)
-    for (let n = 0; n < BAR; n++)
-      if (
-        n % 4 !== 0 &&
-        full.filter(bar => struck[at(bar, n)]).length > full.length * 0.2
-      )
-        for (const bar of everyBar) struck[at(bar, n)] = false
 
   // Over four bars, the second and fourth beats are louder in the middle band
   // than the first and third where a clap or a snare plays, whatever else plays
