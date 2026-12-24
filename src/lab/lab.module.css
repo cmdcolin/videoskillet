@@ -1209,9 +1209,8 @@
 .axis[data-edge='left'] {
   top: 50%;
   left: 6px;
-  transform: translateY(-50%);
+  transform: translateY(-50%) rotate(180deg);
   writing-mode: vertical-rl;
-  rotate: 180deg;
 }
 
 .axis[data-edge='right'] {
@@ -1641,9 +1640,8 @@
 .gateName[data-edge='left'] {
   top: 50%;
   left: 2px;
-  transform: translateY(-50%);
+  transform: translateY(-50%) rotate(180deg);
   writing-mode: vertical-rl;
-  rotate: 180deg;
 }
 
 .gateWell {
