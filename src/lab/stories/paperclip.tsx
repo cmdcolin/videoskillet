@@ -1,0 +1,253 @@
+import { useEffect, useEffectEvent, useState } from 'react'
+
+import { clamp } from '../../core/math'
+import { Button } from '../../ui/LabDiagram'
+import { Changed } from '../Changed'
+import { withDrums } from '../drumMachine'
+import { numberCodec, pointCodec } from '../hashParams'
+import styles from '../lab.module.css'
+import { wear, wobble, WORN_TAPE } from '../looks'
+import { holds, useReopened } from '../reopened'
+import { useHashState } from '../useHashState'
+import { BOARD, CircuitBoard, Paperclip, PINS } from './CircuitBoard'
+
+import type { Controls } from '../../core/controls'
+import type { Engine } from '../../core/gpu/pipeline'
+import type { Drums } from '../drumMachine'
+import type { StoryProps } from '../story'
+import type { PadPoint } from '../XYPad'
+import type { PointerEvent } from 'react'
+
+// A worn tape on a set whose colour circuits hold their reference for dozens of
+// lines, so a short that moves the picture leaves its hues behind. Its level
+// loops are off. They chase a rolling picture up to white, which flashes.
+const SET: Partial<Controls> = {
+  ...WORN_TAPE,
+  syncSlicer: 1,
+  hHold: 0.25,
+  hvSagUs: 5,
+  hvRing: 0.6,
+  abl: 0,
+  agc: 0,
+  accLagLines: 30,
+  afpcLagLines: 40,
+  chromaGain: 1.35,
+  crtSat: 1.35,
+}
+
+const OFF_THE_BOARD: Partial<Controls> = {
+  clipHz: 0,
+  clipDwellMs: 90,
+  clipBite: 1,
+  clipChatter: 0,
+}
+
+// Held down, the metal stays on but for a scrape now and then.
+const HELD: Partial<Controls> = {
+  clipHz: 12,
+  clipDwellMs: 800,
+  clipChatter: 0.2,
+}
+
+// Left where it was put, the clip rocks on the pads and touches at random.
+const DANGLING: Partial<Controls> = {
+  clipHz: 3.2,
+  clipDwellMs: 200,
+  clipChatter: 0.25,
+}
+
+// While a sound plays, the clip lies just clear of the pads and each kick
+// presses it down. The rate rests under zero, so the contact ends as the kick
+// fades and the next kick starts a new one on its first frame. It rests far
+// enough under that a slow machine, where the kick fades less between beats,
+// still lets go in time.
+const CLEAR = -2
+const WAITING: Partial<Controls> = {
+  clipHz: CLEAR,
+  clipDwellMs: 260,
+  clipChatter: 0,
+}
+const KICK_PRESSES = wobble(1, 'clipHz', 'hit', 1, 1, [CLEAR, 12])
+
+// How far from the middle of a pin the clip still touches it.
+const REACH = 24
+const NUDGE = 6
+
+const pinAt = ({ x, y }: PadPoint) => {
+  const i = PINS.findIndex(p => Math.hypot(p.x - x, p.y - y) <= REACH)
+  return i < 0 ? null : i
+}
+
+// The clip bites hardest on the middle of a pin.
+const biteAt = ({ x, y }: PadPoint, pin: number) => {
+  const { x: px, y: py } = PINS[pin]!
+  return 1 - 0.5 * (Math.hypot(px - x, py - y) / REACH)
+}
+
+const onPin = (pin: number): PadPoint => ({ x: PINS[pin]!.x, y: PINS[pin]!.y })
+
+const START = onPin(0)
+// Bare board, clear of every pin.
+const ASIDE: PadPoint = { x: 160, y: 176 }
+
+const AT = pointCodec(numberCodec(0, BOARD.w), numberCodec(0, BOARD.h))
+
+const touching = (
+  at: PadPoint,
+  pressed: boolean,
+  playing: boolean,
+): Partial<Controls> => {
+  const pin = pinAt(at)
+  return pin === null
+    ? OFF_THE_BOARD
+    : {
+        ...(pressed ? HELD : playing ? WAITING : DANGLING),
+        clipPoint: pin,
+        clipBite: biteAt(at, pin),
+      }
+}
+
+const onBoard = (engine: Engine): PadPoint => {
+  const { clipHz, clipPoint } = engine.getControls()
+  return clipHz !== 0 ? onPin(clamp(clipPoint, 0, PINS.length - 1)) : ASIDE
+}
+
+const typing = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement ||
+  target instanceof HTMLTextAreaElement ||
+  target instanceof HTMLSelectElement
+
+const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowLeft: [-NUDGE, 0],
+  ArrowRight: [NUDGE, 0],
+  ArrowUp: [0, -NUDGE],
+  ArrowDown: [0, NUDGE],
+}
+
+export const PaperclipPanel = withDrums(function PaperclipBench({
+  engine,
+  onWhack,
+  drums,
+}: StoryProps & { drums: Drums }) {
+  const [at, setAt] = useHashState('clip', AT, START, () => onBoard(engine))
+  const [held, setHeld] = useState(false)
+  // The pin a number key holds the clip on. The clip goes back when it is let
+  // go, so the keys play the shorts like notes.
+  const [keyed, setKeyed] = useState<number | null>(null)
+  const reopened = useReopened()
+  const [lost, setLost] = useState(
+    () => reopened && !holds(engine.getControls(), SET),
+  )
+  const playing = drums.playing !== null
+  const tip = keyed === null ? at : onPin(keyed)
+  const pressed = held || keyed !== null
+  const pin = pinAt(tip)
+
+  useEffect(() => {
+    if (lost) return
+    const contact = touching(tip, pressed, playing)
+    wear(engine, {
+      patch: { ...SET, ...contact },
+      mod: pin !== null && playing && !pressed ? [KICK_PRESSES] : [],
+    })
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [engine, tip.x, tip.y, pressed, playing, lost])
+
+  // A knock throws the clip onto another pin.
+  useEffect(() =>
+    onWhack(() => {
+      const others = PINS.map((_, i) => i).filter(i => i !== pin)
+      setLost(false)
+      setAt(onPin(others[Math.floor(Math.random() * others.length)]!))
+    }),
+  )
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    const i = '1234'.indexOf(e.key)
+    if (e.key.length !== 1 || i < 0) return
+    if (e.type === 'keyup') {
+      setKeyed(k => (k === i ? null : k))
+      return
+    }
+    if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.repeat)
+      return
+    setLost(false)
+    setKeyed(i)
+  })
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => onKey(e)
+    const letGo = () => setKeyed(null)
+    window.addEventListener('keydown', key)
+    window.addEventListener('keyup', key)
+    window.addEventListener('blur', letGo)
+    return () => {
+      window.removeEventListener('keydown', key)
+      window.removeEventListener('keyup', key)
+      window.removeEventListener('blur', letGo)
+    }
+  }, [])
+
+  const move = (x: number, y: number) =>
+    setAt({
+      x: Math.round(clamp(x, 0, BOARD.w)),
+      y: Math.round(clamp(y, 0, BOARD.h)),
+    })
+  const follow = (e: PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect()
+    move(
+      ((e.clientX - r.left) / r.width) * BOARD.w,
+      ((e.clientY - r.top) / r.height) * BOARD.h,
+    )
+  }
+
+  return (
+    <div className={styles.booth}>
+      {lost ? <Changed onPutBack={() => setLost(false)} /> : null}
+      <svg
+        className={styles.circuitBoard}
+        viewBox={`0 0 ${BOARD.w} ${BOARD.h}`}
+        role="application"
+        aria-roledescription="circuit board"
+        aria-label={`Paperclip on the circuit board, ${pin === null ? 'touching nothing' : `on ${PINS[pin]!.name}`}`}
+        aria-keyshortcuts="1 2 3 4"
+        tabIndex={0}
+        data-held={pressed}
+        onPointerDown={e => {
+          if (e.button !== 0) return
+          e.currentTarget.setPointerCapture(e.pointerId)
+          setLost(false)
+          setHeld(true)
+          follow(e)
+        }}
+        onPointerMove={e => {
+          if (held) follow(e)
+        }}
+        onPointerUp={() => setHeld(false)}
+        onPointerCancel={() => setHeld(false)}
+        onKeyDown={e => {
+          const d = ARROWS[e.key]
+          if (d === undefined) return
+          e.preventDefault()
+          setLost(false)
+          move(at.x + d[0], at.y + d[1])
+        }}
+      >
+        <CircuitBoard on={pin} />
+        <Paperclip at={tip} pressed={pressed} />
+      </svg>
+      <div className={styles.row}>
+        <Button
+          type="button"
+          disabled={pinAt(at) === null}
+          onClick={() => setAt(ASIDE)}
+        >
+          Take the clip off
+        </Button>
+      </div>
+      <p className={styles.stickHint}>
+        Drag the clip onto a pin, or hold 1 to 4. Left on a pin it touches at
+        random. Play a sound and each kick presses it down.
+      </p>
+    </div>
+  )
+})

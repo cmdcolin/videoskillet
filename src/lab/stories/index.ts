@@ -9,6 +9,7 @@ import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
 import { MagnetPanel, MagnetStage } from './magnet'
+import { PaperclipPanel } from './paperclip'
 import { PinchfontPanel } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
@@ -397,6 +398,21 @@ export const STORIES: readonly Story[] = [
     name: 'Rolling and tearing picture',
     group: 'Inside the TV',
     Panel: SlantrollPanel,
+  },
+  {
+    id: 'paperclip',
+    owns: [
+      ...FAILING_MACHINE,
+      'clip*',
+      'accLagLines',
+      'afpcLagLines',
+      'chromaGain',
+      'crtSat',
+      'noiseIre',
+    ],
+    name: 'Paperclip on the circuit board',
+    group: 'Inside the TV',
+    Panel: PaperclipPanel,
   },
   {
     id: 'magnet',

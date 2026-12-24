@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paperclip on the circuit board · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Paperclip on the circuit board</h1>
+    <canvas id="screen"></canvas>
+    <div id="pins" class="row"></div>
+    <p>
+      Hold a pin to press the clip onto it. Let go and it touches at random.
+    </p>
+    <div class="row">
+      <button id="off" type="button">Take the clip off</button>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      // A worn tape on a set whose colour circuits are slow to follow. Its level
+      // loops are off, because they chase a rolling picture up to white.
+      const SET = {
+        colorUnderMix: 1,
+        noiseIre: 3,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        lumaMHz: 2.6,
+        demodMHz: 0.45,
+        tbWowNs: 500,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        killThresh: 0,
+        syncSlicer: 1,
+        hHold: 0.25,
+        hvSagUs: 5,
+        hvRing: 0.6,
+        abl: 0,
+        agc: 0,
+        accLagLines: 30,
+        afpcLagLines: 40,
+        chromaGain: 1.35,
+        crtSat: 1.35,
+      }
+
+      // `clipPoint` picks the circuit the metal shorts, in this order.
+      const PINS = ['sync', 'vertical', 'high voltage', 'colour']
+
+      // Contacts a second, how long each lasts, and how much it scrapes.
+      const HELD = { clipHz: 12, clipDwellMs: 800, clipChatter: 0.2 }
+      const DANGLING = { clipHz: 3.2, clipDwellMs: 200, clipChatter: 0.25 }
+
+      const START = { ...SET, ...DANGLING, clipPoint: 0, clipBite: 1 }
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      engine.applyControls({ ...DEFAULT_CONTROLS, ...START })
+
+      PINS.forEach((name, clipPoint) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = name
+        button.addEventListener('pointerdown', () =>
+          engine.applyControls({ ...HELD, clipPoint, clipBite: 1 }),
+        )
+        const letGo = () => engine.applyControls(DANGLING)
+        button.addEventListener('pointerup', letGo)
+        button.addEventListener('pointercancel', letGo)
+        document.getElementById('pins').append(button)
+      })
+      document
+        .getElementById('off')
+        .addEventListener('click', () => engine.applyControls({ clipHz: 0 }))
+    </script>
+  </body>
+</html>

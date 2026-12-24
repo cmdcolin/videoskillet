@@ -1212,6 +1212,93 @@
   opacity: 0.4;
 }
 
+/* A set's circuit board, seen from the copper side. */
+.circuitBoard {
+  display: block;
+  width: min(100%, 28rem);
+  height: auto;
+  border-radius: var(--ctl-radius);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.circuitBoard[data-held='true'] {
+  cursor: grabbing;
+}
+
+.circuitBoard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.boardSheet {
+  fill: #14382b;
+}
+
+.boardTrace {
+  fill: none;
+  stroke: #2a6a4c;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.boardHole {
+  fill: var(--bg);
+  stroke: #b08d4a;
+  stroke-width: 2;
+}
+
+.boardMetal {
+  fill: none;
+  stroke: #a9b0b5;
+}
+
+.boardChip {
+  fill: #16171b;
+  stroke: #2c2e35;
+}
+
+.boardDimple {
+  fill: #2c2e35;
+}
+
+.pinPad {
+  fill: #d9b45c;
+  stroke: #6e5520;
+  stroke-width: 0.8;
+}
+
+.pinHalo {
+  fill: rgb(0 0 0 / 0.35);
+  stroke: rgb(255 255 255 / 0.28);
+  stroke-width: 1;
+}
+
+.boardPin[data-on='true'] .pinHalo {
+  fill: color-mix(in srgb, var(--accent) 30%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.pinName {
+  fill: #eef3ee;
+  font-size: 10px;
+  font-weight: 600;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: #14382b;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.paperclip {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .axis {
   position: absolute;
   color: var(--fg3);

@@ -33,6 +33,7 @@ const STORIES = [
   'scrambler',
   'slantroll',
   'magnet',
+  'paperclip',
 ]
 const TOLERANCE = 0.5
 
