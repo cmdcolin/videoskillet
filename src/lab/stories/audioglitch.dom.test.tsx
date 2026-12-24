@@ -267,6 +267,21 @@ describe('the pad', () => {
     expect(kicked()).toEqual([['burstLoop', 'hit']])
   })
 
+  test('knocks the satellite receiver either way on the kick', () => {
+    location.hash = '#story=audioglitch&patch=satellite'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const kick = () => engine.getModSlots().find(m => m.source === 'hit')
+    expect(engine.getControls()).toMatchObject({ dishOn: 1, dishOffMHz: 0.4 })
+    expect(kick()).toMatchObject({ target: 'dishOffMHz', depth: 0.2 })
+    const pad = view.getByRole('slider', { name: 'satellite link patch' })
+    for (let n = 0; n < 4; n++)
+      fireEvent.keyDown(pad, { key: 'ArrowLeft', shiftKey: true })
+    expect(kick()?.depth).toBeLessThan(0)
+    fireEvent.click(view.getByRole('radio', { name: 'colour burst' }))
+    expect(engine.getControls().dishOn).toBe(0)
+  })
+
   test('puts a station on an empty deck B for the A/B switch', () => {
     location.hash = '#story=audioglitch&patch=burst'
     const engine = fakeEngine()

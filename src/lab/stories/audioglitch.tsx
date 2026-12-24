@@ -190,6 +190,48 @@ const PATCHES: readonly Patch[] = [
     },
   },
   {
+    // The picture comes over a satellite, and the kick knocks the receiver off
+    // its tuning. One way the bright parts of the picture lose the carrier, and
+    // the other way the dark parts do and the sync goes with them. The beam and
+    // the gain hold still, so the picture does not flash white as it comes back.
+    slug: 'satellite',
+    name: 'satellite link',
+    look: {
+      patch: {
+        ...BOXED_SET,
+        lumaMHz: 4.2,
+        demodMHz: 0.8,
+        dropoutRate: 2,
+        syncSlicer: 1,
+        abl: 0,
+        agc: 0,
+        dishOn: 1,
+        dishOffMHz: 0.4,
+        dishDevMHz: 9,
+        dishWidthMHz: 5.6,
+        dishSnow: 0.35,
+      },
+      mod: [wobble(1, 'dishOffMHz', 'hit', 1, 0.2, [-6, 6])],
+    },
+    x: {
+      key: 'dishOffMHz',
+      slot: 1,
+      low: 'loses sync',
+      high: 'loses light',
+      min: -0.3,
+      max: 0.25,
+      step: 0.01,
+    },
+    y: {
+      key: 'dishSnow',
+      low: 'strong signal',
+      high: 'weak signal',
+      min: 0.1,
+      max: 0.7,
+      step: 0.01,
+    },
+  },
+  {
     // Each kick sets off a deck's dropout patcher from the shadows up, and its
     // timebase corrector takes the outline of the picture for sync.
     slug: 'patcher',
