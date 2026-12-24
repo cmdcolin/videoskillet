@@ -128,3 +128,35 @@ test('a clip sound lands one output latency after its frame, as the room heard i
   const { clip } = await offsets()
   expect(Math.abs(clip - LATENCY)).toBeLessThan(0.5 / FPS + 0.001)
 })
+
+test('a mic sound with a beat goes back to the frame struck ahead of it', async () => {
+  const state = new AudioState()
+  state.learnBeat(() =>
+    Promise.resolve({
+      bpm: 120,
+      steps: 128,
+      kick: Array.from({ length: 32 }, (_, n) => n * 4),
+    }),
+  )
+  await state.enableMic()
+  const ctx = FakeAudioContext.made[0]!
+  const showing = { seenIn: 0.03, upFor: 1 / FPS }
+  expect(state.recorded()?.behind).toBe(0)
+  for (let i = 0; i < 16 * FPS; i++) {
+    ctx.currentTime = i / FPS
+    state.hear(showing)
+    await Promise.resolve()
+  }
+  const tap = state.recorded()!
+  expect(tap.behind).toBeGreaterThan(showing.seenIn)
+
+  const sound = await startAudio(tap, 2)
+  sound?.origin(10 * RATE)
+  const at = Math.round((10 + tap.behind + 0.5) * RATE)
+  taps[0]?.port.dispatchEvent(
+    Object.assign(new Event('message'), {
+      data: { pcm: new Float32Array(256), frames: 128, at, last: false },
+    }),
+  )
+  expect(stamps.at(-1)! / 1e6).toBeCloseTo(0.5, 3)
+})

@@ -1,8 +1,9 @@
 // Learns the beat of a sound that arrives as it plays: a microphone, a shared
 // tab, a clip. `songear.ts` works a score out from a whole file, and it does as
 // well on the last half minute of a live one. Music repeats its bar, so the
-// sixteenths the kick has been playing are the ones it is about to play, and
-// the detector is told which attacks to expect.
+// sixteenths the kick has been playing are the ones it is about to play. The
+// picture is struck for them ahead of the sound, and the detector is told which
+// attacks to expect.
 
 import { EAR_RATE } from './songear'
 import { BAR, scoreAt } from './songscore'
@@ -22,7 +23,6 @@ export type Due = 'due' | 'unknown' | 'unlikely' | 'off'
 const MEMORY_SECONDS = 30
 const FIRST_SECONDS = 14
 const AGAIN_SECONDS = 8
-const AGAIN_HELD_SECONDS = 16
 // The bars at the end of what was heard that say where the kick plays, and how
 // many of them have to agree.
 const BARS = 4
@@ -34,6 +34,8 @@ const STEADY = 0.9
 // How far either side of its place on the grid a kick's attack shows.
 const EARLY = 0.015
 const LATE = 0.11
+// A kick further behind than this is left to the detector.
+const LATEST = 0.05
 // A beat is let go when under half of the last few kicks it promised came, as
 // at a change of song, and once it is this old.
 const RECORD = 6
@@ -99,11 +101,14 @@ const timeOf = (
   n: number,
 ) => start + n * step + swing[((n % 4) + 4) % 4]!
 
-// The sixteenth whose attack would show at `t`, counted from the beat's start.
-const stepNear = (beat: Beat, t: number) => {
-  const even = Math.floor((t + EARLY - beat.start) / beat.step)
-  return [even + 1, even].find(s => t + EARLY >= timeOf(beat, s)) ?? even - 1
+// The sixteenth the beat has reached at `t`, counted from its start.
+const stepBy = (beat: Beat, t: number) => {
+  const even = Math.floor((t - beat.start) / beat.step)
+  return [even + 1, even].find(s => t >= timeOf(beat, s)) ?? even - 1
 }
+
+const kicksOn = (steps: readonly boolean[], n: number) =>
+  steps[((n % BAR) + BAR) % BAR]!
 
 export const liveBeat = (hear: HearSound) => {
   // Twice as long as the ear needs, so the sound is moved down once in half a
@@ -119,9 +124,14 @@ export const liveBeat = (hear: HearSound) => {
   let waiting = false
   let beat: Beat | null = null
   let step: number | null = null
-  // The last step a kick was struck on. One step gets one strike.
+  // The last step the detector struck on, and the last one struck ahead of it.
+  // One step gets one strike.
   let struck: number | null = null
+  let led: number | null = null
   let came: boolean[] = []
+  // Whether the beat's next kick is still to come, and whether its last one did.
+  let awaited = false
+  let kept = false
 
   const forget = () => {
     turn++
@@ -131,7 +141,11 @@ export const liveBeat = (hear: HearSound) => {
     askedAt = 0
     beat = null
     step = null
+    struck = null
+    led = null
     came = []
+    awaited = false
+    kept = false
   }
 
   const ask = (at: number) => {
@@ -147,9 +161,15 @@ export const liveBeat = (hear: HearSound) => {
       const score = song === null ? null : scoreAt(song, at - from)
       const next = score === null ? null : beatOf(score, from, at)
       if (next !== null) {
+        const old = beat
+        const moved = (n: number | null) =>
+          n === null || old === null
+            ? null
+            : Math.round((timeOf(old, n) - next.start) / next.step)
+        step = moved(step)
+        struck = moved(struck)
+        led = moved(led)
         beat = next
-        step = null
-        struck = null
         came = []
       }
     }
@@ -184,7 +204,7 @@ export const liveBeat = (hear: HearSound) => {
       if (
         !waiting &&
         filled >= FIRST_SECONDS * EAR_RATE &&
-        at - askedAt >= (beat === null ? AGAIN_SECONDS : AGAIN_HELD_SECONDS)
+        at - askedAt >= AGAIN_SECONDS
       )
         ask(keptTo)
       if (beat !== null && at - beat.heardAt > OLDEST_SECONDS) beat = null
@@ -192,29 +212,51 @@ export const liveBeat = (hear: HearSound) => {
     // Whether a kick's attack would show at `t`.
     due: (t: number): Due => {
       if (beat === null) return 'unknown'
-      const now = stepNear(beat, t)
-      const inBar = ((now % BAR) + BAR) % BAR
-      const played = beat.kick[inBar]! && t - timeOf(beat, now) <= LATE
+      const now = stepBy(beat, t + EARLY)
+      const played = kicksOn(beat.kick, now) && t - timeOf(beat, now) <= LATE
+      if (awaited && !(played && now === step)) {
+        awaited = false
+        kept = false
+      }
       if (played && now !== step) {
         step = now
+        awaited = true
         came = [...came, false].slice(-RECORD)
         if (
           came.length === RECORD &&
           came.filter(Boolean).length < RECORD / 2
         ) {
           beat = null
+          awaited = false
           askedAt = -Infinity
           return 'unknown'
         }
       }
       if (played) return now === struck ? 'off' : 'due'
-      if (beat.open[inBar]!) return 'unknown'
+      if (kicksOn(beat.open, now)) return 'unknown'
       return beat.steady ? 'off' : 'unlikely'
     },
-    // Told of each kick the detector struck at a moment one was due.
-    kicked: () => {
+    known: () => beat !== null,
+    // Whether to strike for a kick that will have sounded by `t`. It goes by the
+    // beat alone, so it stops when a kick does not come, as at a break, and goes
+    // on once the detector has heard one again.
+    lead: (t: number): boolean => {
+      if (beat === null || !kept) return false
+      const now = stepBy(beat, t)
+      const fresh = now > Math.max(led ?? -Infinity, struck ?? -Infinity)
+      const leads =
+        fresh && kicksOn(beat.kick, now) && t - timeOf(beat, now) <= LATEST
+      if (leads) led = now
+      return leads
+    },
+    // Told of each kick the detector heard at a moment one was due, and says
+    // whether it has yet to be struck.
+    kicked: (): boolean => {
       struck = step
+      awaited = false
+      kept = true
       if (came.length > 0) came = [...came.slice(0, -1), true]
+      return led !== step
     },
   }
 }

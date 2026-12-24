@@ -178,7 +178,7 @@ export async function startAudio(
   }
   const origin = (frame: number) => {
     if (start >= 0) return
-    start = frame
+    start = Math.max(0, frame + Math.round(tap.behind * rate))
     for (const b of early) encode(b.pcm, b.frames, b.at)
     early.length = 0
   }
@@ -202,6 +202,8 @@ export async function startAudio(
       release()
     },
     finish: async () => {
+      // The sound of the last frames is still to come in.
+      await new Promise(done => setTimeout(done, tap.behind * 1000))
       // A suspended context never answers, and a take must still end.
       await new Promise<void>(done => {
         ended = done

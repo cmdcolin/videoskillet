@@ -211,7 +211,8 @@ export const stepOnset = (
 }
 
 // Follows a sound from frame to frame. `hear` takes the newest window of it and
-// the time that window ends, and says whether a kick landed since the last call.
+// the time that window ends, and says whether a kick landed since the last call
+// that the beat had not struck already.
 export const kickEar = () => {
   let onset = SILENT_ONSET
   let rate = 0
@@ -251,8 +252,8 @@ export const kickEar = () => {
         const skip = Math.round((now - end + i * HOP) * rate)
         const said = beat?.due(end - i * HOP)
         onset = stepOnset(onset, tones.read(sound, skip), said)
-        if (onset.kick && said === 'due') beat?.kicked()
-        kick ||= onset.kick
+        const shown = onset.kick && said === 'due' && beat?.kicked() === false
+        kick ||= onset.kick && !shown
       }
       if (looks > 0) heardTo = end
       return kick

@@ -10,10 +10,10 @@
 // the audio clock if it drifts against the wall.
 //
 // The average sits half a refresh behind the audio thread, about 7 ms, which is
-// well inside lip sync. The clock tells when a sample is processed, which is
-// when the picture reacts to it. What the speakers play reaches a take through
-// a delay of the output latency (AudioState's `outputLag`), so it lands where
-// it was heard.
+// well inside lip sync. The clock tells when a sample is processed. What the
+// speakers play reaches a take through a delay of the output latency
+// (AudioState's `outputLag`), and a captured sound the picture was struck ahead of
+// is moved back to it (`InputTap.behind`).
 
 export interface TakeClock {
   // Take a reading. A wall clock needs none.

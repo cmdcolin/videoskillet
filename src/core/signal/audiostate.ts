@@ -15,17 +15,25 @@
 
 import { BuzzOut } from './buzz'
 import { LINES } from './constants'
+import { inputLag } from './inputlag'
 import { liveBeat } from './livebeat'
 import { hitLeft, kickEar } from './onset'
 import { playerClock } from './roomclock'
 
 import type { Rand } from '../rng'
+import type { InputLag } from './inputlag'
 import type { HearSound, LiveBeat } from './livebeat'
 import type { Player, Showing } from './roomclock'
 
 // Quietest input the auto-gain will still normalize against. Below this it
 // stops chasing the signal down, so silence stays silent.
 const PEAK_FLOOR = 0.05
+// How loud an input has to be before its delay is timed. The sweep that times it
+// moves nothing in the picture under a sound this loud.
+const LOUD_ENOUGH = 0.1
+// An input further behind the room than this shows what the detector hears on the
+// wrong beat, about a sixteenth late. Once the beat is known it strikes alone.
+const TOO_LATE = 0.12
 // Seconds the onset detector stays out of the envelope after a sequencer last
 // played. It takes over again when the sequencer stops.
 const STRUCK_HOLD = 2
@@ -101,8 +109,8 @@ interface Graph {
   // but kept off the speakers.
   take: GainNode
   // The bus on its way into `take`, held back to where the room hears it
-  // against the frames it sees. The unheard inputs are recorded as the picture
-  // saw them.
+  // against the frames it sees. A take moves the unheard inputs by how far they
+  // come in behind the picture, and the bus is held back as much again.
   outputLag: DelayNode
   analyser: AnalyserNode
   // What the speakers play, on its way into `analyser`. It is held back by as
@@ -137,6 +145,9 @@ export const analysisWindow = (sampleRate: number) =>
 // the unwiring.
 export interface InputTap {
   context: AudioContext
+  // How many seconds after the frame that showed it a sound comes in. A kick the
+  // beat expects is struck before a captured sound of it arrives.
+  behind: number
   listen: (node: AudioNode) => () => void
 }
 
@@ -178,6 +189,10 @@ export class AudioState {
   // The analysed input (mic, or a picked file), and the vaporwave slots routed
   // to the speakers. Independent: enabling the mic no longer silences the clips.
   private input: AudioNode | null = null
+  // How late the input is, for one that comes in from outside the page.
+  private inputLag: InputLag | null = null
+  // How far the take being recorded moves that input back.
+  private takeBehind: number | null = null
   private routed: HTMLMediaElement[] = []
   // The return path — the picture arriving on the audio line. It lives here
   // rather than beside the engine because this object owns the context every
@@ -272,7 +287,11 @@ export class AudioState {
     const src = this.input
     return src === null || g === null
       ? null
-      : { context: g.ctx, listen: node => wire(src, node) }
+      : {
+          context: g.ctx,
+          behind: 0,
+          listen: node => wire(src, node),
+        }
   }
 
   // What a take records. The delay is read as the take starts and held for its
@@ -281,18 +300,35 @@ export class AudioState {
   // sound.
   recorded(): InputTap | null {
     const g = this.graph
+    const behind = this.inputBehind()
     return g === null
       ? null
       : {
           context: g.ctx,
+          behind,
           listen: node => {
             g.outputLag.delayTime.value = Math.max(
               0,
-              outputLatencyOf(g.ctx) - this.showing.seenIn,
+              outputLatencyOf(g.ctx) - this.showing.seenIn + behind,
             )
-            return wire(g.take, node)
+            this.takeBehind = behind
+            const unlisten = wire(g.take, node)
+            return () => {
+              this.takeBehind = null
+              unlisten()
+            }
           },
         }
+  }
+
+  // How far a take moves a captured sound back. With no beat to strike ahead on,
+  // the picture reacts to the sound as it comes in, and so does the take, which
+  // also keeps a voice with the camera's picture of it.
+  private inputBehind(): number {
+    const lag = this.inputLag?.lag(this.latency)
+    return lag === undefined || this.beat?.known() !== true
+      ? 0
+      : lag + this.showing.seenIn
   }
 
   // Build the graph on first use and size the analysis buffers to it, shared by
@@ -385,7 +421,7 @@ export class AudioState {
       }),
     )
     // Analysed but not heard: routing a live mic to the speakers is a howl.
-    if (stream !== null) this.listenTo(stream, onEnded)
+    if (stream !== null) this.listenTo(stream, false, onEnded)
     return stream === null
       ? null
       : (stream.getAudioTracks()[0]?.getSettings().deviceId ?? '')
@@ -414,13 +450,18 @@ export class AudioState {
   // silence is also what a quiet room sounds like. Not called when this object
   // stops the track itself: `stop()` does not fire the event, which is the
   // same thing playStream relies on for a shared screen.
-  private listenTo(stream: MediaStream, onEnded?: () => void): void {
+  private listenTo(
+    stream: MediaStream,
+    shared: boolean,
+    onEnded?: () => void,
+  ): void {
     const g = this.ensureGraph()
     this.releaseInput()
     const src = g.ctx.createMediaStreamSource(stream)
     src.connect(g.analyser)
     src.connect(g.take)
     this.input = src
+    this.inputLag = inputLag(g.ctx, src, shared)
     this.stream = stream
     for (const t of stream.getAudioTracks()) {
       // The input may have moved on since; only the stream still on it
@@ -470,7 +511,7 @@ export class AudioState {
       // Analysed and not heard, like the mic: this sound is already coming out
       // of the speakers, and a second copy of it would be both an echo and, if
       // the share is a tab playing this page, a loop.
-      this.listenTo(stream, onEnded)
+      this.listenTo(stream, true, onEnded)
     } else {
       for (const t of stream?.getTracks() ?? []) t.stop()
     }
@@ -640,6 +681,8 @@ export class AudioState {
 
   private releaseInput(): void {
     this.asked++
+    this.inputLag?.close()
+    this.inputLag = null
     this.input?.disconnect()
     this.input = null
     this.beat?.forget()
@@ -718,17 +761,31 @@ export class AudioState {
       g.heard.delayTime.value = lag
   }
 
-  // A sequencer's sound needs no beat learned, so the learning rests while one
+  // How far ahead of the sound being analysed the room will have got when the
+  // frame being drawn leaves the screen. The speakers' sound is already held
+  // level with the room, or as near as their latency allows. A take has settled
+  // where it puts an input's sound, and the picture keeps to that until it ends.
+  private roomAhead(): number {
+    const { seenIn, upFor } = this.showing
+    if (this.inputLag === null)
+      return Math.max(0, seenIn + upFor - this.latency)
+    return upFor + (this.takeBehind ?? seenIn + this.inputLag.lag(this.latency))
+  }
+
+  // Whether to strike on this frame. A kick the beat expects is struck as the
+  // room hears it, and the detector strikes the rest as it hears them. A
+  // sequencer's sound needs no beat learned, so the learning rests while one
   // plays.
   private kickNow(sampleRate: number, at: number | undefined): boolean {
-    const learning = this.struckFor === 0 && at !== undefined
-    if (learning) this.beat?.keep(this.scratch, sampleRate, at)
-    return this.ear.hear(
-      this.scratch,
-      sampleRate,
-      at,
-      learning ? this.beat : null,
-    )
+    const beat = this.struckFor === 0 && at !== undefined ? this.beat : null
+    if (beat === null || at === undefined)
+      return this.ear.hear(this.scratch, sampleRate, at)
+    beat.keep(this.scratch, sampleRate, at)
+    if (this.peak > LOUD_ENOUGH) this.inputLag?.time()
+    const heard = this.ear.hear(this.scratch, sampleRate, at, beat)
+    const ahead = this.roomAhead()
+    const late = ahead > TOO_LATE && beat.known()
+    return beat.lead(at + ahead) || (heard && !late)
   }
 
   private moveHit(kick: boolean, elapsed: number): void {

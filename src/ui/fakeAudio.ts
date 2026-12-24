@@ -60,6 +60,7 @@ export class FakeAudioContext {
   createConvolver = () => new FakeNode()
   createBuffer = (_channels: number, length: number) => ({
     getChannelData: () => new Float32Array(length),
+    copyToChannel: () => {},
   })
   createMediaStreamSource = () => {
     const src = new FakeNode()

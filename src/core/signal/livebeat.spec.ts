@@ -114,6 +114,55 @@ describe('a beat learned as the sound plays', () => {
     expect(beat.due(16.02 + 4 * STEP)).toBe('due')
   })
 
+  it('strikes once for a kick that is about to sound, if the last one came', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 16)
+    expect(beat.lead(16)).toBe(false)
+    beat.due(16.02)
+    expect(beat.kicked()).toBe(true)
+    const next = 16 + 4 * STEP
+    expect(beat.lead(next - 0.01)).toBe(false)
+    expect(beat.lead(next + 0.01)).toBe(true)
+    expect(beat.lead(next + 0.03)).toBe(false)
+    beat.due(next + 0.02)
+    expect(beat.kicked()).toBe(false)
+  })
+
+  it('stops striking ahead when a kick does not come, until one does', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 16)
+    const at = (kick: number) => 16.005 + kick * 4 * STEP
+    beat.due(at(0) + 0.02)
+    beat.kicked()
+    expect(beat.lead(at(1))).toBe(true)
+    beat.due(at(1) + 0.02)
+    beat.due(at(1) + 0.2)
+    expect(beat.lead(at(2))).toBe(false)
+    beat.due(at(2) + 0.02)
+    expect(beat.kicked()).toBe(true)
+    expect(beat.lead(at(3))).toBe(true)
+  })
+
+  it('leaves a kick it is late for to the detector', async () => {
+    const beat = liveBeat(() => Promise.resolve(score(FOUR)))
+    await listen(beat, 0, 16)
+    beat.due(16.02)
+    beat.kicked()
+    expect(beat.lead(16 + 4 * STEP + 0.08)).toBe(false)
+  })
+
+  it('does not strike a kick again when the beat is learned anew', async () => {
+    let bpm = BPM
+    const beat = liveBeat(() => Promise.resolve({ ...score(FOUR), bpm }))
+    await listen(beat, 0, 16)
+    beat.due(16.02)
+    beat.kicked()
+    expect(beat.lead(16.005 + 4 * STEP)).toBe(true)
+    bpm = BPM * 1.0001
+    await listen(beat, 16, 25)
+    expect(beat.lead(16 + 4 * STEP + 0.02)).toBe(false)
+  })
+
   it('lets a beat go when its kicks stop coming', async () => {
     const beat = liveBeat(() => Promise.resolve(score(FOUR)))
     await listen(beat, 0, 16)

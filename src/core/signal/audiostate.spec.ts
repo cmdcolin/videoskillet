@@ -138,6 +138,47 @@ describe('analysis source', () => {
   })
 })
 
+describe('a live sound with a beat', () => {
+  it('strikes each kick once, on the frame it sounds', async () => {
+    const step = 0.125
+    const a = new AudioState()
+    const first = 1 / 60 + 0.004
+    let now = 0
+    const kick = (t: number) => {
+      const into = t % (4 * step)
+      return 0.6 * Math.exp(-into * 12) * Math.sin(2 * Math.PI * 60 * into)
+    }
+    a.setAnalysisSource({
+      sampleRate: 48000,
+      timeDomain: out => {
+        for (let i = 0; i < out.length; i++)
+          out[i] = kick(Math.max(0, now - (out.length - 1 - i) / 48000))
+      },
+      now: () => now,
+    })
+    a.learnBeat(() =>
+      Promise.resolve({
+        bpm: 120,
+        // Counted from the first frame heard.
+        start: 4 * step - first,
+        steps: 128,
+        kick: Array.from({ length: 32 }, (_, n) => n * 4),
+      }),
+    )
+    const late: number[] = []
+    for (let frame = 1; frame < 60 * 24; frame++) {
+      now = first + (frame - 1) / 60
+      a.hear()
+      if (a.hit === 1 && now > 18) late.push(now % (4 * step))
+      a.update(1)
+      await Promise.resolve()
+      await Promise.resolve()
+    }
+    expect(late).toHaveLength(12)
+    expect(Math.max(...late)).toBeLessThan(1 / 60)
+  })
+})
+
 describe('a struck onset envelope', () => {
   const quiet = () => {
     const a = new AudioState()
