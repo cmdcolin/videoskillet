@@ -51,6 +51,7 @@ describe('scorePlayer', () => {
   })
   const audio = () => ({
     strike: vi.fn(),
+    holdDetector: vi.fn(),
     phrase: null as number | null,
     note: null as number | null,
   })

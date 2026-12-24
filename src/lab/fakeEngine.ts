@@ -17,6 +17,7 @@ export const fakeAudio = () => ({
     (deviceId: string | null, onEnded?: () => void) => Promise<string | null>
   >(() => Promise.resolve('')),
   learnBeat: vi.fn(),
+  holdDetector: vi.fn(),
   onFrame: (cue: () => void) => {
     let frame = requestAnimationFrame(function draw() {
       frame = requestAnimationFrame(draw)

@@ -96,14 +96,16 @@ export const stepAt = (score: Score, seconds: number): number | null => {
 }
 
 // Plays the picture from a score. Each call reads how far the sound has got,
-// strikes the onset envelope on every kick step it has reached, sets the note
+// strikes the onset envelope on every kick step it has reached, keeps the live
+// detector out, sets the note
 // as each one starts, and says where the two-bar phrase is.
 export const scorePlayer = (
-  audio: Pick<AudioState, 'strike' | 'phrase' | 'note'>,
+  audio: Pick<AudioState, 'strike' | 'holdDetector' | 'phrase' | 'note'>,
   hear: (voice: Voice) => void = () => {},
 ) => {
   let last = -1
   return (score: Score, seconds: number) => {
+    audio.holdDetector()
     const step = stepAt(score, seconds)
     if (step === null) return
     const at = (seconds - (score.start ?? 0)) / score.stepSeconds

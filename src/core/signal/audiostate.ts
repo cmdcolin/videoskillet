@@ -26,9 +26,8 @@ import type { Player, Showing } from './roomclock'
 // Quietest input the auto-gain will still normalize against. Below this it
 // stops chasing the signal down, so silence stays silent.
 const PEAK_FLOOR = 0.05
-// Frames the onset detector stays out of the envelope after a strike. A
-// sequencer strikes at least this often, so while one plays the envelope is
-// the sequencer's alone, and the detector takes over when it stops.
+// Frames the onset detector stays out of the envelope after a sequencer last
+// played. It takes over again when the sequencer stops.
 const STRUCK_HOLD = 120
 
 // How long the hall rings for, how long before its tail arrives, and where the
@@ -241,12 +240,18 @@ export class AudioState {
   }
 
   // Strikes the onset envelope to `level` at once. A sequencer calls this on
-  // each of its kicks, so every kick reads the same, and the detector's own
-  // reading is left out until the strikes stop.
+  // each of its kicks, so every kick reads the same.
   strike(level = 1): void {
     this.hit = level
-    this.struckFor = STRUCK_HOLD
     this.seen = false
+    this.holdDetector()
+  }
+
+  // Leaves the detector's own reading out. A sequencer calls this on every
+  // frame it plays, so a break with no kick in it has no hits, where the
+  // detector would strike on the bass and the fills.
+  holdDetector(): void {
+    this.struckFor = STRUCK_HOLD
   }
 
   // Learns the beat of whatever plays from here on, with `hear` working each

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { rngFor } from '../rng'
 import { analysisWindow, AudioState, hallTail } from './audiostate'
+import { scorePlayer, songScore } from './songscore'
 
 import type { AnalysisSource } from './audiostate'
 
@@ -171,6 +172,32 @@ describe('a struck onset envelope', () => {
     a.update(1)
     a.hear()
     expect(a.hit).toBeLessThan(0.9)
+  })
+
+  it('stays still through a break in the score, and hears the sound when it stops', () => {
+    const a = new AudioState()
+    let loud = 0
+    a.setAnalysisSource(
+      sourceOf(i => loud * Math.sin((2 * Math.PI * 60 * i) / 48000)),
+    )
+    const score = songScore({ bpm: 120, steps: 128, kick: [0] })
+    const play = scorePlayer(a)
+    let now = 0
+    const stop = a.onFrame(() => play(score, now))
+    const frames = (count: number) => {
+      let struck = 0
+      for (let i = 0; i < count; i++) {
+        loud = i % 30 < 15 ? 0.6 : 0
+        a.hear()
+        if (a.hit === 1) struck++
+        a.update(1)
+        now += 1 / 60
+      }
+      return struck
+    }
+    expect(frames(600)).toBe(1)
+    stop()
+    expect(frames(600)).toBeGreaterThan(5)
   })
 
   it('leaves the next input to the detector when a sequenced one goes', () => {
