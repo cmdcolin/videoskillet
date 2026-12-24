@@ -65,14 +65,26 @@ const LEADS = [
     bounced: ({ aChromaPin }: Controls) => ({
       aChromaPin: Math.random() < 0.5 ? 0 : aChromaPin < 0 ? -1 : 1,
     }),
-    // A tug draws the luma pin most of the way out. The sync is too small for
-    // the set to lock to, so the picture tears and rolls under the colour.
+    // A tug draws the luma pin most of the way out and pulls the line hold with
+    // it. The sync is too small for the set to lock to, so the picture shreds.
     throws: [
       {
         name: 'Tug the lead',
         key: 'a',
-        peak: { aChromaPin: 0.95 },
+        peak: { aChromaPin: 0.97, hDetuneHz: 600, hHold: 0.02 },
         frames: 30,
+      },
+      {
+        name: 'Film the set',
+        key: 's',
+        peak: { fbMix: 0.8, fbGain: 1, fbZoom: 1.05, fbRotateDeg: 8 },
+        frames: 30,
+      },
+      {
+        name: 'Snow on the line',
+        key: 'd',
+        peak: { aChromaPin: 0, rfSnow: 0.3, humMod: 0.4 },
+        frames: 16,
       },
     ] satisfies Throw[],
   },
@@ -97,6 +109,18 @@ const LEADS = [
         name: 'Tug the plug',
         key: 'a',
         peak: { aConnector: 1, aConnectorMode: 2 },
+        frames: 30,
+      },
+      {
+        name: 'Roll it',
+        key: 's',
+        peak: { vFreqHz: 55, vHold: 0, aConnector: 1 },
+        frames: 30,
+      },
+      {
+        name: 'Film the set',
+        key: 'd',
+        peak: { fbMix: 0.8, fbGain: 1, fbZoom: 1.05, fbRotateDeg: 8 },
         frames: 30,
       },
     ] satisfies Throw[],

@@ -275,7 +275,10 @@
       // lead it draws the luma pin most of the way out, so the set loses lock
       // under the colour. On the RCA plug it works the plug loose.
       const BEAT_MS = 220
-      const TUG = { svideo: { aChromaPin: 0.85 }, rca: { aConnector: 1 } }
+      const TUG = {
+        svideo: { aChromaPin: 0.97, hDetuneHz: 600, hHold: 0.02 },
+        rca: { aConnector: 1 },
+      }
       let letGo = null
       let at = 0
       const press = () => {
