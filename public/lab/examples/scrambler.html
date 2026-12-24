@@ -64,7 +64,7 @@
       <output id="keyOut"></output>
 
       <label for="gate">Gate timing</label>
-      <input id="gate" type="range" min="-6" max="6" step="0.1" value="2.5" />
+      <input id="gate" type="range" min="-6" max="6" step="0.1" value="-2.5" />
       <output id="gateOut"></output>
 
       <label for="invert">Inverter</label>
@@ -82,13 +82,25 @@
       const PREMIUM =
         'https://myloveydove.com/videoskillet/lab/fashionh1940-2.h264.mp4'
 
+      // All three set the channel too. Inverted video arrives on a bad line,
+      // which keeps its negative from washing out to a flat white.
+      const CHANNEL = { scramble: 1, rfSnow: 0, humMod: 0, hvSagUs: 4 }
       const SYSTEMS = [
         {
           label: 'sync suppression',
-          patch: { scramble: 1, scrambleMode: 3 },
+          patch: { ...CHANNEL, scrambleMode: 3 },
         },
-        { label: 'inverted video', patch: { scramble: 1, scrambleMode: 2 } },
-        { label: 'keyed modes', patch: { scramble: 1, scrambleMode: 6 } },
+        {
+          label: 'inverted video',
+          patch: {
+            ...CHANNEL,
+            scrambleMode: 2,
+            rfSnow: 0.12,
+            humMod: 0.35,
+            hvSagUs: 25,
+          },
+        },
+        { label: 'keyed modes', patch: { ...CHANNEL, scrambleMode: 6 } },
       ]
 
       const START = {
@@ -105,7 +117,7 @@
         ...SYSTEMS[0].patch,
         decoderDb: 10,
         decoderKeyKHz: 260,
-        decoderSkewUs: 2.5,
+        decoderSkewUs: -2.5,
         decoderInvert: 0,
       }
 

@@ -1,13 +1,15 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { DescramblerBends, LabSwitch } from '../../ui/LabDiagram'
+import { DescramblerBends, LabSwitch, PatchBench } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { Throws } from '../throws'
+import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
 
 // A subscriber's set: an AC-coupled sync separator that follows the picture's
 // shadows once the sync is gone, and a colour killer turned all the way down,
@@ -29,10 +31,23 @@ const SET = {
 
 // Sync suppression cuts the carrier by the full 10 dB, so the field pulses
 // drop below what the set recognises and the frame slips.
+// All three set the channel too. Inverted video arrives on a bad line, which
+// keeps its negative from washing out to a flat white.
+const CHANNEL = { scramble: 1, rfSnow: 0, humMod: 0, hvSagUs: SET.hvSagUs }
+
 const SYSTEMS: readonly LabOption[] = [
-  { label: 'sync suppression', patch: { scramble: 1, scrambleMode: 3 } },
-  { label: 'inverted video', patch: { scramble: 1, scrambleMode: 2 } },
-  { label: 'keyed modes', patch: { scramble: 1, scrambleMode: 6 } },
+  { label: 'sync suppression', patch: { ...CHANNEL, scrambleMode: 3 } },
+  {
+    label: 'inverted video',
+    patch: {
+      ...CHANNEL,
+      scrambleMode: 2,
+      rfSnow: 0.12,
+      humMod: 0.35,
+      hvSagUs: 25,
+    },
+  },
+  { label: 'keyed modes', patch: { ...CHANNEL, scrambleMode: 6 } },
 ]
 
 // The box is in, but its key receiver is off the sound carrier and its gate
@@ -43,7 +58,7 @@ const START: Controls = {
   ...SYSTEMS[0]!.patch,
   decoderDb: 10,
   decoderKeyKHz: 260,
-  decoderSkewUs: 2.5,
+  decoderSkewUs: -2.5,
   decoderInvert: 0,
 }
 
@@ -67,11 +82,46 @@ const THROWS: readonly Throw[] = [
     peak: { rfSnow: 0.15, humMod: 0.25 },
     frames: 12,
   },
+  {
+    name: 'Roll the frame',
+    key: 's',
+    peak: { vFreqHz: 55, vHold: 0, hDetuneHz: 500 },
+    frames: 16,
+  },
+  {
+    // A camera on the set joins the channel.
+    name: 'Film the set',
+    key: 'd',
+    peak: { fbMix: 0.8, fbGain: 1, fbZoom: 1.05, fbRotateDeg: 8, agc: 0 },
+    frames: 30,
+  },
 ]
 
-// A whack shakes a bad joint in the box, so its gate jumps and comes back.
-const knocked = ({ decoderSkewUs }: Controls) => ({
-  decoderSkewUs: decoderSkewUs + either() * between(1.5, 3),
+// A gate that runs late by more than this blacks the picture out, so the pad
+// stops short of it.
+const TUNING: PadAxis = {
+  key: 'decoderKeyKHz',
+  low: 'below the key',
+  high: 'above the key',
+  min: -200,
+  max: 260,
+  step: 5,
+}
+
+const TIMING: PadAxis = {
+  key: 'decoderSkewUs',
+  low: 'gate early',
+  high: 'gate on time',
+  min: -4,
+  max: 0,
+  step: 0.1,
+}
+
+// A whack shakes a bad joint in the box, so its gate and key receiver jump and
+// come back.
+const knocked = () => ({
+  decoderSkewUs: -between(1.5, 4),
+  decoderKeyKHz: either() * between(40, 120),
 })
 
 export function ScramblerPanel(props: StoryProps) {
@@ -84,6 +134,17 @@ export function ScramblerPanel(props: StoryProps) {
       resets={RESETS}
     >
       <LabSwitch name="System" by={['scrambleMode']} options={SYSTEMS} />
+      <PatchBench>
+        {(patch, board) => (
+          <XYPad
+            label="Key and gate"
+            x={TUNING}
+            y={TIMING}
+            at={{ x: board.decoderKeyKHz, y: board.decoderSkewUs }}
+            onMove={at => patch({ decoderKeyKHz: at.x, decoderSkewUs: at.y })}
+          />
+        )}
+      </PatchBench>
       <DescramblerBends />
       <Throws engine={props.engine} throws={THROWS} />
     </DrawingBench>

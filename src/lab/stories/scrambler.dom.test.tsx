@@ -27,7 +27,7 @@ describe('the cable scrambler', () => {
     expect(c.killThresh).toBe(0)
     expect(c.decoderDb).toBeGreaterThan(0)
     expect(c.decoderKeyKHz).toBe(260)
-    expect(c.decoderSkewUs).toBe(2.5)
+    expect(c.decoderSkewUs).toBe(-2.5)
     expect(c.decoderInvert).toBe(0)
     expect(screen.getByText('no key')).toBeTruthy()
   })
@@ -63,7 +63,7 @@ describe('the cable scrambler', () => {
     expect(screen.getByText('key heard')).toBeTruthy()
     const gate = screen.getByRole('slider', { name: 'gate timing' })
     fireEvent.keyDown(gate, { key: 'ArrowLeft' })
-    expect(engine.getControls().decoderSkewUs).toBeCloseTo(2.4)
+    expect(engine.getControls().decoderSkewUs).toBeCloseTo(-2.6)
   })
 
   test('wiggles the drop cable while the button is held', () => {
