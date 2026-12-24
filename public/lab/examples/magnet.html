@@ -325,7 +325,7 @@
         button.addEventListener('pointerup', end)
         button.addEventListener('pointercancel', end)
       }
-      whileHeld('degauss', { degauss: 1 }, 60)
+      whileHeld('degauss', { degauss: 1, magPull: 0.3, magReach: 0.45 }, 60)
       whileHeld('turn', { magField: -1.4 }, 16)
     </script>
   </body>

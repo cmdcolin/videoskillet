@@ -120,8 +120,26 @@ const OVER: readonly { slug: string; name: string; look: Look }[] = [
 ]
 
 const THROWS: readonly Throw[] = [
-  { name: 'Degauss', key: 'a', peak: { degauss: 1 }, frames: 60 },
+  {
+    // The coil round the tube fires with the magnet still on it.
+    name: 'Degauss',
+    key: 'a',
+    peak: { degauss: 1, magPull: 0.3, magReach: 0.45 },
+    frames: 60,
+  },
   { name: 'Turn it over', key: 's', peak: { magField: -1.4 }, frames: 16 },
+  {
+    name: 'Bigger magnet',
+    key: 'd',
+    peak: { magPull: 0.4, magReach: 0.45, magField: 1.8 },
+    frames: 16,
+  },
+  {
+    name: 'Film the set',
+    key: 'f',
+    peak: { fbMix: 0.82, fbGain: 1.1, fbZoom: 1.04, fbRotateDeg: 7 },
+    frames: 30,
+  },
 ]
 
 const AT = pointCodec(numberCodec(0, 1), numberCodec(0, 1))

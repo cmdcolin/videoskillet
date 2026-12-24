@@ -57,7 +57,7 @@ test('Degauss runs the coil and leaves the magnet alone', () => {
       detail: 0,
     })
   })
-  expect(engine.startFault).toHaveBeenCalledWith(
-    expect.objectContaining({ peak: { degauss: 1 } }),
-  )
+  expect(engine.startFault.mock.lastCall?.[0].peak).toMatchObject({
+    degauss: 1,
+  })
 })
