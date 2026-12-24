@@ -56,6 +56,21 @@ Our loops, to play in with **File…**:
 [breakbeat](https://myloveydove.com/videoskillet/blog/audio-track-breaks.mp3),
 [sub drops](https://myloveydove.com/videoskillet/blog/audio-track-subdrops.mp3).
 
+## Update, 23 December 2026
+
+We moved the hits right onto the kick drum! When you pick a song with a steady
+beat under **File…**, we find its kicks ahead of time and draw each hit early
+enough that you see it as you hear the kick. We allow for your speakers and your
+screen, so it works on Bluetooth headphones too. They play almost a fifth of a
+second late, and our picture used to jump before the kick reached your ears.
+
+On some songs we still mistake a loud bassline for the kick, and then the hits
+land between the beats.
+
+With the mic, a shared tab or a clip's own soundtrack, we have to hear the kick
+first, so those hits still come just after it. Play the beat in
+[the lab](/lab/#story=audioglitch) to see the new timing.
+
 _Footage:
 [Gloria Sol in Paris by night](https://commons.wikimedia.org/wiki/File:Gloria_Sol_in_Paris_by_night.webm)
 by Fred's Angels (CC BY 3.0),
