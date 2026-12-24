@@ -73,13 +73,12 @@ describe('a whack on the set', () => {
   test.each([
     ['loose cable', LoosecablePanel, ['aChromaPin']],
     ['dirty mixer', DirtymixerPanel, ['aConnector', 'bConnector']],
-    ['feedback', FeedbackPanel, ['cfbMix', 'fbShiftX']],
+    ['feedback', FeedbackPanel, ['fbRotateDeg', 'cfbDelayUs']],
     ['character generator', PinchfontPanel, ['cgRomSlip', 'cgRomLineSlip']],
     ['enhancer', EnhancerPanel, ['enhPeakQ', 'enhPeakBoost']],
     ['rolling picture', SlantrollPanel, ['hDetuneHz', 'vFreqHz']],
     ['VHS deck', VhsPanel, ['trackAmt', 'tbWowNs']],
   ] as const)('jolts the %s story and heals', (_name, Panel, keys) => {
-    location.hash = '#loop=held'
     const engine = fakeEngine()
     const { whack } = mount(Panel, engine)
     const rest = engine.getControls()
@@ -110,13 +109,15 @@ describe('a whack on the set', () => {
     )
   })
 
-  test('opens the feedback loop', () => {
-    location.hash = '#loop=held'
+  test('swings the camera into the feedback, with its loop down or up', () => {
+    location.hash = '#loop=echoes'
     const engine = fakeEngine()
     const { whack } = mount(FeedbackPanel, engine)
     whack()
-    expect(engine.getControls().cfbMix).toBeGreaterThan(0)
-    expect(lastPeak(engine).cfbMix).toBe(0)
+    const { fbMix, fbRotateDeg } = lastPeak(engine)
+    expect(engine.getControls().fbMix).toBe(0)
+    expect(fbMix).toBeGreaterThan(0.5)
+    expect(Math.abs(fbRotateDeg ?? 0)).toBeGreaterThanOrEqual(6)
   })
 
   test('throws both oscillators further off their rates', () => {

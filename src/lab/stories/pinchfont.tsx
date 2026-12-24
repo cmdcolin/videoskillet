@@ -6,7 +6,7 @@ import { Changed } from '../Changed'
 import { slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { BROADCAST, COLOUR_IN_THE_DARK, OLD_SET } from '../looks'
+import { BROADCAST, COLOUR_IN_THE_DARK, FILMED, OLD_SET } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
@@ -121,7 +121,7 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Film the set',
     key: 'f',
-    peak: { fbMix: 0.82, fbGain: 1.08, fbZoom: 1.06, fbRotateDeg: 9 },
+    peak: FILMED,
     frames: 30,
   },
 ]

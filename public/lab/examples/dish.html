@@ -224,12 +224,29 @@
         button.addEventListener('pointerup', end)
         button.addEventListener('pointercancel', end)
       }
-      whileHeld('knock', { dishOffMHz: 4.5 })
+      whileHeld('knock', {
+        dishOffMHz: 4.2,
+        dishSnow: 0.15,
+        hvSagUs: 45,
+      })
       whileHeld('sync', { dishOffMHz: -4.2 })
       whileHeld('cloud', { dishSnow: 0.9 })
       whileHeld(
         'film',
-        { fbMix: 0.82, fbGain: 1.1, fbZoom: 1.05, fbRotateDeg: 9 },
+        {
+          dishOffMHz: -2.4,
+          dishSnow: 0.15,
+          fbMix: 0.74,
+          fbGain: 1.5,
+          fbZoom: 0.98,
+          fbRotateDeg: 7,
+          fbFocus: 0.3,
+          fbBlack: 0.05,
+          fbKnee: 0.6,
+          fbVign: 0.4,
+          fbHalo: 1.8,
+          fbHaloPx: 20,
+        },
         30,
       )
     </script>

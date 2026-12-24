@@ -7,12 +7,13 @@ import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import {
+  FILMED,
   LOOP_LETS_GO,
   TUBE_CAMERA,
   WEAK_SUPPLY,
-  WORN_TAPE,
   wear,
   wobble,
+  WORN_TAPE,
 } from '../looks'
 import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
@@ -137,7 +138,7 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Film the set',
     key: 'f',
-    peak: { fbMix: 0.82, fbGain: 1.1, fbZoom: 1.04, fbRotateDeg: 7 },
+    peak: FILMED,
     frames: 30,
   },
 ]

@@ -6,7 +6,7 @@ import { Changed } from '../Changed'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { wear, wobble } from '../looks'
+import { FILMED, wear, wobble } from '../looks'
 import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
@@ -96,7 +96,7 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Knock the dish',
     key: 'a',
-    peak: { dishOffMHz: 4.5 },
+    peak: { dishOffMHz: 4.2, dishSnow: 0.15, hvSagUs: 45 },
     frames: 16,
   },
   {
@@ -112,10 +112,11 @@ const THROWS: readonly Throw[] = [
     frames: 16,
   },
   {
-    // A camera on the set joins the loop and turns as it films.
+    // The receiver is off to the dark side, which leaves the camera enough light
+    // to grow stripes from.
     name: 'Film the set',
     key: 'f',
-    peak: { fbMix: 0.82, fbGain: 1.1, fbZoom: 1.05, fbRotateDeg: 9 },
+    peak: { ...FILMED, dishOffMHz: -2.4, dishSnow: 0.15 },
     frames: 30,
   },
 ]

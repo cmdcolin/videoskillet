@@ -8,7 +8,7 @@ import {
 } from '../../ui/LabDiagram'
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { useJolt } from '../jolt'
-import { OLD_SET, wobble } from '../looks'
+import { FILMED, OLD_SET, wobble } from '../looks'
 import { Throws } from '../throws'
 import { DrawingBench } from './DrawingBench'
 
@@ -77,7 +77,7 @@ const LEADS = [
       {
         name: 'Film the set',
         key: 's',
-        peak: { fbMix: 0.8, fbGain: 1, fbZoom: 1.05, fbRotateDeg: 8 },
+        peak: FILMED,
         frames: 30,
       },
       {
@@ -120,7 +120,7 @@ const LEADS = [
       {
         name: 'Film the set',
         key: 'd',
-        peak: { fbMix: 0.8, fbGain: 1, fbZoom: 1.05, fbRotateDeg: 8 },
+        peak: FILMED,
         frames: 30,
       },
     ] satisfies Throw[],

@@ -22,7 +22,12 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Drift the carrier',
     key: 's',
-    peak: { rfCochannelKHz: 9, rfCochannelDriftKHz: 8 },
+    peak: {
+      rfCochannel: 1.6,
+      rfCochannelKHz: 9,
+      rfCochannelDriftKHz: 8,
+      rfSnow: 0.12,
+    },
     frames: 16,
   },
   {
@@ -41,6 +46,7 @@ const THROWS: readonly Throw[] = [
 
 // A knock shakes the pirate's oscillator off its frequency.
 const knocked = () => ({
+  rfCochannel: 1.6,
   rfCochannelKHz: between(4, 10),
   rfCochannelDriftKHz: between(5, 8),
 })

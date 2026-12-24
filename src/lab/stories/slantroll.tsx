@@ -1,7 +1,7 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LabSwitch, PatchBench, SyncBends } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
-import { BROADCAST } from '../looks'
+import { BROADCAST, FILMED } from '../looks'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
@@ -132,13 +132,7 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Film the set',
     key: 'd',
-    peak: {
-      fbMix: 0.82,
-      fbGain: 1.08,
-      fbZoom: 1.06,
-      fbRotateDeg: 9,
-      tintDeg: 35,
-    },
+    peak: FILMED,
     frames: 30,
   },
 ]

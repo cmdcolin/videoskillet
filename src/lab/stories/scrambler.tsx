@@ -1,6 +1,7 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { DescramblerBends, LabSwitch, PatchBench } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
+import { FILMED } from '../looks'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
@@ -92,7 +93,7 @@ const THROWS: readonly Throw[] = [
     // A camera on the set joins the channel.
     name: 'Film the set',
     key: 'd',
-    peak: { fbMix: 0.8, fbGain: 1, fbZoom: 1.05, fbRotateDeg: 8, agc: 0 },
+    peak: { ...FILMED, agc: 0 },
     frames: 30,
   },
 ]

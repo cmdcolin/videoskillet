@@ -151,3 +151,19 @@ export const BROADCAST: Look = {
     crtBloom: 0.4,
   },
 }
+
+// A held throw that points a tube camera at the set. Its orthicon rings each
+// highlight with dark, so stripes grow out of whatever fault is on the screen
+// and wind into a spiral.
+export const FILMED: Partial<Controls> = {
+  fbMix: 0.74,
+  fbGain: 1.5,
+  fbZoom: 0.98,
+  fbRotateDeg: 7,
+  fbFocus: 0.3,
+  fbBlack: 0.05,
+  fbKnee: 0.6,
+  fbVign: 0.4,
+  fbHalo: 1.8,
+  fbHaloPx: 20,
+}
