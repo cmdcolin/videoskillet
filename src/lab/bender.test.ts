@@ -131,6 +131,29 @@ describe('bender as a sound', () => {
     expect(player.run).not.toHaveBeenCalledWith(true)
   })
 
+  test('plays a drum struck while it loads, once it has begun', async () => {
+    const { bender } = bench()
+    const started = bender.start()
+    bender.strike('clap')
+    bender.strike('clap')
+    expect(player.strike).not.toHaveBeenCalled()
+    await started
+    expect(player.strike.mock.calls).toEqual([['clap']])
+    bender.strike('kick')
+    expect(player.strike).toHaveBeenLastCalledWith('kick')
+  })
+
+  test('a stop while it loads forgets the drum struck', async () => {
+    const { bender } = bench()
+    const first = bender.start()
+    bender.strike('clap')
+    bender.stop()
+    const second = bender.start()
+    await Promise.all([first, second])
+    expect(player.strike).not.toHaveBeenCalled()
+    expect(player.load).toHaveBeenCalledTimes(1)
+  })
+
   test('a stop unplugs it, and tells whoever is listening', async () => {
     const { bender, unplug, until } = bench()
     const heard = vi.fn()

@@ -125,9 +125,11 @@ export const BenderPanel = withDrums(function BenderBooth({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [tune, at, take])
 
+  // Every tune has the Stutter, which goes back over frames kept before it.
+  useEffect(() => engine.armRewind(), [engine])
+
   const rewinds = tune.rewinds === true
   useEffect(() => {
-    if (rewinds) engine.armRewind()
     const play = reportPlayer(engine, rewinds)
     const stop = bender.onReport(play)
     return () => {

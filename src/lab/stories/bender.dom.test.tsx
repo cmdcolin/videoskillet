@@ -189,6 +189,20 @@ describe('Bender and the TV', () => {
     expect(engine.rewind.mock.lastCall![0].seconds).toBeLessThan(0.04)
   })
 
+  test.each(BENDER_TUNES)('$id keeps frames for the first Stutter', async t => {
+    const { engine } = await open(`&tune=${t.id}`)
+    expect(engine.armRewind).toHaveBeenCalled()
+  })
+
+  test('a drum struck in silence starts the sound and is heard in it', async () => {
+    await open()
+    await press('Clap')
+    expect(drums.playing).toBe(BENDER)
+    expect(player.strike.mock.calls).toEqual([['clap']])
+    const [struck] = player.strike.mock.invocationCallOrder
+    expect(struck).toBeGreaterThan(player.run.mock.invocationCallOrder.at(-1)!)
+  })
+
   test('says so when bender does not load', async () => {
     const { engine } = await open()
     engine.audioState.context.mockReturnValue({

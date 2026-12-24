@@ -47,6 +47,8 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
   let unplug: (() => void) | null = null
   let running = false
   let waiting: Report[] = []
+  // Drums struck by hand while the sound loads, which it plays as it begins.
+  const early = new Set<Drum>()
   let now: Report | null = null
   const heard = new Set<(report: Report | null) => void>()
   const tell = (report: Report | null) => {
@@ -69,6 +71,7 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
   const stop = () => {
     running = false
     waiting = []
+    early.clear()
     player?.run(false)
     unplug?.()
     unplug = null
@@ -81,10 +84,12 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
       running = true
       player = await loaded()
       // oxlint-disable-next-line typescript/no-unnecessary-condition -- a stop while it loaded cleared it
-      if (!running) return
+      if (!running || unplug !== null) return
       player.load(board.tune, board.at.x, board.at.y)
-      unplug ??= audio.playNode(player.node)
+      unplug = audio.playNode(player.node)
       player.run(true)
+      for (const drum of early) player.strike(drum)
+      early.clear()
     },
     stop,
     board: () => board,
@@ -94,7 +99,10 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
       if (other) player?.load(next.tune, next.at.x, next.at.y)
       else player?.move(next.at.x, next.at.y)
     },
-    strike: (drum: Drum) => player?.strike(drum),
+    strike: (drum: Drum) => {
+      if (unplug !== null) player?.strike(drum)
+      else if (running) early.add(drum)
+    },
     hold: (name: string) => player?.hold(name) ?? (() => {}),
     now: () => now,
     link: () => (player === null ? HOME : `${HOME}#${player.hash()}`),
