@@ -97,9 +97,9 @@ const MIXER: Loop = {
       },
       y: {
         key: 'cfbFilterBoost',
-        low: 'hums',
+        low: 'quiet',
         high: 'screams',
-        min: 0.5,
+        min: 0,
         max: 5,
         step: 0.05,
       },
@@ -113,8 +113,8 @@ const MIXER: Loop = {
 const CAMERA: Loop = {
   name: 'Camera loop',
   fader: 'fbMix',
-  max: 0.75,
-  up: 0.55,
+  max: 0.85,
+  up: 0.66,
   joysticks: [
     {
       title: 'Aim',
@@ -205,14 +205,14 @@ const DESK = {
   cfbFilterMHz: 1.2,
   cfbFilterQ: 0.75,
   cfbFilterBoost: 0.5,
-  fbMix: 0.55,
-  fbGain: 1.35,
+  fbMix: 0.66,
+  fbGain: 1.3,
   fbZoom: 1.01,
   fbRotateDeg: 2,
-  fbFocus: 3,
-  fbBlack: 0.04,
-  fbKnee: 1,
-  fbVign: 0.2,
+  fbFocus: 0.3,
+  fbBlack: 0.05,
+  fbKnee: 0.6,
+  fbVign: 0.4,
   fbHalo: 1.6,
   fbHaloPx: 18,
   fbLag: 0.5,
@@ -249,11 +249,11 @@ const PRESETS: readonly {
     name: 'light trails',
     patch: {
       fbMix: 0,
-      cfbGain: 1,
+      cfbGain: 0.95,
       cfbDiode: 1,
       cfbKeyLevel: 20,
-      cfbDelayUs: 0.7,
-      cfbLines: 4,
+      cfbDelayUs: 1.4,
+      cfbFilterBoost: 0,
     },
   },
   {
@@ -264,9 +264,9 @@ const PRESETS: readonly {
       fbMix: 0,
       cfbReturn: 1,
       cfbGain: 1.5,
-      cfbKeyLevel: 25,
-      cfbDelayUs: 0.7,
-      cfbLines: 4,
+      cfbKeyLevel: 10,
+      cfbDelayUs: 1.2,
+      cfbLines: 2,
     },
   },
 ]
@@ -290,19 +290,19 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Spin',
     key: 'd',
-    peak: { fbMix: 0.7, fbGain: 1.8, fbRotateDeg: 16, fbZoom: 0.92 },
+    peak: { fbMix: 0.74, fbGain: 1.6, fbRotateDeg: 16, fbZoom: 0.92 },
     frames: 10,
   },
   {
     name: 'Crash zoom',
     key: 'f',
-    peak: { fbMix: 0.7, fbGain: 1.8, fbZoom: 1.25, fbRotateDeg: -3 },
+    peak: { fbMix: 0.74, fbGain: 1.6, fbZoom: 1.25, fbRotateDeg: -3 },
     frames: 10,
   },
   {
     name: 'Shove',
     key: 'g',
-    peak: { fbMix: 0.7, fbGain: 1.8, fbShiftX: 0.12, cfbDelayUs: 6 },
+    peak: { fbMix: 0.74, fbGain: 1.6, fbShiftX: 0.12, cfbDelayUs: 6 },
     frames: 10,
   },
   {
@@ -385,8 +385,8 @@ const PRESET = slugCodec(LOOP_SLUGS)
 
 // A knock on the set swings the camera round and jumps the mixer's delay.
 const knocked = () => ({
-  fbMix: 0.65,
-  fbGain: 1.8,
+  fbMix: 0.74,
+  fbGain: 1.6,
   fbRotateDeg: either() * between(6, 16),
   fbShiftX: either() * between(0.03, 0.1),
   cfbDelayUs: between(3, 9),
