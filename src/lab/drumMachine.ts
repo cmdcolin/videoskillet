@@ -131,6 +131,8 @@ export function useDrumMachine(engine: Engine, level: number) {
     FIRST_PATTERN,
   )
   const scoreNow = useRef<Score>(stepsScore(pattern))
+  // The second of the sound the room hears while the frame being drawn is up.
+  const heardNow = useRef<number | null>(null)
   const stepNow = useRef<number | null>(null)
   const barNow = useRef<{ at: number; of: number } | null>(null)
   const [playing, setPlaying] = useState<number | null>(null)
@@ -173,23 +175,25 @@ export function useDrumMachine(engine: Engine, level: number) {
     const follow = scorePlayer(engine.audioState, voice =>
       heard.current.forEach(hear => hear(voice)),
     )
-    let frame = requestAnimationFrame(function look() {
-      frame = requestAnimationFrame(look)
+    const stop = engine.audioState.onFrame(() => {
       const el = elOf(playing)
-      if (el.paused) return
+      const at = el.paused ? null : engine.audioState.heardAt(el)
+      if (at === null) return
+      heardNow.current = at
       const score = scoreOf()
-      const step = stepAt(score, el.currentTime)
+      const step = stepAt(score, at)
       if (step === null) return
       stepNow.current = step
       barNow.current = { at: Math.floor(step / BAR), of: score.steps / BAR }
-      follow(score, el.currentTime)
+      follow(score, at)
     })
     return () => {
-      cancelAnimationFrame(frame)
+      stop()
       engine.audioState.phrase = null
       engine.audioState.note = null
       stepNow.current = null
       barNow.current = null
+      heardNow.current = null
     }
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, playing, tracks, ownScore])
@@ -444,9 +448,9 @@ export function useDrumMachine(engine: Engine, level: number) {
             : i === STEPS
               ? scoreNow.current
               : TRACKS[i]!.score
-      if (i === null || score === null) return null
-      const steps =
-        (elOf(i).currentTime - (score.start ?? 0)) / score.stepSeconds
+      const at = heardNow.current
+      if (at === null || score === null) return null
+      const steps = (at - (score.start ?? 0)) / score.stepSeconds
       return { score, bars: (Math.max(0, steps) % score.steps) / BAR }
     },
     // The bar a loop played from its score has reached, and how many bars the

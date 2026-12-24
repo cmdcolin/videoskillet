@@ -17,9 +17,11 @@ import { BuzzOut } from './buzz'
 import { LINES } from './constants'
 import { liveBeat } from './livebeat'
 import { HIT_RELEASE, kickEar } from './onset'
+import { playerClock } from './roomclock'
 
 import type { Rand } from '../rng'
 import type { HearSound, LiveBeat } from './livebeat'
+import type { Player, Showing } from './roomclock'
 
 // Quietest input the auto-gain will still normalize against. Below this it
 // stops chasing the signal down, so silence stays silent.
@@ -42,9 +44,16 @@ const TAIL_DAMP_HZ = 5000
 // event, and stepped gain on a live signal zippers.
 const LEVEL_RAMP = 0.02
 
-// The longest output latency a take makes up for. Bluetooth output reports a
-// few hundred milliseconds.
+// The longest output latency made up for. Bluetooth output reports a few
+// hundred milliseconds.
 const MAX_OUTPUT_LAG = 1
+// The latency is read this often, because the output device can change, and a
+// change smaller than this leaves the analysis delay alone.
+const LATENCY_EVERY_SECONDS = 1
+const LATENCY_MOVED = 0.005
+
+// A frame seen the moment it is drawn, for a render with no screen.
+const AT_ONCE: Showing = { seenIn: 0, upFor: 0 }
 
 const seconds = (v: number) => (Number.isFinite(v) ? v : 0)
 
@@ -92,12 +101,15 @@ interface Graph {
   // What a take records: the bus, plus a mic or shared screen that is analysed
   // but kept off the speakers.
   take: GainNode
-  // The bus on its way into `take`, held back by the output latency. The
-  // picture reacts to every source as the graph processes it, and the room
-  // hears the bus that much later, so the bus is recorded as heard and the
-  // unheard inputs are recorded as the picture saw them.
+  // The bus on its way into `take`, held back to where the room hears it
+  // against the frames it sees. The unheard inputs are recorded as the picture
+  // saw them.
   outputLag: DelayNode
   analyser: AnalyserNode
+  // What the speakers play, on its way into `analyser`. It is held back by as
+  // much as the room hears it after the frame being drawn is seen, which is
+  // over a tenth of a second on Bluetooth and nothing on most speakers.
+  heard: DelayNode
   dry: GainNode
   send: DelayNode
   wet: GainNode
@@ -196,6 +208,37 @@ export class AudioState {
   // full strength until one has, so a board running slower than the screen
   // sees every kick from the top.
   private seen = true
+  // When the frame being drawn is seen, and how long the speakers take, as of
+  // the last look at them.
+  private showing = AT_ONCE
+  private latency = 0
+  private latencyAt = -Infinity
+  private readonly cues = new Set<() => void>()
+  private players = new WeakMap<Player, ReturnType<typeof playerClock>>()
+
+  // Calls `cue` at the top of every frame the engine draws, ahead of anything
+  // patched to the sound, so a strike it makes shows in that frame. Hands back
+  // the way to stop.
+  onFrame(cue: () => void): () => void {
+    this.cues.add(cue)
+    return () => {
+      this.cues.delete(cue)
+    }
+  }
+
+  // The second of `el` the room hears as the frame being drawn leaves the
+  // screen, or null until the sound is known to be moving. A beat then shows on
+  // the frame that is up when it sounds. An eye forgives a picture a few
+  // milliseconds early and catches one that is late.
+  heardAt(el: Player): number | null {
+    let clock = this.players.get(el)
+    if (clock === undefined) {
+      clock = playerClock()
+      this.players.set(el, clock)
+    }
+    const { seenIn, upFor } = this.showing
+    return clock(el, performance.now() / 1000, seenIn + upFor - this.latency)
+  }
 
   // Strikes the onset envelope to `level` at once. A sequencer calls this on
   // each of its kicks, so every kick reads the same, and the detector's own
@@ -227,8 +270,8 @@ export class AudioState {
       : { context: g.ctx, listen: node => wire(src, node) }
   }
 
-  // What a take records. The output latency is read as the take starts and
-  // held for its length: the browser may change it mid-session, when the
+  // What a take records. The delay is read as the take starts and held for its
+  // length: the browser may change the output latency mid-session, when the
   // output device changes, and a delay that moved mid-take would warp the
   // sound.
   recorded(): InputTap | null {
@@ -238,7 +281,10 @@ export class AudioState {
       : {
           context: g.ctx,
           listen: node => {
-            g.outputLag.delayTime.value = outputLatencyOf(g.ctx)
+            g.outputLag.delayTime.value = Math.max(
+              0,
+              outputLatencyOf(g.ctx) - this.showing.seenIn,
+            )
             return wire(g.take, node)
           },
         }
@@ -258,6 +304,8 @@ export class AudioState {
       const take = ctx.createGain()
       const outputLag = ctx.createDelay(MAX_OUTPUT_LAG)
       bus.connect(outputLag).connect(take)
+      const heard = ctx.createDelay(MAX_OUTPUT_LAG)
+      heard.connect(analyser)
       const dry = ctx.createGain()
       dry.connect(bus)
       const send = ctx.createDelay()
@@ -271,7 +319,17 @@ export class AudioState {
       const wet = ctx.createGain()
       wet.gain.value = 0
       send.connect(damp).connect(convolver).connect(wet).connect(bus)
-      this.graph = { ctx, bus, take, outputLag, analyser, dry, send, wet }
+      this.graph = {
+        ctx,
+        bus,
+        take,
+        outputLag,
+        analyser,
+        heard,
+        dry,
+        send,
+        wet,
+      }
     }
     // Browsers hand back a suspended context unless creation is tied to a user
     // gesture; the enable button is one, but autoplay policies still vary, so
@@ -421,7 +479,7 @@ export class AudioState {
     this.releaseInput()
     const src = this.sourceFor(g, el)
     src.connect(g.bus)
-    src.connect(g.analyser)
+    src.connect(g.heard)
     this.input = src
   }
 
@@ -458,7 +516,7 @@ export class AudioState {
         // sit the clip in the room must not also pull back what the sound does
         // to the picture. The analyser drives sync and deflection, and that is
         // not a listening level.
-        src.connect(g.analyser)
+        src.connect(g.heard)
         src.connect(g.send)
       }
       this.setDryLevel(mix.dry)
@@ -604,10 +662,14 @@ export class AudioState {
   }
 
   // Reads the sound up to this moment and moves `level` and `hit`. The engine
-  // calls it at the top of a frame, before anything patched to them is read.
-  hear(): void {
+  // calls it at the top of a frame, before anything patched to them is read,
+  // and says when that frame is seen.
+  hear(showing: Showing = AT_ONCE): void {
+    this.showing = showing
     const a = this.analysis
     const g = this.graph
+    if (g !== null) this.followSpeakers(g)
+    for (const cue of this.cues) cue()
     if (a !== null || g !== null) {
       const sampleRate = a?.sampleRate ?? g!.ctx.sampleRate
       if (a !== null) a.timeDomain(this.scratch)
@@ -633,6 +695,20 @@ export class AudioState {
         this.kickNow(sampleRate, a === null ? g!.ctx.currentTime : a.now?.()),
       )
     }
+  }
+
+  // Keeps the analysis level with the room. The window it reads ends as the
+  // frame leaves the screen, so a frame shows the sound heard while it is up.
+  private followSpeakers(g: Graph): void {
+    // It reads 0 until the output device answers.
+    const now = performance.now() / 1000
+    if (this.latency > 0 && now - this.latencyAt < LATENCY_EVERY_SECONDS) return
+    this.latencyAt = now
+    this.latency = outputLatencyOf(g.ctx)
+    const { seenIn, upFor } = this.showing
+    const lag = Math.max(0, this.latency - seenIn - upFor)
+    if (Math.abs(g.heard.delayTime.value - lag) > LATENCY_MOVED)
+      g.heard.delayTime.value = lag
   }
 
   // A sequencer's sound needs no beat learned, so the learning rests while one

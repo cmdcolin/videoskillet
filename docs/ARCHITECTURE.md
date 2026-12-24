@@ -365,6 +365,10 @@ and `songear.ts` works that score out from a picked file. The engine calls
 `AudioState.hear` ahead of the modulation bay, so a kick moves what it is
 patched to in the frame that hears it.
 
+A score is played from an `AudioState.onFrame` cue at the position
+`AudioState.heardAt` gives, which is what the room hears as that frame is seen
+([ADR 0017](adr/0017-the-picture-follows-what-the-room-hears.md)).
+
 ## Direct-manipulation miniatures
 
 A few controls describe a **position you can only judge on the output** — the

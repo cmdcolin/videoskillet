@@ -102,7 +102,10 @@ interface RenderLoopHost {
   device: { queue: Pick<GPUQueue, 'onSubmittedWorkDone'> }
   // Returns whether the refresh presented anything: the frame lock skips
   // refreshes outright, and the fps readout counts what reached the glass.
-  render: () => boolean
+  // `time` is the refresh's own time stamp, in milliseconds.
+  render: (time: number) => boolean
+  // How long the GPU took to finish a frame, in milliseconds from the top of it.
+  onDrawn?: (ms: number) => void
   onStats: (stats: FrameStats) => void
   // The frame-lock divisor the last refresh ran under (1 = free-running), so
   // the readout can say why the presented rate halved.
@@ -200,6 +203,8 @@ export class RenderLoop {
   private drainProbe = false
   private probeArmedAt = 0
   private framesSinceProbe = 0
+  // When the frame this refresh drew was begun, or null if it drew none.
+  private drewAt: number | null = null
   // Retires a probe outstanding across a stop/start, the same way the rAF chains
   // retire themselves. Without it a restart leaves the old probe live, and when
   // it settles it re-arms on top of the new one — every restart doubling the
@@ -387,6 +392,7 @@ export class RenderLoop {
       // Advancing it here would charge that gap to nobody and report a serene 60
       // while the picture visibly stuttered — hiding the one symptom that says
       // the signal path has outgrown the device.
+      this.drewAt = null
       if (this.queueLate()) {
         this.setThrottled(true)
       } else {
@@ -454,8 +460,12 @@ export class RenderLoop {
       // Settling only frees the slot; the next refresh arms the replacement.
       // The generation check is what stops an orphan from an earlier run
       // freeing the live probe's slot.
+      const { drewAt } = this
       const settle = () => {
-        if (gen === this.drainGen) this.drainProbe = false
+        if (gen === this.drainGen) {
+          this.drainProbe = false
+          if (drewAt !== null) this.host.onDrawn?.(performance.now() - drewAt)
+        }
       }
       try {
         void this.host.device.queue.onSubmittedWorkDone().then(settle, settle)
@@ -510,7 +520,11 @@ export class RenderLoop {
     }
     this.lastTime = time
     try {
-      if (this.host.render()) this.presented += 1
+      const began = performance.now()
+      if (this.host.render(time)) {
+        this.presented += 1
+        this.drewAt = began
+      }
     } catch (e) {
       this.renderErrors += 1
       this.lastRenderError = e instanceof Error ? e.message : String(e)

@@ -162,6 +162,17 @@ describe('a struck onset envelope', () => {
     expect(a.hit).toBeLessThan(0.9)
   })
 
+  it('shows a cue’s strike in the frame that calls it, until it is let go', () => {
+    const a = quiet()
+    const stop = a.onFrame(() => a.strike())
+    a.hear()
+    expect(a.hit).toBe(1)
+    stop()
+    a.update(1)
+    a.hear()
+    expect(a.hit).toBeLessThan(0.9)
+  })
+
   it('leaves the next input to the detector when a sequenced one goes', () => {
     const a = new AudioState()
     let loud = 0

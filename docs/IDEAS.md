@@ -1055,9 +1055,9 @@ is open:
   encodes about 34 fps at full size and 49 fps at 720p. `FrameRead` already
   scales a resized window into the take's size, which is the pass a smaller size
   would reuse.
-- **Bluetooth output.** 1759c2ef delays the speakers' bus into the take by the
-  output latency and leaves the mic on the frame that reacts to it. Nobody has
-  tried it with a real Bluetooth speaker.
+- **Bluetooth output.** A take delays the speakers' bus by the output latency,
+  less the time a frame takes to be seen, and leaves the mic on the frame that
+  reacts to it. Nobody has recorded one with a real Bluetooth speaker.
 
 ## Clip cues
 

@@ -85,13 +85,13 @@ export function useAudio(
     if (score === null || engine === null) return undefined
     const audio = engine.audioState
     const follow = scorePlayer(audio)
-    let frame = requestAnimationFrame(function look() {
-      frame = requestAnimationFrame(look)
+    const stop = audio.onFrame(() => {
       const el = elRef.current
-      if (el !== null && !el.paused) follow(score, el.currentTime)
+      const at = el === null || el.paused ? null : audio.heardAt(el)
+      if (at !== null) follow(score, at)
     })
     return () => {
-      cancelAnimationFrame(frame)
+      stop()
       audio.phrase = null
       audio.note = null
     }

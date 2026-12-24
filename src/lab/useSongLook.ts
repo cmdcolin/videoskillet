@@ -39,8 +39,7 @@ export function useSongLook(engine: Engine, drums: Drums, on: boolean) {
       for (const [id, by] of Object.entries(look.fires ?? {}))
         if (by === voice) engine.fireMod(Number(id))
     })
-    let frame = requestAnimationFrame(function follow() {
-      frame = requestAnimationFrame(follow)
+    const stopFollowing = engine.audioState.onFrame(() => {
       const place = live.current.place()
       if (place !== null && place.score !== score) {
         score = place.score
@@ -61,7 +60,7 @@ export function useSongLook(engine: Engine, drums: Drums, on: boolean) {
       built = step
     })
     return () => {
-      cancelAnimationFrame(frame)
+      stopFollowing()
       stopHearing()
     }
   }, [engine, on])

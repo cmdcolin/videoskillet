@@ -32,6 +32,7 @@ import { valueNoise } from '../signal/noise'
 import { OSD_IDLE, OsdState } from '../signal/osdstate'
 import { MIX_POT_HAND_REACH, POT_OHMS, PotHand } from '../signal/pot'
 import { RfState } from '../signal/rfstate'
+import { glassClock } from '../signal/roomclock'
 import { seriesCapHold } from '../signal/seriescap'
 import { TrackingServo } from '../signal/servo'
 import { Shot } from '../signal/shot'
@@ -593,6 +594,7 @@ export class Engine implements EngineApi {
   private simAcc = 0
   // Which refresh of the frame lock's cycle this is; renders happen at 0.
   private lockPhase = 0
+  private readonly glass = glassClock()
   // frameLock 'auto': the cadence judge (framelock.ts), plus the divisor the
   // last render actually ran under, for the stats readout. Engine-internal —
   // auto never writes the control, the same way wipeRate drives wipePos
@@ -1603,7 +1605,8 @@ export class Engine implements EngineApi {
 
     this.loop = new RenderLoop({
       device: this.gpu.device,
-      render: () => this.render(),
+      render: time => this.render(time),
+      onDrawn: ms => this.glass.done(ms / 1000),
       onStats: s => {
         this.statsSnapshot = s
         this.statsListeners.emit()
@@ -2326,7 +2329,7 @@ export class Engine implements EngineApi {
     if (!this.destroyed) {
       this.simAcc = 1
       this.lockPhase = -1
-      this.render()
+      this.render(performance.now())
     }
   }
 
@@ -3153,7 +3156,7 @@ export class Engine implements EngineApi {
   // Returns whether this refresh presented anything — the render loop counts
   // presented refreshes for the fps readout, so a lock-skipped refresh must
   // not read as a frame the user saw.
-  private render(): boolean {
+  private render(time: number): boolean {
     // The frame lock renders every Nth refresh and submits *nothing* on the
     // refreshes in between — not even a held present. The canvas keeps its
     // last frame without help, and the idle refreshes have to stay genuinely
@@ -3164,6 +3167,7 @@ export class Engine implements EngineApi {
     // every divisor, and checked before applyMod so a locked-out refresh does
     // no work at all — modulation therefore steps once per rendered frame and
     // slows with the lock, like everything else the sim clocks.
+    this.glass.tick(time / 1000)
     const lockSel = Math.round(this.controls.frameLock)
     // Floored at 1, and this is the line that would spin — the same guard, for
     // the same reason, that `wrap` in gpu/videopump.ts puts on an empty region.
@@ -3185,7 +3189,9 @@ export class Engine implements EngineApi {
     this.trackKnob = this.controls.trackPos
     // Ahead of the bay, so a kick moves what it is patched to in the frame that
     // hears it.
-    this.audioState.hear()
+    this.audioState.hear(
+      this.virtualFps === null ? this.glass.draw() : undefined,
+    )
     const restoreMod = this.applyMod()
     // After the bay, and restored before it: the stab saves values the mod has
     // already written, so handing the board back has to unwind in that order or
