@@ -6,7 +6,7 @@ import styles from './lab.module.css'
 import { LoopButton } from './LoopButton'
 
 import type { ControlKey } from '../core/controls'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 
 // `min` is the left or bottom edge. It is the larger number on an axis whose
 // control runs the other way to the picture.
@@ -48,6 +48,7 @@ export function XYPad({
   y,
   at,
   home,
+  title,
   onMove,
 }: {
   label: string
@@ -56,6 +57,8 @@ export function XYPad({
   at: PadPoint
   // Where Reset pad puts the puck. Left off, the pad has no reset.
   home?: PadPoint
+  // A name shown over the pad, for one that stands beside others in `Pads`.
+  title?: string
   onMove: (at: PadPoint) => void
 }) {
   const [held, setHeld] = useState(false)
@@ -97,7 +100,7 @@ export function XYPad({
     byHand({ x: step(x, at.x, arrow[0]), y: step(y, at.y, arrow[1]) })
   }
 
-  return (
+  const pad = (
     <>
       <div
         className={styles.pad}
@@ -158,4 +161,19 @@ export function XYPad({
       </div>
     </>
   )
+
+  return title === undefined ? (
+    pad
+  ) : (
+    <div className={styles.padCell}>
+      <p className={styles.padTitle}>{title}</p>
+      {pad}
+    </div>
+  )
+}
+
+// Joysticks side by side, all of them on show. Each keeps the same job
+// whatever preset is on, so a preset only moves the pucks.
+export function Pads({ children }: { children: ReactNode }) {
+  return <div className={styles.pads}>{children}</div>
 }

@@ -1224,6 +1224,33 @@
   cursor: move;
 }
 
+/* Joysticks in a row, three across when the column has room and two on a
+   phone. */
+.pads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+  gap: var(--space-md) var(--space-sm);
+}
+
+.padCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.padCell .pad {
+  width: 100%;
+}
+
+.padTitle {
+  margin: 0;
+  color: var(--fg);
+  font-size: var(--fs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
 .docs[inert] .pad {
   opacity: 0.4;
 }
