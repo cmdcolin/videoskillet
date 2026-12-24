@@ -7,12 +7,7 @@ import styles from './lab.module.css'
 import { Credit } from './stories/photoCredits'
 
 import type { Ears } from './aerial'
-import type {
-  KeyboardEvent,
-  PointerEvent,
-  ReactNode,
-  SyntheticEvent,
-} from 'react'
+import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
 
 const ROD = 94
 const BASE = { x: 100, y: 96 }
@@ -143,7 +138,6 @@ interface TvSetProps {
   antenna?: { ears: Ears; onEars: (ears: Ears) => void }
   power?: { on: boolean; onPower: () => void }
   onPerch: (perch: HTMLElement | null) => void
-  appHref: () => string | null
   children: ReactNode
 }
 
@@ -177,14 +171,7 @@ const startingSet = (): SetName => {
   return saved === 'walnut' || saved === 'none' ? saved : 'plain'
 }
 
-export function TvSet({
-  bare,
-  antenna,
-  power,
-  onPerch,
-  appHref,
-  children,
-}: TvSetProps) {
+export function TvSet({ bare, antenna, power, onPerch, children }: TvSetProps) {
   const [chosen, setSet] = useState(startingSet)
   const set = bare ? 'none' : chosen
   const credit = set === 'none' ? null : CREDITS[set]
@@ -193,10 +180,6 @@ export function TvSet({
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const follow = (e: SyntheticEvent<HTMLAnchorElement>) => {
-    const href = appHref()
-    if (href !== null) e.currentTarget.href = href
-  }
   const choose = (next: SetName) => {
     localStorage.setItem(SET_KEY, next)
     writeParam('set', next)
@@ -221,20 +204,6 @@ export function TvSet({
         )}
       </div>
       <div className={styles.credit}>
-        <div className={styles.pictureRow}>
-          <a
-            className={styles.toApp}
-            href="../app/"
-            target="_blank"
-            rel="noreferrer"
-            onPointerDown={follow}
-            onFocus={follow}
-            onContextMenu={follow}
-            onClick={follow}
-          >
-            Open this in the app →
-          </a>
-        </div>
         <div className={styles.setLine}>
           <span aria-hidden="true">TV</span>
           <ToggleButtonGroup

@@ -65,6 +65,7 @@ import { CLIPS } from './stories/chromakeyClips'
 import { useMallet } from './stories/mallet'
 import { Credit, PhotoCredits } from './stories/photoCredits'
 import { resolveStory } from './storyAliases'
+import { ToApp } from './ToApp'
 import { TvSet } from './TvSet'
 import { useFullScreen } from './useFullScreen'
 import { useHashState } from './useHashState'
@@ -860,19 +861,48 @@ export function LabPage() {
                   }}
                 />
               </OnTheSet>
-              {screen.can ? (
-                <Button
-                  type="button"
-                  aria-keyshortcuts="F"
-                  title={`${screen.filled ? 'Leave full screen' : 'Full screen'} (F)`}
-                  onClick={screen.flip}
-                >
-                  {screen.filled ? 'Leave full screen' : 'Full screen'}
-                </Button>
-              ) : null}
-              {screen.filled ? null : (
-                <CodeToggle open={code} onToggle={toggleCode} />
-              )}
+              <div className={styles.headActions}>
+                {screen.can ? (
+                  <Button
+                    type="button"
+                    aria-keyshortcuts="F"
+                    title={`${screen.filled ? 'Leave full screen' : 'Full screen'} (F)`}
+                    onClick={screen.flip}
+                  >
+                    {screen.filled ? 'Leave full screen' : 'Full screen'}
+                  </Button>
+                ) : null}
+                {screen.filled ? null : (
+                  <CodeToggle open={code} onToggle={toggleCode} />
+                )}
+                {screen.filled ? null : (
+                  <ToApp
+                    appHref={() =>
+                      engine === null
+                        ? null
+                        : appLink(
+                            on || kept.current === null
+                              ? engine.getControls()
+                              : kept.current,
+                            document.baseURI,
+                            engine.getModSlots(),
+                            {
+                              channel,
+                              take: clip,
+                              backdrop:
+                                backdrop === null
+                                  ? null
+                                  : BACKDROPS[backdrop]!.url,
+                              own: own.from,
+                              deck: deck.spec,
+                              beat: sound.playing !== null,
+                              caption: engine.getCaption(),
+                            },
+                          )
+                    }
+                  />
+                )}
+              </div>
             </header>
             <div
               className={styles.body}
@@ -892,27 +922,6 @@ export function LabPage() {
                   story.aerial === true ? { ears, onEars: setEars } : undefined
                 }
                 onPerch={setPerch}
-                appHref={() =>
-                  engine === null
-                    ? null
-                    : appLink(
-                        on || kept.current === null
-                          ? engine.getControls()
-                          : kept.current,
-                        document.baseURI,
-                        engine.getModSlots(),
-                        {
-                          channel,
-                          take: clip,
-                          backdrop:
-                            backdrop === null ? null : BACKDROPS[backdrop]!.url,
-                          own: own.from,
-                          deck: deck.spec,
-                          beat: sound.playing !== null,
-                          caption: engine.getCaption(),
-                        },
-                      )
-                }
                 power={{
                   on,
                   onPower: flipSet,

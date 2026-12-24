@@ -113,6 +113,27 @@
   gap: var(--space-xl);
 }
 
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* Short of room, the title and the actions share the first line, or take one
+   each, and the set's menus get the whole of the next. */
+@container (max-width: 1100px) {
+  .storyHead {
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+  }
+
+  .storyHead .nowPlaying {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
 .body {
   display: flex;
   flex-direction: column;
@@ -769,18 +790,6 @@
   .storyHead h1 {
     font-size: var(--fs-xl);
   }
-
-  /* The title and Code share the first line, and the set's menus take the
-     whole of the second, so no menu runs under Code. */
-  .storyHead {
-    flex-wrap: wrap;
-    gap: var(--space-sm) var(--space-md);
-  }
-
-  .storyHead .nowPlaying {
-    flex-basis: 100%;
-    order: 1;
-  }
 }
 
 /* Each button names its kind: `ui.outline` (or <Button>) for a verb, a
@@ -980,16 +989,7 @@
   text-decoration: none;
 }
 
-.pictureRow {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-xs) var(--space-md);
-}
-
-/* The cabinet is a quiet choice: a small segment row under the picture row,
+/* The cabinet is a quiet choice: a small segment row under the picture,
    with the photo's credit after it. */
 .setLine {
   flex-basis: 100%;
@@ -1953,7 +1953,6 @@
     top: 0;
   }
 
-  .set .pictureRow,
   .set .setLine {
     flex-basis: auto;
   }
