@@ -249,7 +249,7 @@ const PATCHES: readonly Patch[] = [
       mod: [
         wobble(1, 'loosePull', 'hit', 1, 1, [0, 62]),
         wobble(2, 'looseOld', 'hit', 1, 1.4, [0, 0.86]),
-        wobble(3, 'looseOld', 'trig', 2, 1.5, [0, 0.86]),
+        wobble(3, 'looseOld', 'trig', 9, 4, [0, 0.86]),
         wobble(4, 'looseAt', 'lorenz', 0.4, 0.4, [0, 1]),
         wobble(5, 'looseSlipNs', 'hold', 0.6, 0.2, [0, 1050]),
       ],
@@ -269,7 +269,7 @@ const PATCHES: readonly Patch[] = [
       low: 'wiped between kicks',
       high: 'copies pile up',
       min: 0,
-      max: 1,
+      max: 0.86,
       step: 0.01,
     },
     throw: {
@@ -281,10 +281,9 @@ const PATCHES: readonly Patch[] = [
   },
   {
     // A switch that takes edges in the picture for sync, with its own output on
-    // its second input. The kick reaches it down into the picture. The wires
-    // stand whole cycles of the subcarrier apart, so the subject keeps its
-    // colours. The backbeat throws them further out through every hue, and frays
-    // them.
+    // its second input. The kick reaches it down into the picture and draws the
+    // wires. The backbeat reaches it down as well, for less long, and throws the
+    // wires further out and frays them.
     slug: 'trip',
     name: 'tripped switch',
     place: 'studio',
@@ -292,10 +291,11 @@ const PATCHES: readonly Patch[] = [
       patch: { ...CLEAN_BOX, tripOn: 1, tripSlipNs: 560 },
       mod: [
         wobble(1, 'tripReachIre', 'hit', 1, 4, [0, 85]),
-        wobble(2, 'tripSlipNs', 'trig', 12, 0.35, [-2100, 2100]),
+        wobble(2, 'tripSlipNs', 'trig', 12, 0.66, [0, 2240]),
         wobble(3, 'tripNoiseIre', 'trig', 6, 0.3, [0, 30]),
+        wobble(4, 'tripReachIre', 'trig', 16, 3, [0, 85]),
       ],
-      fires: { 2: 'backbeat', 3: 'backbeat' },
+      fires: { 2: 'backbeat', 3: 'backbeat', 4: 'backbeat' },
     },
     x: {
       key: 'tripReachIre',

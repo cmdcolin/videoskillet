@@ -3,7 +3,8 @@ import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
-import { trips } from '../../core/signal/loosetape'
+import { heard as oldHeard, trips } from '../../core/signal/loosetape'
+import { ModState } from '../../core/signal/modstate'
 import { DeckBContext } from '../deckB'
 import { DrumsContext, MIC, OWN, SONG, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
@@ -417,7 +418,32 @@ describe('the patches that answer the backbeat', () => {
     expect(heard(engine).map(m => m.target)).toEqual([
       'tripSlipNs',
       'tripNoiseIre',
+      'tripReachIre',
     ])
+  })
+
+  // The kick's own reach has gone by the time a lone backbeat plays.
+  test('throw the tripped switch with no kick beside them', async () => {
+    const engine = await playTo('#patch=trip', 'backbeat')
+    const { min, max, depth } = heard(engine).find(
+      m => m.target === 'tripReachIre',
+    )!
+    expect(engine.getControls().tripReachIre).toBe(0)
+    expect(Math.min(max, depth * (max - min))).toBe(85)
+  })
+
+  test('let the old recording go before the next one', async () => {
+    const engine = await playTo('#patch=tape', 'backbeat')
+    const [ghosts] = heard(engine)
+    const bay = new ModState()
+    bay.fire(ghosts!.id)
+    const at = Array.from({ length: 60 }, () => {
+      const [v] = bay.update([ghosts!], 0, 0)
+      return v! * ghosts!.depth * (ghosts!.max - ghosts!.min)
+    })
+    expect(at[0]).toBeGreaterThan(ghosts!.max)
+    // The song claps every 53 frames.
+    expect(at.findIndex(v => !oldHeard(v))).toBeLessThan(40)
   })
 
   test('leave the kick to its own routings', async () => {
