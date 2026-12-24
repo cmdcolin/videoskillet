@@ -1,5 +1,5 @@
-// Two faults that play the past back into the picture, each from a recording of
-// the composite (shaders/loose_pull.wgsl, loose_old.wgsl and trip.wgsl).
+// Three faults that play the past back into the picture, each from a recording
+// of the composite (shaders/loose_pull.wgsl, loose_old.wgsl and trip.wgsl).
 //
 // A pulled tape: the heads cross many tracks on one sweep, and each track holds
 // another moment. While a head straddles two it hears both FM carriers, and the
@@ -8,8 +8,8 @@
 // A tape recorded over without being wiped: the head hears the new recording
 // and the old one together.
 //
-// And a switch with its own output on its second input, thrown by edges in the
-// picture.
+// The third box is a switch with its own output on its second input, thrown by
+// edges in the picture.
 
 import { SAMPLE_RATE, SAMPLES_PER_LINE } from './constants'
 
@@ -46,15 +46,15 @@ export const tracksBack = (frame: number, ran: number): number =>
 const lapOf = (frames: number) =>
   Math.min(LAP_FRAMES - 1, Math.max(1, Math.round(frames)))
 
-// Where a lap's recording is, and how far back along the raster its samples are
-// read. A whole sample is a quarter turn of hue, and so is nothing smaller,
-// since the recording is read without a filter.
-const lapped = (frame: number, frames: number, lines: number, slipNs: number) =>
-  [
-    (frame + LAP_FRAMES - lapOf(frames)) % LAP_FRAMES,
-    Math.round(lines) * SAMPLES_PER_LINE +
-      Math.round(slipNs * 1e-9 * SAMPLE_RATE),
-  ] as const
+const lapSlot = (frame: number, frames: number) =>
+  (frame + LAP_FRAMES - lapOf(frames)) % LAP_FRAMES
+
+// A recording is read without a filter, so it moves by whole samples. Each
+// sample is a quarter turn of hue, and four of them are a whole subcarrier
+// cycle, which leaves the hue where it was.
+const samples = (us: number) => Math.round(us * 1e-6 * SAMPLE_RATE)
+const wholeCycles = (us: number) =>
+  4 * Math.round((us * 1e-6 * SAMPLE_RATE) / 4)
 
 export interface LooseKnobs {
   pull: number
@@ -66,24 +66,22 @@ export interface LooseKnobs {
   roll: number
 }
 
-// Under one track the heads stay on the present. Under a fiftieth of the new
-// recording's strength the old one never wins.
+// Under one track the heads stay on the present. Under a tenth of the new
+// recording's strength the old one wins almost nowhere: a dancer on black
+// changes in one pixel of two hundred.
 export const pulled = (tracks: number) => tracks >= 1
-export const heard = (old: number) => old >= 0.02
+export const heard = (old: number) => old >= 0.1
 
-export const looseValues = (k: LooseKnobs, frame: number, ran: number) => {
-  const [looseSlot, looseBack] = lapped(frame, k.lap, 1, k.slipNs)
-  return {
-    loosePull: k.pull,
-    looseAt: k.at,
-    looseSkew: 4 * Math.round((k.skewUs * 1e-6 * SAMPLE_RATE) / 4),
-    looseTracks: tracksBack(frame, ran),
-    looseOld: ran >= lapOf(k.lap) ? k.old : 0,
-    looseSlot,
-    looseBack,
-    looseRoll: k.roll,
-  }
-}
+export const looseValues = (k: LooseKnobs, frame: number, ran: number) => ({
+  loosePull: k.pull,
+  looseAt: k.at,
+  looseSkew: wholeCycles(k.skewUs),
+  looseTracks: tracksBack(frame, ran),
+  looseOld: ran >= lapOf(k.lap) ? k.old : 0,
+  looseSlot: lapSlot(frame, k.lap),
+  looseBack: SAMPLES_PER_LINE + samples(k.slipNs / 1000),
+  looseRoll: k.roll,
+})
 
 export interface TripKnobs {
   reachIre: number
@@ -100,14 +98,14 @@ const TRIP_TOP = 130
 export const trips = (reachIre: number) => reachIre > 5
 
 // Until its own output goes back a lap, the switch has only the picture to put
-// on its second input, so it throws at nothing.
-export const tripValues = (k: TripKnobs, frame: number, ran: number) => {
-  const [tripSlot, tripBack] = lapped(frame, k.lap, k.lines, k.slipNs)
-  return {
-    tripLevel: ran >= lapOf(k.lap) ? TRIP_TOP - k.reachIre : 1e3,
-    tripNoise: k.noiseIre,
-    tripSelf: k.self,
-    tripSlot,
-    tripBack,
-  }
-}
+// on its second input, so it throws at nothing. The wires land whole subcarrier
+// cycles along, because on a short hit any other spacing tints the whole
+// subject one flat colour.
+export const tripValues = (k: TripKnobs, frame: number, ran: number) => ({
+  tripLevel: ran >= lapOf(k.lap) ? TRIP_TOP - k.reachIre : 1e3,
+  tripNoise: k.noiseIre,
+  tripSelf: k.self,
+  tripSlot: lapSlot(frame, k.lap),
+  tripBack:
+    Math.round(k.lines) * SAMPLES_PER_LINE + wholeCycles(k.slipNs / 1000),
+})

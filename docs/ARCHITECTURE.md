@@ -133,18 +133,21 @@ pulses the receiver has to lock to.
 `loosePull` is the deck's tape pulled past the heads. One sweep then crosses
 many tracks, and each track holds another moment. The heads hear two tracks at a
 time, both FM, and the limiter keeps the stronger, so the change from one moment
-to the next tears and fringes. `keepTrack` lays every other frame down for it,
-two seconds of them at a byte a sample. That is 31 MB, so `holdTape` keeps a
-stub in its place until `looseOn` is set. `looseOld` is the same deck with its
-erase head off. It plays the new recording and its own output from a few frames
-ago as two carriers, and `looseKeep` records what comes out.
+to the next tears and fringes. With `looseSkewUs` up, each track starts later
+than the last. The deck puts its own sync on in time, so the picture slides and
+the set keeps its lock. `keepTrack` lays every other frame down for it, two
+seconds of them at a byte a sample. That is 31 MB, so `holdTape` keeps a stub in
+its place until `looseOn` is set. `looseOld` is the same deck with its erase
+head off. It plays the new recording and its own output from a few frames ago as
+two carriers, and `looseKeep` records what comes out.
 
 `trip` is a switch meant to count sync pulses, set so that edges in the picture
 throw it. Its second input is its own output from `tripLap` frames ago, so the
-outlines of the subject nest. `tripKeep` records that output. Both tapes read
-whole samples, so each lap turns the hue by a multiple of 90 degrees.
-`signal/loosetape.ts` keeps each box from playing frames recorded before it was
-patched in.
+outlines of the subject nest. `tripKeep` records that output. Both recordings
+are read in whole samples. A copy on the loose tape can land any number of
+samples along, so its hue turns by quarters. A wire lands whole subcarrier
+cycles along, so its spacing leaves the hue alone. `signal/loosetape.ts` keeps
+each box from playing frames recorded before it was patched in.
 
 `relock` and `misfire` are two boxes on the deck's output that take the picture
 for a fault. `relock` is a timebase corrector that starts each line at an edge

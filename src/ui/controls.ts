@@ -1,7 +1,7 @@
 import { insetShown } from '../core/controls'
 import { keyFillOf } from '../core/gpu/framestore'
 import { clamp } from '../core/math'
-import { trips } from '../core/signal/loosetape'
+import { heard, trips } from '../core/signal/loosetape'
 
 import type { Controls, ControlKey } from '../core/controls'
 import type { SourceBMode, SourceMode } from '../sources/modes'
@@ -3162,7 +3162,7 @@ export const GROUPS: Group[] = [
         max: 3,
         step: 0.28,
         unit: 'µs',
-        help: 'How much later each track starts than the last. It leans the older parts of the picture over to one side. It moves by whole cycles of the colour signal, so the hues hold.',
+        help: 'How much later each track starts than the last. It leans the older parts of the picture over to one side, and the gap between two lines comes in behind them as a dark band. It moves by whole cycles of the colour signal, so the hues hold.',
       },
       {
         key: 'looseOld',
@@ -4136,11 +4136,11 @@ export const GROUPS: Group[] = [
         key: 'tripSlipNs',
         id: 457,
         label: 'wire spacing',
-        min: -2100,
-        max: 2100,
-        step: 70,
+        min: -2240,
+        max: 2240,
+        step: 280,
         unit: 'ns',
-        help: 'How far along each wire lands from the last. Every 70 ns also turns its hue by a quarter of the colour wheel.',
+        help: 'How far along each wire lands from the last. It moves by whole cycles of the colour signal, so the spacing leaves the hues alone.',
       },
       {
         key: 'tripSelf',
@@ -5652,9 +5652,9 @@ const tapeLoose: SliderNeed = {
 }
 const tapeOld: SliderNeed = {
   key: 'looseOld',
-  ok: above0,
+  ok: heard,
   fix: 0.8,
-  hint: 'old recording above 0',
+  hint: 'old recording at 0.1 or more',
 }
 const tapePulled: SliderNeed = {
   key: 'loosePull',

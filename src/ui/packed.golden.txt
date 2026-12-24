@@ -436,7 +436,7 @@
 454 tripNoiseIre step=0.5 default=3
 455 tripLap step=1 default=1
 456 tripLines step=1 default=1
-457 tripSlipNs step=70 default=350
+457 tripSlipNs step=280 default=560
 458 tripSelf step=0.01 default=0
 
 # ?mod= sources, by name

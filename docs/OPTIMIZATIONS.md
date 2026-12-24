@@ -33,8 +33,10 @@ In order of what actually moves the number:
 - **Per-source feed snow** ~0.9 ms per engaged feed.
 - **The loose tape** costs ~3.0 ms while it is pulled and ~2.2 ms while the old
   recording is up, because each hears two FM carriers at twice the sample rate.
-  Between kicks it only records, for ~0.1 ms. The tripped switch is ~1.2 ms on a
-  hit and ~0.05 ms at rest. These four are GPU timestamps from December 2026.
+  At rest it only records, for ~0.1 ms. The tripped switch is ~1.2 ms on a hit
+  and ~0.05 ms at rest. These four are GPU timestamps from December 2026. The
+  lab's loops leave the tape little rest: counting the frames each pass runs on,
+  the patch averages 3.5 to 4.5 ms.
 - **The camera's beam pull and sticky picture** cost ~0.19 ms and ~0.09 ms in
   `compose` over a running camera loop, and nothing at zero (gpuprof, December
   2026). The pull reads the lens once per colour tube. The orthicon halo belongs

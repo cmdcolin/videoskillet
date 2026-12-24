@@ -21,13 +21,24 @@ const LOSS = 0.3;
 
 // Sample i as recorded k tracks ago. A track recorded an odd number of frames
 // ago has its subcarrier upside down, which two samples puts right.
+//
+// The deck strips the sync off a track that starts late and puts its own on in
+// time, so the set keeps its lock and the picture slides under it. What slides
+// in from the side is the gap between two lines, with the old burst still in it.
 fn track(k: i32, i: i32) -> f32 {
   if (k <= 0 || P.looseTracks < 1.0) {
     return src[clampIdx(i)];
   }
   let back = min(k, i32(P.looseTracks));
   let slot = (P.frame / 2u + TAPE_TRACKS - u32(back)) % TAPE_TRACKS;
-  let j = wrapIdx(i - k * i32(P.looseSkew) - 2 * i32(P.frame % 2u));
+  let here = clampIdx(i);
+  let s = here % SPL;
+  let row = here / SPL;
+  let slides = P.looseSkew > 0.0 && s >= ACTIVE_START && s < ACTIVE_START + ACTIVE_W && row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H;
+  let j = wrapIdx(i - select(0, k * i32(P.looseSkew), slides) - 2 * i32(P.frame % 2u));
+  if (slides && (j % SPL < SYNC_LEN || j / SPL < ACTIVE_TOP)) {
+    return 0.0;
+  }
   return offTape(tape[slot * TAPE_WORDS + j / 4u], j);
 }
 

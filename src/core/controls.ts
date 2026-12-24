@@ -234,7 +234,7 @@ export const DEFAULT_CONTROLS = {
   tripNoiseIre: 3,
   tripLap: 1, // how many frames old its second input is, which is its own output
   tripLines: 1, // how far down each lap lands, lines
-  tripSlipNs: 350, // and how far along
+  tripSlipNs: 560, // and how far along, whole subcarrier cycles of 280 ns
   tripSelf: 0, // how much of its own output throws it, 1 = nothing else does
   // composite patched through a cheap audio mixer, between the deck and the set
   deskOn: 0,

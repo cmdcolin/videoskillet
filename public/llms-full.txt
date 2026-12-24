@@ -1056,7 +1056,7 @@ looseAt  (pull centre)
 
 looseSkewUs  (pull slant)
   0..3 step 0.28 µs  default 0
-  How much later each track starts than the last. It leans the older parts of the picture over to one side. It moves by whole cycles of the colour signal, so the hues hold.
+  How much later each track starts than the last. It leans the older parts of the picture over to one side, and the gap between two lines comes in behind them as a dark band. It moves by whole cycles of the colour signal, so the hues hold.
 
 looseOld  (old recording)
   0..1.2 step 0.01 x  default 0
@@ -1429,8 +1429,8 @@ tripLines  (wire drop)
   How far down each wire lands from the last.
 
 tripSlipNs  (wire spacing)
-  -2100..2100 step 70 ns  default 350
-  How far along each wire lands from the last. Every 70 ns also turns its hue by a quarter of the colour wheel.
+  -2240..2240 step 280 ns  default 560
+  How far along each wire lands from the last. It moves by whole cycles of the colour signal, so the spacing leaves the hues alone.
 
 tripSelf  (hears itself)
   0..1 step 0.01 x  default 0

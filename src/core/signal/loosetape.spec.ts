@@ -69,10 +69,18 @@ test('a lap is read from the frame that recorded it', () => {
     expect(looseValues(loose, f + 4, 99).looseSlot).toBe(f % LAP_FRAMES)
 })
 
-test('a lap lands a line down and a whole sample along', () => {
+test('a copy lands a line down and a whole sample along', () => {
   expect(looseValues(loose, 9, 9).looseBack).toBe(SAMPLES_PER_LINE + 5)
-  const back = tripValues({ ...trip, lines: -2, slipNs: -490 }, 9, 9).tripBack
-  expect(back).toBe(-2 * SAMPLES_PER_LINE - 7)
+})
+
+test('a wire lands whole cycles of the subcarrier along, at any spacing', () => {
+  const along = (slipNs: number) =>
+    tripValues({ ...trip, lines: -2, slipNs }, 9, 9).tripBack +
+    2 * SAMPLES_PER_LINE
+  expect(along(560)).toBe(8)
+  expect(along(-560)).toBe(-8)
+  for (let ns = -2240; ns <= 2240; ns += 35)
+    expect(Math.abs(along(ns) % 4)).toBe(0)
 })
 
 test('a slant moves by whole cycles of the subcarrier', () => {
