@@ -4233,7 +4233,7 @@ export const GROUPS: Group[] = [
     // Every other control says what the set is like; these five say what
     // somebody is repeatedly doing to it, which is why the rate is the first
     // row and 0 means the hand is off the board.
-    name: 'Paperclip',
+    name: 'Short circuit',
     place: 'Receiver',
     sliders: [
       {
@@ -4262,7 +4262,7 @@ export const GROUPS: Group[] = [
           'chroma demodulator',
           'video output stage',
         ],
-        help: 'Which point inside the set the clip is bridging, and which domain it damages. **sync separator** removes where the line starts, so the picture tears and takes hue with it. **vertical oscillator** collapses the scan toward a band and lets it spring back, decoded correctly throughout. **EHT / beam supply** droops the high-tension rail, so the raster swells and the limiter pulls the drive down late. **chroma demodulator** shorts the reference network, so hue shears without the picture moving. **video output stage** runs the guns out of headroom.',
+        help: 'Which point inside the set is shorted to ground, and which domain it damages. **sync separator** removes where the line starts, so the picture tears and takes hue with it. **vertical oscillator** collapses the scan toward a band and lets it spring back, decoded correctly throughout. **EHT / beam supply** droops the high-tension rail, so the raster swells and the limiter pulls the drive down late. **chroma demodulator** shorts the reference network, so hue shears without the picture moving. **video output stage** runs the guns out of headroom.',
       },
       {
         key: 'clipBite',
@@ -4272,7 +4272,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: 'How far the short goes while the metal is down: a fingertip on a pin, or a paperclip laid flat across it. The controls the point names travel this far from wherever they rest.',
+        help: 'How far the short goes while the metal is down: a fingertip on a pin, or a wire from ground pressed onto it. The controls the point names travel this far from wherever they rest.',
       },
       {
         key: 'clipDwellMs',

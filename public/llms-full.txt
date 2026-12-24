@@ -1462,7 +1462,7 @@ hDetuneHz  (horizontal osc detune)
   -3000..3000 step 1 Hz  default 0
   Free-run drift of the receiver's horizontal oscillator away from 15.734 kHz. The PLL keeps pulling it back, so the picture leans into a skew; past the pull-in range it shears into bars.
 
-## Paperclip
+## Short circuit
 
 clipHz  (contacts)
   0..12 step 0.1 /s  default 0
@@ -1470,11 +1470,11 @@ clipHz  (contacts)
 
 clipPoint  (contact point)
   0=sync separator 1=vertical oscillator 2=EHT / beam supply 3=chroma demodulator 4=video output stage  default 0
-  Which point inside the set the clip is bridging, and which domain it damages. **sync separator** removes where the line starts, so the picture tears and takes hue with it. **vertical oscillator** collapses the scan toward a band and lets it spring back, decoded correctly throughout. **EHT / beam supply** droops the high-tension rail, so the raster swells and the limiter pulls the drive down late. **chroma demodulator** shorts the reference network, so hue shears without the picture moving. **video output stage** runs the guns out of headroom.
+  Which point inside the set is shorted to ground, and which domain it damages. **sync separator** removes where the line starts, so the picture tears and takes hue with it. **vertical oscillator** collapses the scan toward a band and lets it spring back, decoded correctly throughout. **EHT / beam supply** droops the high-tension rail, so the raster swells and the limiter pulls the drive down late. **chroma demodulator** shorts the reference network, so hue shears without the picture moving. **video output stage** runs the guns out of headroom.
 
 clipBite  (bite)
   0..1 step 0.01  default 0.7
-  How far the short goes while the metal is down: a fingertip on a pin, or a paperclip laid flat across it. The controls the point names travel this far from wherever they rest.
+  How far the short goes while the metal is down: a fingertip on a pin, or a wire from ground pressed onto it. The controls the point names travel this far from wherever they rest.
 
 clipDwellMs  (dwell)
   8..800 step 4 ms  default 90

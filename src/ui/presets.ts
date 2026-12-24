@@ -2398,10 +2398,10 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'handOnTheChassis',
-    displayName: 'paperclip loop',
+    displayName: 'shorted loop',
     group: 'Feedback loops',
     blurb:
-      "A paperclip held on the chroma demodulator's reference network, about a contact a second, over a loop that is otherwise a clean collapse. Between contacts it runs photographic. While the metal is down the set stops trusting the burst and its two demodulators stop being ninety degrees apart, and the loop keeps what that made for several seconds after the hand has moved on. The gaps are exponential, so two bites land together and then nothing for a second and a half, and no two of them land on the same accumulation.",
+      "A wire from ground held on the chroma demodulator's reference network, about a contact a second, over a loop that is otherwise a clean collapse. Between contacts it runs photographic. While the metal is down the set stops trusting the burst and its two demodulators stop being ninety degrees apart, and the loop keeps what that made for several seconds after the hand has moved on. The gaps are exponential, so two bites land together and then nothing for a second and a half, and no two of them land on the same accumulation.",
     patch: {
       clipHz: 1.2,
       clipPoint: 3,
@@ -4211,10 +4211,10 @@ export const PRESETS: PresetDef[] = [
   },
   {
     name: 'paperclipChroma',
-    displayName: 'paperclip',
+    displayName: 'shorted chroma',
     group: 'Circuit bent',
     blurb:
-      "Metal held across the chroma reference network three times a second, a fifth of a second at a time. While the short is down the set stops trusting the burst and its two demodulators stop sitting 90° apart, so hue shears rather than rotating: some colours come through the bite and their opposites do not. The colour AGC has tens of lines of burst memory here, so its gain responds to each short a good part of a frame late and colour blooms down the picture instead of snapping at either edge of the contact. A bite the set takes two or three frames to show takes five or six to let go of, so every one arrives quicker than it leaves. The gaps between contacts are random rather than counted off a clock, so two land together and then a stretch of nothing, which is what makes this read as somebody's hand instead of a machine.",
+      "A wire from ground held on the chroma reference network three times a second, a fifth of a second at a time. While the short is down the set stops trusting the burst and its two demodulators stop sitting 90° apart, so hue shears rather than rotating: some colours come through the bite and their opposites do not. The colour AGC has tens of lines of burst memory here, so its gain responds to each short a good part of a frame late and colour blooms down the picture instead of snapping at either edge of the contact. A bite the set takes two or three frames to show takes five or six to let go of, so every one arrives quicker than it leaves. The gaps between contacts are random rather than counted off a clock, so two land together and then a stretch of nothing, which is what makes this read as somebody's hand instead of a machine.",
     patch: {
       // Three contacts a second at a fifth of a second each: the board is
       // shorted about half the time counting the tails, which is what makes
