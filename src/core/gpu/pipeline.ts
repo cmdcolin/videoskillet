@@ -579,6 +579,8 @@ export class Engine implements EngineApi {
   private servo = new TrackingServo(this.rand)
   private track = { pos: 0.85, amt: 0, flagUs: 0 }
   private lastShuttleX = 1
+  // The kick's envelope on the last frame, for the servo.
+  private lastHit = 0
   // The tracking control as the last frame drew it, modulation included. What
   // it has moved since slides the program deck's crossing pattern.
   private lastTrackPos = DEFAULT_CONTROLS.trackPos
@@ -592,6 +594,8 @@ export class Engine implements EngineApi {
   private impulseTrainStep = 0
   // slow motion: sim-time owed, in frames; a step fires when it reaches 1
   private simAcc = 0
+  // When the last frame was drawn, in the render loop's milliseconds.
+  private drawnAt: number | null = null
   // Which refresh of the frame lock's cycle this is; renders happen at 0.
   private lockPhase = 0
   private readonly glass = glassClock()
@@ -2747,6 +2751,7 @@ export class Engine implements EngineApi {
       flagUs: 0,
     }
     this.lastShuttleX = this.controls.shuttleX
+    this.lastHit = 0
     this.lastTrackPos = this.controls.trackPos
     this.tapeFrame = { a: 0, b: 0 }
     this.impulseTrainPos = 0
@@ -3110,7 +3115,11 @@ export class Engine implements EngineApi {
     const dShuttle = Math.abs(c.shuttleX - this.lastShuttleX)
     this.lastShuttleX = c.shuttleX
     if (dShuttle > 0) this.servo.kick(Math.min(dShuttle, 1))
-    if (this.audioState.hit > 0.9) this.servo.kick(this.audioState.hit * 0.5)
+    // Once for each strike. On a fast panel a strike is still near its top a
+    // frame later.
+    const { hit } = this.audioState
+    if (hit > 0.9 && hit > this.lastHit) this.servo.kick(hit * 0.5)
+    this.lastHit = hit
   }
 
   // Each deck's capstan, turned one frame. A pulse of slow motion jerks the
@@ -3145,6 +3154,15 @@ export class Engine implements EngineApi {
     // other way to the frame counter and JS `%` keeps the sign of the dividend
     // (see math.ts, which exists for this one).
     this.impulseTrainPos = wrap(this.impulseTrainPos - N, this.impulseTrainStep)
+  }
+
+  // Seconds from the last frame drawn to this one, by the clock the sound plays
+  // on. On a take each frame drawn is a frame of the file.
+  private sinceDrawn(time: number): number {
+    const last = this.drawnAt
+    this.drawnAt = time
+    if (this.virtualFps !== null) return 1 / this.virtualFps
+    return last === null ? 1 / 60 : Math.max(0, time - last) / 1000
   }
 
   // Slow motion gates the whole simulation on a fractional accumulator: below
@@ -3191,6 +3209,7 @@ export class Engine implements EngineApi {
     // hears it.
     this.audioState.hear(
       this.virtualFps === null ? this.glass.draw() : undefined,
+      this.sinceDrawn(time),
     )
     const restoreMod = this.applyMod()
     // After the bay, and restored before it: the stab saves values the mod has

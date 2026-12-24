@@ -16,7 +16,7 @@
 import { BuzzOut } from './buzz'
 import { LINES } from './constants'
 import { liveBeat } from './livebeat'
-import { HIT_RELEASE, kickEar } from './onset'
+import { hitLeft, kickEar } from './onset'
 import { playerClock } from './roomclock'
 
 import type { Rand } from '../rng'
@@ -26,9 +26,9 @@ import type { Player, Showing } from './roomclock'
 // Quietest input the auto-gain will still normalize against. Below this it
 // stops chasing the signal down, so silence stays silent.
 const PEAK_FLOOR = 0.05
-// Frames the onset detector stays out of the envelope after a sequencer last
+// Seconds the onset detector stays out of the envelope after a sequencer last
 // played. It takes over again when the sequencer stops.
-const STRUCK_HOLD = 120
+const STRUCK_HOLD = 2
 
 // How long the hall rings for, how long before its tail arrives, and where the
 // tail stops being bright. The pre-delay and the damping are what keep the dry
@@ -668,8 +668,9 @@ export class AudioState {
 
   // Reads the sound up to this moment and moves `level` and `hit`. The engine
   // calls it at the top of a frame, before anything patched to them is read,
-  // and says when that frame is seen.
-  hear(showing: Showing = AT_ONCE): void {
+  // and says when that frame is seen and how many seconds after the last one it
+  // is drawn.
+  hear(showing: Showing = AT_ONCE, elapsed = 1 / 60): void {
     this.showing = showing
     const a = this.analysis
     const g = this.graph
@@ -698,6 +699,7 @@ export class AudioState {
       this.level = Math.min(Math.sqrt(sum / LINES) / this.peak, 2)
       this.moveHit(
         this.kickNow(sampleRate, a === null ? g!.ctx.currentTime : a.now?.()),
+        elapsed,
       )
     }
   }
@@ -729,10 +731,10 @@ export class AudioState {
     )
   }
 
-  private moveHit(kick: boolean): void {
+  private moveHit(kick: boolean, elapsed: number): void {
     if (this.seen) {
-      this.hit *= HIT_RELEASE
-      if (this.struckFor > 0) this.struckFor--
+      this.hit *= hitLeft(elapsed)
+      this.struckFor = Math.max(0, this.struckFor - elapsed)
     }
     if (kick && this.struckFor === 0) {
       this.hit = 1

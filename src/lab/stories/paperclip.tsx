@@ -59,10 +59,10 @@ const DANGLING: Partial<Controls> = {
 
 // While a sound plays, the clip lies just clear of the pads and each kick
 // presses it down. The rate rests under zero, so the contact ends as the kick
-// fades and the next kick starts a new one on its first frame. The kick and the
-// contact both fade by the frame, so a slow machine has fewer frames to let go
-// in. This far under, the short is over nine frames after the kick starts to
-// fade, and the picture comes back between beats down to 30 frames a second.
+// fades and the next kick starts a new one on its first frame. The contact
+// clears by the frame, so a slow machine has fewer frames to let go in. This
+// far under, the short ends soon enough for the picture to come back between
+// beats down to 20 frames a second.
 const CLEAR = -8
 const WAITING: Partial<Controls> = {
   clipHz: CLEAR,

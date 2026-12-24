@@ -163,6 +163,46 @@ describe('a struck onset envelope', () => {
     expect(a.hit).toBeLessThan(0.9)
   })
 
+  it('fades by the clock, however many frames are drawn', () => {
+    const after = (seconds: number, fps: number) => {
+      const a = quiet()
+      a.strike()
+      a.hear()
+      a.update(1)
+      for (let n = 0; n < Math.round(seconds * fps); n++) {
+        a.hear(undefined, 1 / fps)
+        a.update(1)
+      }
+      return a.hit
+    }
+    const usual = after(0.2, 60)
+    expect(usual).toBeCloseTo(0.82 ** 12, 6)
+    for (const fps of [10, 15, 20, 30, 120])
+      expect(after(0.2, fps), `${fps} fps`).toBeCloseTo(usual, 6)
+  })
+
+  it('keeps the detector out for the same time at any frame rate', () => {
+    const heardAfter = (fps: number) => {
+      const a = new AudioState()
+      let loud = 0
+      a.setAnalysisSource(
+        sourceOf(i => loud * Math.sin((2 * Math.PI * 60 * i) / 48000)),
+      )
+      a.strike()
+      for (let n = 0; n < fps * 10; n++) {
+        loud = n % (fps / 2) < fps / 4 ? 0.6 : 0
+        a.hear(undefined, 1 / fps)
+        a.update(1)
+        if (n > 0 && a.hit === 1) return n / fps
+      }
+      return Infinity
+    }
+    for (const fps of [20, 60, 120]) {
+      expect(heardAfter(fps), `${fps} fps`).toBeGreaterThanOrEqual(1.9)
+      expect(heardAfter(fps), `${fps} fps`).toBeLessThan(3)
+    }
+  })
+
   it('shows a cue’s strike in the frame that calls it, until it is let go', () => {
     const a = quiet()
     const stop = a.onFrame(() => a.strike())

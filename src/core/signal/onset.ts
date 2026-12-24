@@ -59,9 +59,13 @@ const STEEP = 0.4
 // Room noise stays under it.
 const QUIETEST = 0.006 ** CURVE
 
-// Frame-to-frame release of the envelope: about a fifth of a second at 60 fps,
-// so a kick punches and falls away before the next one.
-export const HIT_RELEASE = 0.82
+// What is left of the envelope after a sixtieth of a second. It falls away in
+// about a fifth of a second, so a kick punches and is over before the next one.
+const HIT_RELEASE = 0.82
+
+// What is left of the envelope after `seconds`. It goes by the clock, because
+// the sound keeps its pace when the frames slow down.
+export const hitLeft = (seconds: number) => HIT_RELEASE ** (seconds * 60)
 
 const window = (size: number) => {
   const rise = Array.from({ length: size }, (_, n) => {
