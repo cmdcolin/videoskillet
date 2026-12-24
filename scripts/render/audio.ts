@@ -74,9 +74,11 @@ export class OfflineAnalysis implements AnalysisSource {
     private readonly fps: number,
   ) {}
 
-  // Where in the track frame `n` is. The render's clock, not a wall clock.
+  // Moves on to the sound that plays while frame `n` is up, by the render's
+  // clock. The window ends as the frame does, so a kick shows in the frame it
+  // is heard in.
   seek(frame: number): void {
-    this.at = Math.round((frame / this.fps) * AUDIO_RATE)
+    this.at = Math.round(((frame + 1) / this.fps) * AUDIO_RATE)
   }
 
   now(): number {

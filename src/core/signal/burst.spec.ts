@@ -47,6 +47,12 @@ describe('BurstLoop', () => {
     expect(worn).toEqual(worn.toSorted((a, b) => a - b))
   })
 
+  it('throws the first outline clear of the subject on the kick', () => {
+    const [first] = run(new BurstLoop(), [1])
+    expect(first!.zoom).toBeGreaterThan(1.1)
+    expect(first!.ageS).toBe(0)
+  })
+
   it('lets every outline go once its life is over', () => {
     expect(run(new BurstLoop(), [...open(5), ...shut(60)])).toEqual([])
   })

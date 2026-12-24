@@ -71,7 +71,9 @@ export class BurstLoop {
         continue
       }
       if (n % every !== 0 || out.length === MAX_LAPS) continue
-      const gone = ageS / k.lifeS
+      // An outline has been once round the loop by the time it shows, so the
+      // kick that opens the fader throws one clear of the subject at once.
+      const gone = Math.min(1, (ageS + 1 / LAP_HZ) / k.lifeS)
       const grown =
         (k.reach * (1 - Math.exp(-TRAVEL * gone))) / (1 - Math.exp(-TRAVEL))
       const behind = Math.min(n + every, this.at ?? n)

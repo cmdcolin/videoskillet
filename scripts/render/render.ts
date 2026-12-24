@@ -478,9 +478,7 @@ try {
     }
     const frameB = (await sourceB?.next()) ?? null
     if (frameB !== null) engine.setImagePixelsB(frameB)
-    // Before the step, because the step is what reads it. The window the
-    // analyser hands over ends at this frame's position in the track, so the
-    // bass that lands on frame N bends frame N.
+    // Before the step, because the step is what reads it.
     analysis?.seek(i)
     if (fireFrames.has(i)) engine.fireMod()
     engine.step()
