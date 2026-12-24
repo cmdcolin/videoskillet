@@ -1024,6 +1024,29 @@ since the filter bank is redesigned whenever a filter control moves. That is
 also why this is the gate's job and not a mod slot's: a routing drives one
 `ControlKey`, and two looks is every key at once.
 
+## Finding the kick
+
+`songear.ts` was checked on twelve songs against kicks picked out by hand and
+matched by waveform, without its own grid. It refuses one and scores eleven.
+
+- **A bassline taken for the kick.** Two of the eleven scores start half a beat
+  out, because the beat and the kick's template both come from 40 to 180 Hz,
+  where a loud bass wins. Starting from the right beat finds only 52% and 36% of
+  their kicks, since the template is still the bass. Matching from 100 or 150 Hz
+  to 700 Hz leaves both wrong and loses kicks in songs that work today. A 120 Hz
+  high-pass ahead of `hear` fixes one of the two and takes another song from 93%
+  to 86%.
+- **The detector in a scored song's breaks.** It comes back two seconds after
+  the last scored kick (`STRUCK_HOLD`) and strikes on basslines and fills, about
+  2,400 times in 880 seconds of breaks. Holding it off while a score plays would
+  leave the picture at rest there, and would lose the kicks the score misses.
+- **Striking live sound on the predicted beat.** `livebeat.ts` places its beats
+  within about 8 ms, but striking on every one hits 69% of the kicks and adds a
+  false strike for every three kicks. Checking the 150 to 700 Hz attack on the
+  beat, and that the last two kicks were heard, cuts that to one for every 25
+  kicks and the hits to 51%. The detector would have to play the rest without
+  striking twice, which is untested.
+
 ## Recording
 
 [ADR 0013](adr/0013-a-live-take-runs-on-the-wall-clock.md) records how a live
