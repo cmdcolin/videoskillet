@@ -37,7 +37,7 @@ const START = {
   hvSagUs: 18,
   noiseIre: 3,
   cgMix: 1,
-  cgX: 0,
+  cgX: 0.3,
   cgY: 0.25,
   cgScale: 6,
   cgEdgeX: 6,
@@ -81,20 +81,56 @@ const FILLS: readonly { slug: string; name: string; look: Look }[] = [
   },
 ]
 
-// The address counters lose count while the button is held, so the letters
-// run through the font and the block walks down the page.
-const SLIP: readonly Throw[] = [
+// Held by hand: the address counters lose count, so huge letters run through
+// the font, the font ROM's lines cross, the set loses its holds, and a camera
+// films the screen.
+const THROWS: readonly Throw[] = [
   {
     name: 'Slip the counter',
     key: 'a',
-    peak: { cgRomSlip: 3, cgRomLineSlip: 0.08, cgPageSlip: 1 },
+    peak: {
+      cgRomSlip: 2,
+      cgRomLineSlip: 0.06,
+      cgScale: 12,
+      cgX: 0,
+      cgY: 0,
+    },
     frames: 20,
+  },
+  {
+    name: 'Cross the font',
+    key: 's',
+    peak: {
+      cgRomAddr: 5,
+      cgRomData: 3,
+      cgRomCross: 4,
+      cgPageAddr: 0,
+      cgScale: 12,
+      cgX: 0,
+      cgY: 0,
+      cgFill: 120,
+    },
+    frames: 20,
+  },
+  {
+    name: 'Roll the titles',
+    key: 'd',
+    peak: { vFreqHz: 55, vHold: 0, hDetuneHz: 500, cgRomSlip: 3 },
+    frames: 20,
+  },
+  {
+    name: 'Film the set',
+    key: 'f',
+    peak: { fbMix: 0.82, fbGain: 1.08, fbZoom: 1.06, fbRotateDeg: 9 },
+    frames: 30,
   },
 ]
 
 const counterSlipped = () => ({
   cgRomSlip: either() * between(1, 3),
-  cgRomLineSlip: either() * between(0.03, 0.1),
+  cgRomLineSlip: either() * between(0.05, 0.1),
+  hDetuneHz: either() * between(250, 400),
+  hHold: 0.02,
 })
 
 export function PinchfontPanel({ engine, onWhack }: StoryProps) {
@@ -166,7 +202,7 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
       >
         <ChyronBends first="page bus" />
       </LabDrawing>
-      <Throws engine={engine} throws={SLIP} />
+      <Throws engine={engine} throws={THROWS} />
     </div>
   )
 }

@@ -85,6 +85,6 @@ describe('the character generator panel', () => {
     const plan = engine.startFault.mock.calls.at(-1)?.[0]
     expect(plan?.held).toBe(true)
     expect(plan?.peak.cgRomSlip).toBeGreaterThan(0)
-    expect(plan?.peak.cgPageSlip).toBeGreaterThan(0)
+    expect(plan?.peak.cgScale).toBeGreaterThan(engine.getControls().cgScale)
   })
 })

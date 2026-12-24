@@ -164,7 +164,7 @@
         crtSat: 1.4,
         noiseIre: 3,
         cgMix: 1,
-        cgX: 0,
+        cgX: 0.3,
         cgY: 0.25,
         cgScale: 6,
         cgEdgeX: 6,
@@ -214,7 +214,13 @@
 
       // Held down, the address counters lose count: the letters run through
       // the font and the block walks down the page.
-      const SLIP = { cgRomSlip: 3, cgRomLineSlip: 0.08, cgPageSlip: 1 }
+      const SLIP = {
+        cgRomSlip: 2,
+        cgRomLineSlip: 0.06,
+        cgScale: 12,
+        cgX: 0.3,
+        cgY: 0,
+      }
       const BEAT_MS = 220
 
       // Twelve cells of six-sample dots fill most of the active line, so the
