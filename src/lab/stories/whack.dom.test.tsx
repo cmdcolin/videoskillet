@@ -119,14 +119,15 @@ describe('a whack on the set', () => {
     expect(lastPeak(engine).cfbMix).toBe(0)
   })
 
-  test('pulls a detuned set into lock', () => {
+  test('throws both oscillators further off their rates', () => {
     const engine = fakeEngine()
     const { whack } = mount(SlantrollPanel, engine)
     whack()
-    expect(lastPeak(engine)).toMatchObject({
-      hDetuneHz: DEFAULT_CONTROLS.hDetuneHz,
-      vFreqHz: DEFAULT_CONTROLS.vFreqHz,
-    })
+    const { hDetuneHz, vFreqHz } = lastPeak(engine)
+    expect(Math.abs(hDetuneHz ?? 0)).toBeGreaterThanOrEqual(300)
+    expect(
+      Math.abs((vFreqHz ?? 60) - DEFAULT_CONTROLS.vFreqHz),
+    ).toBeGreaterThan(2)
   })
 
   test('plays a kick into the audio patch', async () => {
