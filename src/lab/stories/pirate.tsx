@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CochannelBends } from '../../ui/LabDiagram'
 import { aimed, keyedUp, passed, PIRATE_START } from '../cochannel'
 import { useDeckB } from '../deckB'
+import { between, useJolt } from '../jolt'
 import { anyTake } from '../shows'
 import { Throws } from '../throws'
 import { DrawingBench } from './DrawingBench'
@@ -10,8 +11,39 @@ import { DrawingBench } from './DrawingBench'
 import type { Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
+import type { Throw } from '../throws'
 
 const PIRATE_CHANNEL = 13
+
+// Beside the operator's own switch: the pirate's carrier wanders far off the
+// station's, its sync generator lets go of the station's, and the aerial lead
+// loses most of both.
+const THROWS: readonly Throw[] = [
+  {
+    name: 'Drift the carrier',
+    key: 's',
+    peak: { rfCochannelKHz: 9, rfCochannelDriftKHz: 8 },
+    frames: 16,
+  },
+  {
+    name: 'Unlock the pirate',
+    key: 'd',
+    peak: { bRollLps: 90, bLineHz: 250, rfCochannel: 1.5 },
+    frames: 16,
+  },
+  {
+    name: 'Pull the aerial',
+    key: 'f',
+    peak: { rfSnow: 0.5, rfCochannel: 1.5 },
+    frames: 16,
+  },
+]
+
+// A knock shakes the pirate's oscillator off its frequency.
+const knocked = () => ({
+  rfCochannelKHz: between(4, 10),
+  rfCochannelDriftKHz: between(5, 8),
+})
 
 const RESETS: readonly LabReset[] = [
   { label: 'distance', keys: ['rfCochannel'] },
@@ -21,6 +53,7 @@ const RESETS: readonly LabReset[] = [
 
 export function PiratePanel(props: StoryProps) {
   const { engine, ears, own } = props
+  useJolt(props, knocked)
   const [board, setBoard] = useState<Controls | null>(null)
   const adapt = (controls: Controls) => {
     setBoard(controls)
@@ -67,7 +100,7 @@ export function PiratePanel(props: StoryProps) {
       <Throws
         engine={engine}
         label="Key the pirate"
-        throws={[keyedUp(ears, board ?? PIRATE_START)]}
+        throws={[keyedUp(ears, board ?? PIRATE_START), ...THROWS]}
       />
     </>
   )
