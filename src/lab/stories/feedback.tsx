@@ -243,20 +243,6 @@ const PRESETS: readonly {
     patch: { cfbFilterMHz: 3.6, cfbFilterBoost: 2.6 },
   },
   {
-    // The brighter of the picture and its echo wins, so light piles up and
-    // streams away.
-    slug: 'trails',
-    name: 'light trails',
-    patch: {
-      fbMix: 0,
-      cfbGain: 0.95,
-      cfbDiode: 1,
-      cfbKeyLevel: 20,
-      cfbDelayUs: 1.4,
-      cfbFilterBoost: 0,
-    },
-  },
-  {
     // Only the colour goes round, over the live brightness.
     slug: 'colour',
     name: 'acid colour',
