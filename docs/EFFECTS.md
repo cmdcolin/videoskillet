@@ -131,43 +131,6 @@ What either deck can be fed:
 | **oil colour**     | 0–4      | How strongly a ripple splits the light into colours.                                                                                                                                                                                                                                  |
 | **oil settles in** | 0.02–1 s | How long the ripples take to die away. Thick oil settles at once, and thin oil keeps them crossing the picture.                                                                                                                                                                       |
 
-### Static
-
-| Control                | Range    | The fault it models                                                                                                                                                                                                                           |
-| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **static**             | 0–1      | Charges the film up until sparks jump off the outlines of the picture and run across it in branches, the way a dry reel does when it is unspooled too fast. More charge throws them further. Patch a kick to it and every kick sets them off. |
-| **static crookedness** | 0–20     | How much a spark wanders on its way. At 0 the sparks run straight, and higher settings give a few thick trunks with many branches.                                                                                                            |
-| **static thickness**   | 0.3–3 ×  | How wide a spark burns.                                                                                                                                                                                                                       |
-| **static afterglow**   | 0.02–1 s | How long the sparks take to fade and draw back.                                                                                                                                                                                               |
-
-### Film burn
-
-| Control                 | Range      | The fault it models                                                                                                                                                                                                                                                 |
-| ----------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **film burn**           | 0–1        | Stops the film in the gate so the lamp burns through it. It catches on the outlines of the picture, and behind the hole is another print of the same film with different colours. Every kick patched to it starts a new burn, and held up it burns again and again. |
-| **burn speed**          | 0.2–3 ×    | How fast the burn runs across the picture.                                                                                                                                                                                                                          |
-| **burn width**          | 0.04–0.6 s | How long each point takes to burn through, which sets how wide the burning edge is.                                                                                                                                                                                 |
-| **next print's colour** | -180–180 ° | How far round the colour wheel the colours of every other print are turned. At 0 all the prints match.                                                                                                                                                              |
-
-### Melt
-
-| Control               | Range    | The fault it models                                                                                                                                                  |
-| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **melt**              | 0–1      | Heats the film until the picture runs down in strings. The light parts run fastest. Patch a kick to it and the picture melts on the kick and draws back up after it. |
-| **string width**      | 2–60 px  | How wide a string of melted film is.                                                                                                                                 |
-| **melt colour split** | 0–0.5    | How far apart the red, green and blue of the film run.                                                                                                               |
-| **melt sets in**      | 0.02–1 s | How long the film takes to draw back up once the heat is off.                                                                                                        |
-
-### Copier
-
-| Control          | Range    | The fault it models                                                                                                                                                                                                                                 |
-| ---------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **copier**       | 0–1      | Puts the picture on the glass of a photocopier. The lamp runs down the glass, and each line stays as it was when the lamp passed it, printed in one ink. Every kick patched to it starts a new pass in a new ink, and held up the lamp keeps going. |
-| **copier sweep** | 0.05–2 s | How long the lamp takes to run from the top to the bottom. A slow pass bends anything that moves.                                                                                                                                                   |
-| **ink lasts**    | 0.05–2 s | How long a line stays printed before the live picture comes back.                                                                                                                                                                                   |
-| **ink step**     | 0–180 °  | How far round the colour wheel the next ink is.                                                                                                                                                                                                     |
-| **toner grain**  | 0–2      | How rough the print is.                                                                                                                                                                                                                             |
-
 ## Mix
 
 ### A/B Mixer

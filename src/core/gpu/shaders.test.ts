@@ -11,15 +11,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { CHROME } from '../../../scripts/browser.mjs'
 import { BOX_LIB } from './boxlib'
 import { PRELUDE } from './prelude'
-import arcFace from './shaders/arc_face.wgsl?raw'
-import arcGlow from './shaders/arc_glow.wgsl?raw'
-import arcPath from './shaders/arc_path.wgsl?raw'
-import arcRun from './shaders/arc_run.wgsl?raw'
-import arcSheet from './shaders/arc_sheet.wgsl?raw'
 import blitExt from './shaders/blit_ext.wgsl?raw'
 import blitTex from './shaders/blit_tex.wgsl?raw'
-import burnFace from './shaders/burn_face.wgsl?raw'
-import burnFilm from './shaders/burn_film.wgsl?raw'
 import burst from './shaders/burst.wgsl?raw'
 import buzzTap from './shaders/buzz_tap.wgsl?raw'
 import cable from './shaders/cable.wgsl?raw'
@@ -30,7 +23,6 @@ import chromaExtract from './shaders/chroma_extract.wgsl?raw'
 import chyron from './shaders/chyron.wgsl?raw'
 import compose from './shaders/compose.wgsl?raw'
 import composeB from './shaders/compose_b.wgsl?raw'
-import copier from './shaders/copier.wgsl?raw'
 import crtFace from './shaders/crt_face.wgsl?raw'
 import decode from './shaders/decode.wgsl?raw'
 import desk from './shaders/desk.wgsl?raw'
@@ -47,8 +39,6 @@ import lineAnalyze from './shaders/line_analyze.wgsl?raw'
 import lineLoop from './shaders/line_loop.wgsl?raw'
 import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
-import meltFace from './shaders/melt_face.wgsl?raw'
-import meltRun from './shaders/melt_run.wgsl?raw'
 import misfire from './shaders/misfire.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
 import oilFace from './shaders/oil_face.wgsl?raw'
@@ -79,16 +69,6 @@ const SHADERS: Record<string, string> = {
   blit_tex: blitTex,
   burst: BOX_LIB + burst,
   subject_key: BOX_LIB + subjectKey,
-  arc_face: BOX_LIB + arcFace,
-  arc_glow: BOX_LIB + arcGlow,
-  arc_path: BOX_LIB + arcPath,
-  arc_run: BOX_LIB + arcRun,
-  arc_sheet: BOX_LIB + arcSheet,
-  burn_face: BOX_LIB + burnFace,
-  burn_film: BOX_LIB + burnFilm,
-  copier: BOX_LIB + copier,
-  melt_face: BOX_LIB + meltFace,
-  melt_run: BOX_LIB + meltRun,
   buzz_tap: buzzTap,
   cable,
   camera,

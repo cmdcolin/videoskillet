@@ -539,8 +539,15 @@ came out of a round in December 2026 that ruled that out. Left out of it:
   degrees a frame, which is a colour strobe. At 61 Hz it turns once down the
   frame and drifts a turn a second.
 
-Static, film burning in the gate, melting film and the copier came out of a
-second round under the same rule. Left out of that one:
+A second round under the same rule drew its effects on the picture before it was
+encoded. All of them were left out or taken out again. They copied film, paper
+and liquid, and the tape damage went on over the top, so none of them looked
+analog. A new look has to come from the waveform or from a circuit that carries
+it.
+
+- **Static sparking across film, film burning in the gate, melting film and a
+  photocopier.** Each was built and shipped to the lab for a day. The burn was
+  fun, but its round blobs, even dots and clean edges looked digital.
 
 - **The picture as liquid in a dish**, stirred round its own light and dark
   parts and run back. It was built, and taken out the same day. The swirls were

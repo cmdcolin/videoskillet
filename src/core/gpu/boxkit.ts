@@ -1,7 +1,6 @@
 // What a box on input A needs from the GPU: its pipelines, its textures and one
-// uniform block. The boxes (colourburst.ts, oilfilm.ts, filmburn.ts, melt.ts,
-// staticarc.ts, copier.ts) work on slot A's picture before compose
-// reads it.
+// uniform block. The boxes (colourburst.ts, oilfilm.ts) work on slot A's
+// picture before compose reads it.
 
 import { ACTIVE_HEIGHT, ACTIVE_WIDTH } from '../signal/constants'
 import { BOX_LIB } from './boxlib'

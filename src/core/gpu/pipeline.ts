@@ -57,7 +57,6 @@ import {
   releaseGpu,
   underErrorScopes,
 } from './context'
-import { Copier } from './copier'
 import { debugOn, directVideoPath, pageSearch, userAgent } from './env'
 import {
   aFeedOn,
@@ -70,13 +69,11 @@ import {
   feedDeck,
   feedShuttle,
 } from './feedgates'
-import { FilmBurn } from './filmburn'
 import { designFilterBank, FILTER_KEYS } from './filterbank'
 import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
 import { FrameRing } from './framering'
 import { FrameStore } from './framestore'
-import { FilmMelt } from './melt'
 import { OilFilm } from './oilfilm'
 import { buildOsdRom } from './osdfont'
 import {
@@ -128,7 +125,6 @@ import timebaseSrc from './shaders/timebase.wgsl?raw'
 import underDownSrc from './shaders/under_down.wgsl?raw'
 import virSrc from './shaders/vir.wgsl?raw'
 import { Sources } from './sources'
-import { StaticArc } from './staticarc'
 import { SubjectKey } from './subjectkey'
 import { trace } from './trace'
 import {
@@ -725,10 +721,6 @@ export class Engine implements EngineApi {
   // with.
   private subject: SubjectKey | null = null
   private burst: ColourBurst | null = null
-  private burnt: FilmBurn | null = null
-  private filmMelt: FilmMelt | null = null
-  private staticArc: StaticArc | null = null
-  private copier: Copier | null = null
   private oil: OilFilm | null = null
   private blitCropPl: GPUComputePipeline | null = null
   private sources: Sources
@@ -2169,14 +2161,6 @@ export class Engine implements EngineApi {
     this.subject = null
     this.burst?.destroy()
     this.burst = null
-    this.burnt?.destroy()
-    this.burnt = null
-    this.filmMelt?.destroy()
-    this.filmMelt = null
-    this.staticArc?.destroy()
-    this.staticArc = null
-    this.copier?.destroy()
-    this.copier = null
     this.oil?.destroy()
     this.oil = null
   }
@@ -3571,12 +3555,10 @@ export class Engine implements EngineApi {
     const now = this.now()
     const { device } = this.gpu
     const samp = this.linearSamp
-    if (c.burstLoop > 0 || c.copyLamp > 0) this.armRewind()
-    if (c.burstLoop > 0) this.burst ??= new ColourBurst(device, samp)
-    if (c.filmBurn > 0) this.burnt ??= new FilmBurn(device, samp)
-    if (c.meltHeat > 0) this.filmMelt ??= new FilmMelt(device, samp)
-    if (c.staticVolts > 0) this.staticArc ??= new StaticArc(device, samp)
-    if (c.copyLamp > 0) this.copier ??= new Copier(device, samp)
+    if (c.burstLoop > 0) {
+      this.armRewind()
+      this.burst ??= new ColourBurst(device, samp)
+    }
     if (c.oilCharge > 0) this.oil ??= new OilFilm(device, samp)
 
     let shown: GPUTextureView | null = null
@@ -3585,54 +3567,23 @@ export class Engine implements EngineApi {
       const [w, h] = this.sources.sizeA
       shown = this.ring.step(enc, this.sources.viewA(), w, h, now)
     }
-    if (this.burst ?? this.burnt ?? this.staticArc ?? this.copier) {
+    if (this.burst !== null && this.ring !== null) {
       this.subject ??= new SubjectKey(device, samp)
       this.subject.step(enc, src())
       const key = this.subject.buf
-      if (this.ring !== null) {
-        shown =
-          this.burst?.step(enc, src(), key, this.ring, now, this.frame, {
-            loop: c.burstLoop,
-            frames: c.burstFrames,
-            reach: c.burstReach,
-            turnDeg: c.burstTurnDeg,
-            hueHz: c.burstHueHz,
-            lifeS: c.burstLifeS,
-            key: c.burstKey,
-            grain: c.burstGrain,
-            detail: c.burstDetail,
-          }) ?? shown
-        shown =
-          this.copier?.step(enc, src(), key, this.ring, now, {
-            lamp: c.copyLamp,
-            sweepS: c.copySweepS,
-            inkS: c.copyInkS,
-            hueDeg: c.copyHueDeg,
-            grain: c.copyGrain,
-          }) ?? shown
-      }
       shown =
-        this.burnt?.step(enc, src(), key, now, this.frame, {
-          lamp: c.filmBurn,
-          speed: c.filmBurnSpeed,
-          lipS: c.filmBurnLipS,
-          printDeg: c.filmBurnPrintDeg,
-        }) ?? shown
-      shown =
-        this.staticArc?.step(enc, src(), key, now, this.frame, {
-          volts: c.staticVolts,
-          crooked: c.staticCrooked,
-          thick: c.staticThick,
-          holdS: c.staticHoldS,
+        this.burst.step(enc, src(), key, this.ring, now, this.frame, {
+          loop: c.burstLoop,
+          frames: c.burstFrames,
+          reach: c.burstReach,
+          turnDeg: c.burstTurnDeg,
+          hueHz: c.burstHueHz,
+          lifeS: c.burstLifeS,
+          key: c.burstKey,
+          grain: c.burstGrain,
+          detail: c.burstDetail,
         }) ?? shown
     }
-    shown =
-      this.filmMelt?.step(enc, src(), now, {
-        heat: c.meltHeat,
-        stringPx: c.meltStringPx,
-        dyes: c.meltDyes,
-        setS: c.meltSetS,
-      }) ?? shown
     return (
       this.oil?.step(enc, src(), now, {
         charge: c.oilCharge,

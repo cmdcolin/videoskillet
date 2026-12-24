@@ -25,9 +25,6 @@ struct Key {
   mid: vec2f,
   level: f32,
   held: f32,
-  low: f32,
-  high: f32,
-  pad: vec2f,
 }
 
 @group(0) @binding(0) var<uniform> B: Burst;

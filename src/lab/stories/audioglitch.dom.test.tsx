@@ -270,25 +270,6 @@ describe('the pad', () => {
     expect(kicked()).toEqual([['oilCharge', 'hit']])
   })
 
-  test.each([
-    ['static shock', 'staticVolts'],
-    ['film burn', 'filmBurn'],
-    ['melting film', 'meltHeat'],
-    ['photocopier', 'copyLamp'],
-  ] as const)('%s rests at zero and takes the kick', (name, key) => {
-    location.hash = '#story=audioglitch&patch=burst&wobble=1'
-    const engine = fakeEngine()
-    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
-    fireEvent.click(view.getByRole('radio', { name }))
-    expect(engine.getControls()[key]).toBe(0)
-    expect(engine.getModSlots().map(m => [m.target, m.source])).toEqual([
-      [key, 'hit'],
-    ])
-    expect(
-      view.queryByRole('button', { name: 'Wobble all the time' }),
-    ).toBeNull()
-  })
-
   test('puts a station on an empty deck B for the A/B switch', () => {
     location.hash = '#story=audioglitch&patch=burst'
     const engine = fakeEngine()
