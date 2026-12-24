@@ -1143,6 +1143,31 @@ bytes, so clicking the row fetches it again, which is instant while the bridge
 still has the download. The range is part of the entry's identity, so the same
 film trimmed and whole are two rows, exactly as they are two files in the cache.
 
+## bender's engine in the lab
+
+The lab's **Bender and the TV** plays bender's own audio engine, bundled into
+`src/lab/bender/` and committed.
+
+```
+node scripts/benderpack.mjs           # from the bender checkout beside this one
+node scripts/benderpack.mjs <path>    # from another checkout, such as a worktree
+```
+
+- **What it bundles:** bender's `src/embed/index.ts`, which is the instrument
+  without its panel, and its AudioWorklet. The two files come to about 300 kB
+  gzipped, and the page fetches them when a reader first plays it.
+- **Why it is committed:** bender is not published as a package, and CI has no
+  checkout of it to build from. The first line of each file names the bender
+  commit it was built from.
+- **When to run it:** after a change in bender that the lab should have. Edit
+  `player.d.ts` by hand when the exports of `src/embed/index.ts` change.
+  `benderTunes.test.ts` fails when a tune the lab plays was renamed or given
+  another pad.
+- **How the picture follows it:** the worklet reports about sixty times a second
+  which drums sounded, the bass note, the voltage of its cells and each jump of
+  its glitch buffer, stamped with the audio context's time. `src/lab/bender.ts`
+  holds each report until `AudioState.nodeTime` says the room has heard it.
+
 ## The public archives (the one live dependency)
 
 **Random Commons** searches `commons.wikimedia.org/w/api.php` and **Random

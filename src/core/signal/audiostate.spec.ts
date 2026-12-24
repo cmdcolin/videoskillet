@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { rngFor } from '../rng'
 import { analysisWindow, AudioState, hallTail } from './audiostate'
@@ -293,5 +293,70 @@ describe('a struck onset envelope', () => {
     loud = 0.6
     a.hear()
     expect(a.hit).toBe(1)
+  })
+})
+
+describe('a sound made of nodes', () => {
+  const node = () => {
+    const made = {
+      gain: { value: 1, setTargetAtTime: vi.fn() },
+      delayTime: { value: 0 },
+      frequency: { value: 0 },
+      connect: vi.fn((to: unknown) => to),
+      disconnect: vi.fn(),
+    }
+    return made
+  }
+  const stub = () => {
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        currentTime = 10
+        sampleRate = 48000
+        outputLatency = 0.03
+        baseLatency = 0
+        destination = node()
+        createGain = node
+        createDelay = node
+        createBiquadFilter = node
+        createConvolver = node
+        createAnalyser = () => ({ ...node(), getFloatTimeDomainData: () => {} })
+        createBuffer = () => ({ getChannelData: () => new Float32Array(8) })
+        resume = () => Promise.resolve()
+      },
+    )
+  }
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('has no clock until there is a sound', () => {
+    expect(new AudioState().nodeTime()).toBe(null)
+  })
+
+  // The room hears a node 50 ms and the output latency after it plays, and sees
+  // a frame until `seenIn + upFor` from now.
+  it('says what the room hears as the frame leaves the screen', () => {
+    stub()
+    const a = new AudioState()
+    a.context()
+    a.hear({ seenIn: 0.033, upFor: 0.017 })
+    expect(a.nodeTime()).toBeCloseTo(10 + 0.05 - 0.03 - 0.05)
+  })
+
+  it('fades a node before it takes it out', () => {
+    stub()
+    vi.useFakeTimers()
+    const a = new AudioState()
+    const synth = node()
+    const unplug = a.playNode(synth as unknown as AudioNode)
+    expect(a.active).toBe(true)
+    unplug()
+    unplug()
+    expect(a.active).toBe(false)
+    expect(synth.disconnect).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(200)
+    expect(synth.disconnect).toHaveBeenCalledTimes(1)
   })
 })

@@ -107,6 +107,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: PATCHES[${i}].patch, mod: PATCHES[${i}].mod }`,
     },
   },
+  bender: {
+    opens: 'TUNES[0].look(...TUNES[0].start)',
+    choices: {
+      names: 'TUNES.map(t => t.name)',
+      state: i => `TUNES[${i}].look(...TUNES[${i}].start)`,
+    },
+  },
   joystick: {
     opens: 'look(PATCHES[0], HOME)',
     choices: {

@@ -16,7 +16,7 @@ import {
   writeParam,
 } from '../hashParams'
 import styles from '../lab.module.css'
-import { FAILING_SET, STEADY_TAPE, wear, wobble } from '../looks'
+import { BOXED_SET, FAILING_SET, STEADY_TAPE, wear, wobble } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { anyTake, otherChannel } from '../shows'
 import { Throws } from '../throws'
@@ -58,18 +58,6 @@ interface Patch {
 
 // The amplifier draws on the set's own supply, so a kick pulls the raster over.
 const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
-
-// A tape in better shape and a supply that barely sags, for the boxes ahead
-// of the deck. Their outlines are fine, and lines pushed sideways hide them.
-const BOXED_SET = {
-  ...FAILING_SET,
-  lumaMHz: 3.2,
-  demodMHz: 0.6,
-  tbWowNs: 300,
-  hvSagUs: 2,
-  chromaGain: 1.9,
-  crtSat: 1.35,
-}
 
 const PATCHES: readonly Patch[] = [
   {

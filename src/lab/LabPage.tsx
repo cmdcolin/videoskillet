@@ -9,6 +9,8 @@ import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
 import { DeckBContext, DeckBSource, deckBName, useDeckBState } from './deckB'
 import {
+  BENDER,
+  BENDER_NAME,
   CAN_SHARE_SOUND,
   DrumsContext,
   MIC,
@@ -127,7 +129,9 @@ const soundName = (drums: Drums) =>
         ? drums.ownName || 'your sound'
         : drums.playing === STEPS
           ? STEPS_NAME
-          : (TRACKS[drums.playing]?.name ?? null)
+          : drums.playing === BENDER
+            ? BENDER_NAME
+            : (TRACKS[drums.playing]?.name ?? null)
 
 interface Sound {
   name: string | null
@@ -530,6 +534,18 @@ export function LabPage() {
           if (d.playing !== i) d.toggleTrack(i)
         }),
       })),
+    },
+    {
+      head: 'synth',
+      choices: [
+        {
+          label: BENDER_NAME,
+          chosen: sound.playing === BENDER,
+          pick: drumsDo(d => {
+            if (d.playing !== BENDER) d.toggleTrack(BENDER)
+          }),
+        },
+      ],
     },
     {
       head: 'yours',

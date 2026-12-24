@@ -1,0 +1,2 @@
+# bender's engine, bundled and minified by scripts/benderpack.mjs.
+src/lab/bender/*.js

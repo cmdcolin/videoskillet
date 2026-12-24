@@ -1,4 +1,5 @@
 import { AudioglitchPanel } from './audioglitch'
+import { BenderPanel } from './bender'
 import { CameraPanel, CameraStage } from './camera'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
 import { NEBULA_CREDIT, NEBULA_URL } from './chromakeyClips'
@@ -255,6 +256,31 @@ export const STORIES: readonly Story[] = [
     name: 'Audio-reactive glitches',
     group: 'Studio equipment',
     Panel: AudioglitchPanel,
+  },
+  {
+    id: 'bender',
+    playsSound: true,
+    owns: [
+      ...FAILING_MACHINE,
+      'accLagLines',
+      'afpcLagLines',
+      'audioLoad',
+      'audioRoll',
+      'audioSagUs',
+      'chromaGain',
+      'crtSat',
+      'dish*',
+      'dropoutComp',
+      'enhLoop*',
+      'fb*',
+      'ghost*',
+      'misfire*',
+      'relock*',
+      'vHold',
+    ],
+    name: 'Bender and the TV',
+    group: 'Studio equipment',
+    Panel: BenderPanel,
   },
   {
     id: 'pinchfont',

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button, ToggleButtonGroup } from '../ui/LabDiagram'
 import {
+  BENDER,
+  BENDER_NAME,
   CAN_SHARE_SOUND,
   MIC,
   OWN,
@@ -41,13 +43,18 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
 // loop where that was a microphone or a file this page no longer has.
 function PlayKey({ drums }: { drums: ReturnType<typeof useDrumMachine> }) {
   const { playing, chosen, ownName } = drums
-  const next = chosen < OWN || (chosen === OWN && ownName !== '') ? chosen : 0
+  const next =
+    chosen < OWN || chosen === BENDER || (chosen === OWN && ownName !== '')
+      ? chosen
+      : 0
   const name =
     next === OWN
       ? 'your file'
       : next === STEPS
         ? STEPS_NAME
-        : TRACKS[next]!.name
+        : next === BENDER
+          ? BENDER_NAME
+          : TRACKS[next]!.name
   return (
     <button
       type="button"

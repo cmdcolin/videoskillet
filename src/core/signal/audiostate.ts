@@ -50,6 +50,13 @@ const TAIL_DAMP_HZ = 5000
 // Both levels glide rather than jump: a slider drag writes a gain per pointer
 // event, and stepped gain on a live signal zippers.
 const LEVEL_RAMP = 0.02
+// A ramp is down 40 dB by now.
+const FADED_MS = 100
+
+// A sound made of nodes is held back this long on its way to the speakers. What
+// it played reaches the page a report later, up to 20 ms, and a frame drawn then
+// is seen about 50 ms after that. Speakers take 30 ms of that up themselves.
+const NODE_HOLD = 0.05
 
 // The longest output latency made up for. Bluetooth output reports a few
 // hundred milliseconds.
@@ -194,6 +201,7 @@ export class AudioState {
   // How far the take being recorded moves that input back.
   private takeBehind: number | null = null
   private routed: HTMLMediaElement[] = []
+  private readonly played = new Set<AudioNode>()
   // The return path — the picture arriving on the audio line. It lives here
   // rather than beside the engine because this object owns the context every
   // node in the page has to share, and because the rule keeping it off the
@@ -254,6 +262,45 @@ export class AudioState {
     return clock(el, performance.now() / 1000, seenIn + upFor - this.latency)
   }
 
+  // The context every sound in the page shares, for a sound made of nodes. A
+  // click has to be behind the call that builds it, or it stays suspended.
+  context(): AudioContext {
+    return this.ensureGraph().ctx
+  }
+
+  // Plays a node of that context through the speakers and into the analyser,
+  // and hands back the way to take it out, which fades it first.
+  playNode(node: AudioNode): () => void {
+    const g = this.ensureGraph()
+    const hold = g.ctx.createDelay(NODE_HOLD)
+    hold.delayTime.value = NODE_HOLD
+    const fade = g.ctx.createGain()
+    node.connect(hold).connect(fade)
+    fade.connect(g.bus)
+    fade.connect(g.heard)
+    this.beat?.forget()
+    this.played.add(node)
+    return () => {
+      if (!this.played.delete(node)) return
+      ramp(fade, 0, g.ctx.currentTime)
+      setTimeout(() => {
+        node.disconnect(hold)
+        fade.disconnect()
+      }, FADED_MS)
+    }
+  }
+
+  // The moment on the context's clock at which a played node made what the room
+  // hears as the frame being drawn leaves the screen, or null with no sound up.
+  // A node that reports what it does stamps each report with that clock.
+  nodeTime(): number | null {
+    if (this.graph === null) return null
+    const { seenIn, upFor } = this.showing
+    return (
+      this.graph.ctx.currentTime + seenIn + upFor - this.latency - NODE_HOLD
+    )
+  }
+
   // Strikes the onset envelope to `level` at once. A sequencer calls this on
   // each of its kicks, so every kick reads the same.
   strike(level = 1): void {
@@ -276,7 +323,7 @@ export class AudioState {
   }
 
   get active(): boolean {
-    return this.input !== null || this.routed.length > 0
+    return this.input !== null || this.routed.length > 0 || this.played.size > 0
   }
 
   // The analysed input for a recorder, or null while nothing is analysed. It
@@ -707,6 +754,7 @@ export class AudioState {
     // later routeMedia must build fresh ones against a fresh context.
     this.mediaSources = new WeakMap()
     this.routed = []
+    this.played.clear()
   }
 
   // Reads the sound up to this moment and moves `level` and `hit`. The engine

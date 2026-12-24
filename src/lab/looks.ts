@@ -75,6 +75,18 @@ export const TUBE_CAMERA = {
 // The two together, for a fault that runs once through the set.
 export const FAILING_SET = { ...WORN_TAPE, ...WEAK_SUPPLY, hvSagUs: 5 }
 
+// A tape in better shape and a supply that barely sags, for the boxes ahead
+// of the deck. Their outlines are fine, and lines pushed sideways hide them.
+export const BOXED_SET = {
+  ...FAILING_SET,
+  lumaMHz: 3.2,
+  demodMHz: 0.6,
+  tbWowNs: 300,
+  hvSagUs: 2,
+  chromaGain: 1.9,
+  crtSat: 1.35,
+}
+
 // An old set at the end of a bad cable. Its AC-coupled separator hunts for sync
 // when the picture gets in the way. Its colour circuits hold their reference
 // for dozens of lines, so past a tear they measure the colour against the wrong

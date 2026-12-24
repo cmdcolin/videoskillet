@@ -15,6 +15,9 @@ export interface Throw {
   key: string
   peak: Partial<Controls>
   frames: number
+  // Holds something besides the board for as long as the throw is in, and hands
+  // back the way to let it go.
+  hold?: () => () => void
 }
 
 // A tap holds the fault this long, so it reads as one beat and not a blip.
@@ -29,20 +32,29 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
   )
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const tapping = useRef(false)
+  // Lets go of what the last throw held besides the board.
+  const dropped = useRef(noCut)
 
   const press = (t: Throw) => {
     clearTimeout(timer.current)
+    if (tapping.current) dropped.current()
     tapping.current = false
+    const heal = engine.startFault({
+      peak: t.peak,
+      frames: t.frames,
+      cut: 0.5,
+      held: true,
+      onCut: noCut,
+    })
+    const drop = t.hold?.() ?? noCut
+    dropped.current = drop
     live.current = {
       throw: t,
       at: performance.now(),
-      let: engine.startFault({
-        peak: t.peak,
-        frames: t.frames,
-        cut: 0.5,
-        held: true,
-        onCut: noCut,
-      }),
+      let: () => {
+        heal()
+        drop()
+      },
     }
     setHeld(t.name)
   }
@@ -110,6 +122,7 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
       clearTimeout(timer.current)
       if (live.current !== null || tapping.current) {
         engine.startFault({ peak: {}, frames: 1, cut: 0, onCut: noCut })
+        dropped.current()
       }
     },
     [engine],

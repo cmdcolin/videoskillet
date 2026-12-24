@@ -3,6 +3,7 @@ import { vi } from 'vitest'
 import { DEFAULT_CONTROLS } from '../core/controls'
 
 import type { Controls, ModSlot } from '../core/controls'
+import type { Rewind } from '../core/gpu/framering'
 import type { Engine } from '../core/gpu/pipeline'
 import type { FaultPlan } from '../core/signal/fault'
 import type { Bay, StoryProps } from './story'
@@ -18,6 +19,10 @@ export const fakeAudio = () => ({
   >(() => Promise.resolve('')),
   learnBeat: vi.fn(),
   holdDetector: vi.fn(),
+  strike: vi.fn<(level?: number) => void>(),
+  context: vi.fn(),
+  playNode: vi.fn(() => () => {}),
+  nodeTime: (): number | null => null,
   onFrame: (cue: () => void) => {
     let frame = requestAnimationFrame(function draw() {
       frame = requestAnimationFrame(draw)
@@ -67,7 +72,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     frameNo: () => 2,
     fireMod: vi.fn<(id?: number, level?: number) => void>(),
     armRewind: vi.fn(),
-    rewind: vi.fn(),
+    rewind: vi.fn<(r: Rewind) => void>(),
     playShot: vi.fn(),
     retakeFreeze: vi.fn(),
     setGun: vi.fn((level: number) => {

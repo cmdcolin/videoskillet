@@ -1,13 +1,17 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
+import { benderOn } from './bender'
+import { FIRST_BOARD } from './benderTunes'
 import { DrumKeys } from './DrumKeys'
-import { MIC, OWN } from './drumMachine'
+import { BENDER, MIC, OWN } from './drumMachine'
+import { asEngine, fakeEngine } from './fakeEngine'
 import { FIRST_PATTERN } from './steps'
 
 afterEach(cleanup)
 
 const drums = (playing: number | null, ownName = '') => ({
+  bender: benderOn(asEngine(fakeEngine()).audioState, FIRST_BOARD),
   playing,
   chosen: 0,
   started: playing !== null,
@@ -100,4 +104,11 @@ test('offers the first loop when a link names a file this page does not have', (
   cleanup()
   render(<DrumKeys drums={{ ...drums(null, 'song.mp3'), chosen: OWN }} play />)
   expect(screen.getByRole('button', { name: 'Play your file' })).toBeTruthy()
+})
+
+test('starts Bender again when that was the last sound', () => {
+  const machine = { ...drums(null), chosen: BENDER }
+  render(<DrumKeys drums={machine} play />)
+  fireEvent.click(screen.getByRole('button', { name: 'Play Bender' }))
+  expect(machine.toggleTrack).toHaveBeenCalledWith(BENDER)
 })

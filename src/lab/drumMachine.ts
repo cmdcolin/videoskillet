@@ -15,6 +15,8 @@ import {
   songScore,
   stepAt,
 } from '../core/signal/songscore'
+import { benderOn } from './bender'
+import { FIRST_BOARD } from './benderTunes'
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
@@ -44,13 +46,16 @@ export const TRACKS = [
 // After the lab's loops comes the step sequencer's loop, which the reader
 // writes. Then come the reader's own sounds: a file they pick, which plays
 // through the speakers and loops like the loops do, and a microphone, which
-// the engine analyses and keeps off the speakers.
+// the engine analyses and keeps off the speakers. Last comes bender, whose
+// engine plays live and tells the picture what it plays.
 export const FAST = 2
 export const SONG = 3
 export const STEPS = TRACKS.length
 export const STEPS_NAME = 'Steps'
 export const OWN = STEPS + 1
 export const MIC = OWN + 1
+export const BENDER = MIC + 1
+export const BENDER_NAME = 'Bender'
 
 // Only the kind of sound goes in the address bar, with the sequencer's
 // pattern. A picked file stays on the reader's machine, so a link to it says
@@ -63,11 +68,14 @@ const SOUND = slugCodec([
   'steps',
   'own',
   'mic',
+  'bender',
 ])
 
 const FILE_FAILED = 'That file has no sound this browser can play.'
 const MIC_FAILED =
   'The microphone did not open. Allow this page to use a microphone and pick Microphone again.'
+const BENDER_FAILED =
+  'Bender did not load. Check the connection and press Play again.'
 const SHARE_SILENT =
   'That share carried no sound. Share a tab and tick "Also share tab audio".'
 const MIC_KEY = 'videoskillet-lab-mic'
@@ -123,6 +131,7 @@ export function useDrumMachine(engine: Engine, level: number) {
   const warn = useNotice()
   const [tracks] = useState(() => TRACKS.map(speaker))
   const [own] = useState(speaker)
+  const [bender] = useState(() => benderOn(engine.audioState, FIRST_BOARD))
   const [hit] = useState(speaker)
   // The sequencer's loop plays from one of two elements. An edited pattern
   // is rendered into the other, which starts at the same place in the loop
@@ -171,6 +180,16 @@ export function useDrumMachine(engine: Engine, level: number) {
   // the engine's detector listens for those.
   useEffect(() => {
     if (playing === null || playing === MIC) return undefined
+    if (playing === BENDER) {
+      const stop = engine.audioState.onFrame(() =>
+        bender.follow(voice => heard.current.forEach(hear => hear(voice))),
+      )
+      return () => {
+        stop()
+        engine.audioState.phrase = null
+        engine.audioState.note = null
+      }
+    }
     if (playing === OWN && ownScore === null) return undefined
     const scoreOf = () =>
       playing === STEPS
@@ -202,7 +221,7 @@ export function useDrumMachine(engine: Engine, level: number) {
       heardNow.current = null
     }
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, playing, tracks, ownScore])
+  }, [engine, playing, tracks, ownScore, bender])
 
   // Each pattern is rendered once. While the sequencer plays, the new loop
   // takes over on the other deck from the place the old one had reached; the
@@ -266,6 +285,7 @@ export function useDrumMachine(engine: Engine, level: number) {
         engine.audioState.releaseMedia(el)
       }
       if (micOn.current) engine.audioState.disconnect()
+      bender.stop()
       engine.audioState.routeMedia([], ROOM)
       engine.audioState.setVolume(1)
     }
@@ -310,6 +330,7 @@ export function useDrumMachine(engine: Engine, level: number) {
   const quiet = () => {
     for (const el of [...tracks, ...decks, own]) el.pause()
     micOff()
+    bender.stop()
   }
 
   const play = (i: number) => {
@@ -409,7 +430,20 @@ export function useDrumMachine(engine: Engine, level: number) {
     )
   }
 
+  const playBender = () => {
+    setStarted(true)
+    setChosen(BENDER)
+    quiet()
+    setPlaying(BENDER)
+    bender.start().catch(() => {
+      bender.stop()
+      setPlaying(p => (p === BENDER ? null : p))
+      warn(BENDER_FAILED)
+    })
+  }
+
   return {
+    bender,
     playing,
     chosen,
     started,
@@ -438,6 +472,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     // The length of a sixteenth in the loop that is playing from its score.
     stepSeconds: () => {
       const i = playingNow.current
+      if (i === BENDER) return bender.now()?.stepSecs ?? null
       if (i === OWN)
         return ownScore === null
           ? null
@@ -450,7 +485,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     place: () => {
       const i = playingNow.current
       const song =
-        i === null || i === MIC
+        i === null || i === MIC || i === BENDER
           ? null
           : i === OWN
             ? ownScore
@@ -485,6 +520,7 @@ export function useDrumMachine(engine: Engine, level: number) {
         quiet()
         setPlaying(null)
       } else if (i === MIC) listen()
+      else if (i === BENDER) playBender()
       else play(i)
     },
     openOwn: (file: File) => {
@@ -519,6 +555,10 @@ export function useDrumMachine(engine: Engine, level: number) {
       return Promise.resolve(score)
     },
     thump: () => {
+      if (playingNow.current === BENDER) {
+        bender.strike('kick')
+        return
+      }
       wire()
       rewind(hit)
       if (ready) void hit.play().catch(() => {})

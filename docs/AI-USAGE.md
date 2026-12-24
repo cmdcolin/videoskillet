@@ -109,6 +109,17 @@ board's verbs under the same names, such as `videoskillet_find` and
   song's parts. `pins.patch('burst')` plays a 20-bar loop whose board changes
   with its intro, build, drops and break.
 
+  `vfLab.apply('#story=bender')` opens bender, the sibling synth, and
+  `vfLab.bender` plays it there. `play('tornacid')` starts a tune, and
+  `pad(0.6, 0.4)` bends the sound and the picture together:
+
+  ```js
+  vfLab.apply('#story=bender')
+  vfLab.bender.describe()
+  vfLab.bender.play('scratched')
+  vfLab.bender.pad(0.4, 0.9)
+  ```
+
   The pin matrix also plays from a MIDI controller after you press **Connect
   MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
   knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.

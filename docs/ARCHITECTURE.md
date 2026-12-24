@@ -376,7 +376,10 @@ frame and slow down with the picture.
 
 A score is played from an `AudioState.onFrame` cue at the position
 `AudioState.heardAt` gives, which is what the room hears as that frame is seen
-([ADR 0017](adr/0017-the-picture-follows-what-the-room-hears.md)).
+([ADR 0017](adr/0017-the-picture-follows-what-the-room-hears.md)). A sound made
+of audio nodes, which the lab's bender is, goes in through
+`AudioState.playNode`. It stamps what it reports with the audio context's time,
+and each report is played once `AudioState.nodeTime` has reached it.
 
 ## Direct-manipulation miniatures
 

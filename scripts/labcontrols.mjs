@@ -25,6 +25,7 @@ const STORIES = [
   'dirtymixer',
   'chromakey',
   'audioglitch',
+  'bender',
   'pinchfont',
   'enhancer',
   'loosecable',
