@@ -1055,6 +1055,16 @@ songs are needed for the next blind test.
   sound in the two parts might tell them apart.
 - **A kick with its bass taken out.** An intro that keeps only the kick's click
   has no hits. It costs one song 69 seconds.
+- **Live sound.** A microphone, a loopback, a shared tab and a clip are followed
+  by `onset.ts` with the beat from `livebeat.ts`. On the 61 marked recordings,
+  as clean sound, it finds 90% of the kicks and strikes about once wrongly for
+  every two. Most of what is left is a bassline in a break, a song with no kick,
+  and the first fifteen seconds, before there is a beat. It finds 80% on the
+  eight harder songs, where the kick keeps moving.
+- **Telling a live kick by its sound.** At the moment of a strike, how alike the
+  attack is to the song's last kicks separates right from wrong almost fully on
+  some songs and hardly at all on others. At a cost of one kick in twenty it
+  would take out about a third of the wrong strikes.
 - **Striking live sound on the predicted beat.** `livebeat.ts` places its beats
   within about 6 ms, but striking on every one would hit 79% of the kicks on
   twelve songs and add a false strike for every seven. The detector would have
