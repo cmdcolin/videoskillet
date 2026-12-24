@@ -280,24 +280,6 @@ burstDetail  (burst detail)
   0..6 step 0.1  default 3
   How strongly the subject's own lines and folds show in its outlines.
 
-## Oil film
-
-oilCharge  (oil charge)
-  0..1 step 0.01  default 0
-  Projects the picture through a film of oil, the way the Eidophor filled cinema screens with television. The beam pulls the oil along the outlines of the picture, and ripples run out from them and split the light into colours. Patch a kick to it and every kick strikes the film.
-
-oilDepthPx  (oil bend)
-  0..300 step 1 px  default 110
-  How far a ripple moves the picture seen through it.
-
-oilTint  (oil colour)
-  0..4 step 0.05  default 1.6
-  How strongly a ripple splits the light into colours.
-
-oilSettleS  (oil settles in)
-  0.02..1 step 0.01 s  default 0.1
-  How long the ripples take to die away. Thick oil settles at once, and thin oil keeps them crossing the picture.
-
 ## Camera feedback (optical)
 
 fbMix  (mix)

@@ -64,11 +64,6 @@ export const DEFAULT_CONTROLS = {
   burstKey: 0, // trim on the level the keyer finds for itself
   burstGrain: 0.7, // noise on the keyer's slicer
   burstDetail: 3, // the subject's own detail left in an outline
-  // input A projected through an Eidophor's film of oil
-  oilCharge: 0, // the beam's drive: 0 the film lies flat
-  oilDepthPx: 110, // how far a ripple moves the picture seen through it
-  oilTint: 1.6, // how strongly a ripple splits the light
-  oilSettleS: 0.1, // how long ripples take to die away
   // encoder
   encChromaMHz: 1.3,
   invert: 0, // polarity flip on the composite line (alligator-pin swap)

@@ -74,7 +74,6 @@ import { AutoLock } from './framelock'
 import { FrameRead } from './frameread'
 import { FrameRing } from './framering'
 import { FrameStore } from './framestore'
-import { OilFilm } from './oilfilm'
 import { buildOsdRom } from './osdfont'
 import {
   GEN_OFFSET,
@@ -721,7 +720,6 @@ export class Engine implements EngineApi {
   // with.
   private subject: SubjectKey | null = null
   private burst: ColourBurst | null = null
-  private oil: OilFilm | null = null
   private blitCropPl: GPUComputePipeline | null = null
   private sources: Sources
   private inputTex: GPUTexture
@@ -2161,8 +2159,6 @@ export class Engine implements EngineApi {
     this.subject = null
     this.burst?.destroy()
     this.burst = null
-    this.oil?.destroy()
-    this.oil = null
   }
 
   // Every buffer this engine owns, for `destroy` to hand back.
@@ -3559,7 +3555,6 @@ export class Engine implements EngineApi {
       this.armRewind()
       this.burst ??= new ColourBurst(device, samp)
     }
-    if (c.oilCharge > 0) this.oil ??= new OilFilm(device, samp)
 
     let shown: GPUTextureView | null = null
     const src = () => shown ?? this.sources.viewA()
@@ -3584,14 +3579,7 @@ export class Engine implements EngineApi {
           detail: c.burstDetail,
         }) ?? shown
     }
-    return (
-      this.oil?.step(enc, src(), now, {
-        charge: c.oilCharge,
-        depthPx: c.oilDepthPx,
-        tint: c.oilTint,
-        settleS: c.oilSettleS,
-      }) ?? shown
-    )
+    return shown
   }
 
   private async debugReadback(): Promise<void> {

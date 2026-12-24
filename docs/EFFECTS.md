@@ -122,15 +122,6 @@ What either deck can be fed:
 | **burst grain**        | 0–1.5    | Noise on the edge of each outline and in its colour.                                                                                                                                                                            |
 | **burst detail**       | 0–6      | How strongly the subject's own lines and folds show in its outlines.                                                                                                                                                            |
 
-### Oil film
-
-| Control            | Range    | The fault it models                                                                                                                                                                                                                                                                   |
-| ------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **oil charge**     | 0–1      | Projects the picture through a film of oil, the way the Eidophor filled cinema screens with television. The beam pulls the oil along the outlines of the picture, and ripples run out from them and split the light into colours. Patch a kick to it and every kick strikes the film. |
-| **oil bend**       | 0–300 px | How far a ripple moves the picture seen through it.                                                                                                                                                                                                                                   |
-| **oil colour**     | 0–4      | How strongly a ripple splits the light into colours.                                                                                                                                                                                                                                  |
-| **oil settles in** | 0.02–1 s | How long the ripples take to die away. Thick oil settles at once, and thin oil keeps them crossing the picture.                                                                                                                                                                       |
-
 ## Mix
 
 ### A/B Mixer

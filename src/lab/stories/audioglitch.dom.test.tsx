@@ -258,16 +258,13 @@ describe('the pad', () => {
     )
   })
 
-  test('throws a burst and strikes the oil on the kick, and rests between', () => {
+  test('throws a burst on the kick, and rests between', () => {
     location.hash = '#story=audioglitch&patch=burst'
     const engine = fakeEngine()
-    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    render(<AudioglitchPanel {...storyProps(engine)} />)
     const kicked = () => engine.getModSlots().map(m => [m.target, m.source])
     expect(engine.getControls().burstLoop).toBe(0)
     expect(kicked()).toEqual([['burstLoop', 'hit']])
-    fireEvent.click(view.getByRole('radio', { name: 'oil film' }))
-    expect(engine.getControls().oilCharge).toBe(0)
-    expect(kicked()).toEqual([['oilCharge', 'hit']])
   })
 
   test('puts a station on an empty deck B for the A/B switch', () => {

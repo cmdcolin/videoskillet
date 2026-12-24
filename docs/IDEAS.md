@@ -519,8 +519,8 @@ the limits it was left with:
 ## A kick that does something other than bend the picture
 
 The lab's sound patches had all come to look alike, because each one let the
-sound push lines sideways. The colour burst, the A/B switch and the oil film
-came out of a round in December 2026 that ruled that out. Left out of it:
+sound push lines sideways. The colour burst and the A/B switch came out of a
+round in December 2026 that ruled that out. Left out of it:
 
 - **A colour wheel out of step with its camera**, with each hue taken from a
   different moment. Still picture stays true and movement fans out into a
@@ -543,12 +543,15 @@ A second round under the same rule drew its effects on the picture before it was
 encoded. All of them were left out or taken out again. They copied film, paper
 and liquid, and the tape damage went on over the top, so none of them looked
 analog. A new look has to come from the waveform or from a circuit that carries
-it.
+it. [`agent-docs/ideas/drawn-effects.md`](../agent-docs/ideas/drawn-effects.md)
+says what each one did and how to get it back.
 
 - **Static sparking across film, film burning in the gate, melting film and a
   photocopier.** Each was built and shipped to the lab for a day. The burn was
   fun, but its round blobs, even dots and clean edges looked digital.
-
+- **The picture projected through a film of oil**, the way the Eidophor did it.
+  It was a real projector, but the ripples bend the picture like a lens before
+  it becomes video. Fun, and outside what this app is for.
 - **The picture as liquid in a dish**, stirred round its own light and dark
   parts and run back. It was built, and taken out the same day. The swirls were
   a smooth warp of a whole picture with tape noise over the top, which looks

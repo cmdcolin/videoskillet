@@ -113,23 +113,15 @@ without a seek on the `<video>`, whose cost is a decode from the previous
 keyframe (`scripts/loopseek.mjs`). The ring keeps recording the live picture
 under a rewind, and the clip and its sound run on.
 
-Two boxes on input A work on the picture before it is encoded (`boxesOnA` in
-`pipeline.ts`), so the tape and the set damage what they add. Each is made the
-first time its control is turned up, and compose goes back to the slot once the
-box has nothing left to show. `boxkit.ts` holds what they share on the GPU, and
-`boxlib.ts` the WGSL put ahead of their shaders. `subjectkey.ts` reads the
-picture once a frame for the colour burst: its backdrop, and the level that cuts
-the subject out of it.
-
-Each box has a clock of its own in `signal/`, which turns a control into steps
-that run at the same speed whatever the frame rate.
-
-- `colourburst.ts` is a camera loop with a keyer and a colorizer in it.
-  `signal/burst.ts` keeps where the loop's fader was on each lap, and
-  `burst.wgsl` reads each outline out of the frame ring at the moment it left.
-- `oilfilm.ts` is an Eidophor, a projector that writes the picture as charge on
-  a film of oil. `oil_wave.wgsl` steps the film at 480 Hz whatever the frame
-  rate, and `oil_face.wgsl` looks through it.
+The colour burst works on input A's picture before it is encoded (`boxesOnA` in
+`pipeline.ts`), so the tape and the set damage what it adds. It is made the
+first time its control is turned up, and compose goes back to the slot once it
+has nothing left to show. `colourburst.ts` is a camera loop with a keyer and a
+colorizer in it. `subjectkey.ts` reads the picture once a frame for the keyer:
+its backdrop, and the level that cuts the subject out of it. `signal/burst.ts`
+keeps where the loop's fader was on each lap, and `burst.wgsl` reads each
+outline out of the frame ring at the moment it left. `boxkit.ts` holds the GPU
+plumbing, and `boxlib.ts` the WGSL put ahead of both shaders.
 
 The split matters: **encode** builds the waveform, **channel/timebase** damage
 it, **enhancer/sync/decode** is the receiver trying to make sense of the damage.

@@ -206,7 +206,6 @@ export const STORIES: readonly Story[] = [
       'busSound',
       'busSteps',
       'burst*',
-      'oil*',
       'deckAfterMixer',
       'desk*',
       'dropoutComp',

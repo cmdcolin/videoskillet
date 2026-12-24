@@ -1036,52 +1036,6 @@ export const GROUPS: Group[] = [
       },
     ],
   },
-  {
-    name: 'Oil film',
-    place: 'Source A',
-    sliders: [
-      {
-        key: 'oilCharge',
-        id: 437,
-        label: 'oil charge',
-        min: 0,
-        max: 1,
-        step: 0.01,
-        unit: '',
-        help: 'Projects the picture through a film of oil, the way the Eidophor filled cinema screens with television. The beam pulls the oil along the outlines of the picture, and ripples run out from them and split the light into colours. Patch a kick to it and every kick strikes the film.',
-      },
-      {
-        key: 'oilDepthPx',
-        id: 438,
-        label: 'oil bend',
-        min: 0,
-        max: 300,
-        step: 1,
-        unit: 'px',
-        help: 'How far a ripple moves the picture seen through it.',
-      },
-      {
-        key: 'oilTint',
-        id: 439,
-        label: 'oil colour',
-        min: 0,
-        max: 4,
-        step: 0.05,
-        unit: '',
-        help: 'How strongly a ripple splits the light into colours.',
-      },
-      {
-        key: 'oilSettleS',
-        id: 440,
-        label: 'oil settles in',
-        min: 0.02,
-        max: 1,
-        step: 0.01,
-        unit: 's',
-        help: 'How long the ripples take to die away. Thick oil settles at once, and thin oil keeps them crossing the picture.',
-      },
-    ],
-  },
   // The loops are named for the physics that closes them, because that is the
   // only thing that tells them apart once more than one is running: light
   // around the outside of the set, the composite bus patched back into itself,
@@ -5518,12 +5472,6 @@ const burstOpen: SliderNeed = {
   fix: 0.6,
   hint: 'burst above 0',
 }
-const oilCharged: SliderNeed = {
-  key: 'oilCharge',
-  ok: above0,
-  fix: 0.6,
-  hint: 'oil charge above 0',
-}
 const deskIn: SliderNeed = {
   key: 'deskOn',
   ok: above0,
@@ -5746,9 +5694,6 @@ export const NEEDS: Partial<Record<ControlKey, SliderNeed>> = {
   burstKey: burstOpen,
   burstGrain: burstOpen,
   burstDetail: burstOpen,
-  oilDepthPx: oilCharged,
-  oilTint: oilCharged,
-  oilSettleS: oilCharged,
   deskQuality: deskIn,
   deskGain: deskIn,
   deskHowl: deskIn,

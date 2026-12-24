@@ -41,8 +41,6 @@ import lineLoopIn from './shaders/line_loop_in.wgsl?raw'
 import lineLoopOut from './shaders/line_loop_out.wgsl?raw'
 import misfire from './shaders/misfire.wgsl?raw'
 import mixB from './shaders/mix_b.wgsl?raw'
-import oilFace from './shaders/oil_face.wgsl?raw'
-import oilWave from './shaders/oil_wave.wgsl?raw'
 import osd from './shaders/osd.wgsl?raw'
 import osdSync from './shaders/osd_sync.wgsl?raw'
 import present from './shaders/present.wgsl?raw'
@@ -97,8 +95,6 @@ const SHADERS: Record<string, string> = {
   line_loop_in: lineLoopIn,
   line_loop_out: lineLoopOut,
   mix_b: mixB,
-  oil_face: BOX_LIB + oilFace,
-  oil_wave: BOX_LIB + oilWave,
   osd,
   osd_sync: osdSync,
   present,

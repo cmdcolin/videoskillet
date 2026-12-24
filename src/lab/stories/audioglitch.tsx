@@ -190,34 +190,6 @@ const PATCHES: readonly Patch[] = [
     },
   },
   {
-    // The picture is projected through a film of oil, and the kick turns the
-    // beam up until ripples run out from its outlines and split the light.
-    slug: 'oil',
-    name: 'oil film',
-    look: {
-      patch: { ...BOXED_SET },
-      mod: [wobble(1, 'oilCharge', 'hit', 1, 1, [0, 1])],
-    },
-    sway: { oilCharge: 0.4, oilSettleS: 0.25 },
-    x: {
-      key: 'oilCharge',
-      slot: 1,
-      low: 'kick ignored',
-      high: 'kick ripples',
-      min: 0,
-      max: 1,
-      step: 0.01,
-    },
-    y: {
-      key: 'oilSettleS',
-      low: 'thick oil',
-      high: 'thin oil',
-      min: 0.03,
-      max: 0.5,
-      step: 0.01,
-    },
-  },
-  {
     // Each kick sets off a deck's dropout patcher from the shadows up, and its
     // timebase corrector takes the outline of the picture for sync.
     slug: 'patcher',
