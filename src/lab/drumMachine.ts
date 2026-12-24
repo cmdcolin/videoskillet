@@ -8,7 +8,13 @@ import {
 } from 'react'
 
 import { hearSong, hearSound } from '../core/signal/hearsong'
-import { BAR, scorePlayer, songScore, stepAt } from '../core/signal/songscore'
+import {
+  BAR,
+  scoreAt,
+  scorePlayer,
+  songScore,
+  stepAt,
+} from '../core/signal/songscore'
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { useNotice } from './notice'
@@ -180,7 +186,7 @@ export function useDrumMachine(engine: Engine, level: number) {
       const at = el.paused ? null : engine.audioState.heardAt(el)
       if (at === null) return
       heardNow.current = at
-      const score = scoreOf()
+      const score = scoreAt(scoreOf(), at)
       const step = stepAt(score, at)
       if (step === null) return
       stepNow.current = step
@@ -432,7 +438,10 @@ export function useDrumMachine(engine: Engine, level: number) {
     // The length of a sixteenth in the loop that is playing from its score.
     stepSeconds: () => {
       const i = playingNow.current
-      if (i === OWN) return ownScore?.stepSeconds ?? null
+      if (i === OWN)
+        return ownScore === null
+          ? null
+          : scoreAt(ownScore, heardNow.current ?? 0).stepSeconds
       if (i === null || i >= OWN) return null
       return (i === STEPS ? scoreNow.current : TRACKS[i]!.score).stepSeconds
     },
@@ -440,7 +449,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     // null for a sound with no score.
     place: () => {
       const i = playingNow.current
-      const score =
+      const song =
         i === null || i === MIC
           ? null
           : i === OWN
@@ -449,7 +458,8 @@ export function useDrumMachine(engine: Engine, level: number) {
               ? scoreNow.current
               : TRACKS[i]!.score
       const at = heardNow.current
-      if (at === null || score === null) return null
+      if (at === null || song === null) return null
+      const score = scoreAt(song, at)
       const steps = (at - (score.start ?? 0)) / score.stepSeconds
       return { score, bars: (Math.max(0, steps) % score.steps) / BAR }
     },

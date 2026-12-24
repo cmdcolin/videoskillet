@@ -2,8 +2,8 @@ import { EAR_RATE } from './songear'
 
 import type { SongScore } from './songscore'
 
-// A longer file is a mix or a film. Decoding one takes over a gigabyte of
-// memory, and a mix holds no one tempo.
+// A longer file is a mix or a film, and decoding one takes over a gigabyte of
+// memory.
 const LONGEST_SECONDS = 15 * 60
 
 const secondsOf = (url: string) =>

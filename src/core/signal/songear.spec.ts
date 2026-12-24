@@ -330,4 +330,119 @@ describe('hear', () => {
     )
     expect(found.steps).toEqual(stepsWhere(32, kicks))
   })
+
+  // The kicks a score plays, in seconds from the start of the song.
+  const times = (found: NonNullable<ReturnType<typeof hear>>): number[] => {
+    const inside = (t: number) =>
+      found.stretches?.some(s => t >= s.from && t < s.to) ?? false
+    return [
+      ...found.kick
+        .map(
+          k =>
+            found.start! + (k * 15) / found.bpm + (found.swing?.[k % 4] ?? 0),
+        )
+        .filter(t => !inside(t)),
+      ...(found.stretches ?? []).flatMap(({ from, to, score }) =>
+        times(score).filter(t => t >= from && t < to),
+      ),
+    ].toSorted((a, b) => a - b)
+  }
+  // The share of `kicks` that are played on time, and how many others are.
+  const against = (kicks: readonly number[], struck: readonly number[]) => ({
+    found:
+      kicks.filter(k => struck.some(t => Math.abs(t - k) < 0.012)).length /
+      kicks.length,
+    wrong: struck.filter(t => !kicks.some(k => Math.abs(t - k) < 0.05)).length,
+  })
+  const snare = () => {
+    const rand = rngFor(3)
+    return (t: number) =>
+      (rand() * 2 - 1) * 0.7 * Math.exp(-t * 22) +
+      0.25 * Math.exp(-t * 20) * Math.sin(2 * Math.PI * 190 * t)
+  }
+
+  it('places the kicks of a swung beat where they play', () => {
+    const late = 0.034
+    const step = 15 / 100
+    const plays = [0, 3, 7, 10]
+    const straight = played(100, 0.3, 24, [
+      { sound: KICK, seconds: 0.25, plays: n => [0, 10].includes(n % 16) },
+      { sound: snare(), seconds: 0.2, plays: n => n % 8 === 4 },
+    ])
+    const swung = played(100, 0.3 + late, 24, [
+      { sound: KICK, seconds: 0.25, plays: n => [3, 7].includes(n % 16) },
+    ])
+    straight.forEach((v, i) => {
+      straight[i] = v + (swung[i] ?? 0)
+    })
+    const found = hear(straight)!
+    const kicks = stepsWhere(24, n => plays.includes(n % 16)).map(
+      n => 0.3 + n * step + (n % 2 === 1 ? late : 0),
+    )
+    expect(found.swing).toBeDefined()
+    expect(against(kicks, times(found))).toEqual({ found: 1, wrong: 0 })
+  })
+
+  it('finds a broken beat whose likeliest tempo is not its own', () => {
+    const kicks = (n: number) => [0, 10].includes(n % 16)
+    const found = hear(
+      played(174, 0.3, 48, [
+        { sound: KICK, seconds: 0.25, plays: kicks },
+        { sound: snare(), seconds: 0.2, plays: n => n % 8 === 4 },
+        {
+          sound: t =>
+            0.1 * Math.sin(2 * Math.PI * 8000 * t) * Math.exp(-t * 80),
+          seconds: 0.05,
+          plays: n => n % 2 === 0,
+        },
+      ]),
+    )!
+    const at = stepsWhere(48, kicks).map(n => 0.3 + (n * 15) / 174)
+    expect(against(at, times(found))).toEqual({ found: 1, wrong: 0 })
+  })
+
+  it('follows a song that changes its tempo, each part on its own beat', () => {
+    const kicks = (n: number) => n % 4 === 0
+    const part = (bpm: number, bars: number) =>
+      played(bpm, 0, bars, [
+        { sound: KICK, seconds: 0.25, plays: kicks },
+        { sound: snare(), seconds: 0.2, plays: n => n % 8 === 4 },
+      ])
+    const first = part(126, 24)
+    const second = part(133, 16)
+    const joined = new Float32Array(first.length + second.length)
+    joined.set(first)
+    joined.set(second, first.length)
+    const turn = first.length / EAR_RATE
+    const at = [
+      ...stepsWhere(24, kicks).map(n => (n * 15) / 126),
+      ...stepsWhere(16, kicks).map(n => turn + (n * 15) / 133),
+    ]
+    const found = hear(joined)!
+    expect(found.stretches).toHaveLength(1)
+    const { from, to } = found.stretches![0]!
+    const ofSong = times({ ...found, stretches: undefined })
+    expect(ofSong.filter(t => t >= from && t < to)).toEqual([])
+    expect(to).toBeGreaterThan(joined.length / EAR_RATE)
+    const { found: share, wrong } = against(at, times(found))
+    expect(share).toBeGreaterThan(0.95)
+    expect(wrong).toBeLessThan(3)
+  })
+
+  it('rests in a break where a bassline plays', () => {
+    const rests = (n: number) => n >= 16 * BAR && n < 28 * BAR
+    const kicks = (n: number) => n % 4 === 0 && !rests(n)
+    const found = hear(
+      played(126, 0.3, 44, [
+        { sound: KICK, seconds: 0.25, plays: kicks },
+        { sound: pluck(0.4), seconds: 0.22, plays: n => n % 4 === 2 },
+      ]),
+    )!
+    const { wrong } = against(
+      stepsWhere(44, kicks).map(n => 0.3 + (n * 15) / 126),
+      times(found),
+    )
+    expect(found.stretches).toBeUndefined()
+    expect(wrong).toBe(0)
+  })
 })

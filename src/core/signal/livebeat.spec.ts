@@ -44,6 +44,25 @@ describe('the bar a kick has been playing', () => {
     expect(beat.kick.flatMap((on, n) => (on ? [n] : []))).toEqual(FOUR)
   })
 
+  it('expects a swung kick where it plays', async () => {
+    const swung = { ...score([0, 3]), swing: [0, 0, 0, -0.04] }
+    const beat = liveBeat(() => Promise.resolve(swung))
+    await listen(beat, 0, 16)
+    expect(beat.due(16 + 3 * STEP - 0.06)).toBe('unknown')
+    expect(beat.due(16 + 3 * STEP - 0.03)).toBe('due')
+  })
+
+  it('goes on with the last beat of a sound that changed', async () => {
+    const song = {
+      ...score(FOUR),
+      stretches: [{ from: 6, to: 20, score: score([2, 6, 10, 14]) }],
+    }
+    const beat = liveBeat(() => Promise.resolve(song))
+    await listen(beat, 0, 16)
+    expect(beat.due(16.02)).toBe('unknown')
+    expect(beat.due(16.02 + 2 * STEP)).toBe('due')
+  })
+
   it('is nothing in a break', () => {
     expect(beatOf(score([]), 0, 16)).toBeNull()
   })

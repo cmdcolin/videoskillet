@@ -78,7 +78,7 @@ export function useAudio(
   useEffect(() => engine?.audioState.learnBeat(hearSound), [engine])
 
   // A song with a steady beat plays the picture from its score, which takes a
-  // few seconds to work out. Until then, and for any other sound, the engine's
+  // few seconds or more to work out. Until then, and for any other sound, the engine's
   // detector follows it.
   const [score, setScore] = useState<Score | null>(null)
   useEffect(() => {

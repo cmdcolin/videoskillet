@@ -12,6 +12,14 @@ export const BAR = 16
 // it.
 export const NOTE_TOP = 15
 
+// A part of a song with its own tempo, or its own place for the beat, and its
+// score, whose start is counted from the start of the whole song.
+interface Stretch<T> {
+  from: number
+  to: number
+  score: T
+}
+
 // Where a loop's kick, its backbeat and its hats fall, in sixteenths from the
 // start of the loop, and the note its acid line starts on each step. The loop
 // is rendered from its score and the picture is played from it too, so a pin
@@ -19,6 +27,11 @@ export const NOTE_TOP = 15
 // kick: the clap or the snare, or the offbeat hat in a loop with neither. A
 // note is in semitones above the line's root, and a step with no note is null.
 export interface Score {
+  // The parts that keep a beat of their own.
+  stretches?: readonly Stretch<Score>[]
+  // How many seconds after its even place each of the beat's four sixteenths
+  // plays, or before it when under 0.
+  swing?: readonly number[]
   stepSeconds: number
   // Seconds from the start of the sound to its first sixteenth. The lab's
   // own loops start on it; a song usually starts a little before.
@@ -38,6 +51,8 @@ export interface SongScore {
   bpm: number
   start?: number
   steps: number
+  swing?: readonly number[]
+  stretches?: readonly Stretch<SongScore>[]
   kick: readonly number[]
   backbeat?: readonly number[]
   hat?: readonly number[]
@@ -67,6 +82,8 @@ export const songScore = (song: SongScore): Score => {
     stepSeconds: 60 / bpm / 4,
     start: song.start ?? 0,
     steps,
+    swing: song.swing,
+    stretches: song.stretches?.map(s => ({ ...s, score: songScore(s.score) })),
     kick: inSong('kick', steps, song.kick),
     backbeat: backbeat.length > 0 ? backbeat : hat.filter(n => n % 4 === 2),
     hat,
@@ -89,10 +106,23 @@ const PHRASE_STEPS = 32
 // while comes back on the beat and leaves the steps it missed unplayed.
 const MOST_STEPS = 4
 
+// The score a song plays from at a moment: a stretch's own, or the song's.
+export const scoreAt = <T extends { stretches?: readonly Stretch<T>[] }>(
+  score: T,
+  seconds: number,
+): T =>
+  score.stretches?.find(s => seconds >= s.from && seconds < s.to)?.score ??
+  score
+
 // The step of a score a sound has reached, or null before its first.
 export const stepAt = (score: Score, seconds: number): number | null => {
-  const at = (seconds - (score.start ?? 0)) / score.stepSeconds
-  return at < 0 ? null : Math.floor(at) % score.steps
+  const into = seconds - (score.start ?? 0)
+  const starts = (s: number) =>
+    s * score.stepSeconds + (score.swing?.[(s + 4) % 4] ?? 0)
+  const even = Math.floor(into / score.stepSeconds)
+  const step =
+    into >= starts(even + 1) ? even + 1 : into < starts(even) ? even - 1 : even
+  return step < 0 ? null : step % score.steps
 }
 
 // Plays the picture from a score. Each call reads how far the sound has got,
@@ -104,7 +134,15 @@ export const scorePlayer = (
   hear: (voice: Voice) => void = () => {},
 ) => {
   let last = -1
-  return (score: Score, seconds: number) => {
+  let song: Score | null = null
+  let part: Score | null = null
+  return (now: Score, seconds: number) => {
+    const score = scoreAt(now, seconds)
+    // The steps of one part say nothing about another's. A loop that is edited
+    // as it plays is a new score too, and carries on from its step.
+    if (now === song && score !== part) last = -1
+    song = now
+    part = score
     audio.holdDetector()
     const step = stepAt(score, seconds)
     if (step === null) return
