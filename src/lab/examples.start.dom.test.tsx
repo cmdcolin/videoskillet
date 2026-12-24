@@ -68,6 +68,13 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `look(LINKS[${i}])`,
     },
   },
+  torn: {
+    opens: 'TEARS[0]',
+    choices: {
+      names: 'TEARS.map(t => t.name)',
+      state: i => `TEARS[${i}]`,
+    },
+  },
   enhancer: {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
     choices: {

@@ -20,6 +20,8 @@ const STORIES = [
   'joystick',
   'camera',
   'pinmatrix',
+  'vhs',
+  'torn',
   'dirtymixer',
   'chromakey',
   'audioglitch',

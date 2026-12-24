@@ -14,6 +14,7 @@ import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
 import { ScramblerPanel } from './scrambler'
 import { SlantrollPanel } from './slantroll'
+import { TornPanel } from './torn'
 import { VhsPanel } from './vhs'
 
 import type { Story } from '../story'
@@ -143,6 +144,21 @@ export const STORIES: readonly Story[] = [
     name: 'VHS deck',
     group: 'Studio equipment',
     Panel: VhsPanel,
+  },
+  {
+    id: 'torn',
+    owns: [
+      'misfire*',
+      'relock*',
+      'cfb*',
+      'agc',
+      'chromaGain',
+      'crtSat',
+      'noiseIre',
+    ],
+    name: 'Torn picture',
+    group: 'Studio equipment',
+    Panel: TornPanel,
   },
   {
     id: 'dirtymixer',

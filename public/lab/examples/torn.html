@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Torn picture · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Torn picture</h1>
+    <canvas id="screen"></canvas>
+    <div id="tears" class="row"></div>
+    <div class="row">
+      <button id="all" type="button">Tear it all</button>
+    </div>
+    <div class="controls">
+      <label for="level">Tears above</label>
+      <input id="level" type="range" min="36" max="100" step="1" />
+      <output id="levelOut"></output>
+      <span></span>
+      <label for="pull">Slides to the outline</label>
+      <input id="pull" type="range" min="0" max="1" step="0.01" />
+      <output id="pullOut"></output>
+      <span></span>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      // A tape deck patches a dropout by playing the last good line. Here its
+      // detector fires on anything brighter than `misfireLevelIre`. `relockPull`
+      // is a timebase corrector that takes the subject's edge for sync, so each
+      // line slides over to start from the outline.
+      const TEARS = [
+        {
+          name: 'torn to the outline',
+          controls: {
+            misfireMode: 1,
+            misfireLevelIre: 60,
+            relockPull: 0.5,
+            misfireNoiseIre: 20,
+            noiseIre: 4,
+            chromaGain: 1.6,
+            crtSat: 1.3,
+          },
+        },
+        {
+          name: 'flowing grain',
+          controls: {
+            misfireMode: 1,
+            misfireLevelIre: 55,
+            relockPull: 0,
+            noiseIre: 3,
+            chromaGain: 1.8,
+            crtSat: 1.3,
+          },
+        },
+        {
+          // The deck sits inside a mixer loop that comes back inverted and 24
+          // lines lower on every lap.
+          name: 'torn paper',
+          controls: {
+            misfireMode: 1,
+            misfireLevelIre: 60,
+            relockPull: 0,
+            cfbMix: 0.9,
+            cfbGain: -1.05,
+            cfbLines: 24,
+            cfbKey: 0.7,
+            cfbDelayUs: 0.279,
+            cfbGenlock: 1,
+            noiseIre: 2,
+            agc: 1,
+            chromaGain: 1.8,
+            crtSat: 1.4,
+          },
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const level = document.getElementById('level')
+      const pull = document.getElementById('pull')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+
+      const read = () => {
+        document.getElementById('levelOut').textContent = `${level.value} IRE`
+        document.getElementById('pullOut').textContent = pull.value
+      }
+      const steer = () => {
+        engine.applyControls({
+          misfireLevelIre: Number(level.value),
+          relockPull: Number(pull.value),
+        })
+        read()
+      }
+      level.addEventListener('input', steer)
+      pull.addEventListener('input', steer)
+
+      const buttons = TEARS.map(tear => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = tear.name
+        button.addEventListener('click', () => choose(tear))
+        document.getElementById('tears').append(button)
+        return button
+      })
+      const choose = tear => {
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(TEARS[i] === tear)),
+        )
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...tear.controls })
+        level.value = tear.controls.misfireLevelIre
+        pull.value = tear.controls.relockPull
+        read()
+      }
+      choose(TEARS[0])
+
+      // The button holds its fault while it is down and springs back after.
+      const all = document.getElementById('all')
+      let release = null
+      all.addEventListener('pointerdown', () => {
+        release = engine.startFault({
+          peak: { misfireLevelIre: 42, relockPull: 1, misfireWanderUs: 9 },
+          frames: 12,
+          cut: 0.5,
+          held: true,
+          onCut: () => {},
+        })
+      })
+      const end = () => {
+        release?.()
+        release = null
+      }
+      all.addEventListener('pointerup', end)
+      all.addEventListener('pointercancel', end)
+    </script>
+  </body>
+</html>

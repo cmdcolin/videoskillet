@@ -118,6 +118,9 @@ const CASES = [
   ...['mistuned', 'drifting', 'loop'].map(
     slug => ['dish', `&dish=${slug}`] as const,
   ),
+  ...['outline', 'grain', 'paper'].map(
+    slug => ['torn', `&tear=${slug}`] as const,
+  ),
   ['camera', ''],
   ['pinchfont', '&fill=loop'],
   ['pinmatrix', ''],
