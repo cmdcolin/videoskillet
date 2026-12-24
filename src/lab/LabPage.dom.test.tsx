@@ -570,3 +570,48 @@ describe('a session link whose panel and board disagree', () => {
     expect(lead('colour trails')).toBe('true')
   })
 })
+
+describe('full screen', () => {
+  const fill = (el: Element | null) =>
+    act(() => {
+      Object.defineProperty(document, 'fullscreenElement', {
+        configurable: true,
+        value: el,
+      })
+      document.dispatchEvent(new Event('fullscreenchange'))
+    })
+  const allow = (value: boolean) =>
+    Object.defineProperty(document, 'fullscreenEnabled', {
+      configurable: true,
+      value,
+    })
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'fullscreenElement')
+    Reflect.deleteProperty(document, 'fullscreenEnabled')
+  })
+
+  test('drops the cabinet, keeps the controls and lists the experiments', () => {
+    allow(true)
+    location.hash = '#story=torn'
+    render(<LabPage />)
+    fill(screen.getByRole('main'))
+    expect(document.querySelector('[data-set="none"]')).not.toBeNull()
+    expect(screen.getByRole('slider', { name: 'Tear' })).toBeDefined()
+    fireEvent.click(
+      within(screen.getByRole('main')).getByRole('button', {
+        name: /VHS deck/,
+        hidden: true,
+      }),
+    )
+    expect(location.hash).toContain('story=vhs')
+    fill(null)
+    expect(document.querySelector('[data-set="none"]')).toBeNull()
+  })
+
+  test('is not offered where the browser cannot fill the display', () => {
+    allow(false)
+    render(<LabPage />)
+    expect(screen.queryByRole('button', { name: 'Full screen' })).toBeNull()
+  })
+})

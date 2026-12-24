@@ -64,6 +64,7 @@ import { useMallet } from './stories/mallet'
 import { Credit, PhotoCredits } from './stories/photoCredits'
 import { resolveStory } from './storyAliases'
 import { TvSet } from './TvSet'
+import { useFullScreen } from './useFullScreen'
 import { useHashState } from './useHashState'
 import { useLabEngine } from './useLabEngine'
 import { watcherOn } from './watch'
@@ -216,6 +217,8 @@ const codeOpenAtStart = () => {
 
 export function LabPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const mainRef = useRef<HTMLElement>(null)
+  const screen = useFullScreen(mainRef)
   const { engine, fatal, rebuilding, showPicture } = useLabEngine(canvasRef)
   const [storyId, setStoryId] = useState(storyFromHash)
   const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
@@ -289,9 +292,10 @@ export function LabPage() {
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       const chord = e.metaKey || e.ctrlKey || e.altKey
-      if (!typing && !chord && e.key.toLowerCase() === 'w') {
-        mallet.swing()
-      }
+      if (typing || chord) return
+      const key = e.key.toLowerCase()
+      if (key === 'w') mallet.swing()
+      else if (key === 'f' && !e.repeat && screen.can) screen.flip()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -490,6 +494,19 @@ export function LabPage() {
           ],
     },
   ]
+  const goTo = (id: string) => {
+    flushParams()
+    if (id !== story.id) location.hash = storyHash(id)
+  }
+  // Full screen leaves the sidebar out, so the title becomes its menu.
+  const storyBands: SetBand[] = GROUPS.map(group => ({
+    head: group,
+    choices: STORIES.filter(s => s.group === group).map(s => ({
+      label: s.name,
+      chosen: s.id === story.id,
+      pick: () => goTo(s.id),
+    })),
+  }))
   const drumsDo = (act: (drums: Drums) => void) => () => {
     if (drumsRef.current !== null) act(drumsRef.current)
   }
@@ -740,9 +757,7 @@ export function LabPage() {
                           aria-current={s.id === story.id ? 'page' : undefined}
                           onClick={e => {
                             e.preventDefault()
-                            flushParams()
-                            if (s.id !== story.id)
-                              location.hash = storyHash(s.id)
+                            goTo(s.id)
                             setMenu(false)
                           }}
                         >
@@ -755,10 +770,24 @@ export function LabPage() {
               ))}
             </div>
           </nav>
-          <main id="experiment" className={styles.main} tabIndex={-1}>
+          <main
+            ref={mainRef}
+            id="experiment"
+            className={styles.main}
+            tabIndex={-1}
+          >
             <header className={styles.storyHead}>
-              <h1>{story.name}</h1>
+              {screen.filled ? null : <h1>{story.name}</h1>}
               <OnTheSet>
+                {screen.filled ? (
+                  <SetMenu
+                    tag="Lab"
+                    name={story.name}
+                    off={false}
+                    disabled={false}
+                    bands={storyBands}
+                  />
+                ) : null}
                 <SetMenu
                   tag="A"
                   name={loading ? `${pictureName}…` : pictureName}
@@ -815,7 +844,19 @@ export function LabPage() {
                   }}
                 />
               </OnTheSet>
-              <CodeToggle open={code} onToggle={toggleCode} />
+              {screen.can ? (
+                <Button
+                  type="button"
+                  aria-keyshortcuts="F"
+                  title={`${screen.filled ? 'Leave full screen' : 'Full screen'} (F)`}
+                  onClick={screen.flip}
+                >
+                  {screen.filled ? 'Leave full screen' : 'Full screen'}
+                </Button>
+              ) : null}
+              {screen.filled ? null : (
+                <CodeToggle open={code} onToggle={toggleCode} />
+              )}
             </header>
             <div
               className={styles.body}
@@ -830,6 +871,7 @@ export function LabPage() {
               }}
             >
               <TvSet
+                bare={screen.filled}
                 antenna={
                   story.aerial === true ? { ears, onEars: setEars } : undefined
                 }

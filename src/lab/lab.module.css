@@ -269,7 +269,7 @@
 
 /* The mallet rests on the cabinet, so a set without ears keeps the room above
    it that the ears would take, and the window budget counts that room. */
-.main:has(.mallet):not(:has(.ears)) {
+.main:has(.mallet):not(:has(.ears)):not(:has([data-set='none'])) {
   --set-w: calc((100svh - 11rem) / 1.03);
 }
 
@@ -287,6 +287,29 @@
 }
 
 .set[data-set='none'] .perch {
+  display: none;
+}
+
+/* In full screen the picture fills the height, with the set's menus over it and
+   the experiment's controls beside it. */
+.lab .main:fullscreen {
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: 0;
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+.lab .main:fullscreen:has([data-set='none']) {
+  --set-w: calc((100svh - 5rem) * 4 / 3);
+}
+
+/* The rabbit ears are a control, so they keep their place above the picture. */
+.lab .main:fullscreen:has([data-set='none'] .ears) {
+  --set-w: calc((100svh - 5rem) / 0.95);
+}
+
+.main:fullscreen .set > .credit {
   display: none;
 }
 
@@ -611,6 +634,11 @@
       minmax(20rem, max(20rem, var(--set-w)))
       minmax(18rem, 30rem);
     align-items: start;
+  }
+
+  /* The picture takes its full size first, and the controls what is left. */
+  .main:fullscreen .body {
+    grid-template-columns: minmax(20rem, var(--set-w)) minmax(24rem, 1fr);
   }
 
   .body > .set {

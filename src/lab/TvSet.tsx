@@ -138,6 +138,8 @@ function Antenna({
 }
 
 interface TvSetProps {
+  // Shows the picture with no cabinet, whichever one the reader chose.
+  bare: boolean
   antenna?: { ears: Ears; onEars: (ears: Ears) => void }
   power?: { on: boolean; onPower: () => void }
   onPerch: (perch: HTMLElement | null) => void
@@ -176,13 +178,15 @@ const startingSet = (): SetName => {
 }
 
 export function TvSet({
+  bare,
   antenna,
   power,
   onPerch,
   appHref,
   children,
 }: TvSetProps) {
-  const [set, setSet] = useState(startingSet)
+  const [chosen, setSet] = useState(startingSet)
+  const set = bare ? 'none' : chosen
   const credit = set === 'none' ? null : CREDITS[set]
   useEffect(() => {
     const onHash = () => setSet(startingSet())
