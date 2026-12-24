@@ -8,6 +8,7 @@ import { numberCodec, pointCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { wear, wobble, WORN_TAPE } from '../looks'
 import { holds, useReopened } from '../reopened'
+import { typing } from '../typing'
 import { useHashState } from '../useHashState'
 import { BOARD, CircuitBoard, Paperclip, PINS } from './CircuitBoard'
 
@@ -111,11 +112,6 @@ const onBoard = (engine: Engine): PadPoint => {
   const { clipHz, clipPoint } = engine.getControls()
   return clipHz !== 0 ? onPin(clamp(clipPoint, 0, PINS.length - 1)) : ASIDE
 }
-
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLTextAreaElement ||
-  target instanceof HTMLSelectElement
 
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-NUDGE, 0],

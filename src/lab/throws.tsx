@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import styles from './lab.module.css'
+import { typing } from './typing'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
@@ -20,11 +21,6 @@ export interface Throw {
 export const BEAT_MS = 220
 
 const noCut = () => {}
-
-const typing = (target: EventTarget | null) =>
-  target instanceof HTMLInputElement ||
-  target instanceof HTMLTextAreaElement ||
-  target instanceof HTMLSelectElement
 
 function useThrows(engine: Engine, throws: readonly Throw[]) {
   const [held, setHeld] = useState<string | null>(null)
