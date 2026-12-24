@@ -61,14 +61,16 @@
     <div class="row">
       <button id="knock" type="button">Knock the dish</button>
       <button id="sync" type="button">Lose the sync</button>
+      <button id="cloud" type="button">Cloud it over</button>
+      <button id="film" type="button">Film the set</button>
     </div>
     <div class="controls">
       <label for="tuning">Tuning</label>
-      <input id="tuning" type="range" min="-6" max="6" step="0.05" />
+      <input id="tuning" type="range" min="-4.5" max="4.5" step="0.05" />
       <output id="tuningOut"></output>
       <span></span>
       <label for="noise">Noise</label>
-      <input id="noise" type="range" min="0" max="1.5" step="0.01" />
+      <input id="noise" type="range" min="0" max="0.9" step="0.01" />
       <output id="noiseOut"></output>
       <span></span>
     </div>
@@ -89,32 +91,33 @@
         source,
         rateHz,
         depth,
-        min: -6,
-        max: 6,
+        min: -4.5,
+        max: 4.5,
       })
 
       // Once the engine has some audio to listen to, each kick knocks the
       // receiver further off the satellite.
       const KICKED = pushed(1, 'hit', 1, 0.14)
 
+      // The set's supply sags under the torn highlights and drags the lines
+      // sideways.
+      const SAGGING_SET = {
+        hHold: 0.25,
+        hvRing: 0.6,
+        hvSagUs: 5,
+        abl: 0.6,
+        agc: 0.6,
+      }
+
       const LINKS = [
         {
-          // The set's supply sags under the torn highlights and drags the
-          // lines sideways.
           name: 'mistuned dish',
-          patch: {
-            dishOffMHz: 3,
-            hHold: 0.25,
-            hvRing: 0.6,
-            hvSagUs: 5,
-            abl: 0.6,
-            agc: 0.6,
-          },
+          patch: { dishOffMHz: 3.8, ...SAGGING_SET },
           mod: [KICKED],
         },
         {
           name: 'drifting satellite',
-          patch: { dishOffMHz: 0 },
+          patch: { dishOffMHz: -3, ...SAGGING_SET },
           mod: [KICKED, pushed(2, 'lorenz', 1.2, 0.5)],
         },
         {
@@ -122,18 +125,19 @@
           // round again and fill with colour.
           name: 'dish in the loop',
           patch: {
-            dishOffMHz: 2.4,
+            dishOffMHz: 3.8,
+            ...SAGGING_SET,
             fbMix: 0.75,
-            fbGain: 1.03,
-            fbZoom: 1.01,
-            fbRotateDeg: 0.4,
+            fbGain: 1.05,
+            fbZoom: 1.02,
+            fbRotateDeg: 3,
           },
           mod: [KICKED],
         },
       ]
 
       const look = ({ patch, mod }) => ({
-        controls: { dishOn: 1, dishSnow: 0.22, ...patch },
+        controls: { dishOn: 1, dishSnow: 0.3, ...patch },
         mod,
       })
 
@@ -201,13 +205,13 @@
       choose(LINKS[0])
 
       // Each button holds its fault while it is down and springs back after.
-      const whileHeld = (id, peak) => {
+      const whileHeld = (id, peak, frames = 16) => {
         const button = document.getElementById(id)
         let release = null
         button.addEventListener('pointerdown', () => {
           release = engine.startFault({
             peak,
-            frames: 16,
+            frames,
             cut: 0.5,
             held: true,
             onCut: () => {},
@@ -220,8 +224,14 @@
         button.addEventListener('pointerup', end)
         button.addEventListener('pointercancel', end)
       }
-      whileHeld('knock', { dishOffMHz: 5.5 })
-      whileHeld('sync', { dishOffMHz: -4.5 })
+      whileHeld('knock', { dishOffMHz: 4.5 })
+      whileHeld('sync', { dishOffMHz: -4.2 })
+      whileHeld('cloud', { dishSnow: 0.9 })
+      whileHeld(
+        'film',
+        { fbMix: 0.82, fbGain: 1.1, fbZoom: 1.05, fbRotateDeg: 9 },
+        30,
+      )
     </script>
   </body>
 </html>

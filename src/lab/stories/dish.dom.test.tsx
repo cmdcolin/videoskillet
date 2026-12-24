@@ -21,7 +21,7 @@ const open = (hash = '#story=dish') => {
 describe('the satellite dish', () => {
   test('opens tuned off the satellite, with the kick on the tuning', () => {
     const { engine } = open()
-    expect(engine.getControls()).toMatchObject({ dishOn: 1, dishOffMHz: 3 })
+    expect(engine.getControls()).toMatchObject({ dishOn: 1, dishOffMHz: 3.8 })
     expect(engine.getModSlots()).toMatchObject([
       { target: 'dishOffMHz', source: 'hit' },
     ])
@@ -31,8 +31,8 @@ describe('the satellite dish', () => {
     const { engine, pad } = open()
     fireEvent.keyDown(pad, { key: 'ArrowLeft' })
     fireEvent.keyDown(pad, { key: 'ArrowUp' })
-    expect(engine.getControls().dishOffMHz).toBeCloseTo(2.95)
-    expect(engine.getControls().dishSnow).toBeCloseTo(0.23)
+    expect(engine.getControls().dishOffMHz).toBeCloseTo(3.75)
+    expect(engine.getControls().dishSnow).toBeCloseTo(0.31)
   })
 
   test('a link opens on the tuning it was shared with', () => {
@@ -47,7 +47,7 @@ describe('the satellite dish', () => {
     const { engine, pad } = open('#story=dish&dish=loop')
     fireEvent.keyDown(pad, { key: 'ArrowLeft' })
     fireEvent.click(screen.getByRole('radio', { name: 'drifting satellite' }))
-    expect(engine.getControls()).toMatchObject({ dishOffMHz: 0, fbMix: 0 })
+    expect(engine.getControls()).toMatchObject({ dishOffMHz: -3, fbMix: 0 })
   })
 
   test.each([
@@ -58,6 +58,6 @@ describe('the satellite dish', () => {
     fireEvent.keyDown(window, { key })
     const plan = engine.startFault.mock.lastCall?.[0]
     expect(plan).toMatchObject({ held: true })
-    expect(plan!.peak.dishOffMHz! * side).toBeGreaterThan(4)
+    expect(plan!.peak.dishOffMHz! * side).toBeGreaterThanOrEqual(4)
   })
 })

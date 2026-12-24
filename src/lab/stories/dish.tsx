@@ -22,8 +22,8 @@ const TUNING: PadAxis = {
   key: 'dishOffMHz',
   low: 'eats shadows',
   high: 'eats highlights',
-  min: -6,
-  max: 6,
+  min: -4.5,
+  max: 4.5,
   step: 0.05,
 }
 
@@ -32,13 +32,13 @@ const NOISE: PadAxis = {
   low: 'strong satellite',
   high: 'weak satellite',
   min: 0,
-  max: 1.5,
+  max: 0.9,
   step: 0.01,
 }
 
 // While sound is playing, a kick knocks the receiver further off the satellite,
 // so more of the bright picture tears out and comes back before the next one.
-const KICKED = wobble(1, 'dishOffMHz', 'hit', 1, 0.14, [-6, 6])
+const KICKED = wobble(1, 'dishOffMHz', 'hit', 1, 0.14, [-4.5, 4.5])
 
 // The set's supply sags under the torn highlights and drags the lines sideways.
 const SAGGING_SET = {
@@ -60,16 +60,16 @@ const LINKS: readonly {
   {
     slug: 'mistuned',
     name: 'mistuned dish',
-    home: { x: 3, y: 0.22 },
+    home: { x: 3.8, y: 0.3 },
     look: { patch: { dishOn: 1, ...SAGGING_SET }, mod: [KICKED] },
   },
   {
     slug: 'drifting',
     name: 'drifting satellite',
-    home: { x: 0, y: 0.22 },
+    home: { x: -3, y: 0.3 },
     look: {
-      patch: { dishOn: 1 },
-      mod: [KICKED, wobble(2, 'dishOffMHz', 'lorenz', 1.2, 0.5, [-6, 6])],
+      patch: { dishOn: 1, ...SAGGING_SET },
+      mod: [KICKED, wobble(2, 'dishOffMHz', 'lorenz', 1.2, 0.5, [-4.5, 4.5])],
     },
   },
   {
@@ -77,14 +77,15 @@ const LINKS: readonly {
     // again and fill with colour.
     slug: 'loop',
     name: 'dish in the loop',
-    home: { x: 2.4, y: 0.22 },
+    home: { x: 3.8, y: 0.3 },
     look: {
       patch: {
         dishOn: 1,
+        ...SAGGING_SET,
         fbMix: 0.75,
-        fbGain: 1.03,
-        fbZoom: 1.01,
-        fbRotateDeg: 0.4,
+        fbGain: 1.05,
+        fbZoom: 1.02,
+        fbRotateDeg: 3,
       },
       mod: [KICKED],
     },
@@ -95,14 +96,27 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Knock the dish',
     key: 'a',
-    peak: { dishOffMHz: 5.5 },
+    peak: { dishOffMHz: 4.5 },
     frames: 16,
   },
   {
     name: 'Lose the sync',
     key: 's',
-    peak: { dishOffMHz: -4.5 },
+    peak: { dishOffMHz: -4.2 },
     frames: 16,
+  },
+  {
+    name: 'Cloud it over',
+    key: 'd',
+    peak: { dishSnow: 0.9 },
+    frames: 16,
+  },
+  {
+    // A camera on the set joins the loop and turns as it films.
+    name: 'Film the set',
+    key: 'f',
+    peak: { fbMix: 0.82, fbGain: 1.1, fbZoom: 1.05, fbRotateDeg: 9 },
+    frames: 30,
   },
 ]
 
@@ -119,7 +133,7 @@ const onPad = ({ dishOffMHz, dishSnow }: Controls) => ({
 })
 
 const knocked = () => ({
-  dishOffMHz: either() * between(4, 6),
+  dishOffMHz: either() * between(3.6, 4.5),
   dishSnow: 0.8,
 })
 
