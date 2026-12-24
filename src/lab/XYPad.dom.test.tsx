@@ -179,3 +179,37 @@ test('Reset pad stops a recorded move and puts the puck home', () => {
   for (const f of frames.splice(0)) f(0)
   expect(last).toBe(START)
 })
+
+test('a pad put out stops its recorded move', () => {
+  const frames: FrameRequestCallback[] = []
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(f => {
+    frames.push(f)
+    return frames.length
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+    frames.length = 0
+  })
+  const pad = (lit: boolean) => (
+    <XYPad
+      label="Tape"
+      title="tape"
+      lit={lit}
+      x={X}
+      y={Y}
+      at={START}
+      onMove={() => {}}
+    />
+  )
+  const view = render(pad(true))
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Record a move on the Tape' }),
+  )
+  const slider = screen.getByRole('slider', { name: 'Tape' })
+  fireEvent.keyDown(slider, { key: 'ArrowRight' })
+  fireEvent.keyDown(slider, { key: 'ArrowUp' })
+  view.rerender(pad(false))
+  expect(
+    screen.getByRole('button', { name: 'Record a move on the Tape' }),
+  ).toBeTruthy()
+  expect(frames).toHaveLength(0)
+})

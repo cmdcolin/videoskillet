@@ -106,7 +106,7 @@ describe('the audio story', () => {
 
   test('a regulated supply takes the kick out of the scan circuits', () => {
     vi.useFakeTimers()
-    location.hash = '#story=audioglitch'
+    location.hash = '#story=audioglitch&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getModSlots().map(m => m.target)).toContain('audioLoad')
@@ -125,7 +125,7 @@ describe('the audio story', () => {
   })
 
   test('starts with the supply regulated when the address says so', () => {
-    location.hash = '#story=audioglitch&fix=1'
+    location.hash = '#story=audioglitch&fix=1&more=1'
     const engine = fakeEngine()
     render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().audioSagUs).toBe(0)
@@ -133,7 +133,7 @@ describe('the audio story', () => {
   })
 
   test('plays the reader\u2019s own file through the same lead, and pauses it', () => {
-    location.hash = '#story=audioglitch'
+    location.hash = '#story=audioglitch&more=1'
     const engine = fakeEngine()
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
     const view = render(<WithDrums engine={engine} />)
@@ -204,7 +204,7 @@ describe('the rows of patches', () => {
       .map(radio => radio.textContent)
 
   test('put the whole set first and every patch under its part of the path', () => {
-    location.hash = '#story=audioglitch'
+    location.hash = '#story=audioglitch&more=1'
     const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
     expect(rows(view)[0]?.names).toEqual(['whole set'])
     expect(rows(view).map(row => row.label)).toEqual([
@@ -217,7 +217,7 @@ describe('the rows of patches', () => {
   })
 
   test('have one patch chosen between them', () => {
-    location.hash = '#story=audioglitch'
+    location.hash = '#story=audioglitch&more=1'
     const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
     expect(checked(view)).toEqual(['power supply'])
     fireEvent.click(view.getByRole('radio', { name: 'sticky tape' }))
@@ -227,9 +227,56 @@ describe('the rows of patches', () => {
   })
 })
 
+describe('the joysticks out front', () => {
+  const joysticks = (view: ReturnType<typeof render>) =>
+    view
+      .getAllByRole('slider')
+      .filter(pad => pad.getAttribute('aria-roledescription') === 'pad')
+      .map(pad => [pad.getAttribute('aria-label'), pad.dataset.lit])
+
+  test('three show, with the rest of the patches folded away', () => {
+    location.hash = '#story=audioglitch'
+    const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
+    expect(joysticks(view)).toEqual([
+      ['power supply patch', 'true'],
+      ['audio mixer patch', 'false'],
+      ['loose tape patch', 'false'],
+    ])
+    expect(view.queryByRole('radio')).toBeNull()
+  })
+
+  test('grabbing one puts its patch on where the hand moved it', () => {
+    location.hash = '#story=audioglitch'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    const mixer = view.getByRole('slider', { name: 'audio mixer patch' })
+    const before = mixer.getAttribute('aria-valuetext')
+    fireEvent.keyDown(mixer, { key: 'ArrowRight', shiftKey: true })
+    expect(location.hash).toContain('patch=mixer')
+    expect(engine.getControls().deskOn).toBe(1)
+    expect(mixer.dataset.lit).toBe('true')
+    expect(mixer.getAttribute('aria-valuetext')).not.toBe(before)
+  })
+
+  test('a patch picked by name adds its joystick, and only its own', () => {
+    location.hash = '#story=audioglitch'
+    const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
+    fireEvent.click(view.getByRole('button', { name: 'More patches' }))
+    fireEvent.click(view.getByRole('radio', { name: 'deflection' }))
+    fireEvent.click(view.getByRole('radio', { name: 'colour loop' }))
+    fireEvent.click(view.getByRole('button', { name: 'Fewer patches' }))
+    expect(joysticks(view)).toEqual([
+      ['power supply patch', 'false'],
+      ['audio mixer patch', 'false'],
+      ['loose tape patch', 'false'],
+      ['colour loop patch', 'true'],
+    ])
+  })
+})
+
 describe('the pad', () => {
   test('turns the amplifier draw across and the roll up on the supply', () => {
-    location.hash = '#story=audioglitch'
+    location.hash = '#story=audioglitch&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const pad = view.getByRole('slider', { name: 'power supply patch' })
@@ -245,7 +292,7 @@ describe('the pad', () => {
   })
 
   test('sets how hard the kick reaches the loop gain on the colour loop', () => {
-    location.hash = '#story=audioglitch&patch=loop'
+    location.hash = '#story=audioglitch&patch=loop&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kick = () => engine.getModSlots().find(m => m.source === 'hit')
@@ -258,7 +305,7 @@ describe('the pad', () => {
   })
 
   test('sets how far the kick pulls the height down on the picture height', () => {
-    location.hash = '#story=audioglitch&patch=height'
+    location.hash = '#story=audioglitch&patch=height&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kick = () => engine.getModSlots().find(m => m.target === 'vSize')
@@ -271,7 +318,7 @@ describe('the pad', () => {
   })
 
   test('points a camera at the monitor on the camera loop', () => {
-    location.hash = '#story=audioglitch&patch=camera'
+    location.hash = '#story=audioglitch&patch=camera&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().fbMix).toBeGreaterThan(0)
@@ -284,7 +331,7 @@ describe('the pad', () => {
   })
 
   test('sets how hard the kick floods the screen and the bass on the audio mixer', () => {
-    location.hash = '#story=audioglitch&patch=mixer&pad=0.2,6'
+    location.hash = '#story=audioglitch&patch=mixer&pad=0.2,6&more=1'
     const engine = fakeEngine()
     render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls()).toMatchObject({ deskOn: 1, deskBassDb: 6 })
@@ -298,7 +345,7 @@ describe('the pad', () => {
   })
 
   test('throws a burst on the kick, and rests between', () => {
-    location.hash = '#story=audioglitch&patch=burst'
+    location.hash = '#story=audioglitch&patch=burst&more=1'
     const engine = fakeEngine()
     render(<AudioglitchPanel {...storyProps(engine)} />)
     const kicked = () => engine.getModSlots().map(m => [m.target, m.source])
@@ -307,7 +354,7 @@ describe('the pad', () => {
   })
 
   test('knocks the satellite receiver either way on the kick', () => {
-    location.hash = '#story=audioglitch&patch=satellite'
+    location.hash = '#story=audioglitch&patch=satellite&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kick = () => engine.getModSlots().find(m => m.source === 'hit')
@@ -322,7 +369,7 @@ describe('the pad', () => {
   })
 
   test('puts a station on an empty deck B for the A/B switch', () => {
-    location.hash = '#story=audioglitch&patch=burst'
+    location.hash = '#story=audioglitch&patch=burst&more=1'
     const engine = fakeEngine()
     const set = vi.fn()
     const deck = { spec: null, set, video: null, cutout: 'loading' as const }
@@ -339,7 +386,7 @@ describe('the pad', () => {
   })
 
   test('leaves deck B alone when it already holds a picture', () => {
-    location.hash = '#story=audioglitch&patch=switch'
+    location.hash = '#story=audioglitch&patch=switch&more=1'
     const set = vi.fn()
     const spec = { kind: 'clip' as const, clip: 0 }
     const deck = { spec, set, video: null, cutout: 'loading' as const }
@@ -352,7 +399,7 @@ describe('the pad', () => {
   })
 
   test('goes back to rest when another patch is picked', () => {
-    location.hash = '#story=audioglitch&patch=deflection&pad=0.8,0.1'
+    location.hash = '#story=audioglitch&patch=deflection&pad=0.8,0.1&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const depths = () =>
@@ -457,7 +504,7 @@ describe('the patches that answer the backbeat', () => {
   })
 
   test('rest with the tape still and the switch out of reach', () => {
-    location.hash = '#patch=tape'
+    location.hash = '#patch=tape&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls()).toMatchObject({
@@ -476,7 +523,7 @@ describe('wobble all the time', () => {
     view.getByRole('button', { name: 'Wobble all the time' })
 
   test('runs the raw sound into the picture and leaves the kick on top', () => {
-    location.hash = '#story=audioglitch&patch=deflection'
+    location.hash = '#story=audioglitch&patch=deflection&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const kicks = engine.getModSlots()
@@ -495,7 +542,7 @@ describe('wobble all the time', () => {
   })
 
   test('stays on for the next patch, and starts on when the address says so', () => {
-    location.hash = '#story=audioglitch&patch=cable&wobble=1'
+    location.hash = '#story=audioglitch&patch=cable&wobble=1&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     expect(engine.getControls().audioIre).toBe(10)
@@ -505,7 +552,7 @@ describe('wobble all the time', () => {
   })
 
   test('and the regulated supply take each other off', () => {
-    location.hash = '#story=audioglitch'
+    location.hash = '#story=audioglitch&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const fix = view.getByRole('button', { name: 'Regulated supply' })
@@ -519,7 +566,7 @@ describe('wobble all the time', () => {
   })
 
   test('writes only controls the experiment owns, on every patch', () => {
-    location.hash = '#story=audioglitch&wobble=1'
+    location.hash = '#story=audioglitch&wobble=1&more=1'
     const { owns } = STORIES.find(s => s.id === 'audioglitch')!
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
@@ -558,7 +605,7 @@ describe('the throws', () => {
   })
 
   test('D records over the sync on the loose tape, and only there', () => {
-    location.hash = '#story=audioglitch&patch=tape'
+    location.hash = '#story=audioglitch&patch=tape&more=1'
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     fireEvent.keyDown(window, { key: 'd' })
@@ -579,7 +626,7 @@ describe('the throws', () => {
   })
 
   test('moves the whole set from look to look with the song', async () => {
-    location.hash = '#patch=song'
+    location.hash = '#patch=song&more=1'
     const frames: FrameRequestCallback[] = []
     vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) =>
       frames.push(f),
@@ -592,7 +639,11 @@ describe('the throws', () => {
     const engine = fakeEngine()
     const view = render(<WithDrums engine={engine} />)
     await settle()
-    expect(view.queryByRole('slider')).toBeNull()
+    expect(view.getAllByRole('slider').map(pad => pad.dataset.lit)).toEqual([
+      'false',
+      'false',
+      'false',
+    ])
     // The lab's Song opens on two bars with no kick, and its kick comes in on
     // the third.
     const bar = SONG_SCORE.stepSeconds * 16

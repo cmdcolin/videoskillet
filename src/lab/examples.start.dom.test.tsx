@@ -279,6 +279,9 @@ describe('the standalone example for each lab story', () => {
     if (choices !== undefined)
       test(`${id} sets each choice as its story does`, async () => {
         const engine = await open(id)
+        // The audio page keeps most of its patches behind this button.
+        const more = screen.queryByRole('button', { name: 'More patches' })
+        if (more !== null) fireEvent.click(more)
         const options = names(id, choices.names)
         expect(options.length).toBeGreaterThan(1)
         for (const [i, name] of options.entries()) {

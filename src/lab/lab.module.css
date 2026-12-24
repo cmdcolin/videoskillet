@@ -1243,6 +1243,15 @@
   width: 100%;
 }
 
+.padCell .pad[data-lit='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.padCell .pad[data-lit='false'] .puck {
+  opacity: 0.5;
+}
+
 .padTitle {
   margin: 0;
   color: var(--fg);

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { ResetButton } from '../ui/LabDiagram'
 import { useGestureLoop, useLoopState } from './gestureLoop'
@@ -49,6 +49,7 @@ export function XYPad({
   at,
   home,
   title,
+  lit,
   onMove,
 }: {
   label: string
@@ -60,6 +61,9 @@ export function XYPad({
   home?: PadPoint
   // A name shown over the pad, for one that stands beside others in `Pads`.
   title?: string
+  // For pads of which one plays at a time: whether this is the one. A pad that
+  // is put out stops its recorded move, so the move cannot take the turn back.
+  lit?: boolean
   onMove: (at: PadPoint) => void
 }) {
   const [held, setHeld] = useState(false)
@@ -68,6 +72,9 @@ export function XYPad({
     onMove({ x: valueAt(x, h.x), y: valueAt(y, h.y) }),
   )
   const looping = useLoopState(loop) !== 'idle'
+  useEffect(() => {
+    if (lit === false) loop.stop()
+  }, [lit, loop])
 
   // Every move of the hand goes to the recorder as well, as a share of each
   // axis, so a recorded move plays back on whatever this pad steers next.
@@ -114,6 +121,7 @@ export function XYPad({
         aria-valuenow={at.x}
         aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
         data-touched={touched}
+        data-lit={lit}
         onPointerDown={e => {
           e.currentTarget.setPointerCapture(e.pointerId)
           setHeld(true)
