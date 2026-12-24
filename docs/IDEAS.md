@@ -1026,26 +1026,22 @@ also why this is the gate's job and not a mod slot's: a routing drives one
 
 ## Finding the kick
 
-`songear.ts` was checked on twelve songs against kicks picked out by hand and
-matched by waveform, without its own grid. It refuses one and scores eleven.
+`songear.ts` listens for the kick twice, above the bass and at the bottom, and
+keeps the kicks that fall where the sound attacks at both ends. It was checked
+on kicks picked out by hand and matched by waveform. On seven songs with a
+steady kick that were kept out of its making, it finds 97% of the kicks, up from
+82%, with 14 strikes away from a kick, down from 626.
 
-- **A bassline taken for the kick.** Two of the eleven scores start half a beat
-  out, because the beat and the kick's template both come from 40 to 180 Hz,
-  where a loud bass wins. Starting from the right beat finds only 52% and 36% of
-  their kicks, since the template is still the bass. Matching from 100 or 150 Hz
-  to 700 Hz leaves both wrong and loses kicks in songs that work today. A 120 Hz
-  high-pass ahead of `hear` fixes one of the two and takes another song from 93%
-  to 86%.
-- **The detector in a scored song's breaks.** It comes back two seconds after
-  the last scored kick (`STRUCK_HOLD`) and strikes on basslines and fills, about
-  2,400 times in 880 seconds of breaks. Holding it off while a score plays would
-  leave the picture at rest there, and would lose the kicks the score misses.
+- **Broken beats.** Of two such songs kept out, it refuses one, and in the other
+  it finds two thirds of the kicks and strikes 164 times where there is none.
+  The kick's template is built from the sounds on the beat, so a kick that
+  mostly plays between the beats may be learned from too few examples.
+- **Songs that change.** One tempo and one place for the beat have to fit the
+  whole song, so in a mix of two songs only one of them is followed.
 - **Striking live sound on the predicted beat.** `livebeat.ts` places its beats
-  within about 8 ms, but striking on every one hits 69% of the kicks and adds a
-  false strike for every three kicks. Checking the 150 to 700 Hz attack on the
-  beat, and that the last two kicks were heard, cuts that to one for every 25
-  kicks and the hits to 51%. The detector would have to play the rest without
-  striking twice, which is untested.
+  within about 6 ms, but striking on every one would hit 79% of the kicks on
+  twelve songs and add a false strike for every seven. The detector would have
+  to play the rest without striking twice, which is untested.
 
 ## Recording
 

@@ -72,9 +72,8 @@ leaving a wired output to the flash in a Firefox window. Each row is two runs of
 - A sound the detector follows still strikes about 20 ms after the attack, which
   is how long the ear needs to tell a kick. A microphone also hears the room
   with no time in hand.
-- `songear.ts` can put a song's beat in the wrong place. Against kicks found
-  separately in eleven songs, it was within 9 ms on nine and half a beat out on
-  two, where it took the bassline for the kick.
+- `songear.ts` places a kick within about 10 ms. A kick it misses is not struck,
+  because the live detector stays out for as long as a score plays.
 - A take delays the speakers' bus by the output latency less the time to the
   glass, so it lines up with the frames as they were seen.
 - Forbidden: striking from an animation frame outside `onFrame`, timing the

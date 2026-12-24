@@ -64,8 +64,9 @@ enough that you see it as you hear the kick. We allow for your speakers and your
 screen, so it works on Bluetooth headphones too. They play almost a fifth of a
 second late, and our picture used to jump before the kick reached your ears.
 
-On some songs we still mistake a loud bassline for the kick, and then the hits
-land between the beats.
+We also got much better at telling the kick from a loud bassline, and we let the
+hits rest in a break until the kick comes back. Broken beats are harder, and we
+still miss some kicks there.
 
 With the mic, a shared tab or a clip's own soundtrack, we have to hear the kick
 first, so those hits still come just after it. Play the beat in
