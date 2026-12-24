@@ -68,7 +68,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `look(LINKS[${i}])`,
     },
   },
-  paperclip: {
+  shortcircuit: {
     opens: '{ controls: START }',
   },
   torn: {

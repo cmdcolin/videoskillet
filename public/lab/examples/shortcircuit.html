@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Paperclip on the circuit board · videoskillet engine example</title>
+    <title>Short circuit · videoskillet engine example</title>
     <style>
       :root {
         color-scheme: dark;
@@ -55,14 +55,15 @@
     </style>
   </head>
   <body>
-    <h1>Paperclip on the circuit board</h1>
+    <h1>Short circuit</h1>
     <canvas id="screen"></canvas>
     <div id="pins" class="row"></div>
     <p>
-      Hold a pin to press the clip onto it. Let go and it touches at random.
+      Hold a circuit to short it to ground with a wire. Let go and the wire
+      touches at random.
     </p>
     <div class="row">
-      <button id="off" type="button">Take the clip off</button>
+      <button id="off" type="button">Take the wire off</button>
     </div>
     <p id="status"></p>
 
@@ -102,7 +103,7 @@
         crtSat: 1.35,
       }
 
-      // `clipPoint` picks the circuit the metal shorts, in this order.
+      // `clipPoint` picks the circuit the wire shorts, in this order.
       const PINS = ['sync', 'vertical', 'high voltage', 'colour']
 
       // Contacts a second, how long each lasts, and how much it scrapes.

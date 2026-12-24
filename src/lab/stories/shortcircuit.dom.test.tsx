@@ -7,8 +7,8 @@ import { hitLeft } from '../../core/signal/onset'
 import { DrumsContext, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
-import { BOARD, PINS } from './CircuitBoard'
-import { PaperclipPanel } from './paperclip'
+import { PINS, VIEW } from './CircuitBoard'
+import { ShortcircuitPanel } from './shortcircuit'
 
 import type { Drums } from '../drumMachine'
 import type { FakeEngine } from '../fakeEngine'
@@ -35,12 +35,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const open = (hash = '#story=paperclip') => {
+const open = (hash = '#story=shortcircuit') => {
   location.hash = hash
   const engine = fakeEngine()
   let whack = () => {}
   render(
-    <PaperclipPanel
+    <ShortcircuitPanel
       {...storyProps(engine, {
         onWhack: heard => {
           whack = heard
@@ -50,7 +50,7 @@ const open = (hash = '#story=paperclip') => {
     />,
   )
   const board = screen.getByRole('application')
-  board.getBoundingClientRect = () => new DOMRect(0, 0, BOARD.w, BOARD.h)
+  board.getBoundingClientRect = () => new DOMRect(0, 0, VIEW.w, VIEW.h)
   return { engine, board, whack: () => whack() }
 }
 
@@ -69,21 +69,21 @@ function WithDrums({ engine }: { engine: FakeEngine }) {
   })
   return (
     <DrumsContext value={own}>
-      <PaperclipPanel {...storyProps(engine)} />
+      <ShortcircuitPanel {...storyProps(engine)} />
     </DrumsContext>
   )
 }
 
-describe('the paperclip', () => {
-  test('opens dangling on the sync pin', () => {
+describe('the short circuit', () => {
+  test('opens dangling on the sync', () => {
     const { engine } = open()
     expect(engine.getControls()).toMatchObject({ clipPoint: 0, clipHz: 3.2 })
   })
 
   test.each(PINS.map((p, i) => [p.name, i] as const))(
-    'shorts the %s pin while it is held there, and dangles when let go',
+    'shorts the %s while it is held there, and dangles when let go',
     (_, i) => {
-      const { engine, board } = open('#story=paperclip&clip=160,176')
+      const { engine, board } = open('#story=shortcircuit&wire=160,176')
       expect(engine.getControls().clipHz).toBe(0)
       fireEvent.pointerDown(board, at(PINS[i]!.x, PINS[i]!.y))
       expect(engine.getControls()).toMatchObject({
@@ -96,7 +96,7 @@ describe('the paperclip', () => {
     },
   )
 
-  test('bites less at the edge of a pin, and not at all off it', () => {
+  test('shorts less at the edge of a point, and not at all off it', () => {
     const { engine, board } = open()
     const { x, y } = PINS[0]
     fireEvent.pointerDown(board, at(x + 18, y))
@@ -105,7 +105,7 @@ describe('the paperclip', () => {
     expect(engine.getControls().clipHz).toBe(0)
   })
 
-  test('a number key holds the clip on its pin and puts it back after', () => {
+  test('a number key holds the wire on its point and puts it back after', () => {
     const { engine } = open()
     fireEvent.keyDown(window, { key: '4' })
     expect(engine.getControls()).toMatchObject({ clipPoint: 3, clipHz: 12 })
@@ -115,20 +115,20 @@ describe('the paperclip', () => {
 
   test('comes off the board at a press', () => {
     const { engine } = open()
-    fireEvent.click(screen.getByRole('button', { name: 'Take the clip off' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Take the wire off' }))
     expect(engine.getControls().clipHz).toBe(0)
   })
 
-  test('a knock throws the clip onto another pin', () => {
+  test('a knock throws the wire onto another point', () => {
     const { engine, whack } = open()
     act(whack)
     expect(engine.getControls().clipPoint).not.toBe(0)
     expect(engine.getControls().clipHz).toBe(3.2)
   })
   test.each([60, 30, 20])(
-    'each kick shorts the pin, and it lets go before the next at %i frames a second',
+    'each kick shorts the circuit, and the wire lets go before the next at %i frames a second',
     fps => {
-      location.hash = '#story=paperclip'
+      location.hash = '#story=shortcircuit'
       const engine = fakeEngine()
       render(<WithDrums engine={engine} />)
       act(() => drums.toggleTrack(0))

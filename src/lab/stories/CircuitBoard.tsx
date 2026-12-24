@@ -4,7 +4,13 @@ import type { PadPoint } from '../XYPad'
 
 export const BOARD = { w: 320, h: 220 }
 
-// Where a pair of solder pads sits on the board, in the order the engine
+// The metal frame the board is bolted to, which is the set's ground, and the
+// screw on it that holds the far end of the wire.
+const CHASSIS = 34
+export const VIEW = { w: BOARD.w, h: BOARD.h + CHASSIS }
+const SCREW = { x: 160, y: BOARD.h + CHASSIS / 2 }
+
+// Where each circuit has a bare point on the board, in the order the engine
 // numbers its contact points (core/signal/clip.ts). The engine's fifth, the
 // video output, only turns the colour up, so the board leaves it out.
 export const PINS = [
@@ -150,52 +156,89 @@ const PARTS = (
   </g>
 )
 
-// The clip is drawn with the end that touches the board at 0,0.
-const WIRE =
-  'M0 0l31-31a7.5 7.5 0 0 1 10.6 10.6L16 5.2a5 5 0 0 1-7.1-7.1l24.4-24.4'
+// The bare copper tip runs from the point it touches back to the insulation.
+const BARE = { x: 9, y: 13 }
 
-export function Paperclip({ at, pressed }: { at: PadPoint; pressed: boolean }) {
-  const lift = pressed ? 0 : 2.5
+const run = ({ x, y }: PadPoint) => {
+  const from = { x: x + BARE.x, y: y + BARE.y }
+  // A short reach leaves less slack to bow out.
+  const slack = Math.min(
+    1,
+    Math.hypot(from.x - SCREW.x, from.y - SCREW.y) / 110,
+  )
+  return `M${from.x} ${from.y}C${from.x + 22 * slack} ${from.y + 32 * slack} ${SCREW.x + 46 * slack} ${SCREW.y - 44 * slack} ${SCREW.x} ${SCREW.y}`
+}
+
+// A wire with one end under a screw on the chassis. Its other end shorts
+// whatever it touches to ground.
+export function GroundWire({
+  at,
+  pressed,
+}: {
+  at: PadPoint
+  pressed: boolean
+}) {
+  const lift = pressed ? 1.5 : 4
   return (
-    <g className={styles.paperclip}>
+    <g className={styles.groundWire}>
       <path
-        d={WIRE}
-        transform={`translate(${at.x + 2.5 + lift} ${at.y + 4 + lift})`}
-        stroke="rgb(0 0 0 / 0.45)"
-        strokeWidth="3"
+        d={run(at)}
+        transform={`translate(${lift} ${lift})`}
+        stroke="rgb(0 0 0 / 0.4)"
+        strokeWidth="6"
+      />
+      <path d={run(at)} stroke="#8f1f1a" strokeWidth="6" />
+      <path d={run(at)} stroke="#d8453a" strokeWidth="3.4" />
+      <path
+        d={`M${at.x} ${at.y}l${BARE.x} ${BARE.y}`}
+        stroke="#8a4f22"
+        strokeWidth="4"
       />
       <path
-        d={WIRE}
-        transform={`translate(${at.x} ${at.y})`}
-        stroke="#79828b"
-        strokeWidth="3"
+        d={`M${at.x} ${at.y}l${BARE.x} ${BARE.y}`}
+        stroke="#f0a465"
+        strokeWidth="1.8"
       />
+      <circle cx={SCREW.x} cy={SCREW.y} r="8" className={styles.screw} />
       <path
-        d={WIRE}
-        transform={`translate(${at.x - 0.4} ${at.y - 0.5})`}
-        stroke="#e3e8ec"
-        strokeWidth="1.3"
+        d={`M${SCREW.x - 5} ${SCREW.y}h10M${SCREW.x} ${SCREW.y - 5}v10`}
+        stroke="#4b5157"
+        strokeWidth="1.8"
       />
     </g>
   )
 }
 
-// The set's circuit board, with a bare pair of pads at each place the clip can
-// bridge. `on` is the pin the clip sits on.
+// The set's circuit board, with a bare point on each circuit the wire can
+// short. `on` is the point the wire touches.
 export function CircuitBoard({ on }: { on: number | null }) {
   return (
     <>
       {PARTS}
-      {PINS.map(({ slug, name, x, y }, i) => (
+      <rect
+        y={BOARD.h}
+        width={VIEW.w}
+        height={CHASSIS}
+        className={styles.chassis}
+      />
+      <text x={SCREW.x + 16} y={SCREW.y + 4} className={styles.chassisName}>
+        ground
+      </text>
+      {PINS.map(({ slug, x, y }, i) => (
         <g key={slug} className={styles.boardPin} data-on={on === i}>
           <circle cx={x} cy={y} r="15" className={styles.pinHalo} />
-          <circle cx={x - 5} cy={y} r="4.2" className={styles.pinPad} />
-          <circle cx={x + 5} cy={y} r="4.2" className={styles.pinPad} />
-          <text x={x} y={y + 25} className={styles.pinName}>
-            {i + 1} {name}
-          </text>
+          <circle cx={x} cy={y} r="6" className={styles.pinPad} />
         </g>
       ))}
     </>
   )
+}
+
+// The names go over the wire, so it never hides one.
+export function PinNames() {
+  return PINS.map(({ slug, name, x, y }, i) => (
+    <text key={slug} x={x} y={y + 25} className={styles.pinName}>
+      {i + 1} {name}
+    </text>
+  ))
 }

@@ -10,7 +10,14 @@ import { wear, wobble, WORN_TAPE } from '../looks'
 import { holds, useReopened } from '../reopened'
 import { typing } from '../typing'
 import { useHashState } from '../useHashState'
-import { BOARD, CircuitBoard, Paperclip, PINS } from './CircuitBoard'
+import {
+  BOARD,
+  CircuitBoard,
+  GroundWire,
+  PinNames,
+  PINS,
+  VIEW,
+} from './CircuitBoard'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -50,14 +57,14 @@ const HELD: Partial<Controls> = {
   clipChatter: 0.2,
 }
 
-// Left where it was put, the clip rocks on the pads and touches at random.
+// Left where it was put, the wire springs about and touches at random.
 const DANGLING: Partial<Controls> = {
   clipHz: 3.2,
   clipDwellMs: 200,
   clipChatter: 0.25,
 }
 
-// While a sound plays, the clip lies just clear of the pads and each kick
+// While a sound plays, the wire lies just clear of the point and each kick
 // presses it down. The rate rests under zero, so the contact ends as the kick
 // fades and the next kick starts a new one on its first frame. The contact
 // clears by the frame, so a slow machine has fewer frames to let go in. This
@@ -71,7 +78,7 @@ const WAITING: Partial<Controls> = {
 }
 const KICK_PRESSES = wobble(1, 'clipHz', 'hit', 1, 1, [CLEAR, 12])
 
-// How far from the middle of a pin the clip still touches it.
+// How far from the middle of a point the wire still touches it.
 const REACH = 24
 const NUDGE = 6
 
@@ -80,7 +87,7 @@ const pinAt = ({ x, y }: PadPoint) => {
   return i < 0 ? null : i
 }
 
-// The clip bites hardest on the middle of a pin.
+// The wire shorts hardest on the middle of a point.
 const biteAt = ({ x, y }: PadPoint, pin: number) => {
   const { x: px, y: py } = PINS[pin]!
   return 1 - 0.5 * (Math.hypot(px - x, py - y) / REACH)
@@ -89,7 +96,7 @@ const biteAt = ({ x, y }: PadPoint, pin: number) => {
 const onPin = (pin: number): PadPoint => ({ x: PINS[pin]!.x, y: PINS[pin]!.y })
 
 const START = onPin(0)
-// Bare board, clear of every pin.
+// Bare board, clear of every point.
 const ASIDE: PadPoint = { x: 160, y: 176 }
 
 const AT = pointCodec(numberCodec(0, BOARD.w), numberCodec(0, BOARD.h))
@@ -121,14 +128,14 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowDown: [0, NUDGE],
 }
 
-export const PaperclipPanel = withDrums(function PaperclipBench({
+export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
   engine,
   onWhack,
   drums,
 }: StoryProps & { drums: Drums }) {
-  const [at, setAt] = useHashState('clip', AT, START, () => onBoard(engine))
+  const [at, setAt] = useHashState('wire', AT, START, () => onBoard(engine))
   const [held, setHeld] = useState(false)
-  // The pin a number key holds the clip on. The clip goes back when it is let
+  // The point a number key holds the wire on. The wire goes back when it is let
   // go, so the keys play the shorts like notes.
   const [keyed, setKeyed] = useState<number | null>(null)
   const reopened = useReopened()
@@ -150,7 +157,7 @@ export const PaperclipPanel = withDrums(function PaperclipBench({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, tip.x, tip.y, pressed, playing, lost])
 
-  // A knock throws the clip onto another pin.
+  // A knock throws the wire onto another point.
   useEffect(() =>
     onWhack(() => {
       const others = PINS.map((_, i) => i).filter(i => i !== pin)
@@ -192,8 +199,8 @@ export const PaperclipPanel = withDrums(function PaperclipBench({
   const follow = (e: PointerEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect()
     move(
-      ((e.clientX - r.left) / r.width) * BOARD.w,
-      ((e.clientY - r.top) / r.height) * BOARD.h,
+      ((e.clientX - r.left) / r.width) * VIEW.w,
+      ((e.clientY - r.top) / r.height) * VIEW.h,
     )
   }
 
@@ -202,10 +209,10 @@ export const PaperclipPanel = withDrums(function PaperclipBench({
       {lost ? <Changed onPutBack={() => setLost(false)} /> : null}
       <svg
         className={styles.circuitBoard}
-        viewBox={`0 0 ${BOARD.w} ${BOARD.h}`}
+        viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
         role="application"
         aria-roledescription="circuit board"
-        aria-label={`Paperclip on the circuit board, ${pin === null ? 'touching nothing' : `on ${PINS[pin]!.name}`}`}
+        aria-label={`Wire from ground, ${pin === null ? 'touching nothing' : `on ${PINS[pin]!.name}`}`}
         aria-keyshortcuts="1 2 3 4"
         tabIndex={0}
         data-held={pressed}
@@ -230,7 +237,8 @@ export const PaperclipPanel = withDrums(function PaperclipBench({
         }}
       >
         <CircuitBoard on={pin} />
-        <Paperclip at={tip} pressed={pressed} />
+        <GroundWire at={tip} pressed={pressed} />
+        <PinNames />
       </svg>
       <div className={styles.row}>
         <Button
@@ -238,11 +246,12 @@ export const PaperclipPanel = withDrums(function PaperclipBench({
           disabled={pinAt(at) === null}
           onClick={() => setAt(ASIDE)}
         >
-          Take the clip off
+          Take the wire off
         </Button>
       </div>
       <p className={styles.stickHint}>
-        Drag the clip onto a pin, or hold 1 to 4. Left on a pin it touches at
+        One end of the wire is screwed to ground. Drag the bare end onto a
+        circuit to short it out, or hold 1 to 4. Left there, it touches at
         random. Play a sound and each kick presses it down.
       </p>
     </div>

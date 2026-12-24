@@ -9,11 +9,11 @@ import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
 import { MagnetPanel, MagnetStage } from './magnet'
-import { PaperclipPanel } from './paperclip'
 import { PinchfontPanel } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
 import { ScramblerPanel } from './scrambler'
+import { ShortcircuitPanel } from './shortcircuit'
 import { SlantrollPanel } from './slantroll'
 import { TornPanel } from './torn'
 import { VhsPanel } from './vhs'
@@ -400,7 +400,7 @@ export const STORIES: readonly Story[] = [
     Panel: SlantrollPanel,
   },
   {
-    id: 'paperclip',
+    id: 'shortcircuit',
     owns: [
       ...FAILING_MACHINE,
       'clip*',
@@ -410,9 +410,9 @@ export const STORIES: readonly Story[] = [
       'crtSat',
       'noiseIre',
     ],
-    name: 'Paperclip on the circuit board',
+    name: 'Short circuit',
     group: 'Inside the TV',
-    Panel: PaperclipPanel,
+    Panel: ShortcircuitPanel,
   },
   {
     id: 'magnet',

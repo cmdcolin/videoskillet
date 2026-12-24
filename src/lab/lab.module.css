@@ -1228,7 +1228,7 @@
   opacity: 0.4;
 }
 
-/* A set's circuit board, seen from the copper side. */
+/* A set's circuit board, bolted to its metal chassis. */
 .circuitBoard {
   display: block;
   width: min(100%, 28rem);
@@ -1279,6 +1279,21 @@
   fill: #2c2e35;
 }
 
+.chassis {
+  fill: #868d93;
+}
+
+.chassisName {
+  fill: #17191c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.screw {
+  fill: #c9ced2;
+  stroke: #4b5157;
+}
+
 .pinPad {
   fill: #d9b45c;
   stroke: #6e5520;
@@ -1298,6 +1313,7 @@
 }
 
 .pinName {
+  pointer-events: none;
   fill: #eef3ee;
   font-size: 10px;
   font-weight: 600;
@@ -1308,7 +1324,7 @@
   stroke-linejoin: round;
 }
 
-.paperclip {
+.groundWire {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;

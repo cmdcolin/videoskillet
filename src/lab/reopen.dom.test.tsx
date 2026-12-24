@@ -121,8 +121,8 @@ const CASES = [
   ...['outline', 'grain', 'paper'].map(
     slug => ['torn', `&tear=${slug}`] as const,
   ),
-  ['paperclip', ''],
-  ['paperclip', '&clip=160,176'],
+  ['shortcircuit', ''],
+  ['shortcircuit', '&wire=160,176'],
   ['camera', ''],
   ['pinchfont', '&fill=loop'],
   ['pinmatrix', ''],
