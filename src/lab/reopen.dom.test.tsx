@@ -86,7 +86,7 @@ const checked = () =>
     .map(radio => radio.textContent)
 
 const CASES = [
-  ...['held', 'comets', 'colour', 'drift', 'smear', 'zebra'].map(
+  ...['both', 'echoes', 'zebra', 'howl', 'burn', 'trails', 'colour'].map(
     slug => ['feedback', `&loop=${slug}`] as const,
   ),
   ...['ringing', 'sync', 'snapping'].map(
@@ -180,7 +180,7 @@ describe('the chroma key’s ghosts taking the frame store', () => {
 
   test('a fader the reader turned down is not a loss', () => {
     const { reopen } = bench('feedback', '&loop=colour')
-    fireEvent.change(screen.getByRole('slider', { name: 'Feedback' }), {
+    fireEvent.change(screen.getByRole('slider', { name: 'Mixer loop' }), {
       target: { value: '0' },
     })
     flushParams()
@@ -193,13 +193,13 @@ describe('a reopened panel reads the board', () => {
   const value = (name: RegExp | string) =>
     screen.getByRole<HTMLInputElement>('slider', { name }).value
 
-  test('the feedback fader and pad', () => {
+  test('the feedback faders and joysticks', () => {
     const { fake, reopen } = bench('feedback', '&loop=colour')
     reopen(() => fake.applyControls({ cfbMix: 0, cfbLines: -6 }))
-    expect(value('Feedback')).toBe('0')
+    expect(value('Mixer loop')).toBe('0')
     expect(
       screen
-        .getByRole('slider', { name: 'colour trails loop' })
+        .getByRole('slider', { name: 'Echo joystick' })
         .getAttribute('aria-valuetext'),
     ).toContain('-6')
   })

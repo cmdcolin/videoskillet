@@ -29,7 +29,7 @@
       }
       .controls {
         display: grid;
-        grid-template-columns: auto 1fr auto auto;
+        grid-template-columns: auto 1fr auto;
         gap: 0.6rem 1rem;
         align-items: center;
         margin-top: 1rem;
@@ -63,21 +63,8 @@
     <h1>Video feedback</h1>
     <canvas id="screen"></canvas>
     <div id="loops" class="row"></div>
-    <div id="pad" class="controls"></div>
-    <div id="hits" class="row"></div>
-    <div class="controls">
-      <label for="feedback">Feedback</label>
-      <input
-        id="feedback"
-        type="range"
-        min="0"
-        max="100"
-        step="1"
-        value="100"
-      />
-      <output id="feedbackOut"></output>
-      <span></span>
-    </div>
+    <div id="throws" class="row"></div>
+    <div id="knobs" class="controls"></div>
     <p id="status"></p>
 
     <script type="module">
@@ -89,54 +76,40 @@
       const FILM =
         'https://myloveydove.com/videoskillet/lab/fashionh1940-2.h264.mp4'
 
-      const wobble = (id, target, source, rateHz, depth, [min, max]) => ({
-        id,
-        target,
-        source,
-        rateHz,
-        depth,
-        min,
-        max,
-      })
-
-      const knockTheDelay = (id, rateHz, depth) =>
-        wobble(id, 'cfbLines', 'trig', rateHz, depth, [-240, 240])
-
-      // The mixer loop's frame sync rewrites sync and burst, so only the
-      // picture goes round. With no delay on the return and colour framing
-      // on, every lap comes back in step and the hue stays where it was.
-      const IN_STEP = { cfbDelayUs: 0, cfbFraming: 1, cfbGenlock: 1 }
-
-      // The camera loop shoots the set's own screen, so these lens settings
-      // keep the round trip under unity and end the trails before the border.
-      const LENS = { fbFocus: 0.3, fbBlack: 0.05, fbKnee: 0.6, fbVign: 0.4 }
-
-      // A clean signal makes a new fault look computed, so these put it on a
-      // machine that is already failing: a rental tape, a supply that sags
-      // under bright picture, and a tube camera slow to let go of light.
-      const WORN_TAPE = {
-        colorUnderMix: 1,
+      // A mixer loop and a camera loop, on a tape with dropouts and a set whose
+      // supply sags. The mixer's return comes back upside down and only where
+      // the keyer lets it through, so the picture leaves torn copies of itself.
+      const DESK = {
         noiseIre: 3,
-        chromaNoiseIre: 7,
-        underJitterDeg: 5,
-        lumaMHz: 2.6,
-        demodMHz: 0.45,
-        tbWowNs: 500,
-        headSwitchNoise: 0.8,
-        headSwitchShiftUs: 1.5,
-        dropoutRate: 8,
+        dropoutRate: 7,
         dropoutLenUs: 9,
-        killThresh: 0,
-      }
-      const WEAK_SUPPLY = {
+        hvSagUs: 6,
         hvRing: 0.6,
         abl: 0.6,
-        agc: 0.6,
-        syncSlicer: 2,
-        hHold: 0.25,
         killThresh: 0,
-      }
-      const TUBE_CAMERA = {
+        chromaGain: 1.6,
+        crtSat: 1.3,
+        cfbMix: 0.92,
+        cfbGain: -1.05,
+        cfbKey: 0.8,
+        cfbKeyLevel: 36,
+        cfbKeySoft: 8,
+        cfbGenlock: 1,
+        cfbDelayUs: 1.5,
+        cfbLines: 9,
+        cfbFilterMHz: 1.2,
+        cfbFilterQ: 0.75,
+        cfbFilterBoost: 0.5,
+        fbMix: 0.55,
+        fbGain: 1.35,
+        fbZoom: 1.01,
+        fbRotateDeg: 2,
+        fbFocus: 3,
+        fbBlack: 0.04,
+        fbKnee: 1,
+        fbVign: 0.2,
+        fbHalo: 1.6,
+        fbHaloPx: 18,
         fbLag: 0.5,
         fbComet: 0.5,
         crtBloom: 0.5,
@@ -144,170 +117,120 @@
         scanBloom: 0.4,
       }
 
-      // A tape's timing faults turn the hue of each line, which a colour loop adds
-      // up into rainbow rows, so the colour loop gets this one instead.
-      const STEADY_TAPE = {
-        noiseIre: 2,
-        dropoutRate: 7,
-        dropoutLenUs: 9,
-        hvRing: 0.6,
-        abl: 0.6,
-        killThresh: 0,
-      }
-
-      const LOOPS = [
+      const PRESETS = [
+        {
+          name: 'both loops',
+          patch: {},
+        },
+        {
+          name: 'torn echoes',
+          patch: { fbMix: 0 },
+        },
         {
           name: 'living zebra',
-          pad: [
-            ['fbHaloPx', 'Stripe width', 9, 30, 0.5],
-            ['fbHalo', 'Stripe strength', 0.8, 3, 0.05],
-          ],
-          patch: {
-            ...WORN_TAPE,
-            ...WEAK_SUPPLY,
-            ...TUBE_CAMERA,
-            hvSagUs: 7,
-            fbMix: 0.5,
-            fbGain: 1.2,
-            fbZoom: 1.004,
-            fbShiftX: 0.012,
-            fbFocus: 3,
-            fbBlack: 0.04,
-            fbKnee: 1,
-            fbVign: 0.2,
-            fbHalo: 1.3,
-            fbHaloPx: 18,
-            chromaGain: 1.5,
-            crtSat: 1.3,
-          },
-          hits: [['Jerk the zoom', 14]],
-          mod: [wobble(14, 'fbZoom', 'trig', 1.5, 0.5, [1, 1.12])],
+          patch: { cfbMix: 0 },
         },
         {
-          name: 'frozen ghosts',
-          pad: [
-            ['cfbHold', 'Hold, frames', 3, 60, 1],
-            ['cfbGain', 'Loop gain', 0.8, 1, 0.01],
-          ],
+          name: 'howlround',
+          patch: { fbMix: 0, cfbFilterBoost: 2.5 },
+        },
+        {
+          name: 'rainbow burn',
+          patch: { cfbFilterMHz: 3.6, cfbFilterBoost: 2.6 },
+        },
+        {
+          // The brighter of the picture and its echo wins, so light piles up and
+          // streams away.
+          name: 'light trails',
           patch: {
-            ...WORN_TAPE,
-            ...WEAK_SUPPLY,
-            ...IN_STEP,
-            noiseIre: 1,
-            chromaNoiseIre: 2,
-            underJitterDeg: 1.5,
-            dropoutRate: 6,
-            tbStickNs: 1800,
-            hvSagUs: 8,
-            cfbMix: 0.8,
+            fbMix: 0,
             cfbGain: 1,
-            cfbHold: 14,
-            cfbLines: 14,
-            chromaGain: 1.7,
+            cfbDiode: 1,
+            cfbKeyLevel: 20,
+            cfbDelayUs: 0.7,
+            cfbLines: 4,
           },
-          hits: [['Knock the delay', 1]],
-          throws: [['Hit freeze', 'a', { cfbMix: 1, cfbKeyLevel: 100 }, 30]],
-          mod: [knockTheDelay(1, 1, 0.12)],
         },
         {
-          name: 'comet tails',
-          pad: [
-            ['fbShiftX', 'Stream right or left', -0.01, 0.01, 0.001],
-            ['fbShiftY', 'Stream down or up', -0.01, 0.01, 0.001],
-          ],
+          // Only the colour goes round, over the live brightness.
+          name: 'acid colour',
           patch: {
-            ...WORN_TAPE,
-            ...WEAK_SUPPLY,
-            ...TUBE_CAMERA,
-            ...LENS,
-            crtSat: 1.15,
-            hvSagUs: 5,
-            fbMix: 0.74,
-            fbGain: 1.15,
-            fbZoom: 1,
-            fbShiftX: -0.01,
-            fbShiftY: 0.01,
-            fbComet: 0.8,
-            chromaGain: 1.05,
-          },
-          hits: [['Flare the tube', 10]],
-          mod: [wobble(10, 'fbGain', 'trig', 1.2, 0.4, [1.1, 1.5])],
-        },
-        {
-          name: 'colour trails',
-          pad: [
-            ['cfbLines', 'Colour drifts up or down', -6, 6, 2],
-            ['cfbGain', 'Loop gain', 0.85, 1.3, 0.01],
-          ],
-          patch: {
-            ...STEADY_TAPE,
-            noiseIre: 1,
-            hvSagUs: 11,
-            cfbMix: 0.95,
-            cfbGain: 1.04,
-            cfbDelayUs: 0.419,
+            fbMix: 0,
             cfbReturn: 1,
-            cfbLines: -4,
-            cfbGenlock: 1,
-            chromaGain: 1.9,
-            crtSat: 1.3,
+            cfbGain: 1.5,
+            cfbKeyLevel: 25,
+            cfbDelayUs: 0.7,
+            cfbLines: 4,
           },
-          hits: [['Slam the gain', 5]],
-          mod: [wobble(5, 'cfbGain', 'trig', 1.5, 0.05, [-3, 3])],
+        },
+      ]
+
+      // Held buttons. Each peak stays in for as long as its button is down.
+      const THROWS = [
+        {
+          name: 'Howl',
+          key: 'a',
+          peak: { cfbMix: 0.92, cfbFilterMHz: 1.2, cfbFilterBoost: 5 },
+          frames: 8,
         },
         {
-          name: 'turning picture',
-          pad: [
-            ['fbRotateDeg', 'Camera turn, degrees', -2, 2, 0.01],
-            ['fbZoom', 'Camera framing', 0.98, 1.03, 0.001],
-          ],
-          patch: {
-            ...WORN_TAPE,
-            ...WEAK_SUPPLY,
-            ...TUBE_CAMERA,
-            ...LENS,
-            crtSat: 1.15,
-            hvSagUs: 5,
-            fbMix: 0.74,
-            fbGain: 1.15,
-            fbZoom: 1.02,
-            fbRotateDeg: 1.2,
-            fbShiftX: -0.01,
-            fbHalo: 0.6,
-            chromaGain: 1.2,
-          },
-          hits: [['Bump the camera', 12]],
-          mod: [wobble(12, 'fbShiftX', 'ring', 2, 0.02, [-0.05, 0.05])],
+          name: 'Burn',
+          key: 's',
+          peak: { cfbMix: 0.92, cfbFilterMHz: 3.6, cfbFilterBoost: 5 },
+          frames: 8,
         },
         {
-          name: 'smeared highlights',
-          pad: [
-            ['cfbTrail', 'Peak hold', 0.7, 0.97, 0.01],
-            ['cfbLines', 'Smears rise or fall', -6, 6, 2],
-          ],
-          patch: {
-            ...WEAK_SUPPLY,
-            ...IN_STEP,
-            noiseIre: 2,
-            headSwitchNoise: 0.8,
-            dropoutRate: 8,
-            dropoutLenUs: 9,
-            hvSagUs: 11,
-            cfbMix: 0.85,
-            cfbGain: 1,
-            cfbTrail: 0.92,
-            cfbLines: -4,
-            chromaGain: 1.6,
-            crtSat: 1.3,
-          },
-          hits: [['Knock the delay', 13]],
-          mod: [knockTheDelay(13, 2, 0.03)],
+          name: 'Spin',
+          key: 'd',
+          peak: { fbMix: 0.7, fbGain: 1.8, fbRotateDeg: 16, fbZoom: 0.92 },
+          frames: 10,
         },
+        {
+          name: 'Crash zoom',
+          key: 'f',
+          peak: { fbMix: 0.7, fbGain: 1.8, fbZoom: 1.25, fbRotateDeg: -3 },
+          frames: 10,
+        },
+        {
+          name: 'Shove',
+          key: 'g',
+          peak: { fbMix: 0.7, fbGain: 1.8, fbShiftX: 0.12, cfbDelayUs: 6 },
+          frames: 10,
+        },
+        {
+          name: 'Shred',
+          key: 'h',
+          peak: { cfbMix: 0.92, cfbGenlock: 0, cfbKeyLevel: 10 },
+          frames: 8,
+        },
+      ]
+
+      // Every knob on the desk: control, label, min, max, step.
+      const KNOBS = [
+        ['cfbMix', 'Mixer loop', 0, 0.95, 0.01],
+        ['cfbDelayUs', 'Echo: tight to wide', 0.1, 6, 0.01],
+        ['cfbLines', 'Echo: climbs to falls', -40, 40, 1],
+        ['cfbKeyLevel', 'Bite: everything to highlights', 10, 50, 0.5],
+        ['cfbClockPct', 'Bite: squeezes to fans out', -2, 2, 0.02],
+        ['cfbFilterMHz', 'Howl: ripples to rainbow', 0.5, 4, 0.02],
+        ['cfbFilterBoost', 'Howl: hums to screams', 0.5, 5, 0.05],
+        ['fbMix', 'Camera loop', 0, 0.75, 0.01],
+        ['fbShiftX', 'Aim: right to left', -0.08, 0.08, 0.001],
+        ['fbShiftY', 'Aim: down to up', -0.08, 0.08, 0.001],
+        [
+          'fbRotateDeg',
+          'Spin and zoom: spins left to spins right',
+          -12,
+          12,
+          0.1,
+        ],
+        ['fbZoom', 'Spin and zoom: falls in to bursts out', 0.9, 1.12, 0.002],
+        ['fbHaloPx', 'Stripes: fine to fat', 7, 40, 0.5],
+        ['fbHalo', 'Stripes: soft to hard', 1.2, 3.5, 0.05],
       ]
 
       const canvas = document.getElementById('screen')
       const status = document.getElementById('status')
-      const feedback = document.getElementById('feedback')
       const loops = document.getElementById('loops')
 
       const video = document.createElement('video')
@@ -335,7 +258,7 @@
       // A throw puts a fault in while its button or key is held down and
       // lets it spring back when it is let go. A tap holds it for one beat.
       const BEAT_MS = 220
-      const throwButton = ([name, key, peak, frames]) => {
+      const throwButton = ({ name, key, peak, frames }) => {
         const button = document.createElement('button')
         button.type = 'button'
         button.textContent = `${name} (${key.toUpperCase()})`
@@ -370,76 +293,47 @@
         return button
       }
 
-      const pad = document.getElementById('pad')
-      const hits = document.getElementById('hits')
-      let chosen = LOOPS[0]
+      document.getElementById('throws').append(...THROWS.map(throwButton))
 
-      const feed = () => {
-        const amount = Number(feedback.value) / 100
-        engine.applyControls({
-          cfbMix: (chosen.patch.cfbMix ?? 0) * amount,
-          fbMix: (chosen.patch.fbMix ?? 0) * amount,
+      const knobs = KNOBS.map(([key, label, min, max, step]) => {
+        const name = document.createElement('label')
+        const slider = document.createElement('input')
+        const reading = document.createElement('output')
+        slider.id = key
+        name.htmlFor = key
+        name.textContent = label
+        Object.assign(slider, { type: 'range', min, max, step })
+        const show = value => {
+          slider.value = value
+          reading.textContent = slider.value
+        }
+        slider.addEventListener('input', () => {
+          engine.applyControls({ [key]: Number(slider.value) })
+          reading.textContent = slider.value
         })
-        document.getElementById('feedbackOut').textContent =
-          amount === 0 ? 'loop open' : `${feedback.value}%`
-      }
+        document.getElementById('knobs').append(name, slider, reading)
+        return { key, show }
+      })
 
-      const buttons = LOOPS.map(loop => {
+      const buttons = PRESETS.map(preset => {
         const button = document.createElement('button')
         button.type = 'button'
-        button.textContent = loop.name
-        button.addEventListener('click', () => choose(loop))
+        button.textContent = preset.name
+        button.addEventListener('click', () => choose(preset))
         loops.append(button)
         return button
       })
 
-      const choose = loop => {
-        chosen = loop
+      const choose = preset => {
+        const board = { ...DEFAULT_CONTROLS, ...DESK, ...preset.patch }
+        engine.applyControls(board)
+        for (const { key, show } of knobs) show(board[key])
         buttons.forEach((button, i) =>
-          button.setAttribute('aria-pressed', String(LOOPS[i] === loop)),
+          button.setAttribute('aria-pressed', String(PRESETS[i] === preset)),
         )
-        engine.applyControls({ ...DEFAULT_CONTROLS, ...loop.patch })
-        engine.setModSlots([...loop.mod])
-        pad.replaceChildren(
-          ...loop.pad.flatMap(([key, label, min, max, step]) => {
-            const name = document.createElement('label')
-            const slider = document.createElement('input')
-            const reading = document.createElement('output')
-            const rest = loop.patch[key] ?? DEFAULT_CONTROLS[key]
-            name.textContent = label
-            Object.assign(slider, {
-              type: 'range',
-              min,
-              max,
-              step,
-              value: rest,
-            })
-            const show = () => {
-              reading.textContent = slider.value
-            }
-            slider.addEventListener('input', () => {
-              engine.applyControls({ [key]: Number(slider.value) })
-              show()
-            })
-            show()
-            return [name, slider, reading, document.createElement('span')]
-          }),
-        )
-        hits.replaceChildren(
-          ...loop.hits.map(([name, slot]) => {
-            const button = document.createElement('button')
-            button.type = 'button'
-            button.textContent = name
-            button.addEventListener('click', () => engine.fireMod(slot))
-            return button
-          }),
-          ...(loop.throws ?? []).map(throwButton),
-        )
-        feed()
       }
 
-      feedback.addEventListener('input', feed)
-      choose(LOOPS[0])
+      choose(PRESETS[0])
     </script>
   </body>
 </html>

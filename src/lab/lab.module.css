@@ -2001,3 +2001,12 @@
     inset: -12px -6px;
   }
 }
+
+/* One loop's fader over its own joysticks. */
+.loopDesk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--border-faint);
+}

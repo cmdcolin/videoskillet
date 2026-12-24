@@ -86,10 +86,10 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   feedback: {
-    opens: '{ controls: LOOPS[0].patch, mod: LOOPS[0].mod }',
+    opens: '{ controls: { ...DESK, ...PRESETS[0].patch } }',
     choices: {
-      names: 'LOOPS.map(l => l.name)',
-      state: i => `{ controls: LOOPS[${i}].patch, mod: LOOPS[${i}].mod }`,
+      names: 'PRESETS.map(p => p.name)',
+      state: i => `{ controls: { ...DESK, ...PRESETS[${i}].patch } }`,
     },
   },
   magnet: {

@@ -25,7 +25,7 @@ afterEach(() => {
 const loopOpened = (hash: string) => {
   location.hash = hash
   render(<FeedbackPanel {...storyProps(fakeEngine())} />)
-  const checked = within(screen.getByRole('radiogroup', { name: 'Loop' }))
+  const checked = within(screen.getByRole('radiogroup', { name: 'Preset' }))
     .getAllByRole('radio')
     .find(radio => radio.getAttribute('aria-checked') === 'true')
   cleanup()
@@ -53,9 +53,9 @@ describe('lab hash params', () => {
   })
 
   test('the feedback loop comes from the hash and falls back to the first', () => {
-    expect(loopOpened('#story=feedback&loop=held')).toBe('frozen ghosts')
-    expect(loopOpened('#story=feedback&loop=nonsense')).toBe('living zebra')
-    expect(loopOpened('#story=feedback')).toBe('living zebra')
+    expect(loopOpened('#story=feedback&loop=echoes')).toBe('torn echoes')
+    expect(loopOpened('#story=feedback&loop=nonsense')).toBe('both loops')
+    expect(loopOpened('#story=feedback')).toBe('both loops')
   })
 
   test('kept settings reach the hash in one write after a pause', () => {

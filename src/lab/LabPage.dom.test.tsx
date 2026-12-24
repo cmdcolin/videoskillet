@@ -378,7 +378,7 @@ describe('the session', () => {
     await settled()
     navigate('#story=feedback')
     await settled()
-    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'living zebra' }))
     lab.engine?.applyControls({ bHPosUs: 12 })
     const fbComet = lab.engine?.getControls().fbComet
     expect(fbComet).toBeGreaterThan(0)
@@ -420,7 +420,7 @@ describe('the session', () => {
     await settled()
     navigate('#story=feedback')
     await settled()
-    fireEvent.click(screen.getByRole('radio', { name: 'frozen ghosts' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'torn echoes' }))
     await settled()
     navigate('#story=chromakey')
     await settled()
@@ -434,16 +434,13 @@ describe('the session', () => {
     expect(lab.engine?.getControls().cfbMix).toBe(0)
   })
 
-  test('a feedback look leaves the frame store hold it did not set', async () => {
+  test('the feedback loops let go of the frame the chroma key holds', async () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)
     await settled()
-    navigate('#story=feedback&loop=colour')
-    await settled()
-    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
     expect(lab.engine?.getControls().cfbHold).toBe(29)
-    fireEvent.click(screen.getByRole('radio', { name: 'frozen ghosts' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    navigate('#story=feedback')
+    await settled()
     expect(lab.engine?.getControls().cfbHold).toBe(0)
   })
 
@@ -458,7 +455,7 @@ describe('the session', () => {
   test('brings an experiment back with the settings it left', () => {
     location.hash = '#story=feedback'
     render(<LabPage />)
-    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'living zebra' }))
     navigate('#story=chromakey')
     navigate(
       screen
@@ -469,7 +466,7 @@ describe('the session', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Put it back' }))
     expect(
       screen
-        .getByRole('radio', { name: 'comet tails' })
+        .getByRole('radio', { name: 'living zebra' })
         .getAttribute('aria-checked'),
     ).toBe('true')
   })
@@ -477,11 +474,11 @@ describe('the session', () => {
   test('a click on the experiment on screen keeps its settings', () => {
     location.hash = '#story=feedback'
     render(<LabPage />)
-    fireEvent.click(screen.getByRole('radio', { name: 'comet tails' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'living zebra' }))
     fireEvent.click(screen.getByRole('link', { name: 'Video feedback' }))
     expect(
       screen
-        .getByRole('radio', { name: 'comet tails' })
+        .getByRole('radio', { name: 'living zebra' })
         .getAttribute('aria-checked'),
     ).toBe('true')
   })
@@ -545,14 +542,15 @@ describe('the picture on A', () => {
 describe('a session link whose panel and board disagree', () => {
   test('shows the board, as an experiment opened again does', () => {
     location.hash =
-      '#story=feedback&loop=colour&fader=1&pad=2,1.1&board=cfbLines:-6,chromaGain:0.3'
+      '#story=feedback&loop=colour&knobs=cfbLines:2&board=cfbLines:-6,chromaGain:0.3'
     render(<LabPage />)
     expect(lab.engine!.getControls().chromaGain).toBe(0.3)
     expect(
-      screen.getByRole<HTMLInputElement>('slider', { name: 'Feedback' }).value,
+      screen.getByRole<HTMLInputElement>('slider', { name: 'Mixer loop' })
+        .value,
     ).toBe('0')
     expect(screen.getByRole('button', { name: 'Put it back' })).toBeTruthy()
-    expect(lead('colour trails')).toBe('false')
+    expect(lead('acid colour')).toBe('false')
   })
 
   test('keeps a link whose panel and board agree as it was', () => {
@@ -567,7 +565,7 @@ describe('a session link whose panel and board disagree', () => {
     render(<LabPage />)
     expect(lab.engine.getControls()).toEqual(board)
     expect(screen.queryByRole('button', { name: 'Put it back' })).toBe(null)
-    expect(lead('colour trails')).toBe('true')
+    expect(lead('acid colour')).toBe('true')
   })
 })
 
