@@ -21,8 +21,8 @@ const open = (hash = '#story=torn') => {
 describe('the torn picture', () => {
   test.each([
     ['outline', { misfireLevelIre: 60, relockPull: 0.5, cfbMix: 0 }],
-    ['grain', { misfireLevelIre: 55, relockPull: 0, cfbMix: 0 }],
-    ['paper', { misfireLevelIre: 60, relockPull: 0, cfbMix: 0.9 }],
+    ['grain', { misfireLevelIre: 46, relockPull: 0.4, cfbMix: 0 }],
+    ['paper', { misfireLevelIre: 46, relockPull: 0.3, cfbMix: 0.9 }],
   ])('%s opens tearing the bright picture', (slug, board) => {
     const { engine } = open(`#story=torn&tear=${slug}`)
     expect(engine.getControls()).toMatchObject({ misfireMode: 1, ...board })
@@ -47,7 +47,19 @@ describe('the torn picture', () => {
   test('another preset takes the mixer loop off', () => {
     const { engine } = open('#story=torn&tear=paper')
     fireEvent.click(screen.getByRole('radio', { name: 'flowing grain' }))
-    expect(engine.getControls()).toMatchObject({ cfbMix: 0, relockPull: 0 })
+    expect(engine.getControls()).toMatchObject({ cfbMix: 0, relockPull: 0.4 })
+  })
+
+  test.each([
+    ['s', 'hDetuneHz'],
+    ['d', 'vFreqHz'],
+    ['f', 'cfbMix'],
+  ])('%s holds its own fault', (key, control) => {
+    const { engine } = open()
+    fireEvent.keyDown(window, { key })
+    const plan = engine.startFault.mock.lastCall?.[0]
+    expect(plan).toMatchObject({ held: true })
+    expect(Object.keys(plan!.peak)).toContain(control)
   })
 
   test('A tears it all while held', () => {

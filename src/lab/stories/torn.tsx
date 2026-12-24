@@ -64,7 +64,7 @@ const TEARS: readonly {
   {
     slug: 'grain',
     name: 'flowing grain',
-    home: { x: 55, y: 0 },
+    home: { x: 46, y: 0.4 },
     patch: { misfireMode: 1, noiseIre: 3, chromaGain: 1.8, crtSat: 1.3 },
   },
   {
@@ -72,13 +72,14 @@ const TEARS: readonly {
     // lower on every lap.
     slug: 'paper',
     name: 'torn paper',
-    home: { x: 60, y: 0 },
+    home: { x: 46, y: 0.3 },
     patch: {
       misfireMode: 1,
       cfbMix: 0.9,
-      cfbGain: -1.05,
+      cfbGain: -1.2,
       cfbLines: 24,
-      cfbKey: 0.7,
+      cfbKey: 0.8,
+      cfbKeyLevel: 36,
       cfbDelayUs: 0.279,
       cfbGenlock: 1,
       noiseIre: 2,
@@ -95,6 +96,34 @@ const THROWS: readonly Throw[] = [
     key: 'a',
     peak: { misfireLevelIre: 42, relockPull: 1, misfireWanderUs: 9 },
     frames: 12,
+  },
+  {
+    // The line oscillator runs free, so the picture shreds into slanting bars.
+    name: 'Pull the line hold',
+    key: 's',
+    peak: { hDetuneHz: 600, hHold: 0.02 },
+    frames: 16,
+  },
+  {
+    name: 'Roll it',
+    key: 'd',
+    peak: { vFreqHz: 55, vHold: 0, misfireWanderUs: 8 },
+    frames: 16,
+  },
+  {
+    // The deck drops into a mixer loop that comes back inverted and lower.
+    name: 'Feed it back',
+    key: 'f',
+    peak: {
+      cfbMix: 0.92,
+      cfbGain: -1.1,
+      cfbLines: 37,
+      cfbDelayUs: 6,
+      cfbKey: 0.8,
+      cfbKeyLevel: 36,
+      cfbGenlock: 1,
+    },
+    frames: 16,
   },
 ]
 

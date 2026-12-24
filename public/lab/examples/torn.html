@@ -60,6 +60,9 @@
     <div id="tears" class="row"></div>
     <div class="row">
       <button id="all" type="button">Tear it all</button>
+      <button id="hold" type="button">Pull the line hold</button>
+      <button id="roll" type="button">Roll it</button>
+      <button id="feed" type="button">Feed it back</button>
     </div>
     <div class="controls">
       <label for="level">Tears above</label>
@@ -103,8 +106,8 @@
           name: 'flowing grain',
           controls: {
             misfireMode: 1,
-            misfireLevelIre: 55,
-            relockPull: 0,
+            misfireLevelIre: 46,
+            relockPull: 0.4,
             noiseIre: 3,
             chromaGain: 1.8,
             crtSat: 1.3,
@@ -116,12 +119,13 @@
           name: 'torn paper',
           controls: {
             misfireMode: 1,
-            misfireLevelIre: 60,
-            relockPull: 0,
+            misfireLevelIre: 46,
+            relockPull: 0.3,
             cfbMix: 0.9,
-            cfbGain: -1.05,
+            cfbGain: -1.2,
             cfbLines: 24,
-            cfbKey: 0.7,
+            cfbKey: 0.8,
+            cfbKeyLevel: 36,
             cfbDelayUs: 0.279,
             cfbGenlock: 1,
             noiseIre: 2,
@@ -192,24 +196,46 @@
       }
       choose(TEARS[0])
 
-      // The button holds its fault while it is down and springs back after.
-      const all = document.getElementById('all')
-      let release = null
-      all.addEventListener('pointerdown', () => {
-        release = engine.startFault({
-          peak: { misfireLevelIre: 42, relockPull: 1, misfireWanderUs: 9 },
-          frames: 12,
-          cut: 0.5,
-          held: true,
-          onCut: () => {},
+      // Each button holds its fault while it is down and springs back after.
+      const whileHeld = (id, peak, frames) => {
+        const button = document.getElementById(id)
+        let release = null
+        button.addEventListener('pointerdown', () => {
+          release = engine.startFault({
+            peak,
+            frames,
+            cut: 0.5,
+            held: true,
+            onCut: () => {},
+          })
         })
-      })
-      const end = () => {
-        release?.()
-        release = null
+        const end = () => {
+          release?.()
+          release = null
+        }
+        button.addEventListener('pointerup', end)
+        button.addEventListener('pointercancel', end)
       }
-      all.addEventListener('pointerup', end)
-      all.addEventListener('pointercancel', end)
+      whileHeld(
+        'all',
+        { misfireLevelIre: 42, relockPull: 1, misfireWanderUs: 9 },
+        12,
+      )
+      whileHeld('hold', { hDetuneHz: 600, hHold: 0.02 }, 16)
+      whileHeld('roll', { vFreqHz: 55, vHold: 0, misfireWanderUs: 8 }, 16)
+      whileHeld(
+        'feed',
+        {
+          cfbMix: 0.92,
+          cfbGain: -1.1,
+          cfbLines: 37,
+          cfbDelayUs: 6,
+          cfbKey: 0.8,
+          cfbKeyLevel: 36,
+          cfbGenlock: 1,
+        },
+        16,
+      )
     </script>
   </body>
 </html>
