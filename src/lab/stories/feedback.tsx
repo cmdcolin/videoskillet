@@ -9,7 +9,7 @@ import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
-import { Throws } from '../throws'
+import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { Pads, XYPad } from '../XYPad'
 
@@ -160,7 +160,7 @@ const CAMERA: Loop = {
         key: 'fbHaloPx',
         low: 'fine',
         high: 'fat',
-        min: 7,
+        min: 12,
         max: 40,
         step: 0.5,
       },
@@ -168,7 +168,7 @@ const CAMERA: Loop = {
         key: 'fbHalo',
         low: 'soft',
         high: 'hard',
-        min: 1.2,
+        min: 1.5,
         max: 3.5,
         step: 0.05,
       },
@@ -450,7 +450,12 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         </Button>
       </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
-      <Throws engine={engine} throws={THROWS} label="Hold to wreck it" />
+      <div className={styles.row} role="group" aria-label="Hold to wreck it">
+        <span className={styles.lineLabel} aria-hidden="true">
+          Hold
+        </span>
+        <ThrowButtons engine={engine} throws={THROWS} />
+      </div>
       {LOOPS.map(loop => (
         <section
           key={loop.name}
@@ -480,7 +485,6 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
                 x={x}
                 y={y}
                 at={{ x: knobs[x.key]!, y: knobs[y.key]! }}
-                home={{ x: home[x.key]!, y: home[y.key]! }}
                 onMove={at => move(loop, { [x.key]: at.x, [y.key]: at.y })}
               />
             ))}
