@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useEffectEvent, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
@@ -19,14 +19,17 @@ import styles from '../lab.module.css'
 import { BOXED_SET, FAILING_SET, STEADY_TAPE, wear, wobble } from '../looks'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { anyTake, otherChannel } from '../shows'
+import { fireOn } from '../songLook'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
 import { XYPad } from '../XYPad'
 
 import type { Controls, ModSlot } from '../../core/controls'
+import type { Voice } from '../../core/signal/songscore'
 import type { Drums } from '../drumMachine'
 import type { Look } from '../looks'
+import type { SongLook } from '../songLook'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis, PadPoint } from '../XYPad'
@@ -44,7 +47,7 @@ interface Patch {
   name: string
   // The part of the signal path the sound gets into.
   place: Place
-  look: Look
+  look: SongLook
   x: Knob
   y: Knob
   // The settings that leave the raw sound running through the picture between
@@ -54,10 +57,16 @@ interface Patch {
   fix?: { name: string; patch: Look['patch'] }
   // The patch switches to deck B, so an empty deck B gets a station.
   second?: boolean
+  // A throw of its own, after the two every patch has.
+  throw?: Throw
 }
 
 // The amplifier draws on the set's own supply, so a kick pulls the raster over.
 const SUPPLY_SLUMPS = wobble(3, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
+
+// Good tape on a set that is holding up. These two boxes print their own grain
+// along the picture's outlines, and a worn tape's grain would bury it.
+const CLEAN_BOX = { noiseIre: 1.5, chromaGain: 2.1, crtSat: 1.35 }
 
 const PATCHES: readonly Patch[] = [
   {
@@ -225,6 +234,91 @@ const PATCHES: readonly Patch[] = [
       min: 0.1,
       max: 0.7,
       step: 0.01,
+    },
+  },
+  {
+    // The kick pulls the tape, so one sweep of the heads plays many moments of
+    // it. The erase head is off, and the backbeat brings up what was there
+    // before, light over dark. Sound with no score has only the kick, which
+    // brings up a little of it too.
+    slug: 'tape',
+    name: 'loose tape',
+    place: 'studio',
+    look: {
+      patch: { ...CLEAN_BOX, looseOn: 1 },
+      mod: [
+        wobble(1, 'loosePull', 'hit', 1, 1, [0, 62]),
+        wobble(2, 'looseOld', 'hit', 1, 1.4, [0, 0.86]),
+        wobble(3, 'looseOld', 'trig', 2, 1.5, [0, 0.86]),
+        wobble(4, 'looseAt', 'lorenz', 0.4, 0.4, [0, 1]),
+        wobble(5, 'looseSlipNs', 'hold', 0.6, 0.2, [0, 1050]),
+      ],
+      fires: { 3: 'backbeat' },
+    },
+    x: {
+      key: 'loosePull',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick tears time',
+      min: 0,
+      max: 1.6,
+      step: 0.02,
+    },
+    y: {
+      key: 'looseOld',
+      low: 'wiped between kicks',
+      high: 'copies pile up',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    throw: {
+      name: 'Record over the sync',
+      key: 'd',
+      peak: { looseOld: 1, looseRoll: 1, loosePull: 30 },
+      frames: 12,
+    },
+  },
+  {
+    // A switch that takes edges in the picture for sync, with its own output on
+    // its second input. The kick reaches it down into the picture. The wires
+    // stand whole cycles of the subcarrier apart, so the subject keeps its
+    // colours. The backbeat throws them further out through every hue, and frays
+    // them.
+    slug: 'trip',
+    name: 'tripped switch',
+    place: 'studio',
+    look: {
+      patch: { ...CLEAN_BOX, tripOn: 1, tripSlipNs: 560 },
+      mod: [
+        wobble(1, 'tripReachIre', 'hit', 1, 4, [0, 85]),
+        wobble(2, 'tripSlipNs', 'trig', 12, 0.35, [-2100, 2100]),
+        wobble(3, 'tripNoiseIre', 'trig', 6, 0.3, [0, 30]),
+      ],
+      fires: { 2: 'backbeat', 3: 'backbeat' },
+    },
+    x: {
+      key: 'tripReachIre',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'kick draws wires',
+      min: 0,
+      max: 6,
+      step: 0.1,
+    },
+    y: {
+      key: 'tripSlipNs',
+      low: 'wires close',
+      high: 'wires far apart',
+      min: 280,
+      max: 1680,
+      step: 280,
+    },
+    throw: {
+      name: 'Let the switch hear itself',
+      key: 'd',
+      peak: { tripReachIre: 85, tripSelf: 1, tripLap: 4 },
+      frames: 12,
     },
   },
   {
@@ -872,6 +966,12 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
 
   useSongLook(engine, drums, whole)
 
+  const onVoice = useEffectEvent((voice: Voice) => {
+    if (!whole && !lost) fireOn(engine, patch.look, voice)
+  })
+  const { onBeat } = drums
+  useEffect(() => onBeat(voice => onVoice(voice)), [onBeat])
+
   useEffect(() => {
     if (whole) return
     const { x, y } = patch
@@ -937,7 +1037,12 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
           }}
         />
       )}
-      <Throws engine={engine} throws={THROWS} />
+      <Throws
+        engine={engine}
+        throws={
+          whole || patch.throw === undefined ? THROWS : [...THROWS, patch.throw]
+        }
+      />
     </div>
   )
 })

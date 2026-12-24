@@ -2,6 +2,7 @@ import { BAR } from '../core/signal/songscore'
 import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wobble } from './looks'
 
 import type { ControlKey, Controls, ModSlot } from '../core/controls'
+import type { Engine } from '../core/gpu/pipeline'
 import type { Score, Voice } from '../core/signal/songscore'
 import type { Look } from './looks'
 
@@ -33,6 +34,11 @@ const KNOCK_BARS = 8
 // The voices that fire a look's one-shot routings, by routing.
 export interface SongLook extends Look {
   fires?: Readonly<Record<number, Voice>>
+}
+
+export function fireOn(engine: Engine, { fires }: SongLook, voice: Voice) {
+  for (const [id, by] of Object.entries(fires ?? {}))
+    if (by === voice) engine.fireMod(Number(id))
 }
 
 const swung = (

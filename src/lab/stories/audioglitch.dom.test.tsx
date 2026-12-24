@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
+import { trips } from '../../core/signal/loosetape'
 import { DeckBContext } from '../deckB'
 import { DrumsContext, MIC, OWN, SONG, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
@@ -211,7 +212,7 @@ describe('the rows of patches', () => {
       'Between the station and the TV',
       'Inside the TV',
     ])
-    expect(rows(view).flatMap(row => row.names)).toHaveLength(17)
+    expect(rows(view).flatMap(row => row.names)).toHaveLength(19)
   })
 
   test('have one patch chosen between them', () => {
@@ -362,6 +363,88 @@ describe('the pad', () => {
   })
 })
 
+describe('the patches that answer the backbeat', () => {
+  const heard = (engine: FakeEngine) => {
+    const fired = new Set(engine.fireMod.mock.calls.map(([id]) => id))
+    return engine.getModSlots().filter(m => fired.has(m.id))
+  }
+
+  // Plays the lab's song over one note that `voice` strikes alone.
+  const playTo = async (hash: string, voice: 'kick' | 'backbeat') => {
+    location.hash = hash
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) =>
+      frames.push(f),
+    )
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const engine = fakeEngine()
+    render(<WithDrums engine={engine} />)
+    await settle()
+    const step = SONG_SCORE.stepSeconds
+    const at = SONG_SCORE[voice].find(
+      n =>
+        !SONG_SCORE[voice === 'kick' ? 'backbeat' : 'kick'].includes(n) &&
+        n > 0,
+    )!
+    let now = (at - 0.5) * step
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false)
+    vi.spyOn(
+      HTMLMediaElement.prototype,
+      'currentTime',
+      'get',
+    ).mockImplementation(() => now)
+    act(() => drums.toggleTrack(SONG))
+    const look = () =>
+      act(() => {
+        for (const f of frames.splice(0)) f(0)
+      })
+    look()
+    look()
+    engine.fireMod.mockClear()
+    now = (at + 0.5) * step
+    look()
+    vi.unstubAllGlobals()
+    return engine
+  }
+
+  test('bring up the old recording on the loose tape', async () => {
+    const engine = await playTo('#patch=tape', 'backbeat')
+    expect(heard(engine).map(m => m.target)).toEqual(['looseOld'])
+  })
+
+  test('spread and fray the wires on the tripped switch', async () => {
+    const engine = await playTo('#patch=trip', 'backbeat')
+    expect(heard(engine).map(m => m.target)).toEqual([
+      'tripSlipNs',
+      'tripNoiseIre',
+    ])
+  })
+
+  test('leave the kick to its own routings', async () => {
+    const engine = await playTo('#patch=tape', 'kick')
+    expect(engine.fireMod).not.toHaveBeenCalled()
+  })
+
+  test('hear nothing on a patch with no answer', async () => {
+    const engine = await playTo('#patch=cable', 'backbeat')
+    expect(engine.fireMod).not.toHaveBeenCalled()
+  })
+
+  test('rest with the tape still and the switch out of reach', () => {
+    location.hash = '#patch=tape'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    expect(engine.getControls()).toMatchObject({
+      looseOn: 1,
+      loosePull: 0,
+      looseOld: 0,
+    })
+    fireEvent.click(view.getByRole('radio', { name: 'tripped switch' }))
+    expect(engine.getControls()).toMatchObject({ looseOn: 0, tripOn: 1 })
+    expect(trips(engine.getControls().tripReachIre)).toBe(false)
+  })
+})
+
 describe('wobble all the time', () => {
   const wobbleKey = (view: ReturnType<typeof render>) =>
     view.getByRole('button', { name: 'Wobble all the time' })
@@ -446,6 +529,27 @@ describe('the throws', () => {
     fireEvent.keyDown(window, { key: 's' })
     expect(engine.startFault.mock.lastCall?.[0].peak).toEqual({ invert: 1 })
     expect(release).not.toHaveBeenCalled()
+  })
+
+  test('D records over the sync on the loose tape, and only there', () => {
+    location.hash = '#story=audioglitch&patch=tape'
+    const engine = fakeEngine()
+    const view = render(<AudioglitchPanel {...storyProps(engine)} />)
+    fireEvent.keyDown(window, { key: 'd' })
+    expect(engine.startFault.mock.lastCall?.[0].peak).toMatchObject({
+      looseRoll: 1,
+    })
+    fireEvent.keyUp(window, { key: 'd' })
+    fireEvent.click(view.getByRole('radio', { name: 'tripped switch' }))
+    fireEvent.keyDown(window, { key: 'd' })
+    expect(engine.startFault.mock.lastCall?.[0].peak).toMatchObject({
+      tripSelf: 1,
+    })
+    fireEvent.keyUp(window, { key: 'd' })
+    engine.startFault.mockClear()
+    fireEvent.click(view.getByRole('radio', { name: 'video cable' }))
+    fireEvent.keyDown(window, { key: 'd' })
+    expect(engine.startFault).not.toHaveBeenCalled()
   })
 
   test('moves the whole set from look to look with the song', async () => {

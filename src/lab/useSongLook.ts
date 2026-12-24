@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 import { wear } from './looks'
-import { songLook, songParts } from './songLook'
+import { fireOn, songLook, songParts } from './songLook'
 
 import type { Engine } from '../core/gpu/pipeline'
 import type { Score } from '../core/signal/songscore'
@@ -35,10 +35,9 @@ export function useSongLook(engine: Engine, drums: Drums, on: boolean) {
     let score: Score | null = null
     let parts: readonly SongPart[] = []
     wear(engine, look)
-    const stopHearing = live.current.onBeat(voice => {
-      for (const [id, by] of Object.entries(look.fires ?? {}))
-        if (by === voice) engine.fireMod(Number(id))
-    })
+    const stopHearing = live.current.onBeat(voice =>
+      fireOn(engine, look, voice),
+    )
     const stopFollowing = engine.audioState.onFrame(() => {
       const place = live.current.place()
       if (place !== null && place.score !== score) {
