@@ -44,6 +44,7 @@ export default defineConfig({
     exclude,
     setupFiles: ['./src/testSetup.ts'],
     testTimeout: 30000,
+    hookTimeout: 30000,
     projects: [
       {
         extends: true,

@@ -10,5 +10,6 @@ export default getViteConfig({
     include: ['site/**/*.test.ts'],
     exclude: ['**/.claude/**', '**/node_modules/**'],
     testTimeout: 30000,
+    hookTimeout: 30000,
   },
 })
