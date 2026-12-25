@@ -2,6 +2,16 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.26.6](https://github.com/cmdcolin/videoskillet/compare/v2.26.5...v2.26.6) - 2026-12-25
+
+### Features
+- *(ui)* [`d8f6b3e`](https://github.com/cmdcolin/videoskillet/commit/d8f6b3e2747daec6928ff93fc3e68a7db8a9fa86) show the lab's other experiments on a phone
+
+### Fixes
+- *(ui)* [`2e3cb36`](https://github.com/cmdcolin/videoskillet/commit/2e3cb3677530fa5d38a96c70a48c6eed71017686) make the lab playable by thumb on a phone
+- *(ui)* [`0e8fcd1`](https://github.com/cmdcolin/videoskillet/commit/0e8fcd1a552499dd9752cd6fa6dcb31682b354af) light the current page's link in the site bar
+- *(ui)* [`4475c81`](https://github.com/cmdcolin/videoskillet/commit/4475c81455205d333e8bb1d810996105de1c8e4c) play the lab with the phone on its side, and see past the thumb
+
 ## [2.26.5](https://github.com/cmdcolin/videoskillet/compare/v2.26.4...v2.26.5) - 2026-12-25
 
 ### Features
