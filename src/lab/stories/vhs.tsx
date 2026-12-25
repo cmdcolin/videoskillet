@@ -117,7 +117,10 @@ const DISPLAY: readonly LabOption[] = [
 ]
 
 // The set tears under each noise bar, and its colour killer is off, so a torn
-// line keeps its colour and smears it into the lines below.
+// line keeps its colour and smears it into the lines below. Its sync separator
+// follows the peak and its gain is fixed: with the old set's own, the chewed
+// tape pumps the whole picture's brightness about six times a second, and three
+// is the most that is safe to watch.
 const START = {
   ...DEFAULT_CONTROLS,
   ...CHEWED,
@@ -126,6 +129,8 @@ const START = {
   colorUnderMix: 1,
   demodMHz: 0.5,
   ...OLD_SET,
+  syncSlicer: 1,
+  agc: 0,
   shuttleX: 0.25,
 }
 

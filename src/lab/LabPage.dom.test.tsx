@@ -4,6 +4,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
@@ -222,20 +223,42 @@ describe('the lab address', () => {
   )
 })
 
-test('counts every experiment on the button that opens the list', () => {
-  location.hash = '#story=feedback'
+test('counts every experiment on the way back to the tiles', () => {
+  location.hash = '#story=vhs'
   render(<LabPage />)
   const nav = within(screen.getByRole('navigation', { name: 'Experiments' }))
-  const names = nav.getAllByRole('link')
-  const all = nav.getByRole('button', {
-    name: `All ${names.length} experiments`,
-  })
+  const all = nav.getByRole('link', { name: /^See all/ })
+  const names = nav.getAllByRole('link').filter(a => a !== all)
+  expect(all.getAttribute('aria-label')).toBe(
+    `See all ${names.length} experiments`,
+  )
   fireEvent.click(all)
-  expect(all.getAttribute('aria-expanded')).toBe('true')
-  fireEvent.click(nav.getByRole('link', { name: 'VHS deck' }))
-  expect(location.hash).toContain('story=vhs')
-  expect(all.getAttribute('aria-expanded')).toBe('false')
+  expect(location.hash).toBe('')
 })
+
+test('keeps the clip in the address, and plays the one a link names', () => {
+  location.hash = '#story=torn&show=fashion&clip=2'
+  render(<LabPage />)
+  expect(
+    screen.getByRole('button', { name: /^A Fashion film: opening/ }),
+  ).toBeDefined()
+  flushParams()
+  expect(location.hash).toContain('clip=2')
+})
+
+test.each(['audioglitch', 'bender'])(
+  'offers the music on the picture of %s until it plays',
+  async id => {
+    location.hash = `#story=${id}`
+    render(<LabPage />)
+    fireEvent.click(screen.getByRole('button', { name: 'Play the music' }))
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'Play the music' }),
+      ).toBeNull(),
+    )
+  },
+)
 
 test('leads from the last experiment to the first, at the top of the page', async () => {
   lab.narrow = true
@@ -243,7 +266,10 @@ test('leads from the last experiment to the first, at the top of the page', asyn
   location.hash = '#story=feedback'
   render(<LabPage />)
   const nav = within(screen.getByRole('navigation', { name: 'Experiments' }))
-  const names = nav.getAllByRole('link').map(a => a.textContent)
+  const names = nav
+    .getAllByRole('link')
+    .map(a => a.textContent)
+    .filter(name => !name.startsWith('See all'))
   for (const name of [...names.slice(1), names[0]]) {
     fireEvent.click(screen.getByRole('link', { name: /^Next experiment/ }))
     await screen.findByRole('heading', { level: 1, name: name! })
@@ -256,14 +282,14 @@ test('slides the row of names until the open experiment is in the middle', () =>
   lab.narrow = true
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
     function (this: Element) {
-      return this.id === 'lab-stories'
+      return this.className.includes('groups')
         ? new DOMRect(100, 0, 200, 36)
         : new DOMRect(900, 0, 80, 36)
     },
   )
   location.hash = '#story=vhs'
   render(<LabPage />)
-  expect(document.getElementById('lab-stories')!.scrollLeft).toBe(740)
+  expect(document.querySelector('[class*="groups"]')!.scrollLeft).toBe(740)
 })
 
 test('gives the skip link a focusable experiment to land on', () => {
@@ -550,7 +576,7 @@ describe('the session', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(lab.engine?.getControls().bKey).toBe(0)
     expect(onTheSet()).toMatch(/B\s*off/)
-    expect(location.hash).toBe('#story=feedback')
+    expect(location.hash).toMatch(/^#story=feedback&clip=\d+$/)
   })
 })
 

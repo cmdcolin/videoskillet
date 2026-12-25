@@ -60,6 +60,9 @@ export interface Story {
   // The experiment is driven by sound, so the header's Audio menu calls for
   // one until the reader starts it.
   playsSound?: boolean
+  // The picture is whole until a sound breaks it, so the set shows a play
+  // button until the reader starts one.
+  restsInSilence?: boolean
   // The picture a story brings itself for input A. It goes on the set the
   // first time the story is opened, and stays a choice beside the stations.
   backdrop?: {

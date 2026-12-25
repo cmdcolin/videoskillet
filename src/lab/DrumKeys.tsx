@@ -7,6 +7,7 @@ import {
   CAN_SHARE_SOUND,
   MIC,
   OWN,
+  soundToPlay,
   STEPS,
   STEPS_NAME,
   TRACKS,
@@ -39,14 +40,9 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
-// The sound a press of the play key starts: the one last chosen, or the first
-// loop where that was a microphone or a file this page no longer has.
 function PlayKey({ drums }: { drums: ReturnType<typeof useDrumMachine> }) {
-  const { playing, chosen, ownName } = drums
-  const next =
-    chosen < OWN || chosen === BENDER || (chosen === OWN && ownName !== '')
-      ? chosen
-      : 0
+  const { playing } = drums
+  const next = soundToPlay(drums)
   const name =
     next === OWN
       ? 'your file'

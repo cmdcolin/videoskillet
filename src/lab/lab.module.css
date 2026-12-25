@@ -53,12 +53,9 @@
   line-height: var(--prose-lh);
 }
 
-.menuToggle {
+.seeAll {
   composes: outline from '../ui/ui.module.css';
-}
-
-.lab .menuToggle {
-  display: none;
+  text-decoration: none;
 }
 
 .group + .group {
@@ -762,13 +759,12 @@
   }
 }
 
-.next,
-.countShort {
+.next {
   display: none;
 }
 
-/* Below 1000 px the sidebar is one line: a button that opens the whole list, and
-   the experiments in a row that slides sideways. That leaves an 820 px window
+/* Below 1000 px the sidebar is one line: the way to the tiles, and the
+   experiments in a row that slides sideways. That leaves an 820 px window
    enough width for the set and its controls side by side. */
 @media (max-width: 1000px) {
   .lab {
@@ -783,53 +779,25 @@
     border-bottom: 1px solid var(--border-faint);
   }
 
-  .lab .menuToggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-sm);
-  }
-
-  /* The button is as tall as the names beside it. */
-  .sidebar .menuToggle {
+  /* As tall as the names beside it. */
+  .sidebar .seeAll {
     min-height: 40px;
   }
 
-  .menuToggle::after {
-    content: '';
-    width: 0.4em;
-    height: 0.4em;
-    border-right: 1.5px solid currentcolor;
-    border-bottom: 1.5px solid currentcolor;
-    transform: translateY(-0.15em) rotate(45deg);
-  }
-
-  .menuToggle[aria-expanded='true']::after {
-    transform: translateY(0.1em) rotate(-135deg);
-  }
-
-  .sidebar[data-open='true'] .sideHead {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-  }
-
-  .sidebar[data-open='true'] .lede {
-    margin: var(--space-md) 0;
-  }
-
-  .sidebar[data-open='false'] {
+  .sidebar {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
     padding-right: 0;
   }
 
-  .sidebar[data-open='false'] :is(.title, .lede, .groupTitle) {
+  .sidebar :is(.title, .lede, .groupTitle) {
     display: none;
   }
 
   /* The fade marks the names past the edge, and the last one scrolls clear of
      it. */
-  .groups[data-open='false'] {
+  .groups {
     display: flex;
     flex: 1;
     min-width: 0;
@@ -840,16 +808,16 @@
     mask-image: linear-gradient(to left, transparent, #000 2rem);
   }
 
-  .groups[data-open='false'] :is(.group, .stories) {
+  .groups :is(.group, .stories) {
     display: contents;
   }
 
-  .groups[data-open='false'] li {
+  .groups li {
     flex: none;
   }
 
   /* The row clips a ring drawn outside a name. */
-  .groups[data-open='false'] a {
+  .groups a {
     padding-block: 10px;
     outline-offset: -2px;
   }
@@ -985,6 +953,27 @@
 .lab .setPower:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
+}
+
+/* In the middle of the glass, for an experiment that waits for a sound. */
+.lab .playOver {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  min-height: 3.5rem;
+  padding: 0 1.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ctl-on-fg);
+  font: 700 var(--fs-xl) var(--font);
+  box-shadow: 0 0 0 6px rgb(0 0 0 / 0.45);
+  transform: translate(-50%, -50%);
+}
+
+.lab .playOver:hover {
+  filter: brightness(1.12);
 }
 
 .credit {
@@ -2197,37 +2186,9 @@
   }
 }
 
-@media (min-width: 600px) and (max-width: 1000px) {
-  .groups[data-open='true'] {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .groups[data-open='true'] .group {
-    margin-top: 0;
-  }
-}
-
-@media (max-width: 1000px) and (pointer: coarse) {
-  .groups[data-open='true'] a {
-    padding-block: 10px;
-  }
-}
-
 @media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
-  .groups[data-open='false'] {
+  .groups {
     scroll-behavior: smooth;
-  }
-}
-
-/* The longest name needs the room on the narrowest phones. */
-@media (max-width: 370px) {
-  .countLong {
-    display: none;
-  }
-
-  .countShort {
-    display: inline;
   }
 }
 

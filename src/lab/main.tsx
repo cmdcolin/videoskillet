@@ -1,10 +1,30 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
+
 import '../theme.css'
-import { LabPage } from './LabPage'
+import { atHome } from './hashParams'
+import { LabHome } from './LabHome'
 
 document.body.style.margin = '0'
 
+// The page and its engine load beside the home page, so the tiles are up first
+// and a tile still opens at once.
+const page = import('./LabPage')
+const LabPage = lazy(() => page.then(m => ({ default: m.LabPage })))
+
 export default function Lab() {
-  return <LabPage />
+  const [home, setHome] = useState(atHome)
+  useEffect(() => {
+    const follow = () => setHome(atHome())
+    window.addEventListener('hashchange', follow)
+    return () => window.removeEventListener('hashchange', follow)
+  }, [])
+  return home ? (
+    <LabHome />
+  ) : (
+    <Suspense>
+      <LabPage />
+    </Suspense>
+  )
 }
 
 if (import.meta.hot) {

@@ -83,7 +83,8 @@ board's verbs under the same names, such as `videoskillet_find` and
 
 - **The lab.** On a lab page, `window.vfLab` has the same `find`, `state`,
   `set`, `route`, `measure` and `undo`, and each returns a promise. It also
-  opens the experiments and plays songs:
+  opens the experiments and plays songs. `/lab/` itself is a page of tiles with
+  no TV on it, so open an experiment there before calling the other verbs:
 
   ```js
   vfLab.help()

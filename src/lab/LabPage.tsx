@@ -16,6 +16,7 @@ import {
   DrumsContext,
   MIC,
   OWN,
+  soundToPlay,
   STEPS,
   STEPS_NAME,
   TRACKS,
@@ -23,9 +24,11 @@ import {
 } from './drumMachine'
 import { Footage } from './footage'
 import {
+  atHome,
   bareStoryHash,
   flushParams,
   forgetStories,
+  goHome,
   keepParam,
   recallStories,
   rememberedParams,
@@ -79,6 +82,7 @@ import type { Ears } from './aerial'
 import type { CutBy } from './deckB'
 import type { Drums } from './drumMachine'
 import type { SourceKind } from './engineCode'
+import type { Codec } from './hashParams'
 import type { SetBand } from './OnTheSet'
 import type { PictureFrom } from './ownPicture'
 import type { Story } from './story'
@@ -94,6 +98,12 @@ const EARS = pointCodec(EAR, EAR)
 const EARS_HOME = { x: EARS_AT_REST.left, y: EARS_AT_REST.right }
 
 const SHOW = slugCodec(SHOWS.map(s => s.slug))
+
+// A clip's place in its station's list.
+const CLIP: Codec<number> = {
+  read: text => (/^\d{1,3}$/.test(text) ? Number(text) : null),
+  write: String,
+}
 
 const storyFromHash = () => {
   const asked = readParam('story')
@@ -270,13 +280,12 @@ export function LabPage() {
     setRods({ x: left, y: right })
   }
   const [station, setStation] = useHashState('show', SHOW, 0)
-  const [clip, setClip] = useState(anyTake)
+  const [clip, setClip] = useState(() => readParamAs('clip', CLIP, anyTake()))
   const [loading, setLoading] = useState(false)
   const { channel } = SHOWS[station]!
   const [on, setOn] = useState(true)
   const [perch, setPerch] = useState<HTMLElement | null>(null)
   const [credits, setCredits] = useState<HTMLElement | null>(null)
-  const [menu, setMenu] = useState(false)
   const [warning, setWarning] = useState<string | null>(null)
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
@@ -520,17 +529,15 @@ export function LabPage() {
   // of it.
   const storiesRef = useRef<HTMLDivElement>(null)
   const narrow = useMediaQuery('(max-width: 1000px)')
-  const inRow = narrow && !menu
   useEffect(() => {
     const row = storiesRef.current
     const here = row?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (inRow && row && here) slideTo(row, here)
-  }, [inRow, story.id])
-  // The long list and the foot of the page both leave a narrow window scrolled
-  // down, and the next experiment starts at the top.
+    if (narrow && row && here) slideTo(row, here)
+  }, [narrow, story.id])
+  // The link at the foot of the page leaves a narrow window scrolled down, and
+  // the next experiment starts at the top.
   const openStory = (id: string) => {
     goTo(id)
-    setMenu(false)
     if (narrow) window.scrollTo(0, 0)
   }
   const nextStory = STORIES[(STORIES.indexOf(story) + 1) % STORIES.length]!
@@ -649,6 +656,7 @@ export function LabPage() {
     if (engine === null) return undefined
     const write = () => {
       keepParam('board', boardParam(engine.getControls()))
+      keepParam('clip', `${clipAt}`)
       keepParam('b', deckParam(deck.spec))
       keepParam(
         'a',
@@ -666,7 +674,7 @@ export function LabPage() {
       offControls()
       offBay()
     }
-  }, [engine, session, deck.spec, backdrop, story.id])
+  }, [engine, session, deck.spec, backdrop, story.id, clipAt])
 
   const openKey = `${story.id}-${retries[story.id] ?? 0}`
   useEffect(() => {
@@ -736,8 +744,11 @@ export function LabPage() {
 
   useEffect(() => {
     const onHash = (e: HashChangeEvent) => {
+      // The page is about to give way to the home page.
+      if (atHome()) return
       const asked = readParam('code')
       if (asked !== null) setCode(asked === 'open')
+      setClip(now => readParamAs('clip', CLIP, now))
       if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
         rememberStory(e.oldURL)
         stopGlides()
@@ -762,11 +773,7 @@ export function LabPage() {
     <NoticeContext value={setWarning}>
       <CreditsLine value={credits}>
         <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
-          <nav
-            className={styles.sidebar}
-            aria-label="Experiments"
-            data-open={menu}
-          >
+          <nav className={styles.sidebar} aria-label="Experiments">
             <div className={styles.sideHead}>
               <p className={styles.title}>
                 <svg
@@ -783,19 +790,17 @@ export function LabPage() {
                 </svg>
                 Lab
               </p>
-              <button
-                type="button"
-                className={styles.menuToggle}
-                aria-expanded={menu}
-                aria-controls="lab-stories"
-                aria-label={`All ${STORIES.length} experiments`}
-                onClick={() => setMenu(m => !m)}
+              <a
+                href="#"
+                className={styles.seeAll}
+                aria-label={`See all ${STORIES.length} experiments`}
+                onClick={e => {
+                  e.preventDefault()
+                  goHome()
+                }}
               >
-                <span className={styles.countLong}>
-                  {STORIES.length} experiments
-                </span>
-                <span className={styles.countShort}>All {STORIES.length}</span>
-              </button>
+                See all {STORIES.length}
+              </a>
             </div>
             <p className={styles.lede}>
               Drag a control, or hit the set with the mallet. What you change
@@ -803,9 +808,7 @@ export function LabPage() {
             </p>
             <div
               ref={storiesRef}
-              id="lab-stories"
               className={styles.groups}
-              data-open={menu}
               // A press focuses a name too, and must not move it from under the
               // finger.
               onFocus={e => {
@@ -1006,6 +1009,23 @@ export function LabPage() {
                     </>
                   )}
                   {mallet.element}
+                  {on &&
+                  engine !== null &&
+                  fatal === null &&
+                  story.restsInSilence === true &&
+                  !sound.started ? (
+                    <button
+                      type="button"
+                      className={styles.playOver}
+                      onClick={drumsDo(d =>
+                        d.toggleTrack(
+                          story.id === 'bender' ? BENDER : soundToPlay(d),
+                        ),
+                      )}
+                    >
+                      Play the music
+                    </button>
+                  ) : null}
                   {engine === null ? null : (
                     <DeckBSource
                       engine={engine}

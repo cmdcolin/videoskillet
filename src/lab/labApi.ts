@@ -156,7 +156,7 @@ declare global {
 const HELP = `window.vfLab plays the videoskillet lab. Await every call.
 - find('tape tear') searches the controls by plain words. state() is what is on now: the experiment, every control off stock, every routing, the pins, the sound and the link. set({ tbStickNs: 4000 }) moves controls, route({ tbStickNs: { source: 'hit', depth: 0.5 } }) drives one and null pulls it, and undo() takes back the last set or route. Each says in \`problems\` what did not land and names the nearest valid choice. The app's window.vfBoard has the same verbs.
 - measure(5) watches the picture on the set for 5 seconds and says whether it is black, grey, still or moving, and how many of the kicks moved it.
-- stories() lists the experiments; story() names the one on screen.
+- stories() lists the experiments; story() names the one on screen, or '' on the lab's home page, a page of tiles where only stories(), hits(), apply() and help() answer. apply('#story=feedback') opens an experiment from there.
 - read() returns the address of what is on screen; apply(link) opens one. A link with story= replaces the address; a link without it changes only the settings it names, such as apply('#depth=0.6').
 - show(url) puts a video from a link on the set, as vurl= in the address does.
 - watch() returns what is on the set right now: the clip's brightness and motion (0 to 1), seconds since it cut, and the sound's level and hit. Poll it a few times a second to react to the picture and the music.

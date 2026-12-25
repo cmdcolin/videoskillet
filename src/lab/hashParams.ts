@@ -2,6 +2,7 @@ const PAGE_KEYS = [
   'set',
   'code',
   'show',
+  'clip',
   'sound',
   'beat',
   'board',
@@ -19,6 +20,10 @@ const pageKeysOf = (params: URLSearchParams) =>
   [...params.keys()].filter(pageKey)
 
 const paramsOf = (hash: string) => new URLSearchParams(hash.slice(1))
+
+// The lab's home page has an empty address. Any setting in it, even one with no
+// experiment named, opens an experiment.
+export const atHome = () => location.hash.length < 2
 
 export const readParam = (name: string) => paramsOf(location.hash).get(name)
 
@@ -113,11 +118,17 @@ addEventListener('pagehide', flush)
 // Writes what is queued now, so the address the page leaves has it.
 export const flushParams = () => flush()
 
+// The address keeps the session, so Back from the home page returns to it.
+export const goHome = () => {
+  flush()
+  location.hash = ''
+}
+
 // The experiment with none of its own settings, for starting over.
 export const bareStoryHash = (id: string) => {
   const kept = paramsOf(location.hash)
   const params = new URLSearchParams({ story: id })
-  for (const key of ['set', 'code', 'show', 'sound']) {
+  for (const key of ['set', 'code', 'show', 'clip', 'sound']) {
     const value = kept.get(key)
     if (value !== null) params.set(key, value)
   }

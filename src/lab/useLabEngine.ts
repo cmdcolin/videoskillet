@@ -75,6 +75,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
     return () => {
       ro.disconnect()
       stop()
+      if (window.vf === engineRef.current) window.vf = undefined
       engineRef.current = null
     }
   }, [canvasRef])

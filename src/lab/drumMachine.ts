@@ -438,6 +438,7 @@ export function useDrumMachine(engine: Engine, level: number) {
     bender.start().catch(() => {
       bender.stop()
       setPlaying(p => (p === BENDER ? null : p))
+      setStarted(false)
       warn(BENDER_FAILED)
     })
   }
@@ -568,6 +569,13 @@ export function useDrumMachine(engine: Engine, level: number) {
 }
 
 export type Drums = ReturnType<typeof useDrumMachine>
+
+// The sound a play button starts: the one last chosen, or the first loop where
+// that was a microphone or a file this page no longer has.
+export const soundToPlay = ({ chosen, ownName }: Drums) =>
+  chosen < OWN || chosen === BENDER || (chosen === OWN && ownName !== '')
+    ? chosen
+    : 0
 
 // The lab's own drum machine, which keeps playing as the reader moves from one
 // experiment to the next. An experiment rendered on its own gets a machine of
