@@ -15,10 +15,13 @@ import { LabPage } from './LabPage'
 import type * as Broadcast from './broadcast'
 import type { FakeEngine } from './fakeEngine'
 
-const lab = vi.hoisted((): { engine: FakeEngine | null; shown: unknown[] } => ({
-  engine: null,
-  shown: [],
-}))
+const lab = vi.hoisted(
+  (): { engine: FakeEngine | null; shown: unknown[]; narrow: boolean } => ({
+    engine: null,
+    shown: [],
+    narrow: false,
+  }),
+)
 
 vi.mock('./useLabEngine', async () => {
   const { asEngine: engineOf } = await import('./fakeEngine')
@@ -43,6 +46,17 @@ vi.mock('./broadcast', async importOriginal => ({
 beforeEach(() => {
   lab.engine = fakeEngine()
   lab.shown = []
+  lab.narrow = false
+  // The page keeps the first answer object it gets, so the object reads the
+  // width at the time it is asked.
+  vi.stubGlobal('matchMedia', (media: string) => ({
+    media,
+    get matches() {
+      return lab.narrow && media === '(max-width: 1000px)'
+    },
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
   vi.stubGlobal('fetch', () => new Promise(() => {}))
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
@@ -50,6 +64,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  flushParams()
+  forgetStories()
   location.hash = ''
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -204,6 +220,50 @@ describe('the lab address', () => {
       expect(lit).not.toMatch(/phosphor|vSize|crtCutoff/)
     },
   )
+})
+
+test('counts every experiment on the button that opens the list', () => {
+  location.hash = '#story=feedback'
+  render(<LabPage />)
+  const nav = within(screen.getByRole('navigation', { name: 'Experiments' }))
+  const names = nav.getAllByRole('link')
+  const all = nav.getByRole('button', {
+    name: `All ${names.length} experiments`,
+  })
+  fireEvent.click(all)
+  expect(all.getAttribute('aria-expanded')).toBe('true')
+  fireEvent.click(nav.getByRole('link', { name: 'VHS deck' }))
+  expect(location.hash).toContain('story=vhs')
+  expect(all.getAttribute('aria-expanded')).toBe('false')
+})
+
+test('leads from the last experiment to the first, at the top of the page', async () => {
+  lab.narrow = true
+  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  location.hash = '#story=feedback'
+  render(<LabPage />)
+  const nav = within(screen.getByRole('navigation', { name: 'Experiments' }))
+  const names = nav.getAllByRole('link').map(a => a.textContent)
+  for (const name of [...names.slice(1), names[0]]) {
+    fireEvent.click(screen.getByRole('link', { name: /^Next experiment/ }))
+    await screen.findByRole('heading', { level: 1, name: name! })
+  }
+  expect(scrollTo).toHaveBeenCalledTimes(names.length)
+  expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+})
+
+test('slides the row of names until the open experiment is in the middle', () => {
+  lab.narrow = true
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
+    function (this: Element) {
+      return this.id === 'lab-stories'
+        ? new DOMRect(100, 0, 200, 36)
+        : new DOMRect(900, 0, 80, 36)
+    },
+  )
+  location.hash = '#story=vhs'
+  render(<LabPage />)
+  expect(document.getElementById('lab-stories')!.scrollLeft).toBe(740)
 })
 
 test('gives the skip link a focusable experiment to land on', () => {

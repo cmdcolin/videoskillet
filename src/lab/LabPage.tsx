@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button } from '../ui/LabDiagram'
+import { Button, useMediaQuery } from '../ui/LabDiagram'
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
@@ -109,6 +109,12 @@ const storyFromHash = () => {
 const BACKDROPS = STORIES.flatMap(s =>
   s.backdrop === undefined ? [] : [s.backdrop],
 )
+
+const slideTo = (row: HTMLElement, name: HTMLElement) => {
+  const box = name.getBoundingClientRect()
+  const view = row.getBoundingClientRect()
+  row.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2)
+}
 
 function Backdrop({
   url,
@@ -503,6 +509,24 @@ export function LabPage() {
     flushParams()
     if (id !== story.id) location.hash = storyHash(id)
   }
+  // The row keeps the open experiment in the middle, so a name shows on each side
+  // of it.
+  const storiesRef = useRef<HTMLDivElement>(null)
+  const narrow = useMediaQuery('(max-width: 1000px)')
+  const inRow = narrow && !menu
+  useEffect(() => {
+    const row = storiesRef.current
+    const here = row?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (inRow && row && here) slideTo(row, here)
+  }, [inRow, story.id])
+  // The long list and the foot of the page both leave a narrow window scrolled
+  // down, and the next experiment starts at the top.
+  const openStory = (id: string) => {
+    goTo(id)
+    setMenu(false)
+    if (narrow) window.scrollTo(0, 0)
+  }
+  const nextStory = STORIES[(STORIES.indexOf(story) + 1) % STORIES.length]!
   // Full screen leaves the sidebar out, so the title becomes its menu.
   const storyBands: SetBand[] = GROUPS.map(group => ({
     head: group,
@@ -731,7 +755,11 @@ export function LabPage() {
     <NoticeContext value={setWarning}>
       <CreditsLine value={credits}>
         <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
-          <nav className={styles.sidebar} aria-label="Experiments">
+          <nav
+            className={styles.sidebar}
+            aria-label="Experiments"
+            data-open={menu}
+          >
             <div className={styles.sideHead}>
               <p className={styles.title}>
                 <svg
@@ -746,26 +774,38 @@ export function LabPage() {
                 >
                   <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
                 </svg>
-                <span className={styles.labName}>Lab</span>
-                <span className={styles.storyHere} aria-hidden="true">
-                  {story.name}
-                </span>
+                Lab
               </p>
               <button
                 type="button"
                 className={styles.menuToggle}
                 aria-expanded={menu}
                 aria-controls="lab-stories"
+                aria-label={`All ${STORIES.length} experiments`}
                 onClick={() => setMenu(m => !m)}
               >
-                Experiments
+                <span className={styles.countLong}>
+                  {STORIES.length} experiments
+                </span>
+                <span className={styles.countShort}>All {STORIES.length}</span>
               </button>
             </div>
             <p className={styles.lede}>
               Drag a control, or hit the set with the mallet. What you change
               stays on for the next experiment.
             </p>
-            <div id="lab-stories" className={styles.groups} data-open={menu}>
+            <div
+              ref={storiesRef}
+              id="lab-stories"
+              className={styles.groups}
+              data-open={menu}
+              // A press focuses a name too, and must not move it from under the
+              // finger.
+              onFocus={e => {
+                if (e.target.matches(':focus-visible'))
+                  slideTo(e.currentTarget, e.target)
+              }}
+            >
               {GROUPS.map(group => (
                 <div key={group} className={styles.group}>
                   <h2 className={styles.groupTitle}>{group}</h2>
@@ -777,8 +817,7 @@ export function LabPage() {
                           aria-current={s.id === story.id ? 'page' : undefined}
                           onClick={e => {
                             e.preventDefault()
-                            goTo(s.id)
-                            setMenu(false)
+                            openStory(s.id)
                           }}
                         >
                           <span className={styles.storyName}>{s.name}</span>
@@ -1049,6 +1088,18 @@ export function LabPage() {
                 <p ref={setCredits} className={styles.credits} />
               </div>
             </div>
+            {screen.filled ? null : (
+              <a
+                className={styles.next}
+                href={storyHash(nextStory.id)}
+                onClick={e => {
+                  e.preventDefault()
+                  openStory(nextStory.id)
+                }}
+              >
+                Next experiment: {nextStory.name}
+              </a>
+            )}
           </main>
           {code ? (
             <CodePanel

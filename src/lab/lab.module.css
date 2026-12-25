@@ -43,10 +43,6 @@
   color: var(--accent);
 }
 
-.lab .storyHere {
-  display: none;
-}
-
 .lede {
   margin: var(--space-xs) 0 var(--space-lg);
   padding: 0 var(--space-md);
@@ -764,8 +760,14 @@
   }
 }
 
-/* The sidebar folds into the Experiments menu below 1000 px, which leaves an
-   820 px window enough width for the set and its controls side by side. */
+.next,
+.countShort {
+  display: none;
+}
+
+/* Below 1000 px the sidebar is one line: a button that opens the whole list, and
+   the experiments in a row that slides sideways. That leaves an 820 px window
+   enough width for the set and its controls side by side. */
 @media (max-width: 1000px) {
   .lab {
     grid-template-columns: 1fr;
@@ -775,19 +777,19 @@
   .sidebar {
     position: static;
     max-height: none;
-    padding: var(--space-md) var(--space-sm);
+    padding: var(--space-sm);
     border-bottom: 1px solid var(--border-faint);
-  }
-
-  .lede {
-    margin: var(--space-sm) 0;
-    padding: 0;
   }
 
   .lab .menuToggle {
     display: inline-flex;
     align-items: center;
     gap: var(--space-sm);
+  }
+
+  /* The button is as tall as the names beside it. */
+  .sidebar .menuToggle {
+    min-height: 40px;
   }
 
   .menuToggle::after {
@@ -803,12 +805,60 @@
     transform: translateY(0.1em) rotate(-135deg);
   }
 
-  .groups:not([data-open='true']) {
+  .sidebar[data-open='true'] .sideHead {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+
+  .sidebar[data-open='true'] .lede {
+    margin: var(--space-md) 0;
+  }
+
+  .sidebar[data-open='false'] {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding-right: 0;
+  }
+
+  .sidebar[data-open='false'] :is(.title, .lede, .groupTitle) {
     display: none;
   }
 
-  .groups {
-    padding-top: var(--space-md);
+  /* The fade marks the names past the edge, and the last one scrolls clear of
+     it. */
+  .groups[data-open='false'] {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding-right: 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    mask-image: linear-gradient(to left, transparent, #000 2rem);
+  }
+
+  .groups[data-open='false'] :is(.group, .stories) {
+    display: contents;
+  }
+
+  .groups[data-open='false'] li {
+    flex: none;
+  }
+
+  /* The row clips a ring drawn outside a name. */
+  .groups[data-open='false'] a {
+    padding-block: 10px;
+    outline-offset: -2px;
+  }
+
+  .next {
+    align-self: flex-start;
+    display: block;
+    padding-block: 10px;
+    color: var(--accent);
+    font-size: var(--fs-md);
+    font-weight: 600;
   }
 
   .main {
@@ -2047,34 +2097,54 @@
   }
 }
 
+@media (min-width: 600px) and (max-width: 1000px) {
+  .groups[data-open='true'] {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .groups[data-open='true'] .group {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 1000px) and (pointer: coarse) {
+  .groups[data-open='true'] a {
+    padding-block: 10px;
+  }
+}
+
+@media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .groups[data-open='false'] {
+    scroll-behavior: smooth;
+  }
+}
+
+/* The longest name needs the room on the narrowest phones. */
+@media (max-width: 370px) {
+  .countLong {
+    display: none;
+  }
+
+  .countShort {
+    display: inline;
+  }
+}
+
 @media (max-width: 720px) {
   .main {
     gap: var(--space-md);
     padding: var(--space-md) var(--space-sm);
   }
 
-  /* The experiment's name stands beside its menu, and the page's heading stays
-     for a screen reader. */
-  .labName {
-    display: none;
-  }
-
-  .lab .storyHere {
-    display: inline;
-    font-size: var(--fs-lg);
-    white-space: nowrap;
-  }
-
+  /* The lit name in the row of experiments is the title, and the page's heading
+     stays for a screen reader. */
   .storyHead h1 {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-
-  .sideHead:has([aria-expanded='false']) + .lede {
-    display: none;
   }
 
   /* What is on the set keeps to one line, which slides sideways when a name is
