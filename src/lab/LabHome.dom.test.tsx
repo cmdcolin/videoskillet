@@ -2,8 +2,9 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { LabHome } from './LabHome'
+import { singleHash, SINGLES } from './singles'
+import { onCodec, stackHash, STACKS } from './stacks'
 import { STORIES } from './stories'
-import { tileHash, TILES } from './tiles'
 
 import { existsSync } from 'node:fs'
 
@@ -53,47 +54,64 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-test('has a tile for every experiment, under its own name', () => {
-  const byId = <T extends { id: string; name: string }>(list: readonly T[]) =>
-    list
-      .map(({ id, name }) => `${id} ${name}`)
-      .toSorted((a, b) => a.localeCompare(b))
-  expect(byId(TILES)).toEqual(byId(STORIES))
-})
-
-test.each(TILES.map(t => t.id))('has a picture for %s', id => {
-  expect(existsSync(`public/lab/tiles/${id}.webp`)).toBe(true)
-})
-
-test('opens an experiment on the link its picture was recorded from', () => {
+test('lists every experiment, under its own name', () => {
+  const named = STORIES.map(({ id, name }) => `${id} ${name}`)
   render(<LabHome />)
-  const torn = TILES.find(t => t.id === 'torn')!
+  expect(
+    window.vfLab?.stories().map(({ id, name }) => `${id} ${name}`),
+  ).toEqual(named)
+  for (const { name } of SINGLES)
+    expect(
+      screen.getByRole('link', { name: new RegExp(`^${name}`) }),
+    ).toBeDefined()
+})
+
+test.each(STACKS.map(s => s.slug))('has a picture for %s', slug => {
+  expect(existsSync(`public/lab/stacks/${slug}.webp`)).toBe(true)
+})
+
+test('says what a preset switches on, and opens it', () => {
+  render(<LabHome />)
+  const tile = screen.getByRole('link', { name: /^Ribbon spiral/ })
+  expect(tile.textContent).toContain(
+    'Chroma key, ghosts, camera loop, weak supply, magnet',
+  )
+  fireEvent.click(tile)
+  expect(location.hash).toBe(stackHash(STACKS[0]!))
+})
+
+test('opens a single circuit on a clip that suits it', () => {
+  render(<LabHome />)
+  const torn = SINGLES.find(s => s.id === 'torn')!
   fireEvent.click(screen.getByRole('link', { name: /^Torn picture/ }))
-  expect(location.hash).toBe(tileHash(torn))
+  expect(location.hash).toBe(singleHash(torn))
 })
 
 test('leaves a click with a key held to the browser', () => {
   render(<LabHome />)
-  fireEvent.click(screen.getByRole('link', { name: /^Torn picture/ }), {
+  fireEvent.click(screen.getByRole('link', { name: /^Ribbon spiral/ }), {
     ctrlKey: true,
   })
   expect(location.hash).toBe('')
 })
 
-test('opens something at random', () => {
+test('stacks something at random', () => {
   render(<LabHome />)
   fireEvent.click(screen.getByRole('button', { name: 'Surprise me' }))
-  expect(TILES.map(tileHash)).toContain(location.hash)
+  const link = new URLSearchParams(location.hash.slice(1))
+  expect(link.get('story')).toBe('stack')
+  const on = onCodec.read(link.get('on') ?? '')
+  expect(Object.keys(on ?? {}).length).toBeGreaterThanOrEqual(2)
 })
 
 test('plays the front row on screen, and the rest under the mouse', () => {
   render(<LabHome />)
   for (const w of watched) w.see(true)
   expect(played).toHaveLength(4)
-  fireEvent.pointerEnter(screen.getByRole('link', { name: /^VHS deck/ }), {
+  fireEvent.pointerEnter(screen.getByRole('link', { name: /^Split skirt/ }), {
     pointerType: 'mouse',
   })
-  expect(played.at(-1)).toBe('vhs.mp4')
+  expect(played.at(-1)).toBe('split.mp4')
 })
 
 test('plays the tiles crossing the middle of a phone', () => {
@@ -101,7 +119,7 @@ test('plays the tiles crossing the middle of a phone', () => {
   render(<LabHome />)
   expect(watched[7]?.margin).toBe('-35% 0px')
   watched[7]!.see(true)
-  expect(played).toEqual([`${TILES[7]!.id}.mp4`])
+  expect(played).toEqual([`${STACKS[7]!.slug}.mp4`])
 })
 
 test('holds still for a reader who asks for less motion', () => {
@@ -109,11 +127,4 @@ test('holds still for a reader who asks for less motion', () => {
   render(<LabHome />)
   for (const w of watched) w.see(true)
   expect(played).toHaveLength(0)
-})
-
-test('gives a script the experiments and the way into one', () => {
-  render(<LabHome />)
-  expect(window.vfLab?.stories()).toHaveLength(TILES.length)
-  act(() => window.vfLab?.apply('#story=vhs'))
-  expect(location.hash).toBe('#story=vhs')
 })

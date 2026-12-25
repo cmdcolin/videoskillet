@@ -56,6 +56,25 @@ export const deckBName = (spec: DeckBSpec | null): string | null => {
   return names[spec.take % Math.max(names.length, 1)] ?? 'a station'
 }
 
+// Puts the reader's own camera on deck B.
+export const cameraOnB = (
+  { set }: DeckB,
+  cut: CutBy,
+  warn: (warning: string) => void,
+) => {
+  if (!window.isSecureContext) {
+    warn('This page needs a secure connection to use a camera.')
+    return
+  }
+  navigator.mediaDevices.getUserMedia({ video: true }).then(
+    stream => set({ kind: 'camera', stream, cut }),
+    () =>
+      warn(
+        'The camera did not open. Allow this page to use a camera and pick Camera again.',
+      ),
+  )
+}
+
 export function useDeckBState(start: () => DeckBSpec | null = () => null) {
   const [spec, set] = useState<DeckBSpec | null>(start)
   const [video, setVideo] = useState<HTMLVideoElement | null>(null)

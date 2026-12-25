@@ -1,24 +1,20 @@
-// The lab's home page: a tile for each experiment. `line` says what a hand does
-// there, and `open` is the rest of the link the tile opens. The tile's picture
-// is recorded from that same link by scripts/labtiles.mjs, so record it again
-// after changing `open`. The names repeat the experiments' own, because reading
-// them from `STORIES` would load every panel before the first tile shows.
-export interface Tile {
+// The experiments that play one circuit, as the lab's home page lists them. `line`
+// says what a hand does there, and `open` is the rest of its link, with a clip
+// that suits it. The names repeat the experiments' own, because reading them
+// from `STORIES` would load every panel before the home page shows.
+export interface Single {
   id: string
   name: string
   line: string
   open?: string
-  // The picture breaks to a beat, so the tile says there is music.
-  sound?: boolean
 }
 
-// The ones that look like the most and need the least explaining. They stand
-// first, larger than the rest.
-export const FRONT: readonly Tile[] = [
+export const SINGLES: readonly Single[] = [
   {
-    id: 'chromakey',
-    name: 'Chroma key',
-    line: 'Key a dancer over a nebula and pile up the ghosts.',
+    id: 'feedback',
+    name: 'Video feedback',
+    line: 'Steer two loops, then hold a button and make them howl.',
+    open: 'show=fire&clip=4',
   },
   {
     id: 'camera',
@@ -27,37 +23,31 @@ export const FRONT: readonly Tile[] = [
     open: 'show=fashion&clip=2',
   },
   {
+    id: 'joystick',
+    name: 'Video synth joystick',
+    line: 'Throw the picture into neon waves with a joystick.',
+    open: 'show=fashion&clip=1',
+  },
+  {
     id: 'enhancer',
     name: 'Circuit-bent enhancer',
     line: 'Bend a circuit until every outline rings in rainbows.',
     open: 'show=fashion&clip=1',
   },
   {
-    id: 'joystick',
-    name: 'Video synth joystick',
-    line: 'Throw the picture into neon waves with a joystick.',
-    open: 'show=fashion&clip=1',
-  },
-]
-
-export const REST: readonly Tile[] = [
-  {
-    id: 'feedback',
-    name: 'Video feedback',
-    line: 'Steer two loops, then hold a button and make them howl.',
-    open: 'show=fire&clip=4',
+    id: 'chromakey',
+    name: 'Chroma key',
+    line: 'Key a dancer over a nebula and pile up the ghosts.',
   },
   {
     id: 'audioglitch',
     name: 'Audio-reactive glitches',
-    sound: true,
     line: 'Play a beat, and every kick breaks the picture.',
     open: 'show=fashion&clip=0',
   },
   {
     id: 'bender',
     name: 'Bender and the TV',
-    sound: true,
     line: 'Bend a synth, and its faults tear the picture.',
     open: 'show=fire&clip=4',
   },
@@ -135,12 +125,5 @@ export const REST: readonly Tile[] = [
   },
 ]
 
-export const TILES = [...FRONT, ...REST]
-
-export const tileHash = ({ id, open }: Tile) =>
+export const singleHash = ({ id, open }: Single) =>
   `#story=${id}${open === undefined ? '' : `&${open}`}`
-
-const CLIPS = 'https://myloveydove.com/videoskillet/lab-tiles/'
-
-export const stillOf = ({ id }: Tile) => `/lab/tiles/${id}.webp`
-export const clipOf = ({ id }: Tile) => `${CLIPS}${id}.mp4`

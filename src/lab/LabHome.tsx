@@ -3,18 +3,51 @@ import { useEffect, useRef, useState } from 'react'
 import { forgetStories } from './hashParams'
 import styles from './home.module.css'
 import { labApi } from './labApi'
-import { clipOf, FRONT, REST, stillOf, tileHash, TILES } from './tiles'
+import { singleHash, SINGLES } from './singles'
+import { anyStackHash, namesOn, stackHash, STACKS } from './stacks'
 
-import type { Tile } from './tiles'
+import type { Stack } from './stacks'
+import type { ComponentPropsWithRef } from 'react'
+
+// Recorded from each tile's own link by scripts/labtiles.mjs.
+const stillOf = ({ slug }: Stack) => `/lab/stacks/${slug}.webp`
+const clipOf = ({ slug }: Stack) =>
+  `https://myloveydove.com/videoskillet/lab-stacks/${slug}.mp4`
+
+const FRONT = 4
 
 const asks = (media: string) => window.matchMedia(media).matches
 
 // A tile opens on the look in its picture, so nothing the reader set up in an
 // experiment before it comes along.
-const open = (tile: Tile) => {
+const open = (hash: string) => {
   forgetStories()
   window.scrollTo(0, 0)
-  location.hash = tileHash(tile)
+  location.hash = hash
+}
+
+// "Chroma key, ghosts, magnet": every stack keys its dancer.
+const recipe = ({ on }: Stack) =>
+  ['Chroma key', ...namesOn(on).map(name => name.toLowerCase())].join(', ')
+
+function Opens({
+  hash,
+  children,
+  ...rest
+}: { hash: string } & ComponentPropsWithRef<'a'>) {
+  return (
+    <a
+      {...rest}
+      href={hash}
+      onClick={e => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        e.preventDefault()
+        open(hash)
+      }}
+    >
+      {children}
+    </a>
+  )
 }
 
 // Whether the tile is where a reader is looking: anywhere on screen for a
@@ -35,7 +68,7 @@ function useInView(middle: boolean) {
   return { ref, inView }
 }
 
-function TileLink({ tile, front }: { tile: Tile; front: boolean }) {
+function Tile({ stack, front }: { stack: Stack; front: boolean }) {
   const [coarse] = useState(() => asks('(pointer: coarse)'))
   const [still] = useState(() => asks('(prefers-reduced-motion: reduce)'))
   const { ref, inView } = useInView(coarse)
@@ -50,7 +83,7 @@ function TileLink({ tile, front }: { tile: Tile; front: boolean }) {
     const el = video.current
     if (el === null || !plays) return undefined
     let live = true
-    if (el.src === '') el.src = clipOf(tile)
+    if (el.src === '') el.src = clipOf(stack)
     // The picture stays up until the clip has a frame to put over it, and for
     // good if the clip does not load.
     el.play().then(
@@ -64,19 +97,15 @@ function TileLink({ tile, front }: { tile: Tile; front: boolean }) {
       el.pause()
       setMoving(false)
     }
-  }, [plays, tile])
+  }, [plays, stack])
 
   return (
-    <a
+    <Opens
       ref={ref}
-      href={tileHash(tile)}
+      hash={stackHash(stack)}
       className={styles.tile}
+      data-tile={stack.slug}
       data-moving={moving}
-      onClick={e => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-        e.preventDefault()
-        open(tile)
-      }}
       onPointerEnter={e => setPointed(e.pointerType === 'mouse')}
       onPointerLeave={() => setPointed(false)}
       onFocus={e => setPointed(e.currentTarget.matches(':focus-visible'))}
@@ -84,7 +113,7 @@ function TileLink({ tile, front }: { tile: Tile; front: boolean }) {
     >
       <span className={styles.screen}>
         <img
-          src={stillOf(tile)}
+          src={stillOf(stack)}
           alt=""
           width="480"
           height="360"
@@ -92,20 +121,20 @@ function TileLink({ tile, front }: { tile: Tile; front: boolean }) {
           decoding="async"
         />
         <video ref={video} muted loop playsInline preload="none" aria-hidden />
-        {tile.sound === true ? (
-          <span className={styles.sound}>Plays music</span>
-        ) : null}
       </span>
-      <span className={styles.name}>{tile.name}</span>
-      <span className={styles.line}>{tile.line}</span>
-    </a>
+      <span className={styles.name}>{stack.name}</span>
+      <span className={styles.line}>{recipe(stack)}</span>
+    </Opens>
   )
 }
 
 export function LabHome() {
   useEffect(() => {
     document.title = 'videoskillet lab'
-    labApi.stories = () => TILES.map(({ id, name }) => ({ id, name }))
+    labApi.stories = () => [
+      { id: 'stack', name: 'Stacked effects' },
+      ...SINGLES.map(({ id, name }) => ({ id, name })),
+    ]
     window.vfLab = labApi
     return () => {
       window.vfLab = undefined
@@ -118,32 +147,38 @@ export function LabHome() {
         <div>
           <h1>Pick a way to wreck the picture</h1>
           <p>
-            Every tile opens a working TV. Drag it, hold it and hit it until the
-            picture comes apart.
+            Each tile switches on several circuits at once. Open one, then add
+            more, pull some out and throw the joysticks about.
           </p>
         </div>
         <button
           type="button"
           className={styles.surprise}
-          onClick={() => open(TILES[Math.floor(Math.random() * TILES.length)]!)}
+          onClick={() => open(anyStackHash())}
         >
           Surprise me
         </button>
       </header>
-      <ul className={styles.front} aria-label="Start here">
-        {FRONT.map(tile => (
-          <li key={tile.id}>
-            <TileLink tile={tile} front />
+      <ul className={styles.tiles} aria-label="Presets">
+        {STACKS.map((stack, i) => (
+          <li key={stack.slug}>
+            <Tile stack={stack} front={i < FRONT} />
           </li>
         ))}
       </ul>
-      <ul className={styles.rest} aria-label="More experiments">
-        {REST.map(tile => (
-          <li key={tile.id}>
-            <TileLink tile={tile} front={false} />
-          </li>
-        ))}
-      </ul>
+      <section className={styles.singles}>
+        <h2>One circuit at a time</h2>
+        <ul>
+          {SINGLES.map(single => (
+            <li key={single.id}>
+              <Opens hash={singleHash(single)} className={styles.single}>
+                <b>{single.name}</b>
+                {single.line}
+              </Opens>
+            </li>
+          ))}
+        </ul>
+      </section>
       <p className={styles.credits}>
         <a href="/credits/">Footage and photo credits</a>
       </p>

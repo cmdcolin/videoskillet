@@ -3,7 +3,6 @@ import {
   NEBULA_CREDIT,
   NEBULA_FILE,
 } from '../src/lab/stories/chromakeyClips.ts'
-import { TILES } from '../src/lab/tiles.ts'
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -183,35 +182,12 @@ for (const show of Object.values(guide.shows)) {
   )
 }
 
-// The lab's tiles, by the station and clip each one's link names.
-const CHANNELS = { fashion: 4, fire: 5 }
-const tilesOf = new Map()
-for (const { id, open } of TILES) {
-  const link = new URLSearchParams(open)
-  const cuts = guide.channels.find(
-    c => c.number === CHANNELS[link.get('show')],
-  )?.cuts
-  const show = cuts?.[Number(link.get('clip'))]?.show
-  if (show !== undefined) tilesOf.set(show, [...(tilesOf.get(show) ?? []), id])
-}
-for (const [id, tiles] of tilesOf) {
-  const show = guide.shows[id]
+for (const { credit } of CLIPS)
   use(
-    {
-      title: show.title,
-      author: show.creator,
-      license: show.licence,
-      url: show.url,
-    },
+    fileName(credit.href),
     'the lab’s tiles',
-    `public/lab/tiles/ and videoskillet/lab-tiles/ (${tiles.join(', ')}): under our effects, ${show.licence}`,
+    `public/lab/stacks/ and videoskillet/lab-stacks/: keyed over the nebula, under our effects, ${credit.licence}`,
   )
-}
-use(
-  fileName(CLIPS.find(c => c.label === 'ribbon').credit.href),
-  'the lab’s tiles',
-  'public/lab/tiles/ and videoskillet/lab-tiles/ (chromakey): keyed over the nebula, under our effects',
-)
 
 const plain = html =>
   (html ?? '')

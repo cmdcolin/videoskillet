@@ -1,14 +1,14 @@
 // Records the tiles of the lab's home page. Each is a few seconds of the
-// experiment on the link its tile opens (src/lab/tiles.ts), so a reader who
+// preset (src/lab/stacks.ts) on the link its tile opens, so a reader who
 // presses a tile lands on the look in its picture.
 //
-//   node scripts/labtiles.mjs <outDir> [--only=magnet,torn] [--origin=http://…]
+//   node scripts/labtiles.mjs <outDir> [--only=spiral,echo] [--origin=http://…]
 //                             [--upload]
 //
 // Writes <id>.mp4 and a contact sheet to <outDir>, and each clip's first frame
-// to public/lab/tiles/<id>.webp, which is the still under the clip. Only the
+// to public/lab/stacks/<id>.webp, which is the still under the clip. Only the
 // still is committed: `--upload` syncs the clips to the bucket's
-// videoskillet/lab-tiles/ prefix, which is public. `--only= --upload` records
+// videoskillet/lab-stacks/ prefix, which is public. `--only= --upload` records
 // nothing and uploads the clips already in <outDir>.
 //
 // It starts its own astro dev server unless `--origin` names one. The engine is
@@ -17,7 +17,6 @@
 // own speed. Seeking the clips a frame at a time would be exact and takes 300 ms
 // a frame.
 
-import { tileHash, TILES } from '../src/lab/tiles.ts'
 import { launchFirefox } from './browser.mjs'
 import { publishFolder } from './bucket.mjs'
 import { startDevServer } from './devserver.mjs'
@@ -34,13 +33,7 @@ const WIDTH = 480
 const HEIGHT = 360
 // Long enough for a feedback loop to fill the screen.
 const WARM_FRAMES = 120
-// 128 beats a minute, in the engine's frames.
-const KICK_EVERY = 28
-const STILLS = 'public/lab/tiles'
-
-// Where in its clip a tile starts, for the ones whose first seconds are dull.
-// The page starts a clip at a random place, and this seeds the dice.
-const SEEDS = {}
+const STILLS = 'public/lab/stacks'
 
 const outDir = process.argv[2]
 if (outDir === undefined || outDir.startsWith('--')) {
@@ -49,14 +42,13 @@ if (outDir === undefined || outDir.startsWith('--')) {
   )
   process.exit(1)
 }
-const only = flag('only', null)?.split(',') ?? TILES.map(t => t.id)
+const only = flag('only', null)?.split(',') ?? null
 mkdirSync(outDir, { recursive: true })
 mkdirSync(STILLS, { recursive: true })
 
-const wanted = TILES.filter(t => only.includes(t.id))
 const given = flag('origin', null)
-const server =
-  given === null && wanted.length > 0 ? await startDevServer(5412) : null
+const recording = only?.join('') !== ''
+const server = given === null && recording ? await startDevServer(5412) : null
 const origin = given ?? server?.url
 
 // Starting the browser takes longer than recording a tile, and one browser
@@ -75,8 +67,8 @@ const record = async (browser, tile) => {
   const dir = mkdtempSync(join(tmpdir(), 'labtile-'))
   const page = await browser.newPage()
   try {
-    await page.evaluateOnNewDocument(seed => {
-      let state = seed
+    await page.evaluateOnNewDocument(() => {
+      let state = 11
       Math.random = () => {
         state = (state * 1664525 + 1013904223) >>> 0
         return state / 2 ** 32
@@ -88,8 +80,8 @@ const record = async (browser, tile) => {
         if (name === 'video') window.tileVideos.push(el)
         return el
       }
-    }, SEEDS[tile.id] ?? 11)
-    await page.goto(`${origin}/lab/${tileHash(tile)}`, {
+    })
+    await page.goto(`${origin}/lab/${tile.hash}`, {
       waitUntil: 'domcontentloaded',
     })
     // A picture on the set, and every clip the experiment plays running.
@@ -119,21 +111,17 @@ const record = async (browser, tile) => {
     })
     // Two engine frames for each frame of the clip, in batches short enough for
     // one reply.
-    const run = (from, count, keep, kick, sound) =>
+    const run = (from, count, keep) =>
       page.evaluate(
-        async ({ from, count, keep, kick, sound, w, h, fps }) => {
+        async ({ from, count, keep, w, h, fps }) => {
           const { vf } = window
           const out = []
           for (let i = from; i < from + count; i += 2) {
             for (const v of window.tileVideos)
               if (v.currentTime > v.tileFrom + i / 2 / fps) v.pause()
               else void v.play().catch(() => {})
-            for (const n of [i, i + 1]) {
-              // The engine fades a kick only while a sound plays, and none does
-              // here. HIT_RELEASE in src/core/signal/onset.ts.
-              if (sound) vf.audioState.hit = 0.82 ** (n % kick)
-              vf.step()
-            }
+            vf.step()
+            vf.step()
             // Reading a frame back also keeps the queue from running ahead.
             const px = await vf.readFrame()
             if (!keep) continue
@@ -162,14 +150,12 @@ const record = async (browser, tile) => {
           }
           return out
         },
-        { from, count, keep, kick, sound, w: WIDTH, h: HEIGHT, fps: FPS },
+        { from, count, keep, w: WIDTH, h: HEIGHT, fps: FPS },
       )
-    const sound = tile.sound === true || tile.id === 'pinmatrix'
-    for (let i = 0; i < WARM_FRAMES; i += 30)
-      await run(i, 30, false, KICK_EVERY, sound)
+    for (let i = 0; i < WARM_FRAMES; i += 30) await run(i, 30, false)
     const shots = []
     for (let i = 0; i < SECONDS * 60; i += 30)
-      shots.push(...(await run(WARM_FRAMES + i, 30, true, KICK_EVERY, sound)))
+      shots.push(...(await run(WARM_FRAMES + i, 30, true)))
     // The loop starts on its most detailed frame, by the size of the jpeg, so
     // the still is never a dark one and the clip starts where the still is.
     const best = shots.reduce(
@@ -209,7 +195,30 @@ const record = async (browser, tile) => {
   }
 }
 
+// The home page's own tiles and links.
+const tilesOnPage = async () => {
+  const browser = await launch()
+  const page = await browser.newPage()
+  await page.goto(`${origin}/lab/`, { waitUntil: 'domcontentloaded' })
+  let tiles = []
+  for (let i = 0; i < 60 && tiles.length === 0; i++) {
+    await sleep(400)
+    tiles = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[data-tile]'), a => ({
+        id: a.dataset.tile,
+        hash: a.hash,
+      })),
+    )
+  }
+  await browser.close()
+  if (tiles.length === 0) throw new Error('no tiles on the home page')
+  return tiles
+}
+
 let failed = 0
+const wanted = recording
+  ? (await tilesOnPage()).filter(t => only?.includes(t.id) ?? true)
+  : []
 for (let i = 0; i < wanted.length; i += PER_BROWSER) {
   const browser = await launch()
   for (const tile of wanted.slice(i, i + PER_BROWSER))
@@ -223,6 +232,6 @@ server?.close()
 
 if (process.argv.includes('--upload')) {
   if (failed > 0) throw new Error('some tiles failed, so nothing was uploaded')
-  publishFolder(outDir, 's3://myloveydove.com/videoskillet/lab-tiles/')
+  publishFolder(outDir, 's3://myloveydove.com/videoskillet/lab-stacks/')
 }
 process.exitCode = failed > 0 ? 1 : 0

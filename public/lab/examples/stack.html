@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stacked effects · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 4em;
+        font-variant-numeric: tabular-nums;
+      }
+      select,
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Stacked effects</h1>
+    <canvas id="screen"></canvas>
+    <p>Drag the picture to move the magnet.</p>
+    <p><select id="preset" aria-label="Preset"></select></p>
+    <p id="circuits"></p>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        DEFAULT_CONTROLS,
+        Engine,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const LAB = 'https://myloveydove.com/videoskillet/lab/'
+      const DANCERS = ['gymnast', 'flamenco', 'ice-dance', 'dervish']
+
+      // The dancer keyed over the nebula, on a worn tape and a tired set.
+      const KEYED = {
+        demodMHz: 0.45,
+        chromaGain: 1.9,
+        killThresh: 0,
+        hHold: 0.25,
+        syncSlicer: 2,
+        hvSagUs: 14,
+        hvRing: 0.6,
+        abl: 0.6,
+        lumaMHz: 2.6,
+        noiseIre: 3,
+        agc: 0.6,
+        colorUnderMix: 1,
+        chromaNoiseIre: 7,
+        underJitterDeg: 5,
+        dropoutRate: 8,
+        dropoutLenUs: 9,
+        headSwitchNoise: 0.8,
+        headSwitchShiftUs: 1.5,
+        tbWowNs: 500,
+        crtSat: 1.3,
+        bGain: 1,
+        bGenlock: 1,
+        bKey: 1,
+        bKeyHueDeg: 252,
+        bKeySpill: 0.8,
+        bKeyEdge: 1,
+        bKeyEdgeY: 0.7,
+        bKeyEdgeHueDeg: 167,
+        bKeyEdgeSat: 0.6,
+      }
+
+      // In the order they go onto the board. A later one wins where two set the
+      // same control.
+      const CIRCUITS = [
+        {
+          slug: 'ghosts',
+          name: 'Ghosts',
+          patch: {
+            bKeyFill: 2,
+            bKeyFillFraming: 1,
+            bKeyFillHueDeg: 20,
+            cfbHold: 29,
+          },
+        },
+        {
+          slug: 'camera',
+          name: 'Camera loop',
+          patch: {
+            fbMix: 0.66,
+            fbGain: 1.3,
+            fbZoom: 1.01,
+            fbRotateDeg: 2,
+            fbFocus: 0.3,
+            fbBlack: 0.05,
+            fbKnee: 0.6,
+            fbVign: 0.4,
+            fbHalo: 1.6,
+            fbHaloPx: 18,
+            fbLag: 0.5,
+            fbComet: 0.5,
+            crtBloom: 0.5,
+            crtHalation: 0.4,
+            scanBloom: 0.4,
+          },
+        },
+        {
+          slug: 'enhancer',
+          name: 'Bent enhancer',
+          patch: {
+            enhPeakMHz: 3.5,
+            enhPeakQ: 0.77,
+            enhPeakBoost: 0.7,
+            enhScrapeMHz: 0.3,
+          },
+        },
+        {
+          slug: 'sway',
+          name: 'Sway',
+          patch: {
+            syncSlicer: 0,
+            hHold: 0.35,
+            agc: 0,
+            synthDelayUs: 12,
+            synthAHz: 60,
+            synthShape: 2,
+            synthJitterUs: 8,
+            synthDriftPct: 3,
+          },
+        },
+        {
+          slug: 'tape',
+          name: 'Chewed tape',
+          patch: {
+            tbWowNs: 2500,
+            tbStickNs: 9000,
+            headSwitchShiftUs: 8,
+            headSwitchNoise: 1,
+            dropoutRate: 10,
+            dropoutLenUs: 40,
+            shuttleX: 0.25,
+            agc: 0,
+            syncSlicer: 1,
+            accLagLines: 30,
+            afpcLagLines: 40,
+          },
+        },
+        {
+          slug: 'scrambler',
+          name: 'Scrambler',
+          patch: {
+            scramble: 1,
+            scrambleMode: 3,
+            decoderDb: 10,
+            decoderSkewUs: -2.5,
+            decoderKeyKHz: 260,
+            syncSlicer: 2,
+            hHold: 0.08,
+            agc: 1,
+            accLagLines: 30,
+            afpcLagLines: 40,
+          },
+        },
+        {
+          slug: 'roll',
+          name: 'Lost hold',
+          patch: {
+            hHold: 0.15,
+            vHold: 0.15,
+            vFreqHz: 60.9,
+            syncBendUs: 7,
+            hvSagUs: 22,
+            hDetuneHz: 120,
+            agc: 0,
+            abl: 0.3,
+            chromaGain: 2.2,
+          },
+        },
+        {
+          slug: 'supply',
+          name: 'Weak supply',
+          patch: { hvSagUs: 45, hvRing: 0.6 },
+        },
+        {
+          slug: 'dish',
+          name: 'Bad dish',
+          patch: { dishOn: 1, dishOffMHz: 3.2, dishSnow: 0.2 },
+        },
+        {
+          slug: 'magnet',
+          name: 'Magnet',
+          patch: {
+            magField: 1.2,
+            magPull: 0.14,
+            magStain: 1.4,
+            magReach: 0.32,
+            magHold: 0.6,
+            magX: 0.5,
+            magY: 0.45,
+          },
+        },
+      ]
+
+      // The circuits each preset switches on, with settings of its own over them.
+      const STACKS = [
+        {
+          slug: 'spiral',
+          name: 'Ribbon spiral',
+          dancer: 0,
+          on: { ghosts: {}, camera: {}, supply: {}, magnet: { magPull: 0.12 } },
+        },
+        {
+          slug: 'zebra',
+          name: 'Zebra lift',
+          dancer: 2,
+          on: {
+            camera: {
+              fbMix: 0.8,
+              fbGain: 1.5,
+              fbBlack: 0.04,
+              fbVign: 0.3,
+              fbHalo: 1.8,
+              fbHaloPx: 20,
+              fbLag: 0.4,
+              fbRotateDeg: -5,
+              fbZoom: 1.06,
+            },
+          },
+        },
+        {
+          slug: 'liquid',
+          name: 'Liquid ribbon',
+          dancer: 0,
+          on: {
+            ghosts: { cfbHold: 13, bKeyFillHueDeg: 32 },
+            camera: { fbRotateDeg: 2.7, fbZoom: 1.04 },
+            roll: { hDetuneHz: 80, vFreqHz: 60 },
+            supply: { hvSagUs: 27, hvRing: 0.95 },
+          },
+        },
+        {
+          slug: 'stolen',
+          name: 'Stolen channel',
+          dancer: 0,
+          on: { ghosts: {}, camera: {}, scrambler: {} },
+        },
+        {
+          slug: 'echo',
+          name: 'Dervish echo',
+          dancer: 3,
+          on: {
+            camera: {
+              fbMix: 0.8,
+              fbGain: 1.5,
+              fbBlack: 0.04,
+              fbVign: 0.3,
+              fbHalo: 1.8,
+              fbHaloPx: 20,
+              fbLag: 0.4,
+              fbRotateDeg: 9,
+              fbZoom: 0.95,
+            },
+          },
+        },
+        {
+          slug: 'neon',
+          name: 'Neon wobble',
+          dancer: 1,
+          on: { ghosts: {}, enhancer: {}, sway: {} },
+        },
+        {
+          slug: 'halo',
+          name: 'Acid halo',
+          dancer: 0,
+          on: {
+            ghosts: {},
+            enhancer: {},
+            magnet: { magPull: 0.1, magReach: 0.3 },
+          },
+        },
+        {
+          slug: 'eaten',
+          name: 'Eaten tape',
+          dancer: 1,
+          on: {
+            ghosts: {},
+            camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
+            tape: {},
+          },
+        },
+        {
+          slug: 'melt',
+          name: 'Melting dervish',
+          dancer: 3,
+          on: {
+            ghosts: {},
+            camera: {},
+            magnet: { magPull: 0.22, magReach: 0.4, magField: 1.4, magY: 0.35 },
+          },
+        },
+        {
+          slug: 'star',
+          name: 'Rolling star',
+          dancer: 1,
+          on: { ghosts: {}, roll: {} },
+        },
+        {
+          slug: 'burning',
+          name: 'Burning lift',
+          dancer: 2,
+          on: {
+            camera: { fbRotateDeg: -0.7, fbZoom: 0.92 },
+            tape: { shuttleX: 1.1, tbStickNs: 7800 },
+          },
+        },
+        {
+          slug: 'split',
+          name: 'Split skirt',
+          dancer: 3,
+          on: { ghosts: {}, camera: {}, supply: { hvSagUs: 60, hvRing: 0.9 } },
+        },
+      ]
+
+      const board = on =>
+        CIRCUITS.reduce(
+          (all, { slug, patch }) =>
+            on[slug] === undefined ? all : { ...all, ...patch, ...on[slug] },
+          KEYED,
+        )
+
+      const OFF = CIRCUITS.filter(c => STACKS[0].on[c.slug] === undefined)
+      const adding = count => ({
+        ...STACKS[0].on,
+        ...Object.fromEntries(OFF.slice(0, count).map(c => [c.slug, {}])),
+      })
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+
+      const clip = url => {
+        const video = document.createElement('video')
+        video.crossOrigin = 'anonymous'
+        video.muted = true
+        video.loop = true
+        video.playsInline = true
+        video.src = url
+        void video.play()
+        return video
+      }
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      const nebula = await fetch(`${LAB}cosmic-cliffs.jpg`)
+        .then(r => r.blob())
+        .then(blob => createImageBitmap(blob))
+      engine.setImageSource(nebula, nebula.width / nebula.height)
+
+      const boxes = CIRCUITS.map(({ slug, name }) => {
+        const box = document.createElement('input')
+        box.type = 'checkbox'
+        const label = document.createElement('label')
+        label.append(box, ` ${name} `)
+        document.getElementById('circuits').append(label)
+        return { slug, box }
+      })
+
+      let own = {}
+      const show = () => {
+        const on = boxes.filter(b => b.box.checked).map(b => b.slug)
+        engine.applyControls({
+          ...DEFAULT_CONTROLS,
+          ...board(Object.fromEntries(on.map(slug => [slug, own[slug] ?? {}]))),
+        })
+      }
+      for (const { box } of boxes) box.addEventListener('change', show)
+
+      const pick = ({ dancer, on }) => {
+        own = on
+        engine.setVideoSourceB(
+          clip(`${LAB}${DANCERS[dancer]}-green-screen.h264.mp4`),
+        )
+        engine.setSourceBEnabled(true)
+        for (const { slug, box } of boxes) box.checked = slug in on
+        show()
+        engine.settleFreeze()
+      }
+
+      const preset = document.getElementById('preset')
+      for (const { name } of STACKS) preset.add(new Option(name))
+      preset.addEventListener('change', () =>
+        pick(STACKS[preset.selectedIndex]),
+      )
+      pick(STACKS[0])
+
+      canvas.style.touchAction = 'none'
+      canvas.addEventListener('pointermove', e => {
+        if (e.buttons === 0) return
+        engine.applyControls({
+          magX: e.offsetX / canvas.clientWidth,
+          magY: e.offsetY / canvas.clientHeight,
+        })
+      })
+    </script>
+  </body>
+</html>

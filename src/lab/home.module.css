@@ -49,23 +49,14 @@
   filter: brightness(1.12);
 }
 
-.front,
-.rest {
+.tiles {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(var(--space-lg), 2vw, 1.75rem)
     clamp(var(--space-md), 1.6vw, 1.5rem);
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.front {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 2.25rem;
-}
-
-.rest {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .tile {
@@ -136,28 +127,11 @@
   opacity: 1;
 }
 
-.sound {
-  position: absolute;
-  right: 6%;
-  bottom: 7%;
-  z-index: 1;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgb(0 0 0 / 0.72);
-  color: var(--fg);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
-
 .name {
   display: block;
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.25;
-}
-
-.front .name {
-  font-size: var(--fs-xl);
 }
 
 .line {
@@ -166,6 +140,49 @@
   color: var(--fg3);
   font-size: var(--fs-md);
   line-height: 1.4;
+}
+
+.singles {
+  margin-top: 3rem;
+  padding-top: var(--space-2xl);
+  border-top: 1px solid var(--border-faint);
+}
+
+.singles h2 {
+  margin: 0 0 var(--space-lg);
+  font-size: var(--fs-xl);
+}
+
+.singles ul {
+  columns: 17rem;
+  column-gap: 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.singles li {
+  break-inside: avoid;
+}
+
+.single {
+  display: block;
+  padding: var(--space-sm) 0;
+  color: var(--fg3);
+  font-size: var(--fs-md);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.single b {
+  display: block;
+  color: var(--fg);
+}
+
+@media (hover: hover) {
+  .single:hover b {
+    color: var(--accent);
+  }
 }
 
 .credits {
@@ -178,11 +195,7 @@
 }
 
 @media (max-width: 1100px) {
-  .front {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .rest {
+  .tiles {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -200,15 +213,10 @@
     width: 100%;
   }
 
-  .front {
-    margin-bottom: var(--space-xl);
-  }
-
-  .rest {
+  .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .front .name,
   .name {
     font-size: var(--fs-lg);
   }

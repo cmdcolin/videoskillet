@@ -8,7 +8,13 @@ import { useBackdrop } from './broadcast'
 import { ClipButton, ClipCard, ShareLink, useClip } from './clip'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
-import { DeckBContext, DeckBSource, deckBName, useDeckBState } from './deckB'
+import {
+  cameraOnB,
+  DeckBContext,
+  DeckBSource,
+  deckBName,
+  useDeckBState,
+} from './deckB'
 import {
   BENDER,
   BENDER_NAME,
@@ -105,10 +111,14 @@ const CLIP: Codec<number> = {
   write: String,
 }
 
+// What an address that names no experiment opens: one that shows the reader's
+// own picture whole.
+const FALLBACK = STORIES.find(s => s.id === 'feedback')!
+
 const storyFromHash = () => {
   const asked = readParam('story')
-  const { id, params } = resolveStory(asked ?? STORIES[0]!.id)
-  const shown = STORIES.some(s => s.id === id) ? id : STORIES[0]!.id
+  const { id, params } = resolveStory(asked ?? FALLBACK.id)
+  const shown = STORIES.some(s => s.id === id) ? id : FALLBACK.id
   if (asked !== null && asked !== shown) {
     writeParam('story', shown)
     for (const [name, value] of Object.entries(params ?? {}))
@@ -117,9 +127,11 @@ const storyFromHash = () => {
   return shown
 }
 
-const BACKDROPS = STORIES.flatMap(s =>
-  s.backdrop === undefined ? [] : [s.backdrop],
-)
+const BACKDROPS = [
+  ...new Set(
+    STORIES.flatMap(s => (s.backdrop === undefined ? [] : [s.backdrop])),
+  ),
+]
 
 const slideTo = (row: HTMLElement, name: HTMLElement) => {
   const box = name.getBoundingClientRect()
@@ -245,7 +257,7 @@ export function LabPage() {
     useLabEngine(canvasRef)
   const [storyId, setStoryId] = useState(storyFromHash)
   const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
-  const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
+  const story = STORIES.find(s => s.id === storyId) ?? FALLBACK
   const shownId = useRef(story.id)
   useEffect(() => {
     shownId.current = story.id
@@ -467,18 +479,6 @@ export function LabPage() {
     { head: 'yours', choices: ownOnB ? [] : yours(from => mineFrom === from) },
   ]
   const spec = deck.spec
-  const bCamera = () => {
-    if (!window.isSecureContext)
-      setWarning('This page needs a secure connection to use a camera.')
-    else
-      navigator.mediaDevices.getUserMedia({ video: true }).then(
-        stream => deck.set({ kind: 'camera', stream, cut: ownCut }),
-        () =>
-          setWarning(
-            'The camera did not open. Allow this page to use a camera and pick Camera again.',
-          ),
-      )
-  }
   const bBands: SetBand[] = [
     {
       head: null,
@@ -516,7 +516,7 @@ export function LabPage() {
             {
               label: 'Camera',
               chosen: spec?.kind === 'camera',
-              pick: bCamera,
+              pick: () => cameraOnB(deck, ownCut, setWarning),
             },
           ],
     },

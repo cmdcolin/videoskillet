@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { fakeEngine, storyProps } from './fakeEngine'
 import { flushParams } from './hashParams'
+import { boardOf, STACKS } from './stacks'
 import { STORIES } from './stories'
 
 import type * as Broadcast from './broadcast'
@@ -48,6 +49,15 @@ interface Check {
 }
 
 const CHECKS: Readonly<Record<string, Check>> = {
+  stack: {
+    opens: '{ controls: board(STACKS[0].on) }',
+    // The circuits run together, so each button adds one to the first preset.
+    choices: {
+      role: 'button',
+      names: 'OFF.map(c => c.name)',
+      state: i => `{ controls: board(adding(${i + 1})) }`,
+    },
+  },
   camera: {
     opens: '{ controls: START, mod: [] }',
   },
@@ -261,6 +271,16 @@ afterEach(() => {
   flushParams()
   cleanup()
   vi.restoreAllMocks()
+})
+
+test('the stack example has every preset of its page', () => {
+  expect(names('stack', 'STACKS.map(s => s.name)')).toEqual(
+    STACKS.map(s => s.name),
+  )
+  for (const [i, { on }] of STACKS.entries())
+    expect(
+      example('stack', `{ controls: board(STACKS[${i}].on) }`).controls,
+    ).toEqual(tidy(JSON.stringify(boardOf(on))))
 })
 
 describe('the standalone example for each lab story', () => {

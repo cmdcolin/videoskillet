@@ -16,6 +16,7 @@ import { PiratePanel } from './pirate'
 import { ScramblerPanel } from './scrambler'
 import { ShortcircuitPanel } from './shortcircuit'
 import { SlantrollPanel } from './slantroll'
+import { StackPanel, StackStage } from './stack'
 import { TornPanel } from './torn'
 import { VhsPanel } from './vhs'
 
@@ -47,7 +48,20 @@ const FAILING_MACHINE = [
   'underJitterDeg',
 ] as const
 
+const NEBULA = { name: 'Nebula', url: NEBULA_URL, credit: NEBULA_CREDIT }
+
 export const STORIES: readonly Story[] = [
+  {
+    id: 'stack',
+    cutsOwnB: true,
+    // A stack is the whole board.
+    owns: ['*'],
+    name: 'Stacked effects',
+    group: 'Several at once',
+    Panel: StackPanel,
+    Stage: StackStage,
+    backdrop: NEBULA,
+  },
   {
     id: 'feedback',
     owns: ['cfb*', 'fb*', 'chromaGain', 'crtSat', ...FAILING_MACHINE],
@@ -119,7 +133,7 @@ export const STORIES: readonly Story[] = [
     group: 'Feedback and colour',
     Panel: ChromakeyPanel,
     Stage: ChromakeyStage,
-    backdrop: { name: 'Nebula', url: NEBULA_URL, credit: NEBULA_CREDIT },
+    backdrop: NEBULA,
   },
   {
     id: 'audioglitch',
