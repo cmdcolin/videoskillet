@@ -2,6 +2,395 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.26.5](https://github.com/cmdcolin/videoskillet/compare/v2.26.4...v2.26.5) - 2026-12-25
+
+### Features
+- *(ui)* [`90b6345`](https://github.com/cmdcolin/videoskillet/commit/90b634511380e7db5a4c2455ecb2222b4c65623b) bend the lab chroma key's nebula with deck B and a synth sway
+- *(ui)* [`db31662`](https://github.com/cmdcolin/videoskillet/commit/db316621d1550715f47068c8b4a929508abfc860) push the lab chroma key's B-driven delay deeper and let it wander
+- *(ui)* [`b1a7f74`](https://github.com/cmdcolin/videoskillet/commit/b1a7f74b3b6c359b620bac50f47edfc6e6aa6a85) keep lab settings in the address bar
+- *(docs)* [`d3de017`](https://github.com/cmdcolin/videoskillet/commit/d3de017088b8aed309efb5e6bbe7e3d20cb33d68) add hovercheck, which times each gallery card's clip on hover
+- *(ui)* [`18ac51c`](https://github.com/cmdcolin/videoskillet/commit/18ac51c5861a7f9d687b8bb7f66b8258882fc51d) show what is on the cam picture as a row of chips
+- *(ui)* [`38ef8a9`](https://github.com/cmdcolin/videoskillet/commit/38ef8a977afe5cac147dad14a2f9107b069d5c47) light the Bass hit key on every kick and add a regulated supply
+- *(ui)* [`fbe181e`](https://github.com/cmdcolin/videoskillet/commit/fbe181e56f2368f804ae83510e5ace16494830c1) give the dirty mixer a genlock switch and name its clips
+- *(ui)* [`43ffad6`](https://github.com/cmdcolin/videoskillet/commit/43ffad6a37347e7ba47825ce508eefa7bd98493c) add a Skip to the experiment link to the lab
+- *(ui)* [`e4646f4`](https://github.com/cmdcolin/videoskillet/commit/e4646f46e95bc839d02ef7a6761d27efe3b9de99) hold and cross the character generator's bus lines in the drawing
+- *(ui)* [`d9fcd45`](https://github.com/cmdcolin/videoskillet/commit/d9fcd45f87a3f3696723cf5e39bf70884046cbf9) draw a whack's jolt on the lab drawings
+- *(ui)* [`b0d3c72`](https://github.com/cmdcolin/videoskillet/commit/b0d3c727073680d3029ff0eb26d98d5ea4639815) drive the audio story from the reader's own sound, and add a subcarrier patch
+- *(signal)* [`dcb1ad5`](https://github.com/cmdcolin/videoskillet/commit/dcb1ad5571cf2dc7b4fce3defc891fd34a49f1db) sum a second transmitter on our channel into the detector
+- *(ui)* [`a7918be`](https://github.com/cmdcolin/videoskillet/commit/a7918be2ac3f3d2413aa1aeb574054f2b6caede9) add the pirate on your channel lab story
+- *(ui)* [`94aa602`](https://github.com/cmdcolin/videoskillet/commit/94aa60281264b2317af10154c67c7ffd5ef3022c) show on the audio story how to drive it with the computer's own sound
+- *(ui)* [`0c0ba67`](https://github.com/cmdcolin/videoskillet/commit/0c0ba67172b93614f2104e7149e9ebcd1ce0b285) wire the remote's SELECT, SOURCE INDEX, SETUP and record keys
+- *(signal)* [`1f00d69`](https://github.com/cmdcolin/videoskillet/commit/1f00d69a72503034bb738ebc616187b3f7bca19e) let the frame slip on a scrambled channel and teach the box SSAVI
+- *(ui)* [`80e86ac`](https://github.com/cmdcolin/videoskillet/commit/80e86ac8f76c894819304c7534a735aca4b366e1) add a cable scrambler story to the lab
+- *(ui)* [`1681f3b`](https://github.com/cmdcolin/videoskillet/commit/1681f3b01767d78e0f424f6417d678553a1175f8) mark an unsaved cam shot and say once how saving works
+- *(ui)* [`773ea9c`](https://github.com/cmdcolin/videoskillet/commit/773ea9c3c6999f7a14c8c9609adbe2e2beb2fd78) open deck A on colour bars again
+- *(ui)* [`894d227`](https://github.com/cmdcolin/videoskillet/commit/894d2277c0d7ba31302cdc3e52d9750a4f30e881) show the presets as names by default
+- *(ui)* [`021685c`](https://github.com/cmdcolin/videoskillet/commit/021685c80c2337c4c888a1d764885891727a6724) add held throws to the lab's TV, audio and feedback stories
+- *(ui)* [`cab8124`](https://github.com/cmdcolin/videoskillet/commit/cab81249cdd6aad8ed494be87e0d135164414f1f) show saving… in the cam's thumbnail while a take is written out
+- *(ui)* [`1c79b9c`](https://github.com/cmdcolin/videoskillet/commit/1c79b9c3a1d80e7387a1e4b38cd7a0d9dab1f86a) show the cam's presets as names by default
+- *(ui)* [`93050e8`](https://github.com/cmdcolin/videoskillet/commit/93050e81367577e752930688a1009cae1ba213fd) drop the lab's TV with a remote and open the lab on video feedback
+- *(ui)* [`5b68c2d`](https://github.com/cmdcolin/videoskillet/commit/5b68c2d6ab36ef7e640d00709c5bf16146e1840e) pick the cartoon that runs through the lab's video feedback
+- *(ui)* [`e0c02b3`](https://github.com/cmdcolin/videoskillet/commit/e0c02b33c0024e3e5b692f43650ef7df4b5158ed) add iris hunt, comet tails and night tube loops to the lab's video feedback
+- *(ui)* [`b9057c7`](https://github.com/cmdcolin/videoskillet/commit/b9057c7942297a066905fad7622fb3cd0d07f851) replace the lab's photographed vision mixer with a plain feedback fader
+- *(ui)* [`aa6cf22`](https://github.com/cmdcolin/videoskillet/commit/aa6cf226dba8ae59c1228f92192063840ddf056d) give the lab's new camera loops a hit button each
+- *(ui)* [`5f37eeb`](https://github.com/cmdcolin/videoskillet/commit/5f37eeb78ece058a1b7ecc02d77affdfb0d634b9) add camera drift and spectrum edges loops to the lab's video feedback
+- *(ui)* [`d1d7f70`](https://github.com/cmdcolin/videoskillet/commit/d1d7f708f1fb86daf4340925aaa1fb08729cac0d) swap the lab's weakest feedback loops for ones that tear and hunt
+- *(ui)* [`3c33182`](https://github.com/cmdcolin/videoskillet/commit/3c33182679678de98449ac12bf91ddc85b409ba9) pick fashion, psychedelic or fire and nature footage for the lab's stories
+- *(ui)* [`7c70b0c`](https://github.com/cmdcolin/videoskillet/commit/7c70b0c12ce9f92a2b5095057694b1497bcbdf9a) drop the psychedelic station and cut real fire and fashion footage
+- *(ui)* [`a127f83`](https://github.com/cmdcolin/videoskillet/commit/a127f83d4947e3adcdad99f22101d0eff296a669) run every lab story on the fashion and fire footage
+- *(ui)* [`2e9a467`](https://github.com/cmdcolin/videoskillet/commit/2e9a467b200fa1640f1bc4e0ee1ba6786e838ef8) make the lab's feedback loops run through moving colour
+- *(ui)* [`50e3224`](https://github.com/cmdcolin/videoskillet/commit/50e32246441d9a66303b8fa677fa15dc4a066100) add a video synth joystick story to the lab
+- *(ui)* [`a590a05`](https://github.com/cmdcolin/videoskillet/commit/a590a05d4fde345318fd97a7b3360f6d4b843377) give the lab chroma key a store pad, a Smear throw and ghosts by B
+- *(ui)* [`791a9ec`](https://github.com/cmdcolin/videoskillet/commit/791a9ec70c01478815b460b19fa3b9ec2afe0da5) add a kick-driven colour loop and a pad to the audio story
+- *(ui)* [`460b9dc`](https://github.com/cmdcolin/videoskillet/commit/460b9dccbbd6e12ef8d0f3777131d0cd8d74a16e) let the lab's pirate drift, key up and steer from its carrier
+- *(ui)* [`6560cb6`](https://github.com/cmdcolin/videoskillet/commit/6560cb6cf3c44501e087a55e953bf42b1bc8ea77) turn the lab pirate's colour knob up
+- *(ui)* [`b1b7ece`](https://github.com/cmdcolin/videoskillet/commit/b1b7eced0b12f49a30a1f4dc4eddaf8decc6920d) give the rolling picture a killer switch, a camera loop and a hold throw
+- *(ui)* [`0546f4b`](https://github.com/cmdcolin/videoskillet/commit/0546f4b13a5d651a13b084c7c60831c160c04e9b) tug the loose cable's lead while a button or the A key is held
+- *(ui)* [`69b806a`](https://github.com/cmdcolin/videoskillet/commit/69b806a435b78f67762e077be884e558dcb75d47) let the lab's scrambled channel slip and keep its colour
+- *(ui)* [`beeb2fe`](https://github.com/cmdcolin/videoskillet/commit/beeb2fec625954eaf133f3a98054cbc9ed4b9dc8) fill the lab's character generator from the loop bus
+- *(ui)* [`c9d9137`](https://github.com/cmdcolin/videoskillet/commit/c9d9137da0ef325807884d2b22231bb333dc25a8) put a colour loop and two held faults on the dirty mixer
+- *(ui)* [`142367d`](https://github.com/cmdcolin/videoskillet/commit/142367de7111c4591e6c26615c2dde449acf9c24) keep the colour moving through the lab's comet tails
+- *(ui)* [`1e4844d`](https://github.com/cmdcolin/videoskillet/commit/1e4844de0930037abf416f4e509ab825fce48d0b) ring the lab enhancer in colour and let a throw short its jumper
+- *(ui)* [`615a36c`](https://github.com/cmdcolin/videoskillet/commit/615a36cc09031969f4986931488336deb54e8884) record a move on any lab pad or the joystick and loop it
+- *(ui)* [`bd3fe37`](https://github.com/cmdcolin/videoskillet/commit/bd3fe37882fdc4ca050b46e412f618d6f49a3522) add a lab story that handles a camera filming its own monitor
+- *(ui)* [`d2b4f5c`](https://github.com/cmdcolin/videoskillet/commit/d2b4f5c8ce702b93cc73b33c1d8a8dfff07eb2e6) name the lab's choices plainly and draw the joystick and camera
+- *(ui)* [`027b972`](https://github.com/cmdcolin/videoskillet/commit/027b9725d656bd0caf472d6d44606e158caf798f) add a Synthi-style pin matrix story to the lab
+- *(ui)* [`27a99d3`](https://github.com/cmdcolin/videoskillet/commit/27a99d3e57bdbfca3243a5e8c8c6fd1bedb90a86) let the loose S-video pin sag so the set hunts in and out of lock
+- *(ui)* [`a672d27`](https://github.com/cmdcolin/videoskillet/commit/a672d27f452558a61e4dec81a62b36c35adbb08a) let the enhancer's screwdriver scrape the detail coil while held
+- *(ui)* [`a30b51c`](https://github.com/cmdcolin/videoskillet/commit/a30b51c2afa573c6efa6ce168e2160386550a1ec) lock the lab pirate's sync to the station so the bursts fight in colour
+- *(ui)* [`7ce7f26`](https://github.com/cmdcolin/videoskillet/commit/7ce7f26bb7032521f0e831f4dacb00d67ebe4cd8) put mains hum on the scrambler's wiggled drop cable instead of heavy snow
+- *(ui)* [`3c01bf9`](https://github.com/cmdcolin/videoskillet/commit/3c01bf97c9b2eb1893db50c4af2344bfadc7171b) draw the enhancer's line and drop the last lab readings
+- *(ui)* [`05983f9`](https://github.com/cmdcolin/videoskillet/commit/05983f91814052ffd89dd4cf27749f4828feb8fd) fit the sync, deflection, decoder and enhancer drawings in 145 units
+- *(ui)* [`87e662a`](https://github.com/cmdcolin/videoskillet/commit/87e662ad6e8148306341a068ccf57ae6eb6f1f70) drop the lab's lap and enhancer plots, name the loops by what they show and draw the rabbit ears as handles
+- *(ui)* [`52ad3ea`](https://github.com/cmdcolin/videoskillet/commit/52ad3ea1151c6493ce30333e14e448b33614110c) keep green for what a press or drag changes
+- *(ui)* [`f38594d`](https://github.com/cmdcolin/videoskillet/commit/f38594d27a5bda94aac143d627edccd6aa82e0fe) list every clip on the lab station and swap the oldies for modern footage
+- *(ui)* [`5056bd1`](https://github.com/cmdcolin/videoskillet/commit/5056bd1cc0486e98e813e6569f186f1573eccfb0) keep every lab experiment running as the reader moves between them
+- *(ui)* [`c30dc31`](https://github.com/cmdcolin/videoskillet/commit/c30dc318d3cd8a60e66de16673183012040f08c5) keep the older clips in the lab's lists beside the modern ones
+- *(ui)* [`22d4276`](https://github.com/cmdcolin/videoskillet/commit/22d427648e1eee469ee6cef4615c5e017ba8110b) drag the chroma key's dancer across the nebula by the genlock's phase
+- *(ui)* [`d465533`](https://github.com/cmdcolin/videoskillet/commit/d4655334fa547794916a63cd461f1b999616bb76) make the lab one session that each experiment edits
+- *(ui)* [`164875c`](https://github.com/cmdcolin/videoskillet/commit/164875cfc2aaf24a5c3fa872ccc4ba0befb93b70) carry the lab's modulation when it opens a setup in the app
+- *(ui)* [`5d7ca90`](https://github.com/cmdcolin/videoskillet/commit/5d7ca90f5d7da939b3e73751f4bb74c22415369b) give the lab a place in the desktop hero, above the gallery and in the app menu
+- *(ui)* [`c7dc34b`](https://github.com/cmdcolin/videoskillet/commit/c7dc34bc52652f32f0e98fa19d249fdbf78703d0) carry the lab's whole setup in one link and keep each tab's controls its own
+- *(ui)* [`35e5b50`](https://github.com/cmdcolin/videoskillet/commit/35e5b50f16061c3aa6925b5d9ce3dd94cf122bfd) throw the joystick's disc, bloom rings under a still hand, and add shapes and bars
+- *(ui)* [`8dfd9ec`](https://github.com/cmdcolin/videoskillet/commit/8dfd9ec8de1d93f13c2e3c20e20d828341f6572c) switch deck B and the sound on and off from the lab header
+- *(ui)* [`696d72a`](https://github.com/cmdcolin/videoskillet/commit/696d72aa64511ff72e2fa01fd661aae3cf88dd99) make the joystick play six full-screen synth patches instead of moving a shape
+- *(ui)* [`e6d2b41`](https://github.com/cmdcolin/videoskillet/commit/e6d2b418e2ea883afe53beb4152773c3b657af3f) let the beat throw the joystick so the synth knobs move with the music
+- *(ui)* [`aafc74f`](https://github.com/cmdcolin/videoskillet/commit/aafc74f871e314a07d8c61a888a35f4968527b93) pick the lab's A, B and sound from menus in the header
+- *(ui)* [`ea41fc3`](https://github.com/cmdcolin/videoskillet/commit/ea41fc3f6958077558cc025ef33bdab7df7667f5) pick the app's audio input from the source line
+- *(ui)* [`121dd00`](https://github.com/cmdcolin/videoskillet/commit/121dd00183cdcbf5fc08d3dcf1cf9218f9189a21) pick the lab's sound only from the header
+- *(ui)* [`3a4ad97`](https://github.com/cmdcolin/videoskillet/commit/3a4ad970a68c552119019ccc38ef7a9f1f22aae5) add lost sync and oil slick to the joystick's synth patches
+- *(ui)* [`17c7b6e`](https://github.com/cmdcolin/videoskillet/commit/17c7b6e923e609117b693b42be4c326a3e862fa3) give the joystick a stick in its panel
+- *(ui)* [`7dc994c`](https://github.com/cmdcolin/videoskillet/commit/7dc994c6c6ebe15e86eeaa563ad59225ad2f9046) give each enhancer bend a pad over two more of the box's controls
+- *(ui)* [`2c3062a`](https://github.com/cmdcolin/videoskillet/commit/2c3062a6ca196f860e4ec994254edd7d8f389875) add four patches to the lab's audio-reactive glitches
+- *(signal)* [`6cdf641`](https://github.com/cmdcolin/videoskillet/commit/6cdf641e94c12d115259c0ec4a2bb3a39876d684) pulse the capstan in slow motion and size noise bars by crossing rate
+- *(ui)* [`7d85691`](https://github.com/cmdcolin/videoskillet/commit/7d85691a1d9c362b5bd3f182616cdd094de3046d) add a VHS deck page to the lab
+- *(ui)* [`a628f20`](https://github.com/cmdcolin/videoskillet/commit/a628f201e22dabc0637e0fe3edde9f5022b31e16) retune the lab's feedback loops to keep the subject and its hue
+- *(ui)* [`74d73a0`](https://github.com/cmdcolin/videoskillet/commit/74d73a056c8e8bfb07cf401e519ef8b9e2499753) replace the joystick's overlay patches with slant and a brighter oil slick
+- *(ui)* [`394bac3`](https://github.com/cmdcolin/videoskillet/commit/394bac3f59e7ec3ab18494bbf2d5d689b28dbb98) open the lab's video feedback on frozen ghosts
+- *(ui)* [`20d3e92`](https://github.com/cmdcolin/videoskillet/commit/20d3e92c412f9354c9b49524001677ce66589d87) tune the enhancer pads to what shows on the picture
+- *(ui)* [`d32556d`](https://github.com/cmdcolin/videoskillet/commit/d32556d062621cbafde6a14ce907d6c33cac0ade) lay the lab's pin matrix out as a flat board of live meters
+- *(ui)* [`53e2786`](https://github.com/cmdcolin/videoskillet/commit/53e278612b630bfd4d51ec3b2258562aa235e8a0) play the lab's pin matrix from a script or a MIDI controller
+- *(ui)* [`40aab0d`](https://github.com/cmdcolin/videoskillet/commit/40aab0df559a025407e275f9ddf4fe4019cceab0) let the lab's pin matrix play itself to the picture and the beat
+- *(ui)* [`4b51078`](https://github.com/cmdcolin/videoskillet/commit/4b5107888a99502d8f2f70c1deec6b393fc3c8c0) add eight knobs, patches and a fast techno loop to the lab's pin matrix
+- *(ui)* [`9997977`](https://github.com/cmdcolin/videoskillet/commit/9997977274aa0bd332432774f0ec41cf7c4c273c) pick a pin matrix patch with the number keys
+- *(ui)* [`758f6dc`](https://github.com/cmdcolin/videoskillet/commit/758f6dc6399813d5ff80bf6dd43f0cd8ef684803) land the pin matrix's own patch changes on the kick
+- *(ui)* [`b72e033`](https://github.com/cmdcolin/videoskillet/commit/b72e0339350cfc65c866e6ecab0bc16c9cd14589) add a Ring column, three knobs and rigged patches to the lab's pin matrix
+- *(ui)* [`a9e3e62`](https://github.com/cmdcolin/videoskillet/commit/a9e3e62d87d3c9b0a1aabb949e1c48cd135f4dff) play the pin matrix from the lab loops' score, and add a climb and a second input
+- *(ui)* [`b35ef57`](https://github.com/cmdcolin/videoskillet/commit/b35ef57f9b7361bcd971524f86dcf370ca061622) add an editable step sequencer that plays the Steps loop
+- *(ui)* [`a68c796`](https://github.com/cmdcolin/videoskillet/commit/a68c796d3bd3faa103190451d20ac0fc785682bf) let the step sequencer's hats and acid line play the picture
+- *(ui)* [`ebd2b46`](https://github.com/cmdcolin/videoskillet/commit/ebd2b46f5f15b0a8b95003065cd8081728c9415f) add Burst, a pin matrix patch that plays a hot camera loop from every voice
+- *(ui)* [`7d59f45`](https://github.com/cmdcolin/videoskillet/commit/7d59f453953a7261e1a1fd2a5738b8afca3b21c2) list every control's range on window.vfBoard
+- [`835f1e7`](https://github.com/cmdcolin/videoskillet/commit/835f1e742a1beba95dd7db511a1ea57ed3170508) give the desktop shell a picture window, NDI, a virtual camera, OSC and system audio
+- [`d930c3c`](https://github.com/cmdcolin/videoskillet/commit/d930c3cefd19b2c2d15bd75b143c7676bce47acd) let an agent such as Claude Code drive the desktop app over MCP
+- *(ui)* [`b037522`](https://github.com/cmdcolin/videoskillet/commit/b0375225b651923e89b0571f11755a66a6d49f63) show the desktop app's MCP command first in the agent dialog
+- [`d6a5a77`](https://github.com/cmdcolin/videoskillet/commit/d6a5a771243b4cad4e7f103fe97ec9d542da6a47) serve agents from the desktop app's own binary over a user-only socket
+- *(gpu)* [`6c25fdc`](https://github.com/cmdcolin/videoskillet/commit/6c25fdc0160875a272842c19e8a41eede773da58) pack the virtual camera's frames as YUYV on the GPU
+- *(ui)* [`61ffb98`](https://github.com/cmdcolin/videoskillet/commit/61ffb98093e51dbe475a3d61ecc10107cd9b45c9) make Burst flip the tape negative on the kick
+- *(gpu)* [`91b0769`](https://github.com/cmdcolin/videoskillet/commit/91b07692c1d88f858f96cdd974fe9cc2da6a49ca) copy the picture window's frames on the GPU where Chromium composites there
+- *(gpu)* [`a898426`](https://github.com/cmdcolin/videoskillet/commit/a89842645d373b85ecfed0e5d68291553b26fb22) jump the picture back on a beat from a ring of recent frames
+- *(ui)* [`6e2192d`](https://github.com/cmdcolin/videoskillet/commit/6e2192d129d06a1ab9e3aa23c319ca2bf7aae0f8) play Burst as a song with an intro, a build, two drops and a break
+- *(audio)* [`76076ed`](https://github.com/cmdcolin/videoskillet/commit/76076edcfbf8283067aa27a1df7be4157e5839c6) play a real song in the lab from its own score
+- *(audio)* [`0f4e3db`](https://github.com/cmdcolin/videoskillet/commit/0f4e3db24eaca9756fc9a09c883da8bf2dfbcb23) work out a song's score from its sound
+- *(audio)* [`2b8a25e`](https://github.com/cmdcolin/videoskillet/commit/2b8a25edced7d81237dcc18023c5c0a449376ced) hear most of a song's kicks live, each at full strength
+- *(ui)* [`a8f58da`](https://github.com/cmdcolin/videoskillet/commit/a8f58da55e3bda6560b02f668a7786c5e327f96a) play the whole set from the parts of a song
+- *(gpu)* [`7d14a08`](https://github.com/cmdcolin/videoskillet/commit/7d14a087bf0dbb98e47fd7e940d3e79a77f18659) a magnet on the glass, a mask that remembers it, and an orthicon halo
+- *(ui)* [`fad3e35`](https://github.com/cmdcolin/videoskillet/commit/fad3e358f744e2d6c04d0bc28067e20819d61a9f) drag a magnet over the lab's TV, and grow living zebra in its feedback
+- *(ui)* [`a3c26df`](https://github.com/cmdcolin/videoskillet/commit/a3c26df501072f1a49f128f6a62fe3b033aa07ba) list every running routing on the pin matrix, a script's included
+- *(ui)* [`b92d90d`](https://github.com/cmdcolin/videoskillet/commit/b92d90d5f535fecf575718f2bad3edaba6225b4b) put the lab's magnet and zebra on a worn tape and a failing supply
+- *(ui)* [`14f5918`](https://github.com/cmdcolin/videoskillet/commit/14f59184a7316ac08227448f015f36c66101d301) run the lab's loops, synth and sound patches on a failing machine
+- *(ui)* [`0a7cb12`](https://github.com/cmdcolin/videoskillet/commit/0a7cb1213a7bcfd42ccd931a4fe5ca4abfbdea8c) let a song's kick clear the loops that grow over the picture
+- *(gpu)* [`2f49137`](https://github.com/cmdcolin/videoskillet/commit/2f4913719353b8bb068fa4dc95cd8312f96458c6) pull the camera's beam toward the light, and let its glass target stick
+- *(ui)* [`512ceb4`](https://github.com/cmdcolin/videoskillet/commit/512ceb4d28c5affeacba5a3913d034aa2751a374) add living cells, a camera loop that grows and puts out its own shapes
+- *(ui)* [`08ce2f4`](https://github.com/cmdcolin/videoskillet/commit/08ce2f4ae5c0e234f5c716791ee4dc7d1e7da4ac) save a still or record a video from the share dialog
+- *(ui)* [`863e521`](https://github.com/cmdcolin/videoskillet/commit/863e5219ad30d5fe1f243914303eddefa357e4a2) link the demos dialog to the lab
+- *(ui)* [`43c7bc7`](https://github.com/cmdcolin/videoskillet/commit/43c7bc7c0d7feaed389a45fd20350db76e85d6dd) say that the camera and chroma key pictures can be dragged
+- *(ui)* [`6ef3925`](https://github.com/cmdcolin/videoskillet/commit/6ef3925663a2189f6e67a3bced01ea0757ee9109) give scripts one board that finds, routes, measures and undoes
+- *(ui)* [`94ed42c`](https://github.com/cmdcolin/videoskillet/commit/94ed42c17c1350ee894f1392f3361b81b8bbd639) play a song dropped or pasted on the window as the sound
+- *(ui)* [`530b255`](https://github.com/cmdcolin/videoskillet/commit/530b2552fb8ac24995953c19e26915ff4b532d7b) say under the source pickers what the sound is moving
+- *(ui)* [`ba4cdc4`](https://github.com/cmdcolin/videoskillet/commit/ba4cdc47f717be56d9b017df4036582b4c374875) open seven lab experiments on pictures that are visibly breaking
+- *(ui)* [`4d6e9a2`](https://github.com/cmdcolin/videoskillet/commit/4d6e9a202ba8cd1317bbe55c692f1e6af6de9af4) put the pin matrix on a failing machine and retire its flashes
+- *(ui)* [`fdb6977`](https://github.com/cmdcolin/videoskillet/commit/fdb6977c19eff27215288c6fc776aa3885438870) show static on the lab's set until its first clip arrives
+- *(audio)* [`b22ce3c`](https://github.com/cmdcolin/videoskillet/commit/b22ce3c737cbdb80b650b28d8a3d0787ee958265) hear nearly every kick live, and move the picture in that frame
+- *(signal)* [`f4350c3`](https://github.com/cmdcolin/videoskillet/commit/f4350c33ad4d7a014f96d61efce14fb1f498b8df) patch the picture through a cheap audio mixer
+- *(signal)* [`e91f94d`](https://github.com/cmdcolin/videoskillet/commit/e91f94d8f68819ef9a0a55d4805ed388bfb15dce) run a line of colour back into itself, and keep the mixer on the kick
+- *(signal)* [`cc42cb0`](https://github.com/cmdcolin/videoskillet/commit/cc42cb03f9d625d84b21e513e666a375bea3a9c5) send the picture over a mistuned satellite dish
+- *(signal)* [`e192d38`](https://github.com/cmdcolin/videoskillet/commit/e192d383065fb1330c882163e7e43d0fc475eb32) play the mixer's delay pedal backwards, so the picture meets its mirror
+- *(ui)* [`ea4d980`](https://github.com/cmdcolin/videoskillet/commit/ea4d980bee7c0715bd0179331a08bc34733963f1) put the satellite dish in the lab
+- *(signal)* [`e54d86f`](https://github.com/cmdcolin/videoskillet/commit/e54d86fa65909e0b447bbaf45b10cb053ba5b142) let a deck's dropout patcher and timebase corrector fire on the picture
+- *(signal)* [`cc02512`](https://github.com/cmdcolin/videoskillet/commit/cc0251213fdfd88f7fc52445b6ce058257c71a7f) give the audio mixer a bass knob and let its light set off the deck
+- *(ui)* [`381ebc0`](https://github.com/cmdcolin/videoskillet/commit/381ebc0b71ee16acfb2e8af04848f5e52104a6d3) add presets for the mixer's light, on the kick and on its own
+- *(ui)* [`3df6785`](https://github.com/cmdcolin/videoskillet/commit/3df67854662a542a945dd699b4adece07bba40ec) make the mixer's blast and surge hit harder
+- *(ui)* [`f35fe33`](https://github.com/cmdcolin/videoskillet/commit/f35fe33c2cc3656c83eb2e2e3162bf8353646a88) play the kick through the audio mixer in the lab
+- *(ui)* [`43ffa20`](https://github.com/cmdcolin/videoskillet/commit/43ffa209c98b5c1d2ab061afb4a0bf744b783254) move the looks that wait for a kick into the lab
+- *(ui)* [`2d9eba7`](https://github.com/cmdcolin/videoskillet/commit/2d9eba7c18efb5126db781141ce48f37733db74c) rest the lab's audio patches between kicks, and play a beat from the panel
+- *(ui)* [`a1d4a5a`](https://github.com/cmdcolin/videoskillet/commit/a1d4a5a21e6e46e0d6cf4b8d380665c77cf8ae43) wobble the lab's audio patches all the time, and play the kick into an enhancer and a sticky tape
+- *(ui)* [`267cefe`](https://github.com/cmdcolin/videoskillet/commit/267cefefc11c6222a215490f22a861cb6ffc5354) tidy the camera and lab pages
+- *(ui)* [`7faafbe`](https://github.com/cmdcolin/videoskillet/commit/7faafbe76ee5e6b49b0910c62598bab31762b494) put drift in the random menu and calm the sidebar
+- *(ui)* [`8ca45a8`](https://github.com/cmdcolin/videoskillet/commit/8ca45a84407d054a36f244b1a11f9e85f4074d23) put the board's actions in one row, with a board menu
+- *(ui)* [`01868de`](https://github.com/cmdcolin/videoskillet/commit/01868deddea8c37226993e9fb9c2406ee2fa2a64) give the sidebar solid buttons, and its top row to the board's actions
+- *(ui)* [`c5e76f5`](https://github.com/cmdcolin/videoskillet/commit/c5e76f5b53690ee427c41a0b612f5f7ca118c6df) spell out undo and redo, and switch presets between pictures and names from the heading
+- *(ui)* [`f39db4b`](https://github.com/cmdcolin/videoskillet/commit/f39db4b5e72a0bc429d3bd509c01027a15df44c9) make randomize one plain button, on the columns of the A and B line
+- *(ui)* [`93eebba`](https://github.com/cmdcolin/videoskillet/commit/93eebba53bdeae446ad4fd414f025cc87916996d) fold the mix modes into a menu under A
+- *(midi)* [`fa6505a`](https://github.com/cmdcolin/videoskillet/commit/fa6505ab27b3d45c6a36afa367bb192fc4920a90) set MIDI up in the sidebar's place
+- *(signal)* [`83df9c7`](https://github.com/cmdcolin/videoskillet/commit/83df9c75b515083fed6ebcca63110f64d437a46c) throw a burst of colour, strike a film of oil and flip between the decks on the beat
+- *(ui)* [`cb98615`](https://github.com/cmdcolin/videoskillet/commit/cb98615170d0552bd21da7871c98db2d928013d2) hang a santa hat on the skillet logo for Christmas
+- *(signal)* [`eddf05d`](https://github.com/cmdcolin/videoskillet/commit/eddf05d7aa023901de2173f93bc85b0273ceb65d) spark, burn, stir, melt and photocopy the picture on the beat
+- *(signal)* [`93e4562`](https://github.com/cmdcolin/videoskillet/commit/93e456290556eb2e8509c8d0870944970599b4e5) take out the liquid light, and keep the wobble switch to the patches that wobble
+- *(ui)* [`070a2b0`](https://github.com/cmdcolin/videoskillet/commit/070a2b053daac92fd3b66304b7f12bfd3f1ffe0a) give the name, sign in and the app menu a row of their own
+- *(signal)* [`13e2ac8`](https://github.com/cmdcolin/videoskillet/commit/13e2ac8b5ce874c10d89ee2367d00fc0484156aa) take out the static, film burn, melting film and photocopier
+- *(signal)* [`7d34542`](https://github.com/cmdcolin/videoskillet/commit/7d345423fff74567bad6f6af122647b9eac23fde) take out the oil film, and write down the drawn effects
+- *(ui)* [`b424d80`](https://github.com/cmdcolin/videoskillet/commit/b424d80ab4ac5a3ab29ed3785e263153271b1422) knock the lab's satellite receiver off its tuning on the kick
+- *(ui)* [`814aadb`](https://github.com/cmdcolin/videoskillet/commit/814aadb6ffdc9cbcf678e913c9f1d6d60fba23e5) put the torn picture in the lab
+- *(ui)* [`cc059be`](https://github.com/cmdcolin/videoskillet/commit/cc059beee4f9fb1aa9844a4cefc7ba8ce6828e4d) play the lab in full screen
+- *(ui)* [`4995476`](https://github.com/cmdcolin/videoskillet/commit/499547602951c2f573b24ddd2f4d0000d9f63aa6) put a paperclip on the lab's circuit board
+- *(ui)* [`56cf812`](https://github.com/cmdcolin/videoskillet/commit/56cf812a105328494204aa26bb3f18aee158bb1e) sort the lab's sound patches by where the sound goes in
+- *(ui)* [`3b6ea7f`](https://github.com/cmdcolin/videoskillet/commit/3b6ea7f09b7810900cd8d3403c1548b2defa90e0) short the lab's circuit board with a wire from ground
+- *(ui)* [`76c4ea2`](https://github.com/cmdcolin/videoskillet/commit/76c4ea2624b18764838023cf573c3a8754cd343e) call the app's paperclip a short circuit
+- *(audio)* [`aaf870f`](https://github.com/cmdcolin/videoskillet/commit/aaf870fd2d34325771b267a9bd0f726cf8ab64e0) strike live sound on the beat it has been keeping
+- *(audio)* [`edb7640`](https://github.com/cmdcolin/videoskillet/commit/edb7640ba72672fcc7548fc5c4439343ad47705b) play bender in the lab, and bend its sound and the picture together
+- *(signal)* [`bc6104e`](https://github.com/cmdcolin/videoskillet/commit/bc6104e73cb8be82ee05af85bac67a0fbd3dba9a) pull the tape past the heads, and let the picture trip a switch
+- *(ui)* [`659f8b7`](https://github.com/cmdcolin/videoskillet/commit/659f8b75549f83abe79b838d261952b118647626) play the loose tape and the tripped switch from the lab's kick
+- *(ui)* [`26e7d8b`](https://github.com/cmdcolin/videoskillet/commit/26e7d8b9f04f5bc4be5d6cf40f539b0ab9839a51) name the app, the lab and the camera the same way everywhere
+- *(ui)* [`44c51f3`](https://github.com/cmdcolin/videoskillet/commit/44c51f3b3ab619df5f0b8b7e28b8b457ea45dc32) put the lab's way into the app beside Full screen and Code
+- *(ui)* [`35f4947`](https://github.com/cmdcolin/videoskillet/commit/35f494792460f5b3ab6d50b697b980efc230041f) stand several of the lab's joysticks side by side
+- *(ui)* [`15d7fab`](https://github.com/cmdcolin/videoskillet/commit/15d7fabf84cf9629e36f855c6c2cbbc2a19fab29) [**breaking**] make the lab's video feedback a mixer and a camera you wreck by hand
+- *(ui)* [`75279de`](https://github.com/cmdcolin/videoskillet/commit/75279debb9c68c728055bd79c4c339829c9aa7af) sharpen the camera on the lab's feedback page
+- *(ui)* [`170b561`](https://github.com/cmdcolin/videoskillet/commit/170b5618d931d7148fe7082aa96e7080029dcadf) hit harder on the lab's torn picture, with three more throws
+- *(ui)* [`1405c83`](https://github.com/cmdcolin/videoskillet/commit/1405c8310978ea81e8bc6ce425ae1cb608cac5c8) keep the lab dish's picture across the pad and add two throws
+- *(ui)* [`125541b`](https://github.com/cmdcolin/videoskillet/commit/125541b644d490d3c04f5c1d6f175eacd09f943f) add throws to the lab's rolling picture and shake it harder on a knock
+- *(ui)* [`e684637`](https://github.com/cmdcolin/videoskillet/commit/e6846372b993af50ef8222790865a39d1a8d91c1) give the lab scrambler a pad and two throws, and keep its picture lit
+- *(ui)* [`9d1b33a`](https://github.com/cmdcolin/videoskillet/commit/9d1b33a2f222a500c92cb282327026a40422c108) add throws to the lab's loose cable
+- *(ui)* [`26eee95`](https://github.com/cmdcolin/videoskillet/commit/26eee95c9e846f2b9dbd0f2176e94b5f47d82ec9) bend the lab magnet's degauss harder and add two throws
+- *(ui)* [`24cde80`](https://github.com/cmdcolin/videoskillet/commit/24cde8009ec179e6b11331f8e44f16f8d3298fcd) add three throws and a knock to the lab's pirate transmitter
+- *(ui)* [`a2d9c0b`](https://github.com/cmdcolin/videoskillet/commit/a2d9c0b986b11a80de14766e8cbe2c71ed6b1e8c) add throws to the lab's character generator and start its caption in view
+- *(ui)* [`36840cf`](https://github.com/cmdcolin/videoskillet/commit/36840cfa14338969b4bae442ea5d66b86d12f6ec) film the lab's faults with the camera that grows stripes
+- *(ui)* [`1876ee6`](https://github.com/cmdcolin/videoskillet/commit/1876ee6fa98c195d9fcb1ba87378714c10ca63f5) show every joystick on the lab's enhancer, synth and camera pages
+- *(ui)* [`73116ef`](https://github.com/cmdcolin/videoskillet/commit/73116ef704187bc4ad1c213cbbf7e76a32f24cf9) open the lab's audio page on three joysticks
+- *(ui)* [`7d6369f`](https://github.com/cmdcolin/videoskillet/commit/7d6369f68a3f61a7c35e937388d64dc527767173) open the lab's feedback and synth pages on three joysticks
+
+### Fixes
+- *(ui)* [`1432f60`](https://github.com/cmdcolin/videoskillet/commit/1432f607daa28766a95d5460b6ad503ade192981) show a loading bar on a gallery card whose clip is slow to start
+- *(ui)* [`e902ac1`](https://github.com/cmdcolin/videoskillet/commit/e902ac10843da1fb9b33bd9e572e67db6f913d26) cap the gallery clips demoreel encodes at 700 kbit/s
+- *(ui)* [`0a32d15`](https://github.com/cmdcolin/videoskillet/commit/0a32d1587f1115ebe2344f4d32618e04eb33fa30) rest the lab mallet on the set and keep the picture in view
+- *(ui)* [`24287f4`](https://github.com/cmdcolin/videoskillet/commit/24287f49ac5a2fe89cc014c6dd3d6dc8b69f8a44) put the feedback mixer's T-bar and GAIN knob beside the lap plot
+- *(ui)* [`abd20f1`](https://github.com/cmdcolin/videoskillet/commit/abd20f198361afd2c9ebf50566df87d8821fc901) keep a full hand on the dirty mixer's pot so its far end fights for lock
+- *(ui)* [`c115497`](https://github.com/cmdcolin/videoskillet/commit/c11549776c023326b9952ca32acf0023411748de) fold Stamp into the chroma key's Patch line and keep inverted on the keyer
+- *(ui)* [`759ff4d`](https://github.com/cmdcolin/videoskillet/commit/759ff4dd9eac9882287bca2668691769ac781bf7) give radio groups one tab stop and arrow keys that pick
+- *(ui)* [`2ed41f4`](https://github.com/cmdcolin/videoskillet/commit/2ed41f4fe758105960a3810cea57a8d662e7d8d8) let the keyboard reach and move the lab's XY pad
+- *(ui)* [`afe644c`](https://github.com/cmdcolin/videoskillet/commit/afe644c3c6a63c7e61c11853df571a7e52973aa6) grow plot handle and tuning rail hit areas on touch screens
+- *(ui)* [`c923f3d`](https://github.com/cmdcolin/videoskillet/commit/c923f3daa2504d0fda64b8f10950fd3893c0a710) make lab hash state follow Back, Forward and edited links
+- *(ui)* [`efe8a7b`](https://github.com/cmdcolin/videoskillet/commit/efe8a7b33cce5b56fc842169721cdbabe7b53af5) name what each lab ? button explains
+- *(ui)* [`0489fc6`](https://github.com/cmdcolin/videoskillet/commit/0489fc61bd9acb10ad8f8d758062f9f155d2018b) draw the contact bands in the lab's RCA zoom and name the station and set
+- *(ui)* [`49360c4`](https://github.com/cmdcolin/videoskillet/commit/49360c489068b1357d4110051251c3af5c92e62c) state each loose-cable lead's fault and let a whack seat the pin
+- *(ui)* [`348efb4`](https://github.com/cmdcolin/videoskillet/commit/348efb450706bc98ebf1d71ab2bdbb310dec3e3a) bring the clicker example up to the page's channels and devices
+- *(ui)* [`2f9139d`](https://github.com/cmdcolin/videoskillet/commit/2f9139d40cae1c064ed628028a0e0903260c1613) scope the clicker's keys and show which hardware moves
+- *(ui)* [`494c267`](https://github.com/cmdcolin/videoskillet/commit/494c2677e9a85d8d9355386d8b6a237c3a271f44) open the character generator on its held page line, with a fix to flip to
+- *(ui)* [`108c6a6`](https://github.com/cmdcolin/videoskillet/commit/108c6a6b00d173fdf5f6247e38459f978511e621) make the whole enhancer Fault fader bend the picture
+- *(ui)* [`3a47ccb`](https://github.com/cmdcolin/videoskillet/commit/3a47ccb87db21f92b0db3e6cda0c1bda3c15c0f5) open the rolling picture story rolling
+- *(ui)* [`d16af7f`](https://github.com/cmdcolin/videoskillet/commit/d16af7fb0fa3b953ef2eda45bc353d8ae025dde6) keep the field oscillator handle inside the sync drawing
+- *(ui)* [`7358e16`](https://github.com/cmdcolin/videoskillet/commit/7358e1660602af6ca71209c55aba315c04f8ce28) set the cam's on-row apart from the presets and keep it one line
+- *(ui)* [`0879d17`](https://github.com/cmdcolin/videoskillet/commit/0879d1788c10eed37ec1d852a510a9586b8d48b6) hide lab resets until they undo something and quiet the set choice
+- *(ui)* [`1383d12`](https://github.com/cmdcolin/videoskillet/commit/1383d12363058ea48138071932d3399f1b28bed6) follow the tune switch's new title in camshots
+- *(ui)* [`52a9a50`](https://github.com/cmdcolin/videoskillet/commit/52a9a509eda00d36e22c2772eef562f50814906e) make every lab toggle and choice the app's ToggleButtonGroup
+- *(ui)* [`53e7548`](https://github.com/cmdcolin/videoskillet/commit/53e7548248680ebae5dc5cd90990deb99ed73ba7) name the audio story's sound choices Audio file and Mic
+- *(ui)* [`4281ba4`](https://github.com/cmdcolin/videoskillet/commit/4281ba4f55e7cd1afec3beb4a395b54574d50787) make the lab's set line a div, since it now holds a button group
+- *(ui)* [`693cb7c`](https://github.com/cmdcolin/videoskillet/commit/693cb7c838c07ee2ac49bf5b947d6acc716c527c) give every lab story one layout and gather its credits
+- *(ui)* [`beaec19`](https://github.com/cmdcolin/videoskillet/commit/beaec19ff54104b5f0babb4a81e368e235b3e47f) draw a lab stage that does nothing as its name alone
+- *(ui)* [`41c55a8`](https://github.com/cmdcolin/videoskillet/commit/41c55a802a8035551601fd5186dac008535c8c19) leave read-only plots off lab drawings on a phone
+- *(ui)* [`39107b5`](https://github.com/cmdcolin/videoskillet/commit/39107b5026481d8731378e7b1d3cad71d3aa6cca) take off only what the cam's control names
+- *(ui)* [`4f38560`](https://github.com/cmdcolin/videoskillet/commit/4f3856075691941f6911c95551097aa31f9160ed) fit the cam's controls to small and sideways screens
+- *(ui)* [`df4413a`](https://github.com/cmdcolin/videoskillet/commit/df4413a773402f2832ca4ce388637348aeb7bfb0) read "1 line" for one of a counted unit, and shorten the drag hint
+- *(ui)* [`f674c47`](https://github.com/cmdcolin/videoskillet/commit/f674c470360cdf9be813dde46899c72fb6e2dccf) cut the bend and loop readings to one line and let the GAIN knob carry the slam
+- *(ui)* [`7c77983`](https://github.com/cmdcolin/videoskillet/commit/7c779832be407c545ad66abb87afaeacd44aab1c) give the chroma key's Stamp and Clear their own line and keep its box names
+- *(ui)* [`8cda0aa`](https://github.com/cmdcolin/videoskillet/commit/8cda0aaa9041924ca664ed6caedc47846863dfd6) keep a caption under every character generator page line
+- *(ui)* [`4766dd5`](https://github.com/cmdcolin/videoskillet/commit/4766dd59ad680dc46a8c22f6a666580abc5a7702) stream the remote's first channel instead of downloading the whole cut
+- *(ui)* [`e60da2a`](https://github.com/cmdcolin/videoskillet/commit/e60da2a0157ab32251f2e483ec1b19d3ad1a0091) take the person key off when its segmenter fails after it is up
+- *(ui)* [`d4a78fa`](https://github.com/cmdcolin/videoskillet/commit/d4a78fafdb4af930e9f1528a559a8285414ec9e5) carry where a tap aimed the look's key in a cam link
+- *(ui)* [`03092ed`](https://github.com/cmdcolin/videoskillet/commit/03092ed36b605d7dc158f8148c920f9ac4484448) let go of the keyer's knobs with it, and keep knobs off a link's board
+- *(ui)* [`444d2dc`](https://github.com/cmdcolin/videoskillet/commit/444d2dcfba8fda8365d1948b63c4e1829b880aac) let the cam go on a fatal screen, reload from bfcache, word two failures
+- *(ui)* [`c30541d`](https://github.com/cmdcolin/videoskillet/commit/c30541df62b5c7dff1c7584eecd6a9ee7490638a) end a cam take when the phone locks, and ignore a doubled record tap
+- *(ui)* [`34f9275`](https://github.com/cmdcolin/videoskillet/commit/34f9275d7699a1f0a00c287d85d98d495a5391c6) leave a left-out look's knobs out of a cam link
+- *(ui)* [`06ebfee`](https://github.com/cmdcolin/videoskillet/commit/06ebfee6865197bdb341e844e5da87fa50b900bf) number a second saved file in the same second
+- *(ui)* [`e9b2b1d`](https://github.com/cmdcolin/videoskillet/commit/e9b2b1df57a2999ce1e172a815a342179074d55f) say why the cam's camera stopped, and offer bars as a way out
+- *(ui)* [`4003e79`](https://github.com/cmdcolin/videoskillet/commit/4003e79e350a34d7dd3178bbca26f782a1e28857) read 1 line in the tooltips that write their own units
+- *(ui)* [`4f59ec9`](https://github.com/cmdcolin/videoskillet/commit/4f59ec963680cc99296e1f098dd1146c19474bcc) turn the cam's sound off when a call takes the microphone
+- *(ui)* [`134a18c`](https://github.com/cmdcolin/videoskillet/commit/134a18ca3321ab5766eac82ec826190b9248e361) say so when the cam's second camera stops
+- *(ui)* [`c588cad`](https://github.com/cmdcolin/videoskillet/commit/c588cad7152ff8f5277112b5470775da4a734a04) keep a lab throw held for as long as a finger stays on it
+- *(ui)* [`9b737b0`](https://github.com/cmdcolin/videoskillet/commit/9b737b04694a45714a7dd212f39f82b9d2745f18) run the cable scrambler's inverted video at full depth
+- *(ui)* [`4834926`](https://github.com/cmdcolin/videoskillet/commit/48349268ef30893cdaca6a4b68d2449470ad48d9) clear the cam's finishing flag without a finally block
+- *(ui)* [`f77ed41`](https://github.com/cmdcolin/videoskillet/commit/f77ed41530810ea2c38cb031750ed5211d1d85ac) read the lab's audio inputs only where the browser has a media-device list
+- *(ui)* [`3bd4ef6`](https://github.com/cmdcolin/videoskillet/commit/3bd4ef6671a878e1554dfe8e9c550d23426e3461) credit the ribbon gymnast on the home page's lab card
+- *(ui)* [`342724f`](https://github.com/cmdcolin/videoskillet/commit/342724fccab68e419675db668c1ee1b72308519d) keep the feedback story's copy within its word limit
+- *(ui)* [`d5cdd43`](https://github.com/cmdcolin/videoskillet/commit/d5cdd436fd587b130eb4e405d169123e2d3762c2) name the lab's feedback fader and gain without the mixer's T-bar and knob
+- *(ui)* [`6e54822`](https://github.com/cmdcolin/videoskillet/commit/6e5482297432657359004ab3307880819d1622ce) tune the lab's new camera loops and read their lap from the camera path
+- *(ui)* [`dd4bc8f`](https://github.com/cmdcolin/videoskillet/commit/dd4bc8f8d4b459b691427429c379f1f2e89acf2b) bring the lab's feedback copy, example and tests up to its camera loops
+- *(ui)* [`26e5e4a`](https://github.com/cmdcolin/videoskillet/commit/26e5e4a749e1da6dc1d166d18d48a50f23424736) match the lab's feedback example to the retuned Comet tails
+- *(ui)* [`8248018`](https://github.com/cmdcolin/videoskillet/commit/8248018b2f6e1d6ea5c1e9ecd16cfb72b168df50) pace the person cutout on /cam/ and stop re-cutting a paused clip
+- *(ui)* [`978b0f2`](https://github.com/cmdcolin/videoskillet/commit/978b0f231da12e0b53ae04c9a0ea521a2717e3e0) retune Comet tails and Camera drift on real footage and drop a grey clip
+- *(ui)* [`9067673`](https://github.com/cmdcolin/videoskillet/commit/9067673818fc57b0cf7a8e37061136d3430feb5f) fall back to bars when a restored still will not copy after a device rebuild
+- *(ui)* [`eba347f`](https://github.com/cmdcolin/videoskillet/commit/eba347f052275afd5efd2c0239305097f6b35d26) report a failed still restore and fall back to noise if bars fail too
+- *(ui)* [`41dc148`](https://github.com/cmdcolin/videoskillet/commit/41dc148ff31bade2f7aad4daf5fbb16def3bbbdf) stop a recorded move when its pad is reset
+- *(ui)* [`e7c962c`](https://github.com/cmdcolin/videoskillet/commit/e7c962c7cabb831f8dcbabd22741cbdf74954432) pin the pin matrix's camera by its pan rather than its fader
+- *(ui)* [`7e1eb65`](https://github.com/cmdcolin/videoskillet/commit/7e1eb650d61f29215f3664c9741f2d5dde8211ea) hand deck B back to the experiment on screen, and soften the joystick over others
+- *(ui)* [`996832c`](https://github.com/cmdcolin/videoskillet/commit/996832cdfacf74a3b62304f2e2351bac1177175f) let each lab experiment edit only the controls it owns
+- *(ui)* [`818877c`](https://github.com/cmdcolin/videoskillet/commit/818877c026c5018a9e70039ef2b3fef54f21a964) replace the undefined --muted token and test for undeclared tokens
+- *(ui)* [`28cd0d1`](https://github.com/cmdcolin/videoskillet/commit/28cd0d19bc99de38d88defe7062a29647e698f94) set the lab's segments in the verbs' type size
+- *(ui)* [`894d8a6`](https://github.com/cmdcolin/videoskillet/commit/894d8a68d45b179fb417af2d0f12f7fa89d64e7a) fit the lab's header and pirate chart on a narrow screen
+- *(ui)* [`aff3ecc`](https://github.com/cmdcolin/videoskillet/commit/aff3eccad28195150ebe334b01beb112989feab2) set the lab's fader names in the panel's type and keep resets to their words
+- *(ui)* [`2a79f02`](https://github.com/cmdcolin/videoskillet/commit/2a79f028bde04f9f13ee2a30d481f189817134cd) keep the subject on screen in the lab's camera on the monitor
+- *(ui)* [`bd0b52b`](https://github.com/cmdcolin/videoskillet/commit/bd0b52b3f6620c025a2e56c11f9751216dd23714) hold the picture under the lab's pin matrix
+- *(ui)* [`3b6f3ad`](https://github.com/cmdcolin/videoskillet/commit/3b6f3ad0487686edddffa3c9077b3001ea10dd3a) set the mix modes and the preset view switch at the bar's size
+- *(ui)* [`333fad9`](https://github.com/cmdcolin/videoskillet/commit/333fad9c80f61bb48540792a95e200367d463dfb) level the presets help mark, the stock filter and the control search
+- *(ui)* [`16b0c97`](https://github.com/cmdcolin/videoskillet/commit/16b0c97b19f61117efd7da196372c4422b439461) let React Compiler optimize the lab's joystick stage
+- *(signal)* [`80b8d9c`](https://github.com/cmdcolin/videoskillet/commit/80b8d9cbd9f7c5887a71291d263c85bee5d45706) soften the knock each slow-motion step gives the tracking servo
+- *(ui)* [`1e008b5`](https://github.com/cmdcolin/videoskillet/commit/1e008b565a5912882b0a351ee3eb00b09e387287) name the ringing pad's low end for the grey bars it shows
+- *(ui)* [`caa00ee`](https://github.com/cmdcolin/videoskillet/commit/caa00ee1cfd079ccf0f3f8a5002b37e29d08670c) set the site's pages on the shared reading scale
+- *(ui)* [`7fa808e`](https://github.com/cmdcolin/videoskillet/commit/7fa808e444f3201fccfcf1ccec702dd38d088ab3) open the lab's pin matrix on camera pins that keep the hue
+- *(ui)* [`809b06b`](https://github.com/cmdcolin/videoskillet/commit/809b06b55829bb1b41037c483298c453785b1716) draw slow motion on the VHS diagram as the standing tape
+- *(ui)* [`ca36f2b`](https://github.com/cmdcolin/videoskillet/commit/ca36f2ba7c47d7f260d342dc015637b6c13e0a66) credit the station's clip only while it is the lab's picture
+- *(ui)* [`e65e3ef`](https://github.com/cmdcolin/videoskillet/commit/e65e3ef0ebb19140e8ba121278bbc966487b41e2) run the colour loop low while the pin matrix plays itself
+- *(ui)* [`bad9548`](https://github.com/cmdcolin/videoskillet/commit/bad9548783ff91e3e7d2d071aa413521b46f2c10) keep snow hits out of the pin matrix playing itself
+- *(ui)* [`0ca6c80`](https://github.com/cmdcolin/videoskillet/commit/0ca6c803502f6284b661bc48d4ecdb67ef2bf9c4) stop the pin matrix narrating every kick
+- *(ui)* [`d959ab0`](https://github.com/cmdcolin/videoskillet/commit/d959ab01a97555e5e604653282318511b52e73f2) let the pin matrix play a sound file dropped on the page
+- *(ui)* [`765e858`](https://github.com/cmdcolin/videoskillet/commit/765e858a04305ec85b2487dea5a8c72056a9b0eb) label the pin matrix's Envelope column Env so it matches the other columns' width
+- *(ui)* [`e06b366`](https://github.com/cmdcolin/videoskillet/commit/e06b36622b8b506cb6f15b628519ac654eee3d4f) give the pin matrix's source columns equal widths
+- *(ui)* [`5f1a60f`](https://github.com/cmdcolin/videoskillet/commit/5f1a60f703dec3574d52236bcc2d9e638db21299) put the pin matrix's weak beat patches on the kick
+- *(ui)* [`357536b`](https://github.com/cmdcolin/videoskillet/commit/357536b31f93785354cfe55308195975f4acf1ef) make Burst a worn tape whose faults land on the beat
+- [`79edbb7`](https://github.com/cmdcolin/videoskillet/commit/79edbb771099391df49b2251ec96ccf44b3b44b9) set the virtual camera to 60 fps so a reader gets every frame
+- [`e58b545`](https://github.com/cmdcolin/videoskillet/commit/e58b545ef5a8200d417026715ea41f91adc0aee4) decide the desktop mirror once Chromium knows how it composites
+- *(ui)* [`b8d6407`](https://github.com/cmdcolin/videoskillet/commit/b8d6407e34b6bd9bf12106767d1eb1397bc47bd6) count skillet-shared's own sheets as readers of its tokens
+- *(ui)* [`7b5311c`](https://github.com/cmdcolin/videoskillet/commit/7b5311c2f0602926ecdad7dac69929dfd1f62b2e) rest Burst's loops below the edge and let the kick push them past
+- *(signal)* [`2f8dfc6`](https://github.com/cmdcolin/videoskillet/commit/2f8dfc6c1df870e7a2369a7e76196de594cf91a0) let one press of Degauss wipe the mask clean
+- *(gpu)* [`818c318`](https://github.com/cmdcolin/videoskillet/commit/818c3185f083d86c2f26a98cf3dba2e5f4ca9c42) give the profiler's channel pass B's composite again
+- *(ui)* [`8a27dde`](https://github.com/cmdcolin/videoskillet/commit/8a27ddec77418eaa8bffd3bb28e99a8d4885902f) list your own file and the camera first in the source menu
+- *(ui)* [`2345b6b`](https://github.com/cmdcolin/videoskillet/commit/2345b6b978962bb593e1fece60364b7d1a886021) show the live board on a lab experiment that opens again
+- *(ui)* [`5ce7de5`](https://github.com/cmdcolin/videoskillet/commit/5ce7de52893a6386d91123782252bd2a417ee9a1) say when another experiment has taken the frame store
+- *(ui)* [`927ac18`](https://github.com/cmdcolin/videoskillet/commit/927ac189f10a4ae58ed5d46524471b24c0623bab) carry the lab's pictures into the app and name what stays
+- *(ui)* [`fe37354`](https://github.com/cmdcolin/videoskillet/commit/fe37354282a8b7972a037a278fc16fe8d4548086) keep the lab's set on screen while a phone scrolls its controls
+- *(ui)* [`a656e34`](https://github.com/cmdcolin/videoskillet/commit/a656e348250981ff3d94fa3d1368c8ee2e81eb5f) undo a script's set or link without losing the routing before it
+- *(ui)* [`1abe7f8`](https://github.com/cmdcolin/videoskillet/commit/1abe7f8f4c5c35f544c7b5d72deead889f9f174f) keep the sound line to one row and wear a clean picture it patches
+- *(ui)* [`1536495`](https://github.com/cmdcolin/videoskillet/commit/15364959d5ce4e1545aa796c12d76c355827fdd4) leave a kick that lowers its control in the lab
+- *(ui)* [`e91dc99`](https://github.com/cmdcolin/videoskillet/commit/e91dc99775d2532a40b8d85d685154ab814cdf6f) open the lab's video feedback on a loop that fills in at once
+- *(ui)* [`fa62da3`](https://github.com/cmdcolin/videoskillet/commit/fa62da32c2d42d16e9f733b0b9b0c6183bfab85d) start a new session when resuming
+- *(audio)* [`94021c3`](https://github.com/cmdcolin/videoskillet/commit/94021c3235e7f6c4bb11224748aeb87eaab2fed4) start a song's beat on the kick under a rolling bassline
+- *(ui)* [`b3c4ac5`](https://github.com/cmdcolin/videoskillet/commit/b3c4ac51b4b9ae7ee63de28a3470be813aee9d43) put the board back when the sound is turned off
+- *(ui)* [`317caf3`](https://github.com/cmdcolin/videoskillet/commit/317caf32ca2a4a047006950c4f1000a6f3003727) flash less on the lab's video cable patch
+- *(ui)* [`7e45f40`](https://github.com/cmdcolin/videoskillet/commit/7e45f40f65f33c4a5c52d75ce26b5552682f81eb) flash less on the lab's scrambler patch
+- *(ui)* [`e0c78d4`](https://github.com/cmdcolin/videoskillet/commit/e0c78d4eb0b36bdd3b5592501c5d10c5b2dd0509) put the preset name and its fill back on undo
+- *(ui)* [`72a1347`](https://github.com/cmdcolin/videoskillet/commit/72a1347202c5dcd461df73b0a2f31885c9533df5) act on two reviews of the new sidebar
+- *(signal)* [`aec6834`](https://github.com/cmdcolin/videoskillet/commit/aec6834c9ff3df36ff1e980be415b5d149b25731) bring deck B back in step after a second off the bus
+- *(ui)* [`b11b544`](https://github.com/cmdcolin/videoskillet/commit/b11b54498b20baa0a6c9db7237ce8498c22e9ba2) shorten the A/B switch's pad labels so they fit
+- *(ui)* [`3f39cc1`](https://github.com/cmdcolin/videoskillet/commit/3f39cc1a7a1c4ca89daf295a30b9861957582ab1) centre the santa hat on the skillet's handle
+- *(ui)* [`9f40db3`](https://github.com/cmdcolin/videoskillet/commit/9f40db34b8380727699b4119cc57f065bddd1c17) put the santa hat on the skillet's steam
+- *(ui)* [`63594d8`](https://github.com/cmdcolin/videoskillet/commit/63594d8d5d8dbbd45af6bf8a3fdc0c65600bc20c) keep every menu inside the window, and hand focus back from a nested one
+- *(ui)* [`96bc169`](https://github.com/cmdcolin/videoskillet/commit/96bc1695f7fa3e401bcaf8938b3b19be692cf993) stop randomize and board growing with a wide sidebar
+- *(ui)* [`d83cad4`](https://github.com/cmdcolin/videoskillet/commit/d83cad44c584e8d70a4734eda6a69a1139e25468) centre the lab pads' left edge labels
+- *(signal)* [`0d6e867`](https://github.com/cmdcolin/videoskillet/commit/0d6e867035e8e452aadf5671e1fe9278a56e04ba) show a kick in full on the frame it lands on
+- *(audio)* [`caffcd1`](https://github.com/cmdcolin/videoskillet/commit/caffcd1b1c848cbb93448bd2a2ae61c0c4095dfb) time the picture by what the room hears
+- *(audio)* [`b20bfaf`](https://github.com/cmdcolin/videoskillet/commit/b20bfaf97cd309d195b6937db6ea9dd1eda4a7b3) tell a song's kick from its bassline
+- *(audio)* [`e3c1684`](https://github.com/cmdcolin/videoskillet/commit/e3c168494f62a1303ddb8d688314f001f18c1ec6) let the hits rest through a song's breaks
+- *(ui)* [`c62d512`](https://github.com/cmdcolin/videoskillet/commit/c62d512b8bb0c6e4a79fdfc11e05870b79ec9a2f) let the lab's paperclip go between kicks on a slow machine
+- *(audio)* [`c9d7d00`](https://github.com/cmdcolin/videoskillet/commit/c9d7d007241a63c00bdbdda3afa7b7838e5c1a07) fade the kick by the clock
+- *(audio)* [`c26c1af`](https://github.com/cmdcolin/videoskillet/commit/c26c1af65edb827ac13dc0ea42fcd74fc88e04dc) follow swung songs, broken beats and songs that change tempo
+- *(audio)* [`a6f061b`](https://github.com/cmdcolin/videoskillet/commit/a6f061bc52e2c1ebbf8d2a15d3614d1dfa9ae7f3) strike live sound where its kick has been playing
+- *(ui)* [`92225c0`](https://github.com/cmdcolin/videoskillet/commit/92225c00f988de9d14016e67697fb4ebbf01bd1f) let go of a held throw when another goes in over it
+- *(audio)* [`45aa9c5`](https://github.com/cmdcolin/videoskillet/commit/45aa9c5896818e265a56edee8931205286814f87) show the first Stutter, and sound a drum struck in silence
+- [`8304011`](https://github.com/cmdcolin/videoskillet/commit/83040112e8492bde5d2c8b1b46676b1b560c828e) run the Firestore emulator on JDK 25 in CI
+- *(ui)* [`44a1907`](https://github.com/cmdcolin/videoskillet/commit/44a1907a9fbe6891c6eefd5380f3175ec62283e1) let the snare throw the tripped switch, and the tape's ghosts clear
+- *(signal)* [`e1c2ff3`](https://github.com/cmdcolin/videoskillet/commit/e1c2ff3c6a9a1f16bc2ad6b7376fa1f7d665463a) slide a slanted tape under its sync, and space wires by whole cycles
+- *(ui)* [`51cffcc`](https://github.com/cmdcolin/videoskillet/commit/51cffccd6958f4ac5e33edb02d8a2347504de211) name the lab's home link on small phones and give each device its WebGPU advice
+- *(ui)* [`28cd618`](https://github.com/cmdcolin/videoskillet/commit/28cd61862f709ba43847f95112dabc77b061fcf5) keep texture at every end of the feedback joysticks
+- *(ui)* [`2fc491a`](https://github.com/cmdcolin/videoskillet/commit/2fc491ac0a2e08957bff03d87cd98a0b09944c8d) drop the one feedback preset that washes to grey
+
+### Performance
+- *(ui)* [`67b3c86`](https://github.com/cmdcolin/videoskillet/commit/67b3c8686dd8b705aa8bec69adaead7c7c2cd1ab) run the person cutout's segmenter in a worker
+
+### Refactor
+- *(ui)* [`3ec707f`](https://github.com/cmdcolin/videoskillet/commit/3ec707fb906caafb0fa58f304ecaaafb3bb691e8) drop the lab code that only the TV with a remote used
+- *(ui)* [`c38643b`](https://github.com/cmdcolin/videoskillet/commit/c38643b46361ac8c5d6c6aab9667a24994ff93c1) drop the lab stories' How it works text
+- *(ui)* [`0ede0bd`](https://github.com/cmdcolin/videoskillet/commit/0ede0bdb9d2a25008d50298735d7c3c8ffa164a6) share one deck key and reuse the bare and filled buttons
+- *(ui)* [`3b4369e`](https://github.com/cmdcolin/videoskillet/commit/3b4369e525bf18f97be10e6ffffe995942dc8eb5) give every floating box one ground, edge and shadow
+- *(ui)* [`7a70f4f`](https://github.com/cmdcolin/videoskillet/commit/7a70f4fedf53ba3d36b31a4be2efbd9a35cee839) name the camera page's overlay colours
+- *(ui)* [`3c88c1f`](https://github.com/cmdcolin/videoskillet/commit/3c88c1f83f0311e24760eef9d2f079e4e2075003) name the surface and card corners with the shared radius tokens
+- *(ui)* [`b2428f7`](https://github.com/cmdcolin/videoskillet/commit/b2428f7599384f463ff0e486bdc4728d702412f1) give every lab button one of four kinds
+- *(signal)* [`322b6a8`](https://github.com/cmdcolin/videoskillet/commit/322b6a86ac42393c1f8106d851dc3aab26b9102e) drop the capstan's unused reset and tidy the slow-motion comments
+- *(ui)* [`7bffd0f`](https://github.com/cmdcolin/videoskillet/commit/7bffd0f5a35db353d6b1e22f11e76a5b985ea94c) share the lab's check for typing in a field
+
+### Documentation
+- *(ui)* [`c7143c9`](https://github.com/cmdcolin/videoskillet/commit/c7143c955a2a3b3133c2c93459c014f1d6ae994a) cut the explaining paragraphs from the lab's standalone examples
+- [`839fc5a`](https://github.com/cmdcolin/videoskillet/commit/839fc5ab0e11074f7b540a58113c3ea80c5add61) list what the lab's shared session left open
+- [`154facb`](https://github.com/cmdcolin/videoskillet/commit/154facbe0f7adcd43e07942bc5b4bb04e78d1f36) wrap the lab backlog the way prettier does
+- [`ae9e0c0`](https://github.com/cmdcolin/videoskillet/commit/ae9e0c0d91b1eb5938ae747f124b0581bd5e9ca7) bring the backlog's stale entries up to date with the code
+- *(ui)* [`c4cb889`](https://github.com/cmdcolin/videoskillet/commit/c4cb8895222772d6b7769a24c94c216a8a0677d7) draft a post on the pin matrix playing itself
+- [`9f9e533`](https://github.com/cmdcolin/videoskillet/commit/9f9e53320d031187f9ae4a6bc820571b1f1e6783) wrap the Burst paragraph in AI-USAGE
+- [`d59cdca`](https://github.com/cmdcolin/videoskillet/commit/d59cdcab535470842b1c27fbe76e7408f2af7038) record the virtual camera's measurements in the desktop README
+- [`6a8154b`](https://github.com/cmdcolin/videoskillet/commit/6a8154bb6961cdea6a1000a56fb7db83d19082cc) rewrap AI-USAGE and DEVELOPMENT to the formatter's widths
+- [`9f513c3`](https://github.com/cmdcolin/videoskillet/commit/9f513c3a85d4a4f38c78c276b3d8953e98ec08de) close the lab session gaps in the ideas list
+- [`8056724`](https://github.com/cmdcolin/videoskillet/commit/8056724aa3ec08581584fa320ef29c3f821aea03) triage the handoffs and ideas, and list the parked branches
+- [`09b6307`](https://github.com/cmdcolin/videoskillet/commit/09b6307d0754df58d52266a311b20985c306f231) put the newsletter branch on hold
+- [`340c8ce`](https://github.com/cmdcolin/videoskillet/commit/340c8ce5e0af4507389910093be05c0bc15df098) date the resume change in ADR 0012 to when it landed
+- [`2a275a4`](https://github.com/cmdcolin/videoskillet/commit/2a275a49ce6dd5d2976d4104bababc1c04ed5589) delete the handoff notes and their guide pages
+- [`b70217b`](https://github.com/cmdcolin/videoskillet/commit/b70217b93af4ed645b56cc46a918f77e1bca8fa2) drop the deleted branches from the parked list
+- [`5768846`](https://github.com/cmdcolin/videoskillet/commit/5768846248e2ac2bf8569522c4ad1ae2a08256b4) correct the parked list's opening
+- [`125e700`](https://github.com/cmdcolin/videoskillet/commit/125e700ea340ed4efc2f2e4a1c9364167faf0aa5) drop the shell spike from the parked list
+- [`7b8706a`](https://github.com/cmdcolin/videoskillet/commit/7b8706a7ea66a0a4b05654ac154826cbf65053f2) hand off the pro-fixes port
+- [`a24976b`](https://github.com/cmdcolin/videoskillet/commit/a24976b3aa9faa17b1cd2c458bf65858ccde1214) retake the guide's stills with the new sidebar
+- [`d4a0bcb`](https://github.com/cmdcolin/videoskillet/commit/d4a0bcb6c09fc42424abaad712d603364dea5ca9) retake the guide's stills with the logo row
+- [`9977592`](https://github.com/cmdcolin/videoskillet/commit/99775921878742ede595240f052389da4cee9555) tell the audio post's readers how the hits meet the beat
+- *(audio)* [`188e424`](https://github.com/cmdcolin/videoskillet/commit/188e424228572fc8f16fc359626cb95df8ecc964) write down where the kick finder goes wrong
+- *(audio)* [`315e5bb`](https://github.com/cmdcolin/videoskillet/commit/315e5bb3d8ed556853739ab08564a2207ba48aed) say how well the kick finder does now
+- *(audio)* [`8481aaa`](https://github.com/cmdcolin/videoskillet/commit/8481aaaf473d2d10f56f696ba7c33cddc36fa4ae) say what the kick finder follows now, and what it does not
+- *(audio)* [`141045c`](https://github.com/cmdcolin/videoskillet/commit/141045cb87c42c13f1c7a96b2feac606fee21b65) say how well live sound is followed
+- *(audio)* [`a664cdd`](https://github.com/cmdcolin/videoskillet/commit/a664cdde4307eb7380bd82479849aa94cc634fd2) say how live sound is timed, and what Firefox does to it
+- [`77e9499`](https://github.com/cmdcolin/videoskillet/commit/77e9499ea644d7526737157503af3ab58f9080a2) retake the app window stills without the dev toolbar
+
+### Style
+- *(ui)* [`cca864e`](https://github.com/cmdcolin/videoskillet/commit/cca864e83c3e462f65fb7defd165c2f62225fa00) format the lab's audioglitch and clicker examples
+
+### Tests
+- *(ui)* [`a0a2a4f`](https://github.com/cmdcolin/videoskillet/commit/a0a2a4f75137a8f033a9cc3ac8399ee4b1a01d0b) move a removed knob out of the cam on-row tests
+- [`5e7710e`](https://github.com/cmdcolin/videoskillet/commit/5e7710e78ca5d246c45e39c00a6b0b075add0377) hold jsdom at 31.2.0
+- *(gpu)* [`5454770`](https://github.com/cmdcolin/videoskillet/commit/5454770b8e2adb59cc1f66461205543fc6de8452) give Chrome 159 its software WebGPU adapter
+- *(ui)* [`0631999`](https://github.com/cmdcolin/videoskillet/commit/06319992ba38348717ae754215bdc2ecc2f62502) check that every lab control is --fs type in a --ctl-h box
+- [`10a4e3e`](https://github.com/cmdcolin/videoskillet/commit/10a4e3e24ab42344dc2cb02f9fd3a49cd30451d9) leave the page at the end of a dom test file
+- [`f58f3f3`](https://github.com/cmdcolin/videoskillet/commit/f58f3f39849e8e61a7a3c618e4d4f0d8dc56d7a4) put the loop back after the chroma key wears the set
+- *(ui)* [`8df6940`](https://github.com/cmdcolin/videoskillet/commit/8df694066c288db8313f36a17e04fed07b6307c4) wait for the palette before panelcheck types into it
+- *(ui)* [`caa1144`](https://github.com/cmdcolin/videoskillet/commit/caa1144a593ea6e3c9dee72a0834f976a1865394) expect the lab's set knock to throw the oscillators off
+- [`6b44c26`](https://github.com/cmdcolin/videoskillet/commit/6b44c26d66ef539e41576d2d70e293dd571f7d0f) raise vitest global hook timeout to 30s
+
+### Chores
+- [`f09b57d`](https://github.com/cmdcolin/videoskillet/commit/f09b57d89b9c8927e398841b23e98526444d5db8) spike an Electron desktop shell that serves the built app
+- [`c3d3664`](https://github.com/cmdcolin/videoskillet/commit/c3d3664043e11f600700a32b057c5b418e8b6720) package the desktop shell as an AppImage, and check a take records through it
+- [`0705a6d`](https://github.com/cmdcolin/videoskillet/commit/0705a6db2cb9a5debbcf82c4807e94ab3ced3e5c) load videoskillet.com in the desktop shell instead of bundling the site
+- [`739bd1e`](https://github.com/cmdcolin/videoskillet/commit/739bd1e89455e6579362070a1a8951af5fd0e2c7) put three comments back over the code they describe
+- [`6103955`](https://github.com/cmdcolin/videoskillet/commit/610395548489c1000a68a2707a8b6c555bba171d) update dependencies
+- *(audio)* [`181849d`](https://github.com/cmdcolin/videoskillet/commit/181849dcaa5d41754164996939b3b650b18079ce) rebuild the bender bundle from its landed commit
+
+### Other Changes
+- [`3baadd0`](https://github.com/cmdcolin/videoskillet/commit/3baadd099ec3ef1e48e8795990ef3d2b50f925a7) Dialog style
+- [`37ff32c`](https://github.com/cmdcolin/videoskillet/commit/37ff32c67b0679a111069d280764f8de1285e36b) Update README.md
+- [`40e9d56`](https://github.com/cmdcolin/videoskillet/commit/40e9d56e67d1c0040a4a120e0b6da65e7e252844) Bump deps
+
 ## [2.26.4](https://github.com/cmdcolin/videoskillet/compare/v2.26.3...v2.26.4) - 2026-12-14
 
 ### Features
