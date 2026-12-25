@@ -246,6 +246,17 @@ stands out. The set picker under the picture keeps the small size and is left
 out.
 
 ```
+node scripts/labtouch.mjs [origin] [story,story] [shots folder] [390x664]
+```
+
+It opens lab stories as a phone does, in Chrome, and sends them real touches. It
+counts how many quick swipes scroll the page from a grid of points, then drags
+every pad after a rest, sideways at once, and from its puck, and fails when a
+drag leaves the pad where it was or scrolls the page. Run it after a change to
+`src/lab/usePress.ts` or to the lab's phone layout. Two or three stories take
+about a minute, so split a full run over a few processes.
+
+```
 node scripts/hovercheck.mjs [url] [dwellMs]
 ```
 

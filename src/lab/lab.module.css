@@ -43,6 +43,10 @@
   color: var(--accent);
 }
 
+.lab .storyHere {
+  display: none;
+}
+
 .lede {
   margin: var(--space-xs) 0 var(--space-lg);
   padding: 0 var(--space-md);
@@ -569,6 +573,36 @@
   font-size: var(--fs);
 }
 
+.range {
+  --thumb-size: 16px;
+
+  display: flex;
+  min-width: 0;
+}
+
+.range input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* The wrapper takes the finger (useTouchTrack.ts), and the fader under it is
+   tall enough to land on. */
+@media (pointer: coarse) {
+  .range {
+    height: var(--ctl-h);
+    touch-action: pan-y;
+  }
+
+  .range input {
+    pointer-events: none;
+  }
+
+  .fader {
+    max-width: 26rem;
+  }
+}
+
 .faultFader {
   grid-template-columns: auto 1fr 5.5em;
 }
@@ -779,16 +813,6 @@
 
   .main {
     border-left: 0;
-  }
-}
-
-@media (max-width: 720px) {
-  .main {
-    padding: var(--space-lg) var(--space-sm);
-  }
-
-  .storyHead h1 {
-    font-size: var(--fs-xl);
   }
 }
 
@@ -1220,7 +1244,9 @@
     linear-gradient(var(--border), var(--border)) 50% 0 / 1px 100% no-repeat,
     linear-gradient(var(--border), var(--border)) 0 50% / 100% 1px no-repeat,
     var(--surface);
-  touch-action: none;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
   cursor: move;
 }
 
@@ -1271,8 +1297,9 @@
   height: auto;
   border-radius: var(--ctl-radius);
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .circuitBoard[data-held='true'] {
@@ -1486,12 +1513,19 @@
   }
 }
 
+/* A finger holds this at once, so a drag that starts on it never scrolls. */
+.grip {
+  fill: transparent;
+  pointer-events: auto;
+  touch-action: none;
+}
+
 /* The joystick story takes the whole picture as the stick's travel. */
 .joystick {
   position: absolute;
   inset: 0;
   cursor: crosshair;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .joystick[data-held='true'] {
@@ -1551,7 +1585,7 @@
   position: absolute;
   inset: 0;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .cameraHead[data-held='true'] {
@@ -1638,9 +1672,11 @@
   left: 50%;
 }
 
-.bayRow input.bayRate {
+.bayRate {
   width: 100%;
-  margin: 0;
+}
+
+.bayRate input {
   accent-color: var(--pin);
 }
 
@@ -1707,7 +1743,7 @@
   position: absolute;
   inset: 0;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
 }
 
 .setPick {
@@ -1785,7 +1821,7 @@
   border-radius: 22%;
   background:
     radial-gradient(circle, transparent 55%, rgb(0 0 0 / 0.35)), var(--bg);
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
 }
 
@@ -1923,22 +1959,11 @@
   }
 }
 
-/* A phone shows the picture and its controls one above the other, so the set
-   stays at the top of the window while the controls scroll under it. The offset
-   lets the empty room above the cabinet scroll away. A set with rabbit ears
-   keeps them, because they are a control. A short window has no room for both. */
+/* A phone shows the picture and its controls one above the other, so the
+   picture leaves the controls half of the window. */
 @media (max-width: 720px) and (min-height: 560px) {
-  .set {
-    position: sticky;
-    top: -12vw;
-    z-index: 3;
-    padding-bottom: var(--space-xs);
-    background: var(--bg);
-  }
-
-  .set:has(.ears),
-  .set[data-set='none'] {
-    top: 0;
+  .main:has([data-set='none']) {
+    --set-w: calc(46svh * 4 / 3);
   }
 
   .set .setLine {
@@ -1971,4 +1996,192 @@
 .smallGate[data-lit='true'] {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* The lab under a finger, and then on a phone. These rules come last, because
+   they change the ones above at the same weight. */
+@media (pointer: coarse) {
+  .lab {
+    --ctl-h: 36px;
+  }
+
+  .lab button {
+    touch-action: manipulation;
+  }
+
+  .lab .stepKey {
+    touch-action: pan-y;
+  }
+
+  .lab .throw {
+    touch-action: none;
+  }
+
+  .puck,
+  .stickDot {
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .puck::before,
+  .stickDot::before {
+    content: '';
+    position: absolute;
+    inset: -1.1rem;
+    border-radius: 50%;
+  }
+
+  /* The window keeps no key to swing the mallet, so a set with no cabinet
+     still has it, laid over the corner of the picture. */
+  .set[data-set='none'] .perch {
+    display: block;
+    top: -0.4rem;
+    bottom: auto;
+    left: auto;
+    right: 0;
+    width: 6rem;
+  }
+
+  .set[data-set='none'] .mallet .help {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .main {
+    gap: var(--space-md);
+    padding: var(--space-md) var(--space-sm);
+  }
+
+  /* The experiment's name stands beside its menu, and the page's heading stays
+     for a screen reader. */
+  .labName {
+    display: none;
+  }
+
+  .lab .storyHere {
+    display: inline;
+    font-size: var(--fs-lg);
+    white-space: nowrap;
+  }
+
+  .storyHead h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sideHead:has([aria-expanded='false']) + .lede {
+    display: none;
+  }
+
+  /* What is on the set keeps to one line, which slides sideways when a name is
+     long. */
+  .storyHead .nowPlaying {
+    order: 0;
+    flex-wrap: nowrap;
+    gap: var(--space-xs);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nowPlaying > * {
+    flex: none;
+  }
+
+  .nowPlaying .setPick {
+    max-width: 9.5em;
+  }
+
+  /* The picture and its joysticks come first, and what is pressed once a visit
+     goes to the foot of the page. */
+  .main:not(:fullscreen) .storyHead {
+    display: contents;
+  }
+
+  .main:not(:fullscreen) .headActions {
+    order: 1;
+  }
+
+  .body > .set > .credit {
+    order: 1;
+  }
+
+  .body > .docs {
+    width: 100%;
+    margin-top: var(--space-md);
+  }
+
+  .booth > .pads,
+  .booth > .pad,
+  .booth > .pad + .row {
+    order: -1;
+  }
+
+  .booth > .drumKeys {
+    order: -2;
+  }
+
+  /* A joystick has its recorder beside its name, and one left over at the end
+     of the rows takes the whole line. */
+  .pads {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .padCell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .padCell > .pad,
+  .padCell > .gate {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .padCell .pad {
+    aspect-ratio: 6 / 5;
+  }
+
+  .padCell:last-child:nth-child(odd):has(> .pad) {
+    grid-column: 1 / -1;
+  }
+
+  .padCell:last-child:nth-child(odd) > .pad,
+  .docs .pad:not(.padCell .pad) {
+    width: 100%;
+    aspect-ratio: 12 / 5;
+  }
+
+  .padCell .loopRest {
+    display: none;
+  }
+
+  .smallGate {
+    padding: 0.4rem 0.4rem 1.2rem 1.2rem;
+  }
+
+  /* The steps take the whole width, with their buttons under them. */
+  .stepLine {
+    flex-wrap: wrap;
+  }
+
+  .stepGrid {
+    flex-basis: 100%;
+  }
+
+  .bayRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .bayRow > button {
+    grid-area: 1 / 3;
+  }
+
+  .bayRow .bayRate {
+    grid-column: 2 / -1;
+  }
 }

@@ -4,9 +4,11 @@ import { Button, ResetButton } from '../ui/LabDiagram'
 import { useGestureLoop, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
 import { LoopButton } from './LoopButton'
+import { usePress } from './usePress'
 
 import type { ControlKey } from '../core/controls'
-import type { KeyboardEvent, PointerEvent, ReactNode } from 'react'
+import type { PressAt } from './usePress'
+import type { KeyboardEvent, ReactNode } from 'react'
 
 // `min` is the left or bottom edge. It is the larger number on an axis whose
 // control runs the other way to the picture.
@@ -66,7 +68,6 @@ export function XYPad({
   lit?: boolean
   onMove: (at: PadPoint) => void
 }) {
-  const [held, setHeld] = useState(false)
   const [touched, setTouched] = useState(false)
   const loop = useGestureLoop(h =>
     onMove({ x: valueAt(x, h.x), y: valueAt(y, h.y) }),
@@ -83,13 +84,20 @@ export function XYPad({
     onMove(to)
   }
 
-  const point = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
+  const point = (hand: PressAt, el: HTMLDivElement) => {
+    const r = el.getBoundingClientRect()
     byHand({
-      x: valueAt(x, (e.clientX - r.left) / r.width),
-      y: valueAt(y, 1 - (e.clientY - r.top) / r.height),
+      x: valueAt(x, (hand.clientX - r.left) / r.width),
+      y: valueAt(y, 1 - (hand.clientY - r.top) / r.height),
     })
   }
+  const { ref, handlers } = usePress<HTMLDivElement>({
+    down: (hand, el) => {
+      setTouched(true)
+      point(hand, el)
+    },
+    move: point,
+  })
 
   const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
     const arrow = ARROWS[e.key]
@@ -111,6 +119,7 @@ export function XYPad({
   const pad = (
     <>
       <div
+        ref={ref}
         className={styles.pad}
         role="slider"
         aria-roledescription="pad"
@@ -122,17 +131,7 @@ export function XYPad({
         aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
         data-touched={touched}
         data-lit={lit}
-        onPointerDown={e => {
-          e.currentTarget.setPointerCapture(e.pointerId)
-          setHeld(true)
-          setTouched(true)
-          point(e)
-        }}
-        onPointerMove={e => {
-          if (held) point(e)
-        }}
-        onPointerUp={() => setHeld(false)}
-        onPointerCancel={() => setHeld(false)}
+        {...handlers}
         onKeyDown={nudge}
       >
         <span className={styles.axis} data-edge="top">
@@ -149,6 +148,7 @@ export function XYPad({
         </span>
         <span
           className={styles.puck}
+          data-grip
           style={{
             left: `${along(x, at.x) * 100}%`,
             top: `${(1 - along(y, at.y)) * 100}%`,

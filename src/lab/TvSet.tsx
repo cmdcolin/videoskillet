@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { ToggleButtonGroup } from '../ui/LabDiagram'
+import { ToggleButtonGroup, useMediaQuery } from '../ui/LabDiagram'
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
@@ -166,17 +166,19 @@ const SETS = [
   { name: 'none', label: 'None' },
 ] as const
 
-const startingSet = (): SetName => {
+const pickedSet = () => {
   const saved = readParam('set') ?? localStorage.getItem(SET_KEY)
-  return saved === 'walnut' || saved === 'none' ? saved : 'plain'
+  return SETS.find(s => s.name === saved)?.name
 }
 
 export function TvSet({ bare, antenna, power, onPerch, children }: TvSetProps) {
-  const [chosen, setSet] = useState(startingSet)
-  const set = bare ? 'none' : chosen
+  const [picked, setSet] = useState(pickedSet)
+  // A phone has no width to spare for a cabinet, so it starts without one.
+  const phone = useMediaQuery('(max-width: 720px)')
+  const set = bare ? 'none' : (picked ?? (phone ? 'none' : 'plain'))
   const credit = set === 'none' ? null : CREDITS[set]
   useEffect(() => {
-    const onHash = () => setSet(startingSet())
+    const onHash = () => setSet(pickedSet())
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])

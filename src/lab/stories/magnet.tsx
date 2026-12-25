@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { clamp } from '../../core/math'
 import { ToggleButtonGroup } from '../../ui/LabDiagram'
@@ -15,14 +15,17 @@ import {
   wobble,
   WORN_TAPE,
 } from '../looks'
+import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
+import { usePress } from '../usePress'
 
 import type { Engine } from '../../core/gpu/pipeline'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
+import type { PressAt } from '../usePress'
 
 const HOME = { x: 0.62, y: 0.42 }
 const NUDGE = 0.02
@@ -158,8 +161,15 @@ const hold = (engine: Engine, x: number, y: number) =>
 // The magnet follows the pointer over the glass and stays where it is let go.
 export function MagnetStage({ engine }: StoryProps) {
   const [at, setAt] = useMagnetAt(engine)
-  const held = useRef(false)
   const move = (x: number, y: number) => setAt({ x: unit(x), y: unit(y) })
+  const point = (hand: PressAt, el: HTMLDivElement) => {
+    const r = el.getBoundingClientRect()
+    move((hand.clientX - r.left) / r.width, (hand.clientY - r.top) / r.height)
+  }
+  const { ref, handlers } = usePress<HTMLDivElement>({
+    down: point,
+    move: point,
+  })
 
   useEffect(() => {
     hold(engine, at.x, at.y)
@@ -167,28 +177,13 @@ export function MagnetStage({ engine }: StoryProps) {
 
   return (
     <div
+      ref={ref}
       className={styles.dragStage}
       role="application"
       aria-roledescription="magnet"
       aria-label="Drag the magnet over the glass"
       tabIndex={0}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        held.current = true
-        const r = e.currentTarget.getBoundingClientRect()
-        move((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
-      }}
-      onPointerMove={e => {
-        if (!held.current) return
-        const r = e.currentTarget.getBoundingClientRect()
-        move((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)
-      }}
-      onPointerUp={() => {
-        held.current = false
-      }}
-      onPointerCancel={() => {
-        held.current = false
-      }}
+      {...handlers}
       onKeyDown={e => {
         const d = {
           ArrowLeft: [-NUDGE, 0],
@@ -263,13 +258,12 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
       <Throws engine={engine} throws={THROWS} label="Coil and magnet" />
       <label className={styles.fader}>
         Magnet
-        <input
-          type="range"
-          min="0"
-          max="1.5"
-          step="0.01"
+        <Range
+          min={0}
+          max={1.5}
+          step={0.01}
           value={strength}
-          onChange={e => setStrength(Number(e.currentTarget.value))}
+          onTurn={setStrength}
         />
       </label>
       <p className={styles.stickHint}>

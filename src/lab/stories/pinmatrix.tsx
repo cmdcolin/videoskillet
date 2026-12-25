@@ -25,6 +25,7 @@ import {
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'
+import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { StepGrid } from '../StepGrid'
 import { useHashState } from '../useHashState'
@@ -988,16 +989,15 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
               {rate === undefined ? (
                 <span />
               ) : (
-                <input
-                  type="range"
+                <Range
                   className={styles.bayRate}
                   aria-label={`${from} rate`}
                   title="Rate"
                   min={rate.min}
                   max={rate.max}
-                  step="0.05"
+                  step={0.05}
                   value={rateFor(row, rates)}
-                  onChange={e => setRate(row, Number(e.currentTarget.value))}
+                  onTurn={turned => setRate(row, turned)}
                 />
               )}
               <Button
@@ -1056,13 +1056,12 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
       <div className={styles.pinActions}>
         <label className={styles.fader}>
           Depth
-          <input
-            type="range"
-            min="0"
-            max="1.5"
-            step="0.01"
+          <Range
+            min={0}
+            max={1.5}
+            step={0.01}
             value={depth}
-            onChange={e => setDepth(Number(e.currentTarget.value))}
+            onTurn={setDepth}
           />
         </label>
         <Button type="button" onClick={() => setAuto(!auto)}>

@@ -5,6 +5,7 @@ import { clamp, clamp01 } from '../../core/math'
 import { numberCodec, pointCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
+import { Range } from '../Range'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { Pads, XYPad } from '../XYPad'
@@ -292,14 +293,13 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
       </div>
       <label className={`${styles.fader} ${styles.faultFader}`}>
         Fault
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
+        <Range
+          min={0}
+          max={1}
+          step={0.01}
           value={shown}
           aria-valuetext={faultText(shown)}
-          onChange={e => turnFault(Number(e.currentTarget.value))}
+          onTurn={turnFault}
         />
         <output className={styles.faultReading}>{faultText(shown)}</output>
       </label>

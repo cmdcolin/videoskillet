@@ -11,6 +11,7 @@ import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
 import { LoopButton } from '../LoopButton'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
+import { usePress } from '../usePress'
 import { MoreButton, Pads } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -18,7 +19,8 @@ import type { Engine } from '../../core/gpu/pipeline'
 import type { Drums } from '../drumMachine'
 import type { GestureLoop } from '../gestureLoop'
 import type { StoryProps } from '../story'
-import type { PointerEvent, ReactNode } from 'react'
+import type { PressAt } from '../usePress'
+import type { ReactNode } from 'react'
 
 // One of the stick's two travels: the control it turns and the range it
 // turns it through. A frequency moves on a log scale, so equal travel is an
@@ -341,11 +343,11 @@ const ARROWS: Record<string, readonly [number, number]> = {
 }
 
 // Where a pointer is on a square, from -1 to 1 across it and down it.
-const unit = (e: PointerEvent<HTMLDivElement>) => {
-  const r = e.currentTarget.getBoundingClientRect()
+const unit = (hand: PressAt, el: HTMLDivElement) => {
+  const r = el.getBoundingClientRect()
   return {
-    x: clampUnit(((e.clientX - r.left) / r.width) * 2 - 1),
-    y: clampUnit(((e.clientY - r.top) / r.height) * 2 - 1),
+    x: clampUnit(((hand.clientX - r.left) / r.width) * 2 - 1),
+    y: clampUnit(((hand.clientY - r.top) / r.height) * 2 - 1),
   }
 }
 
@@ -366,7 +368,22 @@ function StickSurface({
   children: (at: Point) => ReactNode
 }) {
   const [held, setHeld] = useState(false)
-  const el = useRef<HTMLDivElement>(null)
+  const { ref: el, handlers } = usePress<HTMLDivElement>({
+    down: (hand, on) => {
+      setHeld(true)
+      onGrab?.()
+      stick.hand?.down(unit(hand, on), hand.timeStamp)
+    },
+    move: (hand, on) => stick.hand?.move(unit(hand, on), hand.timeStamp),
+    up: hand => {
+      setHeld(false)
+      stick.hand?.up(hand.timeStamp)
+    },
+    cancel: () => {
+      setHeld(false)
+      stick.hand?.cancel()
+    },
+  })
   const [at, setAt] = useState(stick.at)
   useEffect(() => {
     const follow = (s: Stick) => {
@@ -379,7 +396,7 @@ function StickSurface({
     return () => {
       stick.follow.delete(follow)
     }
-  }, [stick])
+  }, [el, stick])
 
   return (
     <div
@@ -395,23 +412,7 @@ function StickSurface({
       aria-valuetext={`across ${at.x.toFixed(2)}, up ${(-at.y).toFixed(2)}`}
       data-held={held}
       data-flying={stick.flying}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        setHeld(true)
-        onGrab?.()
-        stick.hand?.down(unit(e), e.timeStamp)
-      }}
-      onPointerMove={e => {
-        if (held) stick.hand?.move(unit(e), e.timeStamp)
-      }}
-      onPointerUp={e => {
-        setHeld(false)
-        stick.hand?.up(e.timeStamp)
-      }}
-      onPointerCancel={() => {
-        setHeld(false)
-        stick.hand?.cancel()
-      }}
+      {...handlers}
       onKeyDown={e => {
         const d = ARROWS[e.key]
         if (d === undefined) return
@@ -478,6 +479,13 @@ function PatchStick({
                   y2={y}
                 />
                 <circle className={styles.stickBall} cx={x} cy={y} r={0.17} />
+                <circle
+                  className={styles.grip}
+                  data-grip
+                  cx={x}
+                  cy={y}
+                  r={0.42}
+                />
               </svg>
             )
           }}
@@ -622,6 +630,7 @@ export function JoystickStage({ engine }: StoryProps) {
       {() => (
         <span
           className={styles.stickDot}
+          data-grip
           style={{
             left: `${((at.x + 1) / 2) * 100}%`,
             top: `${((at.y + 1) / 2) * 100}%`,

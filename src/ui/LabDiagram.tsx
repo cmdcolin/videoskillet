@@ -49,6 +49,9 @@ export { ToggleButton, ToggleButtonGroup } from './ToggleButtonGroup'
 export { MenuItem, Popover } from './Popover'
 // The panel's names for a routing's two ends.
 export { sourceLabel, targetLabel } from './modSlots'
+// How the panel tells a finger from a mouse, and lets a swipe past a fader.
+export { useMediaQuery } from './useMediaQuery'
+export { useTouchTrack } from './useTouchTrack'
 
 // A board from a hand-edited link, held to each control's slider range.
 const inRange = (board: Controls) => {

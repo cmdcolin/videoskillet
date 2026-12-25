@@ -8,6 +8,7 @@ import { flagCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
+import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
@@ -451,16 +452,14 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
       {LOOPS.map(loop => (
         <label key={loop.name} className={styles.fader}>
           {loop.name}
-          <input
-            type="range"
-            min="0"
+          <Range
+            min={0}
             max={loop.max}
-            step="0.01"
-            value={knobs[loop.fader]}
-            onChange={e => {
-              const amount = Number(e.currentTarget.value)
+            step={0.01}
+            value={knobs[loop.fader]!}
+            onTurn={amount =>
               setKnobs(now => ({ ...now, [loop.fader]: amount }))
-            }}
+            }
           />
         </label>
       ))}

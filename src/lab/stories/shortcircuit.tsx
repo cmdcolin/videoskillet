@@ -10,6 +10,7 @@ import { wear, wobble, WORN_TAPE } from '../looks'
 import { holds, useReopened } from '../reopened'
 import { typing } from '../typing'
 import { useHashState } from '../useHashState'
+import { usePress } from '../usePress'
 import {
   BOARD,
   CircuitBoard,
@@ -23,8 +24,8 @@ import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { Drums } from '../drumMachine'
 import type { StoryProps } from '../story'
+import type { PressAt } from '../usePress'
 import type { PadPoint } from '../XYPad'
-import type { PointerEvent } from 'react'
 
 // A worn tape on a set whose colour circuits hold their reference for dozens of
 // lines, so a short that moves the picture leaves its hues behind. Its level
@@ -196,18 +197,29 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
       x: Math.round(clamp(x, 0, BOARD.w)),
       y: Math.round(clamp(y, 0, BOARD.h)),
     })
-  const follow = (e: PointerEvent<SVGSVGElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
+  const follow = (hand: PressAt, el: SVGSVGElement) => {
+    const r = el.getBoundingClientRect()
     move(
-      ((e.clientX - r.left) / r.width) * VIEW.w,
-      ((e.clientY - r.top) / r.height) * VIEW.h,
+      ((hand.clientX - r.left) / r.width) * VIEW.w,
+      ((hand.clientY - r.top) / r.height) * VIEW.h,
     )
   }
+  const { ref, handlers } = usePress<SVGSVGElement>({
+    down: (hand, el) => {
+      setLost(false)
+      setHeld(true)
+      follow(hand, el)
+    },
+    move: follow,
+    up: () => setHeld(false),
+    cancel: () => setHeld(false),
+  })
 
   return (
     <div className={styles.booth}>
       {lost ? <Changed onPutBack={() => setLost(false)} /> : null}
       <svg
+        ref={ref}
         className={styles.circuitBoard}
         viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
         role="application"
@@ -216,18 +228,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
         aria-keyshortcuts="1 2 3 4"
         tabIndex={0}
         data-held={pressed}
-        onPointerDown={e => {
-          if (e.button !== 0) return
-          e.currentTarget.setPointerCapture(e.pointerId)
-          setLost(false)
-          setHeld(true)
-          follow(e)
-        }}
-        onPointerMove={e => {
-          if (held) follow(e)
-        }}
-        onPointerUp={() => setHeld(false)}
-        onPointerCancel={() => setHeld(false)}
+        {...handlers}
         onKeyDown={e => {
           const d = ARROWS[e.key]
           if (d === undefined) return
@@ -239,6 +240,13 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
         <CircuitBoard on={pin} />
         <GroundWire at={tip} pressed={pressed} />
         <PinNames />
+        <circle
+          className={styles.grip}
+          data-grip
+          cx={tip.x}
+          cy={tip.y}
+          r={28}
+        />
       </svg>
       <div className={styles.row}>
         <Button

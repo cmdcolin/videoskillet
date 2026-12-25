@@ -39,3 +39,15 @@ afterAll(() => {
   if (typeof document !== 'undefined')
     window.dispatchEvent(new Event('pagehide'))
 })
+
+// jsdom has no `matchMedia` either. Every query answers no, as a wide window
+// with a mouse does, and a test that needs another answer puts its own in.
+if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function')
+  window.matchMedia = media =>
+    Object.assign(new EventTarget(), {
+      media,
+      matches: false,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+    })

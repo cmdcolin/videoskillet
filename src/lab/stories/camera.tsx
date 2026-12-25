@@ -9,13 +9,15 @@ import styles from '../lab.module.css'
 import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear } from '../looks'
 import { holds, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
+import { usePress } from '../usePress'
 import { Pads, XYPad } from '../XYPad'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
 import type { StoryProps } from '../story'
+import type { PressAt } from '../usePress'
 import type { PadAxis } from '../XYPad'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent } from 'react'
 
 // A tube camera on a pan head, pointed at the monitor that shows its own
 // picture, a few degrees off square. The camera's luma tube is an image
@@ -364,7 +366,6 @@ export function CameraStage({ engine }: StoryProps) {
     clamp(engine.getControls().fbZoom, ZOOM.min, ZOOM.max),
   )
   const [held, setHeld] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
   const touches = useRef(new Map<number, Touch>())
   const moved = useRef({ at: 0 })
 
@@ -383,27 +384,16 @@ export function CameraStage({ engine }: StoryProps) {
 
   useEffect(() => () => head.stop(), [head])
 
-  useEffect(() => {
-    const el = ref.current
-    if (el === null) return undefined
-    const wheel = (e: WheelEvent) => {
-      e.preventDefault()
-      setZoom(z => clamp(z * Math.exp(-e.deltaY * 0.0004), ZOOM.min, ZOOM.max))
-    }
-    el.addEventListener('wheel', wheel, { passive: false })
-    return () => el.removeEventListener('wheel', wheel)
-  }, [setZoom])
-
   // Each move carries the head by the hand's step since the last one, so a
   // Shift pressed or a finger added mid-drag picks up from where the head is.
-  const follow = (e: PointerEvent<HTMLDivElement>) => {
-    const was = touches.current.get(e.pointerId)
+  const follow = (hand: PressAt, el: HTMLDivElement) => {
+    const was = touches.current.get(hand.id)
     if (was === undefined) return
     const before = [...touches.current.values()]
-    const to = { x: e.clientX, y: e.clientY }
-    touches.current.set(e.pointerId, to)
+    const to = { x: hand.clientX, y: hand.clientY }
+    touches.current.set(hand.id, to)
     const after = [...touches.current.values()]
-    const r = e.currentTarget.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
     const width = r.width > 0 ? r.width : 1
     const now = performance.now()
     const dt = (now - moved.current.at) / 1000
@@ -430,7 +420,7 @@ export function CameraStage({ engine }: StoryProps) {
     const dx = (to.x - was.x) / width
     const dy = (to.y - was.y) / width
     head.moveTo(
-      e.shiftKey
+      hand.shiftKey
         ? [head.pos[0], head.pos[1], head.pos[2] + dx * TURN_PER_WIDTH]
         : [
             head.pos[0] - dx * PAN_PER_WIDTH,
@@ -441,12 +431,36 @@ export function CameraStage({ engine }: StoryProps) {
     )
   }
 
-  const release = (e: PointerEvent<HTMLDivElement>) => {
-    if (!touches.current.delete(e.pointerId)) return
+  const release = (hand: PressAt) => {
+    if (!touches.current.delete(hand.id)) return
     if (touches.current.size > 0) return
     setHeld(false)
     head.letGo(performance.now() - moved.current.at)
   }
+
+  const { ref, handlers } = usePress<HTMLDivElement>({
+    many: true,
+    down: hand => {
+      if (touches.current.size === 0) head.hold()
+      touches.current.set(hand.id, { x: hand.clientX, y: hand.clientY })
+      setHeld(true)
+      moved.current.at = performance.now()
+    },
+    move: follow,
+    up: release,
+    cancel: release,
+  })
+
+  useEffect(() => {
+    const el = ref.current
+    if (el === null) return undefined
+    const wheel = (e: WheelEvent) => {
+      e.preventDefault()
+      setZoom(z => clamp(z * Math.exp(-e.deltaY * 0.0004), ZOOM.min, ZOOM.max))
+    }
+    el.addEventListener('wheel', wheel, { passive: false })
+    return () => el.removeEventListener('wheel', wheel)
+  }, [ref, setZoom])
 
   const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === '+' || e.key === '=' || e.key === '-') {
@@ -479,16 +493,7 @@ export function CameraStage({ engine }: StoryProps) {
       aria-label="Camera on the monitor"
       tabIndex={0}
       data-held={held}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        touches.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
-        if (!held) head.hold()
-        setHeld(true)
-        moved.current.at = performance.now()
-      }}
-      onPointerMove={follow}
-      onPointerUp={release}
-      onPointerCancel={release}
+      {...handlers}
       onKeyDown={nudge}
     />
   )

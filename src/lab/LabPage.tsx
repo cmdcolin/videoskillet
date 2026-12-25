@@ -746,7 +746,10 @@ export function LabPage() {
                 >
                   <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
                 </svg>
-                Lab
+                <span className={styles.labName}>Lab</span>
+                <span className={styles.storyHere} aria-hidden="true">
+                  {story.name}
+                </span>
               </p>
               <button
                 type="button"

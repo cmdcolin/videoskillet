@@ -16,6 +16,7 @@ import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
+import { usePress } from '../usePress'
 import { XYPad } from '../XYPad'
 import { CLIPS } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
@@ -581,8 +582,31 @@ export function ChromakeyStage({ engine }: StoryProps) {
   )
   const place = (h: number, v: number) =>
     engine.applyControls({ bHPosUs: h, bVPosLines: v })
+  const { ref, handlers } = usePress<HTMLDivElement>({
+    down: hand => {
+      const { bHPosUs, bVPosLines } = engine.getControls()
+      held.current = {
+        x: hand.clientX,
+        y: hand.clientY,
+        h: bHPosUs,
+        v: bVPosLines,
+      }
+    },
+    move: (hand, el) => {
+      const from = held.current
+      if (from === null) return
+      const r = el.getBoundingClientRect()
+      place(
+        from.h + ((hand.clientX - from.x) / r.width) * ACTIVE_US,
+        Math.round(
+          from.v + ((hand.clientY - from.y) / r.height) * ACTIVE_LINES,
+        ),
+      )
+    },
+  })
   return (
     <div
+      ref={ref}
       className={styles.dragStage}
       role="application"
       aria-roledescription="deck B"
@@ -600,26 +624,7 @@ export function ChromakeyStage({ engine }: StoryProps) {
         const { bHPosUs, bVPosLines } = engine.getControls()
         place(bHPosUs + d[0]! * NUDGE_US, bVPosLines + d[1]! * NUDGE_LINES)
       }}
-      onPointerDown={e => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        const { bHPosUs, bVPosLines } = engine.getControls()
-        held.current = { x: e.clientX, y: e.clientY, h: bHPosUs, v: bVPosLines }
-      }}
-      onPointerMove={e => {
-        const from = held.current
-        if (from === null) return
-        const r = e.currentTarget.getBoundingClientRect()
-        place(
-          from.h + ((e.clientX - from.x) / r.width) * ACTIVE_US,
-          Math.round(from.v + ((e.clientY - from.y) / r.height) * ACTIVE_LINES),
-        )
-      }}
-      onPointerUp={() => {
-        held.current = null
-      }}
-      onPointerCancel={() => {
-        held.current = null
-      }}
+      {...handlers}
       onDoubleClick={() => place(0, 0)}
     />
   )
