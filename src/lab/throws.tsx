@@ -2,10 +2,10 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import styles from './lab.module.css'
 import { typing } from './typing'
+import { usePress } from './usePress'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
-import type { MouseEvent } from 'react'
 
 // A fault the hand puts in and takes out: the board travels to `peak` over the
 // first half of `frames`, stays there while the button or key is held, and
@@ -77,6 +77,15 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
     }, wait)
   }
 
+  // Heals the fault at once, for a press that was the start of a scroll.
+  const drop = (name: string) => {
+    const running = live.current
+    if (running?.throw.name !== name) return
+    live.current = null
+    setHeld(null)
+    running.let()
+  }
+
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
     const key = e.key.toLowerCase()
@@ -129,7 +138,53 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
     [engine],
   )
 
-  return { held, press, release }
+  return { held, press, release, drop }
+}
+
+// A finger takes the button at once and keeps it while it drifts, so a held
+// throw lets go only when the finger lifts. A quick swipe over it scrolls.
+function ThrowButton({
+  name,
+  hotkey,
+  thrown,
+  onPress,
+  onRelease,
+  onDrop,
+}: {
+  name: string
+  hotkey: string
+  thrown: boolean
+  onPress: () => void
+  onRelease: () => void
+  onDrop: () => void
+}) {
+  const { ref, handlers } = usePress<HTMLButtonElement>({
+    eager: true,
+    down: onPress,
+    move: () => {},
+    up: onRelease,
+    cancel: onDrop,
+  })
+  return (
+    <button
+      ref={ref}
+      type="button"
+      data-throw
+      aria-keyshortcuts={hotkey}
+      className={`${styles.throw} ${thrown ? styles.thrown : ''}`}
+      {...handlers}
+      onContextMenu={e => e.preventDefault()}
+      onClick={e => {
+        // A click from Enter or Space carries no pointer press of its own.
+        if (e.detail === 0) {
+          onPress()
+          onRelease()
+        }
+      }}
+    >
+      {name} <kbd aria-hidden="true">{hotkey}</kbd>
+    </button>
+  )
 }
 
 // The throws as buttons, for a row of hits: press and hold puts the fault in,
@@ -142,34 +197,17 @@ export function ThrowButtons({
   engine: Engine
   throws: readonly Throw[]
 }) {
-  const { held, press, release } = useThrows(engine, throws)
+  const { held, press, release, drop } = useThrows(engine, throws)
   return throws.map(t => (
-    <button
+    <ThrowButton
       key={t.name}
-      type="button"
-      data-throw
-      aria-keyshortcuts={t.key.toUpperCase()}
-      className={`${styles.throw} ${held === t.name ? styles.thrown : ''}`}
-      onPointerDown={e => {
-        if (e.button !== 0) return
-        // The press stays with the button while the finger drifts, so a held
-        // throw lets go only when the finger lifts.
-        e.currentTarget.setPointerCapture(e.pointerId)
-        press(t)
-      }}
-      onContextMenu={e => e.preventDefault()}
-      onPointerUp={() => release(t.name)}
-      onPointerCancel={() => release(t.name)}
-      onClick={(e: MouseEvent) => {
-        // A click from Enter or Space carries no pointer press of its own.
-        if (e.detail === 0) {
-          press(t)
-          release(t.name)
-        }
-      }}
-    >
-      {t.name} <kbd aria-hidden="true">{t.key.toUpperCase()}</kbd>
-    </button>
+      name={t.name}
+      hotkey={t.key.toUpperCase()}
+      thrown={held === t.name}
+      onPress={() => press(t)}
+      onRelease={() => release(t.name)}
+      onDrop={() => drop(t.name)}
+    />
   ))
 }
 

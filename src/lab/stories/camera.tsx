@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { valueNoise } from '../../core/signal/noise'
-import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Button, ToggleButtonGroup, useMediaQuery } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either } from '../jolt'
@@ -501,6 +501,7 @@ export function CameraStage({ engine }: StoryProps) {
 
 export function CameraPanel({ engine, onWhack }: StoryProps) {
   const head = headOn(engine)
+  const coarse = useMediaQuery('(pointer: coarse)')
   const [mode, setMode] = useHashState('head', slugCodec(HEADS), 0)
 
   const reopened = useReopened()
@@ -588,7 +589,9 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
         />
       ) : null}
       <p className={styles.stickHint}>
-        Drag the picture to aim the camera. Pinch or scroll to zoom.
+        {coarse
+          ? 'Drag the picture to aim the camera. Pinch it to zoom, and twist two fingers to turn.'
+          : 'Drag the picture to aim the camera. Pinch or scroll to zoom.'}
       </p>
       <Pads>
         <XYPad

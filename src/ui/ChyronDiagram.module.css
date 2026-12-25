@@ -95,3 +95,11 @@
 .line:focus-visible {
   filter: drop-shadow(0 0 1px var(--fg));
 }
+
+/* The lines stand 3 px apart, too close for a finger. A tap on a chip opens its
+   lines in the wide drawing underneath, and they are tied there. */
+@media (pointer: coarse) {
+  .line {
+    pointer-events: none;
+  }
+}

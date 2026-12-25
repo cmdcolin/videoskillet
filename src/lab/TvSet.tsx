@@ -173,8 +173,9 @@ const pickedSet = () => {
 
 export function TvSet({ bare, antenna, power, onPerch, children }: TvSetProps) {
   const [picked, setSet] = useState(pickedSet)
-  // A phone has no width to spare for a cabinet, so it starts without one.
-  const phone = useMediaQuery('(max-width: 720px)')
+  // A phone, upright or on its side, has no room to spare for a cabinet, so it
+  // starts without one.
+  const phone = useMediaQuery('(max-width: 720px), (max-height: 480px)')
   const set = bare ? 'none' : (picked ?? (phone ? 'none' : 'plain'))
   const credit = set === 'none' ? null : CREDITS[set]
   useEffect(() => {

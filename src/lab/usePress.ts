@@ -2,8 +2,10 @@ import { useEffect, useRef } from 'react'
 
 import type { PointerEvent } from 'react'
 
-// A touch that has stayed put this long has come to play and not to scroll.
-export const REST_MS = 100
+// A touch that has stayed put this long has come to play and not to scroll. A
+// browser reports a swipe only once it has gone about 15 px, which an unhurried
+// thumb takes 80 to 130 ms over. An iPhone's own scrolling lists wait this long.
+export const REST_MS = 150
 
 export interface PressAt {
   id: number
@@ -21,6 +23,9 @@ export interface PressSteps<E> {
   // Whether more than one finger plays at once. Otherwise the first finger
   // down has the surface until it lifts.
   many?: boolean
+  // Takes every touch at once, for a button that has to answer on the beat. A
+  // touch that turns out to be a swipe is cancelled, and the page scrolls.
+  eager?: boolean
 }
 
 type At = Pick<PressAt, 'clientX' | 'clientY' | 'timeStamp'>
@@ -33,7 +38,7 @@ export const isSwipe = (from: At, to: At) =>
 // Whether a finger moving by `dy` would scroll what `el` sits in.
 const scrolls = (el: Element, dy: number) => {
   const s = el.closest(':fullscreen') ?? document.scrollingElement
-  if (s === null) return false
+  if (!s) return false
   return dy > 0
     ? s.scrollTop > 0
     : s.scrollTop + s.clientHeight < s.scrollHeight - 1
@@ -56,14 +61,17 @@ interface Waiting {
 // A surface a hand drags both ways, on a page that scrolls. A mouse or a pen
 // takes it at once, and so does a finger on a `data-grip` inside it. Any other
 // touch waits: a quick swipe up or down scrolls the page and never reaches the
-// surface, and a finger that rests, moves sideways or taps takes it. The
-// surface needs `touch-action: pan-y`, and its grip `touch-action: none`.
+// surface, and a finger that rests, moves sideways or taps takes it. A page with
+// nowhere to scroll has nothing to wait for. The surface needs
+// `touch-action: pan-y`, and its grip `touch-action: none`.
 export function usePress<E extends HTMLElement | SVGElement>(
   steps: PressSteps<E>,
 ) {
   const ref = useRef<E>(null)
   const live = useRef(steps)
   const waiting = useRef<Waiting | null>(null)
+  // An eager touch that may yet turn out to be a swipe.
+  const doubted = useRef<PressAt | null>(null)
   const held = useRef(new Set<number>())
   useEffect(() => {
     live.current = steps
@@ -94,7 +102,7 @@ export function usePress<E extends HTMLElement | SVGElement>(
   const touchMoved = useRef<(e: TouchEvent) => void>(() => {})
   useEffect(() => {
     touchMoved.current = e => {
-      const was = waiting.current
+      const was = waiting.current?.from ?? doubted.current
       const touch = e.targetTouches[0]
       if (was !== null && touch !== undefined) {
         const to = {
@@ -103,13 +111,17 @@ export function usePress<E extends HTMLElement | SVGElement>(
           timeStamp: e.timeStamp,
         }
         if (
-          isSwipe(was.from, to) &&
+          isSwipe(was, to) &&
           ref.current !== null &&
-          scrolls(ref.current, to.clientY - was.from.clientY)
+          scrolls(ref.current, to.clientY - was.clientY)
         ) {
           stopWaiting()
+          doubted.current = null
+          if (held.current.delete(was.id))
+            live.current.cancel?.(was, ref.current)
           return
         }
+        doubted.current = null
         takeWaiting()
       }
       if (held.current.size > 0 && e.cancelable) e.preventDefault()
@@ -137,16 +149,30 @@ export function usePress<E extends HTMLElement | SVGElement>(
       else if (held.current.size > 0 || waiting.current !== null) return
       const gripped =
         e.target instanceof Element && e.target.closest('[data-grip]') !== null
-      if (e.pointerType !== 'touch' || gripped || held.current.size > 0) {
+      const settled =
+        e.pointerType !== 'touch' ||
+        gripped ||
+        held.current.size > 0 ||
+        !(scrolls(e.currentTarget, 1) || scrolls(e.currentTarget, -1))
+      if (settled || live.current.eager === true) {
         e.currentTarget.setPointerCapture(e.pointerId)
+        doubted.current = settled ? null : at
         take(at)
         return
       }
-      waiting.current = {
+      // On a busy page the timer can go off with a swipe still in the queue. A
+      // browser hands over queued moves ahead of the next frame, so the frame
+      // gives them their turn, and a swipe is told by the times it happened at.
+      const wait: Waiting = {
         from: at,
         last: at,
-        timer: setTimeout(takeWaiting, REST_MS),
+        timer: setTimeout(() => {
+          requestAnimationFrame(() => {
+            if (waiting.current === wait) takeWaiting()
+          })
+        }, REST_MS),
       }
+      waiting.current = wait
     },
     onPointerMove: (e: PointerEvent<E>) => {
       const at = handOf(e)

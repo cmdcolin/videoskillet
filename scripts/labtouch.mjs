@@ -13,7 +13,9 @@
 // For each story it swipes quickly upward from a grid of points and counts the
 // ones that scroll, then drags each pad in view three ways: up after a rest,
 // sideways at once, and up at once from the puck. All three have to move the
-// pad and leave the page where it was. It fails when a drag does not.
+// pad and leave the page where it was. A hold button has to stay in while the
+// finger on it drifts, and let a quick swipe over it scroll. It fails when a
+// drag or a button does not.
 //
 // Nothing here reads the picture, so the page's frames are slowed to about
 // seven a second, no clip loads, and the page draws into a texture of
@@ -79,6 +81,15 @@ for (const [i, story] of stories.entries()) {
       return own.texture
     }
   })
+  // Astro's own toolbar floats over the foot of a page on a dev server, and takes
+  // the touches there.
+  await page.evaluateOnNewDocument(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style')
+      style.textContent = 'astro-dev-toolbar { display: none }'
+      document.head.append(style)
+    })
+  })
   await page.setRequestInterception(true)
   page.on('request', r => {
     if (r.resourceType() === 'media') r.abort()
@@ -102,18 +113,32 @@ for (const [i, story] of stories.entries()) {
   }
   await sleep(500)
 
-  const touch = (type, x, y) =>
+  const touch = (type, x, y, at = Date.now()) =>
     cdp.send('Input.dispatchTouchEvent', {
       type,
+      timestamp: at / 1000,
       touchPoints: type === 'touchEnd' ? [] : [{ x, y }],
     })
-  const drag = async (x, y, dx, dy, { rest = 0, steps = 6, gap = 8 } = {}) => {
-    await touch('touchStart', x, y)
-    if (rest > 0) await sleep(rest)
+  // Each touch carries the time it should have happened at, and is sent without
+  // waiting for the page to answer the last one, so a busy machine does not slow
+  // the finger. A thumb lands for a moment
+  // before it swipes, which is what `rest` starts at.
+  const drag = async (x, y, dx, dy, { rest = 50, steps = 6, gap = 8 } = {}) => {
+    const start = Date.now()
+    const sent = [touch('touchStart', x, y, start)]
+    await sleep(rest)
     for (let k = 1; k <= steps; k++) {
-      await touch('touchMove', x + (dx * k) / steps, y + (dy * k) / steps)
+      sent.push(
+        touch(
+          'touchMove',
+          x + (dx * k) / steps,
+          y + (dy * k) / steps,
+          start + rest + k * gap,
+        ),
+      )
       await sleep(gap)
     }
+    await Promise.all(sent)
     // Held still at the end, so no page is left gliding into the next drag.
     await sleep(90)
     await touch('touchMove', x + dx, y + dy)
@@ -178,15 +203,29 @@ for (const [i, story] of stories.entries()) {
   let scrolled = 0
   let tried = 0
   let knocked = 0
+  const under = (x, y) =>
+    page.evaluate(
+      (px, py) => {
+        const el = document.elementFromPoint(px, py)
+        const named = el?.closest('[aria-label], button, a')
+        const name = named?.getAttribute('aria-label') ?? named?.textContent
+        return `${el?.closest('[data-grip]') ? 'the puck of ' : ''}${name ?? el?.className ?? 'nothing'}`
+      },
+      x,
+      y,
+    )
+  const stuck = []
   const texts = async () => JSON.stringify((await pads()).map(p => p.text))
   for (const from of places)
     for (const y of [0.26, 0.41, 0.56, 0.71, 0.9])
       for (const x of [0.23, 0.74]) {
         await scrollTo(from)
         const was = await texts()
+        const on = await under(x * width, y * height)
         await drag(x * width, y * height, 4, -90)
         tried++
         if ((await scrollY()) > from + 15) scrolled++
+        else stuck.push(on)
         if ((await texts()) !== was) knocked++
       }
 
@@ -203,7 +242,7 @@ for (const [i, story] of stories.entries()) {
     await sleep(80)
     const ways = {
       'up after a rest': p =>
-        drag(p.x + p.w * 0.2, p.y + p.h * 0.8, 6, -p.h * 0.5, { rest: 160 }),
+        drag(p.x + p.w * 0.2, p.y + p.h * 0.8, 6, -p.h * 0.5, { rest: 220 }),
       'sideways at once': p =>
         drag(p.x + p.w * 0.2, p.y + p.h * 0.3, p.w * 0.6, 4),
       'up from the puck': p =>
@@ -221,6 +260,40 @@ for (const [i, story] of stories.entries()) {
         failed.push(`${before.name} scrolls the page: ${way}`)
     }
   }
+  await sleep(300)
+  const button = await page.evaluate(() => {
+    const el = document.querySelector('[data-throw]')
+    if (el === null) return null
+    window.scrollTo(0, 0)
+    window.scrollBy(0, el.getBoundingClientRect().bottom - window.innerHeight)
+    const r = el.getBoundingClientRect()
+    return { x: r.left + 12, y: r.top + r.height / 2 }
+  })
+  if (button !== null) {
+    const lit = () =>
+      page.evaluate(() =>
+        document.querySelector('[data-throw]').className.includes('thrown'),
+      )
+    const { x, y } = button
+    await sleep(100)
+    const at = await scrollY()
+    const pressed = await under(x, y)
+    await touch('touchStart', x, y)
+    await sleep(220)
+    for (const dy of [20, 40, 60]) await touch('touchMove', x, y - dy)
+    await sleep(60)
+    if (!(await lit()))
+      failed.push(`a held button let go as the finger drifted (on ${pressed})`)
+    if ((await scrollY()) !== at) failed.push('a held button scrolled the page')
+    await touch('touchEnd')
+    await sleep(300)
+    if (at + 40 < furthest) {
+      await drag(x, y, 4, -90)
+      if ((await scrollY()) <= at + 15)
+        failed.push('a swipe over a hold button did not scroll')
+      if (await lit()) failed.push('a swipe left a button held in')
+    }
+  }
   if (shots) {
     await scrollTo(places[1])
     await page.screenshot({ path: `${shots}/${story}-1.png` })
@@ -230,7 +303,8 @@ for (const [i, story] of stories.entries()) {
   if (await lost()) failed.push('the GPU device was lost, so run it again')
   console.log(
     `${story}: picture at ${first.picture}, ${seen.length} of ${count} pads in view on opening, ` +
-      `${scrolled}/${tried} swipes scroll, ${knocked} move a pad, ` +
+      `${scrolled}/${tried} swipes scroll${stuck.length ? ` (not from ${stuck.join(', ')})` : ''}, ` +
+      `${knocked} move a pad, ` +
       `page ${first.page} tall ${first.wide} wide, ` +
       (failed.length ? `FAILED ${failed.join('; ')}` : 'every drag plays'),
   )

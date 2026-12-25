@@ -7,6 +7,7 @@ import {
   LabChoice,
   LabSwitch,
   PatchBench,
+  useMediaQuery,
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
 import { useDeckB } from '../deckB'
@@ -493,6 +494,7 @@ function StorePad({
 export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const deck = useDeckB()
+  const coarse = useMediaQuery('(pointer: coarse)')
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
   const [backing, setBacking] = useState<Backing | null>(null)
   useEffect(() => {
@@ -517,7 +519,8 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
         }}
       >
         <p className={styles.stickHint}>
-          Drag the picture to move B. Double-click to centre it.
+          Drag the picture to move B. {coarse ? 'Double-tap' : 'Double-click'}{' '}
+          to centre it.
         </p>
         <PatchBench>
           {patchBench => (

@@ -1482,6 +1482,8 @@
 
 .puck {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
   width: 0.9rem;
   height: 0.9rem;
   border: 2px solid var(--bg);
@@ -2064,7 +2066,39 @@
   }
 
   .lab .throw {
-    touch-action: none;
+    touch-action: pan-y;
+  }
+
+  /* A text box in smaller type than this makes an iPhone zoom the page in. */
+  .lab :is(input[type='text'], select) {
+    font-size: 16px;
+    min-height: var(--ctl-h);
+  }
+
+  .setList button {
+    min-height: var(--ctl-h);
+  }
+
+  /* A thumb covers the puck, so a held pad draws a ring wider than the thumb
+     and a line each way through the point it is on. */
+  .pad[data-held='true'] {
+    border-color: var(--accent);
+    background:
+      linear-gradient(var(--accent), var(--accent)) var(--x) 0 / 1px 100%
+        no-repeat,
+      linear-gradient(var(--accent), var(--accent)) 0 var(--y) / 100% 1px
+        no-repeat,
+      var(--surface);
+  }
+
+  .pad[data-held='true'] .puck {
+    box-shadow: 0 0 0 1.9rem color-mix(in srgb, var(--accent) 14%, transparent);
+    outline: 1.5px solid var(--accent);
+    outline-offset: 1.9rem;
+  }
+
+  .gateWell[data-held='true'] .stickBall {
+    r: 0.36;
   }
 
   .puck,
@@ -2077,7 +2111,7 @@
   .stickDot::before {
     content: '';
     position: absolute;
-    inset: -1.1rem;
+    inset: -1.4rem;
     border-radius: 50%;
   }
 
@@ -2131,7 +2165,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 480px) {
   .main {
     gap: var(--space-md);
     padding: var(--space-md) var(--space-sm);
@@ -2167,12 +2201,19 @@
 
   /* The picture and its joysticks come first, and what is pressed once a visit
      goes to the foot of the page. */
-  .main:not(:fullscreen) .storyHead {
+  .storyHead {
     display: contents;
   }
 
-  .main:not(:fullscreen) .headActions {
+  .headActions {
     order: 1;
+  }
+
+  .lab .main:fullscreen {
+    padding: max(var(--space-md), env(safe-area-inset-top))
+      max(var(--space-sm), env(safe-area-inset-right))
+      max(var(--space-md), env(safe-area-inset-bottom))
+      max(var(--space-sm), env(safe-area-inset-left));
   }
 
   .body > .set > .credit {
@@ -2243,6 +2284,10 @@
     flex-basis: 100%;
   }
 
+  .lab .stepKey {
+    height: 36px;
+  }
+
   .bayRow {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   }
@@ -2254,4 +2299,41 @@
   .bayRow .bayRate {
     grid-column: 2 / -1;
   }
+}
+
+/* A phone on its side has the picture at the full height of the window, with
+   the controls beside it. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .main .body,
+  .main:fullscreen .body {
+    display: grid;
+    grid-template-columns:
+      minmax(0, min(calc((100svh - 1rem) * 4 / 3), 56cqw))
+      minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-md);
+  }
+
+  .main .body:has(> .set:not([data-set='none'])) {
+    grid-template-columns:
+      minmax(0, min(calc((100svh - 1rem) / 1.03), 50cqw))
+      minmax(0, 1fr);
+  }
+
+  .body > .set {
+    position: sticky;
+    top: var(--space-md);
+    max-width: none;
+  }
+
+  .main .body > .docs {
+    margin-top: 0;
+  }
+}
+
+/* The page runs under a phone's notch and its home bar, so it keeps its
+   contents clear of both. */
+.lab {
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { Button, ToggleButtonGroup } from '../ui/LabDiagram'
+import { Button, ToggleButtonGroup, useMediaQuery } from '../ui/LabDiagram'
 import {
   BENDER,
   BENDER_NAME,
@@ -82,6 +82,8 @@ export function DrumKeys({
   const { playing } = drums
   const [computer, setComputer] = useState(false)
   const showComputer = computer || playing === MIC
+  // A phone or a tablet has no way to send its own sound back in.
+  const canRoute = !useMediaQuery('(pointer: coarse)')
   const pick = () => picker.current?.click()
   return (
     <div className={styles.drumKeys}>
@@ -104,14 +106,16 @@ export function DrumKeys({
           {drums.ownName}
         </button>
       )}
-      <button
-        type="button"
-        className={styles.computerToggle}
-        aria-expanded={showComputer}
-        onClick={() => setComputer(open => !open)}
-      >
-        Use your computer&rsquo;s sound
-      </button>
+      {canRoute ? (
+        <button
+          type="button"
+          className={styles.computerToggle}
+          aria-expanded={showComputer}
+          onClick={() => setComputer(open => !open)}
+        >
+          Use your computer&rsquo;s sound
+        </button>
+      ) : null}
       {showComputer ? <ComputerSound drums={drums} /> : null}
       <input
         ref={picker}

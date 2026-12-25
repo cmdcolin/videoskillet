@@ -8,7 +8,7 @@ import { usePress } from './usePress'
 
 import type { ControlKey } from '../core/controls'
 import type { PressAt } from './usePress'
-import type { KeyboardEvent, ReactNode } from 'react'
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 
 // `min` is the left or bottom edge. It is the larger number on an axis whose
 // control runs the other way to the picture.
@@ -31,6 +31,14 @@ const along = ({ min, max }: PadAxis, value: number) =>
 
 const valueAt = ({ min, max, step }: PadAxis, t: number) =>
   min + Math.round(((max - min) * Math.min(1, Math.max(0, t))) / step) * step
+
+const placeOf = (
+  left: string,
+  top: string,
+): CSSProperties & Record<'--x' | '--y', string> => ({
+  '--x': left,
+  '--y': top,
+})
 
 const reading = (axis: PadAxis, value: number) =>
   `${value.toFixed(axis.step < 0.01 ? 3 : axis.step < 1 ? 2 : 0)} (${axis.low} to ${axis.high})`
@@ -68,6 +76,7 @@ export function XYPad({
   lit?: boolean
   onMove: (at: PadPoint) => void
 }) {
+  const [held, setHeld] = useState(false)
   const [touched, setTouched] = useState(false)
   const loop = useGestureLoop(h =>
     onMove({ x: valueAt(x, h.x), y: valueAt(y, h.y) }),
@@ -93,10 +102,13 @@ export function XYPad({
   }
   const { ref, handlers } = usePress<HTMLDivElement>({
     down: (hand, el) => {
+      setHeld(true)
       setTouched(true)
       point(hand, el)
     },
     move: point,
+    up: () => setHeld(false),
+    cancel: () => setHeld(false),
   })
 
   const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -129,8 +141,13 @@ export function XYPad({
         aria-valuemax={Math.max(x.min, x.max)}
         aria-valuenow={at.x}
         aria-valuetext={`across ${reading(x, at.x)}, up ${reading(y, at.y)}`}
+        data-held={held}
         data-touched={touched}
         data-lit={lit}
+        style={placeOf(
+          `${along(x, at.x) * 100}%`,
+          `${(1 - along(y, at.y)) * 100}%`,
+        )}
         {...handlers}
         onKeyDown={nudge}
       >
@@ -146,14 +163,7 @@ export function XYPad({
         <span className={styles.axis} data-edge="right">
           {x.high}
         </span>
-        <span
-          className={styles.puck}
-          data-grip
-          style={{
-            left: `${along(x, at.x) * 100}%`,
-            top: `${(1 - along(y, at.y)) * 100}%`,
-          }}
-        />
+        <span className={styles.puck} data-grip />
       </div>
       <div className={styles.row}>
         <LoopButton loop={loop} of={label} />

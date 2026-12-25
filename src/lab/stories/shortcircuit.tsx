@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 
 import { clamp } from '../../core/math'
-import { Button } from '../../ui/LabDiagram'
+import { Button, useMediaQuery } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { withDrums } from '../drumMachine'
 import { numberCodec, pointCodec } from '../hashParams'
@@ -204,6 +204,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
       ((hand.clientY - r.top) / r.height) * VIEW.h,
     )
   }
+  const coarse = useMediaQuery('(pointer: coarse)')
   const { ref, handlers } = usePress<SVGSVGElement>({
     down: (hand, el) => {
       setLost(false)
@@ -259,8 +260,8 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
       </div>
       <p className={styles.stickHint}>
         One end of the wire is screwed to ground. Drag the bare end onto a
-        circuit to short it out, or hold 1 to 4. Left there, it touches at
-        random. Play a sound and each kick presses it down.
+        circuit to short it out{coarse ? '' : ', or hold 1 to 4'}. Left there,
+        it touches at random. Play a sound and each kick presses it down.
       </p>
     </div>
   )

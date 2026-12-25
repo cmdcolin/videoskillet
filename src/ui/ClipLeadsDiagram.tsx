@@ -173,6 +173,12 @@ export function ClipLeadsDrawing() {
                     d={`M${SWAP_X - 2.5} ${y + WIRE_GAP / 2 - 2.5} l5 5 m0 -5 l-5 5`}
                     className={swapped ? styles.wireOn : styles.wire}
                   />
+                  <circle
+                    cx={SWAP_X}
+                    cy={y + WIRE_GAP / 2}
+                    r={9}
+                    className={handles.trackHit}
+                  />
                 </Pressable>
                 <Label x={SWAP_X} y={y - 9} anchor="middle" on={swapped}>
                   {swapped ? 'crossed' : 'cross'}

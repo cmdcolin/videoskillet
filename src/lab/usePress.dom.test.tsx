@@ -1,13 +1,27 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { isSwipe, REST_MS, usePress } from './usePress'
 
 const heard = vi.fn<(step: string, y: number) => void>()
 
-function Surface({ many = false }: { many?: boolean }) {
+function Surface({
+  many = false,
+  eager = false,
+}: {
+  many?: boolean
+  eager?: boolean
+}) {
   const { ref, handlers } = usePress<HTMLDivElement>({
     many,
+    eager,
     down: at => heard('down', at.clientY),
     move: at => heard('move', at.clientY),
     up: at => heard('up', at.clientY),
@@ -84,11 +98,28 @@ test('a finger that rests takes the surface, and then moves it any way', () => {
   const el = screen.getByTestId('surface')
   fireEvent.pointerDown(el, { ...TOUCH, clientX: 50, clientY: 50 })
   expect(steps()).toEqual([])
-  act(() => void vi.advanceTimersByTime(REST_MS))
+  act(() => void vi.advanceTimersByTime(REST_MS + 20))
   expect(steps()).toEqual(['down'])
   expect(swipe(el, 50, 20)).toBe(false)
   fireEvent.pointerUp(el, TOUCH)
   expect(steps()).toEqual(['down', 'move', 'up'])
+})
+
+test('a swipe that is late to arrive still scrolls the page', () => {
+  render(<Surface />)
+  const el = screen.getByTestId('surface')
+  fireEvent.pointerDown(el, { ...TOUCH, clientX: 50, clientY: 50 })
+  const landed = performance.now()
+  // The timer goes off, and the move that was waiting behind it comes next.
+  act(() => void vi.advanceTimersByTime(REST_MS + 1))
+  expect(steps()).toEqual([])
+  const late = createEvent.touchMove(el, {
+    targetTouches: [{ clientX: 52, clientY: 30 }],
+  })
+  Object.defineProperty(late, 'timeStamp', { value: landed + 60 })
+  expect(fireEvent(el, late)).toBe(true)
+  act(() => void vi.advanceTimersByTime(REST_MS))
+  expect(steps()).toEqual([])
 })
 
 test('a tap lands before the rest is over', () => {
@@ -129,7 +160,7 @@ test('a second finger is left out, unless the surface plays with many', () => {
   const el = screen.getByTestId('surface')
   fireEvent.pointerDown(el, TOUCH)
   fireEvent.pointerDown(el, second)
-  act(() => void vi.advanceTimersByTime(REST_MS))
+  act(() => void vi.advanceTimersByTime(REST_MS + 20))
   fireEvent.pointerMove(el, second)
   expect(steps()).toEqual(['down'])
   fireEvent.pointerUp(el, TOUCH)
@@ -138,6 +169,34 @@ test('a second finger is left out, unless the surface plays with many', () => {
   fireEvent.pointerDown(el, TOUCH)
   fireEvent.pointerDown(el, second)
   expect(steps()).toEqual(['down', 'down'])
+})
+
+test('a page with nowhere to scroll takes a touch at once', () => {
+  page(0, 0)
+  render(<Surface />)
+  fireEvent.pointerDown(screen.getByTestId('surface'), TOUCH)
+  expect(steps()).toEqual(['down'])
+})
+
+test('an eager surface takes a touch at once and gives a swipe back', () => {
+  render(<Surface eager />)
+  const el = screen.getByTestId('surface')
+  fireEvent.pointerDown(el, { ...TOUCH, clientX: 50, clientY: 50 })
+  expect(steps()).toEqual(['down'])
+  expect(swipe(el, 52, 30)).toBe(true)
+  expect(steps().at(-1)).toBe('cancel')
+  fireEvent.pointerCancel(el, TOUCH)
+  expect(steps().filter(step => step === 'cancel')).toHaveLength(1)
+})
+
+test('an eager surface keeps a finger that moved sideways first', () => {
+  render(<Surface eager />)
+  const el = screen.getByTestId('surface')
+  fireEvent.pointerDown(el, { ...TOUCH, clientX: 50, clientY: 50 })
+  swipe(el, 60, 52)
+  expect(swipe(el, 60, 10)).toBe(false)
+  fireEvent.pointerUp(el, TOUCH)
+  expect(steps()).not.toContain('cancel')
 })
 
 test('a slow move is not a swipe', () => {
