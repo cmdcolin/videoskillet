@@ -3,7 +3,7 @@ import styles from './cam.module.css'
 import { FlipIcon } from './icons'
 import { Thumb } from './Thumb'
 
-import type { Shot } from './deliver'
+import type { Shot } from '../ui/deliver'
 import type { Mode } from './Modes'
 
 // The shutter itself: a still in photo mode, and a take started or stopped in

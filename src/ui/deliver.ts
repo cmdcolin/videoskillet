@@ -1,4 +1,4 @@
-import { save } from '../ui/download'
+import { save } from './download'
 
 // The last thing the shutter made, held until the next one replaces it.
 export interface Shot {
@@ -17,13 +17,21 @@ const isAbort = (e: unknown) =>
 const isBusy = (e: unknown) =>
   e instanceof DOMException && e.name === 'InvalidStateError'
 
+type Made = Pick<Shot, 'blob' | 'name'>
+
+const fileOf = ({ blob, name }: Made) =>
+  new File([blob], name, { type: blob.type })
+
+// Whether this browser's share sheet takes the shot.
+export const canShare = (shot: Made) =>
+  'canShare' in navigator && navigator.canShare({ files: [fileOf(shot)] })
+
 // A phone saves to its photo library through the share sheet; anything without
 // one downloads the file. Resolves true when the shot went somewhere.
-export async function deliver(shot: Shot): Promise<boolean> {
-  const file = new File([shot.blob], shot.name, { type: shot.blob.type })
-  if ('canShare' in navigator && navigator.canShare({ files: [file] })) {
+export async function deliver(shot: Made): Promise<boolean> {
+  if (canShare(shot)) {
     try {
-      await navigator.share({ files: [file] })
+      await navigator.share({ files: [fileOf(shot)] })
       return true
     } catch (e) {
       if (isAbort(e) || isBusy(e)) return false
@@ -44,6 +52,10 @@ export async function shareLink(url: string, title: string): Promise<string> {
       if (isAbort(e)) return ''
     }
   }
+  return copyLink(url)
+}
+
+export async function copyLink(url: string): Promise<string> {
   try {
     await navigator.clipboard.writeText(url)
     return 'link copied'

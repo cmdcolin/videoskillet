@@ -32,8 +32,11 @@ export const handOver = (created: Engine, dead: Engine | null) => {
   if (dead !== null) created.setModSlots([...dead.getModSlots()])
 }
 
-const fitBackingStore = (canvas: HTMLCanvasElement) => {
-  const scale = Math.min(window.devicePixelRatio, 2)
+const fitBackingStore = (canvas: HTMLCanvasElement, leastWidth: number) => {
+  const scale = Math.max(
+    Math.min(window.devicePixelRatio, 2),
+    leastWidth / Math.max(1, canvas.clientWidth),
+  )
   const w = Math.max(1, Math.round(canvas.clientWidth * scale))
   const h = Math.max(1, Math.round(canvas.clientHeight * scale))
   if (canvas.width !== w || canvas.height !== h) {
@@ -48,12 +51,14 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const [rebuilding, setRebuilding] = useState<GpuFault | null>(null)
   const engineRef = useRef<Engine | null>(null)
   const pictureRef = useRef<Picture | null>(null)
+  const leastWidth = useRef(0)
 
   useEffect(() => {
     const canvas = canvasRef.current
     if (canvas === null) return undefined
-    fitBackingStore(canvas)
-    const ro = new ResizeObserver(() => fitBackingStore(canvas))
+    const fit = () => fitBackingStore(canvas, leastWidth.current)
+    fit()
+    const ro = new ResizeObserver(fit)
     ro.observe(canvas)
     const stop = superviseEngine(canvas, {
       adopt: (created, dead) => {
@@ -83,5 +88,12 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
     }
   }
 
-  return { engine, fatal, rebuilding, showPicture }
+  // Draws the picture at least this many pixels wide however small it is shown,
+  // from the next frame on. A clip is filmed at the size the picture is drawn.
+  const drawAtLeast = (width: number) => {
+    leastWidth.current = width
+    if (canvasRef.current !== null) fitBackingStore(canvasRef.current, width)
+  }
+
+  return { engine, fatal, rebuilding, showPicture, drawAtLeast }
 }

@@ -5,6 +5,7 @@ import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
 import { useBackdrop } from './broadcast'
+import { ClipButton, ClipCard, ShareLink, useClip } from './clip'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
 import { DeckBContext, DeckBSource, deckBName, useDeckBState } from './deckB'
@@ -230,7 +231,8 @@ export function LabPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const screen = useFullScreen(mainRef)
-  const { engine, fatal, rebuilding, showPicture } = useLabEngine(canvasRef)
+  const { engine, fatal, rebuilding, showPicture, drawAtLeast } =
+    useLabEngine(canvasRef)
   const [storyId, setStoryId] = useState(storyFromHash)
   const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
   const story = STORIES.find(s => s.id === storyId) ?? STORIES[0]!
@@ -311,6 +313,11 @@ export function LabPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
+  // A finger films from the picture, which stays in view while it plays; a mouse
+  // has the button beside the page's other actions.
+  const coarse = useMediaQuery('(pointer: coarse)')
+  const film = useClip(canvasRef, engine, story.id, drawAtLeast, setWarning)
+  const filmButton = <ClipButton clip={film} disabled={engine === null} />
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
 
@@ -904,6 +911,10 @@ export function LabPage() {
                 />
               </OnTheSet>
               <div className={styles.headActions}>
+                {coarse ? null : filmButton}
+                {screen.filled ? null : (
+                  <ShareLink title={`${story.name} · videoskillet lab`} />
+                )}
                 {screen.can ? (
                   <Button
                     type="button"
@@ -1017,6 +1028,10 @@ export function LabPage() {
                       own={ownOnB ? onB : null}
                     />
                   ) : null}
+                  {coarse && fatal === null && film.shot === null ? (
+                    <div className={styles.clipOver}>{filmButton}</div>
+                  ) : null}
+                  <ClipCard clip={film} />
                   {rebuilding === null ? null : (
                     <p className={styles.notice}>Replacing the GPU device…</p>
                   )}

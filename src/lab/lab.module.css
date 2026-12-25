@@ -17,6 +17,8 @@
   align-self: start;
   max-height: 100svh;
   overflow-y: auto;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
   padding: var(--space-xl) var(--space-lg) var(--space-2xl);
 }
 
@@ -1572,6 +1574,69 @@
   touch-action: none;
 }
 
+/* Films the picture: a red dot and a verb, then the clip's running time. */
+.clipButton {
+  composes: outline from '../ui/ui.module.css';
+  gap: 0.45em;
+  font-variant-numeric: tabular-nums;
+}
+
+.clipButton::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: #e33;
+}
+
+.lab .clipButton[data-filming='true'] {
+  border-color: #e33;
+  color: var(--fg);
+}
+
+.clipButton[data-filming='true']::before {
+  border-radius: 1px;
+  animation: loopBlink 0.8s steps(2) infinite;
+}
+
+.clipOver {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 3;
+}
+
+.lab .clipOver .clipButton {
+  background: rgb(12 13 16 / 0.72);
+}
+
+/* The finished clip, over the picture it was filmed from. */
+.clipCard {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: rgb(8 8 10 / 0.86);
+}
+
+.clipCard video {
+  min-height: 0;
+  flex: 0 1 auto;
+  max-width: 100%;
+  max-height: calc(100% - var(--ctl-h) - var(--space-md));
+  border: 1px solid var(--border);
+  border-radius: var(--ctl-radius);
+}
+
+.clipShare {
+  composes: outline outlineOn from '../ui/ui.module.css';
+}
+
 /* The joystick story takes the whole picture as the stick's travel. */
 .joystick {
   position: absolute;
@@ -1627,7 +1692,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loopButton[data-state='recording']::before {
+  .loopButton[data-state='recording']::before,
+  .clipButton[data-filming='true']::before {
     animation: none;
   }
 }

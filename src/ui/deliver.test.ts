@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { save } from '../ui/download'
 import { deliver } from './deliver'
+import { save } from './download'
 
-vi.mock('../ui/download', () => ({ save: vi.fn() }))
+vi.mock('./download', () => ({ save: vi.fn() }))
 
 const shot = {
   blob: new Blob(['x']),

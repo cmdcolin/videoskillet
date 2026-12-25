@@ -1,8 +1,8 @@
+import { deliver } from '../ui/deliver'
 import styles from './cam.module.css'
-import { deliver } from './deliver'
 import { ShareIcon } from './icons'
 
-import type { Shot } from './deliver'
+import type { Shot } from '../ui/deliver'
 
 // The last photo or video, which opens the share sheet. A dot marks a shot
 // that has not been saved yet.
