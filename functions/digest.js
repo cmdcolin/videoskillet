@@ -23,7 +23,8 @@ const scan = async (ordered, keep, after, scanned, kept) => {
 // first SHOWN of them, how many there were in all, how many the hour held and
 // how many of those were read. With `keep`, the whole hour is read a page at a
 // time, up to CEILING reports, so that a report it accepts late in a busy hour
-// still counts.
+// still counts, and fatal ones come first, so one device repeating a lesser
+// error cannot crowd them out of the email.
 export async function gather(db, end, collection = 'takeReports', keep) {
   const hour = db
     .collection(collection)
@@ -38,7 +39,10 @@ export async function gather(db, end, collection = 'takeReports', keep) {
   } else {
     const { kept, scanned } = await scan(ordered, keep, undefined, 0, [])
     return {
-      reports: kept.slice(0, SHOWN),
+      reports: [
+        ...kept.filter(r => r.fatal === true),
+        ...kept.filter(r => r.fatal !== true),
+      ].slice(0, SHOWN),
       total: kept.length,
       scanned,
       inHour,

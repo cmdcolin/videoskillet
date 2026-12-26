@@ -286,6 +286,7 @@ const recovered = (n, sat = at('2026-12-06T17:05:50Z')) =>
 
 describe('gather over a busy hour', () => {
   const end = new Date('2026-12-06T18:00:00Z')
+  const sat = at('2026-12-06T17:05:50Z')
 
   it('mails a fatal report that comes after 550 recovered losses', async () => {
     const rows = recovered(600)
@@ -295,6 +296,17 @@ describe('gather over a busy hour', () => {
     expect(errors.total).toBe(1)
     expect(errors.reports[0].fatal).toBe(true)
     expect(digest(found([], 0), errors).subject).toBe('videoskillet: 1 error')
+  })
+
+  it('lists a fatal report ahead of 60 lesser ones before it', async () => {
+    const rows = Array.from({ length: 61 }, (_, i) =>
+      error({ kind: i === 60 ? 'build' : 'gpu', fatal: i === 60, sat }),
+    )
+    const { db } = busyHour(rows)
+    const errors = await gather(db, end, 'errorReports', worthMailing)
+    expect(errors.total).toBe(61)
+    expect(errors.reports).toHaveLength(50)
+    expect(errors.reports[0].kind).toBe('build')
   })
 
   it('counts every take in the hour and reads only the ones it shows', async () => {
