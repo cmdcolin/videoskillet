@@ -2486,6 +2486,11 @@ export function useEngine(args: { rand: Rand }) {
         // the effect is mount-once, so nothing has moved it yet.
         created.setSoundOut(soundOut)
         applySession(created, parseSessionParams(pageSearch()))
+        // Last, because wiring the engine and loading a source clear the banner.
+        if (created.feedFault !== null)
+          setError(
+            'This GPU could not build the faults on A or B alone, so presets that use them look cleaner here.',
+          )
       }
 
       // A lost device is not the end of the session. The page is intact — what

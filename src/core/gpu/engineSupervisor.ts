@@ -165,6 +165,7 @@ export function superviseEngine(
       rebuild(created, 'hung', created.stopFault?.message ?? '')
     created.onFrozen = onFrozen
     adopt(created, dead)
+    if (created.feedFault !== null) report('build', created.feedFault, false)
     // A stall latched against the old loop never clears itself: the new loop
     // only reports edges.
     onFrozen(null)

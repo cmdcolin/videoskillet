@@ -380,13 +380,23 @@ const compileCompute = async (d: GPUDevice, label: string, src: string) => {
 
 // Async, because Chrome compiles these a third faster that way
 // (docs/OPTIMIZATIONS.md).
+//
+// `feed` is by far the largest shader once inlined, and some Adreno drivers
+// refuse it with VK_ERROR_UNKNOWN. It draws nothing until a fault is put on one
+// source alone, so its failure is kept in the map and the engine runs without
+// it. Any other failure rejects.
 const compileComputePipelines = async (d: GPUDevice) =>
   new Map(
     await Promise.all(
-      COMPUTE_SHADERS.map(
-        async ([label, src]) =>
-          [label, await compileCompute(d, label, src)] as const,
-      ),
+      COMPUTE_SHADERS.map(async ([label, src]) => {
+        const built = await compileCompute(d, label, src).catch(
+          (e: unknown) => {
+            if (label === 'feed' && e instanceof EngineBuildError) return e
+            throw e
+          },
+        )
+        return [label, built] as const
+      }),
     ),
   )
 
@@ -442,6 +452,9 @@ export class Engine implements EngineApi {
   // texture): surfaced to the panel banner instead of only the console, so a
   // wedged render loop shows a reason rather than looking frozen.
   onGpuError: (message: string) => void = () => {}
+  // Why `feed` did not build, or null when it did. Without it the faults on A
+  // or B alone do nothing.
+  readonly feedFault: string | null
   // The device-level listener that feeds `onGpuError`, held so teardown can take
   // it back off a device this engine may not be the last to use.
   private onUncaptured = (e: Event) => {
@@ -648,11 +661,11 @@ export class Engine implements EngineApi {
   // are the closures the pass `when()` callbacks, the bind-group swap and the
   // uniform packing all share, so the routing cannot drift from the gating.
   private readonly aFeedOn = (): boolean =>
-    aFeedOn(this.controls, this.sources.bEnabled)
+    this.feedFault === null && aFeedOn(this.controls, this.sources.bEnabled)
   private readonly bWaveOn = (): boolean =>
     bWaveOn(this.controls, this.sources.bEnabled)
   private readonly bFeedOn = (): boolean =>
-    bFeedOn(this.controls, this.sources.bEnabled)
+    this.feedFault === null && bFeedOn(this.controls, this.sources.bEnabled)
 
   private paramsBuf: GPUBuffer
   private genParamsBuf: GPUBuffer
@@ -842,6 +855,8 @@ export class Engine implements EngineApi {
     this.canvas = canvas
     this.audioState = audio
     const d = gpu.device
+    const feedPl = pipelines.get('feed') ?? unbuilt('feed')
+    this.feedFault = feedPl instanceof EngineBuildError ? feedPl.message : null
     this.paramsBuf = d.createBuffer({
       size: PARAM_BYTES,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -992,14 +1007,17 @@ export class Engine implements EngineApi {
     })
 
     const module = (label: string, src: string) => shaderModule(d, label, src)
-    const compute = (label: ComputeLabel) =>
-      pipelines.get(label) ?? unbuilt(label)
+    const compute = (label: ComputeLabel) => {
+      const pl = pipelines.get(label)
+      return pl === undefined || pl instanceof EngineBuildError
+        ? unbuilt(label)
+        : pl
+    }
     this.composePl = compute('compose')
     const composeBPl = compute('compose_b')
     const encodeChromaBPl = compute('encode_chroma_b')
     const encodeCompositePl = compute('encode_composite')
     const encodeCompositeBPl = compute('encode_composite_b')
-    const feedPl = compute('feed')
     const mixBPl = compute('mix_b')
     const fbCompositePl = compute('fb_composite')
     const storePrevPl = compute('store_prev')
@@ -1087,6 +1105,15 @@ export class Engine implements EngineApi {
       y,
       when,
     })
+    const passIfBuilt = (
+      label: string,
+      pl: GPUComputePipeline | EngineBuildError,
+      ...rest: [
+        resources: GPUBindingResource[],
+        size: readonly [number, number],
+        when: () => boolean,
+      ]
+    ) => (pl instanceof EngineBuildError ? null : pass(label, pl, ...rest))
     const perLine = [Math.ceil(SAMPLES_PER_LINE / 64), LINES] as const
     // the tiled-FIR passes run TILE_WG-wide workgroups (see prelude)
     const perLineT = [Math.ceil(SAMPLES_PER_LINE / TILE_WG), LINES] as const
@@ -1148,7 +1175,7 @@ export class Engine implements EngineApi {
       // A's feed: when engaged, renderFrame points encodeComposite at the
       // compB scratch and this pass damages it into compA, so everything
       // downstream sees a fault on A's cable alone.
-      pass(
+      passIfBuilt(
         'feedA',
         feedPl,
         [
@@ -1202,7 +1229,7 @@ export class Engine implements EngineApi {
         perLine,
         this.bWaveOn,
       ),
-      pass(
+      passIfBuilt(
         'feedB',
         feedPl,
         [
@@ -1263,7 +1290,7 @@ export class Engine implements EngineApi {
         perLine,
         () => c.cfbMix !== 0,
       ),
-    ]
+    ].filter(p => p !== null)
     // The two encoders keep their in-array bind groups (straight to their real
     // destination) as slot 0; slot 1 targets the compB scratch for the frames
     // where the feed pass sits in between. renderFrame swaps by the same
@@ -3291,9 +3318,11 @@ export class Engine implements EngineApi {
   }
 
   // The program deck's crossings as the bus sees them: none once they have
-  // moved into A's feed.
+  // moved into A's feed, and all of them when there is no feed to move into.
   private busCrossings() {
-    return busShuttle(this.controls, this.crossings.a, this.sources.bEnabled)
+    return this.feedFault === null
+      ? busShuttle(this.controls, this.crossings.a, this.sources.bEnabled)
+      : this.crossings.a
   }
 
   // Ignition train phase: events every SAMPLE_RATE/f samples, continuous

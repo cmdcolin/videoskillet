@@ -29,6 +29,7 @@ interface Fake {
   onFrozen: (f: unknown) => void
   gpuConfirmed: boolean
   stopFault: { kind: 'lost' | 'hung'; message: string } | null
+  feedFault: string | null
   audioState: { close: ReturnType<typeof vi.fn> }
   destroy: ReturnType<typeof vi.fn>
 }
@@ -39,6 +40,7 @@ const fake = (gpuConfirmed = true): Fake => ({
   onFrozen: () => {},
   gpuConfirmed,
   stopFault: null,
+  feedFault: null,
   audioState: { close: vi.fn() },
   destroy: vi.fn(),
 })
@@ -306,6 +308,14 @@ describe('superviseEngine', () => {
     expect(s.onFatal).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'build' }),
     )
+  })
+
+  it('runs an engine that started without feed, and reports why', async () => {
+    const { s, live } = harness([{ ...fake(), feedFault: 'feed: no' }])
+    await flush()
+    expect(live).toHaveLength(1)
+    expect(s.onFatal).not.toHaveBeenCalled()
+    expect(s.report).toHaveBeenCalledExactlyOnceWith('build', 'feed: no', false)
   })
 
   it('says which setting to change when WebGPU runs on the CPU', async () => {
