@@ -204,60 +204,36 @@ check(
 //
 // A caller's `onFrame` can hand back a promise, and `renderTake` awaits it before
 // it steps, so a source lands on the frame that asked for it.
-// **Against a measured floor, never against zero.** A render of this length
-// takes about two seconds on its own, so "it took longer than 240ms" passes
-// whether or not anything was awaited. The same take with no wait in it is the
-// control, and the delta is the reading.
-const waitArm = (delayMs, marks) =>
-  page.evaluate(
-    async (n, fps, delay, on) => {
-      const mod = await import('/src/ui/render.ts')
-      const vf = window.vf
-      const cv = document.querySelector('canvas')
-      const at = []
-      const t0 = performance.now()
-      await mod.renderTake(vf, cv, {
-        frames: n,
-        fps,
-        seed: 9,
-        onFrame: i => {
-          if (!on.includes(i)) return undefined
-          at.push(i)
-          // `undefined` on the control arm rather than a resolved promise: what
-          // is under test is that a promise is awaited, and a zero-delay
-          // promise still costs a microtask hop the control should not pay.
-          return delay === 0
-            ? undefined
-            : new Promise(r => setTimeout(r, delay))
-        },
-      })
-      return { ms: performance.now() - t0, at }
-    },
-    FRAMES,
-    FPS,
-    delayMs,
-    marks,
-  )
-
+// Read off the frame counter rather than the clock: a render's own length varies
+// by more than the waits add, and a frame stepped during a wait is exact.
 const MARKS = [10, 20, 30, 40]
-// **400ms and not 120, because the floor moves.** A render of this length takes
-// about two seconds and varies by ~250ms run to run on a shared box, so four
-// 120ms waits (480ms of signal) sit inside the noise — measured at 670ms added
-// on one run and 425ms on the next, against a threshold of 240. Four 400ms
-// waits put 1600ms of signal against the same noise, which is a reading rather
-// than a coin toss. It costs the harness 1.6s.
-const DELAY = 400
-const noWait = await waitArm(0, MARKS)
-const withWait = await waitArm(DELAY, MARKS)
-const added = withWait.ms - noWait.ms
+const waits = await page.evaluate(
+  async (n, fps, on) => {
+    const mod = await import('/src/ui/render.ts')
+    const vf = window.vf
+    const stepped = []
+    await mod.renderTake(vf, document.querySelector('canvas'), {
+      frames: n,
+      fps,
+      seed: 9,
+      onFrame: i => {
+        if (!on.includes(i)) return undefined
+        const at = vf.frameNo()
+        return new Promise(r => setTimeout(r, 120)).then(() => {
+          stepped.push(vf.frameNo() - at)
+        })
+      },
+    })
+    return stepped
+  },
+  FRAMES,
+  FPS,
+  MARKS,
+)
 check(
   'a render waits for a source that has not landed',
-  // Four waits of 120ms is 480ms of extra wall time. Half of it is enough to
-  // separate "awaited" from "sailed past", and the slack is what a render's own
-  // run-to-run spread on a shared box needs.
-  added >= (MARKS.length * DELAY) / 2 && withWait.at.length === MARKS.length,
-  `${added.toFixed(0)}ms added by ${MARKS.length} waits of ${DELAY}ms ` +
-    `(${noWait.ms.toFixed(0)}ms floor)`,
+  waits.length === MARKS.length && waits.every(n => n === 0),
+  `${waits.join(', ')} frames stepped during ${MARKS.length} waits`,
 )
 
 // --- the engine is left as it was found --------------------------------------

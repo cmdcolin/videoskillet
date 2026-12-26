@@ -171,11 +171,8 @@ export async function renderTake(
   })
   try {
     for (let i = 0; i < frames; i++) {
-      // **Awaited, and `scripts/rendercheck.mjs` checks that it is** — against
-      // a control arm of the same take with nothing to wait for, because a
-      // render of this length takes two seconds on its own and "it took longer
-      // than the waits" passes whether or not anything was awaited. With the
-      // `await` removed on purpose, four 120ms waits add 13ms instead of 670.
+      // Awaited, and `scripts/rendercheck.mjs` checks that no frame is stepped
+      // meanwhile.
       await spec.onFrame?.(i)
       // Each deck's picture for frame `i`, decoded and staged before anything
       // draws. After `onFrame`, which may have changed the clip on a deck.

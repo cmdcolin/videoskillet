@@ -244,14 +244,10 @@ await teardown()
 // --- the shelf, as something a hand can press --------------------------------
 const pressed = await page.evaluate(async () => {
   const { TRANSITIONS } = await import('/src/ui/transitions.ts')
-  // The deck is **a box on the map**, not a section header — it is not there
-  // until it is pressed, which is `DECK_STAGE`'s whole argument. Two things
-  // follow for anything driving it. It is an SVG `<g role="button">`
-  // (ui/MapBox.tsx) rather than a `<button>`, so `.click()` is not a method it
-  // has and the press has to be a dispatched event. And its `aria-label` is the
-  // stage name *and its blurb* — a paragraph — so the match is on the prefix.
+  // The deck is not mounted until its heading button is pressed. The button's
+  // title is the stage name and then its blurb, so the match is on the prefix.
   document
-    .querySelector('[role="button"][aria-label^="Deck"]')
+    .querySelector('[title^="Deck — "]')
     ?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
   await new Promise(r => setTimeout(r, 500))
   const shelf = document.querySelector('[data-shelf]')
