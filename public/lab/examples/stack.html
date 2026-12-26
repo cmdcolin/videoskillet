@@ -47,7 +47,7 @@
   <body>
     <h1>Stacked effects</h1>
     <canvas id="screen"></canvas>
-    <p>Drag the picture to move the magnet.</p>
+    <p>Drag the picture to move the dancer, or the magnet while it is on.</p>
     <p><select id="preset" aria-label="Preset"></select></p>
     <p id="circuits"></p>
     <p id="status"></p>
@@ -59,7 +59,14 @@
       } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
 
       const LAB = 'https://myloveydove.com/videoskillet/lab/'
-      const DANCERS = ['gymnast', 'flamenco', 'ice-dance', 'dervish']
+      const DANCERS = [
+        'gymnast',
+        'flamenco',
+        'ice-dance',
+        'dervish',
+        'skeleton',
+        'skater',
+      ]
 
       // The dancer keyed over the nebula, on a worn tape and a tired set.
       const KEYED = {
@@ -95,17 +102,25 @@
       }
 
       // In the order they go onto the board. A later one wins where two set the
-      // same control.
+      // same control. `fill` marks what the keyer puts round the dancer, and only
+      // one of those is on at a time.
       const CIRCUITS = [
         {
           slug: 'ghosts',
           name: 'Ghosts',
+          fill: true,
           patch: {
             bKeyFill: 2,
             bKeyFillFraming: 1,
             bKeyFillHueDeg: 20,
             cfbHold: 29,
           },
+        },
+        {
+          slug: 'black',
+          name: 'Black backdrop',
+          fill: true,
+          patch: { bKeyFill: 1, bKeyMatteY: 0.03, bKeyMatteHueDeg: 347 },
         },
         {
           slug: 'camera',
@@ -170,6 +185,20 @@
           },
         },
         {
+          slug: 'torn',
+          name: 'Torn lines',
+          patch: {
+            misfireMode: 1,
+            misfireLevelIre: 46,
+            misfireNoiseIre: 16,
+            misfireWanderUs: 3,
+            relockPull: 0.4,
+            bGain: 1.7,
+            chromaGain: 2.8,
+            noiseIre: 6,
+          },
+        },
+        {
           slug: 'scrambler',
           name: 'Scrambler',
           patch: {
@@ -219,89 +248,12 @@
             magStain: 1.4,
             magReach: 0.32,
             magHold: 0.6,
-            magX: 0.5,
-            magY: 0.45,
           },
         },
       ]
 
       // The circuits each preset switches on, with settings of its own over them.
       const STACKS = [
-        {
-          slug: 'spiral',
-          name: 'Ribbon spiral',
-          dancer: 0,
-          on: { ghosts: {}, camera: {}, supply: {}, magnet: { magPull: 0.12 } },
-        },
-        {
-          slug: 'zebra',
-          name: 'Zebra lift',
-          dancer: 2,
-          on: {
-            camera: {
-              fbMix: 0.8,
-              fbGain: 1.5,
-              fbBlack: 0.04,
-              fbVign: 0.3,
-              fbHalo: 1.8,
-              fbHaloPx: 20,
-              fbLag: 0.4,
-              fbRotateDeg: -5,
-              fbZoom: 1.06,
-            },
-          },
-        },
-        {
-          slug: 'liquid',
-          name: 'Liquid ribbon',
-          dancer: 0,
-          on: {
-            ghosts: { cfbHold: 13, bKeyFillHueDeg: 32 },
-            camera: { fbRotateDeg: 2.7, fbZoom: 1.04 },
-            roll: { hDetuneHz: 80, vFreqHz: 60 },
-            supply: { hvSagUs: 27, hvRing: 0.95 },
-          },
-        },
-        {
-          slug: 'stolen',
-          name: 'Stolen channel',
-          dancer: 0,
-          on: { ghosts: {}, camera: {}, scrambler: {} },
-        },
-        {
-          slug: 'echo',
-          name: 'Dervish echo',
-          dancer: 3,
-          on: {
-            camera: {
-              fbMix: 0.8,
-              fbGain: 1.5,
-              fbBlack: 0.04,
-              fbVign: 0.3,
-              fbHalo: 1.8,
-              fbHaloPx: 20,
-              fbLag: 0.4,
-              fbRotateDeg: 9,
-              fbZoom: 0.95,
-            },
-          },
-        },
-        {
-          slug: 'neon',
-          name: 'Neon wobble',
-          dancer: 1,
-          on: { ghosts: {}, enhancer: {}, sway: {} },
-        },
-        {
-          slug: 'halo',
-          name: 'Acid halo',
-          dancer: 0,
-          on: {
-            ghosts: {},
-            enhancer: {},
-            magnet: { magPull: 0.1, magReach: 0.3 },
-          },
-        },
         {
           slug: 'eaten',
           name: 'Eaten tape',
@@ -313,35 +265,33 @@
           },
         },
         {
-          slug: 'melt',
-          name: 'Melting dervish',
-          dancer: 3,
+          slug: 'torn',
+          name: 'Torn skeleton',
+          dancer: 4,
           on: {
-            ghosts: {},
-            camera: {},
-            magnet: { magPull: 0.22, magReach: 0.4, magField: 1.4, magY: 0.35 },
+            black: {},
+            camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
+            tape: { shuttleX: 1, tbStickNs: 4500 },
+            torn: {},
           },
         },
         {
-          slug: 'star',
-          name: 'Rolling star',
-          dancer: 1,
-          on: { ghosts: {}, roll: {} },
-        },
-        {
-          slug: 'burning',
-          name: 'Burning lift',
-          dancer: 2,
+          slug: 'static',
+          name: 'Skater in static',
+          dancer: 5,
           on: {
-            camera: { fbRotateDeg: -0.7, fbZoom: 0.92 },
-            tape: { shuttleX: 1.1, tbStickNs: 7800 },
+            camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
+            dish: {
+              dishOffMHz: 3.6,
+              dishSnow: 0.3,
+              agc: 0.25,
+              syncSlicer: 1,
+              tbStickNs: 4500,
+              aGain: 0.25,
+              bGain: 1.3,
+              chromaGain: 3,
+            },
           },
-        },
-        {
-          slug: 'split',
-          name: 'Split skirt',
-          dancer: 3,
-          on: { ghosts: {}, camera: {}, supply: { hvSagUs: 60, hvRing: 0.9 } },
         },
       ]
 
@@ -352,11 +302,19 @@
           KEYED,
         )
 
-      const OFF = CIRCUITS.filter(c => STACKS[0].on[c.slug] === undefined)
-      const adding = count => ({
-        ...STACKS[0].on,
-        ...Object.fromEntries(OFF.slice(0, count).map(c => [c.slug, {}])),
+      const FILLS = CIRCUITS.filter(c => c.fill).map(c => c.slug)
+      const add = (on, slug) => ({
+        ...Object.fromEntries(
+          Object.entries(on).filter(
+            ([was]) => !(FILLS.includes(slug) && FILLS.includes(was)),
+          ),
+        ),
+        [slug]: {},
       })
+
+      const OFF = CIRCUITS.filter(c => STACKS[0].on[c.slug] === undefined)
+      const adding = count =>
+        OFF.slice(0, count).reduce((on, c) => add(on, c.slug), STACKS[0].on)
 
       const canvas = document.getElementById('screen')
       const status = document.getElementById('status')
@@ -398,24 +356,24 @@
         return { slug, box }
       })
 
-      let own = {}
-      const show = () => {
-        const on = boxes.filter(b => b.box.checked).map(b => b.slug)
-        engine.applyControls({
-          ...DEFAULT_CONTROLS,
-          ...board(Object.fromEntries(on.map(slug => [slug, own[slug] ?? {}]))),
-        })
+      let on = {}
+      const show = next => {
+        on = next
+        for (const { slug, box } of boxes) box.checked = slug in on
+        engine.applyControls({ ...DEFAULT_CONTROLS, ...board(on) })
       }
-      for (const { box } of boxes) box.addEventListener('change', show)
+      for (const { slug, box } of boxes)
+        box.addEventListener('change', () => {
+          const { [slug]: _, ...rest } = on
+          show(box.checked ? add(on, slug) : rest)
+        })
 
-      const pick = ({ dancer, on }) => {
-        own = on
+      const pick = preset => {
         engine.setVideoSourceB(
-          clip(`${LAB}${DANCERS[dancer]}-green-screen.h264.mp4`),
+          clip(`${LAB}${DANCERS[preset.dancer]}-green-screen.h264.mp4`),
         )
         engine.setSourceBEnabled(true)
-        for (const { slug, box } of boxes) box.checked = slug in on
-        show()
+        show(preset.on)
         engine.settleFreeze()
       }
 
@@ -429,10 +387,19 @@
       canvas.style.touchAction = 'none'
       canvas.addEventListener('pointermove', e => {
         if (e.buttons === 0) return
-        engine.applyControls({
-          magX: e.offsetX / canvas.clientWidth,
-          magY: e.offsetY / canvas.clientHeight,
-        })
+        const { magField, bHPosUs, bVPosLines } = engine.getControls()
+        engine.applyControls(
+          magField === 0
+            ? {
+                bHPosUs: bHPosUs + (e.movementX / canvas.clientWidth) * 52.66,
+                bVPosLines:
+                  bVPosLines + (e.movementY / canvas.clientHeight) * 480,
+              }
+            : {
+                magX: e.offsetX / canvas.clientWidth,
+                magY: e.offsetY / canvas.clientHeight,
+              },
+        )
       })
     </script>
   </body>

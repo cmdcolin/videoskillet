@@ -1,5 +1,6 @@
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { FAILING_SET } from './looks'
+import { CLIPS } from './stories/chromakeyClips'
 
 import type { Controls } from '../core/controls'
 import type { Codec } from './hashParams'
@@ -19,9 +20,14 @@ export interface Circuit {
   // It takes over how the set finds its sync. Two of these at once mostly leave
   // a black or a white screen, so Randomize draws one at the most.
   sync?: true
-  // It breaks the picture well only where a preset has tuned it, so Randomize
-  // leaves it out.
-  tuned?: true
+  // What the keyer puts round the dancer. Only one can.
+  fill?: true
+  // It breaks the picture line by line, in the signal. Randomize always draws
+  // one of these.
+  breaks?: true
+  // Randomize leaves it out: it bends or tints a whole picture, or it needs a
+  // preset's own tuning.
+  byHand?: true
 }
 
 // In the order they go onto the board. Several set the same few controls of the
@@ -32,6 +38,7 @@ export const CIRCUITS: readonly Circuit[] = [
     // times a second, so she leaves copies.
     slug: 'ghosts',
     name: 'Ghosts',
+    fill: true,
     patch: {
       bKeyFill: 2,
       bKeyFillFraming: 1,
@@ -53,6 +60,30 @@ export const CIRCUITS: readonly Circuit[] = [
       min: 0,
       max: 45,
       step: 1,
+    },
+  },
+  {
+    // The keyer fills round the dancer from its matte generator, whose stock
+    // level is a mid grey.
+    slug: 'black',
+    name: 'Black backdrop',
+    fill: true,
+    patch: { bKeyFill: 1, bKeyMatteY: 0.03, bKeyMatteHueDeg: 347 },
+    x: {
+      key: 'bKeyMatteSat',
+      low: 'no colour',
+      high: 'blue',
+      min: 0,
+      max: 0.3,
+      step: 0.01,
+    },
+    y: {
+      key: 'bKeyMatteY',
+      low: 'black',
+      high: 'dim',
+      min: 0.03,
+      max: 0.3,
+      step: 0.01,
     },
   },
   {
@@ -96,6 +127,7 @@ export const CIRCUITS: readonly Circuit[] = [
   {
     slug: 'enhancer',
     name: 'Bent enhancer',
+    byHand: true,
     patch: {
       enhPeakMHz: 3.5,
       enhPeakQ: 0.77,
@@ -160,6 +192,7 @@ export const CIRCUITS: readonly Circuit[] = [
     slug: 'tape',
     name: 'Chewed tape',
     sync: true,
+    breaks: true,
     patch: {
       tbWowNs: 2500,
       tbStickNs: 9000,
@@ -191,10 +224,44 @@ export const CIRCUITS: readonly Circuit[] = [
     },
   },
   {
+    // The deck takes bright picture for dropouts and patches it with lines from
+    // above, and its timebase corrector pulls each line to an edge it finds
+    // there. The dancer is keyed hot so all of her trips it.
+    slug: 'torn',
+    name: 'Torn lines',
+    breaks: true,
+    patch: {
+      misfireMode: 1,
+      misfireLevelIre: 46,
+      misfireNoiseIre: 16,
+      misfireWanderUs: 3,
+      relockPull: 0.4,
+      bGain: 1.7,
+      chromaGain: 2.8,
+      noiseIre: 6,
+    },
+    x: {
+      key: 'relockPull',
+      low: 'in place',
+      high: 'pulled apart',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'misfireLevelIre',
+      low: 'nicked',
+      high: 'shredded',
+      min: 70,
+      max: 40,
+      step: 1,
+    },
+  },
+  {
     slug: 'scrambler',
     name: 'Scrambler',
     sync: true,
-    tuned: true,
+    byHand: true,
     patch: {
       scramble: 1,
       scrambleMode: 3,
@@ -283,6 +350,7 @@ export const CIRCUITS: readonly Circuit[] = [
     slug: 'dish',
     name: 'Bad dish',
     sync: true,
+    breaks: true,
     patch: { dishOn: 1, dishOffMHz: 3.2, dishSnow: 0.2 },
     x: {
       key: 'dishOffMHz',
@@ -305,14 +373,13 @@ export const CIRCUITS: readonly Circuit[] = [
     // Past a pull of about 0.3 every dancer comes out as the same rainbow comma.
     slug: 'magnet',
     name: 'Magnet',
+    byHand: true,
     patch: {
       magField: 1.2,
       magPull: 0.14,
       magStain: 1.4,
       magReach: 0.32,
       magHold: 0.6,
-      magX: 0.5,
-      magY: 0.45,
     },
     x: {
       key: 'magPull',
@@ -333,15 +400,10 @@ export const CIRCUITS: readonly Circuit[] = [
   },
 ]
 
-// The places the dancers stand in chromakeyClips.ts.
-const RIBBON = 0
-const FLAMENCO = 1
-const ICE = 2
-const DERVISH = 3
-const DANCERS = [RIBBON, FLAMENCO, ICE, DERVISH]
+const dancerOf = (name: (typeof CLIPS)[number]['label']) =>
+  CLIPS.findIndex(c => c.label === name)
 
-export const anyDancer = () =>
-  DANCERS[Math.floor(Math.random() * DANCERS.length)]!
+export const anyDancer = () => Math.floor(Math.random() * CLIPS.length)
 
 // A circuit named here is on, with these settings over its own.
 export type On = Readonly<Record<string, Partial<Controls>>>
@@ -351,107 +413,54 @@ export interface Stack {
   name: string
   dancer: number
   on: On
+  // How fast the tile plays its clip. At full speed this one flickers near
+  // three times a second over a quarter of the picture, the limit WCAG 2.3.1
+  // sets.
+  pace?: number
 }
 
-// A camera loop hot enough to grow stripes from the dancer's outline alone.
-const HOT_CAMERA = {
-  fbMix: 0.8,
-  fbGain: 1.5,
-  fbBlack: 0.04,
-  fbVign: 0.3,
-  fbHalo: 1.8,
-  fbHaloPx: 20,
-  fbLag: 0.4,
-}
+// Its trails are long and barely turn, so they stay behind the dancer.
+const TRAILS = { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 }
 
+// Each keeps the dancer recognizable while a different fault takes her apart.
 export const STACKS: readonly Stack[] = [
-  {
-    slug: 'spiral',
-    name: 'Ribbon spiral',
-    dancer: RIBBON,
-    on: { ghosts: {}, camera: {}, supply: {}, magnet: { magPull: 0.12 } },
-  },
-  {
-    slug: 'zebra',
-    name: 'Zebra lift',
-    dancer: ICE,
-    on: { camera: { ...HOT_CAMERA, fbRotateDeg: -5, fbZoom: 1.06 } },
-  },
-  {
-    slug: 'liquid',
-    name: 'Liquid ribbon',
-    dancer: RIBBON,
-    on: {
-      ghosts: { cfbHold: 13, bKeyFillHueDeg: 32 },
-      camera: { fbRotateDeg: 2.7, fbZoom: 1.04 },
-      roll: { hDetuneHz: 80, vFreqHz: 60 },
-      supply: { hvSagUs: 27, hvRing: 0.95 },
-    },
-  },
-  {
-    slug: 'stolen',
-    name: 'Stolen channel',
-    dancer: RIBBON,
-    on: { ghosts: {}, camera: {}, scrambler: {} },
-  },
-  {
-    slug: 'echo',
-    name: 'Dervish echo',
-    dancer: DERVISH,
-    on: { camera: { ...HOT_CAMERA, fbRotateDeg: 9, fbZoom: 0.95 } },
-  },
-  {
-    slug: 'neon',
-    name: 'Neon wobble',
-    dancer: FLAMENCO,
-    on: { ghosts: {}, enhancer: {}, sway: {} },
-  },
-  {
-    slug: 'halo',
-    name: 'Acid halo',
-    dancer: RIBBON,
-    on: { ghosts: {}, enhancer: {}, magnet: { magPull: 0.1, magReach: 0.3 } },
-  },
   {
     slug: 'eaten',
     name: 'Eaten tape',
-    dancer: FLAMENCO,
+    dancer: dancerOf('flamenco'),
+    on: { ghosts: {}, camera: TRAILS, tape: {} },
+    pace: 0.75,
+  },
+  {
+    slug: 'torn',
+    name: 'Torn skeleton',
+    dancer: dancerOf('skeleton'),
     on: {
-      ghosts: {},
-      camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
-      tape: {},
+      black: {},
+      camera: TRAILS,
+      tape: { shuttleX: 1, tbStickNs: 4500 },
+      torn: {},
     },
   },
   {
-    slug: 'melt',
-    name: 'Melting dervish',
-    dancer: DERVISH,
+    // The dish loses the bright end, so the dim nebula turns to static and the
+    // skater is the dark in it.
+    slug: 'static',
+    name: 'Skater in static',
+    dancer: dancerOf('skater'),
     on: {
-      ghosts: {},
-      camera: {},
-      magnet: { magPull: 0.22, magReach: 0.4, magField: 1.4, magY: 0.35 },
+      camera: TRAILS,
+      dish: {
+        dishOffMHz: 3.6,
+        dishSnow: 0.3,
+        agc: 0.25,
+        syncSlicer: 1,
+        tbStickNs: 4500,
+        aGain: 0.25,
+        bGain: 1.3,
+        chromaGain: 3,
+      },
     },
-  },
-  {
-    slug: 'star',
-    name: 'Rolling star',
-    dancer: FLAMENCO,
-    on: { ghosts: {}, roll: {} },
-  },
-  {
-    slug: 'burning',
-    name: 'Burning lift',
-    dancer: ICE,
-    on: {
-      camera: { fbRotateDeg: -0.7, fbZoom: 0.92 },
-      tape: { shuttleX: 1.1, tbStickNs: 7800 },
-    },
-  },
-  {
-    slug: 'split',
-    name: 'Split skirt',
-    dancer: DERVISH,
-    on: { ghosts: {}, camera: {}, supply: { hvSagUs: 60, hvRing: 0.9 } },
   },
 ]
 
@@ -488,11 +497,9 @@ export const namesOn = (on: On) =>
 
 export const stackHash = ({ slug }: Stack) => `#story=stack&preset=${slug}`
 
-// A random stack over a random dancer. The dancer comes with the preset, so the
-// link names one of hers.
+// The preset only brings its dancer; the circuits are the draw's own.
 export const anyStackHash = () => {
-  const dancer = anyDancer()
-  const { slug } = STACKS.find(s => s.dancer === dancer)!
+  const { slug } = STACKS[Math.floor(Math.random() * STACKS.length)]!
   return `#${new URLSearchParams({ story: 'stack', preset: slug, on: onCodec.write(anyOn()) })}`
 }
 
@@ -542,15 +549,33 @@ export const onCodec: Codec<On> = {
 const inside = ({ min, max, step }: PadAxis, roll: () => number) =>
   min + Math.round(((max - min) * roll()) / step) * step
 
-// Two to four circuits thrown together, each joystick anywhere on its pad.
+const clash = (a: Circuit, b: Circuit) =>
+  a === b ||
+  (a.sync === true && b.sync === true) ||
+  (a.fill === true && b.fill === true)
+
+const fills = (slug: string) =>
+  CIRCUITS.find(c => c.slug === slug)?.fill === true
+
+// Switches a circuit in or out. One that fills round the dancer takes the place
+// of the other.
+export const flipped = (on: On, slug: string): On => {
+  const rest = Object.entries(on).filter(
+    ([was]) => was !== slug && !(fills(slug) && fills(was)),
+  )
+  return Object.fromEntries(slug in on ? rest : [...rest, [slug, {}]])
+}
+
+// One circuit that breaks the signal and one to three more, each joystick
+// anywhere on its pad.
 export const anyOn = (roll: () => number = Math.random): On => {
   const count = 2 + Math.floor(roll() * 3)
-  let left = CIRCUITS.filter(c => !c.tuned)
   const drawn: Circuit[] = []
+  let left = CIRCUITS.filter(c => c.breaks)
   while (drawn.length < count) {
     const next = left[Math.floor(roll() * left.length)]!
     drawn.push(next)
-    left = left.filter(c => c !== next && !(next.sync && c.sync))
+    left = CIRCUITS.filter(c => !c.byHand && !drawn.some(d => clash(c, d)))
   }
   return Object.fromEntries(
     drawn.map(({ slug, x, y }) => [

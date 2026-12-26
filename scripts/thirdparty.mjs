@@ -151,11 +151,16 @@ use(
   'src/lab/tv-walnut.webp: cut out',
 )
 
+// The skeleton is on archive.org, so its entry is the one its demos use.
+const workOf = ({ title, href }) =>
+  fileName(href) ??
+  Object.values(REHOSTED).find(entry => entry?.[0].title === title)[0]
+
 for (const { file, credit } of CLIPS)
   use(
-    fileName(credit.href),
+    workOf(credit),
     'the lab’s chroma key',
-    `videoskillet/lab/${file}: cut out with a matting model, set against a lit green backing and re-encoded`,
+    `videoskillet/lab/${file}: ${credit.made}, re-encoded`,
   )
 use(
   NEBULA_CREDIT,
@@ -182,12 +187,14 @@ for (const show of Object.values(guide.shows)) {
   )
 }
 
-for (const { credit } of CLIPS)
-  use(
-    fileName(credit.href),
-    'the lab’s tiles',
-    `public/lab/stacks/ and videoskillet/lab-stacks/: keyed over the nebula, under our effects, ${credit.licence}`,
-  )
+// The performers of the presets in src/lab/stacks.ts, which node cannot load.
+for (const { label, credit } of CLIPS)
+  if (['flamenco', 'skeleton', 'skater'].includes(label))
+    use(
+      workOf(credit),
+      'the lab’s tiles',
+      `public/lab/stacks/ and videoskillet/lab-stacks/: keyed, under our effects, ${credit.licence}`,
+    )
 
 const plain = html =>
   (html ?? '')

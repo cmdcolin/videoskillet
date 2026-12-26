@@ -191,8 +191,8 @@ export function DeckBSource({
             {clip.credit.what}{' '}
             <a href={clip.credit.href}>{clip.credit.title}</a> by{' '}
             {clip.credit.by},{' '}
-            <a href={clip.credit.licenceHref}>{clip.credit.licence}</a>, cut out
-            with a matting model and set against a lit green backing.
+            <a href={clip.credit.licenceHref}>{clip.credit.licence}</a>,{' '}
+            {clip.credit.made}.
           </Credit>
         </>
       )

@@ -414,6 +414,8 @@ describe('the chroma key story', () => {
     ['flamenco', /flamenco-green-screen/, /Flamenco dancer from/],
     ['ice dance', /ice-dance-green-screen/, /Ice dancers from/],
     ['dervish', /dervish-green-screen/, /Whirling dervish from/],
+    ['skeleton', /skeleton-green-screen/, /Dancing skeleton from/],
+    ['skater', /skater-green-screen/, /Figure skater from/],
   ])('picking %s plays and credits that clip', (name, file, credit) => {
     opened()
     clipB(name)

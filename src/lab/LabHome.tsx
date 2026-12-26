@@ -14,8 +14,6 @@ const stillOf = ({ slug }: Stack) => `/lab/stacks/${slug}.webp`
 const clipOf = ({ slug }: Stack) =>
   `https://myloveydove.com/videoskillet/lab-stacks/${slug}.mp4`
 
-const FRONT = 4
-
 const asks = (media: string) => window.matchMedia(media).matches
 
 // A tile opens on the look in its picture, so nothing the reader set up in an
@@ -68,7 +66,7 @@ function useInView(middle: boolean) {
   return { ref, inView }
 }
 
-function Tile({ stack, front }: { stack: Stack; front: boolean }) {
+function Tile({ stack }: { stack: Stack }) {
   const [coarse] = useState(() => asks('(pointer: coarse)'))
   const [still] = useState(() => asks('(prefers-reduced-motion: reduce)'))
   const { ref, inView } = useInView(coarse)
@@ -77,13 +75,14 @@ function Tile({ stack, front }: { stack: Stack; front: boolean }) {
   const video = useRef<HTMLVideoElement>(null)
   // Pointing at a tile plays it whatever the motion setting says, because the
   // reader did that.
-  const plays = pointed || (!still && inView && (front || coarse))
+  const plays = pointed || (!still && inView)
 
   useEffect(() => {
     const el = video.current
     if (el === null || !plays) return undefined
     let live = true
     if (el.src === '') el.src = clipOf(stack)
+    el.playbackRate = stack.pace ?? 1
     // The picture stays up until the clip has a frame to put over it, and for
     // good if the clip does not load.
     el.play().then(
@@ -115,9 +114,8 @@ function Tile({ stack, front }: { stack: Stack; front: boolean }) {
         <img
           src={stillOf(stack)}
           alt=""
-          width="480"
-          height="360"
-          loading={front ? 'eager' : 'lazy'}
+          width="720"
+          height="540"
           decoding="async"
         />
         <video ref={video} muted loop playsInline preload="none" aria-hidden />
@@ -160,12 +158,16 @@ export function LabHome() {
         </button>
       </header>
       <ul className={styles.tiles} aria-label="Presets">
-        {STACKS.map((stack, i) => (
+        {STACKS.map(stack => (
           <li key={stack.slug}>
-            <Tile stack={stack} front={i < FRONT} />
+            <Tile stack={stack} />
           </li>
         ))}
       </ul>
+      <p className={styles.more}>
+        More presets are in the <a href="/#gallery">gallery</a>. Those open in
+        the full app.
+      </p>
       <section className={styles.singles}>
         <h2>One circuit at a time</h2>
         <ul>

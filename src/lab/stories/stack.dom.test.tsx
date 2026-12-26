@@ -5,6 +5,7 @@ import { DeckBContext } from '../deckB'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
 import { anyOn, boardOf, CIRCUITS, onCodec, STACKS } from '../stacks'
+import { CLIPS } from './chromakeyClips'
 import { StackPanel, StackStage } from './stack'
 
 import type { DeckBSpec } from '../deckB'
@@ -36,6 +37,8 @@ const lit = (name: string) =>
 const preset = (name: string) =>
   screen.getByRole('button', { name: new RegExp(name), hidden: true })
 
+const clip = (label: string) => CLIPS.findIndex(c => c.label === label)
+
 const pads = () =>
   screen.queryAllByRole('slider').map(p => p.getAttribute('aria-label'))
 
@@ -60,49 +63,66 @@ describe('the stacks', () => {
     expect(onCodec.read('ghosts;degauss')).toBeNull()
   })
 
-  test('draw at most one circuit that takes over the sync', () => {
+  test('draw one circuit that breaks the signal, and none that clash', () => {
     for (let i = 0; i < 200; i++) {
       const on = anyOn()
       const drawn = CIRCUITS.filter(c => c.slug in on)
       expect(drawn.length).toBeGreaterThanOrEqual(2)
+      expect(drawn.some(c => c.breaks)).toBe(true)
       expect(drawn.filter(c => c.sync).length).toBeLessThanOrEqual(1)
-      expect(drawn.some(c => c.tuned)).toBe(false)
+      expect(drawn.filter(c => c.fill).length).toBeLessThanOrEqual(1)
+      expect(drawn.some(c => c.byHand)).toBe(false)
     }
   })
 })
 
 test('opens on a preset, with its dancer and a joystick for each circuit', () => {
-  const { engine, set } = open('#story=stack&preset=halo')
-  expect(set).toHaveBeenCalledWith({ kind: 'clip', clip: 0 })
-  expect(engine.getControls()).toMatchObject({ bKey: 1, enhPeakMHz: 3.5 })
+  const { engine, set } = open('#story=stack&preset=torn')
+  expect(set).toHaveBeenCalledWith({ kind: 'clip', clip: clip('skeleton') })
+  expect(engine.getControls()).toMatchObject({ bKey: 1, misfireMode: 1 })
   expect(pads()).toEqual([
-    'Ghosts joystick',
-    'Bent enhancer joystick',
-    'Magnet joystick',
+    'Black backdrop joystick',
+    'Camera loop joystick',
+    'Chewed tape joystick',
+    'Torn lines joystick',
   ])
 })
 
 test('switches one circuit out and another in, and leaves the rest', () => {
-  const { engine } = open('#story=stack&preset=halo')
+  const { engine } = open('#story=stack&preset=torn')
+  fireEvent.click(screen.getByRole('button', { name: 'Chewed tape' }))
+  expect(lit('Chewed tape')).toBe('false')
+  expect(engine.getControls().tbWowNs).toBe(500)
   fireEvent.click(screen.getByRole('button', { name: 'Magnet' }))
-  expect(lit('Magnet')).toBe('false')
-  expect(engine.getControls().magField).toBe(0)
-  fireEvent.click(screen.getByRole('button', { name: 'Camera loop' }))
-  expect(engine.getControls()).toMatchObject({ fbMix: 0.66, enhPeakMHz: 3.5 })
-  expect(pads()).toHaveLength(3)
+  expect(engine.getControls()).toMatchObject({ magField: 1.2, misfireMode: 1 })
+  expect(pads()).toHaveLength(4)
   flushParams()
   expect(
-    new URLSearchParams(location.hash.slice(1)).get('on')?.split(';'),
-  ).toEqual(['ghosts', 'camera', 'enhancer'])
+    new URLSearchParams(location.hash.slice(1))
+      .get('on')
+      ?.split(';')
+      .map(part => part.split('=')[0]),
+  ).toEqual(['black', 'camera', 'torn', 'magnet'])
+})
+
+test('puts one thing round the dancer at a time', () => {
+  const { engine } = open('#story=stack&preset=torn')
+  fireEvent.click(screen.getByRole('button', { name: 'Ghosts' }))
+  expect(lit('Black backdrop')).toBe('false')
+  expect(engine.getControls().bKeyFill).toBe(2)
+  fireEvent.click(screen.getByRole('button', { name: 'Black backdrop' }))
+  expect(lit('Ghosts')).toBe('false')
+  expect(engine.getControls().bKeyFill).toBe(1)
 })
 
 test('keeps the magnet where a hand left it while circuits change', () => {
-  const { engine } = open('#story=stack&preset=halo')
+  const { engine } = open('#story=stack&preset=eaten')
+  fireEvent.click(screen.getByRole('button', { name: 'Magnet' }))
   act(() => void engine.applyControls({ magX: 0.2, magY: 0.8 }))
   fireEvent.click(screen.getByRole('button', { name: 'Camera loop' }))
   expect(engine.getControls()).toMatchObject({ magX: 0.2, magY: 0.8 })
-  fireEvent.click(preset('Melting dervish'))
-  expect(engine.getControls()).toMatchObject({ magX: 0.5, magY: 0.35 })
+  fireEvent.click(preset('Torn skeleton'))
+  expect(engine.getControls()).toMatchObject({ magX: 0.5, magY: 0.5 })
 })
 
 test('leaves a reader dancing in it when the preset changes', () => {
@@ -112,15 +132,15 @@ test('leaves a reader dancing in it when the preset changes', () => {
     cut: 'person',
   })
   expect(engine.getControls().bKeySource).toBe(1)
-  fireEvent.click(preset('Zebra lift'))
+  fireEvent.click(preset('Skater in static'))
   expect(set).not.toHaveBeenCalled()
   expect(engine.getControls().bKeySource).toBe(1)
   fireEvent.click(screen.getByRole('button', { name: 'Bring back the dancer' }))
-  expect(set).toHaveBeenCalledWith({ kind: 'clip', clip: 2 })
+  expect(set).toHaveBeenCalledWith({ kind: 'clip', clip: clip('skater') })
 })
 
 test('moves the dancer with the arrow keys once the magnet is out', () => {
-  const { engine } = open('#story=stack&preset=zebra')
+  const { engine } = open('#story=stack&preset=static')
   fireEvent.keyDown(screen.getByRole('application'), { key: 'ArrowRight' })
   expect(engine.getControls().bHPosUs).toBe(1)
 })

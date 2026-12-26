@@ -16,6 +16,7 @@ import {
   anyOn,
   boardOf,
   CIRCUITS,
+  flipped,
   limitsOf,
   onCodec,
   STACKS,
@@ -133,8 +134,7 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
     dance(STACKS[index]!.dancer)
   }
   const flip = (slug: string) => {
-    const { [slug]: was, ...rest } = on
-    setOn(was === undefined ? { ...rest, [slug]: {} } : rest)
+    setOn(flipped(on, slug))
     setLost(false)
   }
 

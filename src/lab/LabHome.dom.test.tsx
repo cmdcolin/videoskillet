@@ -72,12 +72,12 @@ test.each(STACKS.map(s => s.slug))('has a picture for %s', slug => {
 
 test('says what a preset switches on, and opens it', () => {
   render(<LabHome />)
-  const tile = screen.getByRole('link', { name: /^Ribbon spiral/ })
+  const tile = screen.getByRole('link', { name: /^Torn skeleton/ })
   expect(tile.textContent).toContain(
-    'Chroma key, ghosts, camera loop, weak supply, magnet',
+    'Chroma key, black backdrop, camera loop, chewed tape, torn lines',
   )
   fireEvent.click(tile)
-  expect(location.hash).toBe(stackHash(STACKS[0]!))
+  expect(location.hash).toBe(stackHash(STACKS.find(s => s.slug === 'torn')!))
 })
 
 test('opens a single circuit on a clip that suits it', () => {
@@ -89,7 +89,7 @@ test('opens a single circuit on a clip that suits it', () => {
 
 test('leaves a click with a key held to the browser', () => {
   render(<LabHome />)
-  fireEvent.click(screen.getByRole('link', { name: /^Ribbon spiral/ }), {
+  fireEvent.click(screen.getByRole('link', { name: /^Torn skeleton/ }), {
     ctrlKey: true,
   })
   expect(location.hash).toBe('')
@@ -104,22 +104,21 @@ test('stacks something at random', () => {
   expect(Object.keys(on ?? {}).length).toBeGreaterThanOrEqual(2)
 })
 
-test('plays the front row on screen, and the rest under the mouse', () => {
-  render(<LabHome />)
+test('plays every tile on screen, each at its own pace', () => {
+  const { container } = render(<LabHome />)
   for (const w of watched) w.see(true)
-  expect(played).toHaveLength(4)
-  fireEvent.pointerEnter(screen.getByRole('link', { name: /^Split skirt/ }), {
-    pointerType: 'mouse',
-  })
-  expect(played.at(-1)).toBe('split.mp4')
+  expect(played).toEqual(STACKS.map(s => `${s.slug}.mp4`))
+  expect(
+    Array.from(container.querySelectorAll('video'), v => v.playbackRate),
+  ).toEqual(STACKS.map(s => s.pace ?? 1))
 })
 
 test('plays the tiles crossing the middle of a phone', () => {
   asked = ['(pointer: coarse)']
   render(<LabHome />)
-  expect(watched[7]?.margin).toBe('-35% 0px')
-  watched[7]!.see(true)
-  expect(played).toEqual([`${STACKS[7]!.slug}.mp4`])
+  expect(watched[2]?.margin).toBe('-35% 0px')
+  watched[2]!.see(true)
+  expect(played).toEqual([`${STACKS[2]!.slug}.mp4`])
 })
 
 test('holds still for a reader who asks for less motion', () => {
@@ -127,4 +126,8 @@ test('holds still for a reader who asks for less motion', () => {
   render(<LabHome />)
   for (const w of watched) w.see(true)
   expect(played).toHaveLength(0)
+  fireEvent.pointerEnter(screen.getByRole('link', { name: /^Eaten tape/ }), {
+    pointerType: 'mouse',
+  })
+  expect(played).toEqual(['eaten.mp4'])
 })

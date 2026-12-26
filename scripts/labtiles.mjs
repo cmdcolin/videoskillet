@@ -2,7 +2,7 @@
 // preset (src/lab/stacks.ts) on the link its tile opens, so a reader who
 // presses a tile lands on the look in its picture.
 //
-//   node scripts/labtiles.mjs <outDir> [--only=spiral,echo] [--origin=http://…]
+//   node scripts/labtiles.mjs <outDir> [--only=eaten,torn] [--origin=http://…]
 //                             [--upload]
 //
 // Writes <id>.mp4 and a contact sheet to <outDir>, and each clip's first frame
@@ -29,8 +29,8 @@ import { join } from 'node:path'
 
 const FPS = 30
 const SECONDS = 3
-const WIDTH = 480
-const HEIGHT = 360
+const WIDTH = 720
+const HEIGHT = 540
 // Long enough for a feedback loop to fill the screen.
 const WARM_FRAMES = 120
 const STILLS = 'public/lab/stacks'
@@ -144,9 +144,16 @@ const record = async (browser, tile) => {
               quality: 0.95,
             })
             const bytes = new Uint8Array(await blob.arrayBuffer())
-            out.push(
-              btoa(Array.from(bytes, b => String.fromCharCode(b)).join('')),
-            )
+            const thumb = new OffscreenCanvas(64, 48)
+            const mini = thumb.getContext('2d')
+            mini.imageSmoothingQuality = 'high'
+            mini.drawImage(small, 0, 0, 64, 48)
+            out.push({
+              jpg: btoa(
+                Array.from(bytes, b => String.fromCharCode(b)).join(''),
+              ),
+              detail: (await thumb.convertToBlob({ type: 'image/jpeg' })).size,
+            })
           }
           return out
         },
@@ -156,13 +163,15 @@ const record = async (browser, tile) => {
     const shots = []
     for (let i = 0; i < SECONDS * 60; i += 30)
       shots.push(...(await run(WARM_FRAMES + i, 30, true)))
-    // The loop starts on its most detailed frame, by the size of the jpeg, so
-    // the still is never a dark one and the clip starts where the still is.
+    // The loop starts on its most detailed frame, so the still is never a dark
+    // one and the clip starts where the still is. The detail is the size of a
+    // thumbnail's jpeg, because snow averages away in a thumbnail and would win
+    // at full size.
     const best = shots.reduce(
-      (k, jpg, i) => (jpg.length > shots[k].length ? i : k),
+      (k, shot, i) => (shot.detail > shots[k].detail ? i : k),
       0,
     )
-    for (const [n, jpg] of [
+    for (const [n, { jpg }] of [
       ...shots.slice(best),
       ...shots.slice(0, best),
     ].entries())
@@ -175,7 +184,7 @@ const record = async (browser, tile) => {
       execFileSync('ffmpeg', ['-v', 'error', '-y', ...args])
     ffmpeg(
       ...frames,
-      ...['-c:v', 'libx264', '-preset', 'slow', '-crf', '33', '-an'],
+      ...['-c:v', 'libx264', '-preset', 'slow', '-crf', '29', '-an'],
       ...['-pix_fmt', 'yuv420p', '-movflags', '+faststart'],
       join(outDir, `${tile.id}.mp4`),
     )

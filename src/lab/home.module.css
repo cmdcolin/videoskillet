@@ -51,7 +51,7 @@
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(var(--space-lg), 2vw, 1.75rem)
     clamp(var(--space-md), 1.6vw, 1.5rem);
   margin: 0;
@@ -142,6 +142,16 @@
   line-height: 1.4;
 }
 
+.more {
+  margin: var(--space-2xl) 0 0;
+  color: var(--fg3);
+  font-size: var(--fs-lg);
+}
+
+.more a {
+  color: var(--fg);
+}
+
 .singles {
   margin-top: 3rem;
   padding-top: var(--space-2xl);
@@ -194,12 +204,6 @@
   color: var(--fg3);
 }
 
-@media (max-width: 1100px) {
-  .tiles {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
   .home {
     padding-top: var(--space-lg);
@@ -214,11 +218,7 @@
   }
 
   .tiles {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .name {
-    font-size: var(--fs-lg);
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

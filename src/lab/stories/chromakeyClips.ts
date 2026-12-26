@@ -11,6 +11,9 @@ export const NEBULA_CREDIT = {
   url: 'https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/',
 }
 
+const MATTED =
+  'cut out with a matting model and set against a lit green backing'
+
 export const CLIPS = [
   {
     label: 'ribbon',
@@ -22,6 +25,7 @@ export const CLIPS = [
       by: 'thelegendofNeshka',
       licence: 'CC BY 3.0',
       licenceHref: 'https://creativecommons.org/licenses/by/3.0',
+      made: MATTED,
     },
   },
   {
@@ -34,6 +38,7 @@ export const CLIPS = [
       by: 'Theatre Flamenco of San Francisco',
       licence: 'CC BY 3.0',
       licenceHref: 'https://creativecommons.org/licenses/by/3.0',
+      made: MATTED,
     },
   },
   {
@@ -46,6 +51,7 @@ export const CLIPS = [
       by: 'FloweringDagwood',
       licence: 'CC BY 4.0',
       licenceHref: 'https://creativecommons.org/licenses/by/4.0',
+      made: MATTED,
     },
   },
   {
@@ -58,6 +64,33 @@ export const CLIPS = [
       by: 'Silar',
       licence: 'CC BY-SA 4.0',
       licenceHref: 'https://creativecommons.org/licenses/by-sa/4.0',
+      made: MATTED,
+    },
+  },
+  {
+    label: 'skeleton',
+    file: 'skeleton-green-screen',
+    credit: {
+      what: 'Dancing skeleton from',
+      title: 'Creatures For Chroma Key',
+      href: 'https://archive.org/details/EvaVikstromCreaturesForChromaKey',
+      by: 'Eva Vikström',
+      licence: 'CC BY 3.0',
+      licenceHref: 'https://creativecommons.org/licenses/by/3.0',
+      made: 'trimmed',
+    },
+  },
+  {
+    label: 'skater',
+    file: 'skater-green-screen',
+    credit: {
+      what: 'Figure skater from',
+      title: 'Nina Pinzarrone 2025 Worlds Short Program spins',
+      href: 'https://commons.wikimedia.org/wiki/File:Nina_Pinzarrone_2025_Worlds_Short_Program_spins.webm',
+      by: 'FloweringDagwood',
+      licence: 'CC BY 4.0',
+      licenceHref: 'https://creativecommons.org/licenses/by/4.0',
+      made: MATTED,
     },
   },
 ] as const
