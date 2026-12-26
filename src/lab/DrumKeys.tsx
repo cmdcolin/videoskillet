@@ -40,7 +40,11 @@ function useKickLamp(drums: ReturnType<typeof useDrumMachine>) {
   return key
 }
 
-function PlayKey({ drums }: { drums: ReturnType<typeof useDrumMachine> }) {
+export function PlayKey({
+  drums,
+}: {
+  drums: ReturnType<typeof useDrumMachine>
+}) {
   const { playing } = drums
   const next = soundToPlay(drums)
   const name =

@@ -11,6 +11,7 @@ import {
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
 import { useDeckB } from '../deckB'
+import { withDrums } from '../drumMachine'
 import { numberCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -22,10 +23,12 @@ import { XYPad } from '../XYPad'
 import { CLIPS } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
 import { homeOf, KeyWheel, SPINS, STILL } from './KeyWheel'
+import { kickStamp } from './kickStamp'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { CutBy } from '../deckB'
+import type { Drums } from '../drumMachine'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
@@ -500,7 +503,7 @@ function StorePad({
   )
 }
 
-export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
+function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const deck = useDeckB()
   const coarse = useMediaQuery('(pointer: coarse)')
@@ -564,6 +567,8 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
                   speed={speed}
                   onSpin={setSpin}
                   onSpeed={setSpeed}
+                  onKick={kickStamp(engine, drums)}
+                  drums={drums}
                   patchBench={patchBench}
                 />
               )}
@@ -606,6 +611,8 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
     </>
   )
 }
+
+export const ChromakeyPanel = withDrums(Chromakey)
 
 const ACTIVE_US = 52.66
 const ACTIVE_LINES = 480

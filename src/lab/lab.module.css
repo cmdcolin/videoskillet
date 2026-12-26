@@ -2415,6 +2415,10 @@
     padding: 0.4rem 0.4rem 1.2rem 1.2rem;
   }
 
+  .wheelLine {
+    align-items: flex-start;
+  }
+
   .wheel {
     flex-basis: 11.75rem;
   }

@@ -27,7 +27,17 @@ const cutting = vi.hoisted(() => ({
   opens: (): Promise<() => void> => Promise.resolve(() => {}),
 }))
 
+vi.mock('../techno', () => ({
+  technoLoop: () => Promise.resolve('blob:techno'),
+  breakbeatLoop: () => Promise.resolve('blob:break'),
+  fastTechnoLoop: () => Promise.resolve('blob:fast'),
+  songLoop: () => Promise.resolve('blob:song'),
+  stepsLoop: () => Promise.resolve('blob:steps'),
+  bassHit: () => Promise.resolve('blob:hit'),
+}))
+
 vi.mock('../broadcast', () => ({
+  ROOM: { dry: 1, reverb: 0 },
   SUFFIX: '.h264.mp4',
   useBackdrop: () => {},
   useForeground: (_engine: unknown, from: unknown, cutter: Cutter | null) => {
@@ -514,6 +524,41 @@ describe('the colour wheel', () => {
     frames(20)
     expect(chosenIn('Spin')).toEqual(['rock'])
     expect(engine.getControls().bKeyAcceptDeg).toBe(70)
+  })
+
+  test('on the kick starts a sound, then turns the colours once a kick and rests', () => {
+    const play = vi
+      .spyOn(HTMLMediaElement.prototype, 'play')
+      .mockResolvedValue()
+    const engine = opened()
+    let frame = 2
+    engine.frameNo = () => ++frame
+    const before = engine.getControls()
+    pickIn('Spin', 'on the kick')
+    expect(play).toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Stop the sound' })).toBeTruthy()
+    frames(30)
+    expect(engine.getControls()).toEqual(before)
+    engine.audioState.hit = 1
+    frames(1)
+    const struck = engine.getControls()
+    expect(struck.cfbHold).toBe(0)
+    expect((struck.bKeyHueDeg - struck.bHueDeg + 720) % 360).toBeCloseTo(252)
+    expect(struck.bHueDeg).toBeCloseTo(137.52)
+    expect(engine.getModSlots().map(m => m.target)).toEqual(['crtZoom'])
+    engine.audioState.hit = 0.5
+    frames(20)
+    expect(engine.getControls()).toEqual({
+      ...struck,
+      cfbHold: before.cfbHold,
+    })
+    engine.audioState.hit = 1
+    frames(1)
+    expect(engine.getControls().bHueDeg).not.toBeCloseTo(struck.bHueDeg)
+    pickIn('Spin', 'still')
+    expect(engine.getControls()).toEqual(before)
+    expect(engine.getModSlots()).toEqual([])
+    play.mockRestore()
   })
 
   test('leaving during a spin leaves the wheel at rest', () => {

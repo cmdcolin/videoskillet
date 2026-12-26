@@ -2,11 +2,14 @@ import { useEffect, useEffectEvent, useRef } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { PlayKey } from '../DrumKeys'
+import { soundToPlay } from '../drumMachine'
 import styles from '../lab.module.css'
 import { Range } from '../Range'
 import { usePress } from '../usePress'
 
 import type { Controls } from '../../core/controls'
+import type { Drums } from '../drumMachine'
 import type { PressAt } from '../usePress'
 import type { CSSProperties, KeyboardEvent } from 'react'
 
@@ -42,27 +45,30 @@ const swing = (turns: number) => Math.sin(2 * Math.PI * turns)
 interface Spin {
   slug: string
   name: string
-  // Seconds a turn takes at speed 1.
-  lap: number
+  // Seconds a turn takes at speed 1. Left off for the wheel that moves on the
+  // kick and rests between kicks.
+  lap?: number
   at: (turns: number, home: WheelHome) => Partial<Controls>
 }
+
+// B's hue trim carries the backing round the wheel and the key goes with it, so
+// the cut holds while B and its outline run through every colour.
+const colours: Spin['at'] = (turns, { hue, edge }) => ({
+  bHueDeg: trim(turns * 360),
+  bKeyHueDeg: wrapped(hue + turns * 360),
+  bKeyEdgeHueDeg: wrapped(edge + turns * 360),
+})
+
+// How far one kick turns the colours. This share of a turn lands every kick far
+// from the few before it.
+const KICK_TURN = 0.382
 
 // Each spin gives the wheel's controls after so many turns. The controls it
 // leaves out stay where the hand put them.
 export const SPINS: readonly Spin[] = [
   { slug: 'still', name: 'still', lap: 1, at: () => ({}) },
-  // B's hue trim carries the backing round the wheel and the key goes with it,
-  // so the cut holds while B and its outline run through every colour.
-  {
-    slug: 'colours',
-    name: 'cycle colours',
-    lap: 4,
-    at: (turns, { hue, edge }) => ({
-      bHueDeg: trim(turns * 360),
-      bKeyHueDeg: wrapped(hue + turns * 360),
-      bKeyEdgeHueDeg: wrapped(edge + turns * 360),
-    }),
-  },
+  { slug: 'colours', name: 'cycle colours', lap: 4, at: colours },
+  { slug: 'kick', name: 'on the kick', at: colours },
   // The key alone goes round, slowly past the backing and quickly past the
   // hues that cut little.
   {
@@ -90,6 +96,7 @@ export const SPINS: readonly Spin[] = [
 ]
 
 export const STILL = 0
+export const ON_KICK = SPINS.findIndex(s => s.slug === 'kick')
 
 // The colour at an angle on the U/V plane, at middle grey.
 const colourAt = (deg: number) => {
@@ -141,6 +148,8 @@ export function KeyWheel({
   speed,
   onSpin,
   onSpeed,
+  onKick,
+  drums,
   patchBench,
 }: {
   board: Controls
@@ -149,6 +158,9 @@ export function KeyWheel({
   speed: number
   onSpin: (spin: number) => void
   onSpeed: (speed: number) => void
+  // Hears each kick of the sound that is playing, and hands back the way to stop.
+  onKick: (heard: () => void) => () => void
+  drums: Drums
   patchBench: (patch: Partial<Controls>) => void
 }) {
   const hue = board.bKeyHueDeg
@@ -160,13 +172,19 @@ export function KeyWheel({
     patchBench(board.bKey === 0 ? { ...patch, bKey: 1 } : patch)
 
   const advance = useEffectEvent((seconds: number) => {
-    const { lap, at } = SPINS[spin]!
+    const { lap = 1, at } = SPINS[spin]!
     turns.current += (Math.min(seconds, LONGEST_FRAME_S) * speed) / lap
     turn(at(turns.current, home))
   })
+  const kicked = useEffectEvent(() => {
+    turns.current += KICK_TURN
+    turn(SPINS[spin]!.at(turns.current, home))
+  })
+  const hearKicks = useEffectEvent(() => onKick(kicked))
   useEffect(() => {
     if (spin === STILL) return undefined
     turns.current = 0
+    if (spin === ON_KICK) return hearKicks()
     let last = performance.now()
     let frame = requestAnimationFrame(function step() {
       const now = performance.now()
@@ -212,6 +230,8 @@ export function KeyWheel({
     const keepsWidth = index !== STILL && !movesWidth
     patchBench(keepsWidth ? { ...rest, bKeyAcceptDeg: width } : rest)
     onSpin(index)
+    if (index === ON_KICK && drums.playing === null)
+      drums.toggleTrack(soundToPlay(drums))
   }
   const backing = home.hue + board.bHueDeg
   const atHome =
@@ -289,7 +309,12 @@ export function KeyWheel({
           }}
         />
       </label>
-      {spin !== STILL && (
+      {(spin === ON_KICK || drums.playing !== null) && (
+        <div className={styles.row}>
+          <PlayKey drums={drums} />
+        </div>
+      )}
+      {SPINS[spin]!.lap !== undefined && spin !== STILL && (
         <label className={styles.fader}>
           Speed
           <Range
