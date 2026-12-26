@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 import { copyOr } from '../core/gpu/copyOr'
 import { PICTURE_FAILED, useNotice } from './notice'
+import { refused, useReport } from './report'
 import guide from './tvGuide.json'
 
 import type { Engine } from '../core/gpu/pipeline'
 import type { Cutter } from './cutout'
+import type { Report } from './report'
 import type { Picture } from './useLabEngine'
 
 const AV1 =
@@ -108,25 +110,33 @@ export function useSecondPicture(
 const TV_STATIC = 1
 
 // A still on B, or static when the GPU will not take it. Says whether it took.
-const stillOnB = (engine: Engine, still: OffscreenCanvas | ImageBitmap) =>
-  copyOr(
+const stillOnB = (
+  engine: Engine,
+  still: OffscreenCanvas | ImageBitmap,
+  report: Report,
+) => {
+  const failed = copyOr(
     () => engine.setImageSourceB(still),
     () => engine.setNoiseSourceB(TV_STATIC),
-  ) === null
+  )
+  if (failed !== null) report('gpu', refused(failed), false)
+  return failed === null
+}
 
 // The reader's own picture on the engine's B input.
 export function usePictureOnB(engine: Engine, picture: Picture) {
   const notice = useNotice()
+  const report = useReport()
 
   useEffect(() => {
     if (picture.kind === 'video') engine.setVideoSourceB(picture.el)
-    else if (!stillOnB(engine, picture.bitmap)) notice(PICTURE_FAILED)
+    else if (!stillOnB(engine, picture.bitmap, report)) notice(PICTURE_FAILED)
     engine.setSourceBEnabled(true)
     return () => {
       engine.setSourceBEnabled(false)
       engine.setVideoSourceB(null)
     }
-  }, [engine, picture, notice])
+  }, [engine, picture, notice, report])
 }
 
 // A still on the engine's A input, for a story set somewhere other than a
@@ -168,6 +178,7 @@ export function useForeground(
 ) {
   const [video] = useState(tvVideo)
   const notice = useNotice()
+  const report = useReport()
 
   useEffect(() => {
     let live = true
@@ -179,7 +190,7 @@ export function useForeground(
       void cutter(
         video,
         canvas => {
-          if (live) stillOnB(engine, canvas)
+          if (live) stillOnB(engine, canvas, report)
         },
         whole,
       ).then(halt => {

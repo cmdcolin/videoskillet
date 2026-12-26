@@ -1,11 +1,12 @@
 ---
-import SiteBar from 'skillet-shared/components/SiteBar.astro'
 import base from 'skillet-shared/base.css?raw'
-import designTokens from 'skillet-shared/tokens.css?raw'
+import SiteBar from 'skillet-shared/components/SiteBar.astro'
 import site from 'skillet-shared/site.css?raw'
-import Island from '../../../src/lab/main.tsx'
-import tokens from '../../styles/tokens.css?raw'
+import designTokens from 'skillet-shared/tokens.css?raw'
+
+import Island from '../../../src/labIsland.tsx'
 import { SITE } from '../../lib/site'
+import tokens from '../../styles/tokens.css?raw'
 
 // The bar's app button opens an empty board, so the lab leaves that job to the
 // link over the TV, which carries the experiment along. On a phone the button's
@@ -80,7 +81,10 @@ const skip = `
     <a
       class="skip"
       href="#experiment"
-      onclick="event.preventDefault(); document.getElementById('experiment')?.focus()"
+      onclick="
+        event.preventDefault()
+        document.getElementById('experiment')?.focus()
+      "
     >
       Skip to the content
     </a>

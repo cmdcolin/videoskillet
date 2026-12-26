@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 
 import { copyOr } from '../core/gpu/copyOr'
 import { carryOver, superviseEngine } from '../core/gpu/engineSupervisor'
+import { refused, useReport } from './report'
 import { watchPicture } from './watch'
 
 import type { EngineFatal, GpuFault } from '../core/gpu/engineSupervisor'
 import type { Engine } from '../core/gpu/pipeline'
+import type { Report } from './report'
 import type { RefObject } from 'react'
 
 export type Picture =
@@ -16,14 +18,19 @@ const TV_STATIC = 1
 
 // A set with nothing tuned in shows static. The first clip takes a second or
 // two to arrive, and the static gives a feedback loop something to grow from.
-export const show = (engine: Engine, picture: Picture | null) => {
+export const show = (
+  engine: Engine,
+  picture: Picture | null,
+  report: Report = () => {},
+) => {
   if (picture?.kind === 'image') {
     engine.setVideoSource(null)
     const { bitmap } = picture
-    copyOr(
+    const failed = copyOr(
       () => engine.setImageSource(bitmap, bitmap.width / bitmap.height),
       () => engine.setNoiseSource(TV_STATIC),
     )
+    if (failed !== null) report('gpu', refused(failed), false)
   } else if (picture?.kind === 'video') {
     engine.setVideoSource(picture.el)
   } else engine.setNoiseSource(TV_STATIC)
@@ -54,6 +61,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const engineRef = useRef<Engine | null>(null)
   const pictureRef = useRef<Picture | null>(null)
   const leastWidth = useRef(0)
+  const report = useReport()
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -65,14 +73,16 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
     const stop = superviseEngine(canvas, {
       adopt: (created, dead) => {
         handOver(created, dead)
-        show(created, pictureRef.current)
+        show(created, pictureRef.current, report)
         created.settleFreeze()
         engineRef.current = created
         window.vf = created
+        created.onGpuError = m => report('gpu', m, false)
         setEngine(created)
       },
       onRebuilding: setRebuilding,
       onFatal: setFatal,
+      report,
     })
     return () => {
       ro.disconnect()
@@ -80,14 +90,14 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
       if (window.vf === engineRef.current) window.vf = undefined
       engineRef.current = null
     }
-  }, [canvasRef])
+  }, [canvasRef, report])
 
   const showPicture = (picture: Picture) => {
     pictureRef.current = picture
     watchPicture(picture.kind === 'image' ? picture.bitmap : picture.el)
     if (engineRef.current !== null) {
       engineRef.current.retakeFreeze()
-      show(engineRef.current, picture)
+      show(engineRef.current, picture, report)
     }
   }
 
