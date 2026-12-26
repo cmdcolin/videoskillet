@@ -106,10 +106,13 @@ export class RingClock {
   // The ring slot holding the picture at `target` ms: the latest frame recorded
   // at or before it, or the oldest one left.
   at(target: number): number {
+    // A take's clock steps in exact frames, so a target often lands on a stamp
+    // and rounding puts it either side.
+    const until = target + 1e-3
     let best = (this.head + RING_FRAMES - this.count) % RING_FRAMES
     for (let n = 0; n < this.count; n++) {
       const at = (this.head + RING_FRAMES - this.count + n) % RING_FRAMES
-      if (this.stamps[at]! > target) break
+      if (this.stamps[at]! > until) break
       best = at
     }
     return best

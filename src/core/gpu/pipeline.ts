@@ -3805,17 +3805,26 @@ export class Engine implements EngineApi {
       this.subject.step(enc, src())
       const key = this.subject.buf
       shown =
-        this.burst.step(enc, src(), key, this.ring, now, this.frame, {
-          loop: c.burstLoop,
-          frames: c.burstFrames,
-          reach: c.burstReach,
-          turnDeg: c.burstTurnDeg,
-          hueHz: c.burstHueHz,
-          lifeS: c.burstLifeS,
-          key: c.burstKey,
-          grain: c.burstGrain,
-          detail: c.burstDetail,
-        }) ?? shown
+        this.burst.step(
+          enc,
+          src(),
+          key,
+          this.ring,
+          now,
+          this.frame,
+          this.sources.srcAspect,
+          {
+            loop: c.burstLoop,
+            frames: c.burstFrames,
+            reach: c.burstReach,
+            turnDeg: c.burstTurnDeg,
+            hueHz: c.burstHueHz,
+            lifeS: c.burstLifeS,
+            key: c.burstKey,
+            grain: c.burstGrain,
+            detail: c.burstDetail,
+          },
+        ) ?? shown
     }
     return shown
   }

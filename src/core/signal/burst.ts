@@ -44,18 +44,30 @@ export class BurstLoop {
   private at: number | null = null
   // The fader on each lap of the clock, by lap number.
   private fader = new Map<number, number>()
+  // The oscillator's phase in turns, now and as each of those laps left. Turning
+  // its rate changes the outlines to come and not the ones in flight.
+  private phase = 0
+  private hues = new Map<number, number>()
 
   // Notes the fader for every lap since the last call. `now` is in ms.
-  step(now: number, loop: number): void {
+  step(now: number, loop: number, hueHz: number): void {
     const lap = Math.floor((now / 1000) * LAP_HZ + 1e-6)
     // A clock that ran backwards is a take restarting.
-    if (this.at !== null && lap < this.at) this.fader.clear()
-    const from =
-      this.at === null || lap < this.at
-        ? lap
-        : Math.max(this.at + 1, lap - LAP_HZ)
+    if (this.at !== null && lap < this.at) {
+      this.fader.clear()
+      this.hues.clear()
+      this.at = null
+    }
+    const from = this.at === null ? lap : Math.max(this.at + 1, lap - LAP_HZ)
+    const start = this.at === null ? (lap * hueHz) / LAP_HZ : this.phase
+    const since = this.at ?? lap
+    const hueAt = (n: number) => (start + ((n - since) * hueHz) / LAP_HZ) % 1
     if (loop > SHUT)
-      for (let n = from; n <= lap; n++) this.fader.set(n, Math.min(loop, 1))
+      for (let n = from; n <= lap; n++) {
+        this.fader.set(n, Math.min(loop, 1))
+        this.hues.set(n, hueAt(n))
+      }
+    this.phase = hueAt(lap)
     this.at = lap
   }
 
@@ -68,6 +80,7 @@ export class BurstLoop {
       const ageS = Math.max(0, now / 1000 - left)
       if (ageS > k.lifeS) {
         this.fader.delete(n)
+        this.hues.delete(n)
         continue
       }
       if (n % every !== 0 || out.length === MAX_LAPS) continue
@@ -81,7 +94,7 @@ export class BurstLoop {
         ageS,
         zoom: 1 + grown,
         turn: (k.turnDeg * Math.PI * grown) / 180,
-        hue: (((left * k.hueHz) % 1) + 1) % 1,
+        hue: (this.hues.get(n)! + 1) % 1,
         worn: 1.15 * gone - 0.12 + 0.5 * (1 - this.fader.get(n)!),
         last: !this.fader.has(behind),
       })

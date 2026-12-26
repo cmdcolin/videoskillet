@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { BurstLoop, LAP_HZ, MAX_LAPS } from './burst'
 
-import type { BurstKnobs } from './burst'
+import type { BurstKnobs, Lap } from './burst'
 
 const KNOBS: BurstKnobs = {
   loop: 0,
@@ -21,7 +21,7 @@ const run = (
   knobs: Partial<BurstKnobs> = {},
   from = 0,
 ) => {
-  faders.forEach((f, i) => loop.step(from + i * FRAME, f))
+  faders.forEach((f, i) => loop.step(from + i * FRAME, f, KNOBS.hueHz))
   return loop.laps(from + (faders.length - 1) * FRAME, { ...KNOBS, ...knobs })
 }
 
@@ -70,8 +70,24 @@ describe('BurstLoop', () => {
 
   it('throws the same outlines at half the frame rate', () => {
     const slow = new BurstLoop()
-    for (let i = 0; i <= 10; i += 2) slow.step(i * FRAME, 1)
-    expect(slow.laps(10 * FRAME, KNOBS)).toEqual(run(new BurstLoop(), open(11)))
+    for (let i = 0; i <= 10; i += 2) slow.step(i * FRAME, 1, KNOBS.hueHz)
+    const rounded = (laps: Lap[]) =>
+      laps.map(l => ({ ...l, hue: Math.round(l.hue * 1e6) }))
+    expect(rounded(slow.laps(10 * FRAME, KNOBS))).toEqual(
+      rounded(run(new BurstLoop(), open(11))),
+    )
+  })
+
+  it('keeps the hue of an outline in flight when the oscillator is turned', () => {
+    const loop = new BurstLoop()
+    // Minutes in, a small change of rate is many turns of a clock-based phase.
+    const at = 300_000
+    loop.step(at, 1, 5)
+    const [before] = loop.laps(at, KNOBS)
+    loop.step(at + FRAME, 1, 5.1)
+    const [next, after] = loop.laps(at + FRAME, { ...KNOBS, hueHz: 5.1 })
+    expect(after!.hue).toBeCloseTo(before!.hue)
+    expect((next!.hue - after!.hue + 1) % 1).toBeCloseTo(5.1 / LAP_HZ)
   })
 
   it('gives a fader part way open a worn outline', () => {

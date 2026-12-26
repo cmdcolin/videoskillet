@@ -56,6 +56,18 @@ describe('RingClock', () => {
     expect(played.toSorted((a, b) => b - a)).toEqual(played)
   })
 
+  it('steps evenly through a stretch on a clock of exact frames', () => {
+    const clock = new RingClock()
+    const at = (f: number) => (f * 1000) / 60
+    const frameIn = new Map<number, number>()
+    for (let f = 0; f <= 90; f++) {
+      const slot = clock.record(at(f))
+      if (slot !== null) frameIn.set(slot, f)
+    }
+    for (let f = 40; f <= 90; f++)
+      expect(frameIn.get(clock.at(at(90) - at(90 - f)))).toBe(f - (f % 2))
+  })
+
   it('repeats the stretch', () => {
     const clock = new RingClock()
     run(clock, 0, 1000)

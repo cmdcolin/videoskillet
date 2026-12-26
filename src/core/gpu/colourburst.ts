@@ -39,13 +39,14 @@ export class ColourBurst {
     ring: FrameRing,
     now: number,
     frame: number,
+    aspect: number,
     k: BurstDrive,
   ): GPUTextureView | null {
-    this.loop.step(now, k.loop)
+    this.loop.step(now, k.loop, k.hueHz)
     const laps = this.loop.laps(now, k)
     if (laps.length === 0) return null
     const { vals } = this.kit
-    vals.set([laps.length, k.key, k.grain, k.detail, frame % 65536])
+    vals.set([laps.length, k.key, k.grain, k.detail, frame % 65536, aspect])
     laps.forEach((lap, i) => {
       // Grain never reaches 2, so the live picture always shows inside the lap
       // the loop shut behind.

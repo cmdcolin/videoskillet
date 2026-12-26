@@ -10,7 +10,8 @@ struct Burst {
   grain: f32,
   detail: f32,
   frame: f32,
-  pad0: f32,
+  // width over height of the source picture, which `uv` spans
+  aspect: f32,
   pad1: f32,
   pad2: f32,
   // zoom, the grain it takes to show, hue in turns, ring layer
@@ -62,7 +63,7 @@ fn burst(@builtin(global_invocation_id) gid: vec3u) {
   }
   let size = vec2f(dims);
   let uv = (vec2f(gid.xy) + 0.5) / size;
-  let shape = vec2f(4.0 / 3.0, 1.0);
+  let shape = vec2f(B.aspect, 1.0);
   let live = textureSampleLevel(srcTex, samp, uv, 0.0).rgb;
   let grain = grainAt(gid.xy);
   let level = key.level + B.keyTrim;
