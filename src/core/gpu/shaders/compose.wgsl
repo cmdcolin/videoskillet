@@ -153,6 +153,28 @@ fn capture(suv: vec2f, sx: f32, xy: vec2u) -> vec3f {
   return vec3f(y / wy + grain) + c / wc + (n.x * I_DIR + n.y * Q_DIR) * P.capChromaNoise;
 }
 
+fn staticAt(xy: vec2u) -> vec3f {
+  return snowSource(
+    0u,
+    P.srcNoise,
+    xy,
+    noiseFrame(P.srcFrame, P.srcNoiseHold),
+    P.srcNoiseGrain,
+    P.srcNoiseLine,
+    P.srcNoiseLevel,
+  );
+}
+
+// One tap of the filter below, `d` radii from the pixel. With static on the slot
+// it taps the static, because the texture still holds the clip that was there.
+fn colorTap(suv: vec2f, xy: vec2f, d: vec2f, step: vec2f) -> f32 {
+  if (P.srcNoise < 0.5) {
+    return luma(pick(suv + d * step));
+  }
+  let at = clamp(xy + d * P.synthColorSoft, vec2f(0.0), vec2f(f32(ACTIVE_W - 1u), f32(ACTIVE_H - 1u)));
+  return staticAt(vec2u(at)).r;
+}
+
 // The colorizer's own input filter — the lowpass a colorizer box has ahead of
 // its slicers, and the control that decides how large the colour fields are.
 // A slicer handed a sharp picture finds a threshold crossing on every piece of
@@ -165,7 +187,7 @@ fn capture(suv: vec2f, sx: f32, xy: vec2u) -> vec3f {
 // because a filter needs neighbours and `src` is one pixel's worth of work. So
 // it sees the picture the deck is showing, ahead of the capture band and the
 // generators — which is where a box patched to the deck's output would sit.
-fn colorInput(suv: vec2f, sharp: f32, step: vec2f) -> f32 {
+fn colorInput(suv: vec2f, xy: vec2f, sharp: f32, step: vec2f) -> f32 {
   if (P.synthColorSoft <= 0.0) {
     return sharp;
   }
@@ -173,8 +195,8 @@ fn colorInput(suv: vec2f, sharp: f32, step: vec2f) -> f32 {
   for (var i = 0u; i < 6u; i = i + 1u) {
     let a = f32(i) * PI / 3.0;
     let d = vec2f(cos(a), sin(a));
-    acc = acc + luma(pick(suv + d * step * 0.5)) * (0.5 / 6.0);
-    acc = acc + luma(pick(suv + d * step)) * (0.3 / 6.0);
+    acc = acc + colorTap(suv, xy, d * 0.5, step) * (0.5 / 6.0);
+    acc = acc + colorTap(suv, xy, d, step) * (0.3 / 6.0);
   }
   return acc;
 }
@@ -340,15 +362,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     // srcFrame rather than frame: a paused A deck holds its picture, and the
     // crawl was on the tape — composeB freezes the same way by skipping, but
     // this pass must keep running for the feedback camera below.
-    src = snowSource(
-      0u,
-      P.srcNoise,
-      gid.xy,
-      noiseFrame(P.srcFrame, P.srcNoiseHold),
-      P.srcNoiseGrain,
-      P.srcNoiseLine,
-      P.srcNoiseLevel,
-    );
+    src = staticAt(gid.xy);
   }
   // The synth patched *over* the picture rather than instead of it, which is
   // the arrangement the frequency-modulation input needs: something has to be
@@ -364,7 +378,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // so which picture the *frequency* input is patched to does not move it.
   var colorPic = 0.0;
   if (synthOn && P.synthColorSrc > 0.5) {
-    colorPic = colorInput(suv, luma(src), sxy * P.synthColorSoft);
+    colorPic = luma(src);
+    // Either side of a slice the raster is black, not the clip's edge.
+    if (P.srcNoise > 0.5 || !outside) {
+      colorPic = colorInput(suv, vec2f(gid.xy), colorPic, sxy * P.synthColorSoft);
+    }
   }
   if (synthOn && P.synthFmSrc < 0.5) {
     src = mix(
