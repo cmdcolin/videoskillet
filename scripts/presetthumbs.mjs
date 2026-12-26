@@ -127,6 +127,17 @@ const orbitingCutout = () => {
   ])
 }
 
+// The same face circling on a green screen, for a chroma keyer.
+const orbitingOnGreen = () => {
+  const face = disc('on-green.png', 240, [])
+  return ffmpeg('green.mp4', [
+    ...['-f', 'lavfi', '-i', 'color=0x00bf00:s=754x480:r=60'],
+    ...['-loop', '1', '-i', face, '-filter_complex'],
+    "[0][1]overlay=x='257+250*sin(2*PI*t*0.45)':y='120+100*cos(2*PI*t*0.45)'",
+    ...['-t', '4', '-pix_fmt', 'yuv420p'],
+  ])
+}
+
 const faceOnGreen = () =>
   magick('face-on-green.png', [
     ...['-size', '754x480', 'xc:#00bf00'],
@@ -176,6 +187,7 @@ const RECIPES = {
   // These key a colour out of B, which needs to have it.
   greenScreen: { at: '1', b: greenSky },
   keyIntoTheLoop: { at: '1.5', b: faceOnGreen },
+  rainbowGhosts: { at: '2.6', b: orbitingOnGreen },
   matteFlood: { at: '0.5', b: () => SOURCE },
   // The bands are hard to see over a picture this bright.
   leakingFader: { at: '0.5', a: darkened(60) },
