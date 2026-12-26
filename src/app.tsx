@@ -81,7 +81,7 @@ import {
   toEngineSlots,
 } from './ui/modSlots'
 import { ModSlotsContext } from './ui/ModSlotsContext'
-import { parseMorph } from './ui/morph'
+import { morphTo, parseMorph } from './ui/morph'
 import { paletteActions } from './ui/paletteActions'
 import { panelChain } from './ui/panelChain'
 import { PanelResizer } from './ui/PanelResizer'
@@ -1854,8 +1854,12 @@ export function App() {
     error: eng.error,
     getControls: controlStore.get,
     boardOf,
-    apply: text => applyBoard(text, writeControls),
+    apply: (text, seconds = 0) =>
+      applyBoard(text, next =>
+        seconds > 0 ? startGlide(morphTo(next, seconds)) : writeControls(next),
+      ),
     writeControls,
+    settleSources: eng.settleSources,
     bank: snapshotBayForUndo,
     canUndo: mix.canUndo,
     undo: mix.undo,

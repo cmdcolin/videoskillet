@@ -145,7 +145,19 @@ const TOOLS = [
       'Land a whole board in one undoable step, from a link, a bare query or a board text. Returns the problems: what it did not know, and the nearest valid choice.',
     inputSchema: {
       type: 'object',
-      properties: { link: { type: 'string' } },
+      properties: {
+        link: { type: 'string' },
+        arrive: {
+          type: 'string',
+          enum: ['morph', 'tracking', 'roll', 'collapse', 'shuttle', 'dub'],
+          description:
+            'How the board arrives, a cut when left out. morph slides the controls there; the rest are faults that break the picture and hide the cut.',
+        },
+        seconds: {
+          type: 'number',
+          description: 'How long a morph takes, default 1.',
+        },
+      },
       required: ['link'],
     },
     run: async args => [

@@ -79,6 +79,21 @@ board's verbs under the same names, such as `videoskillet_find` and
 
   It takes a link, a bare query or a whole board text. Every control the link
   does not name goes back to stock, and a link with no `mod=` stops all motion.
+
+  `arrive(link, how)` lands the same board with a transition, and resolves once
+  it is up:
+
+  ```js
+  await vfBoard.arrive('#preset=wornTape', 'morph', 4)
+  await vfBoard.arrive('#preset=vhs&vurl=https://…', 'roll')
+  ```
+
+  A morph slides the controls over the seconds given, 1 by default. `tracking`,
+  `roll`, `collapse`, `shuttle` and `dub` are faults: the picture breaks, the
+  board changes while it is broken, and it heals into the new one. A clip in the
+  link gets up to ten seconds to load before the picture heals. For a sequence
+  saved as a video, use [a scenes file](CLI.md#scenes).
+
   `demos()` lists the gallery's boards with a link each.
 
 - **The lab.** On a lab page, `window.vfLab` has the same `find`, `state`,

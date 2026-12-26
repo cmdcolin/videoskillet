@@ -62,6 +62,7 @@ const app = (over: Partial<BoardDesk> = {}) => {
       setSlots(routingsToSlots([]))
       return { unknown: [], damaged: false }
     },
+    settleSources: () => Promise.resolve(),
     writeControls: engine.applyControls,
     bank: () => {
       const was = engine.getControls()
@@ -170,5 +171,61 @@ describe('the board for a script', () => {
     const { board } = app()
     // @ts-expect-error -- a script can pass anything
     expect(() => board.sound('mic')).toThrow('A person picks')
+  })
+
+  it('cuts to a board when its fault breaks, and heals once the clip loads', async () => {
+    const heal = vi.fn()
+    const apply = vi.fn(() => ({ unknown: [], damaged: false }))
+    let loaded = () => {}
+    const settleSources = () =>
+      new Promise<void>(resolve => {
+        loaded = resolve
+      })
+    const { engine, board } = app({ apply, settleSources })
+    engine.startFault.mockReturnValue(heal)
+    const arrived = board.arrive('#preset=vhs', 'roll')
+    expect(apply).not.toHaveBeenCalled()
+    engine.startFault.mock.calls[0]![0].onCut()
+    expect(apply).toHaveBeenCalledWith('#preset=vhs')
+    await Promise.resolve()
+    expect(heal).not.toHaveBeenCalled()
+    loaded()
+    expect(await arrived).toMatchObject({ problems: [] })
+    expect(heal).toHaveBeenCalledOnce()
+    expect(apply).toHaveBeenCalledOnce()
+  })
+
+  it('heals at once and says so when the clip cannot load', async () => {
+    const heal = vi.fn()
+    const { engine, board } = app({
+      error: 'video error: 404',
+      settleSources: () => new Promise(() => {}),
+    })
+    engine.startFault.mockReturnValue(heal)
+    const arrived = board.arrive('#preset=vhs', 'roll')
+    engine.startFault.mock.calls[0]![0].onCut()
+    expect((await arrived).problems).toContain('video error: 404')
+    expect(heal).toHaveBeenCalledOnce()
+  })
+
+  it('lands a board still waiting for its cut before the next write', async () => {
+    const apply = vi.fn(() => ({ unknown: [], damaged: false }))
+    const { engine, board } = app({ apply })
+    const arrived = board.arrive('#preset=vhs', 'roll')
+    board.set({ noiseIre: 6 })
+    expect(apply).toHaveBeenCalledOnce()
+    engine.startFault.mock.calls[0]![0].onCut()
+    await arrived
+    expect(apply).toHaveBeenCalledOnce()
+    expect(board.state().controls).toEqual({ noiseIre: 6 })
+  })
+
+  it('morphs over the seconds asked, and names the arrivals it takes', async () => {
+    const apply = vi.fn(() => ({ unknown: [], damaged: false }))
+    const { board } = app({ apply })
+    await board.arrive('#preset=vhs', 'morph', 4)
+    expect(apply).toHaveBeenCalledWith('#preset=vhs', 4)
+    await expect(board.arrive('#', 'wipe')).rejects.toThrow('"collapse"')
+    await expect(board.arrive('#', 'morph', -1)).rejects.toThrow('seconds')
   })
 })

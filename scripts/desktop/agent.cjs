@@ -5,8 +5,8 @@
 //
 //   POST /call  {"verb": "...", "args": {...}}  ->  {"ok": true, "result": ...}
 //
-// Verbs: help, read, state, find {words, limit}, apply {link}, set {controls},
-// route {routings}, undo, measure {seconds}, controls, demos, snapshot {width},
+// Verbs: help, read, state, find {words, limit}, apply {link, arrive, seconds},
+// set {controls}, route {routings}, undo, measure {seconds}, controls, demos, snapshot {width},
 // run {code}. `run` evaluates JavaScript in the app's page, which
 // reaches all of window.vf, window.vfBoard and window.vfLab.
 
@@ -46,7 +46,15 @@ const verbs = ({ page, snapshot }) => {
     read: () => board('read'),
     state: () => board('state'),
     find: ({ words, limit }) => board('find', String(words ?? ''), limit),
-    apply: ({ link }) => board('apply', String(link)),
+    apply: ({ link, arrive, seconds }) =>
+      arrive === undefined
+        ? board('apply', String(link))
+        : board(
+            'arrive',
+            String(link),
+            arrive,
+            ...(seconds === undefined ? [] : [seconds]),
+          ),
     // A page from before the board's own `set` still takes controls.
     set: async ({ controls }) =>
       (await page(`typeof window.vfBoard?.set === 'function'`)) ||

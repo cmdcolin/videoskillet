@@ -21,12 +21,20 @@ describe('the desktop app for an agent', () => {
       vfBoard: {
         find: (...args) => (seen.push(args), { controls: [] }),
         apply: (...args) => (seen.push(args), {}),
+        arrive: (...args) => (seen.push(args), {}),
       },
     })
     const hostile = '"); window.pwned = 1; ("\u2028`${1}`'
     await table.find({ words: hostile, limit: 3 })
     await table.apply({ link: hostile })
-    expect(seen).toEqual([[hostile, 3], [hostile]])
+    await table.apply({ link: '#', arrive: 'morph', seconds: 4 })
+    await table.apply({ link: '#', arrive: 'roll' })
+    expect(seen).toEqual([
+      [hostile, 3],
+      [hostile],
+      ['#', 'morph', 4],
+      ['#', 'roll'],
+    ])
   })
 
   it('passes on the message of a verb that throws', async () => {

@@ -94,6 +94,11 @@ export interface BoardApi {
   state: () => BoardState
   measure: (seconds?: number) => Promise<PictureReading>
   apply: (text: string) => BoardApplied & { problems: string[] }
+  arrive: (
+    text: string,
+    how: string,
+    seconds?: number,
+  ) => Promise<BoardApplied & { problems: string[] }>
   set: (patch: Readonly<Record<string, number | string>>) => ControlWrite & {
     problems: string[]
   }

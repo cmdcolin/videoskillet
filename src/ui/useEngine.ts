@@ -2330,6 +2330,8 @@ export function useEngine(args: { rand: Rand }) {
     rollAgain,
     // The apply a link gets, for a board that arrives after boot.
     showSession,
+    // Resolves once neither deck is still fetching a source.
+    settleSources,
     // Whether there is a pool to roll out of at all, which is not the same as
     // there being a pick up: a file taken off the shelf came out of a list, and a
     // list is not a pool. The palette row says so rather than going quiet, since

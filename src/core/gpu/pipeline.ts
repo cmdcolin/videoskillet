@@ -2251,6 +2251,11 @@ export class Engine implements EngineApi {
     return this.sources.bEnabled
   }
 
+  // Whether a clip put on a slot has yet to show its first frame.
+  get sourcePending(): boolean {
+    return this.sources.pending
+  }
+
   // Starts keeping slot A's last two seconds of picture (framering.ts), which
   // takes about 80 MB on the GPU until the engine is destroyed.
   armRewind(): void {
