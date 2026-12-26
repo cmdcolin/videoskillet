@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import styles from './PlotHandle.module.css'
 import { pointerIn } from './svgPointer'
 
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, PointerEvent } from 'react'
 
 export type HandleAxis = 'x' | 'y' | 'xy' | 'turn'
 
@@ -45,6 +45,24 @@ const chevron = (x: number, y: number, angle: number) => (
 )
 
 const ANGLES = { x: [0, 180], y: [90, 270], xy: [0, 90, 180, 270], turn: [] }
+
+// Where two handles' touch areas overlap, the press goes to the nearer knob and
+// not to the one drawn last.
+const nearestTo = (e: PointerEvent<SVGCircleElement>) => {
+  const away = (el: Element) => {
+    const r = el.getBoundingClientRect()
+    return Math.hypot(
+      e.clientX - r.left - r.width / 2,
+      e.clientY - r.top - r.height / 2,
+    )
+  }
+  const own = e.currentTarget
+  const all = own.ownerSVGElement?.querySelectorAll('[data-knob]') ?? []
+  return [...all].reduce<Element>(
+    (best, el) => (away(el) < away(best) ? el : best),
+    own,
+  )
+}
 
 // A point on a plot that the pointer drags. A press alone changes nothing,
 // because a handle pinned at a plot's edge stands for a value beyond it.
@@ -112,6 +130,7 @@ export function PlotHandle({
         cy={y}
         r={REACH}
         className={styles.hit}
+        data-knob
         role="slider"
         tabIndex={0}
         aria-label={label}
@@ -120,6 +139,13 @@ export function PlotHandle({
         aria-valuemin={range.min}
         aria-valuemax={range.max}
         onPointerDown={e => {
+          const nearest = nearestTo(e)
+          if (nearest !== e.currentTarget) {
+            nearest.dispatchEvent(
+              new window.PointerEvent('pointerdown', e.nativeEvent),
+            )
+            return
+          }
           e.currentTarget.setPointerCapture(e.pointerId)
           press.current = {
             fromX: e.clientX,

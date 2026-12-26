@@ -37,6 +37,40 @@ function mount() {
   return { handle: screen.getByRole('slider', { name: 'peak' }), onMove }
 }
 
+describe('two handles whose touch areas overlap', () => {
+  test('a press on one goes to the nearer knob', () => {
+    const grabbed: string[] = []
+    render(
+      <svg>
+        {[50, 70].map(x => (
+          <PlotHandle
+            key={x}
+            x={x}
+            y={50}
+            label={`at ${x}`}
+            reading="1"
+            value={1}
+            range={{ min: 0, max: 2 }}
+            onGrab={() => grabbed.push(`at ${x}`)}
+            onMove={() => {}}
+            onNudge={() => {}}
+          />
+        ))}
+      </svg>,
+    )
+    const [left, right] = [50, 70].map(x => {
+      const el = screen.getByRole('slider', { name: `at ${x}` })
+      el.getBoundingClientRect = () =>
+        DOMRect.fromRect({ x: x - 22, y: 28, width: 44, height: 44 })
+      return el
+    })
+    fireEvent.pointerDown(right!, { clientX: 56, clientY: 50 })
+    fireEvent.pointerDown(right!, { clientX: 64, clientY: 50 })
+    fireEvent.pointerDown(left!, { clientX: 48, clientY: 50 })
+    expect(grabbed).toEqual(['at 50', 'at 70', 'at 50'])
+  })
+})
+
 describe('a plot handle under the pointer', () => {
   test('moves nothing on a click, even one that jitters', () => {
     const { handle, onMove } = mount()
