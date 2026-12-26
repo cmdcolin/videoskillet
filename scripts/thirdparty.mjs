@@ -95,6 +95,11 @@ const use = (key, where, change) => {
   if (change) work.changes.add(change)
 }
 
+// The skeleton is on archive.org, so its entry is the one its demos use.
+const workOf = ({ title, href }) =>
+  fileName(href) ??
+  Object.values(REHOSTED).find(entry => entry?.[0].title === title)[0]
+
 for (const [where, raw] of documents) {
   const text = raw.replace(/%2F/gi, '/').replace(/%3A/gi, ':')
   for (const [url] of text.matchAll(
@@ -102,6 +107,11 @@ for (const [where, raw] of documents) {
   )) {
     const name = fileName(balanced(url.replace(/[.,;]$/, '')))
     if (name) use(name, where)
+  }
+  for (const [, file] of text.matchAll(/videoskillet\/lab\/([\w-]+)/g)) {
+    const clip = CLIPS.find(c => c.file === file)
+    if (clip) use(workOf(clip.credit), where)
+    if (NEBULA_FILE.startsWith(`${file}.`)) use(NEBULA_CREDIT, where)
   }
   for (const [, hosted] of text.matchAll(
     /videoskillet\/sources\/([\w.-]+\.\w+)/g,
@@ -150,11 +160,6 @@ use(
   'the lab’s TV set',
   'src/lab/tv-walnut.webp: cut out',
 )
-
-// The skeleton is on archive.org, so its entry is the one its demos use.
-const workOf = ({ title, href }) =>
-  fileName(href) ??
-  Object.values(REHOSTED).find(entry => entry?.[0].title === title)[0]
 
 for (const { file, credit } of CLIPS)
   use(

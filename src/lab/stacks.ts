@@ -443,8 +443,8 @@ export const STACKS: readonly Stack[] = [
     },
   },
   {
-    // The dish loses the bright end, so the dim nebula turns to static and the
-    // skater is the dark in it.
+    // The dish is tuned well to one side, so the nebula comes through as static
+    // and the skater is the dark in it.
     slug: 'static',
     name: 'Skater in static',
     dancer: dancerOf('skater'),

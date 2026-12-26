@@ -43,6 +43,9 @@
 //   posts  optional ids of blog posts (`site/posts/<id>.md`) about the mechanism
 //          the demo shows. They show as plain links under the card, so a
 //          reader can learn how keying, the scramble channel and the like work.
+//   kbps, secs
+//          optional bitrate cap and length for the clip, for a look that is
+//          mostly grain (`demoreel.mjs` has the usual ones).
 //   riffs  optional small mods on this demo's patch, each a name, a `says` and a
 //          query. They show as plain links under the card, with no recording or
 //          still of their own.
@@ -78,7 +81,7 @@ export const slug = name =>
 
 // Annotated because `JSON.parse` hands back `any`, and `landing-demos.test.ts`
 // imports this module: without a shape here, the tests over it are unchecked.
-/** @type {{ name: string, query: string, says: string, showcase: boolean, gallery: boolean, posts?: string[], riffs?: { name: string, query: string, says: string }[] }[]} */
+/** @type {{ name: string, query: string, says: string, showcase: boolean, gallery: boolean, posts?: string[], kbps?: number, secs?: number, riffs?: { name: string, query: string, says: string }[] }[]} */
 const listed = JSON.parse(readFileSync('demos.json', 'utf8'))
 
 const checkQuery = (name, query) => {

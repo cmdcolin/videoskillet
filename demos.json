@@ -14,6 +14,13 @@
     "query": "?p=A7.BGgTjAk1NCPEAQCQIACkBgBMAZwhAVwAkAEAHADMARCQAwDQAwDAWwAMAJADANgDAIABAkAA0AEAiAEAwIkBAJADJEAIBCKgnAEfBACgAwCcAQmQAw&mod=&vurl=https://upload.wikimedia.org/wikipedia/commons/6/6b/Gillette_Super-Speed_TV_commercial_with_Pee_Wee_Reese_circa_1956.webm&srcb=tv+static&speeda=0.39"
   },
   {
+    "name": "Torn skeleton",
+    "showcase": false,
+    "gallery": true,
+    "says": "A dancing skeleton keyed over black and played off a chewed tape. The deck's dropout compensator takes its bright bones for dropouts and patches them with lines from higher up the picture, and the timebase corrector pulls each line toward an edge it finds there, so it is built out of torn strips. Skeleton by Eva Vikström (CC BY 3.0).",
+    "query": "#set=demodMHz:0.45,chromaGain:2.8,killThresh:0,accLagLines:30,afpcLagLines:40,hHold:0.25,syncSlicer:1,hvSagUs:14,hvRing:0.6,abl:0.6,lumaMHz:2.6,misfireMode:1,misfireLevelIre:46,misfireNoiseIre:16,misfireWanderUs:3,relockPull:0.4,noiseIre:6,colorUnderMix:1,chromaNoiseIre:7,underJitterDeg:5,dropoutRate:10,dropoutLenUs:40,headSwitchNoise:1,headSwitchShiftUs:8,tbWowNs:2500,tbStickNs:4500,fbMix:0.72,fbZoom:1.02,fbRotateDeg:3,fbGain:1.12,fbFocus:0.3,fbVign:0.4,fbBlack:0.05,fbKnee:0.6,fbLag:0.5,fbComet:0.5,fbHalo:1.6,fbHaloPx:18,crtSat:1.3,crtBloom:0.5,crtHalation:0.4,bGain:1.7,bGenlock:1,bKey:1,bKeyHueDeg:252,bKeySpill:0.8,bKeyEdge:1,bKeyEdgeY:0.7,bKeyEdgeHueDeg:167,bKeyEdgeSat:0.6,bKeyFill:1,bKeyMatteY:0.03,bKeyMatteHueDeg:347,scanBloom:0.4&iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/lab/skeleton-green-screen.h264.mp4"
+  },
+  {
     "name": "I can't believe it's not analog butter",
     "showcase": false,
     "gallery": true,
@@ -26,6 +33,15 @@
     "gallery": true,
     "says": "A 32 kHz oscillator laid over the picture, with the deflection bent by a Lorenz attractor.",
     "query": "?p=je.CoDoBwEEAbAEAKwCAfABAKCZAgXgAw2IIwSIAyFYBrAKEjwGmAEEuB4ZVADsBgr4OiSMCQDEAQDgAgAkAUQEBAAQA9wCAMXBAgCJngIAlf4DAI3tAw&mod=bendUs:lorenz:0.390279:0.27759,hvRing:sine:0.037599:0.090209&srcb=synth&src=sweep"
+  },
+  {
+    "name": "Skater in static",
+    "showcase": false,
+    "gallery": true,
+    "says": "A figure skater keyed over a nebula and received off a satellite dish that is tuned well to one side of its channel. The nebula comes through as static, and she is the dark shape in it. Skater from Nina Pinzarrone's short program spins at the 2025 World Championships by FloweringDagwood (CC BY 4.0), nebula by NASA, ESA, CSA and STScI.",
+    "query": "#set=demodMHz:0.45,chromaGain:3,killThresh:0,hHold:0.25,syncSlicer:1,hvSagUs:14,hvRing:0.6,abl:0.6,lumaMHz:2.6,dishOn:1,dishOffMHz:3.6,dishSnow:0.3,noiseIre:3,agc:0.25,colorUnderMix:1,chromaNoiseIre:7,underJitterDeg:5,dropoutRate:8,dropoutLenUs:9,headSwitchNoise:0.8,headSwitchShiftUs:1.5,tbWowNs:500,tbStickNs:4500,fbMix:0.72,fbZoom:1.02,fbRotateDeg:3,fbGain:1.12,fbFocus:0.3,fbVign:0.4,fbBlack:0.05,fbKnee:0.6,fbLag:0.5,fbComet:0.5,fbHalo:1.6,fbHaloPx:18,crtSat:1.3,crtBloom:0.5,crtHalation:0.4,aGain:0.25,bGain:1.3,bGenlock:1,bKey:1,bKeyHueDeg:252,bKeySpill:0.8,bKeyEdge:1,bKeyEdgeY:0.7,bKeyEdgeHueDeg:167,bKeyEdgeSat:0.6,scanBloom:0.4&iurl=https://myloveydove.com/videoskillet/lab/cosmic-cliffs.jpg&vurlb=https://myloveydove.com/videoskillet/lab/skater-green-screen.h264.mp4",
+    "kbps": 3000,
+    "secs": 4.35
   },
   {
     "name": "Laser duck",

@@ -96,8 +96,11 @@ const CLIP = { w: 640, h: 512 }
 // The bitrate cap. Crf 33 alone let the noisiest clips reach 2.7 Mbit/s, which
 // is the whole of a 330 KB/s connection: on one, a hovered clip took the link
 // for eight seconds and the next card hovered stayed on its still.
-const MAXRATE = '700k'
-const BUFSIZE = '1400k'
+//
+// A demo can name its own cap and length (`kbps` and `secs` in demos.json).
+// `Skater in static` is grain from edge to edge. At 700 kbit/s it came out as
+// flat blocks, so it has the bits it needs and one turn of her spin.
+const KBPS = 700
 
 // 30 rather than the 24 this shipped at, now that a frame rate is a real
 // choice: with the capture stepped, `FPS` is what the clip *is* rather than
@@ -326,7 +329,7 @@ async function record(demo, tmpDir) {
 
     const canvas = await page.$('canvas')
     const box = await canvas.boundingBox()
-    const frames = SECS * FPS
+    const frames = Math.round((demo.secs ?? SECS) * FPS)
     for (let n = 0; n < frames; n++) {
       await page.evaluate(async k => {
         await window.__demoTicks(k)
@@ -397,13 +400,14 @@ for (const demo of wanted) {
       )
     }
     const mp4 = `${outDir}/${demo.file}.mp4`
+    const kbps = demo.kbps ?? KBPS
     // prettier-ignore
     execFileSync('ffmpeg', ['-y', '-v', 'error',
       '-framerate', String(FPS), '-start_number', '0',
       '-i', join(tmpDir, 'f%04d.jpg'), '-an',
       '-vf', `scale=${CLIP.w}:${CLIP.h}:flags=lanczos`,
       '-c:v', 'libx264', '-crf', '33', '-preset', 'veryslow',
-      '-maxrate', MAXRATE, '-bufsize', BUFSIZE,
+      '-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`,
       '-profile:v', 'main', '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart', mp4])
     // The still is the frame ffmpeg judges most representative of the whole
