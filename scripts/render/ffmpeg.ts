@@ -154,7 +154,7 @@ export async function ffmpegDecode(
   w: number,
   h: number,
   fps: number,
-  { still = isStill(path), loop = false } = {},
+  { still = isStill(path), loop = false, start = 0 } = {},
 ): Promise<Source> {
   const cmd = new Deno.Command('ffmpeg', {
     args: [
@@ -164,6 +164,7 @@ export async function ffmpegDecode(
         ? ['-loop', '1']
         : [
             ...(loop ? ['-stream_loop', '-1'] : []),
+            ...(start > 0 ? ['-ss', String(start)] : []),
             ...(await decoderFor(path)),
           ]),
       '-i',

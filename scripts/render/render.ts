@@ -4,6 +4,7 @@
 //   pnpm render in.mp4 out.mov --preset=wornTape --seconds=10
 //   pnpm render in.mp4 out.mov --set=noiseIre:9,hHold:0.2 --codec=prores
 //   pnpm render --pattern=bars out.mov --seconds=5
+//   pnpm render out.mov --scenes=scenes.json
 //
 // **Why this exists when the app already writes an MP4.** The tray's ⎙ render
 // is one take at a time, in a tab, in whichever browser you are sitting in —
@@ -36,6 +37,7 @@ import {
   rawSource,
 } from './ffmpeg.ts'
 import { pattern } from './pattern.ts'
+import { planScenes } from './scenes.ts'
 
 // From the source rather than from the bundle: a bundle is JavaScript, so the
 // types do not survive it, and `controls.ts` is plain TypeScript that Deno
@@ -43,6 +45,7 @@ import { pattern } from './pattern.ts'
 // crosses here, and `verbatimModuleSyntax` keeps it from becoming an import.
 import type { Controls } from '../../src/core/controls.ts'
 import type { AudioMode } from './audio.ts'
+import type { Scene } from './scenes.ts'
 
 // `videoskillet render in.mp4 out.mov` and `videoskillet in.mp4 out.mov` are
 // the same command: rendering is what this program does unless another
@@ -83,7 +86,13 @@ if (has('help') || positional.length === 0) {
                                 alpha reaches the keyer. A link's own iurl,
                                 vurl, iurlb and vurlb are fetched when no
                                 file is given for that deck
+  --scenes=<path>               a JSON list of scenes, rendered as one take
   --quiet                       no progress line
+
+A scene is {"seconds": 4} or {"beats": 8} with any of clip, start, b, look,
+preset, set, mod, arrive and over. Whatever a scene leaves out carries on from
+the scene before it. arrive is cut, morph, tracking, roll, collapse, shuttle or
+dub. docs/CLI.md has an example.
 
 --look takes the link whole and reads it with the app's own parser, so the
 board, the modulation bay, the source mode, the caption and the seed all arrive
@@ -114,17 +123,20 @@ const {
   ACTIVE_HEIGHT,
   ACTIVE_WIDTH,
   AudioState,
+  cutFrameOf,
   DEFAULT_CONTROLS,
   dcState,
   detect,
   Engine,
   LINES,
+  morphTo,
   parseSessionParams,
   TAP_STRIDE,
   PRESET_BY_NAME,
   presetControls,
   smpteBarsPixels,
   sweepPixels,
+  transitionOf,
 } = await import('./build/engine.js')
 
 // Everything a link says, read by the app's own parser.
@@ -136,8 +148,14 @@ const {
 // — the same `mod=`, `src=`, `seed=` and caption. A link whose motion lives in
 // the bay used to render at its resting frame, which is the same shape of bug
 // silence was.
-function session() {
-  const linked = flag('look') ?? ''
+interface Asked {
+  look?: string
+  preset?: string
+  set?: string
+  mod?: string
+}
+
+function session({ look: linked = '', preset, set, mod }: Asked) {
   // Either sigil and either half, the way the app takes them: it writes the
   // hash and reads both, so a link copied from anywhere works whole. A bare
   // packed payload with no `p=` in front of it is spelled out into one.
@@ -145,14 +163,17 @@ function session() {
     ...[linked.indexOf('?'), linked.indexOf('#')].filter(i => i !== -1),
     linked.length,
   )
-  const search =
+  const board =
     linked === ''
       ? ''
       : at === linked.length
         ? `?p=${linked}`
         : `?${linked.slice(at + 1)}`
 
-  const preset = flag('preset')
+  // Ahead of the link, because the parser takes the first of two.
+  const search =
+    mod === undefined ? board : `?mod=${mod}&${board.replace(/^\?/, '')}`
+
   if (preset !== undefined && !PRESET_BY_NAME.has(preset)) {
     console.error(`no preset named ${preset}`)
     Deno.exit(2)
@@ -171,7 +192,6 @@ function session() {
       ? { ...DEFAULT_CONTROLS }
       : presetControls(PRESET_BY_NAME.get(preset)!.patch)
   const controls: Controls = { ...base, ...parsed.controls }
-  const set = flag('set')
   if (set !== undefined) applySet(controls, set)
   return { ...parsed, controls }
 }
@@ -201,9 +221,69 @@ function fail(e: unknown): never {
   Deno.exit(1)
 }
 
-const link = session()
-const controls = link.controls
 const fps = Number(flag('fps') ?? 60)
+const bpm: number | null =
+  flag('bpm') === undefined ? null : Number(flag('bpm'))
+
+// A fault's length in frames of this render.
+const faultFrames = (seconds: number) => Math.max(1, Math.round(seconds * fps))
+
+const scenesPath = flag('scenes')
+const plan = await (async () => {
+  if (scenesPath === undefined) return null
+  const clash = ['look', 'preset', 'set', 'b', 'pattern'].find(
+    f => flag(f) !== undefined,
+  )
+  try {
+    if (clash !== undefined) {
+      throw new Error(`--${clash} goes inside a scene when --scenes is given`)
+    }
+    if (positional.length > 1) {
+      throw new Error(
+        'with --scenes each scene names its clip, so give only the output',
+      )
+    }
+    return planScenes(JSON.parse(await Deno.readTextFile(scenesPath)), {
+      fps,
+      bpm,
+      leadOf: name => {
+        const t = transitionOf(name)
+        return t === undefined
+          ? null
+          : cutFrameOf(faultFrames(t.seconds), t.cut)
+      },
+    })
+  } catch (e) {
+    fail(new Error(`${scenesPath}: ${e instanceof Error ? e.message : e}`))
+  }
+})()
+
+const setText = (set: Scene['set']) =>
+  set === undefined
+    ? undefined
+    : Object.entries(set)
+        .map(([k, v]) => `${k}:${v}`)
+        .join(',')
+const askedOf = (s: Scene): Asked => ({
+  look: s.look,
+  preset: s.preset,
+  set: setText(s.set),
+  mod: s.mod,
+})
+// Paths in a scenes file are relative to the file.
+const besideScenes = (path: string): string =>
+  /^(\/|https?:|[A-Za-z]:[\\/])/.test(path)
+    ? path
+    : `${scenesPath!.replace(/[^\\/]*$/, '')}${path}`
+
+const opening = plan?.cues[0]!.scene
+// Every scene is read before anything renders, so a bad name in the last one
+// is reported before the first is drawn.
+const sessions = plan?.cues.map(c => session(askedOf(c.scene))) ?? []
+const link =
+  sessions[0] ??
+  session({ look: flag('look'), preset: flag('preset'), set: flag('set') })
+const controls = link.controls
 // A link may name the dice itself (`?seed=`), and `--seed` overrides it. Same
 // precedence as everything else here: the flag is the later word.
 const seed = Number(flag('seed') ?? link.seed ?? 1)
@@ -234,7 +314,7 @@ const NOISE: Record<string, number> = {
 // http and https are fetched, so a shared link cannot render a local file.
 const lookOrigin = (() => {
   try {
-    return new URL(flag('look') ?? '').origin
+    return new URL(opening?.look ?? flag('look') ?? '').origin
   } catch {
     return 'https://videoskillet.com'
   }
@@ -249,25 +329,35 @@ const remote = (url: string | null): string | null => {
   return resolved.href
 }
 const generatorA = link.src !== null && link.src in NOISE
+const clipA =
+  opening?.clip === undefined
+    ? positional.length > 1
+      ? positional[0]
+      : undefined
+    : besideScenes(opening.clip)
 const input =
-  positional.length > 1
-    ? positional[0]
+  clipA !== undefined
+    ? clipA
     : patternName === undefined && !generatorA
       ? remote(link.iurl ?? link.vurl)
       : null
 const stillA =
-  positional.length > 1 ? isStill(input ?? '') : input === remote(link.iurl)
-if (positional.length < 2 && input !== null) {
+  clipA !== undefined ? isStill(clipA) : input === remote(link.iurl)
+if (clipA === undefined && input !== null) {
   console.error(`note: deck A is the link's ${input}`)
 }
-const bFile = flag('b')
-const bPath = bFile ?? remote(link.iurlb ?? link.vurlb)
+const bFile =
+  opening?.b === undefined || opening.b === 'none'
+    ? flag('b')
+    : besideScenes(opening.b)
+const bPath =
+  opening?.b === 'none' ? null : (bFile ?? remote(link.iurlb ?? link.vurlb))
 const stillB = bFile === undefined ? link.iurlb !== null : isStill(bFile)
 if (bFile === undefined && bPath !== null) {
   console.error(`note: deck B is the link's ${bPath}`)
 }
 for (const [yt, deck, given] of [
-  [link.yt, 'A', positional.length > 1],
+  [link.yt, 'A', clipA !== undefined],
   [link.ytb, 'B', bFile !== undefined],
 ] as const) {
   if (yt !== null && !given) {
@@ -297,6 +387,7 @@ const seconds = flag('seconds') === undefined ? null : Number(flag('seconds'))
 // the same fallback the app's ⎙ button lands on.
 let frames: number
 if (seconds !== null) frames = Math.round(seconds * fps)
+else if (plan !== null) frames = plan.frames
 // A still has no length of its own, so it falls in with the generated sources
 // rather than being asked how long it is.
 // A pipe has no length to ask for, so a raw stdin runs until it ends.
@@ -315,7 +406,8 @@ if (!['auto', 'buzz', 'source', 'none'].includes(audioMode)) {
 // not be read twice besides, so there `--audio-file` is the only way to keep
 // the artifacts audio-driven — and they are: bass drives vertical hold and HV
 // sag, so the same look renders differently in silence.
-const audioFile = flag('audio-file') ?? (rawIn ? null : input)
+// Scenes have several clips and one soundtrack, so there it is always named.
+const audioFile = flag('audio-file') ?? (rawIn || plan !== null ? null : input)
 
 // The track, decoded before the engine exists because whether there is one
 // decides how the engine is set up.
@@ -345,22 +437,20 @@ engine.applyControls(controls)
 // wander. `toEngineSlots` is the same conversion `useModSlots` runs each render,
 // so the master amount and the tempo lock behave as they do in the panel; the
 // tempo is whatever `--bpm` says, since a render has no tap and no MIDI clock.
-const bpm: number | null =
-  flag('bpm') === undefined ? null : Number(flag('bpm'))
-const routings = link.mod ?? []
-if (routings.length > 0) {
-  const { bayFor } = await import('./take.ts')
-  engine.setModSlots(bayFor(routings, Number(flag('motion') ?? 1), bpm))
-}
+const { bayFor } = await import('./take.ts')
+const patchBay = (mod: NonNullable<typeof link.mod>) =>
+  engine.setModSlots(bayFor(mod, Number(flag('motion') ?? 1), bpm))
+if (link.mod !== null && link.mod.length > 0) patchBay(link.mod)
 
 // What the link put on the deck, for the sources that need nothing fetched.
 // The rest — a clip, a still, a pool pick — is what the positional input is
 // for, and a link naming one renders over whatever file was given instead.
 const linkPattern =
   link.src === 'bars' ? 'bars' : link.src === 'sweep' ? 'sweep' : null
-const generator = link.src !== null && link.src in NOISE ? NOISE[link.src] : 0
+let generator = link.src !== null && link.src in NOISE ? NOISE[link.src] : 0
 if (generator !== 0) engine.setNoiseSource(generator)
 if (bPath !== null) engine.setSourceBEnabled(true)
+else if (opening?.b === 'none') engine.setSourceBEnabled(false)
 else if (link.srcb !== null) {
   if (link.srcb === 'none') engine.setSourceBEnabled(false)
   else if (link.srcb in NOISE) engine.setNoiseSourceB(NOISE[link.srcb])
@@ -406,7 +496,7 @@ if (wantBuzz) {
   )
 }
 
-const source = rawIn
+let source = rawIn
   ? rawSource(ACTIVE_WIDTH, ACTIVE_HEIGHT)
   : input === null
     ? pattern(
@@ -416,10 +506,12 @@ const source = rawIn
       )
     : await ffmpegDecode(input, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
         still: stillA,
+        loop: plan !== null,
+        start: opening?.start,
       })
 
 // Deck B loops, as the app's player does.
-const sourceB =
+let sourceB =
   bPath === null
     ? null
     : await ffmpegDecode(bPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
@@ -443,6 +535,77 @@ const sink = rawOut
   ? rawSink()
   : ffmpegEncode(videoPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, codec)
 
+// Puts scene `n` up, on the frame it starts. Whatever the scene leaves out is
+// still running from the one before.
+let board: Controls = controls
+async function land(n: number): Promise<void> {
+  const { scene } = plan!.cues[n]!
+  const said = sessions[n]!
+  const whole = scene.look !== undefined || scene.preset !== undefined
+  if (whole) board = said.controls
+  else if (scene.set !== undefined) {
+    board = { ...board }
+    applySet(board, setText(scene.set)!)
+  }
+  if (whole || scene.set !== undefined) {
+    if (scene.arrive === 'morph') {
+      engine.startGlide(morphTo(board, scene.over ?? 1))
+    } else engine.applyControls(board)
+  }
+  if (whole || scene.mod !== undefined) patchBay(said.mod ?? [])
+  if (scene.look !== undefined) engine.setCaption(said.caption)
+
+  const a =
+    scene.clip === undefined
+      ? remote(said.iurl ?? said.vurl)
+      : besideScenes(scene.clip)
+  if (a !== null) {
+    await source.close()
+    generator = 0
+    source = await ffmpegDecode(a, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
+      still: scene.clip === undefined ? said.iurl !== null : isStill(a),
+      loop: true,
+      start: scene.start,
+    })
+  } else if (said.src === 'bars' || said.src === 'sweep') {
+    await source.close()
+    generator = 0
+    source = pattern(said.src, smpteBarsPixels, sweepPixels)
+  } else if (said.src !== null && said.src in NOISE) {
+    await source.close()
+    generator = NOISE[said.src]
+    source = pattern('none', smpteBarsPixels, sweepPixels)
+  }
+
+  const b =
+    scene.b === undefined
+      ? remote(said.iurlb ?? said.vurlb)
+      : scene.b === 'none'
+        ? null
+        : besideScenes(scene.b)
+  if (b !== null) {
+    await sourceB?.close()
+    sourceB = await ffmpegDecode(b, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
+      still: scene.b === undefined ? said.iurlb !== null : isStill(b),
+      loop: true,
+    })
+    engine.setSourceBEnabled(true)
+  } else if (scene.b === 'none' || said.srcb !== null) {
+    await sourceB?.close()
+    sourceB = null
+    const noise = scene.b === 'none' ? undefined : NOISE[said.srcb!]
+    engine.setSourceBEnabled(noise !== undefined)
+    if (noise !== undefined) engine.setNoiseSourceB(noise)
+  }
+}
+
+const landings = new Map<number, number>()
+const breaks = new Map<number, string>()
+for (const [n, cue] of (plan?.cues ?? []).entries()) {
+  if (n > 0) landings.set(cue.at, n)
+  if (cue.breakAt !== null) breaks.set(cue.breakAt, cue.scene.arrive!)
+}
+
 const fireTimes = (flag('fire') ?? '')
   .split(',')
   .filter(t => t !== '')
@@ -454,6 +617,26 @@ const started = performance.now()
 let wrote = 0
 try {
   for (let i = 0; i < frames; i++) {
+    const fault = breaks.get(i)
+    if (fault !== undefined) {
+      const t = transitionOf(fault)!
+      // The scene lands from this loop rather than from `onCut`, because its
+      // clip has to be open before the frame is stepped.
+      engine.startFault({
+        peak: t.peak,
+        frames: faultFrames(t.seconds),
+        cut: t.cut,
+        onCut: () => {},
+      })
+    }
+    const landing = landings.get(i)
+    if (landing !== undefined) {
+      try {
+        await land(landing)
+      } catch (e) {
+        fail(e)
+      }
+    }
     // Reported here rather than left to escape, because the `finally` below
     // closes an encoder that has been handed nothing and ffmpeg's complaint
     // about an empty stream would arrive first and bury the real one — which
@@ -468,7 +651,7 @@ try {
     // rather than padding it: the last frame repeated is a still nobody asked
     // for, and the loops would keep eating it. A still is the exception — it is
     // *meant* to repeat, and `-loop 1` keeps handing the same frame over.
-    if (frame === null && input !== null && !stillA) {
+    if (plan === null && frame === null && input !== null && !stillA) {
       frames = i
       break
     }

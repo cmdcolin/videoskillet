@@ -24,8 +24,8 @@ same arguments. Substitute it for `videoskillet` in the examples on this page.
 The renderer bundles the same engine the app runs, so a look renders here the
 way it renders on screen. [The editor](EDITOR.md) covers how that bundle is
 built, and what a browser's encoder does to the chroma artifacts ffmpeg keeps.
-The app's **⎙ render** button in the strip tray writes a file from the tab, and
-it is the one to use while performing.
+The app's menu has a **render video** row that writes a file of the current
+board from the tab.
 
 ## Installing
 
@@ -181,6 +181,7 @@ bandwidth.
 | `--audio=<mode>`   | `auto`, `buzz`, `source` or `none`                  |
 | `--audio-file=<p>` | the track driving the artifacts, when not the input |
 | `--b=<path>`       | a clip or still on deck B, looped                   |
+| `--scenes=<path>`  | a JSON list of scenes, rendered as one take         |
 | `--quiet`          | no progress line                                    |
 
 `--look` reads the link with the parser the app uses, so one link sets the
@@ -193,6 +194,51 @@ file is given for that deck, and the render says which URL each deck took. A
 Predictive, which x264 encodes and no browser does, so the file stays small and
 keeps its chroma; some players decline the profile. `preview` writes 4:2:0 High
 with the index at the front, which opens anywhere.
+
+## Scenes
+
+`--scenes` renders a sequence of clips and boards into one file:
+
+```
+videoskillet out.mp4 --scenes=scenes.json --bpm=138 --audio-file=song.wav --codec=preview
+```
+
+```json
+[
+  { "beats": 12, "clip": "candle.mp4", "start": 30, "preset": "livingCells" },
+  { "beats": 12, "clip": "lights.mp4" },
+  { "beats": 12, "arrive": "morph", "over": 2, "preset": "wornTape" },
+  {
+    "beats": 12,
+    "clip": "dance.mp4",
+    "arrive": "roll",
+    "set": { "noiseIre": 9 }
+  }
+]
+```
+
+One engine runs from the first scene to the last, so trails, feedback loops and
+sync trouble carry from each scene into the next. Whatever a scene leaves out
+carries on from the scene before it: the second scene above changes the clip and
+keeps the board, and the third changes the board and keeps the clip.
+
+| Field                | Meaning                                                          |
+| -------------------- | ---------------------------------------------------------------- |
+| `seconds` or `beats` | how long the scene holds; beats need `--bpm`                     |
+| `clip`, `start`      | the clip or still on deck A, and the second to start it from     |
+| `b`                  | the clip or still on deck B, or `"none"` to switch it off        |
+| `look`, `preset`     | a whole board, as a link or by name                              |
+| `set`                | controls by name; alone, it changes only those controls          |
+| `mod`                | routings, spelled as a link's `mod=`                             |
+| `arrive`             | `cut`, `morph`, `tracking`, `roll`, `collapse`, `shuttle`, `dub` |
+| `over`               | how many seconds a morph takes; default 1                        |
+
+A morph begins when its scene does. The last five arrivals are faults: the
+picture breaks during the end of the scene before, the cut lands on the beat
+while it is broken, and it heals into the new scene.
+
+Clips loop when a scene outlasts them, and their paths are relative to the
+scenes file. The sound comes from `--audio-file` alone.
 
 ## Audio
 
@@ -244,9 +290,6 @@ link naming the synth — renders ten seconds by default.
 
 ## Limitations
 
-- **One board per render.** `--look` sets a single board for the whole render,
-  while the strip tray holds a sequence of them. Perform a sequence in the app
-  and export it with ⎙.
 - **Local sources only.** The renderer reads its source from disk and fetches
   nothing, so a link naming a clip or an archive pick renders over whatever file
   the command line passed.

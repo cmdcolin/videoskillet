@@ -45,6 +45,10 @@ export { parseSessionParams } from '../../src/ui/urlParams'
 // conversion `useModSlots` runs every render, master amount and tempo lock
 // included.
 export { EMPTY_SLOT, toEngineSlots } from '../../src/ui/modSlots'
+// What a scene arrives by: the app's morph, and its shelf of faults.
+export { morphTo } from '../../src/ui/morph'
+export { TRANSITION_NAMES, transitionOf } from '../../src/ui/transitions'
+export { cutFrameOf } from '../../src/core/signal/fault'
 // The generated sources, as bytes. `pattern.ts` writes each one once and wraps
 // it in a canvas for the app; the renderer takes the pixels.
 export { smpteBarsPixels, sweepPixels } from '../../src/sources/pattern'
