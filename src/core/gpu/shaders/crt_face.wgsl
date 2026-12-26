@@ -168,6 +168,36 @@ fn coilPush(uv: vec2f) -> vec2f {
   return 3.0 * P.coil * sin(2.0 * PI * (uv.y + P.coilPhase)) * dot(q, q) * vec2f(-q.y, q.x);
 }
 
+fn pushAt(glass: vec2f) -> vec2f {
+  var push = magnetPush(glass) + coilPush(glass);
+  if (P.maskOn > 0.0) {
+    push = push + maskPush(glass);
+  }
+  return push;
+}
+
+// Where the beam that lands on `glass` was aimed, and the push it took on the
+// way. A beam is pushed by the field it crosses, not by the field where it
+// lands, so the picture swells under a pole as it turns. The push is spread
+// along the beam's path and undone a stretch at a time from the glass back. One
+// stretch on its own folds the picture over itself under a strong magnet.
+struct Aimed {
+  at: vec2f,
+  push: vec2f,
+}
+const STRETCHES = 5u;
+fn aimedAt(glass: vec2f) -> Aimed {
+  let k = P.magPull * vec2f(0.75, 1.0) / f32(STRETCHES);
+  var at = glass;
+  var sum = vec2f(0.0);
+  for (var i = 0u; i < STRETCHES; i = i + 1u) {
+    let push = pushAt(at - k * pushAt(at));
+    at = at - k * push;
+    sum = sum + push;
+  }
+  return Aimed(at, sum / f32(STRETCHES));
+}
+
 // The share of a gun's light that reaches a stripe of phosphor `t` triads from
 // its own. A beam is a third of a triad wide, so between two stripes it lights
 // both, and one whole triad on it is back on its own colour.
@@ -231,15 +261,14 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // real tube never resolves into a grid of hard pixels.
   let px = vec2f(gid.xy) + vec2f(0.5, 0.5);
   var push = vec2f(0.0);
+  var shove = vec2f(0.0);
   if (magnetic) {
     // The field is fixed to the glass, so it takes the pixel and not the roll.
     let glass = px / dim;
-    push = magnetPush(glass) + coilPush(glass);
-    if (P.maskOn > 0.0) {
-      push = push + maskPush(glass);
-    }
+    let aimed = aimedAt(glass);
+    push = aimed.push;
+    shove = glass - aimed.at;
   }
-  let shove = push * P.magPull * vec2f(0.75, 1.0);
   let gv = uv - shove;
   var direct = vec3f(0.0);
   if (magnetic) {

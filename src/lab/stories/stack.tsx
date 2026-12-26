@@ -43,7 +43,7 @@ const THROWS: readonly Throw[] = [
     key: 'a',
     peak: {
       magField: 1.6,
-      magPull: 0.34,
+      magPull: 0.22,
       magReach: 0.45,
       magStain: 1.4,
       magHold: 0.6,

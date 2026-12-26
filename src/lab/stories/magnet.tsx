@@ -136,7 +136,7 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Bigger magnet',
     key: 'd',
-    peak: { magPull: 0.4, magReach: 0.45, magField: 1.8 },
+    peak: { magPull: 0.2, magReach: 0.45, magField: 1.8 },
     frames: 16,
   },
   {
