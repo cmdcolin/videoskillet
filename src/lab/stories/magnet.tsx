@@ -62,7 +62,7 @@ const BARE: Look = {
   mod: [COIL_AGAINST, SUPPLY_SLUMPS],
 }
 
-// A camera films the screen, so each lap drags the last one the same small step
+// A camera films the screen, so each lap drags the last one the same step
 // round the magnet and the trails swirl. The mask keeps nothing here, because a
 // stain would go round too and turn grey.
 const SWIRL: Look = {
@@ -73,9 +73,9 @@ const SWIRL: Look = {
     hvSagUs: 6,
     noiseIre: 2,
     chromaNoiseIre: 5,
-    magPull: 0.02,
+    magPull: 0.16,
     magStain: 0,
-    magReach: 0.2,
+    magReach: 0.4,
     fbMix: 0.72,
     fbGain: 1.15,
     fbZoom: 1.003,
@@ -100,9 +100,9 @@ const COMBED: Look = {
     hvSagUs: 4,
     fbLag: 0.3,
     crtBloom: 0.5,
-    magPull: 0.012,
-    magStain: 0.1,
-    magReach: 0.2,
+    magPull: 0.08,
+    magStain: 0.3,
+    magReach: 0.4,
     fbMix: 0.5,
     fbGain: 1.25,
     fbZoom: 1.004,

@@ -163,6 +163,8 @@ const kicks = () =>
 // take the still from, `a` and `b` make the pictures on the two decks, `audio`
 // makes a soundtrack and `set` holds controls where a pad hit would throw them.
 const RECIPES = {
+  // The magnet's strongest moment. It is at nothing at the usual one.
+  combedByAMagnet: { at: '1.3' },
   // Triggered by a pad, which a render never hits.
   degauss: { at: '0.5', set: 'crtPurity:3,bendUs:5' },
   knockedSet: { at: '0.5', set: 'bendUs:28,vSize:0.84' },
