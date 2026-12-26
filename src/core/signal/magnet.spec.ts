@@ -41,6 +41,24 @@ describe('the field of a magnet on the glass', () => {
     expect(centre).toBeCloseTo(1)
     expect(Math.abs(out)).toBeLessThan(centre)
   })
+
+  // The push is the field turned a quarter turn, and a magnet's field has no
+  // curl, so the push has no divergence. One that ran along the field would.
+  test.each([0, 0.4, 1])('pushes across the field, laid %d flat', side => {
+    const m = { ...HELD, side }
+    const e = 1e-4
+    for (const [u, v] of [
+      [0.55, 0.7],
+      [0.35, 0.4],
+      [0.5, 0.8],
+    ] as const) {
+      const across =
+        magnetField(m, u + (e * 3) / 4, v)[0] -
+        magnetField(m, u - (e * 3) / 4, v)[0]
+      const down = magnetField(m, u, v + e)[1] - magnetField(m, u, v - e)[1]
+      expect((across + down) / (2 * e)).toBeCloseTo(0, 3)
+    }
+  })
 })
 
 describe('the shadow mask', () => {
@@ -74,6 +92,14 @@ describe('the shadow mask', () => {
     expect(Math.abs(before)).toBeGreaterThan(0.3)
     run(mask, { ...HELD, x: 0.9, reach: 0.1 }, 600)
     expect(mask.cells[old]).toBeCloseTo(before)
+  })
+
+  test('stops writing once a held magnet has settled, until it moves', () => {
+    const mask = new MaskField()
+    run(mask, HELD, 60)
+    expect(mask.step(HELD)).toBe(false)
+    expect(mask.on).toBe(true)
+    expect(mask.step({ ...HELD, x: 0.6 })).toBe(true)
   })
 
   test('takes nothing when the share it keeps is zero', () => {

@@ -22,6 +22,8 @@ const TAKES = 0.3
 // How much of a cell's magnetisation settles to its neighbours' average while
 // it is being written, which rounds the seam where two passes meet.
 const SETTLES = 0.12
+// A step that moves no cell further than this has settled.
+const STILL = 1e-5
 // How much of the magnetisation the coil takes off per frame at full current.
 const WIPES = 0.16
 
@@ -55,22 +57,35 @@ export function magnetField(
   const pole = 3.5 * fall
   const px = -dy * pole
   const py = dx * pole
-  const fx = -3 * dx * dy * fall
-  const fy = (r2 - 3 * dy * dy) * fall
+  const fx = 3 * dx * dy * fall
+  const fy = (r2 - 3 * dx * dx) * fall
   return [px + (fx - px) * side, py + (fy - py) * side]
 }
+
+const same = (a: Magnet, b: Magnet) =>
+  a.field === b.field &&
+  a.x === b.x &&
+  a.y === b.y &&
+  a.reach === b.reach &&
+  a.side === b.side &&
+  a.hold === b.hold &&
+  a.degauss === b.degauss
 
 export class MaskField {
   readonly cells = new Float32Array(MASK_W * MASK_H * 2)
   private written = new Uint8Array(MASK_W * MASK_H)
   // Whether any cell holds enough to show.
   on = false
+  // The magnet the mask has settled under. Holding it there changes nothing.
+  private settled: Magnet | null = null
 
   // Steps the mask one frame and answers whether the cells changed.
   step(m: Magnet): boolean {
     const magnetises = m.field !== 0 && m.hold > 0
     const wipes = this.on && m.degauss > 0
     if (!magnetises && !wipes) return false
+    if (this.settled !== null && same(this.settled, m)) return false
+    const before = this.cells.slice()
     const keep = 1 - WIPES * Math.min(1, m.degauss)
     const share = m.field * m.hold
     let peak = 0
@@ -100,6 +115,8 @@ export class MaskField {
     if (magnetises) this.settle()
     this.on = peak > CLEAN
     if (!this.on) this.cells.fill(0)
+    const still = this.cells.every((v, i) => Math.abs(v - before[i]!) < STILL)
+    this.settled = still ? { ...m } : null
     return true
   }
 

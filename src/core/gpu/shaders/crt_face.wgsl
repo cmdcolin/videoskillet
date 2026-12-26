@@ -143,7 +143,7 @@ fn magnetPush(uv: vec2f) -> vec2f {
   let r2 = 1.0 + dot(d, d);
   let fall = 1.0 / (r2 * r2 * sqrt(r2));
   let pole = 3.5 * fall * vec2f(-d.y, d.x);
-  let laid = fall * vec2f(-3.0 * d.x * d.y, r2 - 3.0 * d.y * d.y);
+  let laid = fall * vec2f(3.0 * d.x * d.y, r2 - 3.0 * d.x * d.x);
   return P.magField * mix(pole, laid, P.magSide);
 }
 
@@ -186,6 +186,13 @@ fn stained(beams: vec3f, push: vec2f) -> vec3f {
   return beams * on + beams.brg * next.brg + beams.gbr * last.gbr;
 }
 
+// The share of a pixel at `p`, in pixels, that the scan covers. A magnet can
+// drag the edge of the raster into view, and the glass past it is unlit.
+fn scanned(p: vec2f, dim: vec2f) -> f32 {
+  let c = clamp(min(p, dim - p) + vec2f(0.5), vec2f(0.0), vec2f(1.0));
+  return c.x * c.y;
+}
+
 @compute @workgroup_size(8, 8, 1)
 fn main(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x >= ACTIVE_W || gid.y >= ACTIVE_H) {
@@ -225,9 +232,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let px = vec2f(gid.xy) + vec2f(0.5, 0.5);
   var push = vec2f(0.0);
   if (magnetic) {
-    push = magnetPush(uv) + coilPush(uv);
+    // The field is fixed to the glass, so it takes the pixel and not the roll.
+    let glass = px / dim;
+    push = magnetPush(glass) + coilPush(glass);
     if (P.maskOn > 0.0) {
-      push = push + maskPush(uv);
+      push = push + maskPush(glass);
     }
   }
   let shove = push * P.magPull * vec2f(0.75, 1.0);
@@ -256,8 +265,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let cb = spotAt(gv - off, textureSampleLevel(srcTex, samp, gv - off, 0.0).rgb, dim);
     direct = vec3f(cr.r, direct.g, cb.b);
   }
+  var lit = 1.0;
   if (magnetic) {
-    direct = stained(direct, push);
+    lit = scanned(px - shove * dim, dim);
+    direct = stained(direct, push) * lit;
   }
 
   // Scan velocity modulation: consumer sets patched differentiated luma into an
@@ -270,8 +281,8 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // which swaps which side of every edge glows.
   if (P.crtSvm != 0.0) {
     let ap = max(P.crtSvmWidth, 0.25) / dim.x;
-    let ll = luma(textureSampleLevel(srcTex, samp, uv - vec2f(ap, 0.0), 0.0).rgb);
-    let lr = luma(textureSampleLevel(srcTex, samp, uv + vec2f(ap, 0.0), 0.0).rgb);
+    let ll = luma(textureSampleLevel(srcTex, samp, gv - vec2f(ap, 0.0), 0.0).rgb);
+    let lr = luma(textureSampleLevel(srcTex, samp, gv + vec2f(ap, 0.0), 0.0).rgb);
     direct = direct * max(1.0 + P.crtSvm * (lr - ll), 0.0);
   }
 
@@ -318,6 +329,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // in the slow mode against one taken clean is how the numbers this comment used
   // to carry came out 8x too large.
   //
+  // Both gather round `gv`, where the beam that lands here was aimed. A magnet
+  // moves a picture much further than either disk reaches, and taps round `uv`
+  // left the glow behind where the picture used to be.
+  //
   // Both scatters add light. The phosphor emits into the glass, and only the
   // part inside the escape cone leaves straight away; the rest is trapped
   // between the faces until it is absorbed or finds its way out somewhere
@@ -343,19 +358,23 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     if (P.crtBloom <= 0.6) {
       for (var i = 0u; i < 8u; i = i + 1u) {
         let t = DISK8[i];
-        let c = textureSampleLevel(srcTex, samp, uv + t.xy * rb / dim, 0.0).rgb;
+        let c = textureSampleLevel(srcTex, samp, gv + t.xy * rb / dim, 0.0).rgb;
         bloom = bloom + c * (t.z * spill(luma(c), fb));
       }
       bloom = bloom / W8;
     } else {
       for (var i = 0u; i < 16u; i = i + 1u) {
         let t = DISK16[i];
-        let c = textureSampleLevel(srcTex, samp, uv + t.xy * rb / dim, 0.0).rgb;
+        let c = textureSampleLevel(srcTex, samp, gv + t.xy * rb / dim, 0.0).rgb;
         bloom = bloom + c * (t.z * spill(luma(c), fb));
       }
       bloom = bloom / W16;
     }
-    col = col + beam(bloom);
+    bloom = beam(bloom);
+    if (magnetic) {
+      bloom = stained(bloom, push);
+    }
+    col = col + bloom * lit;
   }
 
   // Glass scatter: light into the faceplate, bounced off the back, and back
@@ -375,7 +394,7 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     if (P.crtHalation <= HALO_TIER) {
       for (var i = 0u; i < 8u; i = i + 1u) {
         let t = DISK8[i];
-        let l = luma(textureSampleLevel(srcTex, samp, uv + t.xy * rh / dim, 0.0).rgb);
+        let l = luma(textureSampleLevel(srcTex, samp, gv + t.xy * rh / dim, 0.0).rgb);
         let s = (1.0 + P.crtHaloKey * min(l, 1.0)) / (1.0 + P.crtHaloKey);
         halo = halo + l * exp(-2.0 * dot(t.xy, t.xy) / (s * s)) / (s * s);
       }
@@ -383,13 +402,13 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     } else {
       for (var i = 0u; i < 16u; i = i + 1u) {
         let t = DISK16[i];
-        let l = luma(textureSampleLevel(srcTex, samp, uv + t.xy * rh / dim, 0.0).rgb);
+        let l = luma(textureSampleLevel(srcTex, samp, gv + t.xy * rh / dim, 0.0).rgb);
         let s = (1.0 + P.crtHaloKey * min(l, 1.0)) / (1.0 + P.crtHaloKey);
         halo = halo + l * exp(-2.0 * dot(t.xy, t.xy) / (s * s)) / (s * s);
       }
       halo = halo / W16;
     }
-    col = col + fh * halo * WARM;
+    col = col + fh * halo * lit * WARM;
   }
 
   // Granular deposit: the coating is a layer of crystallites, not a uniform
