@@ -1,7 +1,7 @@
 // Headless per-pass GPU profiler for the signal path.
 //
 //   pnpm gpuprof                       stock controls, 120 frames
-//   pnpm gpuprof --preset=vhsEp        a built-in preset
+//   pnpm gpuprof --preset=vhs          a built-in preset
 //   pnpm gpuprof --set=crtSpot=2,dubGens=3
 //   pnpm gpuprof --ablate=crtFace      skip a pass: the ablation upper bound
 //   pnpm gpuprof --dump=out/stock      write compA and the decoded frame

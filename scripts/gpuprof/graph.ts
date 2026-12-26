@@ -438,6 +438,7 @@ export class Graph {
           comp: this.compA,
           bComp: bCompBuf,
           loopBus: compPrev,
+          audio,
         }),
         dispatch: perLine,
         when: bMixOn,
