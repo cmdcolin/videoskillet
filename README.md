@@ -15,7 +15,7 @@ and it works on mobile! tested on Google Pixel with Chrome
 and nearly every control in the app is behind one of its boxes — click a stage
 and that stage's controls open underneath it.
 
-![The app window with the signal path map boxed in red in the sidebar and enlarged over the picture: SOURCE A and SOURCE B into MIX, then CHANNEL, RECEIVER and SCREEN, with camera and mixer returns arching back over the trunk, and SOUND and VIEW hanging below](docs/img/signal-path-callout.jpg)
+![The app window with the signal path map boxed in red in the sidebar and enlarged over the picture: SOURCE A and SOURCE B into MIX, then CHANNEL, RECEIVER and SCREEN, with camera and mixer returns arching back over the trunk, and AUDIO and VIEW hanging below](docs/img/signal-path-callout.jpg)
 
 ## Features
 
