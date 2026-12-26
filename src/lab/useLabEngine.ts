@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { copyOr } from '../core/gpu/copyOr'
 import { carryOver, superviseEngine } from '../core/gpu/engineSupervisor'
 import { watchPicture } from './watch'
 
@@ -18,9 +19,10 @@ const TV_STATIC = 1
 export const show = (engine: Engine, picture: Picture | null) => {
   if (picture?.kind === 'image') {
     engine.setVideoSource(null)
-    engine.setImageSource(
-      picture.bitmap,
-      picture.bitmap.width / picture.bitmap.height,
+    const { bitmap } = picture
+    copyOr(
+      () => engine.setImageSource(bitmap, bitmap.width / bitmap.height),
+      () => engine.setNoiseSource(TV_STATIC),
     )
   } else if (picture?.kind === 'video') {
     engine.setVideoSource(picture.el)

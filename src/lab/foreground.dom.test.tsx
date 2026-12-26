@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { useForeground } from './broadcast'
+import { useForeground, usePictureOnB } from './broadcast'
 import { asEngine, fakeEngine } from './fakeEngine'
 
 import type { Cutter } from './cutout'
@@ -74,4 +74,14 @@ test('a cutter that fails to open leaves the clip whole on deck B', async () => 
   await act(() => Promise.resolve())
   expect(engine.setVideoSourceB).toHaveBeenLastCalledWith(result.current)
   expect(engine.setImageSourceB).not.toHaveBeenCalled()
+})
+
+test('a picture the GPU will not take on B leaves static there', () => {
+  const engine = fakeEngine()
+  engine.setImageSourceB.mockImplementation(() => {
+    throw new TypeError('Failed to copy content from external image')
+  })
+  const bitmap = {} as ImageBitmap
+  renderHook(() => usePictureOnB(asEngine(engine), { kind: 'image', bitmap }))
+  expect(engine.setNoiseSourceB).toHaveBeenCalledWith(1)
 })

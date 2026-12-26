@@ -1,25 +1,44 @@
+import { copyOr } from '../core/gpu/copyOr'
+import { smpteBars } from '../sources/pattern'
 import { reportError } from './errorLog'
+import { reason } from './format'
 
-// Puts a picture on a slot, and something else there when the copy throws. A
-// bitmap made before a device loss can refuse to copy once the GPU process has
-// been rebuilt ("Failed to copy content from external image", seen on Adreno
-// 6xx). Bars go through the same copy, so on a driver that refuses both, static
-// (which copies nothing) is the last fallback. Returns what was thrown, or null.
+import type { EngineApi } from '../core/gpu/engineapi'
+
+// `copyOr` for the app and /cam/, which report the refusal. Bars go through the
+// same copy as the picture, so static, which copies nothing, is the last resort.
 export const putPicture = (
   picture: () => void,
   bars: () => void,
   snow: () => void,
 ): unknown => {
-  try {
-    picture()
-    return null
-  } catch (e) {
-    reportError('gpu', `copying a picture failed: ${String(e)}`, false)
-    try {
-      bars()
-    } catch {
-      snow()
-    }
-    return e
-  }
+  const failed = copyOr(picture, bars, snow)
+  if (failed !== null)
+    reportError('gpu', `copying a picture failed: ${reason(failed)}`, false)
+  return failed
 }
+
+type Still = OffscreenCanvas | ImageBitmap
+
+const TV_STATIC = 1
+
+export const putStillA = (
+  engine: Pick<EngineApi, 'setImageSource' | 'setNoiseSource'>,
+  still: Still,
+  aspect?: number,
+) =>
+  putPicture(
+    () => engine.setImageSource(still, aspect),
+    () => engine.setImageSource(smpteBars()),
+    () => engine.setNoiseSource(TV_STATIC),
+  )
+
+export const putStillB = (
+  engine: Pick<EngineApi, 'setImageSourceB' | 'setNoiseSourceB'>,
+  still: Still,
+) =>
+  putPicture(
+    () => engine.setImageSourceB(still),
+    () => engine.setImageSourceB(smpteBars()),
+    () => engine.setNoiseSourceB(TV_STATIC),
+  )

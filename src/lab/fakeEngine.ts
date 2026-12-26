@@ -97,6 +97,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     setImageSourceB: vi.fn<(source: OffscreenCanvas) => void>(),
     setImageSource: vi.fn(),
     setNoiseSource: vi.fn<(kind: number) => void>(),
+    setNoiseSourceB: vi.fn<(kind: number) => void>(),
     destroy: vi.fn(),
   }
 }
