@@ -54,11 +54,20 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   var a = vec2f(0.0);
   var b = vec2f(0.0);
   var ear = earRest();
+  var was = -1;
   for (var j = 0u; j < SPL + LEAD; j = j + 1u) {
     let i = start + i32(j);
     let y = (f32(row) + f32(j) / f32(SPL) - f32(ACTIVE_TOP)) / f32(ACTIVE_H);
     let at = max(P.loosePull * abs(y - P.looseAt) + edge, 0.0);
     let k = i32(floor(at));
+    // The head has moved on a track, so the carrier it was coming to is the one
+    // it is on, and goes on from where it was.
+    if (was >= 0 && k > was) {
+      a = b;
+    } else if (k < was) {
+      b = a;
+    }
+    was = k;
     let f = at - f32(k);
     let near = (track(k, i) - DISH_MID) / DISH_SWING;
     let far = (track(k + 1, i) - DISH_MID) / DISH_SWING;
