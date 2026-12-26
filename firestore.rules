@@ -232,8 +232,8 @@ service cloud.firestore {
       return d.keys().hasOnly(
                ['kind', 'fatal', 'message', 'stack', 'page', 'seconds', 'trace',
                 'gpu', 'version', 'browser', 'model', 'memory', 'sat'])
-             && d.kind in ['build', 'unavailable', 'lost', 'hung', 'budget',
-                           'gpu', 'script']
+             && d.kind in ['build', 'unavailable', 'software', 'lost', 'hung',
+                           'budget', 'gpu', 'script']
              && d.fatal is bool
              && d.message is string && d.message.size() <= 500
              && d.version is string && d.version.size() <= 32

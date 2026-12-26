@@ -2407,6 +2407,7 @@ export function useEngine(args: { rand: Rand }) {
     console.error(
       `Declining to create WebGPU device ${gpuBuilds() + 1} in this page: this tab has destroyed ${gpuReleases()} device${gpuReleases() === 1 ? '' : 's'} that had been presenting, and a tab that has done that stops being given animation frames — a reload does not clear it. Open this URL in a new tab (?gpubudget=ignore disables this gate).`,
     )
+    reportError('budget', body, true)
     setFatal({
       title: 'This tab cannot safely open another GPU device',
       body,

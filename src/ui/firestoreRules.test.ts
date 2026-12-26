@@ -6,6 +6,8 @@ import {
 import { deleteField, documentId, serverTimestamp } from 'firebase/firestore'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { ERROR_KINDS } from './errorLog'
+
 import type { RulesTestEnvironment } from '@firebase/rules-unit-testing'
 
 import { readFileSync } from 'node:fs'
@@ -682,6 +684,12 @@ describe.skipIf(EMULATOR === undefined)('firestore.rules', () => {
           browser: 'x',
           sat: serverTimestamp(),
         }),
+      )
+    })
+
+    it.each(ERROR_KINDS)('takes a report of kind %s', async kind => {
+      await assertSucceeds(
+        asAnon().collection('errorReports').add(report({ kind })),
       )
     })
 

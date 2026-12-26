@@ -9,15 +9,20 @@ import { device } from './takeLog'
 // words and the last lines of the session's trace, so a question about a fault
 // is answered from reports already sent. /privacy/ says what a report carries.
 
-export type ErrorKind =
-  | 'build'
-  | 'unavailable'
-  | 'software'
-  | 'lost'
-  | 'hung'
-  | 'budget'
-  | 'gpu'
-  | 'script'
+// firestore.rules lists the same kinds and refuses any other, and a refused
+// report is lost without a trace. `pnpm test:rules` sends one of each.
+export const ERROR_KINDS = [
+  'build',
+  'unavailable',
+  'software',
+  'lost',
+  'hung',
+  'budget',
+  'gpu',
+  'script',
+] as const
+
+export type ErrorKind = (typeof ERROR_KINDS)[number]
 
 export type ErrorReport = Record<string, string | number | boolean>
 
