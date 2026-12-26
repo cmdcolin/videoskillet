@@ -43,8 +43,8 @@ interface Check {
   choices?: {
     names: string
     state: (index: number) => string
-    // What the panel draws a choice as.
-    role?: 'button'
+    // What the panel draws the choices as, where it is not all radio buttons.
+    roles?: readonly ('button' | 'radio')[]
   }
 }
 
@@ -53,7 +53,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
     opens: '{ controls: board(STACKS[0].on) }',
     // The circuits run together, so each button adds one to the first preset.
     choices: {
-      role: 'button',
+      roles: ['button', 'radio'],
       names: 'OFF.map(c => c.name)',
       state: i => `{ controls: board(adding(${i + 1})) }`,
     },
@@ -97,7 +97,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
     // The faults run together, so each button after the first adds one.
     choices: {
-      role: 'button',
+      roles: ['button'],
       names: 'BENDS.slice(1).map(b => b.name)',
       state: i =>
         `{ controls: Object.assign({ ...SET }, ...BENDS.slice(0, ${i + 2}).map(b => b.patch)) }`,
@@ -135,7 +135,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
   joystick: {
     opens: 'look(PATCHES[0], HOME)',
     choices: {
-      role: 'button',
+      roles: ['button'],
       names: 'PATCHES.map(p => p.name)',
       state: i => `look(PATCHES[${i}], HOME)`,
     },
@@ -305,7 +305,10 @@ describe('the standalone example for each lab story', () => {
         const options = names(id, choices.names)
         expect(options.length).toBeGreaterThan(1)
         for (const [i, name] of options.entries()) {
-          fireEvent.click(screen.getByRole(choices.role ?? 'radio', { name }))
+          const [button] = (choices.roles ?? (['radio'] as const)).flatMap(
+            role => screen.queryAllByRole(role, { name }),
+          )
+          fireEvent.click(button!)
           await settle()
           const wanted = example(id, choices.state(i))
           expect(shown(engine, wanted.mod !== null), name).toEqual(wanted)

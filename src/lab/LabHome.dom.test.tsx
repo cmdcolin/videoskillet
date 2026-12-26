@@ -74,7 +74,7 @@ test('says what a preset switches on, and opens it', () => {
   render(<LabHome />)
   const tile = screen.getByRole('link', { name: /^Torn skeleton/ })
   expect(tile.textContent).toContain(
-    'Chroma key, black backdrop, camera loop, chewed tape, torn lines',
+    'Chroma key, black backdrop, chewed tape, torn lines',
   )
   fireEvent.click(tile)
   expect(location.hash).toBe(stackHash(STACKS.find(s => s.slug === 'torn')!))
@@ -101,7 +101,7 @@ test('stacks something at random', () => {
   const link = new URLSearchParams(location.hash.slice(1))
   expect(link.get('story')).toBe('stack')
   const on = onCodec.read(link.get('on') ?? '')
-  expect(Object.keys(on ?? {}).length).toBeGreaterThanOrEqual(2)
+  expect(Object.keys(on ?? {}).length).toBeGreaterThanOrEqual(1)
 })
 
 test('plays every tile on screen, each at its own pace', () => {

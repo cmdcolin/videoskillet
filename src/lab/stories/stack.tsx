@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { clamp } from '../../core/math'
-import { Button, ToggleButton } from '../../ui/LabDiagram'
+import { Button, ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { cameraOnB, useDeckB } from '../deckB'
+import { PlayKey } from '../DrumKeys'
+import { withDrums } from '../drumMachine'
 import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wobble } from '../looks'
 import { useNotice } from '../notice'
-import { SetMenu } from '../OnTheSet'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
 import {
@@ -17,6 +18,7 @@ import {
   anyOn,
   boardOf,
   CIRCUITS,
+  FILLS,
   flipped,
   limitsOf,
   onCodec,
@@ -26,8 +28,10 @@ import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
 import { Pads, XYPad } from '../XYPad'
+import { PUNCH } from './kickStamp'
 
 import type { ControlKey, Controls } from '../../core/controls'
+import type { Drums } from '../drumMachine'
 import type { On } from '../stacks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
@@ -47,24 +51,34 @@ const THROWS: readonly Throw[] = [
     frames: 16,
   },
   {
+    // The camera's picture of the screen fills round the dancer, so whatever is
+    // behind her flies out from the middle, and the magnifier goes in with it.
     name: 'Crash zoom',
     key: 's',
     peak: {
-      fbMix: 0.78,
-      fbGain: 1.5,
+      fbMix: 1,
+      fbGain: 0.75,
       fbZoom: 1.2,
       fbRotateDeg: -6,
       fbFocus: 0.3,
       fbHalo: 1.8,
       fbHaloPx: 20,
       bKeyFill: 0,
+      crtZoom: 2.2,
     },
     frames: 12,
   },
   {
+    // The outline is thick, so the detector has more of her to tear.
     name: 'Shred',
     key: 'd',
-    peak: { misfireMode: 1, misfireLevelIre: 46, relockPull: 0.8 },
+    peak: {
+      misfireMode: 1,
+      misfireLevelIre: 46,
+      relockPull: 1,
+      tbJitterNs: 4000,
+      bKeyEdgeUs: 3,
+    },
     frames: 10,
   },
   {
@@ -75,11 +89,12 @@ const THROWS: readonly Throw[] = [
   },
 ]
 
-// While a sound plays, each kick drags the dancer sideways and punches the
-// camera in.
+// While a sound plays, each kick drags the dancer sideways, throws the camera
+// loop outward and punches the picture in.
 const KICKED = [
   wobble(1, 'hvSagUs', 'hit', 1, 0.3, [0, 90]),
   wobble(2, 'fbZoom', 'hit', 1, 0.03, [0.85, 1.3]),
+  PUNCH,
 ]
 
 const knocked = () => ({
@@ -101,9 +116,25 @@ const PLACED: readonly ControlKey[] = ['magX', 'magY', 'bHPosUs', 'bVPosLines']
 const placeOn = (axis: PadAxis, board: Controls) =>
   clamp(board[axis.key], ...limitsOf(axis))
 
+// The circuits that run on the signal, and then what is behind the dancer.
+const FAULTS = CIRCUITS.filter(c => !c.fill)
+const JOYSTICKS = [...FAULTS, ...FILLS]
+
+// A board Undo goes back to. Its dancer is null while something else is on B.
+interface Before {
+  on: On
+  chosen: number
+  dancer: number | null
+}
+const MOST_UNDOS = 50
+
 const unit = (v: number) => clamp(v, 0, 1)
 
-export function StackPanel({ engine, onWhack }: StoryProps) {
+export const StackPanel = withDrums(function StackBooth({
+  engine,
+  onWhack,
+  drums,
+}: StoryProps & { drums: Drums }) {
   const deck = useDeckB()
   const notice = useNotice()
   const [chosen, setChosen] = useHashState('preset', PRESET, 0)
@@ -124,18 +155,38 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
   const dance = (dancer: number) => {
     if (own === null) deck.set({ kind: 'clip', clip: dancer })
   }
+  // What each circuit was set to when it last went out, so switching one off
+  // and on again puts it back as it was.
+  const set = useRef<On>({})
   const putOn = (next: On) => {
+    set.current = {}
     setOn(next)
     setLost(false)
     setTake(n => n + 1)
   }
+  const [past, setPast] = useState<readonly Before[]>([])
+  const keep = () => {
+    const dancer = deck.spec?.kind === 'clip' ? deck.spec.clip : null
+    setPast(all => [...all, { on, chosen, dancer }].slice(-MOST_UNDOS))
+  }
+  const undo = () => {
+    const last = past.at(-1)
+    if (last === undefined) return
+    setPast(past.slice(0, -1))
+    setChosen(last.chosen)
+    putOn(last.on)
+    if (last.dancer !== null) dance(last.dancer)
+  }
   const pick = (index: number) => {
+    keep()
     setChosen(index)
     putOn(STACKS[index]!.on)
     dance(STACKS[index]!.dancer)
   }
   const flip = (slug: string) => {
-    setOn(flipped(on, slug))
+    keep()
+    set.current = { ...set.current, ...on }
+    setOn(flipped(on, slug, set.current[slug] ?? STACKS[chosen]!.on[slug]))
     setLost(false)
   }
 
@@ -163,33 +214,30 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
 
   const asPicked =
     !lost && onCodec.write(on) === onCodec.write(STACKS[chosen]!.on)
+  const fill = FILLS.findIndex(c => c.slug in on)
   return (
     <div className={styles.booth}>
       <div className={styles.row}>
-        <SetMenu
-          tag="Preset"
-          name={asPicked ? STACKS[chosen]!.name : 'your own'}
-          off={false}
-          disabled={false}
-          bands={[
-            {
-              head: null,
-              choices: STACKS.map((stack, i) => ({
-                label: stack.name,
-                chosen: asPicked && i === chosen,
-                pick: () => pick(i),
-              })),
-            },
-          ]}
+        <ToggleButtonGroup
+          label="Preset"
+          options={STACKS.map(s => s.name)}
+          value={asPicked ? chosen : -1}
+          onChange={pick}
         />
+      </div>
+      <div className={styles.row}>
         <Button
           type="button"
           onClick={() => {
+            keep()
             putOn(anyOn())
             dance(anyDancer())
           }}
         >
           Randomize
+        </Button>
+        <Button type="button" disabled={past.length === 0} onClick={undo}>
+          Undo
         </Button>
         <Button
           type="button"
@@ -200,10 +248,25 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
         >
           {own === null ? 'Dance in it yourself' : 'Bring back the dancer'}
         </Button>
+        <PlayKey drums={drums} />
       </div>
       {lost ? <Changed onPutBack={() => putOn(on)} /> : null}
+      <div className={styles.row}>
+        <span className={styles.lineLabel} aria-hidden="true">
+          Behind
+        </span>
+        <ToggleButtonGroup
+          label="Behind the dancer"
+          options={['Picture A', ...FILLS.map(c => c.name)]}
+          value={fill + 1}
+          onChange={i => {
+            const next = FILLS[i - 1] ?? FILLS[fill]
+            if (next !== undefined && i !== fill + 1) flip(next.slug)
+          }}
+        />
+      </div>
       <div className={styles.row} role="group" aria-label="Circuits">
-        {CIRCUITS.map(({ slug, name }) => (
+        {FAULTS.map(({ slug, name }) => (
           <ToggleButton
             key={slug}
             label={name}
@@ -219,7 +282,7 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
         <ThrowButtons engine={engine} throws={THROWS} />
       </div>
       <Pads>
-        {CIRCUITS.filter(c => c.slug in on).map(circuit => {
+        {JOYSTICKS.filter(c => c.slug in on).map(circuit => {
           const { slug, name, x, y } = circuit
           const preset = STACKS[chosen]!.on[slug] ?? {}
           const stock = boardOf({ [slug]: preset })
@@ -260,7 +323,7 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
       </div>
     </div>
   )
-}
+})
 
 const ACTIVE_US = 52.66
 const ACTIVE_LINES = 480

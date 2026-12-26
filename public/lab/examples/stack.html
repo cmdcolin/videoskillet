@@ -90,6 +90,9 @@
         headSwitchShiftUs: 1.5,
         tbWowNs: 500,
         crtSat: 1.3,
+        crtBloom: 0.5,
+        crtHalation: 0.4,
+        scanBloom: 0.4,
         bGain: 1,
         bGenlock: 1,
         bKey: 1,
@@ -112,8 +115,9 @@
           patch: {
             bKeyFill: 2,
             bKeyFillFraming: 1,
-            bKeyFillHueDeg: 20,
-            cfbHold: 29,
+            bKeyFillHueDeg: 30,
+            bKeyFillMixA: 0.08,
+            cfbHold: 5,
           },
         },
         {
@@ -138,9 +142,27 @@
             fbHaloPx: 18,
             fbLag: 0.5,
             fbComet: 0.5,
-            crtBloom: 0.5,
-            crtHalation: 0.4,
-            scanBloom: 0.4,
+          },
+        },
+        {
+          slug: 'mixer',
+          name: 'Mixer loop',
+          eatsA: true,
+          patch: {
+            cfbMix: 1,
+            cfbGain: -1.22,
+            cfbDelayUs: 2.4,
+            cfbLines: 60,
+            cfbKey: 1,
+            cfbKeyLevel: 53,
+            cfbKeySoft: 10,
+            cfbKeyExt: 1,
+            cfbRing: 1,
+            cfbGenlock: 1,
+            syncSlicer: 1,
+            agc: 0,
+            hHold: 0.15,
+            hvSagUs: 45,
           },
         },
         {
@@ -187,6 +209,7 @@
         {
           slug: 'torn',
           name: 'Torn lines',
+          wants: 'black',
           patch: {
             misfireMode: 1,
             misfireLevelIre: 46,
@@ -196,22 +219,6 @@
             bGain: 1.7,
             chromaGain: 2.8,
             noiseIre: 6,
-          },
-        },
-        {
-          slug: 'scrambler',
-          name: 'Scrambler',
-          patch: {
-            scramble: 1,
-            scrambleMode: 3,
-            decoderDb: 10,
-            decoderSkewUs: -2.5,
-            decoderKeyKHz: 260,
-            syncSlicer: 2,
-            hHold: 0.08,
-            agc: 1,
-            accLagLines: 30,
-            afpcLagLines: 40,
           },
         },
         {
@@ -237,7 +244,15 @@
         {
           slug: 'dish',
           name: 'Bad dish',
-          patch: { dishOn: 1, dishOffMHz: 3.2, dishSnow: 0.2 },
+          patch: {
+            dishOn: 1,
+            dishOffMHz: 3.2,
+            dishSnow: 0.2,
+            agc: 0.25,
+            syncSlicer: 1,
+            bGain: 1.3,
+            chromaGain: 3,
+          },
         },
         {
           slug: 'magnet',
@@ -259,7 +274,7 @@
           name: 'Eaten tape',
           dancer: 1,
           on: {
-            ghosts: {},
+            ghosts: { cfbHold: 29, bKeyFillHueDeg: 20, bKeyFillMixA: 0 },
             camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
             tape: {},
           },
@@ -270,7 +285,6 @@
           dancer: 4,
           on: {
             black: {},
-            camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
             tape: { shuttleX: 1, tbStickNs: 4500 },
             torn: {},
           },
@@ -295,22 +309,38 @@
         },
       ]
 
-      const board = on =>
-        CIRCUITS.reduce(
+      // The camera loop runs on picture A, which the black matte covers, so with
+      // both on the camera's own picture fills round the dancer.
+      const LOOP_ON_BLACK = { bKeyFill: 0, fbMix: 1, fbGain: 0.6 }
+
+      const board = on => ({
+        ...CIRCUITS.reduce(
           (all, { slug, patch }) =>
             on[slug] === undefined ? all : { ...all, ...patch, ...on[slug] },
           KEYED,
-        )
-
-      const FILLS = CIRCUITS.filter(c => c.fill).map(c => c.slug)
-      const add = (on, slug) => ({
-        ...Object.fromEntries(
-          Object.entries(on).filter(
-            ([was]) => !(FILLS.includes(slug) && FILLS.includes(was)),
-          ),
         ),
-        [slug]: {},
+        ...('black' in on && 'camera' in on ? LOOP_ON_BLACK : {}),
       })
+
+      // Of two that fill round the dancer, or one of those and the mixer loop,
+      // which works on what they cover, the later one stays.
+      const named = slug => CIRCUITS.find(c => c.slug === slug)
+      const covers = (a, b) =>
+        (a.fill && (b.fill || b.eatsA)) || (a.eatsA && b.fill)
+      const add = (on, slug) => {
+        const gone = Object.keys(on).filter(was =>
+          covers(named(slug), named(was)),
+        )
+        return {
+          ...Object.fromEntries(
+            Object.entries(on).filter(
+              ([was]) =>
+                !gone.includes(was) && !gone.includes(named(was).wants),
+            ),
+          ),
+          [slug]: {},
+        }
+      }
 
       const OFF = CIRCUITS.filter(c => STACKS[0].on[c.slug] === undefined)
       const adding = count =>

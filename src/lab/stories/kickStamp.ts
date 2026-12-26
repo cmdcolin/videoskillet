@@ -10,7 +10,14 @@ const RISE = 0.3
 
 // The magnifier goes in on each kick and settles back with the hit's envelope.
 const ZOOM = [0.25, 12] as const
-const PUNCH = wobble(900, 'crtZoom', 'hit', 1, 0.16 / (ZOOM[1] - ZOOM[0]), ZOOM)
+export const PUNCH = wobble(
+  900,
+  'crtZoom',
+  'hit',
+  1,
+  0.16 / (ZOOM[1] - ZOOM[0]),
+  ZOOM,
+)
 
 const unpunched = (engine: Engine) =>
   engine.getModSlots().filter(slot => slot.id !== PUNCH.id)

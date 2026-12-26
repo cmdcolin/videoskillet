@@ -25,8 +25,18 @@ export interface Circuit {
   // It breaks the picture line by line, in the signal. Randomize always draws
   // one of these.
   breaks?: true
-  // Randomize leaves it out: it bends or tints a whole picture, or it needs a
-  // preset's own tuning.
+  // It feeds the picture back on itself, as most looks in the gallery
+  // do. Randomize always draws one of these.
+  loops?: true
+  // It works on picture A, so it takes away whatever covers A.
+  eatsA?: true
+  // Circuits that lose the dancer in noise when they run with this one, which
+  // Randomize keeps apart.
+  drowns?: readonly string[]
+  // The circuit this one needs under it. Randomize draws the two together, and
+  // when another takes that one's place, this one goes out with it.
+  wants?: string
+  // Randomize leaves it out, because it bends or tints a whole picture.
   byHand?: true
 }
 
@@ -34,16 +44,19 @@ export interface Circuit {
 // set, and the later one wins.
 export const CIRCUITS: readonly Circuit[] = [
   {
-    // The keyer fills round the dancer from a frame store that records her a few
-    // times a second, so she leaves copies.
+    // The keyer fills round the dancer from a frame store that records her many
+    // times a second, so she leaves copies. A little of picture A goes in with
+    // each, so the old ones fade.
     slug: 'ghosts',
     name: 'Ghosts',
     fill: true,
+    loops: true,
     patch: {
       bKeyFill: 2,
       bKeyFillFraming: 1,
-      bKeyFillHueDeg: 20,
-      cfbHold: 29,
+      bKeyFillHueDeg: 30,
+      bKeyFillMixA: 0.08,
+      cfbHold: 5,
     },
     x: {
       key: 'cfbHold',
@@ -64,32 +77,34 @@ export const CIRCUITS: readonly Circuit[] = [
   },
   {
     // The keyer fills round the dancer from its matte generator, whose stock
-    // level is a mid grey.
+    // level is a mid grey. The joystick turns the outline the keyer draws round
+    // her, which shows best on black.
     slug: 'black',
     name: 'Black backdrop',
     fill: true,
     patch: { bKeyFill: 1, bKeyMatteY: 0.03, bKeyMatteHueDeg: 347 },
     x: {
-      key: 'bKeyMatteSat',
-      low: 'no colour',
+      key: 'bKeyEdgeHueDeg',
+      low: 'red',
       high: 'blue',
-      min: 0,
-      max: 0.3,
-      step: 0.01,
+      min: 60,
+      max: 350,
+      step: 1,
     },
     y: {
-      key: 'bKeyMatteY',
-      low: 'black',
-      high: 'dim',
-      min: 0.03,
-      max: 0.3,
-      step: 0.01,
+      key: 'bKeyEdgeUs',
+      low: 'thin outline',
+      high: 'thick outline',
+      min: 0.2,
+      max: 3.5,
+      step: 0.05,
     },
   },
   {
     // A tube camera films the set. Its orthicon rings each highlight with dark.
     slug: 'camera',
     name: 'Camera loop',
+    loops: true,
     patch: {
       fbMix: 0.66,
       fbGain: 1.3,
@@ -103,9 +118,6 @@ export const CIRCUITS: readonly Circuit[] = [
       fbHaloPx: 18,
       fbLag: 0.5,
       fbComet: 0.5,
-      crtBloom: 0.5,
-      crtHalation: 0.4,
-      scanBloom: 0.4,
     },
     x: {
       key: 'fbRotateDeg',
@@ -122,6 +134,52 @@ export const CIRCUITS: readonly Circuit[] = [
       min: 0.92,
       max: 1.1,
       step: 0.002,
+    },
+  },
+  {
+    // The mixer's output goes back in upside down, 60 lines on and keyed on
+    // brightness, so whatever is bright comes back dark a little further along.
+    // The settings are the gallery's My lord. The sync separator follows the
+    // peak and the gain is fixed, because the loop's bright bands set the usual
+    // ones hunting, which flashed the whole screen ten times a second. The weak
+    // supply drags the lines sideways in their place.
+    slug: 'mixer',
+    name: 'Mixer loop',
+    breaks: true,
+    loops: true,
+    eatsA: true,
+    drowns: ['torn'],
+    patch: {
+      cfbMix: 1,
+      cfbGain: -1.22,
+      cfbDelayUs: 2.4,
+      cfbLines: 60,
+      cfbKey: 1,
+      cfbKeyLevel: 53,
+      cfbKeySoft: 10,
+      cfbKeyExt: 1,
+      cfbRing: 1,
+      cfbGenlock: 1,
+      syncSlicer: 1,
+      agc: 0,
+      hHold: 0.15,
+      hvSagUs: 45,
+    },
+    x: {
+      key: 'cfbDelayUs',
+      low: 'close',
+      high: 'far',
+      min: 1.2,
+      max: 8,
+      step: 0.1,
+    },
+    y: {
+      key: 'cfbKeyLevel',
+      low: 'nibbles',
+      high: 'devours',
+      min: 78,
+      max: 34,
+      step: 1,
     },
   },
   {
@@ -230,6 +288,8 @@ export const CIRCUITS: readonly Circuit[] = [
     slug: 'torn',
     name: 'Torn lines',
     breaks: true,
+    drowns: ['ghosts', 'dish'],
+    wants: 'black',
     patch: {
       misfireMode: 1,
       misfireLevelIre: 46,
@@ -255,40 +315,6 @@ export const CIRCUITS: readonly Circuit[] = [
       min: 70,
       max: 40,
       step: 1,
-    },
-  },
-  {
-    slug: 'scrambler',
-    name: 'Scrambler',
-    sync: true,
-    byHand: true,
-    patch: {
-      scramble: 1,
-      scrambleMode: 3,
-      decoderDb: 10,
-      decoderSkewUs: -2.5,
-      decoderKeyKHz: 260,
-      syncSlicer: 2,
-      hHold: 0.08,
-      agc: 1,
-      accLagLines: 30,
-      afpcLagLines: 40,
-    },
-    x: {
-      key: 'decoderKeyKHz',
-      low: 'below the key',
-      high: 'above the key',
-      min: -200,
-      max: 260,
-      step: 5,
-    },
-    y: {
-      key: 'decoderSkewUs',
-      low: 'gate early',
-      high: 'gate on time',
-      min: -4,
-      max: 0,
-      step: 0.1,
     },
   },
   {
@@ -351,12 +377,21 @@ export const CIRCUITS: readonly Circuit[] = [
     name: 'Bad dish',
     sync: true,
     breaks: true,
-    patch: { dishOn: 1, dishOffMHz: 3.2, dishSnow: 0.2 },
+    drowns: ['ghosts', 'black'],
+    patch: {
+      dishOn: 1,
+      dishOffMHz: 3.2,
+      dishSnow: 0.2,
+      agc: 0.25,
+      syncSlicer: 1,
+      bGain: 1.3,
+      chromaGain: 3,
+    },
     x: {
       key: 'dishOffMHz',
       low: 'eats shadows',
       high: 'eats highlights',
-      min: -4.5,
+      min: -1.5,
       max: 4.5,
       step: 0.05,
     },
@@ -419,6 +454,9 @@ export interface Stack {
   pace?: number
 }
 
+// Its copies are far apart and never fade.
+const OLD_GHOSTS = { cfbHold: 29, bKeyFillHueDeg: 20, bKeyFillMixA: 0 }
+
 // Its trails are long and barely turn, so they stay behind the dancer.
 const TRAILS = { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 }
 
@@ -428,7 +466,7 @@ export const STACKS: readonly Stack[] = [
     slug: 'eaten',
     name: 'Eaten tape',
     dancer: dancerOf('flamenco'),
-    on: { ghosts: {}, camera: TRAILS, tape: {} },
+    on: { ghosts: OLD_GHOSTS, camera: TRAILS, tape: {} },
     pace: 0.75,
   },
   {
@@ -437,7 +475,6 @@ export const STACKS: readonly Stack[] = [
     dancer: dancerOf('skeleton'),
     on: {
       black: {},
-      camera: TRAILS,
       tape: { shuttleX: 1, tbStickNs: 4500 },
       torn: {},
     },
@@ -471,6 +508,9 @@ const KEYED: Partial<Controls> = {
   hvSagUs: 14,
   chromaGain: 1.9,
   crtSat: 1.3,
+  crtBloom: 0.5,
+  crtHalation: 0.4,
+  scanBloom: 0.4,
   bKey: 1,
   bGain: 1,
   bGenlock: 1,
@@ -484,13 +524,21 @@ const KEYED: Partial<Controls> = {
   bKeyEdgeSat: 0.6,
 }
 
+// The camera loop runs on picture A, which the black matte covers. With both on,
+// the camera's own picture takes A's place and fills round the dancer, so her
+// trails are all there is behind her. Its gain is low enough that the trails
+// fade before Torn lines takes them for the dancer.
+const LOOP_ON_BLACK: Partial<Controls> = { bKeyFill: 0, fbMix: 1, fbGain: 0.6 }
+
 // The whole board, so nothing another experiment left on it shows through.
-export const boardOf = (on: On): Controls =>
-  CIRCUITS.reduce<Controls>(
+export const boardOf = (on: On): Controls => ({
+  ...CIRCUITS.reduce<Controls>(
     (board, { slug, patch }) =>
       on[slug] === undefined ? board : { ...board, ...patch, ...on[slug] },
     { ...DEFAULT_CONTROLS, ...KEYED },
-  )
+  ),
+  ...('black' in on && 'camera' in on ? LOOP_ON_BLACK : {}),
+})
 
 export const namesOn = (on: On) =>
   CIRCUITS.filter(c => c.slug in on).map(c => c.name)
@@ -549,34 +597,57 @@ export const onCodec: Codec<On> = {
 const inside = ({ min, max, step }: PadAxis, roll: () => number) =>
   min + Math.round(((max - min) * roll()) / step) * step
 
+// Whether one of the two would hide or replace what the other works on.
+const covers = (a: Circuit, b: Circuit) =>
+  (a.fill === true && (b.fill === true || b.eatsA === true)) ||
+  (a.eatsA === true && b.fill === true)
+
 const clash = (a: Circuit, b: Circuit) =>
   a === b ||
   (a.sync === true && b.sync === true) ||
-  (a.fill === true && b.fill === true)
+  covers(a, b) ||
+  a.drowns?.includes(b.slug) === true ||
+  b.drowns?.includes(a.slug) === true
 
-const fills = (slug: string) =>
-  CIRCUITS.find(c => c.slug === slug)?.fill === true
+// What the keyer can put round the dancer in place of picture A.
+export const FILLS = CIRCUITS.filter(c => c.fill)
+
+const named = (slug: string) => CIRCUITS.find(c => c.slug === slug)!
 
 // Switches a circuit in or out. One that fills round the dancer takes the place
-// of the other.
-export const flipped = (on: On, slug: string): On => {
+// of the other, and the mixer loop takes the place of both. `as` is the settings
+// of its own it comes back with.
+export const flipped = (
+  on: On,
+  slug: string,
+  as: Partial<Controls> = {},
+): On => {
+  const gone = Object.keys(on).filter(was => covers(named(slug), named(was)))
   const rest = Object.entries(on).filter(
-    ([was]) => was !== slug && !(fills(slug) && fills(was)),
+    ([was]) =>
+      was !== slug &&
+      !gone.includes(was) &&
+      !gone.some(out => out === named(was).wants),
   )
-  return Object.fromEntries(slug in on ? rest : [...rest, [slug, {}]])
+  return Object.fromEntries(slug in on ? rest : [...rest, [slug, as]])
 }
 
-// One circuit that breaks the signal and one to three more, each joystick
-// anywhere on its pad.
+// One circuit that breaks the signal, what it wants with it, a loop, and half
+// the time one more, each joystick anywhere on its pad.
 export const anyOn = (roll: () => number = Math.random): On => {
-  const count = 2 + Math.floor(roll() * 3)
   const drawn: Circuit[] = []
-  let left = CIRCUITS.filter(c => c.breaks)
-  while (drawn.length < count) {
-    const next = left[Math.floor(roll() * left.length)]!
-    drawn.push(next)
-    left = CIRCUITS.filter(c => !c.byHand && !drawn.some(d => clash(c, d)))
+  const draw = (suits: (c: Circuit) => boolean) => {
+    const from = CIRCUITS.filter(
+      c => suits(c) && !c.byHand && !drawn.some(d => clash(c, d)),
+    )
+    const next = from[Math.floor(roll() * from.length)]
+    if (next !== undefined) drawn.push(next)
   }
+  draw(c => c.breaks === true)
+  draw(c => drawn.some(d => d.wants === c.slug))
+  if (!drawn.some(d => d.loops)) draw(c => c.loops === true)
+  if (roll() < 0.5)
+    draw(c => c.wants === undefined || drawn.some(d => d.slug === c.wants))
   return Object.fromEntries(
     drawn.map(({ slug, x, y }) => [
       slug,
