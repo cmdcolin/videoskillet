@@ -238,7 +238,8 @@ picture breaks during the end of the scene before, the cut lands on the beat
 while it is broken, and it heals into the new scene.
 
 Clips loop when a scene outlasts them, and their paths are relative to the
-scenes file. The sound comes from `--audio-file` alone.
+scenes file. Every clip is checked before the first frame renders. The clips'
+own sound is left out, so name a soundtrack with `--audio-file`.
 
 ## Audio
 

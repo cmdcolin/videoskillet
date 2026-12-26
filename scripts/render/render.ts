@@ -280,6 +280,28 @@ const opening = plan?.cues[0]!.scene
 // Every scene is read before anything renders, so a bad name in the last one
 // is reported before the first is drawn.
 const sessions = plan?.cues.map(c => session(askedOf(c.scene))) ?? []
+// So is every clip, since a missing one would otherwise stop the render at the
+// scene that names it.
+for (const [n, { scene }] of (plan?.cues ?? []).entries()) {
+  for (const named of [scene.clip, scene.b]) {
+    if (named === undefined || named === 'none') continue
+    try {
+      const path = besideScenes(named)
+      const length = isStill(path) ? null : await probeFrames(path, fps)
+      if (length === null && !/^https?:/.test(path)) await Deno.stat(path)
+      if (named === scene.clip && length !== null) {
+        const start = Math.round((scene.start ?? 0) * fps)
+        if (start >= length) {
+          throw new Error(
+            `start is ${scene.start} and ${named} is ${(length / fps).toFixed(1)} seconds long`,
+          )
+        }
+      }
+    } catch (e) {
+      fail(new Error(`scene ${n + 1}: ${e instanceof Error ? e.message : e}`))
+    }
+  }
+}
 const link =
   sessions[0] ??
   session({ look: flag('look'), preset: flag('preset'), set: flag('set') })
