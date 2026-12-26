@@ -5,7 +5,9 @@
 // crosses the level, and the corrector moves the line so that place comes home.
 // The outline it locks to is drawn straight and the rest of the picture tears
 // along it. A line with no edge stays where it was. The corrector's memory is
-// clocked by the subcarrier, so a line moves by whole cycles and keeps its hue.
+// clocked by the subcarrier, so a line moves by whole cycles and keeps its hue. The
+// picture is half a cycle over a whole number of them, so the part that goes
+// round the end comes back in the opposite hue. That is kept for its looks.
 
 @group(0) @binding(0) var<uniform> P: Params;
 @group(0) @binding(1) var<storage, read> src: array<f32>;

@@ -288,7 +288,8 @@ const PATCHES: readonly Patch[] = [
     name: 'tripped switch',
     place: 'studio',
     look: {
-      patch: { ...CLEAN_BOX, tripOn: 1, tripSlipNs: 560 },
+      // Two lines down, each wire comes back in the opposite hue to the last.
+      patch: { ...CLEAN_BOX, tripOn: 1, tripLines: 2, tripSlipNs: 560 },
       mod: [
         wobble(1, 'tripReachIre', 'hit', 1, 4, [0, 85]),
         wobble(2, 'tripSlipNs', 'trig', 12, 0.66, [0, 2240]),
@@ -317,7 +318,7 @@ const PATCHES: readonly Patch[] = [
     throw: {
       name: 'Let the switch hear itself',
       key: 'd',
-      peak: { tripReachIre: 85, tripSelf: 1, tripLap: 4 },
+      peak: { tripReachIre: 85, tripSelf: 1, tripLap: 5 },
       frames: 12,
     },
   },

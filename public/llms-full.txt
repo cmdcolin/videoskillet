@@ -1102,7 +1102,7 @@ deckAfterMixer  (misfiring deck)
 
 relockPull  (edge lock)
   0..1 step 0.01 x  default 0
-  A timebase corrector restarts each line at its sync pulse to steady the picture. This one takes the first edge in the picture for sync, so the lines tear along the outline of the subject. At 1 the outline is pulled into a straight line.
+  A timebase corrector restarts each line at its sync pulse to steady the picture. This one takes the first edge in the picture for sync, so the lines tear along the outline of the subject. At 1 the outline is pulled into a straight line. The part of a line pushed off one side comes back on the other in the opposite colours.
 
 relockLevelIre  (edge level)
   0..110 step 1 IRE  default 40
@@ -1422,11 +1422,11 @@ tripNoiseIre  (trip noise)
 
 tripLap  (wire delay)
   1..7 step 1 frames  default 1
-  How old the output on the other input is. At 1 the wires fill in at once, and a longer delay leaves a wire for each place a moving subject has been.
+  How old the output on the other input is. At 1 the wires fill in at once, and a longer delay leaves a wire for each place a moving subject has been. Each step swaps the wires between the picture’s own colours and the opposite ones.
 
 tripLines  (wire drop)
   -6..6 step 1 lines  default 1
-  How far down each wire lands from the last.
+  How far down each wire lands from the last. Each line swaps the wires between the picture’s own colours and the opposite ones.
 
 tripSlipNs  (wire spacing)
   -2240..2240 step 280 ns  default 560

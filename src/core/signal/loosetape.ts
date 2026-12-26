@@ -106,6 +106,8 @@ export const tripValues = (k: TripKnobs, frame: number, ran: number) => ({
   tripNoise: k.noiseIre,
   tripSelf: k.self,
   tripSlot: lapSlot(frame, k.lap),
+  // A line and a frame are each half a cycle over, so an odd count of the two
+  // together turns every wire to the opposite hue. That is kept for its looks.
   tripBack:
     Math.round(k.lines) * SAMPLES_PER_LINE + wholeCycles(k.slipNs / 1000),
 })

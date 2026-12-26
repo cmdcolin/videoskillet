@@ -146,8 +146,11 @@ throw it. Its second input is its own output from `tripLap` frames ago, so the
 outlines of the subject nest. `tripKeep` records that output. Both recordings
 are read in whole samples. A copy on the loose tape can land any number of
 samples along, so its hue turns by quarters. A wire lands whole subcarrier
-cycles along, so its spacing leaves the hue alone. `signal/loosetape.ts` keeps
-each box from playing frames recorded before it was patched in.
+cycles along, so its spacing leaves the hue alone. A line and a frame are each
+half a cycle over, so an odd count of `tripLap` and `tripLines` together turns
+each wire to the opposite hue, and the lab's patch uses that.
+`signal/loosetape.ts` keeps each box from playing frames recorded before it was
+patched in.
 
 `relock` and `misfire` are two boxes on the deck's output that take the picture
 for a fault. `relock` is a timebase corrector that starts each line at an edge

@@ -3281,7 +3281,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: 'x',
-        help: 'A timebase corrector restarts each line at its sync pulse to steady the picture. This one takes the first edge in the picture for sync, so the lines tear along the outline of the subject. At 1 the outline is pulled into a straight line.',
+        help: 'A timebase corrector restarts each line at its sync pulse to steady the picture. This one takes the first edge in the picture for sync, so the lines tear along the outline of the subject. At 1 the outline is pulled into a straight line. The part of a line pushed off one side comes back on the other in the opposite colours.',
       },
       {
         key: 'relockLevelIre',
@@ -4120,7 +4120,7 @@ export const GROUPS: Group[] = [
         max: 7,
         step: 1,
         unit: 'frames',
-        help: 'How old the output on the other input is. At 1 the wires fill in at once, and a longer delay leaves a wire for each place a moving subject has been.',
+        help: 'How old the output on the other input is. At 1 the wires fill in at once, and a longer delay leaves a wire for each place a moving subject has been. Each step swaps the wires between the picture’s own colours and the opposite ones.',
       },
       {
         key: 'tripLines',
@@ -4130,7 +4130,7 @@ export const GROUPS: Group[] = [
         max: 6,
         step: 1,
         unit: 'lines',
-        help: 'How far down each wire lands from the last.',
+        help: 'How far down each wire lands from the last. Each line swaps the wires between the picture’s own colours and the opposite ones.',
       },
       {
         key: 'tripSlipNs',
