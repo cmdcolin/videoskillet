@@ -1331,6 +1331,112 @@
   opacity: 0.4;
 }
 
+/* The chroma key's colour wheel. What the key leaves alone is dimmed, so the
+   lit slice is what it cuts. */
+.keyWheel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: var(--space-sm) 0 var(--space-md);
+}
+
+.wheel {
+  position: relative;
+  flex: 0 1 14rem;
+  min-width: 9rem;
+  margin: 0.8rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+/* The spins stand beside the wheel, so both are in view on a phone. */
+.wheelLine {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.lab .spins {
+  flex: none;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.wheel:active {
+  cursor: grabbing;
+}
+
+.wheel:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.wheelColours {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.wheelColours::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #808080, transparent 85%);
+}
+
+.wheel svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.wheelDim {
+  fill: var(--bg);
+  fill-opacity: 0.66;
+  pointer-events: none;
+}
+
+/* Wide enough for a thumb, and transparent. */
+.wheelRing {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 32;
+  pointer-events: stroke;
+  touch-action: none;
+}
+
+.wheelBacking {
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.wheelPuck {
+  position: absolute;
+  z-index: 1;
+  left: var(--x);
+  top: var(--y);
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.6);
+  transform: translate(-50%, -50%);
+  touch-action: none;
+}
+
+.keyPath {
+  max-width: 14rem;
+}
+
 /* A set's circuit board, bolted to its metal chassis. */
 .circuitBoard {
   display: block;
@@ -2300,6 +2406,14 @@
 
   .smallGate {
     padding: 0.4rem 0.4rem 1.2rem 1.2rem;
+  }
+
+  .wheel {
+    flex-basis: 11.75rem;
+  }
+
+  .lab .spins {
+    flex: 1 1 auto;
   }
 
   /* The steps take the whole width, with their buttons under them. */

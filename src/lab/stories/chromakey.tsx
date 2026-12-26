@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../../core/controls'
 import {
@@ -11,7 +11,7 @@ import {
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
 import { useDeckB } from '../deckB'
-import { slugCodec } from '../hashParams'
+import { numberCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
@@ -21,6 +21,7 @@ import { usePress } from '../usePress'
 import { XYPad } from '../XYPad'
 import { CLIPS } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
+import { homeOf, KeyWheel, SPINS, STILL } from './KeyWheel'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
@@ -30,6 +31,7 @@ import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
 const BACKING_HUE = 252
+const CLIP_WEDGE = 40
 const CAMERA_WEDGE = 25
 const SAMPLE = { width: 96, height: 72 }
 const SAMPLE_RETRY_MS = 300
@@ -231,12 +233,15 @@ const SMEAR: Throw = {
 const START = {
   ...DEFAULT_CONTROLS,
   bKeyHueDeg: BACKING_HUE,
-  bKeyAcceptDeg: 40,
+  bKeyAcceptDeg: CLIP_WEDGE,
   bKeySpill: 0.8,
   ...GHOSTS,
 }
 
 const INVERTED = 2
+
+const SPIN_CODEC = slugCodec(SPINS.map(s => s.slug))
+const SPEED_CODEC = numberCodec(0.25, 4)
 
 const CLIP_SLUGS = CLIPS.map(c => c.label.replace(' ', '-'))
 
@@ -259,10 +264,7 @@ const KEYER: readonly LabOption[] = [
   { label: 'inverted', patch: { bKey: -1 } },
 ]
 
-const RESETS: readonly LabReset[] = [
-  { label: 'wheel', keys: ['bKeyHueDeg', 'bKeyAcceptDeg'] },
-  { label: 'delay', keys: ['bKeyDelayUs'] },
-]
+const RESETS: readonly LabReset[] = [{ label: 'delay', keys: ['bKeyDelayUs'] }]
 
 const RELOCK_FRAMES = 45
 
@@ -294,18 +296,25 @@ const HUE_KEY = { bKeySource: 0, bKeySoft: START.bKeySoft }
 
 const CLIP_KEY = {
   ...HUE_KEY,
+  bHueDeg: START.bHueDeg,
   bKeyHueDeg: START.bKeyHueDeg,
   bKeyClip: START.bKeyClip,
   bKeyAcceptDeg: START.bKeyAcceptDeg,
 }
 
-const PERSON_KEY = { bKeySource: 1, bKeyClip: 0.6, bKeySoft: 0.02 }
+const PERSON_KEY = {
+  bKeySource: 1,
+  bKeyClip: 0.6,
+  bKeySoft: 0.02,
+  bHueDeg: START.bHueDeg,
+  bKeyEdgeHueDeg: BORDER.bKeyEdgeHueDeg,
+}
 
 const PERSON_READINGS = {
   loading:
     'Loading the person cutout, about 4.5 MB. Deck B shows the picture whole until it arrives.',
   ready:
-    'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The wheel does nothing to this key.',
+    'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The colour wheel comes back when you cut by colour.',
   failed:
     'The person cutout did not load, so deck B shows the picture whole. Cut by colour still works.',
 }
@@ -497,6 +506,22 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
   const coarse = useMediaQuery('(pointer: coarse)')
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
   const [backing, setBacking] = useState<Backing | null>(null)
+  const [spin, setSpin] = useHashState('spin', SPIN_CODEC, STILL)
+  const [speed, setSpeed] = useHashState('speed', SPEED_CODEC, 1)
+  const byPerson =
+    (deck.spec?.kind === 'camera' || deck.spec?.kind === 'file') &&
+    deck.spec.cut === 'person'
+  const spinning = spin !== STILL && !byPerson
+  const home = {
+    hue: backing?.hueDeg ?? BACKING_HUE,
+    width: backing === null ? CLIP_WEDGE : CAMERA_WEDGE,
+    edge: BORDER.bKeyEdgeHueDeg,
+  }
+  // The next experiment gets the wheel at rest, not where a spin left it.
+  const leave = useEffectEvent(() => {
+    if (spinning) engine.applyControls(homeOf(home))
+  })
+  useEffect(() => () => leave(), [])
   useEffect(() => {
     if (deck.spec === null) deck.set({ kind: 'clip', clip: clipAt })
     const mod = linkedMod()
@@ -518,10 +543,6 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
           return { ...controls, bHPosUs, bVPosLines }
         }}
       >
-        <p className={styles.stickHint}>
-          Drag the picture to move B. {coarse ? 'Double-tap' : 'Double-click'}{' '}
-          to centre it.
-        </p>
         <PatchBench>
           {patchBench => (
             <DeckBChoice
@@ -532,10 +553,24 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
             />
           )}
         </PatchBench>
-        <ChromaKeyBends />
         <PatchBench>
           {(patchBench, board) => (
             <>
+              {!byPerson && (
+                <KeyWheel
+                  board={board}
+                  home={home}
+                  spin={spin}
+                  speed={speed}
+                  onSpin={setSpin}
+                  onSpeed={setSpeed}
+                  patchBench={patchBench}
+                />
+              )}
+              <p className={styles.stickHint}>
+                Drag the picture to move B.{' '}
+                {coarse ? 'Double-tap' : 'Double-click'} to centre it.
+              </p>
               <LabSwitch
                 name="Keyer"
                 options={KEYER}
@@ -564,6 +599,9 @@ export function ChromakeyPanel({ engine, onWhack }: StoryProps) {
             </>
           )}
         </PatchBench>
+        <div className={styles.keyPath}>
+          <ChromaKeyBends />
+        </div>
       </DrawingBench>
     </>
   )

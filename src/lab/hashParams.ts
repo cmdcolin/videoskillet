@@ -90,9 +90,11 @@ export const storyParams = (url: string) => {
 }
 
 // Settings write to the hash at most once per FLUSH_MS, because browsers stop
-// honouring replaceState when a drag calls it on every pointer move. A write
+// honouring replaceState when a drag calls it on every pointer move. Safari
+// refuses the call past 100 in 30 seconds, which a control that moves by itself
+// would reach at a shorter wait. A write
 // that was queued under one story is dropped if the page has moved to another.
-const FLUSH_MS = 250
+const FLUSH_MS = 350
 
 const queued = new Map<string, string | null>()
 let timer: ReturnType<typeof setTimeout> | undefined

@@ -116,7 +116,7 @@ describe('the audio story', () => {
     expect(engine.getControls()).toMatchObject({ audioSagUs: 0, audioRoll: 0 })
     expect(engine.getModSlots()).toEqual([])
     act(() => {
-      vi.advanceTimersByTime(300)
+      vi.advanceTimersByTime(400)
     })
     expect(location.hash).toContain('fix=1')
     fireEvent.click(view.getByRole('radio', { name: 'deflection' }))

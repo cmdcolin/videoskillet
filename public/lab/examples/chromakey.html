@@ -70,7 +70,11 @@
       <output id="bKeyAcceptDegOut"></output>
     </div>
     <div class="controls" id="choices"></div>
-    <p><button id="stamp" type="button">Stamp</button></p>
+    <p>
+      <label for="spin">Spin the wheel</label>
+      <select id="spin"></select>
+      <button id="stamp" type="button">Stamp</button>
+    </p>
     <p id="status"></p>
 
     <script type="module">
@@ -302,6 +306,55 @@
         ...PATCHES[0].patch,
       }
 
+      const wrapped = deg => ((deg % 360) + 360) % 360
+      const swing = turns => Math.sin(2 * Math.PI * turns)
+      const WHEEL = {
+        bHueDeg: 0,
+        bKeyHueDeg: START.bKeyHueDeg,
+        bKeyAcceptDeg: START.bKeyAcceptDeg,
+        bKeyEdgeHueDeg: BORDER.bKeyEdgeHueDeg,
+      }
+
+      // Each spin gives the wheel's controls after so many turns. To cycle the
+      // colours, B's hue trim turns the backing and the key follows it.
+      const SPINS = [
+        ['still', 1, () => ({})],
+        [
+          'cycle colours',
+          4,
+          turns => ({
+            bHueDeg: wrapped(turns * 360 + 180) - 180,
+            bKeyHueDeg: wrapped(WHEEL.bKeyHueDeg + turns * 360),
+            bKeyEdgeHueDeg: wrapped(WHEEL.bKeyEdgeHueDeg + turns * 360),
+          }),
+        ],
+        [
+          'full turn',
+          5,
+          turns => ({
+            bKeyHueDeg: wrapped(
+              WHEEL.bKeyHueDeg + turns * 360 - 50 * swing(turns),
+            ),
+          }),
+        ],
+        [
+          'rock',
+          2.4,
+          turns => ({
+            bKeyHueDeg: wrapped(WHEEL.bKeyHueDeg + 55 * swing(turns)),
+          }),
+        ],
+        [
+          'open and close',
+          2.6,
+          turns => ({
+            bKeyAcceptDeg:
+              WHEEL.bKeyAcceptDeg +
+              (160 - WHEEL.bKeyAcceptDeg) * (0.5 - 0.5 * swing(turns + 0.25)),
+          }),
+        ],
+      ]
+
       const CHOICES = [
         {
           name: 'Keyer',
@@ -400,6 +453,29 @@
         apply(PATCHES[index].patch)
         engine.setModSlots([...PATCHES[index].mod])
       }
+
+      const spin = document.getElementById('spin')
+      for (const [i, [name]] of SPINS.entries())
+        spin.add(new Option(name, String(i)))
+      let spinning = 0
+      const stopSpin = () => {
+        cancelAnimationFrame(spinning)
+        spin.value = '0'
+      }
+      spin.addEventListener('change', () => {
+        cancelAnimationFrame(spinning)
+        apply(WHEEL)
+        const [, lap, at] = SPINS[Number(spin.value)]
+        if (spin.value === '0') return
+        const from = performance.now()
+        const step = () => {
+          apply(at((performance.now() - from) / 1000 / lap))
+          spinning = requestAnimationFrame(step)
+        }
+        step()
+      })
+      for (const [key] of SLIDERS)
+        document.getElementById(key).addEventListener('input', stopSpin)
 
       const rows = document.getElementById('choices')
       for (const choice of CHOICES) {

@@ -120,6 +120,7 @@ export const STORIES: readonly Story[] = [
       'bKey*',
       'bGain',
       'bGenlock',
+      'bHueDeg',
       'bHPosUs',
       'bVPosLines',
       'cfbHold',

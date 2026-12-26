@@ -75,6 +75,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   document.body.replaceChildren()
+  history.replaceState(null, '', '#')
   cutting.opens = () => Promise.resolve(() => {})
   vi.useRealTimers()
   vi.unstubAllGlobals()
@@ -422,6 +423,117 @@ describe('the chroma key story', () => {
     expect(onB()).toEqual([name])
     expect(playing.from).toMatch(file)
     expect(screen.getByText(credit)).toBeTruthy()
+  })
+})
+
+describe('the colour wheel', () => {
+  const wheel = () => screen.getByRole('slider', { name: 'Colour to cut' })
+  const reset = () =>
+    screen.getByRole<HTMLButtonElement>('button', { name: 'Reset wheel' })
+  const SPUN = ['cycle colours', 'full turn', 'rock', 'open and close']
+
+  const press = (x: number, y: number) => {
+    const el = wheel()
+    el.setPointerCapture = () => {}
+    el.getBoundingClientRect = () =>
+      DOMRect.fromRect({ width: 200, height: 200 })
+    fireEvent.pointerDown(el, { clientX: x, clientY: y, pointerId: 1 })
+    fireEvent.pointerUp(el, { clientX: x, clientY: y, pointerId: 1 })
+  }
+
+  test('a press anywhere on it turns the key to that hue, and Reset brings it back', () => {
+    const engine = opened()
+    expect(reset().disabled).toBe(true)
+    press(150, 100)
+    expect(engine.getControls().bKeyHueDeg).toBe(0)
+    press(100, 40)
+    expect(engine.getControls().bKeyHueDeg).toBe(90)
+    fireEvent.click(reset())
+    expect(engine.getControls().bKeyHueDeg).toBe(252)
+  })
+
+  test('a press on the hub turns nothing', () => {
+    const engine = opened()
+    press(103, 98)
+    expect(engine.getControls().bKeyHueDeg).toBe(252)
+  })
+
+  test('the arrow keys turn it past the top of the range', () => {
+    const engine = opened()
+    press(150, 100)
+    fireEvent.keyDown(wheel(), { key: 'ArrowRight' })
+    expect(engine.getControls().bKeyHueDeg).toBe(358)
+  })
+
+  test('turning it switches a keyer that is off back on', () => {
+    const engine = opened()
+    pickIn('Keyer', 'off')
+    press(150, 100)
+    expect(engine.getControls().bKey).toBe(1)
+  })
+
+  test.each(SPUN)('%s moves the wheel, and still puts it back', name => {
+    const engine = opened()
+    const before = engine.getControls()
+    pickIn('Spin', name)
+    frames(40)
+    expect(engine.getControls()).not.toEqual(before)
+    expect(chosenIn('Spin')).toEqual([name])
+    expect(chosenIn('Patch')).toEqual(['ghosts'])
+    pickIn('Spin', 'still')
+    frames(40)
+    expect(engine.getControls()).toEqual(before)
+  })
+
+  test('cycling the colours keeps the key on the backing', () => {
+    const engine = opened()
+    pickIn('Spin', 'cycle colours')
+    for (let i = 0; i < 12; i++) {
+      frames(20)
+      const { bHueDeg, bKeyHueDeg } = engine.getControls()
+      expect((bKeyHueDeg - bHueDeg + 720) % 360).toBeCloseTo(252)
+    }
+  })
+
+  test('a hand on the wheel stops the spin where the hand put it', () => {
+    const engine = opened()
+    pickIn('Spin', 'rock')
+    frames(20)
+    press(150, 100)
+    frames(20)
+    expect(chosenIn('Spin')).toEqual(['still'])
+    expect(engine.getControls().bKeyHueDeg).toBe(0)
+  })
+
+  test('the width goes on under a turning wheel', () => {
+    const engine = opened()
+    pickIn('Spin', 'rock')
+    fireEvent.change(screen.getByRole('slider', { name: 'Width' }), {
+      target: { value: '70' },
+    })
+    frames(20)
+    expect(chosenIn('Spin')).toEqual(['rock'])
+    expect(engine.getControls().bKeyAcceptDeg).toBe(70)
+  })
+
+  test('leaving during a spin leaves the wheel at rest', () => {
+    const engine = opened()
+    pickIn('Spin', 'cycle colours')
+    frames(40)
+    cleanup()
+    const { bHueDeg, bKeyHueDeg } = engine.getControls()
+    expect([bHueDeg, bKeyHueDeg]).toEqual([0, 252])
+  })
+
+  test('it goes away while the person in the picture is the key', async () => {
+    const engine = opened()
+    pickIn('Spin', 'cycle colours')
+    frames(40)
+    cameraB()
+    await act(() => Promise.resolve())
+    frames(5)
+    expect(screen.queryByRole('slider', { name: 'Colour to cut' })).toBeNull()
+    expect(engine.getControls().bHueDeg).toBe(0)
   })
 })
 
