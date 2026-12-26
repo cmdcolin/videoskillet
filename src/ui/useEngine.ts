@@ -55,6 +55,7 @@ import { openPullFromUrl } from './framePull'
 import { canPickHandle, pickHandle } from './fsAccess'
 import { morphTo } from './morph'
 import { randomPresetMix, rollControls } from './presets'
+import { putPicture } from './putPicture'
 import { snowPlan } from './snow'
 import { usePersistedFlag } from './storage'
 import { printCard } from './teletypeSlot'
@@ -210,25 +211,8 @@ const SOUND_OUT_KEY = 'videoskillet_sound_out'
 export const restoreSlot = (slot: VideoSlot, last: SlotSource): void => {
   const el = slot.ref.current
   if (el !== null) slot.attach(el)
-  else if (last.kind === 'still') {
-    // A bitmap made before the loss can refuse to copy once the GPU process has
-    // been rebuilt ("Failed to copy content from external image", seen on
-    // Adreno 610). That must not abort the rest of the swap, which would leave
-    // the other slot, the cue regions and the frame store unsettled, so the slot
-    // falls back to bars.
-    try {
-      slot.setImage(last.source, last.aspect)
-    } catch (e) {
-      reportError('gpu', `restoring a still failed: ${String(e)}`, false)
-      // Bars go through the same copy, so on a driver that refuses both, noise
-      // (which copies nothing) is the last fallback.
-      try {
-        slot.setImage(smpteBars())
-      } catch {
-        slot.setNoise(0)
-      }
-    }
-  } else if (last.kind === 'noise') slot.setNoise(last.noise)
+  else if (last.kind === 'still') slot.setImage(last.source, last.aspect)
+  else if (last.kind === 'noise') slot.setNoise(last.noise)
 }
 
 // Print a card on a slot. A patch, not a whole card, because the two ways in
@@ -987,10 +971,22 @@ export function useEngine(args: { rand: Rand }) {
       // handed back on the next restore, describing a staging that never
       // happened.
       const kept = id === 'a' ? aspect : undefined
-      lastSrc.current[id] = { kind: 'still', source, aspect: kept }
       const eng = engineRef.current
-      if (id === 'a') eng?.setImageSource(source, kept)
-      else eng?.setImageSourceB(source)
+      const put = (still: typeof source, its?: number) => {
+        lastSrc.current[id] = { kind: 'still', source: still, aspect: its }
+        if (id === 'a') eng?.setImageSource(still, its)
+        else eng?.setImageSourceB(still)
+      }
+      const failed = putPicture(
+        () => put(source, kept),
+        () => put(smpteBars()),
+        () => {
+          lastSrc.current[id] = { kind: 'noise', noise: 1 }
+          if (id === 'a') eng?.setNoiseSource(1)
+          else eng?.setNoiseSourceB(1)
+        },
+      )
+      if (failed !== null) setError(`image: ${reason(failed)}`)
       arrived(id)
     },
     setNoise: kind => {

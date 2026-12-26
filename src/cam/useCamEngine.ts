@@ -6,6 +6,7 @@ import { smpteBars, sweep } from '../sources/pattern'
 import { backingStoreSize } from '../ui/canvasSize'
 import { SLIDER_BY_KEY } from '../ui/controls'
 import { reportError } from '../ui/errorLog'
+import { putPicture } from '../ui/putPicture'
 import { captioned, chyronText } from './chyron'
 import { sliceOf } from './scene'
 import { sounded } from './sound'
@@ -99,27 +100,45 @@ function dress(
   engine.setSourceZoom(shown.zoom)
   if (shown.pattern !== null) putA(engine, shown.pattern)
   else if (shown.still !== null) putStill(engine, shown.still)
-  else if (shown.video === null) engine.setImageSource(smpteBars())
+  else if (shown.video === null) onA(engine, smpteBars())
   else engine.setVideoSource(shown.video)
 }
+
+type Still = OffscreenCanvas | ImageBitmap
+
+const TV_STATIC = 1
+
+const onA = (engine: Engine, still: Still, aspect?: number) =>
+  putPicture(
+    () => engine.setImageSource(still, aspect),
+    () => engine.setImageSource(smpteBars()),
+    () => engine.setNoiseSource(TV_STATIC),
+  )
+
+const onB = (engine: Engine, still: Still) =>
+  putPicture(
+    () => engine.setImageSourceB(still),
+    () => engine.setImageSourceB(smpteBars()),
+    () => engine.setNoiseSourceB(TV_STATIC),
+  )
 
 // A pattern lives in a texture or in the shader, so a rebuilt engine is handed
 // it again the same way.
 function putA(engine: Engine, pattern: Pattern) {
-  if (pattern === 'bars') engine.setImageSource(smpteBars())
-  else if (pattern === 'sweep') engine.setImageSource(sweep())
+  if (pattern === 'bars') onA(engine, smpteBars())
+  else if (pattern === 'sweep') onA(engine, sweep())
   else engine.setNoiseSource(NOISE[pattern])
 }
 
 const putStill = (engine: Engine, still: ImageBitmap) =>
-  engine.setImageSource(still, still.width / still.height)
+  onA(engine, still, still.width / still.height)
 
 function putB(engine: Engine, second: Shown['second']) {
   if (second === null || second instanceof HTMLVideoElement)
     engine.setVideoSourceB(second)
-  else if (second instanceof OffscreenCanvas) engine.setImageSourceB(second)
-  else if (second === 'bars') engine.setImageSourceB(smpteBars())
-  else if (second === 'sweep') engine.setImageSourceB(sweep())
+  else if (second instanceof OffscreenCanvas) onB(engine, second)
+  else if (second === 'bars') onB(engine, smpteBars())
+  else if (second === 'sweep') onB(engine, sweep())
   else engine.setNoiseSourceB(NOISE[second])
   engine.setSourceBEnabled(second !== null)
 }
@@ -227,8 +246,8 @@ export function useCamEngine(
 
   // A picture on B drawn by hand, uploaded again for each frame drawn.
   const paintSecond = (canvas: OffscreenCanvas) => {
-    if (shown.current.second === canvas)
-      engineRef.current?.setImageSourceB(canvas)
+    if (shown.current.second === canvas && engineRef.current !== null)
+      onB(engineRef.current, canvas)
   }
 
   // Holds the frame the video on A is showing now, or plays the video again. A
