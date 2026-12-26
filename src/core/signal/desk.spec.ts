@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 
 import { F_H, SAMPLE_RATE, SAMPLES_PER_LINE, SYNC_LEN } from './constants'
-import { DESK_BASS, DESK_STEP, deskValues, howlEdge } from './desk'
+import { DESK_BASS, DESK_FB_AC, DESK_STEP, deskValues, howlEdge } from './desk'
 
 const STOCK = {
   quality: 0.3,
@@ -112,6 +112,44 @@ test('a pedal playing two lines backwards mirrors the line and keeps its sync', 
   for (const s of [0, 20, 40, 60]) expect(readAt(s)).toBeLessThan(SYNC_LEN)
 })
 
+// The slow part of desk_slow.wgsl after a one-frame thump, short of the rails.
+const slowPart = (knobs: Partial<typeof STOCK>, lines: number) => {
+  const k = deskValues({ ...STOCK, ...knobs })
+  const trace: number[] = []
+  let bass = 0
+  let cap = 0
+  let back = 0
+  let fb = 0
+  for (let line = 0; line < lines; line++) {
+    const x = back + (line < 525 ? 1 : 0)
+    bass += DESK_BASS * (x - bass)
+    const level =
+      (k.deskGain * (x + k.deskBass * bass) - k.deskFb * fb) / (1 - k.deskFb)
+    const out = level / k.deskGain
+    cap += k.deskBoomCap * (out - cap)
+    back = k.deskBoom * (out - cap)
+    fb += DESK_FB_AC * (level - fb)
+    trace.push(out)
+  }
+  return trace
+}
+
+test.each([0, -6])('bass feedback dies away with the bass at %d dB', bassDb => {
+  const t = slowPart({ bassDb, boom: 1.15, boomHz: 0.7 }, F_H * 2)
+  expect(peak(t.slice(-525))).toBeLessThan(0.05)
+})
+
+test('the inverted patch leaves the surge’s own threshold alone', () => {
+  const knobs = { gain: 5, quality: 0.42, howl: 0.42, bassDb: 12, boomHz: 0.7 }
+  const cycle = Math.round(F_H / 0.7)
+  const grows = (boom: number) => {
+    const t = slowPart({ ...knobs, boom }, cycle * 12)
+    return peak(t.slice(-2 * cycle)) / peak(t.slice(2 * cycle, 4 * cycle))
+  }
+  expect(grows(0.9)).toBeLessThan(1)
+  expect(grows(1.2)).toBeGreaterThan(1)
+})
+
 test.each([
   [12, 0.7, 1],
   [15, 1.5, 10],
@@ -119,23 +157,8 @@ test.each([
 ])(
   'bass feedback surges on its own from 1 up at %d dB, %d Hz, gain %d',
   (bassDb, boomHz, gain) => {
-    // The slow part of desk_slow.wgsl after a one-frame thump, short of the rails.
-    const surge = (boom: number) => {
-      const k = deskValues({ ...STOCK, gain, bassDb, boom, boomHz })
-      const trace: number[] = []
-      let bass = 0
-      let cap = 0
-      let back = 0
-      for (let line = 0; line < (F_H * 12) / boomHz; line++) {
-        const x = back + (line < 525 ? 1 : 0)
-        bass += DESK_BASS * (x - bass)
-        const level = x + k.deskBass * bass
-        cap += k.deskBoomCap * (level - cap)
-        back = k.deskBoom * (level - cap)
-        trace.push(level)
-      }
-      return trace
-    }
+    const surge = (boom: number) =>
+      slowPart({ gain, bassDb, boom, boomHz }, (F_H * 12) / boomHz)
     const cycle = Math.round(F_H / boomHz)
     const grows = (boom: number) => {
       const t = surge(boom)

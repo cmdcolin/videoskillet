@@ -153,8 +153,10 @@ export function deskValues(k: DeskKnobs) {
     deskSpeed: k.pedalSpeed,
     deskChunk: Math.max(k.pedalChunk, 1) * SAMPLES_PER_LINE,
     deskBass: bass - 1,
-    // The inverted patch turns the bus down, so this one has to make that up.
-    deskBoom: k.boom * boom.edge * (1 + feedback),
+    // Short of 1, so without the bass knob each line returns less than the last.
+    // The inverted patch is blocked by its capacitor at the rates this surges at
+    // and takes nothing off it.
+    deskBoom: Math.min(k.boom * boom.edge, 0.95),
     deskBoomCap: poleStep(boom.capHz, F_H),
     deskDry: k.dry,
   }
