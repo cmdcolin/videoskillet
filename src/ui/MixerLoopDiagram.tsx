@@ -29,6 +29,7 @@ import {
 import { PlotHandle } from './PlotHandle'
 import { PlotProbe } from './PlotProbe'
 import { MIXER_LOOP_KEYS, MIXER_LOOP_OPENS as OPENS } from './schematicKeys'
+import { WheelColours, WheelHands } from './WheelHands'
 
 const WIDTH = 340
 const TOP_Y = 16
@@ -389,19 +390,29 @@ export function MixerLoopDiagram() {
                 />
               </>
             ) : inset !== 'slice' ? null : byHue ? (
-              <HueWheel
-                {...WHEEL}
-                rim={RIM}
-                slice={loopSlice({
-                  cfbKeyHueDeg: v('cfbKeyHueDeg'),
-                  cfbKeyAcceptDeg: v('cfbKeyAcceptDeg'),
-                  cfbKeySoft: v('cfbKeySoft'),
-                })}
-                invert={key < 0}
-                on={keyOn}
-                strength={Math.min(Math.abs(key), 1)}
-                names={false}
-              />
+              <>
+                <WheelColours {...WHEEL} />
+                <HueWheel
+                  {...WHEEL}
+                  rim={RIM}
+                  slice={loopSlice({
+                    cfbKeyHueDeg: v('cfbKeyHueDeg'),
+                    cfbKeyAcceptDeg: v('cfbKeyAcceptDeg'),
+                    cfbKeySoft: v('cfbKeySoft'),
+                  })}
+                  invert={key < 0}
+                  on={keyOn}
+                  strength={Math.min(Math.abs(key), 1)}
+                  names={false}
+                />
+                <WheelHands
+                  {...WHEEL}
+                  hue={v('cfbKeyHueDeg')}
+                  accept={v('cfbKeyAcceptDeg')}
+                  hueKey="cfbKeyHueDeg"
+                  acceptKey="cfbKeyAcceptDeg"
+                />
+              </>
             ) : (
               <LevelBar
                 x={SLICE_X - 5}

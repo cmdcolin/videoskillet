@@ -1,7 +1,8 @@
-import { expect, test } from 'vitest'
+import { describe, expect, test } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
 import { appLink } from '../lab/appLink'
+import { movingIn } from '../lab/stories/keySpins'
 import { SLIDER_BY_KEY } from './controls'
 import { labNotice } from './labMod'
 import { parseSessionParams, writeSessionParams } from './urlParams'
@@ -161,4 +162,50 @@ test('leaves a kick that lowers its control in the lab, since the app would rais
   expect(routed('trig', -0.5)).toMatchObject([{ source: 'pull', depth: 0.5 }])
   expect(routed('pull', -0.5)).toMatchObject([{ source: 'pull', depth: 0.5 }])
   expect(routed('sine', -0.5)).toMatchObject([{ source: 'sine', depth: 0.5 }])
+})
+
+describe('a colour wheel the lab page is spinning', () => {
+  const home = { hue: 252, width: 40, edge: 167 }
+  const carried = (slug: string, speed = 1) => {
+    const { from, slots } = movingIn(slug, speed, home)!
+    return parseSessionParams(
+      new URL(
+        appLink(
+          { ...DEFAULT_CONTROLS, ...from },
+          'https://example.test/lab/',
+          slots,
+        ),
+      ).hash.slice(1),
+    )
+  }
+
+  test('cycle colours comes over as three full turns at one rate, from the backing', () => {
+    const { controls, mod } = carried('colours', 2)
+    expect(controls).toMatchObject({ bKeyHueDeg: 252 })
+    expect(mod).toEqual(
+      ['bHueDeg', 'bKeyHueDeg', 'bKeyEdgeHueDeg'].map(target => ({
+        target,
+        source: 'turn',
+        rateHz: 0.5,
+        depth: 1,
+      })),
+    )
+  })
+
+  test('rock swings as far in the app as on the page', () => {
+    const [rock] = carried('rock').mod!
+    expect(rock).toMatchObject({ target: 'bKeyHueDeg', source: 'sine' })
+    expect(rock!.depth * 360).toBeCloseTo(55)
+  })
+
+  test('open and close runs between the same two widths', () => {
+    const { controls, mod } = carried('fan')
+    const swing = mod![0]!.depth * 180
+    expect(controls.bKeyAcceptDeg! - swing).toBeCloseTo(40)
+    expect(controls.bKeyAcceptDeg! + swing).toBeCloseTo(160)
+  })
+
+  test('a still wheel carries nothing', () => {
+    expect(movingIn('still', 1, home)).toBeNull()
+  })
 })

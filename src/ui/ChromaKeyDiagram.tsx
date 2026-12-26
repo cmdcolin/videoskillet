@@ -11,6 +11,7 @@ import {
 import { additiveMatte, mixerSlice } from './hueKey'
 import { HueWheel } from './HueWheel'
 import { CHROMA_KEY_KEYS, CHROMA_KEY_OPENS as OPENS } from './schematicKeys'
+import { WheelColours, WheelHands } from './WheelHands'
 
 const READ = [...CHROMA_KEY_KEYS, 'bGenlock'] as const
 
@@ -173,6 +174,7 @@ export function ChromaKeyDiagram() {
 
             <Boxes boxes={boxes} pick={pick} />
 
+            {external ? null : <WheelColours {...WHEEL} />}
             <HueWheel
               {...WHEEL}
               rim={RIM}
@@ -199,6 +201,15 @@ export function ChromaKeyDiagram() {
                   : undefined
               }
             />
+            {external ? null : (
+              <WheelHands
+                {...WHEEL}
+                hue={v('bKeyHueDeg')}
+                accept={v('bKeyAcceptDeg')}
+                hueKey="bKeyHueDeg"
+                acceptKey="bKeyAcceptDeg"
+              />
+            )}
           </>
         )}
       </Diagram>

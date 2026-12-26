@@ -174,6 +174,21 @@ export function chromaOf(r: number, g: number, b: number) {
   return { u: 0.492 * (b - y), v: 0.877 * (r - y) }
 }
 
+const SHOWN_CHROMA = 0.32
+
+const byte = (c: number) => Math.round(255 * Math.min(Math.max(c, 0), 1))
+
+// The colour at an angle on the wheel in degrees, at middle grey: chromaOf the
+// other way round.
+export function hueColour(deg: number) {
+  const u = SHOWN_CHROMA * Math.cos(deg * DEG)
+  const v = SHOWN_CHROMA * Math.sin(deg * DEG)
+  const r = 0.5 + v / 0.877
+  const b = 0.5 + u / 0.492
+  const g = (0.5 - 0.299 * r - 0.114 * b) / 0.587
+  return `rgb(${byte(r)} ${byte(g)} ${byte(b)})`
+}
+
 // Where the 75% colour bars sit on the wheel, for each bar's RGB at 0.75.
 const BAR_RGB = {
   yel: [1, 1, 0],

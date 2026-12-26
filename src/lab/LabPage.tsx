@@ -933,29 +933,31 @@ export function LabPage() {
                 )}
                 {screen.filled ? null : (
                   <ToApp
-                    appHref={() =>
-                      engine === null
-                        ? null
-                        : appLink(
-                            on || kept.current === null
-                              ? engine.getControls()
-                              : kept.current,
-                            document.baseURI,
-                            engine.getModSlots(),
-                            {
-                              channel,
-                              take: clip,
-                              backdrop:
-                                backdrop === null
-                                  ? null
-                                  : BACKDROPS[backdrop]!.url,
-                              own: own.from,
-                              deck: deck.spec,
-                              beat: sound.playing !== null,
-                              caption: engine.getCaption(),
-                            },
-                          )
-                    }
+                    appHref={() => {
+                      if (engine === null) return null
+                      flushParams()
+                      const moving = story.moving?.() ?? null
+                      return appLink(
+                        {
+                          ...(on || kept.current === null
+                            ? engine.getControls()
+                            : kept.current),
+                          ...moving?.from,
+                        },
+                        document.baseURI,
+                        [...engine.getModSlots(), ...(moving?.slots ?? [])],
+                        {
+                          channel,
+                          take: clip,
+                          backdrop:
+                            backdrop === null ? null : BACKDROPS[backdrop]!.url,
+                          own: own.from,
+                          deck: deck.spec,
+                          beat: sound.playing !== null,
+                          caption: engine.getCaption(),
+                        },
+                      )
+                    }}
                   />
                 )}
               </div>

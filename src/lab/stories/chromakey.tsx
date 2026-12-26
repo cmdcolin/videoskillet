@@ -12,7 +12,7 @@ import {
 import { backingOf } from '../backing'
 import { useDeckB } from '../deckB'
 import { withDrums } from '../drumMachine'
-import { numberCodec, slugCodec } from '../hashParams'
+import { numberCodec, readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
@@ -22,7 +22,8 @@ import { usePress } from '../usePress'
 import { XYPad } from '../XYPad'
 import { CLIPS } from './chromakeyClips'
 import { DrawingBench } from './DrawingBench'
-import { homeOf, KeyWheel, SPINS, STILL } from './KeyWheel'
+import { homeOf, movingIn, SPINS, STILL } from './keySpins'
+import { KeyWheel } from './KeyWheel'
 import { kickStamp } from './kickStamp'
 
 import type { Controls, ModSlot } from '../../core/controls'
@@ -245,6 +246,20 @@ const INVERTED = 2
 
 const SPIN_CODEC = slugCodec(SPINS.map(s => s.slug))
 const SPEED_CODEC = numberCodec(0.25, 4)
+
+const CLIP_HOME = {
+  hue: BACKING_HUE,
+  width: CLIP_WEDGE,
+  edge: BORDER.bKeyEdgeHueDeg,
+}
+
+// The wheel's spin, read off the address, for the link to the app.
+export const chromakeyMoving = () =>
+  movingIn(
+    SPINS[readParamAs('spin', SPIN_CODEC, STILL)]!.slug,
+    readParamAs('speed', SPEED_CODEC, 1),
+    CLIP_HOME,
+  )
 
 const CLIP_SLUGS = CLIPS.map(c => c.label.replace(' ', '-'))
 
@@ -515,11 +530,10 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
     (deck.spec?.kind === 'camera' || deck.spec?.kind === 'file') &&
     deck.spec.cut === 'person'
   const spinning = spin !== STILL && !byPerson
-  const home = {
-    hue: backing?.hueDeg ?? BACKING_HUE,
-    width: backing === null ? CLIP_WEDGE : CAMERA_WEDGE,
-    edge: BORDER.bKeyEdgeHueDeg,
-  }
+  const home =
+    backing === null
+      ? CLIP_HOME
+      : { ...CLIP_HOME, hue: backing.hueDeg, width: CAMERA_WEDGE }
   // The next experiment gets the wheel at rest, not where a spin left it.
   const leave = useEffectEvent(() => {
     if (spinning) engine.applyControls(homeOf(home))

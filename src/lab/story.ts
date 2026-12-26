@@ -48,6 +48,11 @@ export interface StoryProps {
   own?: Picture | null
 }
 
+export interface Moving {
+  from: Partial<Controls>
+  slots: readonly ModSlot[]
+}
+
 export interface Story {
   id: string
   name: string
@@ -76,6 +81,9 @@ export interface Story {
   // What its circuit has to have to work at all, put back each time the
   // reader comes back to it. The rest of its look is set up the first time.
   needs?: Partial<Controls>
+  // What the page itself is moving, as routings and the board they move from,
+  // so the app can carry on with it. Null while it moves nothing.
+  moving?: () => Moving | null
   Stage?: ComponentType<StoryProps>
   Panel?: ComponentType<StoryProps>
 }

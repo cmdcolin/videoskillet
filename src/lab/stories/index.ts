@@ -1,7 +1,7 @@
 import { AudioglitchPanel } from './audioglitch'
 import { BenderPanel } from './bender'
 import { CameraPanel, CameraStage } from './camera'
-import { ChromakeyPanel, ChromakeyStage } from './chromakey'
+import { chromakeyMoving, ChromakeyPanel, ChromakeyStage } from './chromakey'
 import { NEBULA_CREDIT, NEBULA_URL } from './chromakeyClips'
 import { DirtymixerPanel } from './dirtymixer'
 import { DishPanel } from './dish'
@@ -132,6 +132,7 @@ export const STORIES: readonly Story[] = [
     needs: { bGenlock: 1 },
     name: 'Chroma key',
     group: 'Feedback and colour',
+    moving: chromakeyMoving,
     Panel: ChromakeyPanel,
     Stage: ChromakeyStage,
     backdrop: NEBULA,

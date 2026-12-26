@@ -1,25 +1,18 @@
 import { useEffect, useEffectEvent, useRef } from 'react'
 
-import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { hueColour, ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { PlayKey } from '../DrumKeys'
 import { soundToPlay } from '../drumMachine'
 import styles from '../lab.module.css'
 import { Range } from '../Range'
 import { usePress } from '../usePress'
+import { homeOf, KICK_TURN, ON_KICK, SPINS, STILL, wrapped } from './keySpins'
 
 import type { Controls } from '../../core/controls'
 import type { Drums } from '../drumMachine'
 import type { PressAt } from '../usePress'
+import type { WheelHome } from './keySpins'
 import type { CSSProperties, KeyboardEvent } from 'react'
-
-export interface WheelHome {
-  // The backing's hue, and how wide a slice cuts it cleanly.
-  hue: number
-  width: number
-  // The hue of the outline round the key.
-  edge: number
-}
 
 const DEG = Math.PI / 180
 const RADIUS = 100
@@ -29,88 +22,9 @@ const PUCK_AT = 0.84
 const STEP_DEG = 2
 const LONGEST_FRAME_S = 0.1
 
-export const wrapped = (deg: number) => ((deg % 360) + 360) % 360
-
-const trim = (deg: number) => wrapped(deg + 180) - 180
-
-export const homeOf = ({ hue, width, edge }: WheelHome) => ({
-  bHueDeg: DEFAULT_CONTROLS.bHueDeg,
-  bKeyHueDeg: hue,
-  bKeyAcceptDeg: width,
-  bKeyEdgeHueDeg: edge,
-})
-
-const swing = (turns: number) => Math.sin(2 * Math.PI * turns)
-
-interface Spin {
-  slug: string
-  name: string
-  // Seconds a turn takes at speed 1. Left off for the wheel that moves on the
-  // kick and rests between kicks.
-  lap?: number
-  at: (turns: number, home: WheelHome) => Partial<Controls>
-}
-
-// B's hue trim carries the backing round the wheel and the key goes with it, so
-// the cut holds while B and its outline run through every colour.
-const colours: Spin['at'] = (turns, { hue, edge }) => ({
-  bHueDeg: trim(turns * 360),
-  bKeyHueDeg: wrapped(hue + turns * 360),
-  bKeyEdgeHueDeg: wrapped(edge + turns * 360),
-})
-
-// How far one kick turns the colours. This share of a turn lands every kick far
-// from the few before it.
-const KICK_TURN = 0.382
-
-// Each spin gives the wheel's controls after so many turns. The controls it
-// leaves out stay where the hand put them.
-export const SPINS: readonly Spin[] = [
-  { slug: 'still', name: 'still', lap: 1, at: () => ({}) },
-  { slug: 'colours', name: 'cycle colours', lap: 4, at: colours },
-  { slug: 'kick', name: 'on the kick', at: colours },
-  // The key alone goes round, slowly past the backing and quickly past the
-  // hues that cut little.
-  {
-    slug: 'round',
-    name: 'full turn',
-    lap: 5,
-    at: (turns, { hue }) => ({
-      bKeyHueDeg: wrapped(hue + turns * 360 - 50 * swing(turns)),
-    }),
-  },
-  {
-    slug: 'rock',
-    name: 'rock',
-    lap: 2.4,
-    at: (turns, { hue }) => ({ bKeyHueDeg: wrapped(hue + 55 * swing(turns)) }),
-  },
-  {
-    slug: 'fan',
-    name: 'open and close',
-    lap: 2.6,
-    at: (turns, { width }) => ({
-      bKeyAcceptDeg: width + (160 - width) * (0.5 - 0.5 * swing(turns + 0.25)),
-    }),
-  },
-]
-
-export const STILL = 0
-export const ON_KICK = SPINS.findIndex(s => s.slug === 'kick')
-
-// The colour at an angle on the U/V plane, at middle grey.
-const colourAt = (deg: number) => {
-  const u = 0.32 * Math.cos(deg * DEG)
-  const v = 0.32 * Math.sin(deg * DEG)
-  const r = 0.5 + v / 0.877
-  const b = 0.5 + u / 0.492
-  const g = (0.5 - 0.299 * r - 0.114 * b) / 0.587
-  return `rgb(${[r, g, b].map(c => Math.round(255 * Math.min(Math.max(c, 0), 1))).join(' ')})`
-}
-
 // CSS turns a conic gradient clockwise from the top, and the plane turns the
 // other way from the right.
-const COLOURS = `conic-gradient(${Array.from({ length: 37 }, (_, i) => colourAt(90 - i * 10)).join(', ')})`
+const COLOURS = `conic-gradient(${Array.from({ length: 37 }, (_, i) => hueColour(90 - i * 10)).join(', ')})`
 
 const xy = (deg: number, r: number) =>
   `${(r * Math.cos(deg * DEG)).toFixed(2)} ${(-r * Math.sin(deg * DEG)).toFixed(2)}`
