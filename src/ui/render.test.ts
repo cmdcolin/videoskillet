@@ -26,7 +26,7 @@ function fakeEngine() {
     startTake: vi.fn(),
     endTake: vi.fn(),
     pullVideo: vi.fn(() => Promise.resolve()),
-    step: vi.fn(),
+    stepTake: vi.fn(() => true),
   }
 }
 
@@ -42,7 +42,7 @@ describe('renderTake', () => {
   it('records every frame of a take', async () => {
     const engine = fakeEngine()
     await renderTake(engine, canvas, { frames: 30, fps: 60, seed: 1 })
-    expect(engine.step).toHaveBeenCalledTimes(30)
+    expect(engine.stepTake).toHaveBeenCalledTimes(30)
     expect(recorder.frame).toHaveBeenCalledTimes(30)
     expect(recorder.finish).toHaveBeenCalled()
   })
@@ -58,7 +58,7 @@ describe('renderTake', () => {
       },
     })
     await expect(take).rejects.toBeInstanceOf(RenderEngineReplaced)
-    expect(engine.step).toHaveBeenCalledTimes(5)
+    expect(engine.stepTake).toHaveBeenCalledTimes(5)
     expect(recorder.frame).toHaveBeenCalledTimes(5)
     expect(recorder.abort).toHaveBeenCalled()
     expect(recorder.finish).not.toHaveBeenCalled()
@@ -83,6 +83,6 @@ describe('renderTake', () => {
       renderTake(engine, canvas, { frames: 30, fps: 60, seed: 1 }),
     ).rejects.toBeInstanceOf(RenderEngineReplaced)
     expect(engine.startTake).not.toHaveBeenCalled()
-    expect(engine.step).not.toHaveBeenCalled()
+    expect(engine.stepTake).not.toHaveBeenCalled()
   })
 })

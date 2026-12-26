@@ -27,6 +27,7 @@
 
 import './runtime.ts'
 import { AUDIO_RATE, decodeAudio, mux, OfflineAnalysis } from './audio.ts'
+import { buzzTrack } from './buzztrack.ts'
 import {
   CODECS,
   ffmpegDecode,
@@ -498,6 +499,9 @@ const wantBuzz = !rawOut && (audioMode === 'auto' || audioMode === 'buzz')
 const BUZZ_RATE = LINES * fps
 const buzzChunks: Float32Array[] = []
 let buzzTaps = 0
+// Whether each frame was simulated, or held by slow motion. A held frame has no
+// tap of its own and sounds the one before it.
+const steps: boolean[] = []
 if (wantBuzz) {
   engine.setSoundOut(true)
   const dc = dcState()
@@ -686,7 +690,8 @@ try {
     // Before the step, because the step is what reads it.
     analysis?.seek(i)
     if (fireFrames.has(i)) engine.fireMod()
-    engine.step()
+    const simulated = engine.stepTake()
+    steps.push(simulated)
     await sink.write(await engine.readFrame())
     wrote++
     if (!quiet && i % 30 === 0) {
@@ -747,18 +752,13 @@ try {
       // wrong in a file, where a dropped frame shortens the track and slides
       // everything after it earlier. Worth saying rather than quietly writing a
       // track that drifts.
-      if (buzzTaps !== wrote) {
+      const simulated = steps.filter(Boolean).length
+      if (buzzTaps !== simulated) {
         console.warn(
-          `\n  note: ${wrote} frames rendered but ${buzzTaps} buzz taps arrived; the sound is ${(((wrote - buzzTaps) / wrote) * 100).toFixed(1)}% short and will drift against the picture`,
+          `\n  note: ${simulated} frames simulated but ${buzzTaps} buzz taps arrived; the sound is ${(((simulated - buzzTaps) / simulated) * 100).toFixed(1)}% short and will drift against the picture`,
         )
       }
-      const total = buzzChunks.reduce((n, c) => n + c.length, 0)
-      const all = new Float32Array(total)
-      let at = 0
-      for (const c of buzzChunks) {
-        all.set(c, at)
-        at += c.length
-      }
+      const all = buzzTrack(buzzChunks, steps)
       await Deno.writeFile(buzzPath, new Uint8Array(all.buffer))
       havebuzz = true
     }

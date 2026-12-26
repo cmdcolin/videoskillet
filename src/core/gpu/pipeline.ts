@@ -491,6 +491,9 @@ export class Engine implements EngineApi {
   // milliseconds. Under a take they are functions of the frame counter instead
   // (docs/EDITOR.md › _Fixed-framerate export_).
   private virtualFps: number | null = null
+  // Frames of a take that slow motion held the picture on. The virtual clock
+  // counts them with the frames simulated, so it keeps the file's time.
+  private heldFrames = 0
   // Where the counter was when the take started, or null outside one. A take
   // counts from zero — the virtual clock and `impulseStorm(frame / 60)` are
   // both functions of the counter, so "frame N" has to mean the take's Nth —
@@ -1863,7 +1866,7 @@ export class Engine implements EngineApi {
   private now(): number {
     return this.virtualFps === null
       ? performance.now()
-      : (this.frame * 1000) / this.virtualFps
+      : ((this.frame + this.heldFrames) * 1000) / this.virtualFps
   }
 
   // The resting board, which is not the same thing as the board this frame was
@@ -2523,6 +2526,18 @@ export class Engine implements EngineApi {
     }
   }
 
+  // One frame of a file, as the live loop would show it: slow motion holds the
+  // picture between simulated frames. The frame lock saves a screen's work and
+  // means nothing to a file, so it is passed over. Answers whether the frame
+  // was simulated.
+  stepTake(): boolean {
+    if (this.destroyed) return false
+    const held = this.heldFrames
+    this.lockPhase = -1
+    this.render(performance.now())
+    return this.heldFrames === held
+  }
+
   private rebuildFilters(): void {
     this.gpu.device.queue.writeBuffer(
       this.filterBuf,
@@ -2852,7 +2867,10 @@ export class Engine implements EngineApi {
     // in this switch for the reason the switch exists: flipping three of four
     // gives a take that looks deterministic and is not.
     this.pump.setTakeFps(take.fps)
+    this.heldFrames = 0
     this.resetSignal()
+    // The first frame of a slow take is simulated: there is no picture to hold.
+    this.simAcc = 1
   }
 
   // Back to live, and the engine left as it was found — which is the contract
@@ -2988,6 +3006,7 @@ export class Engine implements EngineApi {
   // screenshot them.
   setVirtualClock(fps: number | null): void {
     this.virtualFps = fps
+    this.heldFrames = 0
     this.rearmClocked()
   }
 
@@ -3421,6 +3440,7 @@ export class Engine implements EngineApi {
         this.renderFrame()
       } else {
         this.presentHeld()
+        if (this.virtualFps !== null) this.heldFrames++
       }
     } finally {
       restoreFault()

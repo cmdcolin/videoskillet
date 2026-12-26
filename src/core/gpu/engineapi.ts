@@ -310,6 +310,9 @@ export interface EngineApi {
   // than only on the concrete class now that something in the app — rather than
   // only a harness — pulls frames by hand.
   step: () => void
+  // One frame of a file: `step` with slow motion left in, so the file moves as
+  // the live picture does. Answers whether the frame was simulated or held.
+  stepTake: () => boolean
   // Stage each deck's picture for take frame `frame`, and wait for it.
   //
   // **The one asynchronous member here, and it has to be.** Everything else on

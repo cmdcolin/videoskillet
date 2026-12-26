@@ -157,7 +157,10 @@ with export. **The signal path is a fixed-timestep 60 Hz simulation:** artifacts
 clock off the frame counter (`impulseStorm(this.frame / 60)`, `scPhase`,
 `shuttlePhase`), the modulation bay is `const DT = 1 / 60` advanced once per
 rendered frame, and `Engine.step()` already forced a full sim step past
-`timeScale` and the frame lock. Four things were not pure functions of N.
+`timeScale` and the frame lock. A file steps through `Engine.stepTake()`, which
+keeps slow motion: it holds the picture between simulated frames as the live
+loop does, and the virtual clock counts the frames it holds. Four things were
+not pure functions of N.
 
 ### The video source
 

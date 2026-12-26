@@ -43,8 +43,8 @@ export interface RenderSpec {
   // What everything left in the take that rolls draws from — the tape's wow,
   // the stick-slip patches, the bay's random walk.
   seed: number
-  // Called before each frame is stepped, with the take's own frame index —
-  // which is the engine's counter too, since `startTake` counts from zero.
+  // Called before each frame is stepped, with the take's own frame index. The
+  // engine's counter falls behind it in slow motion, which holds frames.
   //
   // For a caller whose board changes during the take.
   //
@@ -109,7 +109,7 @@ export async function renderTake(
     | 'startTake'
     | 'endTake'
     | 'pullVideo'
-    | 'step'
+    | 'stepTake'
     | 'isDestroyed'
   >,
   canvas: HTMLCanvasElement,
@@ -178,14 +178,14 @@ export async function renderTake(
       // draws. After `onFrame`, which may have changed the clip on a deck.
       await engine.pullVideo(i)
       // After the last await of the frame: a replacement lands between tasks,
-      // and `step` and `frame` below run in one.
+      // and `stepTake` and `frame` below run in one.
       if (replaced()) throw new RenderEngineReplaced()
-      // Step, then take what it drew: `step()` renders synchronously, so the
+      // Step, then take what it drew: `stepTake()` renders synchronously, so the
       // canvas holds frame `i` by the time this returns. Taking the frame first
       // would record the state *before* the render and shift the whole take one
       // frame early — which no assertion about frame rate would catch, because
       // the file would be perfectly constant and one frame wrong.
-      engine.step()
+      engine.stepTake()
       recorder.frame(canvas)
       if (i % YIELD_EVERY === YIELD_EVERY - 1) {
         // A macrotask, not a microtask: `await null` never lets the browser
