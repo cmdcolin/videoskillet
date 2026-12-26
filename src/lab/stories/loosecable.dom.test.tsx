@@ -55,3 +55,21 @@ describe('the tug on the lead', () => {
     expect(engine.getModSlots()).toEqual([])
   })
 })
+
+describe('the pad under the lead', () => {
+  test('pulls the pin of the S-video lead, and the plug of the RCA lead', () => {
+    const engine = fakeEngine()
+    render(<LoosecablePanel {...storyProps(engine)} />)
+    const pad = () => screen.getByRole('slider', { name: 'Lead' })
+    const { hvSagUs } = engine.getControls()
+    fireEvent.keyDown(pad(), { key: 'ArrowLeft', shiftKey: true })
+    fireEvent.keyDown(pad(), { key: 'ArrowUp', shiftKey: true })
+    expect(engine.getControls().aChromaPin).toBeCloseTo(0.68)
+    expect(engine.getControls().hvSagUs).toBe(hvSagUs + 5)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset lead' }))
+    expect(engine.getControls().hvSagUs).toBe(hvSagUs)
+    fireEvent.click(screen.getByRole('radio', { name: 'RCA plug' }))
+    fireEvent.keyDown(pad(), { key: 'ArrowLeft', shiftKey: true })
+    expect(engine.getControls().aConnector).toBeCloseTo(0.75)
+  })
+})

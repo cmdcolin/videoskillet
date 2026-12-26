@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { CochannelBends } from '../../ui/LabDiagram'
+import { CochannelBends, PatchBench } from '../../ui/LabDiagram'
 import { aimed, keyedUp, passed, PIRATE_START } from '../cochannel'
 import { useDeckB } from '../deckB'
 import { between, useJolt } from '../jolt'
 import { anyTake } from '../shows'
 import { Throws } from '../throws'
+import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
 
 const PIRATE_CHANNEL = 13
 
@@ -43,6 +45,25 @@ const THROWS: readonly Throw[] = [
     frames: 16,
   },
 ]
+
+// The drawing's tower and carrier on one surface, where a thumb can find them.
+const BEAT: PadAxis = {
+  key: 'rfCochannelKHz',
+  low: 'few bars',
+  high: 'many bars',
+  min: 0.1,
+  max: 8,
+  step: 0.02,
+}
+
+const NEARNESS: PadAxis = {
+  key: 'rfCochannel',
+  low: 'pirate far off',
+  high: 'pirate close by',
+  min: 0.1,
+  max: 4,
+  step: 0.05,
+}
 
 // A knock shakes the pirate's oscillator off its frequency.
 const knocked = () => ({
@@ -101,6 +122,17 @@ export function PiratePanel(props: StoryProps) {
         resets={RESETS}
         adapt={adapt}
       >
+        <PatchBench>
+          {(patch, at) => (
+            <XYPad
+              label="Pirate"
+              x={BEAT}
+              y={NEARNESS}
+              at={{ x: at.rfCochannelKHz, y: at.rfCochannel }}
+              onMove={to => patch({ rfCochannelKHz: to.x, rfCochannel: to.y })}
+            />
+          )}
+        </PatchBench>
         <CochannelBends passed={passed(ears)} />
       </DrawingBench>
       <Throws

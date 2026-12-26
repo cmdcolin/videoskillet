@@ -1360,6 +1360,13 @@
   gap: var(--space-md);
 }
 
+.wheelSays {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
 .lab .spins {
   flex: none;
   flex-direction: column;

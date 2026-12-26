@@ -32,6 +32,17 @@ describe('the dirty mixer', () => {
     expect(cross.getAttribute('aria-pressed')).toBe('true')
   })
 
+  test('the pad works both clips loose at once', () => {
+    const engine = fakeEngine()
+    render(<DirtymixerPanel {...storyProps(engine)} />)
+    const pad = screen.getByRole('slider', { name: 'Clips' })
+    fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
+    fireEvent.keyDown(pad, { key: 'ArrowUp' })
+    const { aConnector, bConnector } = engine.getControls()
+    expect(aConnector).toBeCloseTo(0.1)
+    expect(bConnector).toBeCloseTo(0.01)
+  })
+
   test('locks deck B to deck A, and the deck B reset unlocks it', () => {
     const engine = fakeEngine()
     render(<DirtymixerPanel {...storyProps(engine)} />)

@@ -264,11 +264,18 @@ export function KeyWheel({
           onChange={pick}
         />
       </div>
-      <p className={styles.stickHint}>
-        Turn the wheel. The lit colours are{' '}
-        {board.bKey < 0 ? 'all that stays' : 'cut out'} of B. The white mark is
-        its backing.
-      </p>
+      <div className={styles.wheelSays}>
+        <p className={styles.stickHint}>
+          Turn the wheel. The lit colours are{' '}
+          {board.bKey < 0 ? 'all that stays' : 'cut out'} of B. The white mark
+          is its backing.
+        </p>
+        <ResetButton
+          label="Reset wheel"
+          disabled={atHome}
+          onClick={() => pick(STILL)}
+        />
+      </div>
       <label className={styles.fader}>
         Width
         <Range
@@ -294,11 +301,6 @@ export function KeyWheel({
           />
         </label>
       )}
-      <ResetButton
-        label="Reset wheel"
-        disabled={atHome}
-        onClick={() => pick(STILL)}
-      />
     </div>
   )
 }

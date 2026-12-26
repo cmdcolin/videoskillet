@@ -117,6 +117,17 @@ describe('the pirate on your channel', () => {
     expect(engine.getControls().rfCochannelDriftKHz).toBe(2)
   })
 
+  test('the pad moves the beat and the tower at once', () => {
+    const { engine } = open()
+    const before = engine.getControls()
+    const pad = screen.getByRole('slider', { name: 'Pirate' })
+    fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
+    fireEvent.keyDown(pad, { key: 'ArrowUp', shiftKey: true })
+    const after = engine.getControls()
+    expect(after.rfCochannelKHz).toBeCloseTo(before.rfCochannelKHz + 0.2, 1)
+    expect(after.rfCochannel).toBeGreaterThan(before.rfCochannel)
+  })
+
   test('throws the pirate to full power while its key is held', () => {
     const { engine, aim } = open()
     fireEvent.keyDown(window, { key: 'a' })

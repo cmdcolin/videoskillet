@@ -4,18 +4,21 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import {
   FeedContactBends,
   FeedPlugBends,
+  PatchBench,
   ToggleButtonGroup,
 } from '../../ui/LabDiagram'
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { useJolt } from '../jolt'
 import { FILMED, OLD_SET, wobble } from '../looks'
 import { Throws } from '../throws'
+import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
 
 // One old set takes both leads.
 const SET = { ...OLD_SET, noiseIre: 2 }
@@ -46,6 +49,37 @@ const sagging = ({ aChromaPin }: Controls): ModSlot[] =>
     ? [wobble(1, 'aChromaPin', 'walk', 0.6, 0.15 * aChromaPin, [-1, 1])]
     : []
 
+// Pulls a pin of the S-video plug: the chroma pin to the left, the luma pin to
+// the right, and both seated in the middle.
+const PIN: PadAxis = {
+  key: 'aChromaPin',
+  low: 'colour pin out',
+  high: 'picture pin out',
+  min: -1,
+  max: 1,
+  step: 0.01,
+}
+
+const PLUG: PadAxis = {
+  key: 'aConnector',
+  low: 'plug tight',
+  high: 'plug loose',
+  min: 0,
+  max: 1,
+  step: 0.01,
+}
+
+// How far the set's supply gives under each jump in brightness the bad contact
+// makes, which drags the lines sideways.
+const SUPPLY: PadAxis = {
+  key: 'hvSagUs',
+  low: 'supply holds',
+  high: 'supply sags',
+  min: 0,
+  max: 50,
+  step: 0.5,
+}
+
 const LEADS = [
   {
     slug: 'svideo',
@@ -57,8 +91,9 @@ const LEADS = [
     },
     sag: sagging,
     resets: [
-      { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz'] },
+      { label: 'lead', keys: ['aChromaPin', 'aSeriesCapMHz', 'hvSagUs'] },
     ] satisfies LabReset[],
+    pull: PIN,
     Drawing: FeedPlugBends,
     // The bounce seats the loose pin half the time and pops it out of its
     // springs the other half.
@@ -99,8 +134,9 @@ const LEADS = [
     },
     sag: (): ModSlot[] => [],
     resets: [
-      { label: 'plug', keys: ['aConnector', 'aConnectorMode'] },
+      { label: 'plug', keys: ['aConnector', 'aConnectorMode', 'hvSagUs'] },
     ] satisfies LabReset[],
+    pull: PLUG,
     Drawing: FeedContactBends,
     bounced: () => ({ aConnector: 1, aConnectorMode: 2 }),
     // A tug works the plug loose at both contacts, so most lines lose the signal.
@@ -152,7 +188,6 @@ export function LoosecablePanel({ engine, onWhack }: StoryProps) {
           setPick(index)
         }}
       />
-      <Throws engine={engine} throws={lead.throws} label="Tug" />
       <DrawingBench
         key={lead.name}
         engine={engine}
@@ -164,8 +199,20 @@ export function LoosecablePanel({ engine, onWhack }: StoryProps) {
           return controls
         }}
       >
+        <PatchBench>
+          {(patch, board) => (
+            <XYPad
+              label="Lead"
+              x={lead.pull}
+              y={SUPPLY}
+              at={{ x: board[lead.pull.key], y: board.hvSagUs }}
+              onMove={at => patch({ [lead.pull.key]: at.x, hvSagUs: at.y })}
+            />
+          )}
+        </PatchBench>
         <lead.Drawing />
       </DrawingBench>
+      <Throws engine={engine} throws={lead.throws} label="Tug" />
     </>
   )
 }

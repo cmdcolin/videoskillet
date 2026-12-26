@@ -1,14 +1,21 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
-import { ClipLeadsBends, LabSwitch, TapeKeys } from '../../ui/LabDiagram'
+import {
+  ClipLeadsBends,
+  LabSwitch,
+  PatchBench,
+  TapeKeys,
+} from '../../ui/LabDiagram'
 import { between, useJolt } from '../jolt'
 import { otherChannel } from '../shows'
 import { Throws } from '../throws'
+import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
+import type { PadAxis } from '../XYPad'
 
 const HAND_ON_POT = 1
 const WIGGLED_CLIP = 2
@@ -78,6 +85,25 @@ const THROWS: readonly Throw[] = [
   { name: "Cross A's lead", key: 's', peak: { aPolarity: 1 }, frames: 8 },
 ]
 
+// Both clips on one surface, so one thumb works the two leads loose together.
+const CLIP_A: PadAxis = {
+  key: 'aConnector',
+  low: 'A clipped on',
+  high: 'A loose',
+  min: 0,
+  max: 1,
+  step: 0.01,
+}
+
+const CLIP_B: PadAxis = {
+  key: 'bConnector',
+  low: 'B clipped on',
+  high: 'B loose',
+  min: 0,
+  max: 1,
+  step: 0.01,
+}
+
 const RESETS: readonly LabReset[] = [
   {
     label: 'deck A',
@@ -126,6 +152,17 @@ export function DirtymixerPanel(props: StoryProps) {
         keeps={KEPT}
         adapt={withHands}
       >
+        <PatchBench>
+          {(patch, board) => (
+            <XYPad
+              label="Clips"
+              x={CLIP_A}
+              y={CLIP_B}
+              at={{ x: board.aConnector, y: board.bConnector }}
+              onMove={at => patch({ aConnector: at.x, bConnector: at.y })}
+            />
+          )}
+        </PatchBench>
         <ClipLeadsBends />
         <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
         <LabSwitch name="Loop lead" by={['cfbMix']} options={LOOP} />
