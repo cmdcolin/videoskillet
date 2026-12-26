@@ -317,6 +317,7 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
               putIn(bend.slug)
               setAt(to)
             }}
+            onHome={() => setAt(home)}
           />
         ))}
       </Pads>

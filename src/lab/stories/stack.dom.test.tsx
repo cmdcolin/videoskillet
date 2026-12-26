@@ -144,3 +144,16 @@ test('moves the dancer with the arrow keys once the magnet is out', () => {
   fireEvent.keyDown(screen.getByRole('application'), { key: 'ArrowRight' })
   expect(engine.getControls().bHPosUs).toBe(1)
 })
+
+test('a joystick’s reset brings the preset back whole', () => {
+  const { engine } = open('#story=stack&preset=static')
+  const before = engine.getControls()
+  const pad = screen.getByRole('slider', { name: /dish/i })
+  const name = `Reset ${pad.getAttribute('aria-label')}`
+  fireEvent.keyDown(pad, { key: 'ArrowLeft', shiftKey: true })
+  expect(engine.getControls()).not.toEqual(before)
+  expect(screen.getAllByText('your own')).toHaveLength(1)
+  fireEvent.click(screen.getByRole('button', { name }))
+  expect(engine.getControls()).toEqual(before)
+  expect(screen.queryByText('your own')).toBeNull()
+})

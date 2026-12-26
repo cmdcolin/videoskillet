@@ -513,6 +513,7 @@ function StorePad({
       x={x}
       y={y}
       at={{ x: board[x.key], y: board[y.key] }}
+      home={{ x: START[x.key], y: START[y.key] }}
       onMove={at => patchBench({ [x.key]: at.x, [y.key]: at.y })}
     />
   )

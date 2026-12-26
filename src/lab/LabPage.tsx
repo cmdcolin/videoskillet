@@ -28,6 +28,7 @@ import {
   TRACKS,
   useDrumMachine,
 } from './drumMachine'
+import { useEffectOff } from './effectOff'
 import { Footage } from './footage'
 import {
   atHome,
@@ -334,8 +335,31 @@ export function LabPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-  // A finger films from the picture, which stays in view while it plays; a mouse
-  // has the button beside the page's other actions.
+  // Kept by the opening it was pressed in, so the next experiment and Start over
+  // come up with their effect on.
+  const openKey = `${story.id}-${retries[story.id] ?? 0}`
+  const [offIn, setOffIn] = useState<string | null>(null)
+  const effectOff = offIn === openKey
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useEffectOff({
+    engine,
+    bay: session.bayFor(story.id),
+    area: bodyRef,
+    off: effectOff && on,
+    onTouched: () => setOffIn(null),
+  })
+  const effectButton = (
+    <Button
+      type="button"
+      data-effect-off
+      disabled={!on || engine === null}
+      onClick={() => setOffIn(effectOff ? null : openKey)}
+    >
+      {effectOff ? 'Turn effect on' : 'Turn effect off'}
+    </Button>
+  )
+  // A finger films and turns the effect off from the picture, which stays in
+  // view while it plays; a mouse has the buttons beside the page's others.
   const coarse = useMediaQuery('(pointer: coarse)')
   const film = useClip(canvasRef, engine, story.id, drawAtLeast, setWarning)
   const filmButton = <ClipButton clip={film} disabled={engine === null} />
@@ -676,7 +700,6 @@ export function LabPage() {
     }
   }, [engine, session, deck.spec, backdrop, story.id, clipAt])
 
-  const openKey = `${story.id}-${retries[story.id] ?? 0}`
   useEffect(() => {
     const timer = setTimeout(() => session.settle(), 0)
     return () => clearTimeout(timer)
@@ -879,6 +902,7 @@ export function LabPage() {
                   bands={audioBands}
                   calling={on && story.playsSound === true && !sound.started}
                 />
+                {coarse ? null : effectButton}
                 <Button type="button" disabled={!on} onClick={startOver}>
                   Start over
                 </Button>
@@ -963,6 +987,7 @@ export function LabPage() {
               </div>
             </header>
             <div
+              ref={bodyRef}
               className={styles.body}
               data-ears-touched={earsTouched}
               onDragOver={e => e.preventDefault()}
@@ -1051,7 +1076,10 @@ export function LabPage() {
                     />
                   ) : null}
                   {coarse && fatal === null && film.shot === null ? (
-                    <div className={styles.clipOver}>{filmButton}</div>
+                    <div className={styles.clipOver}>
+                      {effectButton}
+                      {filmButton}
+                    </div>
                   ) : null}
                   <ClipCard clip={film} />
                   {rebuilding === null ? null : (

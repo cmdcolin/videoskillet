@@ -413,6 +413,19 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
       ...(now[fader]! < 0.1 ? { [fader]: up } : {}),
       ...to,
     }))
+  // A joystick back at the preset's place. On a loop the preset leaves out, the
+  // last one back takes the fader down with it, so the loop is off again.
+  const rest = ({ fader, joysticks }: Loop, { x, y }: Joystick) =>
+    setKnobs(now => {
+      const next = { ...now, [x.key]: home[x.key]!, [y.key]: home[y.key]! }
+      const out =
+        home[fader]! < 0.1 &&
+        joysticks.every(
+          j =>
+            next[j.x.key] === home[j.x.key] && next[j.y.key] === home[j.y.key],
+        )
+      return out ? { ...next, [fader]: home[fader]! } : next
+    })
   useJolt({ engine, onWhack }, knocked)
 
   useEffect(() => {
@@ -467,17 +480,22 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         {LOOPS.flatMap(loop =>
           loop.joysticks
             .filter(joystick => more || joystick.front)
-            .map(({ title, x, y }) => (
-              <XYPad
-                key={title}
-                label={`${title} joystick`}
-                title={title}
-                x={x}
-                y={y}
-                at={{ x: knobs[x.key]!, y: knobs[y.key]! }}
-                onMove={at => move(loop, { [x.key]: at.x, [y.key]: at.y })}
-              />
-            )),
+            .map(joystick => {
+              const { title, x, y } = joystick
+              return (
+                <XYPad
+                  key={title}
+                  label={`${title} joystick`}
+                  title={title}
+                  x={x}
+                  y={y}
+                  at={{ x: knobs[x.key]!, y: knobs[y.key]! }}
+                  home={{ x: home[x.key]!, y: home[y.key]! }}
+                  onMove={at => move(loop, { [x.key]: at.x, [y.key]: at.y })}
+                  onHome={() => rest(loop, joystick)}
+                />
+              )
+            }),
         )}
       </Pads>
       <div className={styles.row}>

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useEffectEvent, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
-import { Button, ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { useDeckB } from '../deckB'
 import { DrumKeys } from '../DrumKeys'
@@ -942,9 +942,6 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
       y: knobOn(board, slots, patch.y),
     }
   })
-  // Counts the resets. A joystick is built again on each, which stops a move it
-  // was playing back.
-  const [resets, setResets] = useState(0)
   const reopened = useReopened()
   const [lost, setLost] = useState(
     () =>
@@ -1047,17 +1044,6 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
             }}
           />
         )}
-        {whole ? null : (
-          <Button
-            type="button"
-            onClick={() => {
-              setAt(home)
-              setResets(n => n + 1)
-            }}
-          >
-            Reset pad
-          </Button>
-        )}
       </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <Pads>
@@ -1066,13 +1052,14 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
           const on = i === chosen
           return (
             <XYPad
-              key={`${p.slug}.${resets}`}
+              key={p.slug}
               title={p.name}
               label={`${p.name} patch`}
               lit={on && !lost}
               x={p.x}
               y={p.y}
               at={on ? at : rest(p)}
+              home={rest(p)}
               onMove={to => {
                 if (!on) {
                   pick(i, to)

@@ -106,7 +106,9 @@ describe('the VHS deck', () => {
   test('puts the deck back in slow motion on reset', () => {
     const engine = open()
     fireEvent.click(screen.getByRole('radio', { name: '▶ play' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Reset deck' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Reset Shuttle and tracking' }),
+    )
     expect(engine.getControls().shuttleX).toBe(0.25)
   })
 })

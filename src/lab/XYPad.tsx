@@ -43,6 +43,10 @@ const placeOf = (
 const reading = (axis: PadAxis, value: number) =>
   `${value.toFixed(axis.step < 0.01 ? 3 : axis.step < 1 ? 2 : 0)} (${axis.low} to ${axis.high})`
 
+// Within half a step on both axes, so a value a link has rounded still counts.
+const isAt = (x: PadAxis, y: PadAxis, at: PadPoint, to: PadPoint) =>
+  Math.abs(at.x - to.x) < x.step / 2 && Math.abs(at.y - to.y) < y.step / 2
+
 const ARROWS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -61,20 +65,24 @@ export function XYPad({
   title,
   lit,
   onMove,
+  onHome,
 }: {
   label: string
   x: PadAxis
   y: PadAxis
   at: PadPoint
-  // Where Reset pad puts the puck. Left off, the pad has no reset, and nor does
-  // a pad in a row, where picking the preset again puts every puck back.
-  home?: PadPoint
+  // Where Reset puts the puck, and where the pad draws a ring while the puck is
+  // away from it.
+  home: PadPoint
   // A name shown over the pad, for one that stands beside others in `Pads`.
   title?: string
   // For pads of which one plays at a time: whether this is the one. A pad that
   // is put out stops its recorded move, so the move cannot take the turn back.
   lit?: boolean
   onMove: (at: PadPoint) => void
+  // What Reset does, for a pad whose first move also switches something on.
+  // Left off, Reset moves the puck home.
+  onHome?: () => void
 }) {
   const [held, setHeld] = useState(false)
   const [touched, setTouched] = useState(false)
@@ -128,6 +136,10 @@ export function XYPad({
     byHand({ x: step(x, at.x, arrow[0]), y: step(y, at.y, arrow[1]) })
   }
 
+  const atHome = isAt(x, y, at, home)
+  const placeAt = (to: PadPoint) =>
+    placeOf(`${along(x, to.x) * 100}%`, `${(1 - along(y, to.y)) * 100}%`)
+
   const pad = (
     <>
       <div
@@ -144,10 +156,7 @@ export function XYPad({
         data-held={held}
         data-touched={touched}
         data-lit={lit}
-        style={placeOf(
-          `${along(x, at.x) * 100}%`,
-          `${(1 - along(y, at.y)) * 100}%`,
-        )}
+        style={placeAt(at)}
         {...handlers}
         onKeyDown={nudge}
       >
@@ -163,20 +172,21 @@ export function XYPad({
         <span className={styles.axis} data-edge="right">
           {x.high}
         </span>
+        {atHome ? null : <span className={styles.home} style={placeAt(home)} />}
         <span className={styles.puck} data-grip />
       </div>
       <div className={styles.row}>
         <LoopButton loop={loop} of={label} />
-        {home === undefined || title !== undefined ? null : (
-          <ResetButton
-            label="Reset pad"
-            disabled={!looping && at.x === home.x && at.y === home.y}
-            onClick={() => {
-              loop.stop()
-              onMove(home)
-            }}
-          />
-        )}
+        <ResetButton
+          label="Reset"
+          of={label}
+          disabled={!looping && atHome}
+          onClick={() => {
+            loop.stop()
+            if (onHome === undefined) onMove(home)
+            else onHome()
+          }}
+        />
       </div>
     </>
   )

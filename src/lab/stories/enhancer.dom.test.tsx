@@ -76,6 +76,17 @@ describe('the enhancer’s pads', () => {
     expect(c.enhPeakBoost).toBe(1)
   })
 
+  test('go back to the middle of their fault without putting it in', () => {
+    const { engine, pad } = open('#story=enhancer')
+    const start = pad('snapping').getAttribute('aria-valuetext')
+    fireEvent.keyDown(pad('snapping'), { key: 'ArrowRight', shiftKey: true })
+    press('snapping')
+    expect(engine.getControls().enhLoopGain).toBe(0)
+    press('Reset snapping bend')
+    expect(pad('snapping').getAttribute('aria-valuetext')).toBe(start)
+    expect(engine.getControls().enhLoopGain).toBe(0)
+  })
+
   test('brings its fault in alone from a stock box', () => {
     const { engine, fader, pad } = open('#story=enhancer&fault=0')
     fireEvent.keyDown(pad('snapping'), { key: 'ArrowUp' })

@@ -206,6 +206,7 @@ export function LoosecablePanel({ engine, onWhack }: StoryProps) {
               x={lead.pull}
               y={SUPPLY}
               at={{ x: board[lead.pull.key], y: board.hvSagUs }}
+              home={{ x: lead.start[lead.pull.key], y: lead.start.hvSagUs }}
               onMove={at => patch({ [lead.pull.key]: at.x, hvSagUs: at.y })}
             />
           )}

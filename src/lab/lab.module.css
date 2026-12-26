@@ -121,7 +121,7 @@
 
 /* Short of room, the title and the actions share the first line, or take one
    each, and the set's menus get the whole of the next. */
-@container (max-width: 1100px) {
+@container (max-width: 1250px) {
   .storyHead {
     flex-wrap: wrap;
     gap: var(--space-sm) var(--space-md);
@@ -1319,6 +1319,11 @@
   opacity: 0.5;
 }
 
+/* Room for Reset on the recorder's line. */
+.padCell .loopRest {
+  display: none;
+}
+
 .padTitle {
   margin: 0;
   color: var(--fg);
@@ -1600,6 +1605,19 @@
   pointer-events: none;
 }
 
+/* Where Reset puts the puck. */
+.home {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 1.5px dashed var(--fg3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .pad:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -1706,9 +1724,11 @@
   right: 0.5rem;
   bottom: 0.5rem;
   z-index: 3;
+  display: flex;
+  gap: 0.5rem;
 }
 
-.lab .clipOver .clipButton {
+.lab .clipOver button {
   background: rgb(12 13 16 / 0.72);
 }
 
@@ -1998,6 +2018,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* A stick's name and its Reset, on one line however long the name is. */
+.stickName {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+}
+
+.stickName svg {
+  display: none;
 }
 
 /* The gate the stick stands in. Its padding holds the knob names and lets the
@@ -2375,22 +2407,9 @@
     order: -2;
   }
 
-  /* A joystick has its recorder beside its name, and one left over at the end
-     of the rows takes the whole line. */
+  /* A joystick left over at the end of the rows takes the whole line. */
   .pads {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .padCell {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-
-  .padCell > .pad,
-  .padCell > .gate {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 
   .padCell .pad {
@@ -2405,10 +2424,6 @@
   .docs .pad:not(.padCell .pad) {
     width: 100%;
     aspect-ratio: 12 / 5;
-  }
-
-  .padCell .loopRest {
-    display: none;
   }
 
   .smallGate {

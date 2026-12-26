@@ -7,7 +7,7 @@ import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { ControlKey } from '../../core/controls'
-import type { LabOption, LabReset } from '../../ui/LabDiagram'
+import type { LabOption } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
@@ -80,11 +80,6 @@ const START = {
   noiseIre: 2,
 }
 
-const RESETS: readonly LabReset[] = [
-  { label: 'line oscillator', keys: ['hDetuneHz'] },
-  { label: 'field oscillator', keys: ['vFreqHz'] },
-]
-
 // Larger detunes to the left and faster fields at the bottom, so the puck
 // leans and rolls the way the picture does.
 const LINE: PadAxis = {
@@ -152,12 +147,7 @@ export function SlantrollPanel(props: StoryProps) {
   return (
     <>
       <Throws engine={props.engine} throws={THROWS} label="Hold knobs" />
-      <DrawingBench
-        engine={props.engine}
-        name="slantroll"
-        start={START}
-        resets={RESETS}
-      >
+      <DrawingBench engine={props.engine} name="slantroll" start={START}>
         <LabSwitch name="Preset" by={SET_IS} options={SETS} />
         <PatchBench>
           {(patch, board) => (
@@ -166,6 +156,7 @@ export function SlantrollPanel(props: StoryProps) {
               x={LINE}
               y={FIELD}
               at={{ x: board.hDetuneHz, y: board.vFreqHz }}
+              home={{ x: START.hDetuneHz, y: START.vFreqHz }}
               onMove={at => patch({ hDetuneHz: at.x, vFreqHz: at.y })}
             />
           )}

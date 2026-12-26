@@ -7,7 +7,7 @@ import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { ControlKey } from '../../core/controls'
-import type { LabOption, LabReset, TapeKey } from '../../ui/LabDiagram'
+import type { LabOption, TapeKey } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
@@ -134,10 +134,6 @@ const START = {
   shuttleX: 0.25,
 }
 
-const RESETS: readonly LabReset[] = [
-  { label: 'deck', keys: ['shuttleX', 'trackPos', 'trackAmt', 'trackHunt'] },
-]
-
 // The pad has the shuttle ring across and the tracking control up. Pause sits
 // a third of the way along and play half way, so slow motion has room between
 // them.
@@ -180,12 +176,7 @@ export function VhsPanel(props: StoryProps) {
   return (
     <>
       <Throws engine={props.engine} throws={THROWS} label="Hold a transport" />
-      <DrawingBench
-        engine={props.engine}
-        name="vhs"
-        start={START}
-        resets={RESETS}
-      >
+      <DrawingBench engine={props.engine} name="vhs" start={START}>
         <TapeKeys name="Deck" control="shuttleX" keys={KEYS} />
         <PatchBench>
           {(patch, board) => (
@@ -194,6 +185,7 @@ export function VhsPanel(props: StoryProps) {
               x={SHUTTLE}
               y={TRACK}
               at={{ x: board.shuttleX, y: board.trackPos }}
+              home={{ x: START.shuttleX, y: START.trackPos }}
               onMove={at => patch({ shuttleX: at.x, trackPos: at.y })}
             />
           )}

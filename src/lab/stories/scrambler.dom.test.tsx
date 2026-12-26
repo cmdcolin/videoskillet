@@ -79,10 +79,14 @@ describe('the cable scrambler', () => {
     expect(letGo).not.toHaveBeenCalled()
   })
 
-  test('puts the decoder back where it started', () => {
+  test('puts the key and the gate back where they started', () => {
     const engine = open()
-    fireEvent.click(screen.getByRole('switch', { name: 'Inverter' }))
-    fireEvent.click(screen.getByRole('button', { name: /Reset decoder/ }))
-    expect(engine.getControls().decoderInvert).toBe(0)
+    const { decoderKeyKHz, decoderSkewUs } = engine.getControls()
+    const pad = screen.getByRole('slider', { name: 'Key and gate' })
+    fireEvent.keyDown(pad, { key: 'ArrowLeft', shiftKey: true })
+    fireEvent.keyDown(pad, { key: 'ArrowUp', shiftKey: true })
+    expect(engine.getControls().decoderKeyKHz).not.toBe(decoderKeyKHz)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset Key and gate' }))
+    expect(engine.getControls()).toMatchObject({ decoderKeyKHz, decoderSkewUs })
   })
 })

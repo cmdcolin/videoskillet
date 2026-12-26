@@ -580,6 +580,56 @@ describe('the session', () => {
   })
 })
 
+describe('turning the effect off', () => {
+  const press = (name: string) =>
+    fireEvent.click(screen.getByRole('button', { name }))
+  const plain = () => (lab.engine?.setStab.mock.lastCall?.[0].hz ?? 0) > 0
+
+  test('shows the plain picture and keeps every setting', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    const board = lab.engine?.getControls()
+    press('Turn effect off')
+    expect(plain()).toBe(true)
+    expect(lab.engine?.getControls()).toEqual(board)
+    press('Turn effect on')
+    expect(plain()).toBe(false)
+  })
+
+  test('ends when a hand moves a joystick or picks a preset', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    press('Turn effect off')
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Echo joystick' }), {
+      key: 'ArrowRight',
+    })
+    expect(plain()).toBe(false)
+    press('Turn effect off')
+    fireEvent.click(screen.getByRole('radio', { name: 'living zebra' }))
+    expect(plain()).toBe(false)
+  })
+
+  test('stays through a move that plays by itself', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    press('Turn effect off')
+    act(() => lab.engine?.applyControls({ cfbLines: 3 }))
+    expect(plain()).toBe(true)
+  })
+
+  test('ends with the experiment, and with Start over', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    press('Turn effect off')
+    navigate('#story=magnet')
+    expect(plain()).toBe(false)
+    press('Turn effect off')
+    expect(plain()).toBe(true)
+    press('Start over')
+    expect(plain()).toBe(false)
+  })
+})
+
 describe('the picture on A', () => {
   test('carries the chosen station from one story to the next', () => {
     location.hash = '#story=feedback&show=fire'

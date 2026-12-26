@@ -6,6 +6,7 @@ import type { Controls, ModSlot } from '../core/controls'
 import type { Rewind } from '../core/gpu/framering'
 import type { Engine } from '../core/gpu/pipeline'
 import type { FaultPlan } from '../core/signal/fault'
+import type { StabPlan } from '../core/signal/stab'
 import type { Bay, StoryProps } from './story'
 
 export const fakeAudio = () => ({
@@ -68,6 +69,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     }),
     getModSlots: () => slots,
     readModLive: () => ({ slots, values: slots.map(() => 0) }),
+    setStab: vi.fn<(plan: StabPlan) => void>(),
     startFault: vi.fn((_plan: FaultPlan) => () => {}),
     frameNo: () => 2,
     fireMod: vi.fn<(id?: number, level?: number) => void>(),

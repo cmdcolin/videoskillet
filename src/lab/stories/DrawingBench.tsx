@@ -32,7 +32,8 @@ type Bench = {
   engine: Engine
   name: string
   start: Controls
-  resets: readonly LabReset[]
+  // Buttons for what the story's pad, which has its own, leaves out.
+  resets?: readonly LabReset[]
   second?: number
   // Controls the story takes as it finds them the first time it opens, so
   // what another experiment set on them stays. A link that sets one wins.

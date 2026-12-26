@@ -73,8 +73,6 @@ const knocked = () => ({
 })
 
 const RESETS: readonly LabReset[] = [
-  { label: 'distance', keys: ['rfCochannel'] },
-  { label: 'offset', keys: ['rfCochannelKHz'] },
   { label: 'drift', keys: ['rfCochannelDriftKHz'] },
 ]
 
@@ -129,6 +127,10 @@ export function PiratePanel(props: StoryProps) {
               x={BEAT}
               y={NEARNESS}
               at={{ x: at.rfCochannelKHz, y: at.rfCochannel }}
+              home={{
+                x: PIRATE_START.rfCochannelKHz,
+                y: PIRATE_START.rfCochannel,
+              }}
               onMove={to => patch({ rfCochannelKHz: to.x, rfCochannel: to.y })}
             />
           )}

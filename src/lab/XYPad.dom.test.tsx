@@ -36,6 +36,7 @@ function Held() {
       x={X}
       y={Y}
       at={at}
+      home={START}
       onMove={p => {
         last = p
         setAt(p)
@@ -88,6 +89,7 @@ test('moves right on an axis that counts down', () => {
       x={{ ...axis, key: 'fbShiftX', min: 0.02, max: -0.02 }}
       y={{ ...axis, key: 'fbShiftY', min: -0.02, max: 0.02 }}
       at={{ x: 0, y: 0 }}
+      home={{ x: 0, y: 0 }}
       onMove={onMove}
     />,
   )
@@ -131,7 +133,7 @@ test('records a move and plays it back until the hand takes the pad', () => {
   ).toBeTruthy()
 })
 
-test('Reset pad stops a recorded move and puts the puck home', () => {
+test('Reset stops a recorded move and puts the puck home', () => {
   const frames: FrameRequestCallback[] = []
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation(f => {
     frames.push(f)
@@ -170,7 +172,7 @@ test('Reset pad stops a recorded move and puts the puck home', () => {
   fireEvent.click(
     screen.getByRole('button', { name: 'Stop recording on the Colour loop' }),
   )
-  fireEvent.click(screen.getByRole('button', { name: 'Reset pad' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Reset Colour loop' }))
   expect(last).toEqual(HOME)
   expect(
     screen.getByRole('button', { name: 'Record a move on the Colour loop' }),
@@ -197,6 +199,7 @@ test('a pad put out stops its recorded move', () => {
       x={X}
       y={Y}
       at={START}
+      home={START}
       onMove={() => {}}
     />
   )

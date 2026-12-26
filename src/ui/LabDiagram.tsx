@@ -325,16 +325,21 @@ export function LabSwitch({
 
 export const ResetButton = ({
   label,
+  of,
   disabled,
   onClick,
 }: {
   label: string
+  // What it resets, for a screen reader, where `label` leaves that to the
+  // place the button stands in.
+  of?: string
   disabled: boolean
   onClick: () => void
 }) => (
   <button
     type="button"
     className={own.reset}
+    aria-label={of === undefined ? undefined : `${label} ${of}`}
     disabled={disabled}
     onClick={onClick}
   >

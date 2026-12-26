@@ -286,7 +286,9 @@ describe('the pad', () => {
       engine.getModSlots().find(m => m.target === 'audioLoad')?.depth
     expect(draw()).toBeCloseTo(0.8)
     expect(engine.getControls().audioRoll).toBe(10.5)
-    fireEvent.click(view.getByRole('button', { name: 'Reset pad' }))
+    fireEvent.click(
+      view.getByRole('button', { name: 'Reset power supply patch' }),
+    )
     expect(draw()).toBeCloseTo(0.7)
     expect(engine.getControls().audioRoll).toBe(10)
   })
@@ -313,7 +315,9 @@ describe('the pad', () => {
     const pad = view.getByRole('slider', { name: 'picture height patch' })
     fireEvent.keyDown(pad, { key: 'ArrowRight' })
     expect(kick()?.depth).toBeCloseTo(-0.205, 4)
-    fireEvent.click(view.getByRole('button', { name: 'Reset pad' }))
+    fireEvent.click(
+      view.getByRole('button', { name: 'Reset picture height patch' }),
+    )
     expect(kick()?.depth).toBeCloseTo(-0.2)
   })
 

@@ -105,6 +105,29 @@ describe('the video synth joystick', () => {
     expect(engine.getControls().synthAHz).toBeCloseTo(240)
   })
 
+  test('Reset stops a thrown stick and puts it back in the middle', () => {
+    fakeFrames()
+    const engine = open()
+    const home = engine.getControls()
+    grab(200, 150)
+    at(
+      createEvent.pointerMove(stick(), {
+        clientX: 300,
+        clientY: 100,
+        pointerId: 1,
+      }),
+      stick(),
+      40,
+    )
+    release(50)
+    frames(3)
+    expect(engine.getControls().synthAHz).not.toBeCloseTo(home.synthAHz)
+    fireEvent.click(screen.getByRole('button', { name: 'Reset sway stick' }))
+    frames(5)
+    expect(engine.getControls().synthAHz).toBeCloseTo(home.synthAHz)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(home.synthDelayUs)
+  })
+
   test('plays the next patch from where the stick is and lets go of the last', () => {
     const engine = open()
     grab(400, 0)

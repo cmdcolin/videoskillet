@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { ResetButton } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { OWN, withDrums } from '../drumMachine'
-import { createGestureLoop } from '../gestureLoop'
+import { createGestureLoop, useLoopState } from '../gestureLoop'
 import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
@@ -281,6 +282,7 @@ interface Hand {
   up: (t: number) => void
   cancel: () => void
   nudge: (dx: number, dy: number) => void
+  home: () => void
 }
 interface Stick {
   patch: number
@@ -427,6 +429,22 @@ function StickSurface({
   )
 }
 
+// Whether the stick is out of the middle, in flight or playing a recorded move.
+function useAway(stick: Stick) {
+  const looping = useLoopState(stick.loop) !== 'idle'
+  const [away, setAway] = useState(false)
+  useEffect(() => {
+    const follow = ({ at, flying }: Stick) =>
+      setAway(flying || Math.hypot(at.x, at.y) > 0.01)
+    stick.follow.add(follow)
+    follow(stick)
+    return () => {
+      stick.follow.delete(follow)
+    }
+  }, [stick])
+  return away || looping
+}
+
 // One patch's stick: a shaft from the middle of its gate to the ball, with the
 // patch's two knobs named along the edges it turns them toward. The sticks of
 // the patches that are not playing rest in the middle.
@@ -435,24 +453,37 @@ function PatchStick({
   patch,
   lit,
   grab,
+  onHome,
 }: {
   stick: Stick
   patch: SynthPatch
   lit: boolean
   // Puts this patch on, before the hand's move reaches the stick.
   grab: () => void
+  onHome: () => void
 }) {
+  const away = useAway(stick)
   return (
     <div className={styles.padCell}>
-      <button
-        type="button"
-        className={styles.loopButton}
-        aria-pressed={lit}
-        data-state={lit ? 'playing' : 'idle'}
-        onClick={grab}
-      >
-        {patch.label}
-      </button>
+      <div className={styles.stickName}>
+        <button
+          type="button"
+          className={styles.loopButton}
+          aria-pressed={lit}
+          data-state={lit ? 'playing' : 'idle'}
+          onClick={grab}
+        >
+          {patch.label}
+        </button>
+        {lit ? (
+          <ResetButton
+            label="Reset"
+            of={`${patch.label} stick`}
+            disabled={!away}
+            onClick={onHome}
+          />
+        ) : null}
+      </div>
       <div className={`${styles.gate} ${styles.smallGate}`} data-lit={lit}>
         <span className={styles.gateName} data-edge="bottom">
           {patch.knobs[0]}
@@ -621,6 +652,11 @@ export function JoystickStage({ engine }: StoryProps) {
           y: clampUnit(stick.at.y + dy * KEY_STEP),
         })
       },
+      home: () => {
+        land()
+        loop.stop()
+        setAt(HOME)
+      },
     })
     return () => wire(stick)
   })
@@ -747,6 +783,10 @@ export const JoystickPanel = withDrums(function JoystickBooth(
               patch={p}
               lit={!lost && i === chosen}
               grab={() => grab(i)}
+              onHome={() => {
+                setBeat(false)
+                stick.hand?.home()
+              }}
             />
           ) : null,
         )}

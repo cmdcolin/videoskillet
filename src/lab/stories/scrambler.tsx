@@ -7,7 +7,7 @@ import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
-import type { LabOption, LabReset } from '../../ui/LabDiagram'
+import type { LabOption } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
@@ -62,13 +62,6 @@ const START: Controls = {
   decoderSkewUs: -2.5,
   decoderInvert: 0,
 }
-
-const RESETS: readonly LabReset[] = [
-  {
-    label: 'decoder',
-    keys: ['decoderKeyKHz', 'decoderSkewUs', 'decoderInvert'],
-  },
-]
 
 // A loose connector on the drop cable weakens the channel and lifts the
 // shield's ground. Snow comes up and the box's key receiver misses some of its
@@ -128,12 +121,7 @@ const knocked = () => ({
 export function ScramblerPanel(props: StoryProps) {
   useJolt(props, knocked)
   return (
-    <DrawingBench
-      engine={props.engine}
-      name="scrambler"
-      start={START}
-      resets={RESETS}
-    >
+    <DrawingBench engine={props.engine} name="scrambler" start={START}>
       <LabSwitch name="System" by={['scrambleMode']} options={SYSTEMS} />
       <PatchBench>
         {(patch, board) => (
@@ -142,6 +130,7 @@ export function ScramblerPanel(props: StoryProps) {
             x={TUNING}
             y={TIMING}
             at={{ x: board.decoderKeyKHz, y: board.decoderSkewUs }}
+            home={{ x: START.decoderKeyKHz, y: START.decoderSkewUs }}
             onMove={at => patch({ decoderKeyKHz: at.x, decoderSkewUs: at.y })}
           />
         )}

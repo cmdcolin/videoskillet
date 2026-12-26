@@ -31,6 +31,39 @@ const reading = (name: string) =>
   joystick(name).getAttribute('aria-valuetext') ?? ''
 const words = (name: string) => reading(name).match(/\([^)]+\)/g)
 
+const reset = (name: string) =>
+  screen.getByRole<HTMLButtonElement>('button', {
+    name: `Reset ${name} joystick`,
+    hidden: true,
+  })
+
+describe('a joystick’s reset', () => {
+  test('puts that joystick back and leaves the others where they are', () => {
+    const engine = open('')
+    const { cfbLines, cfbFilterBoost } = engine.getControls()
+    expect(reset('Echo').disabled).toBe(true)
+    fireEvent.keyDown(joystick('Echo'), { key: 'ArrowUp', shiftKey: true })
+    fireEvent.keyDown(joystick('Howl'), { key: 'ArrowUp', shiftKey: true })
+    fireEvent.click(reset('Echo'))
+    expect(engine.getControls().cfbLines).toBe(cfbLines)
+    expect(engine.getControls().cfbFilterBoost).not.toBe(cfbFilterBoost)
+    expect(reset('Echo').disabled).toBe(true)
+    expect(reset('Howl').disabled).toBe(false)
+  })
+
+  test('turns a loop off again with the last joystick that brought it up', () => {
+    const engine = open('&loop=echoes')
+    expect(engine.getControls().fbMix).toBe(0)
+    fireEvent.keyDown(joystick('Aim'), { key: 'ArrowUp', shiftKey: true })
+    fireEvent.keyDown(joystick('Stripes'), { key: 'ArrowUp', shiftKey: true })
+    expect(engine.getControls().fbMix).toBeGreaterThan(0.5)
+    fireEvent.click(reset('Aim'))
+    expect(engine.getControls().fbMix).toBeGreaterThan(0.5)
+    fireEvent.click(reset('Stripes'))
+    expect(engine.getControls().fbMix).toBe(0)
+  })
+})
+
 describe('the joysticks', () => {
   test('three show until the rest are asked for', () => {
     open('&more=0')

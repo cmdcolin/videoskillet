@@ -220,6 +220,8 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
       <Pads>
         {CIRCUITS.filter(c => c.slug in on).map(circuit => {
           const { slug, name, x, y } = circuit
+          const preset = STACKS[chosen]!.on[slug] ?? {}
+          const stock = boardOf({ [slug]: preset })
           return (
             <XYPad
               key={slug}
@@ -228,6 +230,11 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
               x={x}
               y={y}
               at={{ x: placeOn(x, board), y: placeOn(y, board) }}
+              home={{ x: placeOn(x, stock), y: placeOn(y, stock) }}
+              onHome={() => {
+                setOn(now => ({ ...now, [slug]: preset }))
+                setLost(false)
+              }}
               onMove={to => {
                 setOn(now => ({
                   ...now,

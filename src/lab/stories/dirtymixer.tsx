@@ -159,6 +159,7 @@ export function DirtymixerPanel(props: StoryProps) {
               x={CLIP_A}
               y={CLIP_B}
               at={{ x: board.aConnector, y: board.bConnector }}
+              home={{ x: START.aConnector, y: START.bConnector }}
               onMove={at => patch({ aConnector: at.x, bConnector: at.y })}
             />
           )}
