@@ -7,7 +7,6 @@ import {
   LabChoice,
   LabSwitch,
   PatchBench,
-  useMediaQuery,
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
 import { useDeckB } from '../deckB'
@@ -16,6 +15,7 @@ import { numberCodec, readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
+import { ResetPlace } from '../ResetPlace'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
 import { usePress } from '../usePress'
@@ -522,7 +522,6 @@ function StorePad({
 function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const deck = useDeckB()
-  const coarse = useMediaQuery('(pointer: coarse)')
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
   const [backing, setBacking] = useState<Backing | null>(null)
   const [spin, setSpin] = useHashState('spin', SPIN_CODEC, STILL)
@@ -587,10 +586,14 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
                   patchBench={patchBench}
                 />
               )}
-              <p className={styles.stickHint}>
-                Drag the picture to move B.{' '}
-                {coarse ? 'Double-tap' : 'Double-click'} to centre it.
-              </p>
+              <div className={styles.row}>
+                <p className={styles.stickHint}>Drag the picture to move B.</p>
+                <ResetPlace
+                  engine={engine}
+                  label="Reset position"
+                  home={{ bHPosUs: 0, bVPosLines: 0 }}
+                />
+              </div>
               <LabSwitch
                 name="Keyer"
                 options={KEYER}

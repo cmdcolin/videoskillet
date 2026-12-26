@@ -61,3 +61,24 @@ test('Degauss runs the coil and leaves the magnet alone', () => {
     degauss: 1,
   })
 })
+
+test('Reset puts the magnet and its strength back, and shows only once they move', () => {
+  const engine = open()
+  const start = engine.getControls()
+  const reset = () =>
+    screen.getByRole<HTMLButtonElement>('button', {
+      name: 'Reset magnet',
+      hidden: true,
+    })
+  expect(reset().disabled).toBe(true)
+  fireEvent.keyDown(glass(), { key: 'ArrowRight' })
+  fireEvent.change(screen.getByRole('slider', { name: 'Magnet' }), {
+    target: { value: '0.2' },
+  })
+  expect(engine.getControls().magField).toBeCloseTo(0.2)
+  fireEvent.click(reset())
+  expect(engine.getControls()).toEqual(start)
+  expect(reset().disabled).toBe(true)
+  fireEvent.keyDown(glass(), { key: 'ArrowRight' })
+  expect(engine.getControls().magX).toBeCloseTo(start.magX + 0.02)
+})

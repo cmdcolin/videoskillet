@@ -11,6 +11,7 @@ import { wobble } from '../looks'
 import { useNotice } from '../notice'
 import { SetMenu } from '../OnTheSet'
 import { holds, useReopened } from '../reopened'
+import { ResetPlace } from '../ResetPlace'
 import {
   anyDancer,
   anyOn,
@@ -246,9 +247,17 @@ export function StackPanel({ engine, onWhack }: StoryProps) {
           )
         })}
       </Pads>
-      <p className={styles.stickHint}>
-        Drag the picture to move {'magnet' in on ? 'the magnet' : 'the dancer'}.
-      </p>
+      <div className={styles.row}>
+        <p className={styles.stickHint}>
+          Drag the picture to move{' '}
+          {'magnet' in on ? 'the magnet' : 'the dancer'}.
+        </p>
+        <ResetPlace
+          engine={engine}
+          label="Reset position"
+          home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
+        />
+      </div>
     </div>
   )
 }

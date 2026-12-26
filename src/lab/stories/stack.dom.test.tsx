@@ -157,3 +157,11 @@ test('a joystick’s reset brings the preset back whole', () => {
   expect(engine.getControls()).toEqual(before)
   expect(screen.queryByText('your own')).toBeNull()
 })
+
+test('Reset position brings a dragged dancer back', () => {
+  const { engine } = open('#story=stack&preset=static')
+  const before = engine.getControls()
+  fireEvent.keyDown(screen.getByRole('application'), { key: 'ArrowRight' })
+  fireEvent.click(screen.getByRole('button', { name: 'Reset position' }))
+  expect(engine.getControls()).toEqual(before)
+})

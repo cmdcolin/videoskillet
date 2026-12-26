@@ -17,6 +17,7 @@ import {
 } from '../looks'
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
+import { ResetPlace } from '../ResetPlace'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
@@ -175,6 +176,18 @@ export function MagnetStage({ engine }: StoryProps) {
     hold(engine, at.x, at.y)
   }, [engine, at])
 
+  // The panel's Reset puts the magnet back on the board, and it moves here too.
+  useEffect(
+    () =>
+      engine.subscribeControls(() => {
+        const { magX, magY } = engine.getControls()
+        setAt(now =>
+          now.x === magX && now.y === magY ? now : { x: magX, y: magY },
+        )
+      }),
+    [engine, setAt],
+  )
+
   return (
     <div
       ref={ref}
@@ -266,9 +279,17 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
           onTurn={setStrength}
         />
       </label>
-      <p className={styles.stickHint}>
-        Drag the magnet over the picture. Play a sound and it kicks.
-      </p>
+      <div className={styles.row}>
+        <p className={styles.stickHint}>
+          Drag the magnet over the picture. Play a sound and it kicks.
+        </p>
+        <ResetPlace
+          engine={engine}
+          label="Reset magnet"
+          home={{ magX: HOME.x, magY: HOME.y, magField: 1 }}
+          onReset={() => setStrength(1)}
+        />
+      </div>
     </div>
   )
 }
