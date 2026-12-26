@@ -23,6 +23,7 @@ const HISTORY = 50
 const SOURCES: readonly ModSource[] = [
   'sine',
   'triangle',
+  'turn',
   'walk',
   'smooth',
   'hold',

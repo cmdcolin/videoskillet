@@ -9,7 +9,12 @@
 
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 import { clamp } from '../core/math'
-import { PASS_THROUGH, PULLS, UNIPOLAR } from '../core/signal/modstate'
+import {
+  goesRound,
+  PASS_THROUGH,
+  PULLS,
+  UNIPOLAR,
+} from '../core/signal/modstate'
 import { STAB_HZ_MAX } from '../core/signal/stab'
 import { SLIDER_BY_KEY, sliderFor } from './controls'
 import { SYNC_DIVISIONS } from './midi'
@@ -90,6 +95,7 @@ export const EMPTY_SLOT: UiSlot = {
 const SOURCES: Record<ModSource, { label: string; short: string }> = {
   sine: { label: 'sine LFO', short: 'sine' },
   triangle: { label: 'triangle LFO', short: 'triangle' },
+  turn: { label: 'full turn', short: 'turn' },
   walk: { label: 'random walk', short: 'walk' },
   smooth: { label: 'smooth noise', short: 'smooth' },
   hold: { label: 'sample & hold', short: 'S&H' },
@@ -113,6 +119,7 @@ const SOURCES: Record<ModSource, { label: string; short: string }> = {
 const SOURCE_ORDER: ModSource[] = [
   'sine',
   'triangle',
+  'turn',
   'walk',
   'smooth',
   'hold',
@@ -600,6 +607,8 @@ export interface ModPatch {
   // UNIPOLAR. A wobble covers both sides of the resting value; a follower or a
   // struck envelope lifts it off that setting and lets it back.
   bipolar: boolean
+  // Whether it comes back in at the bottom of the range past the top.
+  round: boolean
 }
 
 export const modPatch = (
@@ -611,6 +620,7 @@ export const modPatch = (
   detail: modDetail(slot, bpm),
   depth: slot.depth * master * depthSign(slot.source),
   bipolar: !UNIPOLAR.has(slot.source),
+  round: goesRound(slot.source),
 })
 
 // What a routing is, in the width of a badge: what is driving the control and

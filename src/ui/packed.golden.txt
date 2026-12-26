@@ -442,6 +442,7 @@
 # ?mod= sources, by name
 sine
 triangle
+turn
 walk
 smooth
 hold

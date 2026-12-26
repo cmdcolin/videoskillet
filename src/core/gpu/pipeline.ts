@@ -5,7 +5,7 @@ import {
   STOCK_HOLD,
 } from '../controls'
 import { Listeners } from '../listeners'
-import { clamp, wrap } from '../math'
+import { wrap } from '../math'
 import { rngFor } from '../rng'
 import { AudioState } from '../signal/audiostate'
 import { Capstan } from '../signal/capstan'
@@ -36,7 +36,7 @@ import {
 } from '../signal/loosetape'
 import { MASK_H, MASK_W, MaskField } from '../signal/magnet'
 import { MixState } from '../signal/mixstate'
-import { driveAt, driveSlots, ModState } from '../signal/modstate'
+import { driveAt, driveSlots, ModState, swungTo } from '../signal/modstate'
 import { valueNoise } from '../signal/noise'
 import { OSD_IDLE, OsdState } from '../signal/osdstate'
 import { MIX_POT_HAND_REACH, POT_OHMS, PotHand } from '../signal/pot'
@@ -3179,7 +3179,7 @@ export class Engine implements EngineApi {
         continue
       }
       const v = this.controls[s.target] + swing
-      this.modLayer.write(s.target, clamp(v, s.min, s.max))
+      this.modLayer.write(s.target, swungTo(s.source, v, s.min, s.max))
     }
     return this.modLayer.seal()
   }
@@ -3198,7 +3198,7 @@ export class Engine implements EngineApi {
       if (s.bay === undefined) {
         const swing = s.depth * (s.max - s.min) * (step.values[i] ?? 0)
         const v = this.controls[s.target] + swing
-        this.shotLayer.write(s.target, clamp(v, s.min, s.max))
+        this.shotLayer.write(s.target, swungTo(s.source, v, s.min, s.max))
       }
     })
     return this.shotLayer.seal()

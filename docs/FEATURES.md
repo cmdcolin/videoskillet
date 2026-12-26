@@ -134,8 +134,9 @@ preset or a shared link can raise either level control.
 ## The rig
 
 - **Modulation**: any control can be driven by an LFO, random walk, noise,
-  sample-and-hold, a Lorenz attractor, audio, or a one-shot envelope that pushes
-  or pulls. Depth is a fraction of the control's range, so the slider value
+  sample-and-hold, a Lorenz attractor, audio, a one-shot envelope that pushes or
+  pulls, or a turn that goes round the range and starts again, which keeps a hue
+  going round. Depth is a fraction of the control's range, so the slider value
   stays the centre and presets still apply. Rates lock to a tapped BPM or MIDI
   clock.
 - **MIDI**: any controller sending CC, with learn, auto-map and soft takeover.

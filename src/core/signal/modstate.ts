@@ -4,7 +4,7 @@
 // returned values onto controls at the uniform boundary, so presets, saved looks,
 // and the UI keep the resting value.
 
-import { clamp01 } from '../math'
+import { clamp, clamp01 } from '../math'
 import { Lorenz, valueNoise } from './noise'
 
 import type { ModSlot } from '../controls'
@@ -12,6 +12,7 @@ import type { ModSlot } from '../controls'
 export type ModSource =
   | 'sine'
   | 'triangle'
+  | 'turn'
   | 'walk'
   | 'smooth'
   | 'hold'
@@ -44,12 +45,31 @@ export const PASS_THROUGH: ReadonlySet<ModSource> = new Set<ModSource>([
 // keeps having to ask — a band drawn on the track, a note about a control
 // parked at one end of its range.
 export const UNIPOLAR: ReadonlySet<ModSource> = new Set<ModSource>([
+  'turn',
   'level',
   'hit',
   'trig',
   'pull',
   'climb',
 ])
+
+// The turn runs from rest up through the control's range at a steady rate and
+// starts again, so at full depth it goes once round. The value it drives comes
+// back in at the bottom of the range when it passes the top, which on a hue is
+// the same colour: the only source that can keep a hue going round.
+export const goesRound = (source: ModSource): boolean => source === 'turn'
+
+// Where a routing leaves its control: held at the ends of its range, or for a
+// turn carried round from the top to the bottom.
+export const swungTo = (
+  source: ModSource,
+  value: number,
+  min: number,
+  max: number,
+): number =>
+  goesRound(source) && value > max
+    ? value - (max - min)
+    : clamp(value, min, max)
 
 // The one-shot that pulls instead of pushes. Same envelope, same strike, same
 // decay; the bay hands it to the engine with its depth negated (modSlots ›
@@ -234,6 +254,10 @@ export class ModState {
     phrase: number | null,
     note: number | null,
   ): number[] {
+    // Turns at one rate share a phase, whenever each was patched. A key hue and
+    // the picture's hue trim turned together have to stay in step, or the key
+    // comes off its backing.
+    const turns = new Map<number, number>()
     return waves.map(w => {
       let s = this.waveState.get(w.id)
       if (s === undefined) {
@@ -263,6 +287,11 @@ export class ModState {
         v = Math.sin(2 * Math.PI * ph)
       } else if (w.source === 'triangle') {
         v = 1 - 4 * Math.abs(ph - 0.5)
+      } else if (w.source === 'turn') {
+        const shared = turns.get(w.rateHz)
+        if (shared === undefined) turns.set(w.rateHz, ph)
+        else s.phase = shared
+        v = s.phase
       } else if (w.source === 'walk') {
         // a new destination once per cycle, slewed toward — the aimless drift
         // of a hand resting on a bend point rather than a periodic wave

@@ -1,4 +1,9 @@
-import { PASS_THROUGH, UNIPOLAR, isOneShot } from '../core/signal/modstate'
+import {
+  PASS_THROUGH,
+  UNIPOLAR,
+  goesRound,
+  isOneShot,
+} from '../core/signal/modstate'
 import { sliderFor } from './controls'
 import { useControlValue } from './ControlsContext'
 import { cx } from './cx'
@@ -256,7 +261,10 @@ export function ModRowEditor(props: {
         title="modulation source"
         value={slot.source}
         options={MOD_SOURCES}
-        onChange={source => mod.setSlot(i, { source })}
+        onChange={source =>
+          // Short of the whole range a turn jumps back part way round.
+          mod.setSlot(i, goesRound(source) ? { source, depth: 1 } : { source })
+        }
       />
       {timed ? <KnobRow i={i} slot={slot} field="rate" /> : null}
       {/* The only control in the bay you play rather than set. It has to be
@@ -276,7 +284,10 @@ export function ModRowEditor(props: {
         </button>
       ) : null}
       <KnobRow i={i} slot={slot} field="depth" />
-      {isBayKey(key) || !timed || swing === 0 ? null : (
+      {isBayKey(key) ||
+      !timed ||
+      goesRound(slot.source) ||
+      swing === 0 ? null : (
         <ClippedNote
           controlKey={key}
           swing={swing}

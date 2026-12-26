@@ -575,7 +575,9 @@ export function Slider(props: {
   const swing =
     patch === null || reach === 0
       ? null
-      : { lo: pct(Math.min(near, far)), hi: pct(Math.max(near, far)) }
+      : patch.round && far > props.max
+        ? { lo: pct(props.min), hi: pct(props.max) }
+        : { lo: pct(Math.min(near, far)), hi: pct(Math.max(near, far)) }
   // The row's three parts, built once and then arranged two ways below. The
   // label names the input beside it rather than wrapping it: with the accessory
   // buttons inside a wrapping <label>, every one of their clicks forwarded to

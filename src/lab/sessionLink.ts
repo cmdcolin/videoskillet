@@ -48,6 +48,7 @@ export const modsParam = (slots: readonly ModSlot[]) =>
 const SOURCES: readonly ModSource[] = [
   'sine',
   'triangle',
+  'turn',
   'walk',
   'smooth',
   'hold',

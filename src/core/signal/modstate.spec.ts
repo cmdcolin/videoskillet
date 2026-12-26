@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ModState } from './modstate'
+import { ModState, swungTo } from './modstate'
 
 const step = (
   m: ModState,
@@ -28,6 +28,34 @@ describe('ModState', () => {
     const wave = [{ id: 0, source: 'triangle', rateHz: 1 } as const]
     expect(step(m, wave, 30)[0]).toBeCloseTo(1, 6) // half cycle = peak
     expect(step(m, wave, 30)[0]).toBeCloseTo(-1, 6) // wrap = trough
+  })
+
+  it('turn runs from 0 to 1 at a steady rate and starts again', () => {
+    const m = new ModState()
+    const wave = [{ id: 0, source: 'turn', rateHz: 1 } as const]
+    expect(step(m, wave, 15)[0]).toBeCloseTo(0.25, 6)
+    expect(step(m, wave, 30)[0]).toBeCloseTo(0.75, 6)
+    expect(step(m, wave, 30)[0]).toBeCloseTo(0.25, 6)
+  })
+
+  it('keeps turns at one rate in step, whenever each was patched', () => {
+    const m = new ModState()
+    const first = { id: 0, source: 'turn', rateHz: 0.5 } as const
+    step(m, [first], 37)
+    const late = { id: 1, source: 'turn', rateHz: 0.5 } as const
+    const other = { id: 2, source: 'turn', rateHz: 0.2 } as const
+    const [a, b, c] = step(m, [first, late, other], 9)
+    expect(b).toBe(a)
+    expect(c).not.toBeCloseTo(a!, 3)
+    // Left on its own, the late one carries on from where the pair had got to.
+    expect(step(m, [late], 1)[0]).toBeCloseTo(a! + 0.5 / 60, 6)
+  })
+
+  it('a turn carries its control round, and the rest stop at the ends', () => {
+    expect(swungTo('turn', 400, 0, 360)).toBe(40)
+    expect(swungTo('turn', 200, -180, 180)).toBe(-160)
+    expect(swungTo('turn', 90, 0, 360)).toBe(90)
+    expect(swungTo('sine', 400, 0, 360)).toBe(360)
   })
 
   it('walk slews toward the sampled destination and stays bounded', () => {
