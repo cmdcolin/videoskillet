@@ -14,8 +14,7 @@
 // `seeked`, and an element that is seeking is not playing. That is sound
 // reasoning about a seek and still not the same thing as having listened. It
 // says so itself — "measure before building" — because the fix (a second read
-// head, docs/EDITOR.md › _Preroll depth 1_) costs a policy decision about the one
-// preroll slot per deck, and that is not a price worth paying for an inference.
+// head) costs a second decoder per deck, and that is not a price worth paying for an inference.
 //
 // So this listens, on the app's own audio path.
 //
@@ -215,7 +214,7 @@ const launch = () =>
     prefs: {
       // No gesture is available to start an AudioContext from, and a suspended
       // one analyses digital silence — which is the reading this whole run is
-      // about, arriving for the wrong reason. traycheck sets the same pair.
+      // about, arriving for the wrong reason.
       'media.autoplay.default': 0,
       'media.autoplay.blocking_policy': 0,
     },

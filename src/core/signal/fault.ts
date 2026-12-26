@@ -38,7 +38,7 @@ export interface FaultPlan {
   peak: Partial<Controls>
   // How long it lasts, in rendered frames. Frames rather than milliseconds
   // because the whole point is that this is right under an offline render's
-  // virtual clock without a second code path (docs/EDITOR.md › _The clock, the automation, and the take's starting state_).
+  // virtual clock without a second code path (docs/EDITOR.md › _The clock and the take's starting state_).
   frames: number
   // Where the source swap lands, 0..1 of the span. Usually 0.5 — the peak — but
   // not always: a transition whose damage should ride the *incoming* clip cuts

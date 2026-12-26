@@ -34,18 +34,7 @@ export interface Transition {
   name: TransitionName
   // What the button says. Lowercase, like every other deck button.
   label: string
-  // What a *row card* says, where there is no room for the word.
-  //
-  // The deck has a button's width and uses `label`; a strip row has five other
-  // chips beside it in 190px, and the words are long enough that "collapse"
-  // pushed the ✕ off the end of the card, where `overflow: hidden` made it
-  // unclickable. Measured at 203px of feet in a 190px card, and the card's own
-  // `.field` rule already states the rule that broke: a control must not resize
-  // under the pointer that is clicking it.
-  //
-  // So the card falls back on the idiom it already has — `.kind` draws a row's
-  // filling as one glyph with the words in the `title` — and this is that glyph.
-  // One character each, so stepping the ring cannot move the chips beside it.
+  // One character, for the camera page's deck, which has no room for the word.
   glyph: string
   // The key that holds it, on the full app's keyboard. The five sit together
   // on the home row so a hand can play them like pads.
@@ -202,8 +191,7 @@ export const TRANSITIONS: readonly Transition[] = [
 // to hand over the same thing, and "the same thing" includes the frame count.
 //
 // `onCut` is the caller's, because what a cut *is* depends on where it came
-// from: the shelf throws the deck's bar, and a rundown will swap the row's
-// source. The fault is the same either way, which is the whole point of the
+// from: the shelf throws the deck's bar, and the camera page swaps its preset. The fault is the same either way, which is the whole point of the
 // shelf being a table.
 export const faultPlan = (
   t: Transition,

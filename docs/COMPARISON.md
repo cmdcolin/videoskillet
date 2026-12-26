@@ -117,7 +117,7 @@ every fault acts on the same waveform.
 
 - **No plugin, and no timeline.**
   [The FAQ](FAQ.md#will-there-be-a-plugin-for-after-effects-premiere-or-resolve)
-  says why. Clips line up in a rundown ([the editor](EDITOR.md)).
+  says why. [A scenes file](CLI.md#scenes) renders a sequence of clips.
 - **The raster is fixed** at 910×525 samples, 754×480 active; a 4K source is
   sampled down to NTSC resolution.
 - **Offline renders of a clip-based take are identical.** A camera, screen share

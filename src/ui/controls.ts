@@ -6419,11 +6419,7 @@ export const VIEW_KEYS = new Set<ControlKey>([
 // Every control a jitter may touch: all of them but the view.
 //
 // Mutate shakes the signal path, not where you are looking at it — the
-// magnifier's zoom and pan stay put, so a roll never yanks the frame. Here
-// rather than beside either caller because there are two of them now, and they
-// have to shake the same set: the panel's mutate verbs (`useMix`) and a strip
-// row whose filling is a shake (`useStrip`). A second copy of the filter is how
-// the button and the row would come to mean different things.
+// magnifier's zoom and pan stay put, so a roll never yanks the frame.
 //
 // Below `VIEW_KEYS` and not beside `ALL_SLIDERS`, which is where it reads more
 // naturally: a `const` is in its temporal dead zone until its own line runs, so

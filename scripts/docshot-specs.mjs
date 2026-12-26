@@ -121,9 +121,6 @@ const HERO = { ...CAT, srcb: 'cat', set: HERO_SET }
 // callout target in others.
 const MAP = { selector: 'svg[aria-label="signal chain"]' }
 
-// The hold chip on the first row of the strip, which the tray shot steps.
-const HOLD_CHIP = '[data-index="0"] [data-act="hold"]'
-
 export const SPECS = [
   {
     name: 'overview',
@@ -200,8 +197,7 @@ export const SPECS = [
   // them, and none of those shapes is guessable from the words — where the
   // catalog stops and the board begins least of all. Bounded by `randomize`
   // rather than by the row it starts, because CSS modules hash the row's class
-  // to `_bar_…` and the strip tray at the foot of the window answers to that
-  // too — from the panel's first button down to the foot of Presets is the
+  // to `_bar_…` which other rows answer to as well — from the panel's first button down to the foot of Presets is the
   // same rectangle and cannot land on the wrong one. No pad, unlike the map
   // below: the masthead sits at the top of the panel, and any margin at all
   // takes the window's edge with the crop.
@@ -211,51 +207,6 @@ export const SPECS = [
     name: 'presets',
     params: WILD,
     crop: { union: [{ text: 'randomize' }, { section: 'Presets' }], pad: 0 },
-  },
-  // The rundown with a few rows standing in it, cropped to the tray. The user
-  // guide's strip section names a card's parts one after another — the kind
-  // glyph, the hold, the arrival, the transition — and a list of six chips is
-  // exactly the thing a reader cannot assemble into a card from words. Rows
-  // rather than an empty tray for the same reason: the buttons along the bar
-  // are legible in an empty one, and the card is what the section is about.
-  {
-    ...WINDOW,
-    format: 'png',
-    name: 'strip',
-    params: WILD,
-    actions: [
-      { click: { text: 'strip' } },
-      { click: { text: '+ row' } },
-      { click: { text: '+ shake' } },
-      { click: { text: '+ row' } },
-      // The first card, dialled off its defaults so the two in frame differ in
-      // the two places the section says a card can: the hold ring stepped round
-      // to `whole clip`, and a transition taken off the shelf. A figure of three
-      // identical cards would say only that a card exists.
-      // Four steps round the hold ring — clip, 1, 2, 4, 8, 16, hold — is what
-      // it takes to walk a fresh row's 4 bars back to `whole clip`.
-      { click: { selector: HOLD_CHIP } },
-      { click: { selector: HOLD_CHIP } },
-      { click: { selector: HOLD_CHIP } },
-      { click: { selector: HOLD_CHIP } },
-      { click: { selector: '[data-index="0"] [data-act="transition"]' } },
-      // Opening the tray resizes the canvas, and an occluded window's rAF does
-      // not run to fill it again — so the health check reads the blank frame the
-      // resize left and calls the shot dead. Step the engine after the clicks.
-      { steps: 30 },
-    ],
-    // Two cards rather than the whole tray. The guide's measure is 720px, and
-    // the tray is 1300 CSS wide — printed across it, a chip reading "≈4 bars"
-    // arrives at seven pixels tall. Two cards land at 420, which the measure
-    // shows at something larger than the app draws it. The bar's own buttons
-    // are words the section spells out anyway; a card is not.
-    crop: {
-      union: [
-        { selector: '[data-index="0"]' },
-        { selector: '[data-index="1"]' },
-      ],
-      pad: 4,
-    },
   },
   // Ten boxed-UI shots stood here: presets, preset-mix, input, signal-path,
   // filter, palette, motion, audio, menu, magnifier, scope, advanced. They went

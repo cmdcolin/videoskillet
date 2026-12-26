@@ -46,9 +46,9 @@ value changed identity on the write.
   with its reason, or remove one that stopped re-rendering.
 - A press on a track banks an undo step, so App re-renders for the undo button.
   The test asserts that nothing in the sheet or the open group re-renders with
-  it. Outside those, the stage, the tray, the map and the look bar re-render on
-  the press too, because several verbs from `useEngine`, `useAudio`,
-  `useClipLibrary` and `useSavedProfiles` are new on every render of App.
+  it. Outside those, the stage, the map and the look bar re-render on the press
+  too, because several verbs from `useEngine`, `useAudio`, `useClipLibrary` and
+  `useSavedProfiles` are new on every render of App.
 - A failure in "the React Compiler has compiled every component under test"
   means plugin-react did not compile the app under vitest, so the other tests in
   the file measured components without the compiler's memoization. plugin-react
@@ -293,30 +293,8 @@ BiDi a preload script runs in a sandbox realm, and the app then trips over Xray
 vision reading `.length` off a message built on the other side of it.
 
 ```
-node scripts/traycheck.mjs [port]      # the strip, end to end
-node scripts/traylayout.mjs [port]     # does using a chip move anything
-node scripts/prerollcheck.mjs [port]   # is the cut cheaper (9ms warm, 58ms cold)
 node scripts/faultcheck.mjs [port]     # every transition on the shelf
 ```
-
-`traycheck` captures three rows off three boards, steps a hold and an arrival
-chip, plays, drags a row, and reads the stored rundown back — the wiring between
-the pure walk (`ui/strip.test.ts`) and its driver (`ui/stripRun.test.ts`), which
-is where it can break with every unit test passing.
-
-`traylayout` asks whether using a chip moves anything else on screen. A row card
-is shrink-to-fit and the tray is one horizontal row of them, so a chip that
-grows as it steps slides every card to its right out from under the hand. Two
-things about its fixture cost a wrong answer once: row 0 carries the _default_
-drift, not none, because `cycleHold` preserves drift and a row at drift 0 never
-draws the `≈` the widest label has; and the reserves are checked against the
-card's ceiling in the same run, since widening a chip is what once pushed the ✕
-out past `overflow: hidden`.
-
-`prerollcheck`'s cold arm has to be genuinely cold — a browser that has already
-fetched a url serves the second load out of its HTTP cache, which would make
-both arms fast and the check meaningless, so each arm uses its own cache-busting
-query.
 
 `faultcheck` asserts the four things the engine claims about a transition: it
 breaks the picture, it cuts once inside its own span, it hands the resting board
@@ -528,9 +506,8 @@ Every bullet cost a real afternoon.
   and wrong for anything on the browser's own clock.** Clicks and React renders
   are the first kind. The second is anything waiting on a decoder, a `play()`
   promise, a live archive, or a rendered frame — and **rAF-clocked app state is
-  in that set**, because an occluded window throttles frames, so a morph or a
-  hold bar can simply not have moved yet. `traycheck.mjs` had one of each and
-  both read as broken features.
+  in that set**, because an occluded window throttles frames, so a morph can
+  simply not have moved yet.
 
   `scripts/until.mjs` is the answer, covered by `until.test.mjs` without a
   browser. Two properties are load-bearing: it **hands the last reading back
@@ -756,9 +733,9 @@ so it holds even for a shot whose look the app rolled itself.
 **The bar for adding a figure is high.** A full window with a red box round a
 300px strip says what the prose already says. Each figure that remains shows
 something a sentence cannot: `overview` labels the four regions at once, `chain`
-shows a map you would not guess the shape of, `slider-help` is the guide's own
-argument for why there is no per-control reference in it, and `strip` draws a
-row card. Reach for a tight crop of the region rather than another boxed window.
+shows a map you would not guess the shape of, and `slider-help` is the guide's
+own argument for why there is no per-control reference in it. Reach for a tight
+crop of the region rather than another boxed window.
 
 The `look-*` gallery shots are one named mechanism each, pushed well past where
 its preset stops. What a tile has to have is structure the chain made rather
@@ -1336,8 +1313,8 @@ deliberately carries no address**: its bytes reach the tab as a whole-file
 download behind a `blob:`, and the one path a browser can read it from ignores
 `Range`, so a reader handed that url would get a clip whose scrub bar silently
 clamps. That deck sends `#src=ia-random` and the reader rolls their own. A saved
-look and a strip row carry the pool without the address, which is why
-`writeProfileParams` blanks a pool deck's address before it writes.
+look carries the pool without the address, which is why `writeProfileParams`
+blanks a pool deck's address before it writes.
 
 `#gpu=low-power` is the exception to "a link specifies a look" — it changes only
 which chip draws. The app asks for the discrete GPU because the integrated one a
@@ -1422,8 +1399,8 @@ until both repos have landed it.
 - [`ARCHITECTURE.md`](ARCHITECTURE.md) — pass graph, buffer layouts, adding a
   control end to end
 - [`OPTIMIZATIONS.md`](OPTIMIZATIONS.md) — what these measurements decided
-- [`EDITOR.md`](EDITOR.md) — the strip, glitch transitions, and the export an
-  editor can conform
+- [`EDITOR.md`](EDITOR.md) — glitch transitions, and the export an editor can
+  conform
 - [`CURATION.md`](CURATION.md) — screening presets, and what the eye added to
   the numbers
 - [`adr/`](adr/) — the decision records

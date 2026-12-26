@@ -979,8 +979,7 @@ await phase('popout', {}, async page => {
   // Stacked, the screen is shared by height and there is no third thing to give
   // it to: whatever the picture's column does not use, the panel gets. `flex: 1`
   // on that column gave it half the screen whether or not it had half a screen
-  // in it, and both ends of that were wrong — 91px of black under a shut tray on
-  // a 390x844 phone, and an open one hanging 11px over the panel's top border.
+  // in it, which left 91px of black on a 390x844 phone.
   // So the column has to measure exactly what is in it, and meet the panel.
   const column = await page.evaluate(() => {
     const box = sel => {
@@ -990,20 +989,18 @@ await phase('popout', {}, async page => {
     const left = box('[class*=left_]')
     const panel = box('[class*=panel_]')
     const stage = box('[class*=stage_]')
-    const tray = box('[class*=tray_]')
-    if (left === null || panel === null || stage === null || tray === null)
-      return null
+    if (left === null || panel === null || stage === null) return null
     return {
-      slack: Math.round(left.bottom - tray.bottom),
+      slack: Math.round(left.bottom - stage.bottom),
       seam: Math.round(panel.top - left.bottom),
       floor: Math.round(innerHeight - panel.bottom),
     }
   })
-  check(column !== null, 'the stacked shell is missing a stage, tray or panel')
+  check(column !== null, 'the stacked shell is missing a stage or panel')
   if (column !== null) {
     check(
       Math.abs(column.slack) <= 1,
-      `the picture's column is ${column.slack}px taller than the picture and the tray in it — ${column.slack > 0 ? 'that much of the screen is black' : 'the tray hangs over the panel by that much'}`,
+      `the picture's column is ${column.slack}px taller than the picture in it`,
     )
     check(
       Math.abs(column.seam) <= 1,
@@ -1015,13 +1012,8 @@ await phase('popout', {}, async page => {
     )
   }
 
-  // Nothing may be wider than the phone, with the rundown's shelf shut and with
-  // it open — the shelf is where this went wrong. Its bar is ten controls in a
-  // flex row, which came to 641px on a 390px screen, and a flex row that
-  // overflows does not merely hide its right-hand end: the document grows with
-  // it, the layout viewport grows to the document, and the whole app is drawn
-  // small and side-scrolling. So the reading is the document's width, not the
-  // bar's.
+  // Nothing may be wider than the phone: a row that overflows grows the document,
+  // and the whole app is then drawn small and side-scrolling.
   const wideAs = () =>
     page.evaluate(() => ({
       doc: Math.round(document.documentElement.scrollWidth),
@@ -1030,24 +1022,8 @@ await phase('popout', {}, async page => {
   const shut = await wideAs()
   check(
     shut.doc <= shut.view + 1,
-    `the stacked shell is ${shut.doc}px wide in a ${shut.view}px window with the strip shut`,
+    `the stacked shell is ${shut.doc}px wide in a ${shut.view}px window`,
   )
-  const toggleStrip = () =>
-    page.evaluate(`(() => {
-      const b = [...document.querySelectorAll('button[aria-expanded]')]
-        .find(b => /strip/.test(b.textContent ?? ''))
-      if (b !== undefined) b.click()
-      return 0
-    })()`)
-  await toggleStrip()
-  await settle(600)
-  const open = await wideAs()
-  check(
-    open.doc <= open.view + 1,
-    `opening the strip took the stacked shell to ${open.doc}px in a ${open.view}px window — something in the tray does not wrap`,
-  )
-  await toggleStrip()
-  await settle(400)
   await page.setViewport({ width: 1352, height: 900 })
   await settle(700)
 

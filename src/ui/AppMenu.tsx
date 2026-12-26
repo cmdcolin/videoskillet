@@ -28,6 +28,8 @@ import type { ReactNode } from 'react'
 const zoomLabel = (lens: Lens) =>
   `${clampZoom(lens.zoom).toFixed(2).replace(/0$/, '')}×`
 
+const percent = (n: number) => `${Math.round(n * 100)}%`
+
 // Everything the app can do that isn't a control, behind one ☰.
 //
 // It used to be two menus a few hundred pixels apart — a ⋮ in the masthead for
@@ -66,6 +68,11 @@ export function AppMenu(props: {
   onFrameLock: (v: number) => void
   onGrabStill: () => void
   onToggleRecord: () => void
+  renderSeconds: number
+  // 0..1 while a render is running, null when none is.
+  renderProgress: number | null
+  onRender: () => void
+  onCancelRender: () => void
   onToggleFullscreen: () => void
   bench: boolean
   // Whether there is width for a second column at all. Stacked under the
@@ -109,7 +116,9 @@ export function AppMenu(props: {
         <button
           className={cx(
             stage ? styles.stageTrigger : ui.solidIcon,
-            !stage && (zoomed || props.tap !== 0) && styles.badged,
+            !stage &&
+              (zoomed || props.tap !== 0 || props.renderProgress !== null) &&
+              styles.badged,
             props.recording && styles.recording,
           )}
           popoverTarget={attrs.popoverTarget}
@@ -129,6 +138,11 @@ export function AppMenu(props: {
           ) : null}
           {props.tap === 0 ? null : (
             <span className={styles.triggerTap}>{tapFor(props.tap).short}</span>
+          )}
+          {props.renderProgress === null ? null : (
+            <span className={styles.triggerZoom}>
+              {percent(props.renderProgress)}
+            </span>
           )}
           {/* Spelt out over the picture, where the nearest reader may be at the
               back of a room. In the panel the button goes red, beside a `stop`. */}
@@ -194,6 +208,24 @@ export function AppMenu(props: {
             hint="r"
             closes={id}
             onClick={() => props.onToggleRecord()}
+          />
+          <MenuItem
+            icon={props.renderProgress === null ? '⎙' : '■'}
+            label={
+              props.renderProgress === null ? 'render video' : 'cancel render'
+            }
+            hint={
+              props.renderProgress === null
+                ? `${Math.ceil(props.renderSeconds)}s`
+                : percent(props.renderProgress)
+            }
+            title="save the board as a steady 60 fps video with no sound, as long as the picked song or 10 seconds"
+            closes={id}
+            onClick={
+              props.renderProgress === null
+                ? props.onRender
+                : props.onCancelRender
+            }
           />
           <div className={popoverStyles.menuSep} />
           {/* Where the app sits: the rows that move the picture and the board

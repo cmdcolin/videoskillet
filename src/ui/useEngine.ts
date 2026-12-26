@@ -17,9 +17,7 @@ import { clipLabel } from '../sources/clipUrl'
 import { HOME_SOURCE } from '../sources/modes'
 import { smpteBars, sweep } from '../sources/pattern'
 import {
-  ANY_TOPIC,
   MODE_ORIGIN,
-  POOL_MODE_FOR,
   isPoolMode,
   poolCaption,
   releasePick,
@@ -53,13 +51,11 @@ import {
 import { formatBytes, reason } from './format'
 import { openPullFromUrl } from './framePull'
 import { canPickHandle, pickHandle } from './fsAccess'
-import { morphTo } from './morph'
 import { randomPresetMix, rollControls } from './presets'
 import { putPicture } from './putPicture'
 import { snowPlan } from './snow'
 import { usePersistedFlag } from './storage'
 import { printCard } from './teletypeSlot'
-import { faultPlan, transitionOf } from './transitions'
 import {
   DRY_DEFAULT,
   REVERB_DEFAULT,
@@ -74,11 +70,8 @@ import { isPrompt, useSourcePrompt } from './useSourcePrompt'
 import {
   armHead,
   dropHead,
-  dropPreroll,
   playStream,
   playUrl,
-  prerolledClip,
-  prerollUrl,
   promoteHead,
   stopSlot,
   stopTyping,
@@ -95,7 +88,6 @@ import type { SharedMode, SourceBMode, SourceMode } from '../sources/modes'
 import type {
   OnProgress,
   PoolMode,
-  PoolOrigin,
   PoolPick,
   PoolRef,
   RollAim,
@@ -107,10 +99,8 @@ import type { FeedItem, ListMode } from './feed'
 import type { StashSlot, Stashed } from './fileStash'
 import type { PickedFileHandle } from './fsAccess'
 import type { SlotView } from './slotView'
-import type { RowClip } from './strip'
-import type { TransitionName } from './transitions'
 import type { SessionParams } from './urlParams'
-import type { Preroll, SlotKind, VideoSlot } from './videoSlot'
+import type { SlotKind, VideoSlot } from './videoSlot'
 import type { RefObject } from 'react'
 
 // Capped to the same long edge the engine's texture is, and for the same
@@ -345,14 +335,8 @@ export function useEngine(args: { rand: Rand }) {
   // The teletype reveal each slot may have in flight, retired by stopSlot.
   const typerARef = useRef<{ stop: () => void } | null>(null)
   const typerBRef = useRef<{ stop: () => void } | null>(null)
-  // The next clip each slot has loaded and parked, if a rundown looked ahead —
-  // preroll depth 1, one per deck by construction (ui/videoSlot.ts).
-  const nextARef = useRef<Preroll | null>(null)
-  const nextBRef = useRef<Preroll | null>(null)
-  // The second read head each slot may have on the clip it is playing, parked at
-  // a running loop's in-point. A separate field from the preroll above and not a
-  // second use of it — ui/videoSlot.ts argues why, and the short version is that
-  // the two bound different things.
+  // The second read head on the clip each slot is playing, parked at
+  // a running loop's in-point.
   const headARef = useRef<HTMLVideoElement | null>(null)
   const headBRef = useRef<HTMLVideoElement | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -433,19 +417,6 @@ export function useEngine(args: { rand: Rand }) {
   }>(HOME_SOURCE)
   // Picked/loaded filename, shown while the source is 'file'; '' otherwise.
   const [sourceName, setSourceName] = useState({ a: '', b: '' })
-  // Which shelf clip each deck is on, or null for a source the shelf does not
-  // know about — a generated mode, a one-off pick, a url, a webcam.
-  //
-  // Its own state rather than something read back off the stash, because the
-  // two answer different questions. The stash is what this deck comes back on
-  // *next load*; this is what is on it *now*, which is what `+ row` has to
-  // record, and the two differ for the whole of an async reopen. It is also the
-  // one thing a row needs that `sourceName` cannot supply: two clips on the
-  // shelf may share a filename, and an id never collides.
-  const [deckClip, setDeckClip] = useState<{
-    a: RowClip | null
-    b: RowClip | null
-  }>({ a: null, b: null })
   // Last session's file, remembered as a disk handle whose read permission the
   // reload dropped: it cannot be reopened without a gesture, so the slot holds
   // it here and the panel offers the click (see fileStash.ts).
@@ -942,7 +913,6 @@ export function useEngine(args: { rand: Rand }) {
   const makeSlot = (id: StashSlot): VideoSlot => ({
     id,
     ref: id === 'a' ? videoRef : videoBRef,
-    next: id === 'a' ? nextARef : nextBRef,
     head: id === 'a' ? headARef : headBRef,
     typer: id === 'a' ? typerARef : typerBRef,
     rate: () => vaporRef.current.speed[id],
@@ -1057,21 +1027,10 @@ export function useEngine(args: { rand: Rand }) {
 
   // --- waiting for a source to land --------------------------------------
   //
-  // **Only an offline render waits, and it is the half of the awaiting sink
-  // that frame-exact pull made worth building** (docs/EDITOR.md ›
-  // _Frame-exact video pull_). Live, a row that names a clip puts it up when
-  // the network answers and nobody could want otherwise — the alternative is a
-  // set that stalls. Offline there is no such thing as late: the render's clock
-  // is its own, so waiting costs wall time and costs the file nothing, and the
-  // row lands on the frame the rundown said rather than on whichever frame the
-  // fetch happened to finish by.
-  //
-  // The pair is `beginLoad` above and the three arrival verbs on the slot —
-  // which is the same funnel in and the same funnel out, so nothing new has to
-  // be remembered at a call site. What is stored is the *sequence number* that
-  // began the wait rather than a flag, so a second load starting while the
-  // first is outstanding replaces it rather than double-counting, and a reply
-  // that lands for a load the deck has moved on from settles nothing.
+  // Boot waits for both decks before it settles the frozen frame. What is stored
+  // is the sequence number that began the wait, so a second load starting while
+  // the first is outstanding replaces it, and a reply for a load the deck has
+  // moved on from settles nothing.
   const waiting = useRef<{ a: number | null; b: number | null }>({
     a: null,
     b: null,
@@ -1081,11 +1040,7 @@ export function useEngine(args: { rand: Rand }) {
       waiting.current[key] = null
   }
 
-  // How long a render will wait for one. Generous, because a pool pick is a
-  // whole file off archive.org and a bundled clip is a network away; bounded,
-  // because **a render that hangs is worse than a row that is late**. Past it
-  // the take carries on with whatever is on the deck, which is exactly what
-  // every take did before this existed.
+  // How long to wait: a pool pick is a whole file off archive.org.
   const SETTLE_MS = 15_000
 
   // Resolves once neither deck has a load outstanding, or the deadline passes.
@@ -1129,21 +1084,8 @@ export function useEngine(args: { rand: Rand }) {
   // one place A and B genuinely differ — only B can be 'none' — and a shared
   // signature could only take them by widening to a union neither setter
   // accepts. The shared half is three lines and is not worth a cast to reach.
-  // What is on a deck now, for `+ row` to record. One writer, so the clearing
-  // in `commitDeck` and the four settings after it cannot spell it differently.
-  const markClip = (key: StashSlot, clip: RowClip | null) => {
-    setDeckClip(onDeck<RowClip | null>(key, clip))
-  }
-
   const commitDeck = (key: StashSlot, stash: 'drop' | 'keep') => {
     const fresh = beginLoad(key)
-    // Whatever shelf clip the deck was on, it is not on it any more. Cleared
-    // here rather than by each caller because this is the one place every
-    // source change passes through, and the failure of the other arrangement is
-    // silent: one path that forgot would let `+ row` record a clip the picture
-    // has not been on for ten minutes. The two paths that *are* on a shelf clip
-    // set it back straight after, the way `stashClip` already does.
-    markClip(key, null)
     if (key === 'a') stopVideo()
     else stopVideoB()
     // `keep` is `adoptInto`'s alone, and it is not a nicety: a file *is* the
@@ -1155,7 +1097,7 @@ export function useEngine(args: { rand: Rand }) {
     if (stash === 'drop') dropFile(key)
     else setPending(onDeck<Stashed | null>(key, null))
     // The addresses this deck was showing, which the next source is not. Cleared
-    // here for the reason `markClip` is, and the paths that put one back set it
+    // here, and the paths that put one back set it
     // straight after this returns.
     setSrcUrl(onDeck(key, ''))
     setImgUrl(onDeck(key, ''))
@@ -1310,18 +1252,12 @@ export function useEngine(args: { rand: Rand }) {
   // The caption is written twice on purpose. The first write is the only thing
   // on screen that says a request is out, and without it a pick reads as having
   // done nothing.
-  // `rand` is how a strip row rolls reproducibly: unseeded for every hand-driven
-  // roll (the picker, the palette, a MIDI pad), and the take's own generator
-  // when a row fires. See rng.ts — and note what a seed does not buy, since the
-  // candidate list is upstream's choice either way.
-  // `aim` narrows the roll to a kind or to one pool: the deck's feed topic for
-  // a hand-driven roll, and nothing for a strip row, whose seed has to walk the
-  // same decisions whatever the deck's topic is.
+  // `aim` narrows the roll to a kind or to one pool: the deck's feed
+  // topic.
   const rollFrom = (
     slot: VideoSlot,
     mode: PoolMode,
     aim: RollAim,
-    rand?: Rand,
   ): Promise<PoolRef | null> => {
     const origin = MODE_ORIGIN[mode]
     // Read before `beginLoad` clears it: what is on the slot right now is what a
@@ -1335,7 +1271,6 @@ export function useEngine(args: { rand: Rand }) {
     return rollPool(origin, {
       avoid,
       onProgress: downloading(slot, fresh),
-      rand,
       kind: aim.kind,
       topic: aim.topic,
     }).then(
@@ -1362,210 +1297,6 @@ export function useEngine(args: { rand: Rand }) {
     else if (feedShowing(feeds.feeds.b, sourceMode.b)) feeds.next('b')
   }
 
-  // A strip row's roll, which differs from `rollAgain` in naming the pool rather
-  // than reading it off whichever deck happens to be on one: the row said
-  // `?src=wiki-random`, and by the time this runs `showSession` has put deck A
-  // there, but saying it outright is what keeps the row's meaning independent of
-  // what the decks were doing a moment ago.
-  const rollOn = (origin: PoolOrigin, rand: Rand) => {
-    const mode = POOL_MODE_FOR[origin]
-    setSourceMode(m => ({ ...m, a: mode }))
-    void rollFrom(slotA, mode, ANY_TOPIC.aim, rand)
-  }
-
-  // A strip row's lookahead: load what the next row will want onto deck A's
-  // second element, parked at its in-point (ui/videoSlot.ts).
-  //
-  // Deck A alone, because that is where a rundown puts its rows — B is the mix
-  // source and a take will want it, which is the same reason preroll lives in a
-  // slot rather than on B.
-  //
-  // Nothing awaits it and nothing reports it. A preroll is an optimisation on a
-  // cut that already works: if it lands, the cut is a swap; if it does not, the
-  // cut loads exactly as it did before this existed. Failing loudly would be
-  // reporting a fault the user has no way to act on and would not have been
-  // told about a version ago.
-  // Which lookahead is still the current one.
-  //
-  // The url preroll below never needed this, because it parks synchronously:
-  // every way of superseding it — a following preroll, a walk ending — runs
-  // after it, in order, and `prerollUrl`'s one-field rule does the rest.
-  // Resolving a *shelf* clip breaks that, because the park lands after two
-  // awaits and the world moves in between, in two ways that both bite:
-  //
-  //   - a walk stopped in that window has already run `dropPrerollOn` and found
-  //     nothing to drop, so the late park leaves a `<video preload="auto">`
-  //     holding a whole clip for the life of the page — which is the exact leak
-  //     `dropPrerollOn` was added to prevent;
-  //   - a hand firing another row asks for a different lookahead, and the older
-  //     resolve landing second parks the clip that is no longer next. Depth
-  //     stays 1 and the element is simply the wrong one, which is worse than
-  //     none: the cut that follows finds a mismatch and loads cold anyway,
-  //     having spent the bar loading something nobody wanted.
-  //
-  // Same shape as `useStrip`'s `epoch` over a pending cut, and for the same
-  // reason: what goes out of date is the *decision*, and only a number taken
-  // when it was made can say so.
-  //
-  // A ref rather than the plain `let` that `epoch` is, and the difference is
-  // where the two live rather than a preference. `epoch` sits inside
-  // `makeStripRunner`, a plain object outside React; this is a hook body, and a
-  // variable reassigned from a callback that runs after the render made React
-  // Compiler drop `useEngine` entirely. `pnpm compiler` is the only thing that
-  // would have said so.
-  const lookahead = useRef(0)
-  const nextLookahead = () => (lookahead.current += 1)
-
-  const prerollOn = (url: string, start: number) => {
-    nextLookahead()
-    void prerollUrl(slotA, url, start)
-  }
-
-  // The same lookahead for the next row's *shelf* clip, which is what an
-  // ordinary rundown of footage is made of — and what, until this existed,
-  // prerolled nothing: `prerollFor` could only read the session, and a shelf
-  // clip is precisely the source a session cannot carry. So every cut between
-  // two clips paid the cold price on exactly the rows preroll was built for,
-  // and a transition between them had one live picture where it needs two.
-  //
-  // **Disk video only, and it declines the rest in silence.** A kept roll
-  // resolves through an archive request that downloads whole
-  // (`sources/pool.ts`), so prerolling one speculatively spends a file's worth
-  // of network on a row that may never arrive — and the cut would ask for it
-  // again, since `showRef` has its own path in and no url to agree on. A grant
-  // that died with the last page load needs a gesture and a walk is a timer with
-  // none. Both keep the cut they had, which is the contract every preroll here
-  // already has.
-  //
-  // **A still is refused for a sharper reason than waste, and this is the
-  // invariant `clipOn`'s fast path rests on.** A preroll parks a `<video>`,
-  // which cannot play a JPEG — but `prerollUrl` writes the parked record
-  // *before* it awaits the metadata that will fail, so for as long as the load
-  // takes there is an entry claiming to hold this clip. A cut landing in that
-  // window promotes an element that will never show a picture, where the
-  // ordinary path would have handed the file to `showImage`. So the parked
-  // record can only ever be footage, and the fast path is free to promote what
-  // it finds without asking what kind of file it came from.
-  //
-  // Asked of the shelf entry rather than of the bytes, so the refusal costs no
-  // disk read, no grant and no decoder — the answer is `Clip.kind`, which the
-  // shelf worked out from the name when the file was added.
-  //
-  // Parked *under a url that is kept*, which is the whole mechanism: the id
-  // rides along on the `Preroll`, so when the cut resolves the same clip
-  // `loadClip` opens it under this url rather than minting a second one, and
-  // `playUrl` recognises the element it is already holding.
-  // `.then`/`.catch` rather than `await` in a `try`, which is the shape this
-  // was first written in: React Compiler declines a whole hook containing a
-  // conditional inside a `try` block, and `pnpm compiler` is what said so — the
-  // memoization would have gone silently otherwise, on the file that can least
-  // afford it. `useEngine` is not a component, but the rule is the hook's.
-  const prerollClipOn = (id: string, start: number) => {
-    const mine = nextLookahead()
-    void openClipById(id)
-      .then(open =>
-        open?.at !== 'disk' || open.needsGesture || open.kind !== 'video'
-          ? undefined
-          : open.open().then(file =>
-              // Checked here rather than only at the top, because this is
-              // where the time went: opening a handle is the slow half, and
-              // the whole point of the token is that the answer can have
-              // changed while it was out.
-              mine === lookahead.current
-                ? prerollUrl(slotA, URL.createObjectURL(file), start, id)
-                : undefined,
-            ),
-      )
-      .catch((e: unknown) => {
-        // Logged rather than shown, on `prerollOn`'s rule one function up: a
-        // preroll that fails costs the cut what it used to cost, and there is
-        // nothing for a user to do about it.
-        debugLog('DEBUG preroll failed', reason(e))
-      })
-  }
-
-  // Let go of a lookahead nobody is going to spend, which is what a walk ending
-  // means: there is no next row. `stopSlot` deliberately leaves a parked element
-  // alone — every load path opens with it and then calls `playUrl`, so retiring
-  // it there would destroy the element a line before the cut it was loaded for —
-  // so the walk that asked for one is the only thing that can say it is over.
-  // Otherwise the element is retired only by the *following* preroll, and a
-  // rundown stopped by hand holds a whole buffered clip until the page goes.
-  const dropPrerollOn = () => {
-    // Before the drop, so a clip still resolving when the walk ended finds its
-    // token stale and never parks — otherwise there is nothing here to drop
-    // yet, and the leak this function exists to prevent lands a moment later.
-    nextLookahead()
-    dropPreroll(slotA)
-  }
-
-  // A strip row's clip, onto deck A — the far end of `strip.RowClip`, and what
-  // makes a rundown of different clips possible at all.
-  //
-  // Deck A alone, for the reason `prerollOn` above gives: a rundown puts its
-  // rows on A and B is the mix source a take will want.
-  //
-  // Three ways a shelf entry becomes a picture, and this routes between them
-  // rather than knowing any of them — `openClipById` owns that, and it is the
-  // same call `reopenStashed` makes for the deck the page came back on:
-  //
-  //   - a kept roll answers with a `PoolRef`, which `showRef` asks the archive
-  //     for again;
-  //   - a copied file opens with no prompt and lands through `loadClip`, which
-  //     is the same funnel the shelf's own click uses — so a row and a click put
-  //     the deck in exactly the same state, stash line included;
-  //   - a disk handle whose grant died with the last page load needs a *user
-  //     gesture*, and a walk is a timer with none to spend. That row parks in
-  //     `pending` and the caption offers the click, which is what the reopen
-  //     path already does at boot. It is the one case a rundown cannot resolve
-  //     on its own, and it is honest about it rather than silently leaving the
-  //     last row's picture up.
-  const clipOn = (id: string, name: string) => {
-    // **The preroll, spent before anything is awaited**, which is two things at
-    // once and the second is not an optimisation.
-    //
-    // A parked element is already open, already decoded and already sitting at
-    // the row's in-point, so everything `openClipById` would go and find out is
-    // something this deck no longer needs: the bytes are on screen the moment
-    // the element is installed, and what is left — the caption, the deck's clip
-    // mark, the stash line — is bookkeeping that wants an id and a name and
-    // never a `File`. So the cut is synchronous, which is what preroll was for.
-    //
-    // And it removes a race that the effect order alone could not. The
-    // lookahead is fired last precisely so this row's promotion happens before
-    // the next row's preroll retires the element (`stepEffects`), and that
-    // reasoning holds only while the promotion is *synchronous*. Resolved
-    // through the shelf, both this and `prerollClipOn` open with the same
-    // IndexedDB read and the same permission query, and whichever settled first
-    // won — a lookahead landing first calls `dropPreroll` and destroys the very
-    // element this cut was about to promote. Nothing above the two would show
-    // it: the effect list is right, and only the clock is not. It is the same
-    // inversion the transition write-up records, arriving by a different door.
-    //
-    // **It promotes without asking what kind of file this is**, which is safe
-    // only because `prerollClipOn` refuses to park a still — see the invariant
-    // stated there. `showFile` is the branch that would otherwise decide, and
-    // there is no file here to decide from: that is the saving, and it is also
-    // why the guard has to live at the parking end rather than this one.
-    const parked = prerolledClip(slotA, id)
-    if (parked !== null) {
-      setError('')
-      // The row's own name rather than the file's, which for a disk clip is the
-      // same string — the shelf stores "the file name on disk" — and is the only
-      // one in hand without opening anything.
-      commitOn('a', 'library', name, 'keep')
-      playUrl(slotA, parked)
-      // After the commit, which clears it. Same order `loadClip` is in, for the
-      // same reason.
-      markClip('a', { id, name, seconds: 0 })
-      stashClip('a', { id, name }).catch((e: unknown) =>
-        debugLog('DEBUG stash failed', reason(e)),
-      )
-      return
-    }
-    void shelfClipOn('a', id, name)
-  }
-
   // A shelf clip onto a deck by its id, resolving to whether it landed. A clip
   // whose read grant has lapsed is parked for a click, since nothing but a
   // gesture can renew it, and counts as not landed.
@@ -1581,7 +1312,6 @@ export function useEngine(args: { rand: Rand }) {
           return false
         }
         if (open.at === 'pool') {
-          markClip(key, { id, name: open.name, seconds: 0 })
           return showRef(key, open.ref, 'library')
         }
         if (open.needsGesture) {
@@ -1590,7 +1320,6 @@ export function useEngine(args: { rand: Rand }) {
               ...open,
               at: 'file',
               mode: 'library',
-              clip: id,
             }),
           )
           return false
@@ -1667,16 +1396,9 @@ export function useEngine(args: { rand: Rand }) {
 
   // A picked (or reopened) file into a slot: stills decode, everything else
   // plays from a blob url.
-  //
-  // `as` is the url to open it under, for the one caller that has to care: a
-  // shelf clip already parked by a preroll was minted a url when it was parked,
-  // and `URL.createObjectURL` hands back a fresh string every call — so minting
-  // a second one here is what made the promotion miss and every cut between two
-  // shelf clips pay the cold price. Everything else lets this mint its own,
-  // because nothing else has a url it has to agree with.
-  const showFile = (slot: VideoSlot, file: File, as?: string) => {
+  const showFile = (slot: VideoSlot, file: File) => {
     if (file.type.startsWith('image/')) showImage(slot, file)
-    else playUrl(slot, as ?? URL.createObjectURL(file))
+    else playUrl(slot, URL.createObjectURL(file))
   }
 
   // A file becomes the slot's source: the same steps whether it was just
@@ -1685,17 +1407,12 @@ export function useEngine(args: { rand: Rand }) {
   // library has to land on the library — the caption under the picker reopens
   // whatever the mode names, and a shelf clip that read as `file` would offer
   // the OS dialog where the shelf belongs.
-  const adoptInto = (
-    key: StashSlot,
-    file: File,
-    mode: 'file' | 'library',
-    as?: string,
-  ) => {
+  const adoptInto = (key: StashSlot, file: File, mode: 'file' | 'library') => {
     // 'keep', because this is the one path whose caller writes the stash itself
     // — and the one that reopens *from* it, where dropping it would erase what
     // the reopen came from. See commitDeck.
     commitOn(key, mode, file.name, 'keep')
-    showFile(slotOf(key), file, as)
+    showFile(slotOf(key), file)
   }
 
   // A clip off the shelf, into whichever deck the dialog was opened for. The
@@ -1708,19 +1425,7 @@ export function useEngine(args: { rand: Rand }) {
     clip: { id: string; name: string },
   ) => {
     setError('')
-    // Under the url a preroll already parked it as, when there is one. Asked
-    // here rather than at the two call sites so a click on the shelf spends a
-    // preroll exactly as a rundown's cut does — the same rule `playUrl` states
-    // for every other source, arriving at the one that could not reach it.
-    adoptInto(
-      key,
-      file,
-      'library',
-      prerolledClip(slotOf(key), clip.id) ?? undefined,
-    )
-    // After `adoptInto`, which goes through `commitDeck` and clears this — the
-    // same order `stashClip` below is in, and for the same reason.
-    markClip(key, { id: clip.id, name: clip.name, seconds: 0 })
+    adoptInto(key, file, 'library')
     stashClip(key, clip).catch((e: unknown) =>
       debugLog('DEBUG stash failed', reason(e)),
     )
@@ -1746,23 +1451,12 @@ export function useEngine(args: { rand: Rand }) {
         if (stashed === null) return
         if (stashed.at === 'pool') {
           void showRef(key, stashed.ref, 'library')
-          // After `showRef`, whose own commit clears it. A kept roll restored
-          // at load is as much a shelf clip as one clicked, and a row captured
-          // over it has to say so — this is the half that made `+ row` record a
-          // clip on a fresh visit and quietly not after a reload.
-          markClip(key, { id: stashed.clip, name: stashed.name, seconds: 0 })
         } else if (stashed.needsGesture)
           setPending(onDeck<Stashed | null>(key, stashed))
         else
           stashed.open().then(
             file => {
               adoptInto(key, file, stashed.mode)
-              if (stashed.clip !== '')
-                markClip(key, {
-                  id: stashed.clip,
-                  name: stashed.name,
-                  seconds: 0,
-                })
             },
             (e: unknown) => {
               debugLog('DEBUG stash reopen failed', reason(e))
@@ -1786,8 +1480,6 @@ export function useEngine(args: { rand: Rand }) {
         // there — the grant landing, or another source arriving first.
         file => {
           adoptInto(key, file, stashed.mode)
-          if (stashed.clip !== '')
-            markClip(key, { id: stashed.clip, name: stashed.name, seconds: 0 })
         },
         (e: unknown) => setError(`reopen ${stashed.name}: ${reason(e)}`),
       )
@@ -2117,30 +1809,13 @@ export function useEngine(args: { rand: Rand }) {
   // that matters: the speeds land before any clip loads, since a new element
   // reads its playback rate off vaporRef at creation.
   //
-  // Two callers, and the difference between them is `boot`. A link arriving at
-  // page load is one; a **strip row firing** is the other, and it is why this is
-  // a function of an engine rather than boot code inline — a row is a query
-  // string (docs/EDITOR.md › _A row is a session plus two fields_), so "fire
-  // row 3" and "open this link" have to mean the same thing or the strip is a
-  // second, worse implementation of the share contract.
-  //
-  // What only boot does is bracketed below: the `?surprise` roll (which a row
-  // never carries — `writeProfileParams` deletes the param) and the stash dance,
-  // which decides what to do about *last session's* file and is meaningless
-  // mid-set. A row that names no source leaves the deck alone rather than
-  // reopening something from yesterday.
-  //
-  // `arrive` is the other difference: a link lands on its look, a row can morph
-  // to it over the seconds its arrival names.
-  // `EngineApi` rather than `Engine`: boot hands over the concrete engine it
-  // just built, a row fires against whatever `engineRef` is holding — which is
-  // the interface, and which after a device-loss rebuild is a different object
-  // than the one boot saw. Nothing in here reaches past the interface.
-  const applySession = (
-    eng: EngineApi,
-    params: SessionParams,
-    opts: { boot: boolean; arrive: number } = { boot: true, arrive: 0 },
-  ) => {
+  // Two callers, and `boot` is the difference between them. A link arriving at
+  // page load is one; a board pasted or scripted onto a running engine is the
+  // other. Only boot decides what to do about last session's file, so a later
+  // board that names no source leaves the deck alone.
+  // `EngineApi` rather than `Engine`, because after a device-loss rebuild the
+  // live engine is a different object from the one boot saw.
+  const applySession = (eng: EngineApi, params: SessionParams, boot = true) => {
     // `?surprise` arrives on a rolled look rather than the landing one. The
     // link's own controls go on top, so `?surprise&set=noiseIre:9` is a roll
     // with that one knob pinned. Source B is not up yet at this point, so the
@@ -2161,7 +1836,7 @@ export function useEngine(args: { rand: Rand }) {
     // no "already" to keep — nobody has framed anything on a fresh boot — so
     // stock is what it pins to. `?surprise&set=crtZoom:0.42` still works: the
     // link's own controls land after this and outrank it.
-    if (opts.boot && params.surprise) {
+    if (boot && params.surprise) {
       eng.applyControls(
         rollControls(randomPresetMix(false, args.rand), DEFAULT_CONTROLS),
       )
@@ -2175,32 +1850,15 @@ export function useEngine(args: { rand: Rand }) {
         'link: the board in ?p= is damaged (a character lost or changed on the way), so the picture is stock',
       )
     }
-    // A cut, or a walk to the look over the row's arrival. `startGlide` takes
-    // its origin from the engine's live controls, so a row arriving over a
-    // morph that lands on top of another sets off from where the picture
-    // actually is rather than snapping back — the same property that makes
-    // holding the surprise button wander through look space (useMix).
-    //
-    // A patch rather than a whole board is why this is not `morphTo` directly:
-    // `params.controls` is `Partial<Controls>`, and a glide needs a
-    // destination. Layering it over what is live is what a link means too —
-    // `applyControls` is a patch — so the two agree about what a session says.
-    if (opts.arrive > 0) {
-      eng.startGlide(
-        morphTo({ ...eng.getControls(), ...params.controls }, opts.arrive),
-      )
-    } else {
-      eng.applyControls(params.controls)
-    }
+    eng.applyControls(params.controls)
     // The link asked to be kicked off (snow.ts): a burst of snow over the board
     // that just landed, healing back onto it.
     //
     // After the look and not before it, because the burst travels from wherever
     // the board rests and reads the board to find its own peak — a look already
-    // noisier than the burst must not be cleaned by it. Boot only, like the roll
-    // above: a strip row landing mid-set has the transition shelf for this, and
-    // the loops it is landing on are already running.
-    if (opts.boot && params.snow !== null) {
+    // noisier than the burst must not be cleaned by it. Boot only: a board
+    // landing later meets loops that are already running.
+    if (boot && params.snow !== null) {
       eng.startFault(snowPlan(eng.getControls(), params.snow))
     }
     // Armed before any source is touched, and claimed by whichever load the link
@@ -2311,12 +1969,8 @@ export function useEngine(args: { rand: Rand }) {
     }
     if (params.yt !== null) loadYouTubeOn('a', params.yt, WHOLE_CLIP)
     if (params.ytb !== null) loadYouTubeOn('b', params.ytb, WHOLE_CLIP)
-    // Boot only, and the reason `opts` exists at all. What follows is a question
-    // about *last session's* file — reopen it, or let the link's own source
-    // replace it — and mid-set there is no such question: a row that names no
-    // source means "leave the deck where it is", and reopening yesterday's clip
-    // under a running strip would be the strip losing its place.
-    if (!opts.boot) return
+    // Boot only: what follows is a question about last session's file.
+    if (!boot) return
     // Whatever the link did not speak for, the slot's own last pick fills —
     // reopened from the stashed copy, after the vaporwave settings above, since
     // a new element reads its playback rate at creation. A link that *does* name
@@ -2347,39 +2001,11 @@ export function useEngine(args: { rand: Rand }) {
     debugLog('DEBUG engine ready')
   }
 
-  // A strip row landing on the live engine: the same apply a link gets, minus
-  // the two things that only make sense at page load. Handed out on the engine's
-  // surface so `useStrip`'s sink is three calls and no knowledge of how a source
-  // gets onto a slot.
-  const showSession = (params: SessionParams, arrive: number) => {
+  // A link's session put on the live engine, without the parts that belong to
+  // page load.
+  const showSession = (params: SessionParams) => {
     const eng = engineRef.current
-    if (eng !== null) applySession(eng, params, { boot: false, arrive })
-  }
-
-  // A named fault off the shelf (ui/transitions.ts), with the caller's work
-  // landing inside it: the picture breaks, `onCut` runs on the frame the engine
-  // says it is least legible, and the fault heals onto whatever that put up.
-  //
-  // **The cut is the engine's callback and not a timer here**, which is the
-  // whole reason `startFault` takes an `onCut`: it has to land on one
-  // particular frame and nothing in React runs that often. This adds nothing to
-  // `faultPlan` but the lookup — a row's transition and the deck's shelf button
-  // run the same fault and differ only in what their cut does.
-  //
-  // **What the strip hands over is its whole step**, not a session: the roll,
-  // the shake and the next row's preroll ride the cut with it, because a
-  // transition row has to do at the cut exactly what a plain row does when it
-  // fires (ui/strip.ts, `Effect`). That is also what keeps the swap a swap —
-  // the row before parked the clip, and nothing retires it in between.
-  const faultTo = (name: TransitionName, onCut: () => void) => {
-    const t = transitionOf(name)
-    const eng = engineRef.current
-    // An unknown name is a rundown from a build with a shelf entry this one
-    // does not have; no engine is a tab that has not been given one. Either way
-    // the step still lands — it simply lands plainly, which is what it would
-    // have done before the shelf existed.
-    if (t === undefined || eng === null) onCut()
-    else eng.startFault(faultPlan(t, onCut))
+    if (eng !== null) applySession(eng, params, false)
   }
 
   // The device this tab cannot afford, declined out loud instead of spent.
@@ -2702,40 +2328,8 @@ export function useEngine(args: { rand: Rand }) {
     // Start a slideshow over a list: the browser's results, or the shelf.
     startFeed: feeds.startFeed,
     rollAgain,
-    // The ones the strip fires through (ui/useStrip.ts). `showSession` is the
-    // same apply a link gets, which is what makes "a row is a query string"
-    // true rather than nearly true; `clipOn` is the part of a row a query
-    // string *cannot* carry, resolved off the shelf; `rollOn` is a roll that
-    // names its pool and draws from the take's generator instead of
-    // `Math.random`; `prerollOn` is the row after next's clip, loaded during
-    // this one; `faultTo` runs a transition off the shelf with the row's whole
-    // step on its cut frame.
+    // The apply a link gets, for a board that arrives after boot.
     showSession,
-    faultTo,
-    clipOn,
-    rollOn,
-    prerollOn,
-    prerollClipOn,
-    dropPrerollOn,
-    // What `+ row` records so the row can put this same clip up again. Deck A
-    // alone is what a rundown captures, and the shape is the row's own — see
-    // `strip.RowClip` for why an id rather than a url.
-    //
-    // The runtime is folded in here rather than kept in `deckClip`, because it
-    // is not known at the moment a clip lands: `duration` reads NaN until the
-    // element has metadata, and the poll that fills it in is the same one the
-    // seek bar draws from. Composing at the read makes it whatever the deck
-    // knows *now*, with no second copy to go stale — and a capture taken in the
-    // first instants of a load records 0, which reads as "cannot say" and holds
-    // for a bar count instead.
-    deckClipA:
-      deckClip.a === null
-        ? null
-        : { ...deckClip.a, seconds: transport.a.duration },
-    // And the one the *offline* walk uses and the live one never does: wait for
-    // whatever the row above just asked for to actually be on the deck. See
-    // `settleSources`.
-    settleSources,
     // Whether there is a pool to roll out of at all, which is not the same as
     // there being a pick up: a file taken off the shelf came out of a list, and a
     // list is not a pool. The palette row says so rather than going quiet, since

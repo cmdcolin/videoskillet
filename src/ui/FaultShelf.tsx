@@ -33,8 +33,7 @@ export function FaultShelf() {
   const store = use(ControlStoreContext)
   const pad = usePadHold()
   return (
-    // `data-shelf` is a harness hook, the way the tray's cards carry
-    // `data-index`: the labels here are ordinary words ("track", "roll") that
+    // `data-shelf` is a harness hook: the labels here are ordinary words ("track", "roll") that
     // collide with buttons elsewhere in a thousand-button panel, so
     // `scripts/faultcheck.mjs` needs a container to look inside rather than a
     // text match to hope about.

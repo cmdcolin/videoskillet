@@ -2814,7 +2814,7 @@ export class Engine implements EngineApi {
     return out
   }
 
-  // Everything a take needs held still (docs/EDITOR.md › _The clock, the automation, and the take's starting state_): time
+  // Everything a take needs held still (docs/EDITOR.md › _The clock and the take's starting state_): time
   // counted in frames at `fps`, dice drawn from `seed`, and a signal path
   // starting where a fresh engine's does.
   //
@@ -2856,7 +2856,7 @@ export class Engine implements EngineApi {
   //
   // It deliberately does not reset the signal path a second time. What the
   // render left on the tape and on the glass is the picture on screen when the
-  // button goes back to ⎙, and blanking it on the way out would be the render
+  // render ends, and blanking it on the way out would be the render
   // tidying away something the user is looking at. A take starts from a known
   // state; it does not have to end at one.
   endTake(): void {

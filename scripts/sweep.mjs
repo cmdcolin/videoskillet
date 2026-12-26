@@ -71,8 +71,6 @@ const origin = `http://localhost:${port}`
 // argument conventions is a bigger change than this file is worth.
 const HARNESSES = [
   { name: 'faultcheck', args: [port] },
-  { name: 'traycheck', args: [port] },
-  { name: 'prerollcheck', args: [port] },
   { name: 'clockcheck', args: [port] },
   { name: 'rendercheck', args: [port] },
   { name: 'reccheck', args: [port] },

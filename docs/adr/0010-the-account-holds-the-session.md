@@ -43,12 +43,11 @@ the user document from paths of their own: the session autosave can land before
 the first profile is ever saved, and a profile save must leave `current` as it
 found it. A rule that required either key would refuse one of those writes.
 
-**Per-device state stays local.** The rundown, the clip library, the pinned
-sliders, the 1–9 scenes and the drift switches stay in `localStorage`. They
-describe how one machine is set up — which clips are on its disk, which sliders
-its operator keeps to hand — and syncing them would mean reconciling two
-machines' hardware. The account carries what is portable: the look, and the
-picture of the look.
+**Per-device state stays local.** The clip library, the pinned sliders, the 1–9
+scenes and the drift switches stay in `localStorage`. They describe how one
+machine is set up — which clips are on its disk, which sliders its operator
+keeps to hand — and syncing them would mean reconciling two machines' hardware.
+The account carries what is portable: the look, and the picture of the look.
 
 ## Consequences
 

@@ -33,7 +33,7 @@ interface UrlStateArgs extends Omit<SessionState, 'controls'> {
   // It changes what a *capture* records and deliberately not what the address
   // bar says. The live URL is a mirror of the picture, so following the tween
   // is right there. A capture is a look being banked to come back to — a saved
-  // profile, a strip row — and "a tween is a frame, not a look": bank the frame
+  // profile — and "a tween is a frame, not a look": bank the frame
   // and what comes back is a place on the way to somewhere, which nobody chose
   // and which the board cannot be returned to by any other means.
   getGlideTarget: () => Controls | null

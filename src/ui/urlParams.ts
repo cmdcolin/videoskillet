@@ -115,7 +115,7 @@ const NAMED = 'set'
 //
 // `packed` is what a link is for. It took the README's demos from 400-950
 // characters to 130-230, and nothing that stores or shares a look wants the long
-// one — the share dialog, a saved profile, a strip row's session.
+// one — the share dialog, a saved profile.
 //
 // An argument rather than the sticky rule this used to infer from the query it
 // was overwriting ("arrived on ?set=, keep writing ?set="). That rule made the
@@ -594,12 +594,8 @@ export function writeSessionParams(
 export function writeProfileParams(state: SessionState): URLSearchParams {
   // A roll is a fact about a link and not about a saved look, so the address it
   // left on the deck is dropped on the way in: with it gone the writer above
-  // records the deck's channel instead, which is what a row wants. A strip row
-  // is the case that decides it — `?src=wiki-random` in a row means *roll one*,
-  // `rowFill` reads it as a roll and that is the whole of what the row is for,
-  // and an address riding beside it would pin every firing to whichever file
-  // happened to be up when the row was captured. A roll worth keeping goes on
-  // the shelf, where a row names it by id and gets it back exactly.
+  // records the deck's channel instead, so opening it rolls a
+  // new one. A roll worth keeping goes on the shelf.
   const rolled = {
     imgUrlA: isPoolMode(state.sourceMode) ? '' : state.imgUrlA,
     imgUrlB: isPoolMode(state.sourceBMode) ? '' : state.imgUrlB,
@@ -607,7 +603,7 @@ export function writeProfileParams(state: SessionState): URLSearchParams {
     urlB: isPoolMode(state.sourceBMode) ? '' : state.urlB,
   }
   // Packed: a saved look is storage, and storage is read back by this app
-  // alone. It goes to Firestore and to every strip row, where the long form
+  // alone. It goes to Firestore, where the long form
   // would be four times the bytes for a readability nothing there uses.
   return writeSessionParams(
     new URLSearchParams(),

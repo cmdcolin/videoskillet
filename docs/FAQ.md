@@ -143,9 +143,8 @@ videoskillet.com opens on a home page with a card that resumes it and a still of
 each preset you saved.
 
 Everything else works signed out and offline: presets, scenes, pinned sliders,
-the rundown, recording, and
-[sharing a link](GETTING-STARTED.md#sharing-a-board). The clip library, the
-rundown and the pinned sliders stay on the machine that made them.
+recording, and [sharing a link](GETTING-STARTED.md#sharing-a-board). The clip
+library and the pinned sliders stay on the machine that made them.
 [ADR 0010](adr/0010-the-account-holds-the-session.md) has the reasoning.
 
 ## Is there a resolume plugin?
@@ -167,8 +166,8 @@ today.
 
 ## Then how do I get a result into an edit?
 
-Render a file: **⎙ render** in the strip tray writes a constant-framerate MP4
-that Resolve and Premiere import directly. When the colour matters,
+Render a file: **render video** in the app's menu writes a constant-framerate
+MP4 that Resolve and Premiere import directly. When the colour matters,
 `pnpm render` writes ProRes 4444; [CLI](CLI.md) covers it.
 
 ## Can I feed it a real composite signal off a yellow RCA cable?

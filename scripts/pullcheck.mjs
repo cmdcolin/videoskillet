@@ -16,7 +16,7 @@
 // A frame that is one off, or that repeats where the clip moved, fails here and
 // nowhere else.
 //
-// Four arms, and the last two are what a rundown does rather than what a demo
+// Four arms, and the last two are what a cut sequence does rather than what a demo
 // does:
 //
 //   walk     0, 1, 2 … at the take's rate. The ordinary case, and the one the
@@ -24,8 +24,7 @@
 //   repeat   a 60fps take over a 30fps clip, where every source frame is wanted
 //            twice. It is the common case, and it is the one a cache that
 //            evicts too eagerly turns into a decoder reset per frame.
-//   jump     the in-points a rundown's cuts land on, in the order a rundown
-//            would. Backwards is a reset by construction, so this is where the
+//   jump     in-points in the order a cut sequence would land on them. Backwards is a reset by construction, so this is where the
 //            fallback cost lives and it should be paid once per jump.
 //   tail     the last frames of the clip, where the reorder tail has to be
 //            flushed out rather than pushed out by the samples after it —
@@ -52,7 +51,7 @@
 //   - **The jump arm's mean is not its cost.** Its p95 is 3ms and its median is
 //     0, so the mean is four resets in 120 pulls — a backward cut on a clip
 //     with one keyframe decodes from the top, and that is the price of a cut
-//     rather than of a frame. A rundown pays it once per row, where the seek
+//     rather than of a frame. A sequence pays it once per cut, where the seek
 //     route paid its own version once per *frame*.
 //
 // Firefox Nightly, per CLAUDE.md.
@@ -352,7 +351,7 @@ const ARMS = {
       { length: n },
       (_, i) =>
         // Four cuts through the clip, each running on for a few frames — a
-        // rundown's shape rather than a scrub.
+        // sequence's shape rather than a scrub.
         [2.0, 11.0, 5.5, 17.0][Math.floor(i / (n / 4)) % 4] +
         (i % (n / 4)) / TAKE_FPS,
     ),

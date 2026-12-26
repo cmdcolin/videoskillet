@@ -281,7 +281,7 @@ export interface EngineApi {
     size: { width: number; height: number },
   ) => void
   // Everything a take needs held still, in one switch, and `endTake` to put it
-  // all back (docs/EDITOR.md › _The clock, the automation, and the take's starting state_):
+  // all back (docs/EDITOR.md › _The clock and the take's starting state_):
   //
   //   - time is counted in frames at `fps` rather than off the wall clock,
   //     which is what turns the five rate-driven readers in the signal path —

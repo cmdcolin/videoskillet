@@ -6,7 +6,7 @@
 // so the picture never cuts. What it is for is the case the panel cannot serve
 // — a set running while your hands are on something else, a screen in a room
 // with no one at the keyboard — and the shape of it is one switch you flip and
-// forget rather than a rundown you author.
+// forget.
 //
 // **What wanders is a scope.** The look bar's switch sets the whole board
 // going; a stage heading's switch sets that stage going and leaves the rest of
@@ -14,18 +14,6 @@
 // room actually wants — the tape path breathing under a look you are still
 // dialing in on the sync card. Same clock, same leg, same tether: a scope is a
 // slider list and a name, and everything below reads the list it was handed.
-//
-// **The strip is the other answer to this, and they are not the same tool.**
-// A shake row on loop (`strip.ts`, the tray's ＋ shake) jitters the live look
-// every few bars and is the right thing when the wander is part of a piece:
-// it is authored, saved, seeded, reproducible, and it holds in bars because it
-// is cut to music. This holds in seconds, keeps nothing, and takes one press
-// from anywhere including the keyboard — so a drift is a mode the app is in,
-// where a strip is a thing you made.
-//
-// The word is spoken for twice in this repo, and the other one is not this:
-// `Hold.drift` in `strip.ts` is how loose a row's bar count is, and it reaches
-// the panel as the `≈` in "≈4 bars" rather than as a word. Nothing here is that.
 //
 // Nothing here banks a step. A drift left running overnight would otherwise be
 // a walk of a thousand looks nobody chose, with the one you did choose at the
@@ -333,8 +321,7 @@ interface Tether {
   out: boolean
 }
 
-// The walk itself, with no React in it — the same split `useStrip` makes, and
-// for the same reason: what is worth pinning down is when a leg fires and what
+// The walk itself, with no React in it — because what is worth pinning down is when a leg fires and what
 // it rolls off, and a plain object is testable with fake timers where a hook is
 // not testable at all in this repo.
 //

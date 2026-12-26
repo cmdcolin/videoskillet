@@ -955,10 +955,7 @@ describe('VideoPump', () => {
         done = true
       })
       await Promise.resolve()
-      // This is the awaiting sink docs/EDITOR.md describes: a row that names a
-      // clip arrives on the frame it fired on rather than whenever the network
-      // answered. It is worth building only because what it waits for is now
-      // frame exact.
+      // A clip swapped mid-take shows on the frame that asked for it.
       expect(done).toBe(false)
       land()
       await pulling

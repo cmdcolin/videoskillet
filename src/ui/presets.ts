@@ -65,9 +65,7 @@ export const presetsMatching = (text: string): PresetDef[] =>
 // identifier. Falls back to the name it was given, so a stored look naming a
 // preset that has since been retired reads as itself rather than as nothing.
 //
-// Worth having as a function: `PRESETS.find(...)?.displayName ?? name` was
-// written out at two call sites and about to be at a third (a strip row's
-// suggested name), and the failure it produces is silent — a row called
+// A function because the inline spelling fails silently: a label reading
 // "neonTube" where the chip beside it says "neon tube".
 export const presetLabelFor = (name: string): string => {
   const found = PRESET_BY_NAME.get(name)

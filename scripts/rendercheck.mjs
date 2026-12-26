@@ -15,7 +15,7 @@
 // 3% apart in size. `startTake` is what closed it — every buffer back to what
 // the device handed over, every CPU modulator rebuilt, and the dice seeded — so
 // the thing this file used to explain it could not check is now the headline
-// check (docs/EDITOR.md › _The clock, the automation, and the take's starting state_).
+// check (docs/EDITOR.md › _The clock and the take's starting state_).
 //
 // **The clip exclusion is gone**, and it was the older of two. This file used
 // to say a take over a `<video>` could not be reproducible because the pump
@@ -32,14 +32,6 @@
 // One exclusion stands: a take is reproducible *within a browser build*. The
 // H.264 encoder is Firefox's, and nothing here asserts across versions of it.
 //
-// It grew arms as the halves of a take arrived, and they follow the same shape
-// as the headline: render it twice for the same file, and render it *without*
-// for the control that says the thing under test is what made the file what it
-// is. The rundown's walk is one (_One walk, two clocks_); the automation tape
-// is another (_Live input has no offline meaning_), plus one arm on the
-// recorder itself, which is the only piece here that has to work against a
-// frame counter the window manager is moving.
-
 import { launchFirefox } from './browser.mjs'
 // Boot waited for rather than slept through — see until.mjs.
 import { appUp } from './until.mjs'
@@ -111,8 +103,7 @@ const render = (frames, jitter, wantFile = false) =>
       vf.applyControls({ ...vf.getControls(), strobeHz: 7, strobeMs: 50 })
       // Read outside the render, and put back by it: `endTake` hands the
       // counter back, so a take is an aside on the app's clock rather than a
-      // rewind of it, and the strip's walk still measures its holds correctly
-      // afterwards.
+      // rewind of it.
       const at = vf.frameNo()
       const marks = []
       const blob = await mod.renderTake(vf, cv, {
@@ -175,145 +166,6 @@ const render = (frames, jitter, wantFile = false) =>
     wantFile,
   )
 
-// A rundown rendered offline: the strip's own walk stepped once per rendered
-// frame (`ui/stripRun.offlineWalk`) through the render's `onFrame`. Answers a
-// digest, so two of them can be compared, and takes `walkOn` so the same take
-// can be rendered with the rundown and without it.
-//
-// The sink writes controls and nothing else, deliberately. Source loading is
-// asynchronous and the render does not wait for it — see docs/EDITOR.md ›
-// _Landed: the offline walk_ — so a row that names a clip is not yet a
-// reproducible row, and putting one here would be testing the network. What is
-// under test is the driver: that the boundaries land on the frames the rundown
-// says, and that a rundown is a take you can ask for twice.
-const renderStrip = walkOn =>
-  page.evaluate(
-    async (on, fps, frames) => {
-      const mod = await import('/src/ui/render.ts')
-      const { offlineWalk } = await import('/src/ui/stripRun.ts')
-      const vf = window.vf
-      const cv = document.querySelector('canvas')
-      // Every key the rows below touch, explicitly at stock. `session` is a
-      // *patch*, so without this the second render would start from wherever
-      // the first one's last row left the board and the digests could not be
-      // compared — which is a property of the test, not of the walk.
-      vf.stopGlide()
-      vf.applyControls({
-        ...vf.getControls(),
-        vSize: 1,
-        hvSagUs: 0,
-        trackAmt: 0,
-      })
-      // 120bpm at 60fps makes a quarter-bar hold 30 frames, so a 60-frame take
-      // holds two whole rows and cuts once in the middle of itself.
-      const hold = { bars: 0.25, drift: 0 }
-      const rows = [
-        { id: 'r1', name: '', session: 'set=vSize:0.6', hold },
-        { id: 'r2', name: '', session: 'set=hvSagUs:40', hold },
-        { id: 'r3', name: '', session: 'set=trackAmt:0.8', hold },
-      ].map(r => ({ ...r, fill: { kind: 'clip' }, arrive: { seconds: 0 } }))
-      const fired = []
-      const sink = {
-        session: p => {
-          fired.push(vf.frameNo())
-          vf.applyControls(p.controls)
-        },
-        roll: () => {},
-        jitter: () => {},
-        // The rows below name no transition and no clip, so neither of these
-        // fires. They are here because a sink is an interface: a walk that
-        // started asking for one and found nothing would be a `TypeError` three
-        // arms into the run rather than a check that failed.
-        //
-        // `fault` runs its cut rather than swallowing it, which is what the app
-        // does when the shelf has no such entry (`useEngine.faultTo`) — a
-        // stand-in that dropped the step would make a rundown that grew a
-        // transition look like a rundown that stopped doing anything.
-        fault: (_name, onCut) => onCut(),
-        preroll: () => {},
-      }
-      const step = offlineWalk({ rows, seed: 7, loop: true }, sink, {
-        bpm: 120,
-        fps,
-      })
-      const blob = await mod.renderTake(vf, cv, {
-        frames,
-        fps,
-        seed: 7,
-        onFrame: on ? step : undefined,
-      })
-      const buf = new Uint8Array(await blob.arrayBuffer())
-      const digest = [
-        ...new Uint8Array(await crypto.subtle.digest('SHA-256', buf)),
-      ]
-        .map(x => x.toString(16).padStart(2, '0'))
-        .join('')
-      return { digest, size: buf.length, fired }
-    },
-    walkOn,
-    FPS,
-    FRAMES,
-  )
-
-// A recorded take rendered offline: an automation tape replayed through the
-// render's `onFrame` (`ui/automation.playTape`), against the same sink the app
-// hands it (`ui/useAutomation.engineAutoSink`).
-//
-// Imported rather than re-stated, and that is the whole reason the sink is an
-// exported function: a harness that builds its own writes measures the engine
-// correctly and the app's wiring not at all, which is how a transition's stale
-// cut once survived a browser check that was passing.
-//
-// The tape is written out by hand rather than performed, deliberately. What the
-// recorder does with a live counter is the arm below; what this one is about is
-// whether a stamped write reaches the file, and a literal tape is the only way
-// to ask that without the answer depending on when a `setTimeout` fired.
-const renderAuto = tapeOn =>
-  page.evaluate(
-    async (on, fps, frames) => {
-      const mod = await import('/src/ui/render.ts')
-      const { playTape } = await import('/src/ui/automation.ts')
-      const { engineAutoSink } = await import('/src/ui/useAutomation.ts')
-      const vf = window.vf
-      const cv = document.querySelector('canvas')
-      // Every key the tape touches, explicitly at stock, for the reason the
-      // rundown arm gives: a second render starting from where the first one
-      // left the board could not be compared with the first.
-      vf.stopGlide()
-      vf.applyControls({ ...vf.getControls(), vSize: 1, trackAmt: 0 })
-      const tape = {
-        events: [
-          { kind: 'set', at: 10, key: 'trackAmt', value: 0.8 },
-          { kind: 'set', at: 30, key: 'vSize', value: 0.7 },
-          { kind: 'set', at: 45, key: 'trackAmt', value: 0.2 },
-        ],
-        frames,
-      }
-      const play = playTape(
-        tape,
-        engineAutoSink(() => vf),
-      )
-      const blob = await mod.renderTake(vf, cv, {
-        frames,
-        fps,
-        seed: 9,
-        onFrame: on ? play : undefined,
-      })
-      const buf = new Uint8Array(await blob.arrayBuffer())
-      const digest = [
-        ...new Uint8Array(await crypto.subtle.digest('SHA-256', buf)),
-      ]
-        .map(x => x.toString(16).padStart(2, '0'))
-        .join('')
-      // Read after the render, so it says the last event actually landed rather
-      // than that the first one did.
-      return { digest, size: buf.length, ended: vf.getControls().trackAmt }
-    },
-    tapeOn,
-    FPS,
-    FRAMES,
-  )
-
 // --- two renders of one take are one file -------------------------------------
 //
 // The headline, and everything else here is the reason it can be asserted. The
@@ -348,20 +200,10 @@ check(
   `${a.first}..${a.last} and ${b.first}..${b.last} for ${FRAMES} asked`,
 )
 
-// --- the render waits for a row that is not ready yet -------------------------
+// --- the render waits for a source that is not ready yet -------------------------
 //
-// The other half of the awaiting sink (docs/EDITOR.md › _Frame-exact video
-// pull_): `offlineWalk` hands back a promise on the frames a row fires on, and
-// `renderTake` awaits it before it steps. What that buys is a row landing on
-// the frame the rundown named rather than on whichever frame its fetch happened
-// to finish by.
-//
-// Asserted on the *render*, which is the part this file owns. The barrier
-// behind it — `useEngine.settleSources`, fed by `beginLoad` and the slot's
-// three arrival verbs — is not reachable from here: the strip's sink lives in
-// the React tree and only `window.vf` crosses into the page. So this proves the
-// waiting, and the thing waited on is covered by `stripRun.test.ts` and by
-// being one matched pair through one funnel each.
+// A caller's `onFrame` can hand back a promise, and `renderTake` awaits it before
+// it steps, so a source lands on the frame that asked for it.
 // **Against a measured floor, never against zero.** A render of this length
 // takes about two seconds on its own, so "it took longer than 240ms" passes
 // whether or not anything was awaited. The same take with no wait in it is the
@@ -409,7 +251,7 @@ const noWait = await waitArm(0, MARKS)
 const withWait = await waitArm(DELAY, MARKS)
 const added = withWait.ms - noWait.ms
 check(
-  'a render waits for a row whose source has not landed',
+  'a render waits for a source that has not landed',
   // Four waits of 120ms is 480ms of extra wall time. Half of it is enough to
   // separate "awaited" from "sailed past", and the slack is what a render's own
   // run-to-run spread on a shared box needs.
@@ -418,113 +260,10 @@ check(
     `(${noWait.ms.toFixed(0)}ms floor)`,
 )
 
-// --- a rundown is a take you can ask for twice --------------------------------
-//
-// _One walk, two clocks_, measured: the same `advance` and the same `runStep`
-// the tray runs on, stepped by the render instead of by rAF.
-const s1 = await renderStrip(true)
-const s2 = await renderStrip(true)
-const bare = await renderStrip(false)
-check(
-  'the walk cuts on the frames the rundown says',
-  JSON.stringify(s1.fired) === JSON.stringify([0, 30]),
-  `fired on ${s1.fired.join(', ')} of ${FRAMES}, for a 30-frame hold`,
-)
-check(
-  'two renders of one rundown are the same file',
-  s1.digest === s2.digest,
-  `${s1.digest.slice(0, 16)} vs ${s2.digest.slice(0, 16)}`,
-)
-// The control arm, and the check above is worth nothing without it: a walk that
-// never fired would render two identical files too.
-check(
-  'and the rundown is what made it that file',
-  s1.digest !== bare.digest,
-  `${s1.size}B walked vs ${bare.size}B not`,
-)
-
-// --- a recorded take is a take you can ask for twice --------------------------
-//
-// docs/EDITOR.md › _The clock, the automation, and the take's starting state_, measured: what a hand
-// did while the take rolled, replayed onto the frames it did it on.
-const t1 = await renderAuto(true)
-const t2 = await renderAuto(true)
-const untaped = await renderAuto(false)
-check(
-  'two renders of one automation tape are the same file',
-  t1.digest === t2.digest,
-  `${t1.digest.slice(0, 16)} vs ${t2.digest.slice(0, 16)}`,
-)
-// The control arm, and the check above is worth nothing without it: a tape that
-// never reached the engine would render two identical files too.
-check(
-  'and the tape is what made it that file',
-  t1.digest !== untaped.digest,
-  `${t1.size}B replayed vs ${untaped.size}B not`,
-)
-// The last event rather than the first, because the failure a digest cannot
-// distinguish is a replay that lands one write and then stops — a cursor that
-// forgot to advance, or a walk rebuilt per frame.
-check(
-  'every event on the tape lands, not only the first',
-  Math.abs(t1.ended - 0.2) < 1e-6,
-  `trackAmt ended at ${t1.ended}, for a tape ending on 0.2`,
-)
-
-// The recorder against a real frame counter.
-//
-// **Stepped by hand rather than slept through**, which is the trap this file
-// and `traycheck.mjs` both already record from the other side: under puppeteer
-// the window is nearly always occluded, rAF stops, and the counter does not
-// move. The first cut of this arm waited 250ms twice and passed with `stamped 0
-// for a write between frames 0 and 0` — an assertion whose bounds had collapsed
-// onto each other and which a recorder with no origin subtraction at all would
-// also have passed. `step()` advances the counter whatever the compositor is
-// doing, so the bounds have a gap in them and the check has teeth.
-//
-// Still a bound and not an exact stamp: the live loop may land a frame of its
-// own in between, and that is fine. What cannot survive is a recorder measuring
-// from the wrong origin — a raw `frameNo()` is thousands of frames in by now,
-// nowhere near the window below.
-const STEPS = 20
-const recorded = await page.evaluate(async n => {
-  const { makeAutomationRunner } = await import('/src/ui/useAutomation.ts')
-  const vf = window.vf
-  const runner = makeAutomationRunner()
-  runner.setFrameNo(() => vf.frameNo())
-  const origin = vf.frameNo()
-  runner.start()
-  for (let i = 0; i < n; i++) vf.step()
-  const before = vf.frameNo() - origin
-  runner.tap.set('vSize', 0.42)
-  const after = vf.frameNo() - origin
-  for (let i = 0; i < n; i++) vf.step()
-  runner.stop()
-  // And nothing after the seal: a tape that went on recording would make every
-  // take a recording of whatever happened next.
-  runner.tap.set('vSize', 0.99)
-  const tape = runner.getTape()
-  return { events: tape.events, frames: tape.frames, before, after }
-}, STEPS)
-check(
-  'the recorder stamps a write against the frame it started on',
-  recorded.events.length === 1 &&
-    recorded.before >= STEPS &&
-    recorded.events[0].at >= recorded.before &&
-    recorded.events[0].at <= recorded.after,
-  `stamped ${recorded.events[0]?.at} for a write between frames ${recorded.before} and ${recorded.after}`,
-)
-check(
-  'and seals a length that covers the whole take',
-  recorded.frames > recorded.after + STEPS,
-  `${recorded.frames} frames sealed, last write at ${recorded.after}`,
-)
-
 // --- the engine is left as it was found --------------------------------------
 //
 // Including the frame counter, which the take rewound to zero: `frameNo()` is
-// also the app's clock — the strip measures its holds against it — so a render
-// hands it back rather than leaving the walk hundreds of frames in the future.
+// also the app's clock, so a render hands it back.
 // Two of the frames below are the live loop's own strays (`RenderLoop.stop()`
 // drops a flag rather than cancelling, so both scheduled chains land one more),
 // and the rest is whatever the resumed loop managed before this was read.

@@ -13,14 +13,12 @@ import {
   hasPick,
   keepFetched,
   keepPick,
-  learnSeconds,
   loadLibrary,
   removeClip,
   removeFolder,
   saveLibrary,
   syncFolder,
 } from './clipLibrary'
-import { probeDuration } from './duration'
 import { reason } from './format'
 import { canPickFolder, canPickHandle } from './fsAccess'
 
@@ -182,82 +180,10 @@ export function useClipLibrary(
       how.open().then(
         file => {
           load(slot, file, clip)
-          // And learn how long it is on the way past, since the bytes are open
-          // and the browser is about to read this header anyway. Auditioning a
-          // clip and then adding it is the ordinary order, so this is usually
-          // what makes the ＋ instant rather than a probe of its own.
-          if (clip.seconds === 0 && clip.kind === 'video') {
-            void probeDuration(file).then(seconds => {
-              if (seconds > 0) remember(clip.id, seconds)
-            })
-          }
         },
         (e: unknown) => setNote(`${clip.name}: ${reason(e)}`),
       )
     }
-  }
-
-  // Write a measured duration down in both places it has to land: the stored
-  // shelf, and this render's copy of it.
-  //
-  // Through `loadLibrary()` rather than the `lib` in hand, because a probe
-  // resolves a moment after the click that started it and the shelf may have
-  // been edited in between — saving a snapshot taken before that edit would
-  // quietly undo it. `learnSeconds` is pure and only ever fills a blank, so
-  // applying it to the stored list and to the state list separately cannot make
-  // the two disagree.
-  const remember = (id: string, seconds: number) => {
-    saveLibrary(learnSeconds(loadLibrary(), id, seconds))
-    setLib(prev => learnSeconds(prev, id, seconds))
-  }
-
-  // How long a clip runs, measuring it if nobody has yet.
-  //
-  // What wants it is a rundown: a row's `'clip'` hold is as long as its
-  // picture, and until this existed the only thing that had ever read a
-  // `duration` was a deck with the clip already playing on it — so a rundown
-  // built by pressing ＋ down the shelf held every row for a bar count instead.
-  //
-  // **0 for a kept roll**, and deliberately: a remote clip has no bytes here,
-  // and `sources/pool.ts` downloads whole, so measuring one would mean fetching
-  // the entire file to read its header. That row keeps the bar-count fallback,
-  // which is the same answer it had before and an honest one — the shelf knows
-  // a title and where to ask for it, and neither says how long it is.
-  //
-  // **And 0 for a still**, which is not a failure to measure but the right
-  // answer: an image has no length, so its row holds for a bar count the way a
-  // look-only row does. Refused here rather than left to answer 0 the slow way,
-  // because the slow way opens the file, hands it to a `<video>` that cannot
-  // decode it and waits for the error — a round trip per ＋ press, every time,
-  // since the 0 it comes back with is indistinguishable from "not asked yet"
-  // and so is never written down.
-  //
-  // **It will ask for a lapsed grant, where `prerollClipOn` declines to**, and
-  // the two are right to differ. A preroll is speculative — it runs off a timer,
-  // for a row that may never arrive, and a browser prompt raised by a walk is
-  // one nobody asked for. This runs inside a click on the clip itself, and the
-  // alternative is worse than a prompt: on Chromium every shelf entry is `ask`
-  // after a reload, so declining here would silently hand back a bar count for
-  // every row added in a fresh session, which is the whole bug this exists to
-  // fix. A folder is one grant for everything under it, so the ordinary shape
-  // of a shelf makes it one prompt rather than one per ＋.
-  //
-  // The click that calls this is the gesture a lapsed grant needs, which is why
-  // it opens the clip the way `play` does rather than awaiting anything first —
-  // and why the caller must not await anything before calling it either.
-  const measure = (clip: Clip): Promise<number> => {
-    if (clip.seconds > 0 || clip.kind !== 'video')
-      return Promise.resolve(clip.seconds)
-    const how = access.clips.get(clip.id)
-    if (how?.open == null) return Promise.resolve(0)
-    return how
-      .open()
-      .then(probeDuration)
-      .then(seconds => {
-        if (seconds > 0) remember(clip.id, seconds)
-        return seconds
-      })
-      .catch(() => 0)
   }
 
   // Keep a pick, or take it off again — the ★ under a caption and the browser's
@@ -313,7 +239,6 @@ export function useClipLibrary(
     adopt,
     rescan,
     play,
-    measure,
     keep,
     kept: (ref: PoolRef) => hasPick(lib, ref),
     fetched,

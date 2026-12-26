@@ -143,12 +143,10 @@ preset or a shared link can raise either level control.
 - **Presets** also work as faders you can drag partway, with morph, random
   nudge, full undo and saved profiles behind a sign-in. **Drift** runs the nudge
   unattended, and each stage has the same switch for its own controls.
-- **Rundown**: the strip tray plays a list of looks in sequence. A row holds for
-  a number of bars, arrives as a cut, a morph or a fault, and can pick a source
-  from a pool.
-- **Recording**: the ⎙ render button in the strip steps the engine on a fixed
-  clock, so the recording is 60 fps whatever frame rate the tab ran at.
+- **Recording**: **render video** in the menu steps the engine on a fixed clock,
+  so the file is 60 fps whatever frame rate the tab ran at. It has no sound.
   [Sharing a board](GETTING-STARTED.md#sharing-a-board) covers links.
 - **Rendering offline**: `pnpm render` writes ProRes 4444 with no browser open,
-  which keeps the colour artifacts a browser's 4:2:0 encode loses. See
+  which keeps the colour artifacts a browser's 4:2:0 encode loses. A scenes file
+  cuts, morphs or breaks from one clip and board to the next in one take. See
   [CLI](CLI.md).

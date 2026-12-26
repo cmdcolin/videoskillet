@@ -1,17 +1,8 @@
 // Publishing a value React can subscribe to, both halves of it.
 //
-// Seven publishers run here — the engine's controls, its morph and its frame
-// rate; the rundown, the walk and the walk's per-frame progress; the automation
-// tape — and none of them shared anything. The notify half was written three
-// different ways (class fields with the loop spelled out at each site, a pair of
-// module helpers over a bare `Set`, and a closure over one), and the read half
-// was declared three times identically, each under a comment saying it was the
-// same shape as the other two.
-//
 // At the root rather than under `gpu/` or `ui/` for the reason `math.ts` gives:
-// both layers want it and neither owns it. The engine publishes three of these
-// from a class the UI never constructs; the strip publishes three from a closure
-// the engine has never heard of.
+// both layers want it and neither owns it. The engine publishes from a
+// class the UI never constructs.
 
 // What a consumer is handed: how to hear that something changed, and how to read
 // what there is now.

@@ -41,28 +41,20 @@ export interface RenderSpec {
   frames: number
   fps: number
   // What everything left in the take that rolls draws from — the tape's wow,
-  // the stick-slip patches, the bay's random walk. The rundown's seed, so a
-  // re-render of a strip asks the dice the same questions its walk did.
+  // the stick-slip patches, the bay's random walk.
   seed: number
   // Called before each frame is stepped, with the take's own frame index —
   // which is the engine's counter too, since `startTake` counts from zero.
   //
-  // What this is for is the strip's offline walk (`stripRun.offlineWalk`), and
-  // it is a callback rather than the render knowing about rundowns because the
-  // two have no business knowing about each other: this file owns frames and a
-  // file, and what should be on screen for frame N is somebody else's question.
+  // For a caller whose board changes during the take.
   //
   // Before the step, not after: whatever it puts up has to be what this frame
   // renders, and a row applied after the step would be a cut that lands one
   // frame late — every time, in the same direction, which is the kind of error
   // no assertion about frame rate would ever catch.
   //
-  // **Awaited when it hands back a promise**, which the strip's offline walk
-  // does on the frames a row actually fires on: what it is waiting for is the
-  // clip that row named to be on the deck. Live nothing waits, because a set
-  // that stalls is worse than a picture that is late; offline the render's
-  // clock is its own, so waiting costs wall time and costs the file nothing.
-  // See `StripSink.settle`.
+  // Awaited when it hands back a promise, so a caller can hold the render until
+  // a source has landed.
   onFrame?: (frame: number) => void | Promise<void>
   // Called after each yield, never per frame — a progress bar has no use for
   // sixty updates a second and React has no time for them mid-render.
@@ -185,16 +177,8 @@ export async function renderTake(
       // than the waits" passes whether or not anything was awaited. With the
       // `await` removed on purpose, four 120ms waits add 13ms instead of 670.
       await spec.onFrame?.(i)
-      // **The other half of the awaited sink.** `stripRun.ts`'s header
-      // says why it was not before: a render waiting for a source buys nothing
-      // while what it is waiting for plays at wall rate. This is the other side
-      // of that seam — each deck's picture for frame `i`, decoded and staged
-      // before anything draws — and with it the frames in the file are the
-      // frames of the clip rather than whatever the browser had reached.
-      //
-      // After `onFrame`, because the walk is what decides which clip is on the
-      // deck for this frame, and a pull issued before the row fired would be a
-      // frame of the outgoing clip.
+      // Each deck's picture for frame `i`, decoded and staged before anything
+      // draws. After `onFrame`, which may have changed the clip on a deck.
       await engine.pullVideo(i)
       // After the last await of the frame: a replacement lands between tasks,
       // and `step` and `frame` below run in one.

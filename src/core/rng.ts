@@ -36,7 +36,7 @@ export function rngFor(seed: number): Rand {
   }
 }
 
-// A seed to start something reproducible from, such as a strip's rolls.
+// A seed to start something reproducible from, such as a render.
 //
 // The one draw in this file that is deliberately *not* reproducible, which is
 // not a contradiction: its whole job is to be the thing everything downstream

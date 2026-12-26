@@ -6,32 +6,10 @@
 // once. What is genuinely per-slot — the mode enum, the name label, B's enable
 // flag — stays with the caller rather than being smuggled in here as options.
 //
-// **A slot holds two elements: the one on air and the next one.** That is
-// preroll depth 1 (docs/EDITOR.md › _Performance: the boundary is the only
-// cost_), and it is here rather than on deck B because B is the mix source and
-// a take will want it. Steady-state playback does not care how long a rundown
-// is — `VideoPump.due()` yields one decode per newly decoded source frame
-// whatever is attached — so all of the cost is at the cut: a new element, the
-// network, the first frame. A second element already loaded and parked at its
-// in-point is that cost paid during the bar before it.
+// **A running loop has a second read head**, a second element on the same url
+// parked at the in-point. For a `blob:` that is the same Blob and for anything
+// else a cache hit, so it costs a decoder and no bytes.
 //
-// **Depth 1, and the ceiling is structural rather than a rule to remember.**
-// There is one `next` field, so a second preroll retires the first: each parked
-// element is a live decoder, and an archive.org pick is a `blob:` holding the
-// entire file (`sources/pool.ts` says why it downloads whole), so a deeper
-// queue is a memory bug waiting to happen.
-//
-// **A running loop's second read head is a third element, and deliberately not
-// the preroll one.** `docs/IDEAS.md` › _Clip cues_ filed the contention between
-// them as a policy decision, and the policy is that there is no contention to
-// settle, because the bound the preroll rule protects is *files* rather than
-// elements. A preroll is speculative and names a different clip, so it can cost
-// a whole second download; a loop's head is the same url as the element on air,
-// which for a `blob:` is the same Blob and for anything else is a cache hit, so
-// it costs a decoder and no bytes. Sharing one field would have made a rundown's
-// lookahead and a marked loop take turns breaking each other, to protect a
-// budget only one of them spends.
-
 // **And it gives up rather than making things worse**, which the first cut of
 // this did not and the measurement caught. A head only helps if the outgoing
 // element can finish parking itself within one lap; where it cannot, the two
@@ -55,30 +33,6 @@ import type { TeletypeCard } from '../sources/teletype'
 // control that cannot do anything.
 export type SlotKind = 'none' | 'clip' | 'stream'
 
-// A clip loaded ahead of the cut that will use it. `url` is what identifies it:
-// a promotion only takes the parked element if it is the one being asked for,
-// because a rundown edited mid-bar can ask for a different clip than the one
-// the last boundary looked ahead to.
-export interface Preroll {
-  url: string
-  el: HTMLVideoElement
-  // Which shelf entry this is, or '' when it was parked from a url alone.
-  //
-  // **A url cannot identify a file off the shelf**, which is the whole reason
-  // this field exists. `URL.createObjectURL` mints a fresh string every call, so
-  // the same File opened twice is two urls and the `url` match above would never
-  // fire — a shelf clip prerolled under one and asked for under another loaded
-  // from scratch every time, which is preroll doing the work and none of the
-  // saving. Every other source names itself the same way twice and needs
-  // nothing here.
-  //
-  // The id rather than the File for the reason the shelf gives everywhere else:
-  // an identity is what survives, and holding the bytes' handle in a slot would
-  // put the library's lifetime inside the DOM's. `prerolledClip` is how the
-  // caller asks which url to open it under.
-  clip: string
-}
-
 export interface VideoSlot {
   // Which deck this is. Everything genuinely per-slot stays with the caller, but
   // *which* slot a helper was handed is a fact about the slot itself, and the
@@ -87,11 +41,6 @@ export interface VideoSlot {
   // token it checks is kept per deck.
   id: 'a' | 'b'
   ref: { current: HTMLVideoElement | null }
-  // The next clip, loaded and parked at its in-point, or nothing. Never
-  // attached to the engine and never adopted by the audio graph until it is
-  // promoted — a parked element that the mixer could see would be a second
-  // picture, and one the audio graph had adopted would be a second sound.
-  next: { current: Preroll | null }
   // The **second read head on the clip that is on air**, parked at a running
   // loop's in-point, or nothing. See `armHead`.
   head: { current: HTMLVideoElement | null }
@@ -146,22 +95,11 @@ export function stopTyping(slot: VideoSlot): void {
 // engine at nothing. Safe on an empty slot, so every load path can open with it
 // — which is also what keeps a reveal from typing over the source that replaced
 // it, since a running interval outlives the mode change on its own.
-//
-// **It deliberately leaves a parked preroll alone**, and the order of the load
-// paths is why: `commitDeck` stops the slot and *then* calls `playUrl`, so a
-// `stopSlot` that retired the next element would destroy it a line before the
-// cut it was loaded for. There is one `next` slot and `prerollUrl` clears it, so
-// prerolls cannot accumulate — but that bounds the count at one and does not
-// retire the last of them, which is why the walk that asked for a lookahead
-// hands it back when it ends (`useStrip`'s `ended`, and `useEngine.dropPrerollOn`
-// under it). Nothing here can do that job: this function has no way to tell a
-// source change from the load that is about to spend the element.
 export function stopSlot(slot: VideoSlot): void {
   stopTyping(slot)
   // The second read head goes first, and the order is load-bearing: it shares
   // the live element's `src`, so it has to be off the url before the revoke
-  // below rather than after it. Unlike the preroll it is never spent by a later
-  // load either — a cue cannot outlive its clip (`clearCue` below says why), so
+  // below rather than after it. A cue cannot outlive its clip (`clearCue` below says why), so
   // a head that survived a source change would be a decoder on the previous one.
   dropHead(slot)
   const v = slot.ref.current
@@ -183,7 +121,7 @@ export function stopSlot(slot: VideoSlot): void {
 }
 
 // A fresh element for the slot, configured but not sourced, not installed and
-// not adopted — the half of `makeSlotVideo` a preroll wants, since a parked
+// not adopted — the half of `makeSlotVideo` a loop's head wants, since a parked
 // element must be configured exactly like a live one and visible to nothing.
 function configureVideo(slot: VideoSlot): HTMLVideoElement {
   const v = document.createElement('video')
@@ -222,7 +160,7 @@ function configureVideo(slot: VideoSlot): HTMLVideoElement {
 // Put an element on the slot: it becomes what the slot holds, the panel is told
 // what kind it is, and the audio graph adopts it so slowed audio keeps playing.
 // The three steps that make an element *the* element, split out from making one
-// because a preroll does the first half and this half only at the cut.
+// because a loop's second read head is made without being installed.
 function installVideo(
   slot: VideoSlot,
   v: HTMLVideoElement,
@@ -238,61 +176,6 @@ function makeSlotVideo(slot: VideoSlot, kind: SlotKind): HTMLVideoElement {
   const v = configureVideo(slot)
   installVideo(slot, v, kind)
   return v
-}
-
-// Retire a parked element. Its own function because it is not `stopSlot`'s job:
-// see the note there.
-export function dropPreroll(slot: VideoSlot): void {
-  const parked = slot.next.current
-  if (parked === null) return
-  slot.next.current = null
-  parked.el.pause()
-  if (parked.el.src.startsWith('blob:')) URL.revokeObjectURL(parked.el.src)
-  parked.el.removeAttribute('src')
-}
-
-// Load a clip into the slot's second element and hold it at `start`, paused.
-// Nothing on screen changes and nothing is attached — this is the bar before
-// the cut being spent on the load the cut would otherwise pay for.
-//
-// Resolves when the element is parked, or rejects nothing: a preroll that fails
-// is a cut that pays the old price, which is the price it paid before this
-// existed. Nothing downstream branches on it, so a failure has nowhere to be
-// reported that would not be noise.
-export async function prerollUrl(
-  slot: VideoSlot,
-  url: string,
-  start: number,
-  // Which shelf entry this url is a rendering of, when it is one — see
-  // `Preroll.clip`. Defaulted so every caller that has no shelf entry in hand
-  // stays a three-argument call.
-  clip = '',
-): Promise<void> {
-  // The one that makes depth 1 structural: a second preroll retires the first.
-  dropPreroll(slot)
-  const v = configureVideo(slot)
-  const parked: Preroll = { url, el: v, clip }
-  slot.next.current = parked
-  // `auto` rather than the default: the whole point is to have the bytes and
-  // the first frames before they are wanted, which is exactly what the browser
-  // reads this as asking for.
-  v.preload = 'auto'
-  v.src = url
-  try {
-    await once(v, 'loadedmetadata')
-    // Parked *at the in-point*, not at zero. A cue is where the row starts, so
-    // seeking here is what makes the promotion a cut rather than a seek the
-    // audience watches — and `VideoPump.wrap` would have had to do it on the
-    // first frame otherwise.
-    if (start > 0 && start < v.duration) {
-      v.currentTime = start
-      await once(v, 'seeked')
-    }
-  } catch {
-    // The element errored or was retired underneath us. Either way it is not
-    // worth parking; a promotion will simply not find it and load normally.
-    if (slot.next.current === parked) dropPreroll(slot)
-  }
 }
 
 // `?loophead=0` arms no second head, so a loop wraps by seeking the way it did
@@ -333,7 +216,7 @@ export function dropHead(slot: VideoSlot): void {
 // the loop pays instead is that same seek on the outgoing head, off air, during
 // the lap — see `promoteHead`.
 //
-// Muted and unadopted until it is promoted, for the same reason a preroll is:
+// Muted and unadopted until it is promoted:
 // an element the audio graph had taken would be the clip playing twice, a lap
 // apart.
 //
@@ -449,7 +332,7 @@ export function promoteHead(
 }
 
 // One event, as a promise that also settles if the element errors — so a
-// preroll of a dead url does not leave an await outstanding for the session.
+// head on a dead url does not leave an await outstanding for the session.
 const once = (el: HTMLVideoElement, name: string): Promise<void> =>
   new Promise((resolve, reject) => {
     const ok = () => {
@@ -475,41 +358,10 @@ function roll(slot: VideoSlot, v: HTMLVideoElement): void {
 
 // Point the slot at a url: a blob for a picked file or a fetched clip, or a
 // plain one for ?vurl.
-//
-// **The one place a preroll is spent**, and every clip load in the app already
-// comes through here — the picker, a pool pick, a link's `?vurl`, a strip row —
-// so none of them has to know preroll exists. A parked element for this exact
-// url is promoted; anything else loads as it always did.
 export function playUrl(slot: VideoSlot, url: string): void {
-  const parked = slot.next.current
-  const ready = parked?.url === url ? parked.el : null
-  if (ready !== null) slot.next.current = null
-  const v = ready ?? makeSlotVideo(slot, 'clip')
-  if (ready === null) {
-    v.src = url
-  } else {
-    // Installed now rather than when it was parked: until this line it was a
-    // configured element nothing could see, which is what let it load without
-    // being on air or in the audio graph.
-    installVideo(slot, v, 'clip')
-  }
+  const v = makeSlotVideo(slot, 'clip')
+  v.src = url
   roll(slot, v)
-}
-
-// Which url this slot has a shelf clip parked under, or null for "nothing
-// parked for that clip".
-//
-// The one thing a caller has to ask before opening a shelf clip, and the
-// smallest question that closes the gap `Preroll.clip` describes: opening the
-// File again would mint a second url and load from scratch beside an element
-// already holding the picture. Asking this first means the cut opens it under
-// the url the preroll used, so `playUrl` recognises it and the swap is a swap.
-//
-// A url rather than a boolean, so there is exactly one way to spend a preroll —
-// `playUrl` — and no second promotion path to keep in step with it.
-export function prerolledClip(slot: VideoSlot, id: string): string | null {
-  const parked = slot.next.current
-  return parked !== null && id !== '' && parked.clip === id ? parked.url : null
 }
 
 // Point the slot at a live capture stream (webcam, an RCA grabber, or a shared

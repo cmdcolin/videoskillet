@@ -561,10 +561,9 @@ follows from whether it describes a look or a machine.
   their own, so every field is optional. An edit to the library reads the list
   inside the same transaction that writes it, because a tab can stay open for
   hours while another machine saves.
-- **The browser** (`localStorage`) holds the clip library, the rundown, the
-  pinned sliders, the 1-9 scenes and the panel's own layout. These describe how
-  one machine is set up, and syncing them would mean reconciling two machines'
-  hardware.
+- **The browser** (`localStorage`) holds the clip library, the pinned sliders,
+  the 1-9 scenes and the panel's own layout. These describe how one machine is
+  set up, and syncing them would mean reconciling two machines' hardware.
 
 [ADR 0005](adr/0005-saved-profiles-need-an-account.md) has why the library needs
 an account at all, and [0010](adr/0010-the-account-holds-the-session.md) why the

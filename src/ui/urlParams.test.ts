@@ -435,9 +435,7 @@ describe('session round trip', () => {
     expect(back.iurl).toBe('http://x/a.png')
   })
 
-  // A saved look and a strip row are the same serializer minus this. A row that
-  // says `?src=wiki-random` means *roll one* — pinning it to the file that was
-  // up when the row was captured would be a different row.
+  // A saved look that says `?src=wiki-random` means roll one.
   it('keeps a rolled address out of a saved look', () => {
     const q = writeProfileParams(
       state({

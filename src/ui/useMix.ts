@@ -96,7 +96,7 @@ const keysOf = (sliders: readonly SliderDef[]): ControlKey[] =>
   sliders.map(s => s.key)
 
 // `MUTATE_SLIDERS` — the signal path without the view — now lives in
-// controls.ts, since a strip row's shake has to draw on the same list this does.
+// controls.ts, beside the view keys it leaves out.
 // A jitter aimed at one group is exempt and passes its own sliders: it names
 // what it moves, so if that group is the magnifier's, moving it is the point.
 

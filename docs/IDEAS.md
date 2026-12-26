@@ -1032,9 +1032,8 @@ Surfaced by pulling on "the stabs slider does not work":
   A link or a preset therefore drops the most visible thing the bay does. What
   is owed is the schema change to `#mod=` and the preset routings, with readers
   that tolerate its absence the way `readStab` already does. A held look is a
-  whole second board, so store it as a diff against stock the way the strip
-  does, rather than as a preset name, since the look you hold is usually one you
-  dialed.
+  whole second board, so store it as a diff against stock rather than as a
+  preset name, since the look you hold is usually one you dialed.
 - **The auto-map leaves it out.** The rate row is a `'stab'` bind target, but
   inserting it into `AUTOMAP_TARGETS` shifts every knob for anyone who re-runs
   the auto-map, so it is bound by hand.

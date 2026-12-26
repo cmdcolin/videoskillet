@@ -6,7 +6,7 @@
 //   pnpm render --pattern=bars out.mov --seconds=5
 //   pnpm render out.mov --scenes=scenes.json
 //
-// **Why this exists when the app already writes an MP4.** The tray's ⎙ render
+// **Why this exists when the app already writes an MP4.** The app's **render video**
 // is one take at a time, in a tab, in whichever browser you are sitting in —
 // and what a browser will encode turned out to be the binding constraint on
 // picture quality. `scripts/enccheck.mjs` measures it: H.264 4:2:0 scores
@@ -384,7 +384,7 @@ const seconds = flag('seconds') === undefined ? null : Number(flag('seconds'))
 // How many frames to render. An explicit `--seconds` wins; failing that the
 // input's own length, which is what "run the look over this clip" means; and
 // failing both — a generated pattern with no length of its own — ten seconds,
-// the same fallback the app's ⎙ button lands on.
+// the same fallback the app's render lands on.
 let frames: number
 if (seconds !== null) frames = Math.round(seconds * fps)
 else if (plan !== null) frames = plan.frames

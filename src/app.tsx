@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom'
 
 import styles from './app.module.css'
 import { DEFAULT_CONTROLS } from './core/controls'
+import { randomSeed } from './core/rng'
 import { publicUrl } from './publicUrl'
 import { A_MODES, easyToRestore } from './sources/modes'
 import { poolCaption } from './sources/pools'
@@ -117,14 +118,11 @@ import {
   usePersistedNumber,
   usePersistedString,
 } from './ui/storage'
-import { StripContext } from './ui/StripContext'
-import { StripTray } from './ui/StripTray'
 import { TeletypeDialog } from './ui/TeletypeDialog'
 import { faultPlan, transitionOf } from './ui/transitions'
 import ui from './ui/ui.module.css'
 import { parseSessionParams, unknownSetKeys } from './ui/urlParams'
 import { useAudio } from './ui/useAudio'
-import { useAutomation } from './ui/useAutomation'
 import { useBoardApi } from './ui/useBoardApi'
 import { useCapture } from './ui/useCapture'
 import { useClipLibrary } from './ui/useClipLibrary'
@@ -146,7 +144,6 @@ import { useRollRand } from './ui/useRollRand'
 import { useSavedProfiles } from './ui/useSavedProfiles'
 import { useSharedMedia } from './ui/useSharedMedia'
 import { useShortcuts } from './ui/useShortcuts'
-import { useStrip } from './ui/useStrip'
 import { useTempo } from './ui/useTempo'
 import { useToast } from './ui/useToast'
 import { useUrlState } from './ui/useUrlState'
@@ -178,7 +175,6 @@ import type { SavedProfile } from './ui/profileModel'
 import type { AnySlotView } from './ui/slotView'
 import type { SoundMove } from './ui/soundMove'
 import type { PickSlot } from './ui/SourceSlot'
-import type { RenderFrom } from './ui/StripTray'
 import type { TransitionName } from './ui/transitions'
 import type { AudioMode } from './ui/useAudio'
 import type { SourcePrompt } from './ui/useSourcePrompt'
@@ -368,15 +364,7 @@ export function App() {
   // the engine's verbs are new on every render, so a closure keyed on `eng` is
   // too.
   const { setError } = eng
-  // The automation tape, built before the write path because the write path
-  // taps it (docs/EDITOR.md › _The clock, the automation, and the take's starting state_). It is inert
-  // until ● is pressed: every verb on the tap checks whether anything is
-  // rolling first, so the app's ordinary write path costs one null test.
-  const auto = useAutomation(engineRef)
-  // Pulled off once, because it is the half of `auto` that keeps its identity
-  // and the half that ends up in dependency arrays.
-  const autoTap = auto.tap
-  const midi = useMidi(engineRef, auto.tap)
+  const midi = useMidi(engineRef)
   const {
     status: midiStatus,
     bindings: midiBindings,
@@ -566,22 +554,9 @@ export function App() {
   // the identity is stable: it ends up inside the verbs useMix hands to every
   // control row, and a fresh one per render would put all 202 rows back on the
   // write path.
-  //
-  // Tapped, and this is the one write the tape takes that is not a value: a
-  // morph is a gesture with a duration, and recording the frames it passes
-  // through would be sixty events a second saying what the destination and the
-  // span already say. A row's own arrival does *not* come through here — it
-  // reaches the engine from `useEngine.showSession` — which is what keeps the
-  // walk's morphs off a tape the walk is going to replay beside.
   const startGlide = useCallback(
-    (plan: GlidePlan) => {
-      engineRef.current?.startGlide(plan)
-      autoTap.glide(plan.to, plan.seconds)
-    },
-    // `autoTap` rather than `auto`: the hook's return is a fresh object each
-    // render and the tap inside it is not, and this callback's identity is the
-    // thing every control row's write path hangs off (see above).
-    [engineRef, autoTap],
+    (plan: GlidePlan) => engineRef.current?.startGlide(plan),
+    [engineRef],
   )
   // Where a morph in flight is heading, for the undo walk — the engine is asked
   // because it is the only one that knows a morph was cancelled.
@@ -883,7 +858,7 @@ export function App() {
   )
   // The same look, spelled for a human rather than for a query string. `?preset=`
   // and MIDI keys want the identifier `lookName` carries; anything a person
-  // reads wants the words — a strip row called "neonTube" beside a chip that
+  // reads wants the words — a saved preset called "neonTube" beside a chip that
   // says "neon tube" is the app disagreeing with itself in public.
   const lookLabel = lookName === null ? '' : presetLabelFor(lookName)
 
@@ -989,16 +964,8 @@ export function App() {
   // stored mod is missing (hand-edited storage; no saved look this app wrote
   // lacks one) leaves the bay alone rather than silencing it, the same rule a
   // link without ?mod= follows.
-  // The rundown. Everything it needs from the app is a value or a verb that
-  // already existed — the engine's session apply, the same mutate list the
-  // panel's own shake uses, the tempo — which is the point of a row being a
-  // query string rather than a shape of its own.
   // The picker owns where sound comes from, including the clips' own tracks —
   // which the engine is the one that can route, so it hands the switch over.
-  //
-  // Above the strip rather than beside the panel rows that draw it, because the
-  // strip takes its transport: ▶ on a rundown starts the picked track from the
-  // top so the two are locked at frame zero.
   const audio = useAudio(engine, eng.setVideoAudio)
   // What the sound row's button added to the board, until the sound is off.
   const soundMove = useRef<SoundMove | null>(null)
@@ -1027,62 +994,10 @@ export function App() {
     eng.setError,
   )
 
-  const strip = useStrip({
-    showSession: eng.showSession,
-    faultTo: eng.faultTo,
-    clipOn: eng.clipOn,
-    rollOn: eng.rollOn,
-    prerollOn: eng.prerollOn,
-    prerollClipOn: eng.prerollClipOn,
-    dropPreroll: eng.dropPrerollOn,
-    settleSources: eng.settleSources,
-    getControls: controlStore.get,
-    writeControls,
-    mutateSliders: MUTATE_SLIDERS,
-    bpm: tempo.bpm,
-    ensureTempo: tempo.ensure,
-    // Through the ref, like startGlide above: the strip's tick reads this once
-    // per frame, and a fresh closure per render would rebuild the loop.
-    frameNo: useCallback(() => engineRef.current?.frameNo() ?? 0, [engineRef]),
-    track: audio.track,
-  })
-
-  // How long ⎙ renders for, in priority order and each entry for its own
-  // reason.
-  //
-  // A recorded take wins outright: it is a performance that happened, of a
-  // length somebody chose by pressing ● and then ■, and replaying thirty
-  // seconds of it into a three-minute render would be two and a half minutes of
-  // a board nobody is touching. Then the song, because a piece cut to one is as
-  // long as it.
-  //
-  // **Then the rundown itself**, which is where a ten-second default used to
-  // be, and the gap it leaves is the one that made ⎙ look broken on the thing
-  // the tray is for: eight clips laid out back to back, no music picked and
-  // nothing recorded, rendered ten seconds — two rows of a three-minute piece,
-  // and no way to tell from the button that it was going to.
-  //
-  // Below the song rather than above it, deliberately. A rundown cut to a track
-  // is as long as the track: the walk's holds are bars, the song is what they
-  // are bars *of*, and where the two disagree the piece is the one somebody
-  // chose. Above it only when there is no song at all — which is exactly when
-  // the rundown is the only statement of length in the room.
-  //
-  // Ten seconds is still the floor, for the board with no rundown, no song and
-  // no tape behind it: long enough to be a take, short enough to be a try. A
-  // rundown answers 0 when it holds a row that waits for a hand, so an
-  // open-ended piece lands here too rather than on a guess (`strip.stripSeconds`).
-  // One value rather than a length and a flag: the button has to say which of
-  // the four it is showing, and two fields is two chances for the number and
-  // the sentence under it to disagree.
-  const take: { seconds: number; from: RenderFrom } =
-    auto.seconds > 0
-      ? { seconds: auto.seconds, from: 'take' }
-      : audio.track.loaded && audio.duration > 0
-        ? { seconds: audio.duration, from: 'track' }
-        : strip.seconds > 0
-          ? { seconds: strip.seconds, from: 'rundown' }
-          : { seconds: 10, from: 'default' }
+  // As long as the picked song, which is what a piece cut to one wants, or ten
+  // seconds: long enough to be a take and short enough to be a try.
+  const renderSeconds =
+    audio.mode === 'file' && audio.duration > 0 ? audio.duration : 10
 
   const profiles = useSavedProfiles(capture.grabThumb)
 
@@ -1111,7 +1026,7 @@ export function App() {
     const link = boardQuery(text)
     const session = parseSessionParams(link)
     snapshotBayForUndo()
-    eng.showSession({ ...session, controls: {} }, 0)
+    eng.showSession({ ...session, controls: {} })
     land(presetControls(session.controls))
     modApi.setRoutings(session.mod ?? [])
     return {
@@ -1566,6 +1481,10 @@ export function App() {
   // window, which is the masthead's end; fullscreen and the popout take the
   // panel off this window's screen, and the stage's copy is what is left.
   const menuProps = {
+    renderSeconds,
+    renderProgress: render.progress,
+    onRender: () => render.render(renderSeconds, randomSeed()),
+    onCancelRender: render.cancel,
     recording: capture.recording,
     fullscreen,
     poppedOut: popout !== null,
@@ -2057,130 +1976,8 @@ export function App() {
       }
     />
   )
-  // Not in fullscreen: that state is the picture and nothing else, and a shelf
-  // of cards over a projector feed is the one place this must not appear.
-  const tray = fullscreen ? null : (
-    <StripContext value={strip}>
-      {/* The same name the save box offers, for the same reason: the
-          preset the controls still match is the best short answer to
-          "what is this board", and a row that arrives already called
-          "vhs" is a rundown you can read. It is a suggestion — the moment
-          someone edits it, it is theirs. */}
-      <StripTray
-        onCapture={jitter =>
-          strip.addRow(profileQuery(), {
-            jitter,
-            // The clip on deck A, which the session string cannot carry:
-            // `writeProfileParams` drops every source mode a URL cannot
-            // name, and a shelf clip is one of them. Without this a row
-            // captured over a clip recorded the look and nothing about
-            // the picture, which is why a rundown could not be a sequence
-            // of clips (docs/EDITOR.md › _A row is a session plus two fields_).
-            clip: eng.deckClipA,
-            // A shake row departs from whatever is live rather than
-            // landing on the board it was captured from, so the look's
-            // name would be a lie on it. `derivedLabel` says "shake ·
-            // normal", which is what it does.
-            //
-            // A row carrying a clip is left unnamed too, and for the
-            // reason the name field already gives about staleness: what
-            // identifies it is the picture, `derivedLabel` reads that off
-            // the clip, and a name frozen at capture would go on claiming
-            // a clip the shelf has since renamed. The look's name is the
-            // right answer only for the rundown of look changes over one
-            // source that this used to be the only kind of.
-            name:
-              jitter !== undefined || eng.deckClipA !== null ? '' : lookLabel,
-          })
-        }
-        track={{
-          name: audio.track.loaded ? audio.name : '',
-          onPick: () => audio.select('file'),
-        }}
-        record={{
-          rolling: auto.rolling,
-          seconds: auto.seconds,
-          // ● is ▶ with the tape rolling, which is why it starts the walk
-          // rather than sitting beside it: the tape stamps from the frame
-          // recording began and the offline walk counts from its own zero,
-          // so the two agree about what frame 300 is only if they started
-          // together. The same one-sentence rule the music already
-          // follows, with a third thing on the end of it — the track, the
-          // walk and the tape all run while the walk runs.
-          start: () => {
-            auto.start()
-            strip.start()
-          },
-          stop: () => {
-            auto.stop()
-            strip.stop()
-          },
-          clear: auto.clear,
-        }}
-        render={{
-          progress: render.progress,
-          seconds: take.seconds,
-          from: take.from,
-          start: () => {
-            // **A render is not a performance**, so it takes the walk
-            // away from the tray rather than running beside it. The live
-            // one ticks on rAF off the engine's counter, which a take
-            // rewinds to zero underneath it; leaving it running would be
-            // two walks over one rundown disagreeing about where the
-            // piece is, and stopping it is also what a hand would do.
-            strip.stop()
-            // And the tape with it, for a sharper reason than symmetry: a
-            // recording still rolling would write down the replay's own
-            // writes and hand back a take with everything on it twice.
-            // The tap declines them anyway — a replay goes straight to the
-            // engine — and this is the half of that guard a reader can see.
-            auto.stop()
-            const walk = strip.offlineWalk()
-            const play = auto.replay()
-            render.render(
-              take.seconds,
-              // The rundown's seed, so ⟳ reseed gives a different take of
-              // the same piece and rendering twice without it gives the
-              // same one.
-              strip.strip.seed,
-              // The rundown a frame at a time, and then the tape. An empty
-              // tray hands over a walk that finds nothing to start and the
-              // render is a take of whatever is on the board, which is
-              // what ⎙ meant before there was a rundown to render; an
-              // empty tape is the same, one line down.
-              //
-              // **The walk first, the hand second**, and the order is the
-              // rule rather than a detail: a row puts a look up and a hand
-              // moves a knob on top of it, so replaying them the other way
-              // round would have the row overwrite the gesture that was
-              // made against it. It is also what makes the overlap
-              // harmless where the two do touch the same frame — the
-              // tape's copy is the later word, and it is the word that
-              // was performed.
-              // **The walk's promise is handed back, and dropping it is
-              // the whole of what this line is for.** `offlineWalk`
-              // resolves when the row's source is actually on the deck,
-              // and `renderTake` awaits it before stepping — so a
-              // composition that called it for effect and returned
-              // nothing would silently put the render back to landing
-              // rows whenever their fetch happened to finish. It is
-              // invisible in a rundown of look changes and wrong in every
-              // rundown of clips, which is the half nothing would have
-              // caught until the file came out.
-              frame => {
-                const settled = walk(frame)
-                play(frame)
-                return settled
-              },
-            )
-          },
-          cancel: render.cancel,
-        }}
-      />
-    </StripContext>
-  )
-  // Outside the panel, because the tray's track button fires one while the
-  // sidebar is hidden or a sheet has replaced the panel. In the popout's
+  // Outside the panel, because a pick can be made while the sidebar is hidden
+  // or a sheet has replaced the panel. In the popout's
   // document while there is one, so a pick made there opens from that window.
   const filePickers = (
     <>
@@ -2233,12 +2030,7 @@ export function App() {
         <FatalScreen fatal={eng.fatal} />
       ) : (
         <div className={styles.app} style={shellStyle}>
-          {/* The stage and the strip share a column, so the tray sits under the
-          picture rather than beside it; the panel is untouched either way. */}
-          <div className={styles.left}>
-            {stage}
-            {tray}
-          </div>
+          <div className={styles.left}>{stage}</div>
           {popout === null ? filePickers : null}
           {fullscreen || popout !== null || sidebarHidden ? null : (
             <>
@@ -2353,45 +2145,6 @@ export function App() {
                   'library',
                   shelved.map(c => ({ at: 'clip', id: c.id, name: c.name })),
                 )
-              }
-              // Into the rundown rather than onto a deck. The look it lands with is
-              // whatever is on the board now, the same snapshot `+ row` takes —
-              // building a rundown of clips is picking the look once and then
-              // choosing the pictures, and a row that arrived with a stock board
-              // would throw that away.
-              //
-              // Left off in fullscreen, where the tray is not drawn: a ＋ that
-              // silently appends to a list nobody can see is worse than no ＋.
-              onAddRow={
-                fullscreen
-                  ? undefined
-                  : clip => {
-                      strip.addRow(profileQuery(), {
-                        clip: {
-                          id: clip.id,
-                          name: clip.name,
-                          // Whatever the shelf knows, which is the answer outright
-                          // for a clip that has been auditioned or added before.
-                          seconds: clip.seconds,
-                        },
-                      })
-                      // And otherwise measure it, which is a header read rather
-                      // than a load — the row is already in the tray by the time
-                      // this is asked, and gains its length a moment later.
-                      //
-                      // The row is not what gets patched: `learnClipSeconds` keys
-                      // on the shelf id, so pressing ＋ twice on one clip teaches
-                      // both rows from one measurement. A clip the shelf cannot
-                      // open, and every kept roll, answers 0 and keeps the bar
-                      // count — see `useClipLibrary.measure`.
-                      if (clip.seconds === 0) {
-                        void clips
-                          .measure(clip)
-                          .then(seconds =>
-                            strip.learnClipSeconds(clip.id, seconds),
-                          )
-                      }
-                    }
               }
               onForgetClip={clips.forgetClip}
               onForgetFolder={clips.forgetFolder}

@@ -8,6 +8,10 @@ since; [EDITOR.md](../EDITOR.md) describes them. `vote/candidates.ts` was
 removed with the labelling system in October 2026
 ([CURATION.md](../CURATION.md)).
 
+**Amended 2026-12-26:** the strip was removed, and `pnpm render --scenes`
+renders sequences instead. The rule stands: a scenes render takes one seed for
+the whole take.
+
 ## Context
 
 The premise of the offline render ([`../EDITOR.md`](../EDITOR.md) ›

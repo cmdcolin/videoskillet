@@ -2,8 +2,7 @@
 // that set one going and stop it.
 //
 // The walk lives outside React (`makeDrift`), and the only thing React holds is
-// the set of names the switches read — which is the split `useStrip` explains
-// at length: state that moves on a clock React does not own belongs outside it,
+// the set of names the switches read — because state that moves on a clock React does not own belongs outside it,
 // and a ref written during render is one of the two patterns that make the
 // compiler silently give up on a component (`scripts/compilercheck.mjs`).
 //

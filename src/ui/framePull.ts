@@ -76,7 +76,7 @@ const KEEP = 24
 // than to feed through everything in between. Feeding is roughly a decode each,
 // and a reset costs a decode from the previous keyframe — so the break-even is
 // the keyframe spacing, and this is deliberately a little past a typical one.
-// It only matters on a jump, which in a rundown is a cut.
+// It only matters on a jump, which is a seek or a loop.
 const FEED_AHEAD_LIMIT = 240
 
 // How many chunks to keep in the decoder's queue. Enough that it is never idle
@@ -150,9 +150,7 @@ export async function openPull(bytes: Uint8Array): Promise<FramePull | null> {
 // through `fetch` allocates it again. Two decks under a take is four copies of
 // two files, on top of whatever the `<video>` elements are holding.
 //
-// The bound is structural rather than a rule to remember, which is the same
-// answer `videoSlot.ts` gives for preroll depth 1 and for the same reason: a
-// budget nobody can see is one somebody eventually spends. Past the ceiling the
+// The bound is structural rather than a rule to remember: a budget nobody can see is one somebody eventually spends. Past the ceiling the
 // deck stays on its element, which is the fallback every other decline here
 // takes and is exactly as reproducible as every take was before this existed.
 export async function openPullFromUrl(url: string): Promise<FramePull | null> {

@@ -169,8 +169,7 @@ export interface FramePull {
   // Null means there is no frame there: before the first, past the last, or a
   // decoder that has given up. A render treats that the way it treats a clip
   // that has not loaded — it renders what is on the slot already — rather than
-  // as an error, because a rundown that runs a row past its clip's end is an
-  // ordinary thing for a rundown to do.
+  // as an error, because a take that outlasts its clip is ordinary.
   frameAt: (seconds: number) => Promise<VideoFrame | null>
   // The clip's own length, so a caller can decide what running off the end
   // means without having to demux it a second time.
@@ -227,9 +226,7 @@ interface Slot {
   //
   // The decoder this slot's pictures come from, and the open that is still in
   // flight. Two fields rather than one because opening is a fetch and a demux:
-  // a row that swaps a clip mid-render has to be *waited for* by the frame that
-  // wants it, which is the awaiting sink docs/EDITOR.md describes and the reason
-  // it was worth nothing until the thing on the other side was frame exact.
+  // a clip swapped mid-render has to be waited for by the frame that wants it.
   pull: FramePull | null
   pullPending: Promise<FramePull | null> | null
   // Clip seconds run since this slot's current source went on, and the take
@@ -346,7 +343,7 @@ export class VideoPump {
   }
 
   // **The take's clock reaching the video**, which is the last place in the
-  // engine it did not (docs/EDITOR.md › _The clock, the automation, and the take's starting state_). `fps` puts every slot on
+  // engine it did not (docs/EDITOR.md › _The clock and the take's starting state_). `fps` puts every slot on
   // a playhead the pump computes from the frame number; `null` gives them back
   // to their elements.
   //
