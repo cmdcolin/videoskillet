@@ -257,6 +257,14 @@ so 39. `feed` sizes its halo to the chroma bandpass alone, 27 samples, plus the
 termination's five-sample echo, and stages the halo only on the frames a chroma
 pin or an open line needs it.
 
+`feed` reads the tape through a four-step loop (`tapeBetween`) where the other
+passes write their four reads out. Each read inlines the scrambler, and the
+written-out form compiled to 755 KB of inlined SPIR-V against 378 KB for the
+loop. Two Adreno phones refused to build the larger one (`VK_ERROR_UNKNOWN`).
+The frames are identical, and the loop costs about 0.08 ms a frame while a deck
+is paused or searching. The engine also starts without `feed` when a driver
+refuses it, with the faults on A or B alone switched off.
+
 The 64-thread width was measured rather than assumed. Staging costs
 `(TILE_WG + 64) / TILE_WG` loads per output, so wider workgroups re-stage less —
 but 64 and 128 land within noise of each other and **256 is ~8% slower**. The

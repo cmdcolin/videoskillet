@@ -84,6 +84,18 @@ fn tapeAt(i: i32) -> f32 {
   return scrambleAt(v, row, s, P.scramble, P.scrambleMode, P.srcFrame);
 }
 
+// The tape at a fractional sample, a + t. The four reads are a loop so that the
+// compiler inlines tapeAt, and the scrambler in it, once here: written out as
+// four calls they doubled the size of the compiled pass, which some Adreno
+// drivers refuse to build (docs/OPTIMIZATIONS.md).
+fn tapeBetween(a: i32, t: f32) -> f32 {
+  var p: vec4f;
+  for (var k = 0; k < 4; k = k + 1) {
+    p[k] = tapeAt(a - 1 + k);
+  }
+  return catmull(p.x, p.y, p.z, p.w, t);
+}
+
 // A picture on the boxes' control input in place of the synth. The input is a
 // control line with a fraction of video's bandwidth: sixteen taps two samples
 // apart span eight subcarrier cycles and land on opposite carrier phases in
@@ -192,7 +204,7 @@ fn deckAt(n: u32) -> f32 {
     // land a line short on one side alone. mix_b floors the same quantity.
     srcRow = wrapRow(i32(row) + i32(floor(P.bRowOff)));
     let np = i32(srcRow * SPL + srcS);
-    out = catmull(tapeAt(np - 1), tapeAt(np), tapeAt(np + 1), tapeAt(np + 2), frac);
+    out = tapeBetween(np, frac);
     // The mistrack stripe itself: where the parked head sweeps off the
     // recorded track the RF nulls and the deck's detector hands back snow —
     // sync, burst and all, since the null does not care what it lands on.
@@ -208,7 +220,7 @@ fn deckAt(n: u32) -> f32 {
   } else if (lag > 0.0) {
     let at = f32(n) - lag;
     let a0 = i32(floor(at));
-    out = catmull(tapeAt(a0 - 1), tapeAt(a0), tapeAt(a0 + 1), tapeAt(a0 + 2), at - f32(a0));
+    out = tapeBetween(a0, at - f32(a0));
     let tape = clampIdx(a0);
     srcRow = tape / SPL;
     srcS = tape % SPL;
