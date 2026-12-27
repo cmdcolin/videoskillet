@@ -90,3 +90,18 @@ test('presses and releases a lone switch', () => {
   fireEvent.click(key)
   expect(key.getAttribute('aria-pressed')).toBe('false')
 })
+
+test('shows the key for each option without adding it to the name', () => {
+  render(
+    <ToggleButtonGroup
+      label="Loop"
+      options={['Off', 'On']}
+      keys={['Q', 'E']}
+      value={0}
+      onChange={() => {}}
+    />,
+  )
+  const on = screen.getByRole('radio', { name: 'On' })
+  expect(on.getAttribute('aria-keyshortcuts')).toBe('E')
+  expect(on.textContent).toBe('OnE')
+})

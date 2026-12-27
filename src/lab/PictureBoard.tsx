@@ -190,7 +190,7 @@ export interface Rig {
   // The button that starts it again, for a player whose `take` does.
   again?: string
   // What a script can do with it besides.
-  verbs?: Pick<PedalsApi, 'scratch'>
+  verbs?: Pick<PedalsApi, 'scratch' | 'loop'>
   // Its controls. `wake` brings the effect back when it is off.
   controls: (wake: () => void) => ReactNode
 }

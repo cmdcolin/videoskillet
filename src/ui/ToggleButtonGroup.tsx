@@ -13,6 +13,9 @@ export function ToggleButtonGroup(props: {
   // Icons with no words beside them. The options still name them to a screen
   // reader and in the tooltip.
   iconOnly?: boolean
+  // The key that picks each option, shown after its name. The page listens for
+  // them.
+  keys?: readonly string[]
   value: number
   disabled?: boolean
   // Sitting in a control row's track column rather than on a line of its own,
@@ -70,10 +73,14 @@ export function ToggleButtonGroup(props: {
           disabled={props.disabled}
           aria-label={props.iconOnly === true ? opt : undefined}
           title={props.iconOnly === true ? opt : undefined}
+          aria-keyshortcuts={props.keys?.[i]}
           onClick={() => props.onChange(i)}
         >
           {props.icons?.[i]}
           {props.iconOnly === true ? null : opt}
+          {props.keys === undefined ? null : (
+            <kbd aria-hidden="true">{props.keys[i]}</kbd>
+          )}
         </button>
       ))}
     </div>

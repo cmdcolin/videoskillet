@@ -540,24 +540,50 @@ describe('Picture on a record', () => {
     const engine = await openRecord('&loop=2&bounce=1')
     await play(engine)
     const loops = (name: string) => screen.getByRole('radio', { name })
-    const checked = () =>
-      screen
-        .getAllByRole('radio', { checked: true })
-        .map(radio => radio.textContent)
-    expect(checked()).toContain('2 beats')
+    const picked = (name: string) =>
+      screen.getByRole('radio', { name, checked: true })
+    picked('2 beats')
     expect(board().drumBpm).toBeCloseTo(147.06, 1)
     fireEvent.click(loops('Still'))
-    expect(checked()).toContain('Still')
+    picked('Still')
     fireEvent.keyDown(window, { key: 't' })
-    expect(checked()).toContain('1 beat')
+    picked('1 beat')
     flushParams()
     expect(location.hash).toContain('loop=1')
-    fireEvent.keyDown(window, { key: 't' })
-    expect(checked()).toContain('No loop')
+    // W swings the mallet. A fader that was just dragged still has the focus.
+    fireEvent.keyDown(window, { key: 'w' })
+    picked('1 beat')
+    const belt = screen.getByRole('slider', { name: 'Loosen the belt' })
+    fireEvent.keyDown(belt, { key: 'u' })
+    picked('All')
+    expect(loops('All').getAttribute('aria-keyshortcuts')).toBe('U')
+    fireEvent.keyDown(belt, { key: 'u' })
+    picked('No loop')
     expect(screen.getByRole('button', { name: 'Layer' })).toHaveProperty(
       'disabled',
       true,
     )
+  })
+
+  test('loops by a script, which leaves the record on', async () => {
+    const engine = await openRecord()
+    await play(engine)
+    const picked = (name: string) =>
+      screen.getByRole('radio', { name, checked: true })
+    const layered = () =>
+      screen.getByRole('button', { name: 'Layer' }).getAttribute('aria-pressed')
+    act(() => labApi.pedals!.loop!(4, { layer: true }))
+    picked('4 beats')
+    expect(layered()).toBe('true')
+    act(() => labApi.pedals!.loop!('still'))
+    picked('Still')
+    expect(layered()).toBe('true')
+    act(() => labApi.pedals!.loop!(4, { layer: false }))
+    expect(layered()).toBe('false')
+    expect(player.noFilm).not.toHaveBeenCalled()
+    act(() => labApi.pedals!.loop!(null))
+    picked('No loop')
+    expect(() => labApi.pedals!.loop!(3)).toThrow('No loop "3"')
   })
 
   test('is scratched by a mouse, the arrow keys and a script', async () => {
@@ -590,6 +616,8 @@ describe('Picture on a record', () => {
     )
     fireEvent.pointerDown(disc(), { clientX: 100, clientY: 10 })
     fireEvent.pointerMove(disc(), { clientX: 190, clientY: 100 })
+    // Playback looks once a frame, so the hand stays on for several.
+    await new Promise(done => setTimeout(done, 120))
     fireEvent.pointerUp(disc())
     fireEvent.click(
       screen.getByRole('button', { name: 'Stop recording on the record' }),

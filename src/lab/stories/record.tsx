@@ -20,6 +20,7 @@ import { typing } from '../typing'
 import { useHashState } from '../useHashState'
 
 import type { Drums } from '../drumMachine'
+import type { Rig } from '../PictureBoard'
 import type { playPicture } from '../picturePlayer'
 import type { PlatterScreen } from '../Platter'
 import type { RecordPlayer } from '../recordPlayer'
@@ -47,17 +48,28 @@ const SPEED = slugCodec(SPEEDS.map(({ slug }) => slug))
 const AT_33 = SPEEDS.findIndex(({ slug }) => slug === '33')
 
 // How much of the last of the clip goes round, in frames. The keys sit in a row
-// under the left hand, over those of the throws.
+// over those of the throws, less W, which swings the mallet.
 const LOOPS = [
   { slug: 'off', name: 'No loop', key: 'q', frames: null },
-  { slug: 'all', name: 'All', key: 'w', frames: FRAMES },
   { slug: '4', name: '4 beats', key: 'e', frames: 4 * PER_BEAT },
   { slug: '2', name: '2 beats', key: 'r', frames: 2 * PER_BEAT },
   { slug: '1', name: '1 beat', key: 't', frames: PER_BEAT },
   { slug: 'still', name: 'Still', key: 'y', frames: 1 },
+  { slug: 'all', name: 'All', key: 'u', frames: FRAMES },
 ]
 const LOOP = slugCodec(LOOPS.map(({ slug }) => slug))
+const LOOP_KEYS = LOOPS.map(({ key }) => key.toUpperCase())
 const NO_LOOP = 0
+
+const loopNamed = (length: string | number | null) => {
+  if (length === null) return NO_LOOP
+  const at = LOOPS.findIndex(({ slug }) => slug === `${length}`)
+  if (at < 0)
+    throw new Error(
+      `No loop "${length}": loops are ${LOOPS.map(({ slug }) => slug).join(', ')}`,
+    )
+  return at
+}
 
 // From one that hardly gives to one that lets the picture run to ribbons.
 const beltOf = (loose: number) => sweep(70, 9, loose)
@@ -120,18 +132,21 @@ export const RecordPanel = withDrums(function Record(
     }
   }, [])
 
-  const [verbs] = useState(() => ({
-    scratch: (turns: number | null) => deck.current?.hand(turns),
+  const [verbs] = useState<Rig['verbs']>(() => ({
+    scratch: turns => deck.current?.hand(turns),
+    loop: (length, how = {}) => {
+      setLooped(loopNamed(length))
+      if (how.bounce !== undefined) setBounce(how.bounce)
+      if (how.layer !== undefined) setLayer(how.layer)
+    },
   }))
 
   const controls = (wake: () => void) => (
     <>
       <Platter
         ref={platter}
-        onHand={by => {
-          deck.current?.hand(by)
-          if (by === 0) wake()
-        }}
+        onHand={by => deck.current?.hand(by)}
+        onGrab={wake}
       />
       <div className={styles.drumKeys}>
         <ToggleButtonGroup
@@ -145,6 +160,7 @@ export const RecordPanel = withDrums(function Record(
         <ToggleButtonGroup
           label="Loop"
           options={LOOPS.map(({ name }) => name)}
+          keys={LOOP_KEYS}
           value={looped}
           onChange={setLooped}
         />

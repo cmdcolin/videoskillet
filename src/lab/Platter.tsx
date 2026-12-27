@@ -1,6 +1,6 @@
-import { useEffect, useEffectEvent, useImperativeHandle, useRef } from 'react'
+import { useEffect, useImperativeHandle, useRef } from 'react'
 
-import { useGestureLoop, useLoopState } from './gestureLoop'
+import { useGestureLoop } from './gestureLoop'
 import styles from './lab.module.css'
 import { LoopButton } from './LoopButton'
 import { BPM, FRAMES, PER_TURN } from './recordPlayer'
@@ -73,18 +73,21 @@ const angleOf = (e: PointerEvent<HTMLElement>) => {
   )
 }
 
-// A scratch that repeats does so on the beat.
+// A scratch that repeats takes a whole number of beats.
 const BEAT_MS = 60_000 / BPM
 const toBeats = (ms: number) => Math.ceil(ms / BEAT_MS) * BEAT_MS
 
 // The record. `onHand` hears how many turns a hand has dragged it since it went
-// on, and null when it lets go.
+// on, and null when it lets go, from a scratch that repeats too. `onGrab` hears
+// only the reader's own hand go on.
 export function Platter({
   ref,
   onHand,
+  onGrab,
 }: {
   ref: Ref<PlatterScreen>
   onHand: (turns: number | null) => void
+  onGrab: () => void
 }) {
   const face = useRef<HTMLCanvasElement>(null)
   const arm = useRef<SVGGElement>(null)
@@ -152,18 +155,14 @@ export function Platter({
     }
     onHand(by)
   }
-  // A recorded scratch has the turns across and whether the hand is on up. A
-  // moment between two samples of a hand that is on has it on in full, and any
-  // other moment has it off.
-  const loop = useGestureLoop(({ x, y }) => hold(y === 1 ? x : null), toBeats)
-  // A loop stopped in the middle of a scratch has left its hand on.
-  const state = useLoopState(loop)
-  const stopped = useEffectEvent(() => {
-    if (pointer.current === null) hold(null)
+  // A recorded scratch has the turns across, and 1 up while the hand is on. A
+  // loop stopped in the middle of one has its hand on, which comes off before
+  // the reader's goes on.
+  const loop = useGestureLoop(({ x, y }) => hold(y === 1 ? x : null), {
+    stepped: true,
+    lapOf: toBeats,
+    onStop: () => hold(null),
   })
-  useEffect(() => {
-    if (state === 'idle') stopped()
-  }, [state])
   const byHand = (by: number | null) => {
     if (by === null) {
       if (hand.current !== null) loop.hand({ x: dragged.current, y: 0 })
@@ -178,6 +177,7 @@ export function Platter({
     e.currentTarget.setPointerCapture(e.pointerId)
     pointer.current = angleOf(e)
     byHand(0)
+    onGrab()
   }
   const drag = (e: PointerEvent<HTMLElement>) => {
     if (pointer.current === null) return
@@ -195,6 +195,7 @@ export function Platter({
     if (way === undefined) return
     e.preventDefault()
     clearTimeout(nudge.current)
+    if (loop.state === 'playing') loop.stop()
     byHand((hand.current === null ? 0 : dragged.current) + way * NUDGE)
     nudge.current = setTimeout(letGo, NUDGE_MS)
   }
