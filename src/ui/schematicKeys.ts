@@ -45,7 +45,15 @@ export const MIXER_LOOP_KEYS = Object.values(MIXER_LOOP_OPENS).flat()
 export const CAMERA_LOOP_OPENS = {
   fader: ['fbMix', 'fbGain'],
   iris: ['fbIris'],
-  lens: ['fbZoom', 'fbRotateDeg', 'fbShiftX', 'fbShiftY', 'fbFocus', 'fbVign'],
+  lens: [
+    'fbZoom',
+    'fbRotateDeg',
+    'fbMirror',
+    'fbShiftX',
+    'fbShiftY',
+    'fbFocus',
+    'fbVign',
+  ],
   pickup: [
     'fbLag',
     'fbComet',

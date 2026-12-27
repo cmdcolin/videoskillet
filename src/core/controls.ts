@@ -311,6 +311,7 @@ export const DEFAULT_CONTROLS = {
   fbMix: 0,
   fbZoom: 1.05,
   fbRotateDeg: 0,
+  fbMirror: 0, // the camera's line sweep: 0 the way the screen's runs, 1 reversed
   fbShiftX: 0,
   fbShiftY: 0,
   fbGain: 1,

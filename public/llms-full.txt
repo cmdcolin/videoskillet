@@ -294,6 +294,10 @@ fbRotateDeg  (rotate)
   -180..180 step 0.01 deg  default 0
   Camera tilt on the loop. Each pass rotates again, so structures spiral instead of expanding straight. A hundredth of a degree is visible.
 
+fbMirror  (line sweep)
+  0=forward 1=reversed  default 0
+  Which way the camera reads each line. Reversed, as a studio camera was switched to shoot into a mirror, every lap comes back the other way round from the one before it, so the picture and its reflection pile up in layers. With the camera turned as well, the layers lean across each other.
+
 fbShiftX  (shift x)
   -1..1 step 0.001  default 0
   Camera aim off-centre horizontally, which moves the loop's fixed point: the tunnel mouth or spiral core.

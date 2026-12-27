@@ -397,7 +397,9 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let rel0 = (uv - vec2f(0.5)) * asp;
   let c = cos(P.fbRotate);
   let s = sin(P.fbRotate);
-  let rel = mat2x2f(c, s, -s, c) * rel0;
+  // Reversed, the camera reads each line from the far end, so every lap comes
+  // back the other way round from the one before it.
+  let rel = mat2x2f(c, s, -s, c) * vec2f(rel0.x * P.fbSweep, rel0.y);
   let fuv = rel / max(P.fbZoom, 0.05) / asp + vec2f(0.5) + vec2f(P.fbShiftX, P.fbShiftY);
 
   // The camera only runs while it is patched in: at fbMix 0 the gather below

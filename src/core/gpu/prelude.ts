@@ -518,6 +518,7 @@ export const PARAM_DEFS = [
   ['fbMix', 'f32'],
   ['fbZoom', 'f32'],
   ['fbRotate', 'f32'], // radians
+  ['fbSweep', 'f32'], // the camera's line sweep: 1 forwards, -1 reversed
   ['fbShiftX', 'f32'],
   ['fbShiftY', 'f32'],
   ['fbGain', 'f32'],

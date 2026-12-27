@@ -418,6 +418,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     fbMix: c.fbMix,
     fbZoom: c.fbZoom,
     fbRotate: (c.fbRotateDeg * Math.PI) / 180,
+    fbSweep: c.fbMirror > 0.5 ? -1 : 1,
     fbShiftX: c.fbShiftX,
     fbShiftY: c.fbShiftY,
     fbGain: c.fbGain,

@@ -1086,6 +1086,17 @@ export const GROUPS: Group[] = [
         help: 'Camera tilt on the loop. Each pass rotates again, so structures spiral instead of expanding straight. A hundredth of a degree is visible.',
       },
       {
+        key: 'fbMirror',
+        id: 460,
+        label: 'line sweep',
+        min: 0,
+        max: 1,
+        step: 1,
+        unit: '',
+        choices: ['forward', 'reversed'],
+        help: 'Which way the camera reads each line. Reversed, as a studio camera was switched to shoot into a mirror, every lap comes back the other way round from the one before it, so the picture and its reflection pile up in layers. With the camera turned as well, the layers lean across each other.',
+      },
+      {
         key: 'fbShiftX',
         id: 117,
         label: 'shift x',
