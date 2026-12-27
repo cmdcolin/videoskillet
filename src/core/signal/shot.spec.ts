@@ -112,4 +112,20 @@ describe('a shot', () => {
       expect(ring(level).every(s => s.setup.bendShape === undefined)).toBe(true)
     },
   )
+
+  it('leaves a ringing shot alone where the new one yields, and takes over from another that yields', () => {
+    const shot = new Shot()
+    const plan = { slots: [slot], setup: {}, level: 1, switchKeys, inert }
+    const nudge = { ...plan, slots: [{ ...slot, id: 9 }], yields: true }
+    const playing = () => shot.step(board)?.slots[0]?.id
+    shot.start(plan)
+    shot.start(nudge)
+    expect(playing()).toBe(0)
+    while (shot.running) shot.step(board)
+    shot.start(nudge)
+    shot.start({ ...nudge, slots: [{ ...slot, id: 10 }] })
+    expect(playing()).toBe(10)
+    shot.start(plan)
+    expect(playing()).toBe(0)
+  })
 })

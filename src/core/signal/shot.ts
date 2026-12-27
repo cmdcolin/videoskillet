@@ -15,6 +15,8 @@ export interface ShotPlan {
   level: number
   switchKeys: ReadonlySet<ControlKey>
   inert: (key: ControlKey, board: Controls) => boolean
+  // Leaves a shot that is already ringing to finish, unless that one yields too.
+  yields?: boolean
 }
 
 export interface ShotStep {
@@ -52,6 +54,8 @@ export class Shot {
   }
 
   start(plan: ShotPlan): void {
+    if (plan.yields === true && this.plan !== null && this.plan.yields !== true)
+      return
     this.plan = plan
     this.state = new ModState()
     this.state.fireAll(plan.slots, plan.level)

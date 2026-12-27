@@ -55,9 +55,11 @@ const PUNCH: ShotPlan = {
   level: 1,
   switchKeys: new Set(),
   inert: () => false,
+  yields: true,
 }
 
-// Punches the picture in once, unless the board already does that on the kick.
+// Punches the picture in once, unless the board already does that on the kick or a
+// hit that a script played is still ringing.
 export const punchIn = (engine: Pick<Engine, 'getModSlots' | 'playShot'>) => {
   const punches = engine
     .getModSlots()
