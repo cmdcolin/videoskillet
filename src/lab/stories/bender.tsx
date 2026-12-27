@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { clamp01 } from '../../core/math'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
+import { benderAxis } from '../bender'
 import { BENDER_TUNES, reportPlayer } from '../benderTunes'
 import { Changed } from '../Changed'
 import { BENDER, withDrums } from '../drumMachine'
@@ -20,22 +21,11 @@ import type { Drums } from '../drumMachine'
 import type { BenderApi } from '../labApi'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
-import type { PadAxis, PadPoint } from '../XYPad'
+import type { PadPoint } from '../XYPad'
 
 const SHARE = numberCodec(0, 1)
 const AT = pointCodec(SHARE, SHARE)
 const TUNE = slugCodec(BENDER_TUNES.map(t => t.id))
-
-// The pad runs over bender's own, from 0 to 1 each way, and turns several
-// controls at once. The key only satisfies the pad, which reads no control.
-const axis = (low: string, high: string): PadAxis => ({
-  key: 'chromaGain',
-  low,
-  high,
-  min: 0,
-  max: 1,
-  step: 0.01,
-})
 
 const homeOf = (tune: number): PadPoint => {
   const [x, y] = BENDER_TUNES[tune]!.start
@@ -232,8 +222,8 @@ export const BenderPanel = withDrums(function BenderBooth({
       <p className={styles.stickHint}>In the picture, {tune.picture}.</p>
       <XYPad
         label="Bend the sound and the picture"
-        x={axis('steady', tune.across)}
-        y={axis('steady', tune.up)}
+        x={benderAxis('steady', tune.across)}
+        y={benderAxis('steady', tune.up)}
         at={at}
         home={homeOf(chosen)}
         onMove={move}

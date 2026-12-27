@@ -87,6 +87,32 @@ export interface BenderApi {
   strike: (drum: Drum) => void
 }
 
+// The experiment that plays the picture on A as a sound through bender's
+// pedals, while it is open. A pad goes from 0 to 1 each way.
+export interface PedalsApi {
+  describe: () => {
+    pedals: {
+      id: string
+      name: string
+      kind: string
+      across: readonly [low: string, high: string]
+      up: readonly [low: string, high: string]
+      on: boolean
+      pad: { x: number; y: number }
+    }[]
+    playing: boolean
+    // Opens the pedals as they stand in bender itself, with a beat on them.
+    link: string
+  }
+  play: () => void
+  stop: () => void
+  // Puts a pedal on or off, or the other way to how it is.
+  stomp: (id: string, on?: boolean) => void
+  // Moves a pedal's pad, and puts the pedal on.
+  pad: (id: string, x: number, y: number) => void
+  strike: (drum: Drum) => void
+}
+
 export interface LabState {
   story: string
   // Every control off stock.
@@ -141,6 +167,7 @@ export interface LabApi extends Partial<LabVerbs> {
   pins?: PinsApi
   steps?: StepsApi
   bender?: BenderApi
+  pedals?: PedalsApi
   // Plays a song from a link and plays the picture from its score, as the
   // lab's own loops are played. With no score, the lab works one out from the
   // sound. Resolves to the score, or null for a song with no steady beat.
@@ -165,6 +192,7 @@ const HELP = `window.vfLab plays the videoskillet lab. Await every call.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - vfLab.steps writes the Steps loop, a bar of sixteenths for each of kick, clap, hat and acid that repeats for four bars: describe(), set('kick', [1, 5, 9, 13]), toggle('clap', 5), reset(), and play(). A change is heard about a step later, and set and toggle start the Steps loop. The kick strikes the picture like the lab's loops do, and the clap is the backbeat, or the hat in a bar with no clap. The grid sits on the pin matrix, and beat= in the address carries the pattern.
 - apply('#story=bender') opens bender, the lab's sibling synth, and vfLab.bender plays it there: describe() lists its tunes and what each does to the picture, play('tornacid') starts one, pad(0.6, 0.4) bends the sound and the picture together from 0 to 1 each way, strike('kick') hits a drum by hand, and stop(). Every drum it plays strikes the picture, and the picture's supply runs off the same batteries as the sound.
+- apply('#story=pedals') plays the picture itself as a sound, puts it through the pedals of bender, the lab's sibling synth, and draws the picture again from what comes out. vfLab.pedals works it: describe() lists the pedals, which are on and where each pad stands, play() starts the picture, stomp('boing') puts a pedal on or off and stomp('boing', true) only on, pad('boing', 0.8, 0.4) moves its pad from 0 to 1 each way and puts it on, strike('kick') or strike('clap') hits a drum that shows across the picture, and stop() puts the picture itself back. Several pedals can be on at once.
 - play(url, score) plays a song from a link, from a host that lets this page read it, and plays the picture from the song's score as the lab plays its own loops: every kick strikes the picture at full strength, and the backbeat, hats, bars, phrases and notes reach the pins. The score is { bpm, start, steps, kick, backbeat, hat, notes }: start is the second the first sixteenth falls on, steps is the song's length in sixteenths, kick, backbeat and hat list the sixteenths, counted from 0, that each voice plays, and notes gives each sixteenth's note in semitones, or null. A score with no backbeat takes the offbeat hats. A score may also have swing, four numbers that say how many seconds late each of a beat's sixteenths plays, or early when below 0, and stretches, a list of { from, to, score } for the parts of a song with a tempo of their own: between those seconds the part's score plays in place of the song's, and its start counts from the start of the song. Leave the score out, as in play(url), and the lab works it out from the sound, in a few seconds for most songs and longer for one that changes tempo: it resolves to the score, so a script can plan the picture from the song's bars, or to null for a song with no steady beat, which plays from the live detector. A file dropped on the page is scored the same way. apply('#story=audioglitch&patch=song') plays the whole set from the song's parts: each kick knocks the picture, a break opens a camera loop until the kick comes back and clears it, and the look changes every eight bars.
 - route() takes sine, triangle, turn, walk, smooth, hold and lorenz, which run at rateHz, and turn at depth 1 takes a hue round and round; hit, level, climb and note, which follow the sound; and trig, pull and ring, which wait for vf.fireMod(). Your routings are listed on the pin matrix, stay in while pins change, and come out when a patch goes in or on Pull all pins. window.vf is the engine underneath, with vf.getControls(), vf.getModSlots() and vf.setModSlots().
 - On the pin matrix, vfLab.pins plays the board without reopening it: describe(), set(['walk-camera', 'chaos-turn']), toggle('hold-field'), rate('walk', 1.5), depth(0.8), strike(), and auto(true) to let the board play by itself.

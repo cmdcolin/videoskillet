@@ -35,6 +35,14 @@ export interface Player {
   readonly node: AudioWorkletNode
   load: (id: string, x: number, y: number) => void
   move: (x: number, y: number) => void
+  // A misspelt control throws.
+  put: (patch: Readonly<Record<string, number>>) => void
+  film: (
+    length: number,
+    fill: (l: Float32Array, r: Float32Array) => void,
+  ) => void
+  noFilm: () => void
+  listen: (take: (l: Float32Array, r: Float32Array) => void) => () => void
   run: (on: boolean) => void
   strike: (voice: Voice) => void
   hold: (name: string) => () => void

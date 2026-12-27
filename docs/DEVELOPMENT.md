@@ -1134,8 +1134,8 @@ film trimmed and whole are two rows, exactly as they are two files in the cache.
 
 ## bender's engine in the lab
 
-The lab's **Bender and the TV** plays bender's own audio engine, bundled into
-`src/lab/bender/` and committed.
+The lab's **Bender and the TV** and **Picture through pedals** play bender's own
+audio engine, bundled into `src/lab/bender/` and committed.
 
 ```
 node scripts/benderpack.mjs           # from the bender checkout beside this one
@@ -1156,6 +1156,13 @@ node scripts/benderpack.mjs <path>    # from another checkout, such as a worktre
   which drums sounded, the bass note, the voltage of its cells and each jump of
   its glitch buffer, stamped with the audio context's time. `src/lab/bender.ts`
   holds each report until `AudioState.nodeTime` says the room has heard it.
+- **How a picture goes through the pedals:** `soundPicture.ts` writes a frame as
+  stereo sound, one scan line after another, with brightness on the left, colour
+  on the right and a sync dip at the start of each line. bender plays it as a
+  loop and hands back its output. The receiver in the same file has to find the
+  sync again, so a pedal that bends the sound rolls and tears the picture.
+  `picturePlayer.ts` joins the two to the set, and `picturePedals.ts` holds the
+  pedals and what each pad turns.
 
 ## The public archives (the one live dependency)
 

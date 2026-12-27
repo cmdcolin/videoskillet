@@ -59,6 +59,12 @@ export const SINGLES: readonly Single[] = [
     open: 'show=fire&clip=10',
   },
   {
+    id: 'pedals',
+    name: 'Picture through pedals',
+    line: 'Play the picture as a sound and stomp guitar pedals on it.',
+    open: 'show=fashion&clip=1',
+  },
+  {
     id: 'vhs',
     name: 'VHS deck',
     line: 'Pause, search and chew a tape.',

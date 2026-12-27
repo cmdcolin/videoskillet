@@ -136,6 +136,18 @@ board's verbs under the same names, such as `videoskillet_find` and
   vfLab.bender.pad(0.4, 0.9)
   ```
 
+  `vfLab.apply('#story=pedals')` plays the picture itself as a sound through
+  bender's pedals and draws it again from what comes out. `vfLab.pedals` works
+  the pedals, and several can be on at once:
+
+  ```js
+  vfLab.apply('#story=pedals')
+  vfLab.pedals.play()
+  vfLab.pedals.stomp('gnash')
+  vfLab.pedals.pad('boing', 0.8, 0.4)
+  vfLab.pedals.strike('kick')
+  ```
+
   The pin matrix also plays from a MIDI controller after you press **Connect
   MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
   knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.

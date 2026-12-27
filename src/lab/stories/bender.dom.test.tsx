@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { CONTROL_KEYS } from '../../core/controls'
 import { BENDER_TUNES } from '../benderTunes'
 import { BENDER, DrumsContext, useDrumMachine } from '../drumMachine'
-import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
+import { asEngine, fakeContext, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
 import { labApi } from '../labApi'
 import { BenderPanel } from './bender'
@@ -16,6 +16,7 @@ import type { Drums } from '../drumMachine'
 import type { FakeEngine } from '../fakeEngine'
 
 const player = vi.hoisted(() => ({
+  node: { connect: vi.fn() },
   load: vi.fn(),
   move: vi.fn(),
   run: vi.fn(),
@@ -77,9 +78,7 @@ const settle = () => act(() => new Promise(done => setTimeout(done, 0)))
 const open = async (hash = '') => {
   location.hash = `#story=bender${hash}`
   const engine = fakeEngine()
-  engine.audioState.context.mockReturnValue({
-    audioWorklet: { addModule: () => Promise.resolve() },
-  })
+  engine.audioState.context.mockReturnValue(fakeContext())
   const view = render(<Booth engine={engine} />)
   await settle()
   return { engine, view }
@@ -206,6 +205,7 @@ describe('Bender and the TV', () => {
   test('says so when bender does not load', async () => {
     const { engine } = await open()
     engine.audioState.context.mockReturnValue({
+      ...fakeContext(),
       audioWorklet: { addModule: () => Promise.reject(new Error('offline')) },
     })
     await press('Play')

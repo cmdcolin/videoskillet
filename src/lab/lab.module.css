@@ -1700,6 +1700,119 @@
   -webkit-touch-callout: none;
 }
 
+/* bender's pedals, each a box to stamp on: a lamp and a key, then its name and
+   what it is. The raised one has its pad below. */
+.stompboxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  gap: var(--space-xs);
+}
+
+.lab .stompbox {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  justify-items: start;
+  gap: 1px var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--border);
+  border-radius: var(--surface-radius);
+  background: none;
+  color: var(--fg3);
+  font: inherit;
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+  text-align: left;
+  user-select: none;
+}
+
+.lab .stompbox:hover {
+  border-color: var(--border-hover);
+}
+
+.lab .stompbox[data-shown='true'] {
+  background: var(--surface-raised);
+}
+
+.lab .stompbox[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+
+.stompbox > :is(b, b + span) {
+  grid-column: 1 / -1;
+}
+
+.stompbox b {
+  color: var(--fg);
+  font-size: var(--fs);
+  font-weight: 600;
+}
+
+.stompbox kbd {
+  color: var(--fg4);
+  font: inherit;
+}
+
+.stompLamp {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.stompbox[aria-pressed='true'] .stompLamp {
+  background: var(--accent);
+}
+
+.pedalPad {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.pedalPad[hidden] {
+  display: none;
+}
+
+.pedalPad .pad[data-lit='false'] .puck {
+  opacity: 0.5;
+}
+
+/* The wave of a picture as sound, over the same samples as the set takes them,
+   from black to white. */
+.scope {
+  max-width: 20rem;
+  margin: 0;
+  color: var(--fg3);
+  font-size: var(--fs-xs);
+}
+
+.scopeScreen {
+  border: 1px solid var(--border);
+  border-radius: var(--ctl-radius);
+  background: var(--surface);
+}
+
+.scope :is(svg, canvas) {
+  display: block;
+  width: 100%;
+}
+
+.scope svg {
+  height: 3.5rem;
+}
+
+.scope canvas {
+  height: 0.75rem;
+}
+
+.scope path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.25;
+  vector-effect: non-scaling-stroke;
+}
+
 /* A throw lights while it is held in. */
 .lab .throw.thrown {
   color: var(--accent);
@@ -1715,7 +1828,7 @@
 
 /* A touch screen has no key to press. */
 @media (pointer: coarse) {
-  .throw kbd {
+  :is(.throw, .stompbox) kbd {
     display: none;
   }
 }

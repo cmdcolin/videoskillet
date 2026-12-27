@@ -94,7 +94,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
 
   const showPicture = (picture: Picture) => {
     pictureRef.current = picture
-    watchPicture(picture.kind === 'image' ? picture.bitmap : picture.el)
+    watchPicture(picture)
     if (engineRef.current !== null) {
       engineRef.current.retakeFreeze()
       show(engineRef.current, picture, report)

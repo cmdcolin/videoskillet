@@ -9,6 +9,16 @@ import type { FaultPlan } from '../core/signal/fault'
 import type { StabPlan } from '../core/signal/stab'
 import type { Bay, StoryProps } from './story'
 
+// As much of an audio context as bender is built in.
+export const fakeContext = () => ({
+  sampleRate: 48_000,
+  audioWorklet: { addModule: () => Promise.resolve() },
+  createGain: vi.fn(() => ({
+    gain: { value: 1, setTargetAtTime: vi.fn() },
+    context: { currentTime: 0 },
+  })),
+})
+
 export const fakeAudio = () => ({
   level: 0,
   hit: 0,
@@ -99,6 +109,8 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     setVideoSourceB: vi.fn<(el: HTMLVideoElement | null) => void>(),
     setImageSourceB: vi.fn<(source: OffscreenCanvas) => void>(),
     setImageSource: vi.fn(),
+    setImagePixels:
+      vi.fn<(rgba: Uint8Array, wide: number, high: number) => void>(),
     setNoiseSource: vi.fn<(kind: number) => void>(),
     setNoiseSourceB: vi.fn<(kind: number) => void>(),
     destroy: vi.fn(),

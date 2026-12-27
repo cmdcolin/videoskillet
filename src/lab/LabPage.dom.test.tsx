@@ -9,7 +9,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { fakeEngine } from './fakeEngine'
+import { fakeContext, fakeEngine } from './fakeEngine'
 import { flushParams, forgetStories } from './hashParams'
 import { LabPage } from './LabPage'
 import { singleHash, SINGLES } from './singles'
@@ -417,6 +417,23 @@ describe('the session', () => {
     expect(chosenOn('Audio')).toEqual(['Breakbeat'])
     pickOn('Audio', 'off')
     expect(onTheSet()).toMatch(/Audio\s*off/)
+  })
+
+  test('offers to play the picture on its experiment whenever it is not playing', () => {
+    lab.engine!.audioState.context.mockReturnValue({
+      ...fakeContext(),
+      audioWorklet: { addModule: () => new Promise(() => {}) },
+    })
+    location.hash = '#story=pedals'
+    render(<LabPage />)
+    const offer = () =>
+      screen.queryByRole('button', { name: 'Play the picture' })
+    pickOn('Audio', 'Techno')
+    fireEvent.click(offer()!)
+    expect(chosenOn('Audio')).toEqual(['Bender'])
+    expect(offer()).toBeNull()
+    pickOn('Audio', 'off')
+    expect(offer()).not.toBeNull()
   })
 
   test('keeps the keyed dancer on the set under video feedback', () => {

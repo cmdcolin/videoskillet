@@ -132,6 +132,10 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `TUNES[${i}].look(...TUNES[${i}].start)`,
     },
   },
+  // Its pedals are the browser's own, in place of bender's.
+  pedals: {
+    opens: '{ controls: START }',
+  },
   joystick: {
     opens: 'look(PATCHES[0], HOME)',
     choices: {

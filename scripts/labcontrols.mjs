@@ -10,7 +10,7 @@
 // every story, reads each bordered button and select outside the drawings, and
 // fails when one is not --fs type in a --ctl-h box. The set picker under the
 // picture is a quiet choice in the small size and is left out, as are the
-// drawn hardware, the help mark and controls styled as links.
+// drawn hardware, bender's pedals, the help mark and controls styled as links.
 
 import { launchFirefox } from './browser.mjs'
 
@@ -26,6 +26,7 @@ const STORIES = [
   'chromakey',
   'audioglitch',
   'bender',
+  'pedals',
   'pinchfont',
   'enhancer',
   'loosecable',
@@ -56,7 +57,7 @@ for (const [i, story] of STORIES.entries()) {
     const ctlH = px(root.getPropertyValue('--ctl-h').trim())
     const skip = el =>
       el.closest(
-        '[class*=drawing], [class*=setLine], [class*=sidebar], [class*=mallet], [class*=_tv_], [class*=helpButton]',
+        '[class*=drawing], [class*=setLine], [class*=sidebar], [class*=mallet], [class*=_tv_], [class*=helpButton], [class*=stompbox]',
       ) !== null
     return {
       fs,

@@ -605,6 +605,18 @@ export function LabPage() {
   const drumsDo = (act: (drums: Drums) => void) => () => {
     if (drumsRef.current !== null) act(drumsRef.current)
   }
+  // The play button over the picture, with what it starts.
+  const waiting =
+    story.playsPicture === true
+      ? sound.playing !== BENDER
+      : story.restsInSilence === true && !sound.started
+  const playOver = drumsDo(d =>
+    d.toggleTrack(
+      story.playsPicture === true || story.id === 'bender'
+        ? BENDER
+        : soundToPlay(d),
+    ),
+  )
   const audioBands: SetBand[] = [
     {
       head: null,
@@ -1090,21 +1102,15 @@ export function LabPage() {
                     </>
                   )}
                   {mallet.element}
-                  {on &&
-                  engine !== null &&
-                  fatal === null &&
-                  story.restsInSilence === true &&
-                  !sound.started ? (
+                  {on && engine !== null && fatal === null && waiting ? (
                     <button
                       type="button"
                       className={styles.playOver}
-                      onClick={drumsDo(d =>
-                        d.toggleTrack(
-                          story.id === 'bender' ? BENDER : soundToPlay(d),
-                        ),
-                      )}
+                      onClick={playOver}
                     >
-                      Play the music
+                      {story.playsPicture === true
+                        ? 'Play the picture'
+                        : 'Play the music'}
                     </button>
                   ) : null}
                   {engine === null ? null : (
@@ -1207,6 +1213,7 @@ export function LabPage() {
                               channel={channel}
                               ears={ears}
                               on={on}
+                              plain={effectOff && on}
                               onWhack={onWhack}
                               onSoundFile={onSoundFile}
                               own={ownOnB ? onB : null}

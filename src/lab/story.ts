@@ -41,6 +41,9 @@ export interface StoryProps {
   channel: number
   ears: Ears
   on: boolean
+  // The reader has turned the effect off, which shows a stock board. An
+  // experiment that changes the picture on A itself puts it back meanwhile.
+  plain?: boolean
   onWhack: (heard: () => void) => () => void
   // A story that plays sound takes an audio file dropped or pasted on the
   // page; every other file still goes to the picture.
@@ -68,6 +71,9 @@ export interface Story {
   // The picture is whole until a sound breaks it, so the set shows a play
   // button until the reader starts one.
   restsInSilence?: boolean
+  // The sound is the picture on A, played through bender, so the set shows the
+  // play button whenever it is not playing.
+  playsPicture?: boolean
   // The picture a story brings itself for input A. It goes on the set the
   // first time the story is opened, and stays a choice beside the stations.
   backdrop?: {

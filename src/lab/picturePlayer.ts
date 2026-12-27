@@ -1,0 +1,145 @@
+// Plays the picture on A as a sound through bender, and puts what comes out back
+// on the set as a picture (`soundPicture.ts`).
+//
+// The clip, the still or the camera goes on as it was. Its pixels go to bender
+// as a loop of sound, with a new loop for each new frame. bender hands the sound
+// back as the room hears it, and the set shows what the sound draws.
+
+import { coverFit43 } from '../core/gpu/sources'
+import { createReceiver, formatAt, samplesIn, writeSound } from './soundPicture'
+import { show } from './useLabEngine'
+import { drawable, pictureOnSet, ready } from './watch'
+
+import type { Engine } from '../core/gpu/pipeline'
+import type { Bender } from './bender'
+import type { Report } from './report'
+import type { Format } from './soundPicture'
+import type { Picture } from './useLabEngine'
+
+// A little under a thirtieth of a second, so a clip at 30 frames a second sends
+// every one and a faster clip sends as many.
+const SEND_EVERY_MS = 30
+
+// bender is silent until the picture goes in, so the first sample over this is
+// the top of the first frame.
+const SOUND = 0.02
+
+const sizeOf = (picture: Picture): [wide: number, high: number] =>
+  picture.kind === 'image'
+    ? [picture.bitmap.width, picture.bitmap.height]
+    : [picture.el.videoWidth, picture.el.videoHeight]
+
+// Reads a picture at the size the sound has room for, cropped to 4:3, or gives
+// null for one whose pixels the browser keeps from the page.
+const createEye = ({ wide, high }: Format) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = wide
+  canvas.height = high
+  const g = canvas.getContext('2d', { willReadFrequently: true })
+  // A see-through picture would otherwise lie over the frame before it.
+  if (g !== null) g.globalCompositeOperation = 'copy'
+  return (picture: Picture) => {
+    if (g === null) return null
+    try {
+      g.drawImage(
+        drawable(picture),
+        ...coverFit43(...sizeOf(picture)),
+        0,
+        0,
+        wide,
+        high,
+      )
+      return g.getImageData(0, 0, wide, high).data
+    } catch {
+      return null
+    }
+  }
+}
+
+export interface PlayerEvents {
+  report: Report
+  // The browser keeps the pixels of the picture on A from the page.
+  onRefused: () => void
+  // The left side of the sound as the room hears it, a piece at a time.
+  onSound: (l: Float32Array) => void
+}
+
+// Runs until the function it hands back is called, which puts the picture itself
+// back on A. bender has to be playing.
+export function playPicture(
+  engine: Engine,
+  bender: Bender,
+  { report, onRefused, onSound }: PlayerEvents,
+) {
+  const audio = engine.audioState
+  const format = formatAt(audio.context().sampleRate)
+  const { wide, high } = format
+  let receiver = createReceiver(format)
+  let eye = createEye(format)
+  let playing: Picture | null = null
+  let refused: Picture | null = null
+  let time = -1
+  let sentAt = -Infinity
+  // Whether the sound has reached the set, which it takes over then.
+  let drawing = false
+
+  const putBack = () => {
+    if (!drawing) return
+    drawing = false
+    if (engine.stopFault === null) show(engine, pictureOnSet(), report)
+  }
+
+  const isNew = (picture: Picture) =>
+    picture !== playing ||
+    (picture.kind === 'video' &&
+      picture.el.currentTime !== time &&
+      performance.now() - sentAt >= SEND_EVERY_MS)
+
+  const send = () => {
+    const picture = pictureOnSet()
+    if (picture === null || picture === refused) return
+    if (!ready(picture) || !isNew(picture)) return
+    const rgba = eye(picture)
+    if (rgba === null) {
+      refused = picture
+      playing = null
+      // A canvas that has held such a picture never gives its pixels up again.
+      eye = createEye(format)
+      bender.noFilm()
+      putBack()
+      onRefused()
+      return
+    }
+    playing = picture
+    sentAt = performance.now()
+    if (picture.kind === 'video') time = picture.el.currentTime
+    // The first lines of sound draw over the picture as it went in.
+    if (!drawing) {
+      receiver = createReceiver(format)
+      receiver.rgba.set(rgba)
+    }
+    bender.film(samplesIn(format), (l, r) => writeSound(format, rgba, l, r))
+  }
+
+  const deafen = bender.listen((l, r) => {
+    if (playing === null) return
+    const from = drawing ? 0 : l.findIndex(v => Math.abs(v) > SOUND)
+    if (from < 0) return
+    drawing = true
+    receiver.take(l.subarray(from), r.subarray(from))
+    onSound(l.subarray(from))
+  })
+
+  const offFrame = audio.onFrame(() => {
+    send()
+    // On every frame, because a picture picked meanwhile goes on A as well.
+    if (drawing) engine.setImagePixels(receiver.rgba, wide, high)
+  })
+
+  return () => {
+    offFrame()
+    deafen()
+    bender.noFilm()
+    putBack()
+  }
+}

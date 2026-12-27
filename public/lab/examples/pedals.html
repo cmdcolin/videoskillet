@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Picture through pedals · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      button {
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Picture through pedals</h1>
+    <canvas id="screen"></canvas>
+    <div class="controls">
+      <button id="play" type="button" aria-pressed="false">
+        Play the picture
+      </button>
+      <span id="pedals"></span>
+      <label
+        >Loudness
+        <input
+          id="loudness"
+          type="range"
+          min="0"
+          max="1"
+          step="0.01"
+          value="0.3"
+      /></label>
+    </div>
+    <p>
+      The lab puts the picture through the pedals of the bender synth. This page
+      has three of the browser's own audio nodes in their place, and shows how a
+      picture becomes a sound and then a picture again.
+    </p>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const FILM =
+        'https://myloveydove.com/videoskillet/lab/patternf1948-2.h264.mp4'
+
+      // A set in good shape, with a little glow and colour.
+      const START = {
+        chromaGain: 1.2,
+        crtSat: 1.15,
+        crtBloom: 0.25,
+        crtHalation: 0.2,
+      }
+
+      // The picture as a sound, in samples. Each line is a dip for sync, a moment
+      // of black, then the picture from left to right. Two lines of sync come
+      // ahead of each frame.
+      const LINE = 96
+      const SYNC = 5
+      const PORCH = 4
+      const EDGE = SYNC + PORCH
+      const WIDE = LINE - EDGE
+      const HIGH = 66
+      const FIELD = 2
+      const FRAME = LINE * (HIGH + FIELD)
+      const TIP = -0.5
+      const BLACK = -0.3
+      const WHITE = 0.5
+
+      // The left side has the brightness. The right side has the colour: red less
+      // brightness on one line and blue less brightness on the next, with a step
+      // up or down ahead of the line to say which.
+      const soundOf = rgba => {
+        const l = new Float32Array(FRAME).fill(TIP)
+        const r = new Float32Array(FRAME)
+        for (let y = 0; y < FIELD; y++)
+          l.fill(BLACK, (y + 1) * LINE - 12, (y + 1) * LINE)
+        for (let y = 0; y < HIGH; y++) {
+          const at = (y + FIELD) * LINE
+          const isRed = y % 2 === 0
+          l.fill(BLACK, at + SYNC, at + EDGE)
+          r.fill(isRed ? 0.25 : -0.25, at, at + EDGE)
+          for (let x = 0; x < WIDE; x++) {
+            const from = (y * WIDE + x) * 4
+            const red = rgba[from] / 255
+            const green = rgba[from + 1] / 255
+            const blue = rgba[from + 2] / 255
+            const bright = 0.299 * red + 0.587 * green + 0.114 * blue
+            l[at + EDGE + x] = BLACK + (WHITE - BLACK) * bright
+            r[at + EDGE + x] = isRed
+              ? (red - bright) / 1.4
+              : (blue - bright) / 1.78
+          }
+        }
+        return { l, r }
+      }
+
+      // Draws the sound again. It knows where it is from the dips alone, so a pedal
+      // that hides them makes the picture tear and roll.
+      const createReceiver = () => {
+        const rgba = new Uint8ClampedArray(WIDE * HIGH * 4).fill(255)
+        const left = new Float32Array(LINE)
+        const right = new Float32Array(LINE)
+        const above = new Float32Array(LINE)
+        let x = 0
+        let row = -FIELD
+        let lowest = 0
+        let dip = 0
+        let mark = 0
+
+        const drawLine = () => {
+          const black = left[EDGE - 1]
+          const isRed = right[EDGE - 1] > mark
+          mark = right[EDGE - 1]
+          const [reds, blues] = isRed ? [right, above] : [above, right]
+          if (row >= 0 && row < HIGH)
+            for (let i = 0; i < WIDE; i++) {
+              const bright = (left[EDGE + i] - black) / (WHITE - BLACK)
+              const red = bright + 1.4 * reds[EDGE + i]
+              const blue = bright + 1.78 * blues[EDGE + i]
+              const green = (bright - 0.299 * red - 0.114 * blue) / 0.587
+              rgba.set(
+                [red * 255, green * 255, blue * 255],
+                (row * WIDE + i) * 4,
+              )
+            }
+          above.set(right)
+        }
+
+        const take = (l, r) => {
+          for (let i = 0; i < l.length; i++) {
+            // The lowest level it has met lately is the tip of the sync.
+            lowest = Math.min(l[i], lowest * 0.9998)
+            dip = l[i] < lowest * 0.8 ? dip + 1 : 0
+            // A dip as long as a sync pulls the line a fifth of the way to it.
+            if (dip === SYNC - 1) {
+              const ahead = x - (SYNC - 2)
+              const off = ahead > LINE / 2 ? ahead - LINE : ahead
+              x -= Math.sign(off) * Math.ceil(Math.abs(off) / 5)
+            }
+            // The first dip half a line long is the top of the next frame.
+            if (dip === LINE / 2 && row > 0) row = -FIELD
+            if (x >= 0 && x < LINE) {
+              left[x] = l[i]
+              right[x] = r[i]
+            }
+            if (++x >= LINE) {
+              drawLine()
+              x = 0
+              row = row > HIGH + 4 ? -FIELD : row + 1
+            }
+          }
+        }
+        return { rgba, take }
+      }
+
+      // One node plays the loop of sound, and the other hands on what comes out of
+      // the pedals.
+      const WORKLETS = `
+        registerProcessor('film', class extends AudioWorkletProcessor {
+          constructor() {
+            super()
+            this.at = 0
+            this.port.onmessage = ({ data }) => (this.loop = data)
+          }
+          process(_, [[l, r]]) {
+            for (let i = 0; this.loop && i < l.length; i++) {
+              l[i] = this.loop.l[this.at]
+              r[i] = this.loop.r[this.at]
+              this.at = (this.at + 1) % this.loop.l.length
+            }
+            return true
+          }
+        })
+        registerProcessor('tap', class extends AudioWorkletProcessor {
+          process([[l, r]]) {
+            if (l) this.port.postMessage([l.slice(), (r ?? l).slice()])
+            return true
+          }
+        })`
+
+      // Each pedal is a node to go in at and a node to come out of.
+      const PEDALS = [
+        {
+          name: 'Echo',
+          make: ctx => {
+            const from = ctx.createGain()
+            const to = ctx.createGain()
+            const delay = ctx.createDelay()
+            const again = ctx.createGain()
+            delay.delayTime.value = (LINE * 6 + 14) / ctx.sampleRate
+            again.gain.value = 0.55
+            from.connect(to)
+            from.connect(delay).connect(again).connect(to)
+            again.connect(delay)
+            return { from, to }
+          },
+        },
+        {
+          name: 'Distortion',
+          make: ctx => {
+            const shape = ctx.createWaveShaper()
+            shape.curve = new Float32Array(1001).map(
+              (_, i) => Math.tanh((i / 500 - 1) * 5) * 0.6,
+            )
+            return { from: shape, to: shape }
+          },
+        },
+        {
+          name: 'Filter',
+          make: ctx => {
+            const filter = ctx.createBiquadFilter()
+            filter.type = 'peaking'
+            filter.frequency.value = 1900
+            filter.Q.value = 6
+            filter.gain.value = 14
+            return { from: filter, to: filter }
+          },
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const playButton = document.getElementById('play')
+      const loudness = document.getElementById('loudness')
+
+      const video = document.createElement('video')
+      video.crossOrigin = 'anonymous'
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.src = FILM
+      void video.play()
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      engine.setVideoSource(video)
+      engine.applyControls({ ...DEFAULT_CONTROLS, ...START })
+
+      // Reads the middle of the film at the size the sound has room for.
+      const eye = document.createElement('canvas')
+      eye.width = WIDE
+      eye.height = HIGH
+      const pixels = eye.getContext('2d', { willReadFrequently: true })
+      const look = () => {
+        const wide = Math.min(video.videoWidth, (video.videoHeight * 4) / 3)
+        const left = (video.videoWidth - wide) / 2
+        pixels.drawImage(video, left, 0, wide, wide * 0.75, 0, 0, WIDE, HIGH)
+        return pixels.getImageData(0, 0, WIDE, HIGH).data
+      }
+
+      let rig = null
+      let playing = false
+      const on = new Set([PEDALS[0].name])
+
+      const build = async () => {
+        const ctx = new AudioContext()
+        const code = new Blob([WORKLETS], { type: 'text/javascript' })
+        await ctx.audioWorklet.addModule(URL.createObjectURL(code))
+        const stereo = { outputChannelCount: [2] }
+        const film = new AudioWorkletNode(ctx, 'film', stereo)
+        const tap = new AudioWorkletNode(ctx, 'tap', stereo)
+        const volume = ctx.createGain()
+        volume.connect(ctx.destination)
+        const receiver = createReceiver()
+        tap.port.onmessage = ({ data: [l, r] }) => receiver.take(l, r)
+        const pedals = new Map(PEDALS.map(p => [p.name, p.make(ctx)]))
+        return { ctx, film, tap, volume, receiver, pedals }
+      }
+
+      // The sound goes through the pedals that are on, and is drawn from ahead of
+      // the loudness.
+      const wire = () => {
+        if (rig === null) return
+        const { film, tap, volume, pedals } = rig
+        film.disconnect()
+        for (const { to } of pedals.values()) to.disconnect()
+        let from = film
+        for (const [name, pedal] of pedals)
+          if (on.has(name)) {
+            from.connect(pedal.from)
+            from = pedal.to
+          }
+        from.connect(tap)
+        from.connect(volume)
+      }
+
+      const buttons = PEDALS.map(({ name }) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = name
+        button.setAttribute('aria-pressed', String(on.has(name)))
+        button.addEventListener('click', () => {
+          if (!on.delete(name)) on.add(name)
+          button.setAttribute('aria-pressed', String(on.has(name)))
+          wire()
+        })
+        document.getElementById('pedals').append(button, ' ')
+        return button
+      })
+
+      const turn = () => {
+        if (rig !== null) rig.volume.gain.value = Number(loudness.value)
+      }
+      loudness.addEventListener('input', turn)
+
+      // Sends each new frame of the film into the sound, and puts what the sound
+      // draws on the set.
+      let sent = -1
+      const run = () => {
+        requestAnimationFrame(run)
+        if (!playing) return
+        if (video.currentTime !== sent) {
+          sent = video.currentTime
+          rig.film.port.postMessage(soundOf(look()))
+        }
+        engine.setImagePixels(rig.receiver.rgba, WIDE, HIGH)
+      }
+      run()
+
+      playButton.addEventListener('click', async () => {
+        if (rig === null) {
+          rig = await build()
+          wire()
+          turn()
+        }
+        playing = !playing
+        if (playing) await rig.ctx.resume()
+        else {
+          await rig.ctx.suspend()
+          engine.setVideoSource(video)
+        }
+        playButton.textContent = playing ? 'Stop' : 'Play the picture'
+        playButton.setAttribute('aria-pressed', String(playing))
+      })
+    </script>
+  </body>
+</html>

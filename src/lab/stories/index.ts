@@ -10,6 +10,7 @@ import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
 import { MagnetPanel, MagnetStage } from './magnet'
+import { PedalsPanel } from './pedals'
 import { PinchfontPanel } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
@@ -248,6 +249,14 @@ export const STORIES: readonly Story[] = [
     name: 'Pin matrix',
     group: 'Plays to music',
     Panel: PinmatrixPanel,
+  },
+  {
+    id: 'pedals',
+    playsPicture: true,
+    owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
+    name: 'Picture through pedals',
+    group: 'Picture as sound',
+    Panel: PedalsPanel,
   },
   {
     id: 'vhs',

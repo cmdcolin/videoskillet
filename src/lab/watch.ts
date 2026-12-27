@@ -4,6 +4,7 @@
 // on screen does not count as motion.
 
 import type { Engine } from '../core/gpu/pipeline'
+import type { Picture } from './useLabEngine'
 
 export interface Watch {
   // Mean brightness of the clip, 0 to 1.
@@ -39,15 +40,22 @@ const blockMeans = (luma: Float32Array) => {
   return out
 }
 
-let onSet: CanvasImageSource | null = null
+let onSet: Picture | null = null
 
 // Called with each picture the set shows.
-export const watchPicture = (picture: CanvasImageSource | null) => {
+export const watchPicture = (picture: Picture | null) => {
   onSet = picture
 }
 
-const ready = (source: CanvasImageSource) =>
-  !(source instanceof HTMLVideoElement) || source.readyState >= 2
+// The picture on A, whatever an experiment has made of it on the way.
+export const pictureOnSet = () => onSet
+
+export const ready = (picture: Picture) =>
+  picture.kind === 'image' || picture.el.readyState >= 2
+
+// What a 2D canvas draws a picture from.
+export const drawable = (picture: Picture) =>
+  picture.kind === 'image' ? picture.bitmap : picture.el
 
 export function createWatcher(engine: Engine) {
   const canvas = document.createElement('canvas')
@@ -64,7 +72,7 @@ export function createWatcher(engine: Engine) {
     if (g === null || onSet === null || !ready(onSet)) return
     let px: Uint8ClampedArray
     try {
-      g.drawImage(onSet, 0, 0, W, H)
+      g.drawImage(drawable(onSet), 0, 0, W, H)
       px = g.getImageData(0, 0, W, H).data
     } catch {
       // A clip from a host that refuses to share its pixels.
