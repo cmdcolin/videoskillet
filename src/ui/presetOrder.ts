@@ -53,6 +53,7 @@ export const LEADS = [
   'theFaceStaysOutOfIt',
   'clockAndCrystal',
   'litAtTheEdges',
+  'moltenOutlines',
   'flipChain',
   'rungsInTheLight',
   'cometTails',

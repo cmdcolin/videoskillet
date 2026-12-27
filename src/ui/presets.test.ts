@@ -656,6 +656,7 @@ describe('the mixer loop lap rotation', () => {
   const turnsEveryLap = new Set([
     'meltdown',
     'flipChain',
+    'moltenOutlines',
     'ringInTheShadows',
     'warpInTheHighlights',
     'warpInTheShadows',
