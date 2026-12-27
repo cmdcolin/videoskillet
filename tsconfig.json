@@ -1,7 +1,9 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable", "es2023.array", "esnext.iterator"],
+    // No "esnext.iterator": Chrome before 122 and Safari before 18.4 run WebGPU
+    // without iterator helpers, so `map.entries().filter()` crashes the app there.
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "es2023.array"],
     "types": ["@webgpu/types", "vite/client", "node"],
     "module": "ESNext",
     "moduleResolution": "bundler",

@@ -5701,10 +5701,8 @@ const finestStep = (s: SliderDef) =>
 // heaviest mover picks, everyone else abstains. `null` is "the recipe has no
 // opinion", which the caller reads as leave the bay alone.
 export function blendMod(weights: PresetWeights): ModRouting[] | null {
-  const winner = weights
-    .entries()
+  const winner = [...weights]
     .filter(([, w]) => w > 0)
-    .toArray()
     .toSorted(([, a], [, b]) => b - a)
     .flatMap(([name, w]) => {
       const def = PRESET_BY_NAME.get(name)
@@ -5725,10 +5723,8 @@ export function blendPresets(
   baseline: Controls,
   weights: PresetWeights,
 ): Controls {
-  const active = weights
-    .entries()
+  const active = [...weights]
     .filter(([, w]) => w > 0)
-    .toArray()
     .toSorted(([, a], [, b]) => b - a)
     .flatMap(([name, w]) => {
       const def = PRESET_BY_NAME.get(name)

@@ -237,10 +237,12 @@ describe('css modules', () => {
       ),
     )
     const undeclared = new Set(
-      css
-        .join('\n')
-        .replaceAll(/\/\*[\s\S]*?\*\//g, '')
-        .matchAll(/var\(\s*(--[\w-]+)\s*\)/g)
+      [
+        ...css
+          .join('\n')
+          .replaceAll(/\/\*[\s\S]*?\*\//g, '')
+          .matchAll(/var\(\s*(--[\w-]+)\s*\)/g),
+      ]
         .map(m => m[1]!)
         .filter(t => !declared.has(t)),
     )
