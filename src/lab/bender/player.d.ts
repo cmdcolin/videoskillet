@@ -31,12 +31,6 @@ export interface Report {
   lapSecs: number
 }
 
-export type Hearing = (
-  l: Float32Array,
-  r: Float32Array,
-  travel: Float64Array,
-) => void
-
 export interface Player {
   readonly node: AudioWorkletNode
   load: (id: string, x: number, y: number) => void
@@ -49,9 +43,7 @@ export interface Player {
     print?: boolean,
   ) => void
   noFilm: () => void
-  turn: (speed: number) => void
-  hand: (by: number | null) => void
-  listen: (take: Hearing) => () => void
+  listen: (take: (l: Float32Array, r: Float32Array) => void) => () => void
   run: (on: boolean) => void
   strike: (voice: Voice) => void
   hold: (name: string) => () => void

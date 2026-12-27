@@ -142,9 +142,6 @@ const CHECKS: Readonly<Record<string, Check>> = {
   noinput: {
     opens: '{ controls: START }',
   },
-  record: {
-    opens: '{ controls: START }',
-  },
   joystick: {
     opens: 'look(PATCHES[0], HOME)',
     choices: {

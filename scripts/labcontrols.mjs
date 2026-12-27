@@ -29,7 +29,6 @@ const STORIES = [
   'pedals',
   'tapeloop',
   'noinput',
-  'record',
   'pinchfont',
   'enhancer',
   'loosecable',

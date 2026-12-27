@@ -76,11 +76,6 @@ const SERRATION = 0.12
 const RED = 0.7
 const BLUE = 0.89
 
-// For a receiver that is told where it is in the picture.
-export const LEVELS = { black: BLACK, white: WHITE, mark: MARK }
-export const RED_SCALE = RED / COLOUR
-export const BLUE_SCALE = BLUE / COLOUR
-
 // Writes one frame of the sound from `rgba`, which is `wide` by `high`.
 export function writeSound(
   { line, sync, porch, wide, high }: Format,

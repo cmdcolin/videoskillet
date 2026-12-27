@@ -162,27 +162,6 @@ board's verbs under the same names, such as `videoskillet_find` and
   vfLab.apply('#aim=0.577,0.5&mirror=1&leak=0.3')
   ```
 
-  `vfLab.apply('#story=record')` cuts the clip to a record as sound. `scratch`
-  drags it by hand, in turns from where the hand went on, and `scratch(null)`
-  lets go:
-
-  ```js
-  vfLab.apply('#story=record&speed=45&belt=0.6')
-  vfLab.pedals.play()
-  vfLab.pedals.scratch(0)
-  vfLab.pedals.scratch(-0.3)
-  vfLab.pedals.scratch(null)
-  vfLab.pedals.loop(4, { layer: true })
-  vfLab.pedals.loop(1, { layer: false })
-  vfLab.pedals.loop(null)
-  ```
-
-  `loop` keeps the last `4`, `2` or `1` beats of the clip going round, `'all'`
-  of the record, or a `'still'`. `layer` lays the clip over the loop on every
-  pass, and `bounce` plays it back and forth. `loop(null)` lets the clip back
-  in. The address takes the same settings, as in `#loop=2&bounce=1&layer=1`, and
-  starts the record again, so the layers on it go.
-
   The pin matrix also plays from a MIDI controller after you press **Connect
   MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
   knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.

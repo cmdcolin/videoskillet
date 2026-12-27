@@ -12,7 +12,6 @@ const read = (id: string) => readFileSync(join(DIR, `${id}.html`), 'utf8')
 const CONTROLS = new Set<string>(CONTROL_KEYS)
 
 const NOT_CONTROLS = new Set([
-  'by',
   'depth',
   'count',
   'cut',

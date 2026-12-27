@@ -77,12 +77,6 @@ export const SINGLES: readonly Single[] = [
     open: 'show=fashion&clip=1',
   },
   {
-    id: 'record',
-    name: 'Picture on a record',
-    line: 'Cut the clip to a record as sound, then loop it, layer it and scratch it.',
-    open: 'show=fashion&clip=1',
-  },
-  {
     id: 'vhs',
     name: 'VHS deck',
     line: 'Pause, search and chew a tape.',

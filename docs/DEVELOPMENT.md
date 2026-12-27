@@ -1172,13 +1172,6 @@ node scripts/benderpack.mjs <path>    # from another checkout, such as a worktre
   the next frame of sound. The camera writes fresh sync on every lap, so the
   picture holds however hard a pedal pulls. A lap takes 0.225 seconds, which
   keeps a picture that turns over on every lap under three flashes a second.
-- **How a picture is scratched:** **Picture on a record** (`recordPlayer.ts`)
-  cuts the clip to a loop of a few seconds, a little ahead of the needle. bender
-  turns the loop and hands back how far it has gone with each piece of sound,
-  and `beltedSet.ts` draws the picture there. The beam follows the needle
-  through a spring, which is what bends the picture on a scratch. A loop is the
-  last few frames cut over and over all the way round, so the needle never
-  jumps. The kit's tempo on that page puts three frames in a beat.
 
 ## The public archives (the one live dependency)
 

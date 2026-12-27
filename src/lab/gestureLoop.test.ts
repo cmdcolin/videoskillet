@@ -52,57 +52,6 @@ describe('the move recorder', () => {
     expect(seen.at(-1)?.x).toBeCloseTo(0.2)
   })
 
-  test('keeps time from when the move began, and holds its last point to the end of a lap', () => {
-    const loop = createGestureLoop(() => clock, {
-      lapOf: ms => Math.ceil(ms / 400) * 400,
-    })
-    const seen: number[] = []
-    loop.drive(({ x }) => seen.push(x))
-    loop.toggle()
-    loop.hand({ x: 0, y: 0 })
-    clock += 100
-    loop.hand({ x: 1, y: 0 })
-    clock += 50
-    loop.toggle()
-    tick(200)
-    expect(seen).toEqual([])
-    tick(100)
-    tick(300)
-    tick(100)
-    expect(seen).toEqual([expect.closeTo(0.5), 1, expect.closeTo(0.5)])
-  })
-
-  test('keeps each point until the next when it is stepped', () => {
-    const loop = createGestureLoop(() => clock, { stepped: true })
-    const seen: number[] = []
-    loop.drive(({ x }) => seen.push(x))
-    loop.toggle()
-    loop.hand({ x: 0, y: 0 })
-    clock += 100
-    loop.hand({ x: 1, y: 0 })
-    loop.toggle()
-    tick(99)
-    tick(1)
-    expect(seen).toEqual([0, 1])
-  })
-
-  test('says when it stops playing, and not when it never began', () => {
-    const loop = createGestureLoop(() => clock)
-    const stopped = vi.fn()
-    loop.drive(() => {}, stopped)
-    loop.toggle()
-    loop.stop()
-    expect(stopped).not.toHaveBeenCalled()
-    loop.toggle()
-    loop.hand({ x: 0, y: 0 })
-    clock += 100
-    loop.hand({ x: 1, y: 0 })
-    loop.toggle()
-    expect(stopped).not.toHaveBeenCalled()
-    loop.hand({ x: 0, y: 0 })
-    expect(stopped).toHaveBeenCalledTimes(1)
-  })
-
   test('lets the hand take the control back from the loop', () => {
     const { loop, seen } = recorded()
     loop.hand({ x: 0.3, y: 0.3 })

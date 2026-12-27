@@ -27,15 +27,6 @@
   color: var(--fg);
   border-color: var(--border-hover);
 }
-.button kbd {
-  margin-left: 4px;
-  font: inherit;
-  color: var(--fg4);
-}
-.on kbd,
-.lit kbd {
-  color: inherit;
-}
 .withIcon {
   display: flex;
   align-items: center;
@@ -92,10 +83,6 @@
 @media (pointer: coarse) {
   .button {
     padding-inline: 5px;
-  }
-  /* A touch screen has no key to press. */
-  .button kbd {
-    display: none;
   }
   .small .button {
     padding-inline: 8px;

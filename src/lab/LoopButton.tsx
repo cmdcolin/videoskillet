@@ -4,24 +4,14 @@ import styles from './lab.module.css'
 import type { GestureLoop } from './gestureLoop'
 
 // The recorder's one button, lit while it records or plays.
-export function LoopButton({
-  loop,
-  of,
-  idle = loopLabel('idle'),
-}: {
-  loop: GestureLoop
-  of: string
-  // What it says before a move is recorded.
-  idle?: string
-}) {
+export function LoopButton({ loop, of }: { loop: GestureLoop; of: string }) {
   const state = useLoopState(loop)
-  const label = state === 'idle' ? idle : loopLabel(state)
-  const [verb, ...rest] = label.split(' ')
+  const [verb, ...rest] = loopLabel(state).split(' ')
   return (
     <button
       type="button"
       className={styles.loopButton}
-      aria-label={`${label} on the ${of}`}
+      aria-label={`${loopLabel(state)} on the ${of}`}
       aria-pressed={state !== 'idle'}
       data-state={state}
       onClick={() => loop.toggle()}

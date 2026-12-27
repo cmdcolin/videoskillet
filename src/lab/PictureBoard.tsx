@@ -11,7 +11,7 @@ import { labApi } from './labApi'
 import { keepLap, NO_LAPS } from './laps'
 import { wear } from './looks'
 import { useNotice } from './notice'
-import { playPicture } from './picturePlayer'
+import { playPicture, scanOf } from './picturePlayer'
 import { Range } from './Range'
 import { Reel } from './Reel'
 import { useReport } from './report'
@@ -27,7 +27,7 @@ import type { Drums } from './drumMachine'
 import type { Codec } from './hashParams'
 import type { PedalsApi } from './labApi'
 import type { PicturePedal } from './picturePedals'
-import type { PicturePlayer } from './picturePlayer'
+import type { PicturePlayer, PlayerEvents } from './picturePlayer'
 import type { ScopeScreen } from './Scope'
 import type { StoryProps } from './story'
 import type { Throw } from './throws'
@@ -42,7 +42,7 @@ const LOOK = {
 
 // The kit's clock, which the throws keep time by. Each row of the beat is a bar
 // of sixteenths, with the first in the highest bit.
-const BPM = 126
+const KIT = { drumBpm: 126 }
 const BEAT = {
   drumKick: 0b1000_1000_1000_1000,
   drumHat: 0b0010_0010_0010_0010,
@@ -91,20 +91,9 @@ export interface PictureBoardSpec {
   // bender's settings under those of the pedals.
   under: Settings
   loop: boolean
-  // The pedals that are on when the page opens, or else the first.
-  firstOn?: readonly string[]
-  // How fast the beat goes, for a page that has a time of its own.
-  bpm?: number
 }
 
-export const pictureBoard = ({
-  id,
-  pedals,
-  under,
-  loop,
-  firstOn = [pedals[0]!.id],
-  bpm = BPM,
-}: PictureBoardSpec) => {
+export const pictureBoard = ({ id, pedals, under, loop }: PictureBoardSpec) => {
   const named = new Map(pedals.map(pedal => [pedal.id, pedal]))
   // The pedals that are on, in the order they went on: `on=boing,comb`. A link
   // that names a pedal the page no longer has opens the others.
@@ -137,7 +126,7 @@ export const pictureBoard = ({
     loop,
     onCodec,
     padsCodec,
-    firstOn,
+    firstOn: [pedals[0]!.id],
     pedalNamed: (name: string) => {
       const pedal = named.get(name)
       if (pedal === undefined)
@@ -148,7 +137,7 @@ export const pictureBoard = ({
     },
     settings: (on: readonly string[], pads: Pads, beat: boolean): Settings => ({
       ...under,
-      drumBpm: bpm,
+      ...KIT,
       ...(beat ? BEAT : {}),
       ...Object.fromEntries(
         pedals
@@ -182,16 +171,11 @@ const throwsOn = (bender: Bender): readonly Throw[] =>
 // The number key that stomps a pedal, for as many as there are keys.
 const keyOf = (index: number) => (index < 9 ? `${index + 1}` : undefined)
 
-// What an experiment has of its own over the pedals.
-export interface Rig {
-  // Plays the picture its own way. The same function for as long as the page is
-  // up.
-  player: typeof playPicture
-  // The button that starts it again, for a player whose `take` does.
-  again?: string
-  // What a script can do with it besides.
-  verbs?: Pick<PedalsApi, 'scratch' | 'loop'>
-  // Its controls. `wake` brings the effect back when it is off.
+// A camera on the set, which plays with no picture on A.
+export interface Feedback {
+  // The same function for as long as the page is up.
+  camera: NonNullable<PlayerEvents['camera']>
+  // The camera's own controls. `wake` brings the effect back when it is off.
   controls: (wake: () => void) => ReactNode
 }
 
@@ -201,17 +185,15 @@ export function PictureBoard({
   onWhack,
   plain = false,
   drums,
-  rig,
+  feedback,
 }: StoryProps & {
   drums: Drums
   board: ReturnType<typeof pictureBoard>
-  rig?: Rig
+  feedback?: Feedback
 }) {
   const { id: story, pedals, loop, settings } = board
   const { bender } = drums
-  const player = rig?.player ?? playPicture
-  const rigVerbs = rig?.verbs
-  const again = loop ? 'Start the picture again' : rig?.again
+  const camera = feedback?.camera
   const warn = useNotice()
   const report = useReport()
   const [on, setOn] = useHashState('on', board.onCodec, board.firstOn)
@@ -219,6 +201,7 @@ export function PictureBoard({
   const [shown, setShown] = useState(() => on.at(-1) ?? pedals[0]!.id)
   const [beat, setBeat] = useState(false)
   const [loudness, setLoudness] = useState(QUIET)
+  const again = loop || camera !== undefined
   const playing = drums.playing === BENDER
   const play = () => {
     if (!playing) drums.toggleTrack(BENDER)
@@ -263,40 +246,42 @@ export function PictureBoard({
   )
 
   const scope = useRef<ScopeScreen>(null)
-  const running = useRef<PicturePlayer>(null)
+  const player = useRef<PicturePlayer>(null)
   const [laps, setLaps] = useState(NO_LAPS)
   useEffect(() => {
     if (!sounding || plain) return undefined
     const screen = scope.current
-    let trace: ReturnType<typeof createTrace> | null = null
-    const picture = player(engine, bender, {
+    const pointed = camera === undefined ? {} : { camera }
+    const { sampleRate } = engine.audioState.context()
+    const trace = createTrace(scanOf(pointed, sampleRate))
+    const picture = playPicture(engine, bender, {
       report,
       onRefused: () => warn(NOT_SHARED),
+      ...pointed,
       ...(loop
         ? { onLap: image => setLaps(now => keepLap(now, image)) }
         : {
-            onSound: (l, format) => {
-              trace ??= createTrace(format)
+            onSound: l => {
               const wave = trace(l)
               if (wave !== null) screen?.show(wave)
             },
           }),
     })
-    running.current = picture
+    player.current = picture
     return () => {
-      running.current = null
+      player.current = null
       picture.stop()
       setLaps(NO_LAPS)
       screen?.show(null)
     }
-  }, [engine, bender, sounding, plain, loop, player, report, warn])
+  }, [engine, bender, sounding, plain, loop, camera, report, warn])
 
   // Puts the picture on the tape again from the start, or as it was on a lap. A
   // camera starts again from a black set.
   const take = (image?: ImageData) => {
     play()
     setLaps(NO_LAPS)
-    running.current?.take(image)
+    player.current?.take(image)
   }
 
   // A pedal touched while the effect is off brings it back, as a write to the
@@ -385,14 +370,13 @@ export function PictureBoard({
         live.current.move(id, { x: clamp01(x), y: clamp01(y) })
       },
       strike: drum => live.current.strike(drum),
-      ...rigVerbs,
-      ...(again !== undefined ? { take: () => live.current.take() } : {}),
+      ...(again ? { take: () => live.current.take() } : {}),
     }
     labApi.pedals = verbs
     return () => {
       if (labApi.pedals === verbs) labApi.pedals = undefined
     }
-  }, [board, pedals, again, rigVerbs])
+  }, [board, pedals, again])
 
   return (
     <div className={styles.booth}>
@@ -415,17 +399,17 @@ export function PictureBoard({
           </button>
         ))}
         <ToggleButton label="Beat" pressed={beat} onChange={setBeat} />
-        {again === undefined ? null : (
+        {again ? (
           <button
             type="button"
             className={styles.playKey}
             onClick={() => take()}
           >
-            {again}
+            {loop ? 'Start the picture again' : 'Start again from black'}
           </button>
-        )}
+        ) : null}
       </div>
-      {rig?.controls(wake)}
+      {feedback?.controls(wake)}
       <div className={styles.stompboxes} role="group" aria-label="Pedals">
         {pedals.map(({ id, name, kind }, i) => (
           <button

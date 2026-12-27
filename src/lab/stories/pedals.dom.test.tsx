@@ -21,7 +21,6 @@ import { watchPicture } from '../watch'
 import { STORIES } from './index'
 import { NoinputPanel } from './noinput'
 import { PedalsPanel } from './pedals'
-import { RecordPanel } from './record'
 import { TapeloopPanel } from './tapeloop'
 
 import type { Player, Report } from '../bender/player'
@@ -38,8 +37,6 @@ const player = vi.hoisted(() => ({
   move: vi.fn(),
   put: vi.fn<(patch: Record<string, number>) => void>(),
   film: vi.fn<(length: number, fill: unknown) => void>(),
-  turn: vi.fn(),
-  hand: vi.fn<(by: number | null) => void>(),
   noFilm: vi.fn(),
   listen: vi.fn(),
   run: vi.fn(),
@@ -89,14 +86,6 @@ beforeEach(() => {
       ({
         drawImage: () => {},
         putImageData: () => {},
-        beginPath: () => {},
-        arc: () => {},
-        fill: () => {},
-        stroke: () => {},
-        save: () => {},
-        restore: () => {},
-        translate: () => {},
-        rotate: () => {},
         getImageData: (_x: number, _y: number, w: number, h: number) => {
           if (keptBack) throw new DOMException('', 'SecurityError')
           return { data: new Uint8ClampedArray(w * h * 4).fill(128) }
@@ -321,6 +310,11 @@ describe('Picture through pedals', () => {
     expect(on()).toEqual([FIRST.id, SECOND.id])
     fireEvent.keyDown(window, { key: '1' })
     expect(on()).toEqual([SECOND.id])
+    // A fader keeps the focus after a drag.
+    fireEvent.keyDown(screen.getByRole('slider', { name: 'Loudness' }), {
+      key: '1',
+    })
+    expect(on()).toEqual([FIRST.id, SECOND.id])
   })
 
   test('opens on the pedals and the pads its address names', async () => {
@@ -512,135 +506,6 @@ describe('No-input television', () => {
     expect(
       screen.getByRole('slider', { name: 'Camera pad' }).getAttribute('style'),
     ).toContain('50%')
-  })
-})
-
-describe('Picture on a record', () => {
-  const openRecord = async (hash = '') => {
-    location.hash = `#story=record${hash}`
-    const engine = fakeEngine()
-    engine.audioState.context.mockReturnValue(fakeContext())
-    render(<Lab engine={engine} Panel={RecordPanel} />)
-    await settle()
-    return engine
-  }
-  const disc = () => screen.getByRole('application')
-
-  test('turns at the speed its link has, and at another when one is picked', async () => {
-    const engine = await openRecord('&speed=back')
-    await play(engine)
-    expect(player.turn).toHaveBeenLastCalledWith(-1)
-    fireEvent.click(screen.getByRole('radio', { name: '45' }))
-    expect(player.turn).toHaveBeenLastCalledWith(expect.closeTo(1.35, 2))
-    flushParams()
-    expect(location.hash).toContain('speed=45')
-  })
-
-  test('loops by its buttons and keys, in time with the beat', async () => {
-    const engine = await openRecord('&loop=2&bounce=1')
-    await play(engine)
-    const loops = (name: string) => screen.getByRole('radio', { name })
-    const picked = (name: string) =>
-      screen.getByRole('radio', { name, checked: true })
-    picked('2 beats')
-    expect(board().drumBpm).toBeCloseTo(147.06, 1)
-    fireEvent.click(loops('Still'))
-    picked('Still')
-    fireEvent.keyDown(window, { key: 't' })
-    picked('1 beat')
-    flushParams()
-    expect(location.hash).toContain('loop=1')
-    // W swings the mallet. A fader that was just dragged still has the focus.
-    fireEvent.keyDown(window, { key: 'w' })
-    picked('1 beat')
-    const belt = screen.getByRole('slider', { name: 'Loosen the belt' })
-    fireEvent.keyDown(belt, { key: 'u' })
-    picked('All')
-    expect(loops('All').getAttribute('aria-keyshortcuts')).toBe('U')
-    fireEvent.keyDown(belt, { key: 'u' })
-    picked('No loop')
-    expect(screen.getByRole('button', { name: 'Layer' })).toHaveProperty(
-      'disabled',
-      true,
-    )
-  })
-
-  test('loops by a script, which leaves the record on', async () => {
-    const engine = await openRecord()
-    await play(engine)
-    const picked = (name: string) =>
-      screen.getByRole('radio', { name, checked: true })
-    const layered = () =>
-      screen.getByRole('button', { name: 'Layer' }).getAttribute('aria-pressed')
-    act(() => labApi.pedals!.loop!(4, { layer: true }))
-    picked('4 beats')
-    expect(layered()).toBe('true')
-    act(() => labApi.pedals!.loop!('still'))
-    picked('Still')
-    expect(layered()).toBe('true')
-    act(() => labApi.pedals!.loop!(4, { layer: false }))
-    expect(layered()).toBe('false')
-    expect(player.noFilm).not.toHaveBeenCalled()
-    act(() => labApi.pedals!.loop!(null))
-    picked('No loop')
-    expect(() => labApi.pedals!.loop!(3)).toThrow('No loop "3"')
-  })
-
-  test('is scratched by a mouse, the arrow keys and a script', async () => {
-    HTMLElement.prototype.setPointerCapture = vi.fn()
-    const engine = await openRecord()
-    await play(engine)
-    vi.spyOn(disc(), 'getBoundingClientRect').mockReturnValue(
-      new DOMRect(0, 0, 200, 200),
-    )
-    fireEvent.pointerDown(disc(), { clientX: 100, clientY: 10 })
-    expect(player.hand).toHaveBeenLastCalledWith(0)
-    // A quarter of a turn, clockwise.
-    fireEvent.pointerMove(disc(), { clientX: 190, clientY: 100 })
-    const turn = samplesIn(formatAt(48_000)) * 12
-    await waitFor(() =>
-      expect(player.hand).toHaveBeenLastCalledWith(expect.closeTo(turn / 4, 0)),
-    )
-    fireEvent.pointerUp(disc())
-    expect(player.hand).toHaveBeenLastCalledWith(null)
-
-    fireEvent.keyDown(disc(), { key: 'ArrowLeft' })
-    await waitFor(() =>
-      expect(player.hand).toHaveBeenCalledWith(expect.closeTo(-turn / 12, 0)),
-    )
-    await waitFor(() => expect(player.hand).toHaveBeenLastCalledWith(null))
-
-    // A scratch that is looped goes on by itself, until a hand is on again.
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Loop a scratch on the record' }),
-    )
-    fireEvent.pointerDown(disc(), { clientX: 100, clientY: 10 })
-    fireEvent.pointerMove(disc(), { clientX: 190, clientY: 100 })
-    // Playback looks once a frame, so the hand stays on for several.
-    await new Promise(done => setTimeout(done, 120))
-    fireEvent.pointerUp(disc())
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Stop recording on the record' }),
-    )
-    player.hand.mockClear()
-    await waitFor(() => expect(player.hand).toHaveBeenLastCalledWith(null))
-    await waitFor(
-      () =>
-        expect(
-          player.hand.mock.calls.filter(([by]) => by === null).length,
-        ).toBeGreaterThan(1),
-      { timeout: 3000 },
-    )
-    fireEvent.pointerDown(disc(), { clientX: 100, clientY: 10 })
-    screen.getByRole('button', { name: 'Loop a scratch on the record' })
-    fireEvent.pointerUp(disc())
-    expect(player.hand).toHaveBeenLastCalledWith(null)
-
-    act(() => labApi.pedals!.scratch!(0))
-    act(() => labApi.pedals!.scratch!(0.5))
-    await waitFor(() =>
-      expect(player.hand).toHaveBeenLastCalledWith(expect.closeTo(turn / 2, 0)),
-    )
   })
 })
 

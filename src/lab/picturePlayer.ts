@@ -11,7 +11,7 @@
 // Or nothing goes in. A camera points at the set, and what it sees is the next
 // frame of the sound.
 
-import { createReader } from './pictureReader'
+import { coverFit43 } from '../core/gpu/sources'
 import {
   createReceiver,
   fedAt,
@@ -21,7 +21,7 @@ import {
   writeSound,
 } from './soundPicture'
 import { show } from './useLabEngine'
-import { pictureOnSet } from './watch'
+import { drawable, pictureOnSet, ready } from './watch'
 
 import type { Engine } from '../core/gpu/pipeline'
 import type { Bender } from './bender'
@@ -37,13 +37,44 @@ const SEND_EVERY_MS = 30
 // the top of the first frame.
 const SOUND = 0.02
 
+const sizeOf = (picture: Picture): [wide: number, high: number] =>
+  picture.kind === 'image'
+    ? [picture.bitmap.width, picture.bitmap.height]
+    : [picture.el.videoWidth, picture.el.videoHeight]
+
+// Reads a picture at the size the sound has room for, cropped to 4:3, or gives
+// null for one whose pixels the browser keeps from the page.
+const createEye = ({ wide, high }: Format) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = wide
+  canvas.height = high
+  const g = canvas.getContext('2d', { willReadFrequently: true })
+  // A see-through picture would otherwise lie over the frame before it.
+  if (g !== null) g.globalCompositeOperation = 'copy'
+  return (picture: Picture) => {
+    if (g === null) return null
+    try {
+      g.drawImage(
+        drawable(picture),
+        ...coverFit43(...sizeOf(picture)),
+        0,
+        0,
+        wide,
+        high,
+      )
+      return g.getImageData(0, 0, wide, high).data
+    } catch {
+      return null
+    }
+  }
+}
+
 export interface PlayerEvents {
   report: Report
   // The browser keeps the pixels of the picture on A from the page.
   onRefused: () => void
-  // The left side of the sound as the room hears it, a piece at a time, and how
-  // it is laid out.
-  onSound?: (l: Float32Array, format: Format) => void
+  // The left side of the sound as the room hears it, a piece at a time.
+  onSound?: (l: Float32Array) => void
   // Puts one frame on a tape loop, and hears of each lap with what the set
   // shows as it ends.
   onLap?: (image: ImageData) => void
@@ -58,6 +89,15 @@ export type Camera = (
   set: Uint8Array,
   picture: () => Uint8ClampedArray | null,
 ) => Uint8ClampedArray
+
+// How each way of playing scans the picture.
+export const scanOf = (
+  { onLap, camera }: Pick<PlayerEvents, 'onLap' | 'camera'>,
+  sampleRate: number,
+) =>
+  (camera !== undefined ? fedAt : onLap !== undefined ? stillAt : formatAt)(
+    sampleRate,
+  )
 
 export interface PicturePlayer {
   // Puts a new frame on the loop: the picture on A as it stands, or one that
@@ -76,17 +116,16 @@ export function playPicture(
   const { report, onRefused, onSound, onLap } = events
   const audio = engine.audioState
   const looping = onLap !== undefined
-  const scan =
-    events.camera !== undefined ? fedAt : looping ? stillAt : formatAt
-  const format = scan(audio.context().sampleRate)
+  const format = scanOf(events, audio.context().sampleRate)
   const { wide, high } = format
   const frame = samplesIn(format)
   const camera = events.camera?.(format)
   let receiver = createReceiver(format)
-  const reader = createReader(format, onRefused)
+  let eye = createEye(format)
   let playing: Picture | null = null
   // Whether the camera is running.
   let fed = false
+  let refused: Picture | null = null
   let time = -1
   let sentAt = -Infinity
   // Whether the sound has reached the set, which it takes over then.
@@ -116,6 +155,30 @@ export function playPicture(
     feed(rgba)
   }
 
+  // The picture on A, or null for one that is not there yet or that the browser
+  // keeps from the page.
+  const read = (picture: Picture) => {
+    const rgba = eye(picture)
+    if (rgba !== null) return rgba
+    refused = picture
+    // A canvas that has held such a picture never gives its pixels up again.
+    eye = createEye(format)
+    onRefused()
+    return null
+  }
+
+  const readable = () => {
+    const picture = pictureOnSet()
+    return picture === null || picture === refused || !ready(picture)
+      ? null
+      : picture
+  }
+
+  const pictureNow = () => {
+    const picture = readable()
+    return picture === null ? null : read(picture)
+  }
+
   const startCamera = () => {
     if (fed) return
     fed = true
@@ -123,9 +186,9 @@ export function playPicture(
   }
 
   const send = () => {
-    const picture = reader.onA()
+    const picture = readable()
     if (picture === null || !isNew(picture)) return
-    const rgba = reader.read(picture)
+    const rgba = read(picture)
     if (rgba === null) {
       playing = null
       bender.noFilm()
@@ -149,12 +212,12 @@ export function playPicture(
     if (from < 0) return
     drawing = true
     receiver.take(l.subarray(from), r.subarray(from))
-    onSound?.(l.subarray(from), format)
+    onSound?.(l.subarray(from))
     heard += l.length - from
     if (heard >= frame) {
       heard -= frame
       onLap?.(new ImageData(new Uint8ClampedArray(receiver.rgba), wide, high))
-      if (camera !== undefined) feed(camera(receiver.rgba, reader.now))
+      if (camera !== undefined) feed(camera(receiver.rgba, pictureNow))
     }
   })
 

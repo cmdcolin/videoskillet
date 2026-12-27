@@ -34,34 +34,16 @@ const at = (path: readonly Sample[], t: number): HandAt => {
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }
 }
 
-const lastAt = (path: readonly Sample[], t: number): HandAt =>
-  path.findLast(sample => sample.t <= t)!
-
 const still = () => {}
-
-export interface LoopTiming {
-  // Keeps each point until the next one, with no glide between the two, so a
-  // hand that stays still in the middle of a move stays still in the loop.
-  stepped?: boolean
-  // Makes a lap longer than the move, for one that has to keep time with
-  // something. Laps count from when the move began, so it comes round in the
-  // time it was played in.
-  lapOf?: (ms: number) => number
-}
 
 // A control-voltage recorder: arm it, move the control by hand, and it plays
 // the move back on a loop until the hand takes the control again.
-export function createGestureLoop(
-  now: () => number = () => performance.now(),
-  { stepped = false, lapOf }: LoopTiming = {},
-) {
-  const pointAt = stepped ? lastAt : at
+export function createGestureLoop(now: () => number = () => performance.now()) {
   let state: LoopState = 'idle'
   let path: Sample[] = []
   let started = 0
   let frame = 0
   let move: (to: HandAt) => void = still
-  let rest: () => void = still
   const listeners = new Set<() => void>()
 
   const set = (next: LoopState) => {
@@ -72,21 +54,14 @@ export function createGestureLoop(
   const halt = () => {
     cancelAnimationFrame(frame)
     frame = 0
-    if (state === 'playing') rest()
   }
 
   const play = () => {
-    const moved = path.at(-1)!.t + SEAM_MS
-    const lap = lapOf?.(moved) ?? moved
-    // A loop that keeps time waits for its next lap to come round.
-    started =
-      lapOf === undefined
-        ? now()
-        : started + Math.ceil((now() - started) / lap) * lap
+    const lap = path.at(-1)!.t + SEAM_MS
+    started = now()
     set('playing')
     const step = () => {
-      const t = now() - started
-      if (t >= 0) move(pointAt(path, t % lap))
+      move(at(path, (now() - started) % lap))
       frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
@@ -107,10 +82,9 @@ export function createGestureLoop(
         listeners.delete(listener)
       }
     },
-    // Where playback sends the control, and what it calls as it stops.
-    drive: (to: (at: HandAt) => void, stopped: () => void = still) => {
+    // Where playback sends the control.
+    drive: (to: (at: HandAt) => void) => {
       move = to
-      rest = stopped
     },
     // The button: arm, then stop recording and play, then stop playing.
     toggle: () => {
@@ -153,20 +127,12 @@ export function useLoopState(loop: GestureLoop) {
   )
 }
 
-// One recorder for the life of the component, playing into `onMove`. `onStop`
-// hears playback stop, before the hand that stopped it moves the control.
-export function useGestureLoop(
-  onMove: (at: HandAt) => void,
-  { onStop = still, ...timing }: LoopTiming & { onStop?: () => void } = {},
-) {
-  const [loop] = useState(() => createGestureLoop(undefined, timing))
+// One recorder for the life of the component, playing into `onMove`.
+export function useGestureLoop(onMove: (at: HandAt) => void) {
+  const [loop] = useState(() => createGestureLoop())
   const moved = useEffectEvent(onMove)
-  const stopped = useEffectEvent(onStop)
   useEffect(() => {
-    loop.drive(
-      to => moved(to),
-      () => stopped(),
-    )
+    loop.drive(to => moved(to))
     return () => loop.stop()
   }, [loop])
   return loop
