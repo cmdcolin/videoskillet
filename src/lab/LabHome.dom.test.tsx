@@ -14,11 +14,12 @@ import { STORIES } from './stories'
 
 import { existsSync } from 'node:fs'
 
-const GALLERY = [
+const LOOKS = [
   { name: 'Spicey', still: '/demos/spicey.webp', href: '/app/#preset=spicey' },
   { name: 'Skater in static', still: '/demos/skater.webp', href: '/app/#x' },
 ]
-const home = () => render(<LabHome gallery={GALLERY} />)
+const home = (opensIn: 'app' | 'camera' = 'app') =>
+  render(<LabHome gallery={{ opensIn, looks: LOOKS }} />)
 
 beforeEach(() => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
@@ -46,17 +47,41 @@ test.each(STACKS)('has a picture for $name', ({ still }) => {
   expect(existsSync(`public/${still}`)).toBe(true)
 })
 
-test('shows each look in the gallery once, after the lab’s own', () => {
+const namesIn = (list: string) =>
+  within(screen.getByRole('list', { name: list }))
+    .getAllByRole('link')
+    .map(a => a.textContent)
+
+test('shows each look in the gallery once, apart from the lab’s own', () => {
   home()
-  const wall = within(screen.getByRole('list', { name: 'Presets' }))
-  expect(wall.getAllByRole('link').map(a => a.textContent)).toEqual([
-    'Eaten tape',
-    'Skater in static',
-    'Spicey',
-  ])
+  expect(namesIn('Lab presets')).toEqual(['Eaten tape', 'Skater in static'])
+  expect(namesIn('Gallery presets')).toEqual(['Spicey'])
   expect(
     screen.getByRole('link', { name: 'Spicey' }).getAttribute('href'),
   ).toBe('/app/#preset=spicey')
+})
+
+test.each(['app', 'camera'] as const)(
+  'says the gallery’s looks open in the %s',
+  opensIn => {
+    home(opensIn)
+    expect(
+      screen.getByRole('heading', {
+        name: new RegExp(`open in the ${opensIn}$`),
+      }),
+    ).toBeDefined()
+  },
+)
+
+test('goes down to the single circuits and leaves the address alone', () => {
+  const scrolled = vi.fn()
+  Element.prototype.scrollIntoView = scrolled
+  home()
+  fireEvent.click(screen.getByRole('button', { name: 'One circuit at a time' }))
+  expect(scrolled).toHaveBeenCalledOnce()
+  expect(document.activeElement?.textContent).toBe('One circuit at a time')
+  expect(document.activeElement?.tagName).toBe('H2')
+  expect(location.hash).toBe('')
 })
 
 test('opens a preset of the lab’s on the page with its joysticks', () => {

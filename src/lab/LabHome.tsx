@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { publicUrl } from '../publicUrl'
 import { forgetStories } from './hashParams'
@@ -15,6 +15,12 @@ export interface Look {
   name: string
   still: string
   href: string
+}
+
+export interface Gallery {
+  // Where a look opens: the app, or the camera on a phone.
+  opensIn: 'app' | 'camera'
+  looks: readonly Look[]
 }
 
 // A tile opens on the look in its picture, so nothing the reader set up in an
@@ -61,9 +67,10 @@ function Picture({ still, name }: { still: string; name: string }) {
   )
 }
 
-export function LabHome({ gallery }: { gallery: readonly Look[] }) {
+export function LabHome({ gallery }: { gallery: Gallery }) {
   // One that is also a preset of the lab's is listed once, as the lab's.
-  const looks = gallery.filter(l => !STACKS.some(s => s.name === l.name))
+  const looks = gallery.looks.filter(l => !STACKS.some(s => s.name === l.name))
+  const singles = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     document.title = 'videoskillet lab'
     labApi.stories = () => [
@@ -80,15 +87,29 @@ export function LabHome({ gallery }: { gallery: readonly Look[] }) {
     <main id="experiment" className={styles.home} tabIndex={-1}>
       <header className={styles.head}>
         <h1>Pick a way to wreck the picture</h1>
-        <button
-          type="button"
-          className={styles.surprise}
-          onClick={() => open(anyStackHash())}
-        >
-          Surprise me
-        </button>
+        <div className={styles.ways}>
+          {/* A link would put its #name in the address, where the lab keeps the
+              experiment. */}
+          <button
+            type="button"
+            className={styles.toSingles}
+            onClick={() => {
+              singles.current?.scrollIntoView()
+              singles.current?.focus({ preventScroll: true })
+            }}
+          >
+            One circuit at a time
+          </button>
+          <button
+            type="button"
+            className={styles.surprise}
+            onClick={() => open(anyStackHash())}
+          >
+            Surprise me
+          </button>
+        </div>
       </header>
-      <ul className={styles.wall} aria-label="Presets">
+      <ul className={styles.own} aria-label="Lab presets">
         {STACKS.map(stack => (
           <li key={stack.slug}>
             <Opens hash={stackHash(stack)} className={styles.tile}>
@@ -96,6 +117,11 @@ export function LabHome({ gallery }: { gallery: readonly Look[] }) {
             </Opens>
           </li>
         ))}
+      </ul>
+      <h2 className={styles.elsewhere}>
+        More presets, which open in the {gallery.opensIn}
+      </h2>
+      <ul className={styles.wall} aria-label="Gallery presets">
         {looks.map(({ name, still, href }) => (
           <li key={name}>
             <a href={href} className={styles.tile}>
@@ -105,7 +131,9 @@ export function LabHome({ gallery }: { gallery: readonly Look[] }) {
         ))}
       </ul>
       <section className={styles.singles}>
-        <h2>One circuit at a time</h2>
+        <h2 ref={singles} tabIndex={-1}>
+          One circuit at a time
+        </h2>
         <ul>
           {SINGLES.map(single => (
             <li key={single.id}>

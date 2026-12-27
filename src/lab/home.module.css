@@ -42,6 +42,47 @@
   filter: brightness(1.12);
 }
 
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.toSingles {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg);
+  font: 600 var(--fs-lg) var(--font);
+  cursor: pointer;
+}
+
+.toSingles:hover {
+  border-color: var(--accent);
+}
+
+/* The lab's own presets, large and cut wide so the gallery starts on the first
+   screen. */
+.own {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own .tile {
+  aspect-ratio: 5 / 3;
+}
+
+.elsewhere {
+  margin: var(--space-2xl) 0 var(--space-lg);
+  font-size: var(--fs-xl);
+}
+
 .wall {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -49,12 +90,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-/* The first picture takes four places, which fills the last row at four
-   columns, at three and at two. */
-.wall li:first-child {
-  grid-area: span 2 / span 2;
 }
 
 .tile {
@@ -104,7 +139,12 @@
   border-top: 1px solid var(--border-faint);
 }
 
+.singles h2:focus {
+  outline: none;
+}
+
 .singles h2 {
+  scroll-margin-top: var(--space-lg);
   margin: 0 0 var(--space-lg);
   font-size: var(--fs-xl);
 }
@@ -165,8 +205,22 @@
     margin-bottom: var(--space-lg);
   }
 
-  .surprise {
+  .ways {
     width: 100%;
+  }
+
+  .ways button {
+    flex: 1;
+    padding-inline: var(--space-sm);
+    font-size: var(--fs-md);
+  }
+
+  .own {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .elsewhere {
+    margin-top: var(--space-lg);
   }
 
   .wall {

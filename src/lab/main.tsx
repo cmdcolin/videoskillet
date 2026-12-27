@@ -4,7 +4,7 @@ import '../theme.css'
 import { atHome } from './hashParams'
 import { LabHome } from './LabHome'
 
-import type { Look } from './LabHome'
+import type { Gallery } from './LabHome'
 
 document.body.style.margin = '0'
 
@@ -13,7 +13,7 @@ document.body.style.margin = '0'
 const page = import('./LabPage')
 const LabPage = lazy(() => page.then(m => ({ default: m.LabPage })))
 
-export default function Lab({ gallery }: { gallery: readonly Look[] }) {
+export default function Lab({ gallery }: { gallery: Gallery }) {
   const [home, setHome] = useState(atHome)
   useEffect(() => {
     const follow = () => setHome(atHome())
