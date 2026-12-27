@@ -779,6 +779,62 @@ describe('turning the effect off', () => {
     expect(plain()).toBe(true)
   })
 
+  describe('while a cycle writes the board', () => {
+    const pad = () => screen.getByRole('slider', { name: 'Echo joystick' })
+    // One frame of the cycle.
+    const cycled = () =>
+      act(() => lab.engine?.applyControls({ cfbLines: Math.random() }))
+    const touch = { pointerType: 'touch', button: 0, pointerId: 1 }
+    let now = 0
+
+    beforeEach(() => {
+      HTMLElement.prototype.setPointerCapture = () => {}
+      location.hash = '#story=feedback'
+      render(<LabPage />)
+      now = performance.now()
+      vi.spyOn(performance, 'now').mockImplementation(() => now)
+      press('Turn effect off')
+    })
+
+    test('stays through a press on the bare panel, and a Tab into it', () => {
+      const bare = screen.getByText('Mixer loop').closest('div')!
+      fireEvent.pointerDown(bare, { button: 0 })
+      cycled()
+      fireEvent.pointerUp(bare)
+      fireEvent.click(bare)
+      cycled()
+      fireEvent.keyDown(pad(), { key: 'Tab' })
+      cycled()
+      expect(plain()).toBe(true)
+    })
+
+    test('stays through a swipe that starts on a joystick', () => {
+      fireEvent.pointerDown(pad(), touch)
+      cycled()
+      now += 90
+      cycled()
+      fireEvent.pointerCancel(pad(), touch)
+      cycled()
+      expect(plain()).toBe(true)
+    })
+
+    test('ends when a finger rests on a joystick, or taps it', () => {
+      fireEvent.pointerDown(pad(), touch)
+      now += 200
+      cycled()
+      expect(plain()).toBe(false)
+      fireEvent.pointerUp(pad(), touch)
+      now += 1000
+      press('Turn effect off')
+      fireEvent.pointerDown(pad(), touch)
+      cycled()
+      expect(plain()).toBe(true)
+      now += 60
+      fireEvent.pointerUp(pad(), touch)
+      expect(plain()).toBe(false)
+    })
+  })
+
   test('ends with the experiment, and with Start over', () => {
     location.hash = '#story=feedback'
     render(<LabPage />)
