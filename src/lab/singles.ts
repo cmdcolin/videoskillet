@@ -30,22 +30,10 @@ export const SINGLES: readonly Single[] = [
     open: 'show=fashion&clip=1',
   },
   {
-    id: 'tapeloop',
-    name: 'Portrait on a tape loop',
-    line: 'Record a picture over itself until the pedals have eaten it.',
-    open: '',
-  },
-  {
     id: 'enhancer',
     name: 'Circuit-bent enhancer',
     line: 'Bend a circuit until every outline rings in rainbows.',
     open: 'show=fashion&clip=1',
-  },
-  {
-    id: 'tapeloop',
-    name: 'Portrait on a tape loop',
-    line: 'Record a picture over itself until the pedals have eaten it.',
-    open: '',
   },
   {
     id: 'chromakey',
@@ -89,12 +77,6 @@ export const SINGLES: readonly Single[] = [
     open: 'show=fashion&clip=1',
   },
   {
-    id: 'tapeloop',
-    name: 'Portrait on a tape loop',
-    line: 'Record a picture over itself until the pedals have eaten it.',
-    open: '',
-  },
-  {
     id: 'torn',
     name: 'Torn picture',
     line: 'Shred the picture along its own outlines.',
@@ -119,12 +101,6 @@ export const SINGLES: readonly Single[] = [
     open: 'show=fashion&clip=1',
   },
   {
-    id: 'tapeloop',
-    name: 'Portrait on a tape loop',
-    line: 'Record a picture over itself until the pedals have eaten it.',
-    open: '',
-  },
-  {
     id: 'pirate',
     name: 'Pirate on your channel',
     line: 'Fight off a pirate station with the rabbit ears.',
@@ -141,12 +117,6 @@ export const SINGLES: readonly Single[] = [
     name: 'Cable scrambler',
     line: 'Tune in a pay channel without the box.',
     open: 'show=fashion&clip=1',
-  },
-  {
-    id: 'tapeloop',
-    name: 'Portrait on a tape loop',
-    line: 'Record a picture over itself until the pedals have eaten it.',
-    open: '',
   },
   {
     id: 'slantroll',
