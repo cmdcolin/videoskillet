@@ -89,11 +89,19 @@ test.each(published)('%s: %s', (_page, query) => {
     expect(packControls(look)).toBe(packed)
   }
 
-  // A demo is a look, not one knob. The floor sits well under the narrowest
-  // published demo (Puppeteer moves ten) because a demo is allowed to be a
-  // single group of the panel; it is here to catch an empty or gutted link, not
-  // to police how large a demo has to be.
-  expect(Object.keys(look).length).toBeGreaterThan(6)
+  // A name the loader does not know is dropped without a word, so a control
+  // spelled wrong in `set=` would leave the look short of it.
+  const named = (new URLSearchParams(query).get('set') ?? '')
+    .split(',')
+    .filter(part => part !== '')
+    .map(part => part.split(':')[0])
+  expect(Object.keys(look)).toEqual(expect.arrayContaining(named))
+
+  // A demo is a look, not one knob. The floor sits under the narrowest
+  // published demo (Pearl moves six) because a demo is allowed to be a single
+  // group of the panel; it is here to catch an empty or gutted link, not to
+  // police how large a demo has to be.
+  expect(Object.keys(look).length).toBeGreaterThan(4)
 
   for (const [key, v] of Object.entries(look)) {
     const def = SLIDER_BY_KEY.get(key as ControlKey)

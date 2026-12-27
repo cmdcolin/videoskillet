@@ -100,6 +100,7 @@ for (const [where, raw] of documents) {
     if (clip) use(fileName(clip.credit.href), where)
     if (NEBULA_FILE.startsWith(`${file}.`)) use(NEBULA_CREDIT, where)
   }
+  if (text.includes(`/lab/${PORTRAIT_FILE}`)) use(PORTRAIT_CREDIT, where)
   for (const [, hosted] of text.matchAll(
     /videoskillet\/sources\/([\w.-]+\.\w+)/g,
   )) {
