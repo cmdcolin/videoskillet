@@ -16,7 +16,7 @@ import { appUp } from './until.mjs'
 // against a worktree's server on another port.
 //
 // Usage: node scripts/demoreel.mjs [--base=URL] [--out=DIR] [--browser=chrome|firefox]
-//        [--keep] [--no-upload] [--stills] [name...]
+//        [--keep] [--no-upload] [--stills] [file...]
 //   (needs dev server + a browser, ffmpeg and cwebp on PATH). Writes
 //   <slug>.mp4, and <slug>.webp for a demo that has no still yet. Name demos to
 //   record a subset, which is the usual run: one new look, not the reel.
@@ -384,6 +384,22 @@ for (const bin of upload && !stills
   ? ['ffmpeg', 'cwebp', 'aws']
   : ['ffmpeg', 'cwebp']) {
   execFileSync('sh', ['-c', `command -v ${bin}`], { stdio: 'ignore' })
+}
+
+const unknown = only.filter(name => !demos.some(d => d.file === name))
+if (unknown.length > 0) {
+  console.error(
+    `no demo called ${unknown.join(', ')}. Name one by its file: ${demos.map(d => d.file).join(' ')}`,
+  )
+  process.exit(1)
+}
+
+// Puppeteer closes its browser on a signal and leaves the process running, so
+// the retry below would open another one.
+for (const signal of ['SIGINT', 'SIGTERM']) {
+  process.once(signal, () => {
+    process.exit(1)
+  })
 }
 
 const wanted = demos.filter(d => !only.length || only.includes(d.file))
