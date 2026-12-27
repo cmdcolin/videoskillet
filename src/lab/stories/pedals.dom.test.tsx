@@ -39,7 +39,7 @@ const player = vi.hoisted(() => ({
   put: vi.fn<(patch: Record<string, number>) => void>(),
   film: vi.fn<(length: number, fill: unknown) => void>(),
   turn: vi.fn(),
-  hand: vi.fn(),
+  hand: vi.fn<(by: number | null) => void>(),
   noFilm: vi.fn(),
   listen: vi.fn(),
   run: vi.fn(),
@@ -536,6 +536,30 @@ describe('Picture on a record', () => {
     expect(location.hash).toContain('speed=45')
   })
 
+  test('loops by its buttons and keys, in time with the beat', async () => {
+    const engine = await openRecord('&loop=2&bounce=1')
+    await play(engine)
+    const loops = (name: string) => screen.getByRole('radio', { name })
+    const checked = () =>
+      screen
+        .getAllByRole('radio', { checked: true })
+        .map(radio => radio.textContent)
+    expect(checked()).toContain('2 beats')
+    expect(board().drumBpm).toBeCloseTo(147.06, 1)
+    fireEvent.click(loops('Still'))
+    expect(checked()).toContain('Still')
+    fireEvent.keyDown(window, { key: 't' })
+    expect(checked()).toContain('1 beat')
+    flushParams()
+    expect(location.hash).toContain('loop=1')
+    fireEvent.keyDown(window, { key: 't' })
+    expect(checked()).toContain('No loop')
+    expect(screen.getByRole('button', { name: 'Layer' })).toHaveProperty(
+      'disabled',
+      true,
+    )
+  })
+
   test('is scratched by a mouse, the arrow keys and a script', async () => {
     HTMLElement.prototype.setPointerCapture = vi.fn()
     const engine = await openRecord()
@@ -559,6 +583,30 @@ describe('Picture on a record', () => {
       expect(player.hand).toHaveBeenCalledWith(expect.closeTo(-turn / 12, 0)),
     )
     await waitFor(() => expect(player.hand).toHaveBeenLastCalledWith(null))
+
+    // A scratch that is looped goes on by itself, until a hand is on again.
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Loop a scratch on the record' }),
+    )
+    fireEvent.pointerDown(disc(), { clientX: 100, clientY: 10 })
+    fireEvent.pointerMove(disc(), { clientX: 190, clientY: 100 })
+    fireEvent.pointerUp(disc())
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Stop recording on the record' }),
+    )
+    player.hand.mockClear()
+    await waitFor(() => expect(player.hand).toHaveBeenLastCalledWith(null))
+    await waitFor(
+      () =>
+        expect(
+          player.hand.mock.calls.filter(([by]) => by === null).length,
+        ).toBeGreaterThan(1),
+      { timeout: 3000 },
+    )
+    fireEvent.pointerDown(disc(), { clientX: 100, clientY: 10 })
+    screen.getByRole('button', { name: 'Loop a scratch on the record' })
+    fireEvent.pointerUp(disc())
+    expect(player.hand).toHaveBeenLastCalledWith(null)
 
     act(() => labApi.pedals!.scratch!(0))
     act(() => labApi.pedals!.scratch!(0.5))

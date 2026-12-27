@@ -37,8 +37,12 @@ const at = (path: readonly Sample[], t: number): HandAt => {
 const still = () => {}
 
 // A control-voltage recorder: arm it, move the control by hand, and it plays
-// the move back on a loop until the hand takes the control again.
-export function createGestureLoop(now: () => number = () => performance.now()) {
+// the move back on a loop until the hand takes the control again. `lapOf` makes a
+// lap longer than the move, for one that has to keep time with something.
+export function createGestureLoop(
+  now: () => number = () => performance.now(),
+  lapOf: (ms: number) => number = ms => ms,
+) {
   let state: LoopState = 'idle'
   let path: Sample[] = []
   let started = 0
@@ -57,7 +61,7 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
   }
 
   const play = () => {
-    const lap = path.at(-1)!.t + SEAM_MS
+    const lap = lapOf(path.at(-1)!.t + SEAM_MS)
     started = now()
     set('playing')
     const step = () => {
@@ -128,8 +132,11 @@ export function useLoopState(loop: GestureLoop) {
 }
 
 // One recorder for the life of the component, playing into `onMove`.
-export function useGestureLoop(onMove: (at: HandAt) => void) {
-  const [loop] = useState(() => createGestureLoop())
+export function useGestureLoop(
+  onMove: (at: HandAt) => void,
+  lapOf?: (ms: number) => number,
+) {
+  const [loop] = useState(() => createGestureLoop(undefined, lapOf))
   const moved = useEffectEvent(onMove)
   useEffect(() => {
     loop.drive(to => moved(to))

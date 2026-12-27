@@ -52,6 +52,23 @@ describe('the move recorder', () => {
     expect(seen.at(-1)?.x).toBeCloseTo(0.2)
   })
 
+  test('holds its last point to the end of a lap that is longer', () => {
+    const loop = createGestureLoop(
+      () => clock,
+      ms => Math.ceil(ms / 400) * 400,
+    )
+    const seen: number[] = []
+    loop.drive(({ x }) => seen.push(x))
+    loop.toggle()
+    loop.hand({ x: 0, y: 0 })
+    clock += 100
+    loop.hand({ x: 1, y: 0 })
+    loop.toggle()
+    tick(350)
+    tick(100)
+    expect(seen).toEqual([1, expect.closeTo(0.5)])
+  })
+
   test('lets the hand take the control back from the loop', () => {
     const { loop, seen } = recorded()
     loop.hand({ x: 0.3, y: 0.3 })

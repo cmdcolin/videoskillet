@@ -79,7 +79,7 @@ export const SINGLES: readonly Single[] = [
   {
     id: 'record',
     name: 'Picture on a record',
-    line: 'Cut the clip to a record as sound, then grab it and scratch.',
+    line: 'Cut the clip to a record as sound, then loop it, layer it and scratch it.',
     open: 'show=fashion&clip=1',
   },
   {

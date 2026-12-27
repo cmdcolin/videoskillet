@@ -172,7 +172,11 @@ board's verbs under the same names, such as `videoskillet_find` and
   vfLab.pedals.scratch(0)
   vfLab.pedals.scratch(-0.3)
   vfLab.pedals.scratch(null)
+  vfLab.apply('#loop=2&bounce=1&layer=1')
   ```
+
+  `loop` keeps the last `4`, `2` or `1` beats of the clip going round, `all` of
+  the record, or a `still`. `layer=1` lays the clip over the loop on every pass.
 
   The pin matrix also plays from a MIDI controller after you press **Connect
   MIDI**. Pads from C2 toggle the pins, a source at a time and then the next

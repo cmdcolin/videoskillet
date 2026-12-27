@@ -1,7 +1,9 @@
-import { useEffect, useImperativeHandle, useRef } from 'react'
+import { useEffect, useEffectEvent, useImperativeHandle, useRef } from 'react'
 
+import { useGestureLoop, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
-import { FRAMES, PER_TURN } from './recordPlayer'
+import { LoopButton } from './LoopButton'
+import { BPM, FRAMES, PER_TURN } from './recordPlayer'
 
 import type { KeyboardEvent, PointerEvent, Ref } from 'react'
 
@@ -71,6 +73,10 @@ const angleOf = (e: PointerEvent<HTMLElement>) => {
   )
 }
 
+// A scratch that repeats does so on the beat.
+const BEAT_MS = 60_000 / BPM
+const toBeats = (ms: number) => Math.ceil(ms / BEAT_MS) * BEAT_MS
+
 // The record. `onHand` hears how many turns a hand has dragged it since it went
 // on, and null when it lets go.
 export function Platter({
@@ -83,9 +89,12 @@ export function Platter({
   const face = useRef<HTMLCanvasElement>(null)
   const arm = useRef<SVGGElement>(null)
   const stamp = useRef<HTMLCanvasElement | null>(null)
-  // Where the record is shown, and where a hand has it.
+  // Where the record is shown, and where it was when a hand went on.
   const shown = useRef(0)
-  const hand = useRef<{ at: number; from: number; by: number } | null>(null)
+  const hand = useRef<{ from: number } | null>(null)
+  // Where the pointer was last, and how far the hand has dragged the record.
+  const pointer = useRef<number | null>(null)
+  const dragged = useRef(0)
   const nudge = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => {
@@ -132,59 +141,90 @@ export function Platter({
     [],
   )
 
+  // Puts the record `by` turns from where a hand went on, or lets go of it.
+  const hold = (by: number | null) => {
+    if (by === null) {
+      if (hand.current === null) return
+      hand.current = null
+    } else {
+      hand.current ??= { from: shown.current }
+      lay(hand.current.from + by)
+    }
+    onHand(by)
+  }
+  // A recorded scratch has the turns across and whether the hand is on up. A
+  // moment between two samples of a hand that is on has it on in full, and any
+  // other moment has it off.
+  const loop = useGestureLoop(({ x, y }) => hold(y === 1 ? x : null), toBeats)
+  // A loop stopped in the middle of a scratch has left its hand on.
+  const state = useLoopState(loop)
+  const stopped = useEffectEvent(() => {
+    if (pointer.current === null) hold(null)
+  })
+  useEffect(() => {
+    if (state === 'idle') stopped()
+  }, [state])
+  const byHand = (by: number | null) => {
+    if (by === null) {
+      if (hand.current !== null) loop.hand({ x: dragged.current, y: 0 })
+    } else {
+      dragged.current = by
+      loop.hand({ x: by, y: 1 })
+    }
+    hold(by)
+  }
+
   const grab = (e: PointerEvent<HTMLElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId)
-    hand.current = { at: angleOf(e), from: shown.current, by: 0 }
-    onHand(0)
+    pointer.current = angleOf(e)
+    byHand(0)
   }
   const drag = (e: PointerEvent<HTMLElement>) => {
-    const held = hand.current
-    if (held === null) return
+    if (pointer.current === null) return
     const at = angleOf(e)
-    const step = at - held.at
-    held.by += step - Math.round(step)
-    held.at = at
-    lay(held.from + held.by)
-    onHand(held.by)
+    const step = at - pointer.current
+    pointer.current = at
+    byHand(dragged.current + step - Math.round(step))
   }
   const letGo = () => {
-    if (hand.current === null) return
-    hand.current = null
-    onHand(null)
+    pointer.current = null
+    byHand(null)
   }
   const onKey = (e: KeyboardEvent) => {
     const way = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
     if (way === undefined) return
     e.preventDefault()
     clearTimeout(nudge.current)
-    hand.current ??= { at: 0, from: shown.current, by: 0 }
-    hand.current.by += way * NUDGE
-    lay(hand.current.from + hand.current.by)
-    onHand(hand.current.by)
+    byHand((hand.current === null ? 0 : dragged.current) + way * NUDGE)
     nudge.current = setTimeout(letGo, NUDGE_MS)
   }
 
   return (
-    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys scratch it as a drag does
-    <div
-      className={styles.platter}
-      role="application"
-      aria-label="Record. Drag it round, or press the left and right arrows, to scratch it."
-      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- see above
-      tabIndex={0}
-      onPointerDown={grab}
-      onPointerMove={drag}
-      onPointerUp={letGo}
-      onPointerCancel={letGo}
-      onKeyDown={onKey}
-    >
-      <canvas width={SIZE} height={SIZE} ref={face} />
-      <svg viewBox="0 0 100 100" aria-hidden="true">
-        <g ref={arm} transform={`translate(0 ${50 - RINGS[0]!.out * 50})`}>
-          <path className={styles.needle} d="M104 -4 L78 -4 L50 9" />
-          <circle className={styles.needleHead} cx="50" cy="9" r="1.8" />
-        </g>
-      </svg>
-    </div>
+    <>
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- the arrow keys scratch it as a drag does */}
+      <div
+        className={styles.platter}
+        role="application"
+        aria-label="Record. Drag it round, or press the left and right arrows, to scratch it."
+        // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- see above
+        tabIndex={0}
+        onPointerDown={grab}
+        onPointerMove={drag}
+        onPointerUp={letGo}
+        onPointerCancel={letGo}
+        onKeyDown={onKey}
+      >
+        <canvas width={SIZE} height={SIZE} ref={face} />
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <g ref={arm} transform={`translate(0 ${50 - RINGS[0]!.out * 50})`}>
+            <path className={styles.needle} d="M104 -4 L78 -4 L50 9" />
+            <circle className={styles.needleHead} cx="50" cy="9" r="1.8" />
+          </g>
+        </svg>
+      </div>
+      <div className={styles.row}>
+        <LoopButton loop={loop} of="record" idle="Loop a scratch" />
+      </div>
+    </>
   )
 }

@@ -42,7 +42,7 @@ const LOOK = {
 
 // The kit's clock, which the throws keep time by. Each row of the beat is a bar
 // of sixteenths, with the first in the highest bit.
-const KIT = { drumBpm: 126 }
+const BPM = 126
 const BEAT = {
   drumKick: 0b1000_1000_1000_1000,
   drumHat: 0b0010_0010_0010_0010,
@@ -93,6 +93,8 @@ export interface PictureBoardSpec {
   loop: boolean
   // The pedals that are on when the page opens, or else the first.
   firstOn?: readonly string[]
+  // How fast the beat goes, for a page that has a time of its own.
+  bpm?: number
 }
 
 export const pictureBoard = ({
@@ -101,6 +103,7 @@ export const pictureBoard = ({
   under,
   loop,
   firstOn = [pedals[0]!.id],
+  bpm = BPM,
 }: PictureBoardSpec) => {
   const named = new Map(pedals.map(pedal => [pedal.id, pedal]))
   // The pedals that are on, in the order they went on: `on=boing,comb`. A link
@@ -145,7 +148,7 @@ export const pictureBoard = ({
     },
     settings: (on: readonly string[], pads: Pads, beat: boolean): Settings => ({
       ...under,
-      ...KIT,
+      drumBpm: bpm,
       ...(beat ? BEAT : {}),
       ...Object.fromEntries(
         pedals

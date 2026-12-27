@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
 
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { asEngine, fakeEngine } from './fakeEngine'
-import { FRAMES, PER_TURN, playRecord } from './recordPlayer'
+import {
+  FRAMES,
+  layered,
+  loopFrame,
+  PER_TURN,
+  playRecord,
+} from './recordPlayer'
 import { formatAt, samplesIn } from './soundPicture'
 import { watchPicture } from './watch'
 
@@ -113,7 +119,7 @@ test('cuts the first frame all the way round, then a little ahead of the needle'
   expect(places().at(-1)).toBe(1)
 })
 
-test('does not cut under a hand, at another speed, or once it is told not to', () => {
+test('does not cut under a hand or at another speed', () => {
   const { bender, frame, reach, record, places, onCut } = bench()
   frame()
   onCut.mockClear()
@@ -125,14 +131,95 @@ test('does not cut under a hand, at another speed, or once it is told not to', (
   reach(5)
   frame()
   expect(bender.turn).toHaveBeenLastCalledWith(-1)
+  expect(places()).toEqual([])
   record.turn(1)
-  record.cut(false)
   reach(6)
   frame()
-  expect(places()).toEqual([])
-  record.cut(true)
-  frame()
   expect(places()).toEqual([8])
+})
+
+describe('a loop', () => {
+  // Cuts a frame of each level in turn, and gives the levels round the record
+  // from the place after the last one.
+  const cutting = () => {
+    const rig = bench()
+    const levels = Array.from({ length: FRAMES }, () => -1)
+    rig.onCut.mockImplementation((place, image) => {
+      levels[place] = image.data[0]!
+    })
+    let gone = 0
+    level = 0
+    rig.frame()
+    return {
+      ...rig,
+      go: (frames: number) => {
+        for (let i = 0; i < frames; i++) {
+          level = gone + 1
+          rig.reach(gone)
+          rig.frame()
+          gone++
+        }
+      },
+      // `gone - 1 + 2` was the last place cut.
+      after: (count: number) =>
+        Array.from(
+          { length: count },
+          (_, i) => levels[(gone + 2 + i) % FRAMES],
+        ),
+    }
+  }
+
+  test('goes round on the last frames cut, and lets the clip back in', () => {
+    const { go, after, frame, record, onCut } = cutting()
+    go(20)
+    record.loop({ frames: 3, bounce: false, layer: false })
+    frame()
+    expect(after(7)).toEqual([18, 19, 20, 18, 19, 20, 18])
+    record.loop({ frames: 6, bounce: false, layer: false })
+    expect(after(7)).toEqual([15, 16, 17, 18, 19, 20, 15])
+    onCut.mockClear()
+    go(4)
+    expect(onCut).not.toHaveBeenCalled()
+    record.loop(null)
+    go(1)
+    expect(onCut).toHaveBeenCalledTimes(1)
+  })
+
+  test('waits until there is as much on the record as it takes', () => {
+    const { go, after, record } = cutting()
+    record.loop({ frames: 6, bounce: false, layer: false })
+    go(5)
+    expect(new Set(after(30))).toContain(0)
+    go(3)
+    expect(new Set(after(FRAMES))).toEqual(new Set([1, 2, 3, 4, 5, 6]))
+  })
+
+  test('lays the clip over what is there on each pass', () => {
+    const { go, after, frame, record } = cutting()
+    go(20)
+    record.loop({ frames: 1, bounce: false, layer: true })
+    frame()
+    expect(new Set(after(FRAMES))).toEqual(new Set([20]))
+    go(1)
+    expect(new Set(after(FRAMES))).toEqual(new Set([1]))
+  })
+})
+
+test('a loop that goes back and forth turns round without a stop', () => {
+  const shown = (frames: number, bounce: boolean) =>
+    Array.from({ length: frames + 1 }, (_, i) =>
+      loopFrame(i, { frames, bounce }),
+    )
+  expect(shown(6, false)).toEqual([0, 1, 2, 3, 4, 5, 0])
+  expect(shown(6, true)).toEqual([4, 3, 2, 3, 4, 5, 4])
+  expect(shown(1, true)).toEqual([0, 0])
+  expect(loopFrame(-1, { frames: 6, bounce: false })).toBe(5)
+})
+
+test('a layer shows where it is unlike what is under it', () => {
+  const under = new Uint8ClampedArray([10, 200, 90, 255])
+  const over = new Uint8ClampedArray([200, 10, 90, 255])
+  expect([...layered(under, over)]).toEqual([190, 190, 0, 255])
 })
 
 test('tells bender of the hand at once as it goes on and off, and once a frame between', () => {
