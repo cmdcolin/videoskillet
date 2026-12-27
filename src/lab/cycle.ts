@@ -35,3 +35,33 @@ export const cycleAt = (
     y: circle.y + out * Math.sin(angle),
   }
 }
+
+// How far round one kick throws a cycle. This share of a turn lands every kick
+// far from the few before it.
+const KICK_TURN = 0.382
+
+// How long a cycle stays where a kick threw it. Kicks closer together than this
+// have it to themselves, and it goes on by itself through a break.
+export const KICK_HOLD_MS = 2500
+
+// One cycle under way. `at` is asked with the time since it started, once a
+// frame, and `kick` throws it on.
+export function createCycle(from: HandAt, circle?: Circle) {
+  let gone = 0
+  let last = 0
+  let heldUntil = 0
+  const at = (t: number) => {
+    gone += Math.max(0, t - Math.max(last, heldUntil))
+    last = t
+    return cycleAt(from, gone, circle)
+  }
+  return {
+    at,
+    kick: (t: number) => {
+      at(t)
+      gone += KICK_TURN * CYCLE_MS
+      heldUntil = t + KICK_HOLD_MS
+      return at(t)
+    },
+  }
+}

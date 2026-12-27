@@ -2,8 +2,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { DrumsContext } from './drumMachine'
 import { XYPad } from './XYPad'
 
+import type { Drums } from './drumMachine'
 import type { PadAxis, PadPoint } from './XYPad'
 
 afterEach(cleanup)
@@ -248,4 +250,38 @@ test('Cycle carries the puck round by itself until Reset puts it home', () => {
       .ariaPressed,
   ).toBe('false')
   expect(frames).toHaveLength(0)
+})
+
+test('a kick throws a cycling pad on before its frame is drawn, and leaves a resting one', () => {
+  let kick = () => {}
+  const drums = {
+    onKick: (hear: () => void) => {
+      kick = hear
+      return () => {
+        kick = () => {}
+      }
+    },
+  }
+  render(
+    // A pad asks the drums for nothing else.
+    <DrumsContext value={drums as unknown as Drums}>
+      <Held />
+    </DrumsContext>,
+  )
+  const pad = screen.getByRole('slider', { name: 'Colour loop' })
+  kick()
+  expect(last).toBe(START)
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Cycle on the Colour loop' }),
+  )
+  const before = pad.ariaValueText
+  kick()
+  expect(last).not.toBe(START)
+  expect(pad.ariaValueText).not.toBe(before)
+  const thrown = last
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Stop cycling on the Colour loop' }),
+  )
+  kick()
+  expect(last).toBe(thrown)
 })

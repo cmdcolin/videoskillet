@@ -180,17 +180,19 @@ const SILENT: Sound = { name: null, playing: null, started: false, ownName: '' }
 function WithDrums({
   engine,
   level,
+  plain,
   onSound,
   onDrums,
   children,
 }: {
   engine: Engine
   level: number
+  plain: boolean
   onSound: (sound: Sound) => void
   onDrums: (drums: Drums) => void
   children: (drums: Drums) => ReactNode
 }) {
-  const drums = useDrumMachine(engine, level)
+  const drums = useDrumMachine(engine, level, plain)
   useStepsVerbs(drums)
   useSongVerb(drums)
   const name = soundName(drums)
@@ -1197,6 +1199,7 @@ export function LabPage() {
                   <WithDrums
                     engine={engine}
                     level={on ? 1 : 0}
+                    plain={effectOff}
                     onSound={onSound}
                     onDrums={drums => {
                       drumsRef.current = drums

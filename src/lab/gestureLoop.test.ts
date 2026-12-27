@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
-import { CYCLE_MS } from './cycle'
+import { CYCLE_MS, KICK_HOLD_MS } from './cycle'
 import { createGestureLoop, LONGEST_MS } from './gestureLoop'
 
 let clock = 0
@@ -140,6 +140,34 @@ describe('a cycle', () => {
     loop.toggle()
     expect(loop.state).toBe('recording')
     tick(50)
+    expect(seen).toHaveLength(0)
+  })
+
+  test('jumps on a kick, holds there, and goes on by itself after a break', () => {
+    const { loop, seen } = cycling()
+    tick(CYCLE_MS / 4)
+    const before = seen.at(-1)!
+    loop.kick()
+    const thrown = seen.at(-1)!
+    expect(
+      Math.hypot(thrown.x - before.x, thrown.y - before.y),
+    ).toBeGreaterThan(0.7)
+    tick(500)
+    expect(seen.at(-1)).toEqual(thrown)
+    loop.kick()
+    expect(seen.at(-1)).not.toEqual(thrown)
+    const next = seen.at(-1)!
+    tick(KICK_HOLD_MS)
+    expect(seen.at(-1)).toEqual(next)
+    tick(200)
+    expect(seen.at(-1)).not.toEqual(next)
+  })
+
+  test('leaves a control that is not cycling alone on a kick', () => {
+    const { loop, seen } = recorded()
+    loop.kick()
+    loop.stop()
+    loop.kick()
     expect(seen).toHaveLength(0)
   })
 })

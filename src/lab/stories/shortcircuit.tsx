@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { clamp } from '../../core/math'
 import { Button, useMediaQuery } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
+import { KICK_HOLD_MS } from '../cycle'
 import { withDrums } from '../drumMachine'
 import { numberCodec, pointCodec } from '../hashParams'
 import styles from '../lab.module.css'
@@ -11,6 +12,7 @@ import { MoveButton } from '../LoopButton'
 import { holds, useReopened } from '../reopened'
 import { typing } from '../typing'
 import { useHashState } from '../useHashState'
+import { useKicked } from '../useKicked'
 import { usePress } from '../usePress'
 import {
   BOARD,
@@ -164,16 +166,25 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
   }, [engine, tip.x, tip.y, pressed, playing, lost])
 
   // A cycle carries the wire from point to point until a hand or a key takes it.
-  const visitNext = useEffectEvent(() => {
+  const onNext = () => {
     setLost(false)
     setAt(onPin(((pin ?? -1) + 1) % PINS.length))
-  })
+  }
+  const visitNext = useEffectEvent(onNext)
+  const kickedUntil = useRef(-Infinity)
   useEffect(() => {
     if (!cycling) return undefined
     visitNext()
-    const timer = setInterval(() => visitNext(), VISIT_MS)
+    const timer = setInterval(() => {
+      if (performance.now() > kickedUntil.current) visitNext()
+    }, VISIT_MS)
     return () => clearInterval(timer)
   }, [cycling])
+  // While a sound plays, the kicks carry it.
+  useKicked(cycling, () => {
+    kickedUntil.current = performance.now() + KICK_HOLD_MS
+    onNext()
+  })
 
   // A knock throws the wire onto another point.
   useEffect(() =>
@@ -273,6 +284,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
         <MoveButton
           label={cycling ? 'Stop cycling' : 'Cycle'}
           of="wire"
+          title="Goes from point to point by itself, and on each kick while a sound plays"
           state={cycling ? 'playing' : 'idle'}
           onClick={() => setCycling(c => !c)}
         />

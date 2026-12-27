@@ -1,5 +1,6 @@
 import { loopLabel, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
+import { useKicked } from './useKicked'
 
 import type { Circle } from './cycle'
 import type { GestureLoop, HandAt } from './gestureLoop'
@@ -8,11 +9,13 @@ import type { GestureLoop, HandAt } from './gestureLoop'
 export function MoveButton({
   label,
   of,
+  title,
   state,
   onClick,
 }: {
   label: string
   of: string
+  title?: string
   state: 'idle' | 'recording' | 'playing'
   onClick: () => void
 }) {
@@ -22,6 +25,7 @@ export function MoveButton({
       type="button"
       className={styles.loopButton}
       aria-label={`${label} on the ${of}`}
+      title={title}
       aria-pressed={state !== 'idle'}
       data-state={state}
       onClick={onClick}
@@ -48,7 +52,8 @@ export function LoopButton({ loop, of }: { loop: GestureLoop; of: string }) {
   )
 }
 
-// Sends the control round and round by itself, lit while it goes.
+// Sends the control round and round by itself, lit while it goes. While a sound
+// plays, each kick throws it on.
 export function CycleButton({
   loop,
   of,
@@ -63,10 +68,12 @@ export function CycleButton({
   circle?: Circle
 }) {
   const cycling = useLoopState(loop) === 'cycling'
+  useKicked(cycling, () => loop.kick())
   return (
     <MoveButton
       label={cycling ? 'Stop cycling' : 'Cycle'}
       of={of}
+      title="Goes round by itself, and jumps on each kick while a sound plays"
       state={cycling ? 'playing' : 'idle'}
       onClick={() => loop.cycle(from(), circle)}
     />

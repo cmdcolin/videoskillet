@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
@@ -182,4 +189,18 @@ test('Cycle visits every point in turn until a hand takes the wire', () => {
   } finally {
     vi.useRealTimers()
   }
+})
+
+test('a kick carries a cycling wire to the next point', async () => {
+  location.hash = '#story=shortcircuit'
+  // The change is announced later, and would put the wire back.
+  await new Promise(done => setTimeout(done, 20))
+  const engine = fakeEngine()
+  render(<WithDrums engine={engine} />)
+  fireEvent.click(screen.getByRole('button', { name: 'Cycle on the wire' }))
+  expect(engine.getControls().clipPoint).toBe(1)
+  engine.audioState.hit = 1
+  await waitFor(() => expect(engine.getControls().clipPoint).toBe(2), {
+    timeout: 500,
+  })
 })

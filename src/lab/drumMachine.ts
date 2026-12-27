@@ -19,6 +19,7 @@ import { benderOn } from './bender'
 import { FIRST_BOARD } from './benderTunes'
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
+import { hearKicks, punchIn } from './kicks'
 import { useNotice } from './notice'
 import { BREAKBEAT_SCORE, FAST_SCORE, SONG_SCORE, TECHNO_SCORE } from './scores'
 import { FIRST_PATTERN, patternCodec, stepsScore, withStep } from './steps'
@@ -127,8 +128,14 @@ const rewind = (el: HTMLAudioElement) => {
   el.currentTime = 0
 }
 
-export function useDrumMachine(engine: Engine, level: number) {
+// `plain` is the reader's effect turned off, which leaves the kicks nothing to
+// move.
+export function useDrumMachine(engine: Engine, level: number, plain = false) {
   const warn = useNotice()
+  const isPlain = useRef(plain)
+  useEffect(() => {
+    isPlain.current = plain
+  })
   const [tracks] = useState(() => TRACKS.map(speaker))
   const [own] = useState(speaker)
   const [bender] = useState(() => benderOn(engine.audioState, FIRST_BOARD))
@@ -443,6 +450,13 @@ export function useDrumMachine(engine: Engine, level: number) {
     })
   }
 
+  const onBeat = (hear: (voice: Voice) => void) => {
+    heard.current.add(hear)
+    return () => {
+      heard.current.delete(hear)
+    }
+  }
+
   return {
     bender,
     playing,
@@ -504,12 +518,14 @@ export function useDrumMachine(engine: Engine, level: number) {
     bar: () => barNow.current,
     // Calls `hear` on each kick, backbeat, hat, bar and phrase of a loop played
     // from its score, and hands back the way to stop.
-    onBeat: (hear: (voice: Voice) => void) => {
-      heard.current.add(hear)
-      return () => {
-        heard.current.delete(hear)
-      }
-    },
+    onBeat,
+    // Punches the picture in on each kick of any sound, and calls `hear` with
+    // it, before that frame is drawn. Hands back the way to stop.
+    onKick: (hear: () => void) =>
+      hearKicks(engine, onBeat, () => {
+        hear()
+        if (!isPlain.current) punchIn(engine)
+      }),
     // One key per sound: a press starts that sound and stops the others, and
     // a second press stops it. The file key needs a file first (`openOwn`).
     stop: () => {

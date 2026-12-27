@@ -5,7 +5,7 @@ import {
   useSyncExternalStore,
 } from 'react'
 
-import { cycleAt } from './cycle'
+import { createCycle } from './cycle'
 
 import type { Circle } from './cycle'
 
@@ -47,6 +47,7 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
   let path: Sample[] = []
   let started = 0
   let frame = 0
+  let round: ReturnType<typeof createCycle> | null = null
   let move: (to: HandAt) => void = still
   const listeners = new Set<() => void>()
 
@@ -121,8 +122,14 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
       if (stopping) set('idle')
       else {
         started = now()
-        run('cycling', t => cycleAt(from, t, circle))
+        round = createCycle(from, circle)
+        run('cycling', round.at)
       }
+    },
+    // A kick throws a cycling control on round its circle at once.
+    kick: () => {
+      if (state === 'cycling' && round !== null)
+        move(round.kick(now() - started))
     },
     // Every move the hand makes. A hand on a control that is moving by itself
     // takes it back.
