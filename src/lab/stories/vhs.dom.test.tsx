@@ -1,12 +1,23 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
+import { STORIES } from '.'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { VhsPanel } from './vhs'
+
+import type * as SlowTape from '../slowTape'
+
+const asks = vi.hoisted(() => ({ lessMotion: false }))
+
+vi.mock('../slowTape', async importOriginal => ({
+  ...(await importOriginal<typeof SlowTape>()),
+  useSlowTape: () => asks.lessMotion,
+}))
 
 vi.mock('../broadcast', () => ({ useBroadcast: () => {} }))
 
 afterEach(() => {
+  asks.lessMotion = false
   cleanup()
   location.hash = ''
 })
@@ -31,6 +42,16 @@ describe('the VHS deck', () => {
     expect(pressed('slow ¼')).toBe('true')
     expect(pressed('chewed')).toBe('true')
     expect(pressed('locked')).toBe('true')
+  })
+
+  test('slows a chewed tape for a reader who asks for less motion', () => {
+    asks.lessMotion = true
+    const engine = open()
+    expect(engine.getControls().timeScale).toBe(0.2)
+    fireEvent.click(screen.getByRole('radio', { name: 'rental' }))
+    expect(engine.getControls().timeScale).toBe(1)
+    // The lab drops what a page writes to a control it does not own.
+    expect(STORIES.find(s => s.id === 'vhs')?.owns).toContain('timeScale')
   })
 
   test('runs the transport from the deck keys', () => {

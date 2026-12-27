@@ -9,6 +9,14 @@ import { CLIPS } from './chromakeyClips'
 import { StackPanel, StackStage } from './stack'
 
 import type { DeckBSpec } from '../deckB'
+import type * as SlowTape from '../slowTape'
+
+const asks = vi.hoisted(() => ({ lessMotion: false }))
+
+vi.mock('../slowTape', async importOriginal => ({
+  ...(await importOriginal<typeof SlowTape>()),
+  useSlowTape: () => asks.lessMotion,
+}))
 
 vi.mock('../techno', () => ({
   technoLoop: () => Promise.resolve('blob:techno'),
@@ -20,6 +28,7 @@ vi.mock('../techno', () => ({
 }))
 
 afterEach(() => {
+  asks.lessMotion = false
   cleanup()
   flushParams()
   location.hash = ''
@@ -123,6 +132,23 @@ test('switches one circuit out and another in, and leaves the rest', () => {
       ?.split(';')
       .map(part => part.split('=')[0]),
   ).toEqual(['black', 'torn', 'magnet'])
+})
+
+test('puts a camera loop in the ghosts that shows', () => {
+  const { engine } = open('#story=stack&preset=eaten')
+  // These ghosts take in none of picture A, which is where the loop runs.
+  expect(engine.getControls().bKeyFillMixA).toBe(0)
+  expect(lit('Camera loop')).toBe('false')
+  fireEvent.click(screen.getByRole('button', { name: 'Camera loop' }))
+  expect(engine.getControls()).toMatchObject({ bKeyFillMixA: 0.3, fbMix: 1 })
+})
+
+test('plays a chewed tape slowly for a reader who asks for less motion', () => {
+  asks.lessMotion = true
+  const { engine } = open('#story=stack&preset=eaten')
+  expect(engine.getControls().timeScale).toBe(0.2)
+  fireEvent.click(screen.getByRole('button', { name: 'Chewed tape' }))
+  expect(engine.getControls().timeScale).toBe(1)
 })
 
 test('puts a circuit back as it was when it goes off and on again', () => {

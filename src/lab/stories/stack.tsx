@@ -13,6 +13,7 @@ import { wobble } from '../looks'
 import { useNotice } from '../notice'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
+import { SLOW_TAPE, useSlowTape } from '../slowTape'
 import {
   anyDancer,
   anyOn,
@@ -144,9 +145,15 @@ export const StackPanel = withDrums(function StackBooth({
     deck.spec?.kind === 'camera' || deck.spec?.kind === 'file'
       ? deck.spec
       : null
-  const board = { ...boardOf(on), ...(own === null ? {} : BY_PERSON) }
+  const slow = useSlowTape()
+  const board = {
+    ...boardOf(on),
+    ...(own === null ? {} : BY_PERSON),
+    ...(slow && 'tape' in on ? SLOW_TAPE : {}),
+  }
   const [lost, setLost] = useState(
-    () => reopened && !holds(engine.getControls(), board, PLACED),
+    () =>
+      reopened && !holds(engine.getControls(), board, [...PLACED, 'timeScale']),
   )
   // Counts the picks, so picking the preset already chosen puts it on again.
   const [take, setTake] = useState(0)
@@ -210,7 +217,7 @@ export const StackPanel = withDrums(function StackBooth({
     if (placed.current !== take) engine.retakeFreeze()
     placed.current = take
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, on, take, own?.kind])
+  }, [engine, on, take, own?.kind, slow])
 
   const asPicked =
     !lost && onCodec.write(on) === onCodec.write(STACKS[chosen]!.on)

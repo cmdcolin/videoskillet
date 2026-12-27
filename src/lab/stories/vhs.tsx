@@ -2,11 +2,12 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LabSwitch, PatchBench, TapeKeys } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { OLD_SET } from '../looks'
+import { SLOW_TAPE, useSlowTape } from '../slowTape'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
 
-import type { ControlKey } from '../../core/controls'
+import type { ControlKey, Controls } from '../../core/controls'
 import type { LabOption, TapeKey } from '../../ui/LabDiagram'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
@@ -171,12 +172,23 @@ const knocked = () => ({
   headSwitchShiftUs: either() * between(4, 9),
 })
 
+const slowed = (board: Controls): Controls =>
+  board.tbStickNs >= CHEWED.tbStickNs ? { ...board, ...SLOW_TAPE } : board
+
+const asSet = (board: Controls) => board
+
 export function VhsPanel(props: StoryProps) {
   useJolt(props, knocked)
+  const slow = useSlowTape()
   return (
     <>
       <Throws engine={props.engine} throws={THROWS} label="Hold a transport" />
-      <DrawingBench engine={props.engine} name="vhs" start={START}>
+      <DrawingBench
+        engine={props.engine}
+        name="vhs"
+        start={START}
+        adapt={slow ? slowed : asSet}
+      >
         <TapeKeys name="Deck" control="shuttleX" keys={KEYS} />
         <PatchBench>
           {(patch, board) => (

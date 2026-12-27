@@ -276,6 +276,7 @@ export const STORIES: readonly Story[] = [
       'lumaMHz',
       'lumaPeak',
       'noiseIre',
+      'timeScale',
       'underJitterDeg',
     ],
     name: 'VHS deck',
