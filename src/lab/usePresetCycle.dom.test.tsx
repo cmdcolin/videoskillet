@@ -7,6 +7,7 @@ import { flushParams, readParam } from './hashParams'
 import { DishPanel } from './stories/dish'
 import { FeedbackPanel } from './stories/feedback'
 import { MagnetPanel } from './stories/magnet'
+import { PinchfontPanel } from './stories/pinchfont'
 import { TornPanel } from './stories/torn'
 import { STAY_MS } from './usePresetCycle'
 
@@ -20,6 +21,7 @@ const PAGES = [
   ['torn', TornPanel],
   ['dish', DishPanel],
   ['magnet', MagnetPanel],
+  ['pinchfont', PinchfontPanel],
 ] as const
 
 const heard = new Set<(voice: Voice) => void>()

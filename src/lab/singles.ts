@@ -97,7 +97,7 @@ export const SINGLES: readonly Single[] = [
   {
     id: 'pinchfont',
     name: 'Character generator faults',
-    line: 'Pinch the caption chip until the letters melt.',
+    line: 'Film a caption in a mirror, and pinch its chip until the letters melt.',
     open: 'show=fashion&clip=0',
   },
   {

@@ -167,11 +167,11 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   pinchfont: {
-    opens: '{ controls: START, mod: [] }',
+    opens: '{ controls: { ...START, ...PRESETS[0].patch }, mod: [] }',
     choices: {
-      names: 'FILLS.map(f => f.name)',
+      names: 'PRESETS.map(p => p.name)',
       state: i =>
-        `{ controls: { ...START, ...FILLS[${i}].patch }, mod: FILLS[${i}].mod }`,
+        `{ controls: { ...START, ...PRESETS[${i}].patch }, mod: PRESETS[${i}].mod }`,
     },
   },
   scrambler: {

@@ -371,6 +371,8 @@ export const STORIES: readonly Story[] = [
       'accLagLines',
       'afpcLagLines',
       'cg*',
+      'fb*',
+      'misfire*',
       'cfb*',
       'chromaGain',
       'crtBloom',

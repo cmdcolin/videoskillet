@@ -70,13 +70,27 @@ describe('the character generator panel', () => {
     expect(engine.getModSlots()).toHaveLength(1)
   })
 
-  test('takes the loop out again on its own colour', () => {
+  test('takes the loop out again on the clean preset', () => {
     const engine = open()
     fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'own colour' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'clean' }))
     expect(engine.getControls().cgFillFrom).toBe(0)
     expect(engine.getControls().cfbMix).toBe(0)
     expect(engine.getModSlots()).toHaveLength(0)
+  })
+
+  test('films the letters in a mirror, and tears them, until the pad takes both out', () => {
+    const engine = open()
+    expect(engine.getControls()).toMatchObject({ fbMirror: 1, misfireMode: 1 })
+    expect(engine.getControls().fbMix).toBeGreaterThan(0.5)
+    const pad = screen.getByRole('slider', { name: 'Texture' })
+    for (let i = 0; i < 8; i++) {
+      fireEvent.keyDown(pad, { key: 'ArrowLeft', shiftKey: true })
+      fireEvent.keyDown(pad, { key: 'ArrowDown', shiftKey: true })
+    }
+    expect(engine.getControls()).toMatchObject({ fbMix: 0, misfireMode: 0 })
+    fireEvent.click(screen.getByRole('radio', { name: 'torn letters' }))
+    expect(engine.getControls()).toMatchObject({ fbMix: 0, misfireMode: 1 })
   })
 
   test('slips both address counters while the throw is held', () => {

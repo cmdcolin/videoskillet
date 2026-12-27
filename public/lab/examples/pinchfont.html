@@ -53,10 +53,13 @@
     <h1>Character generator faults</h1>
     <canvas id="screen"></canvas>
     <div class="controls">
-      <label for="fill">Fill</label>
+      <label for="fill">Preset</label>
       <select id="fill">
-        <option value="0" selected>own colour</option>
-        <option value="1">colour loop</option>
+        <option value="0" selected>mirrored</option>
+        <option value="1">doubled</option>
+        <option value="2">torn letters</option>
+        <option value="3">colour loop</option>
+        <option value="4">clean</option>
       </select>
       <output id="fillOut"></output>
       <button id="fillReset" type="button">Reset</button>
@@ -164,8 +167,8 @@
         crtSat: 1.4,
         noiseIre: 3,
         cgMix: 1,
-        cgX: 0.3,
-        cgY: 0.25,
+        cgX: 0.08,
+        cgY: 0.3,
         cgScale: 6,
         cgEdgeX: 6,
         cgEdgeY: 4,
@@ -179,14 +182,78 @@
       }
       const WORDS = 'TONIGHT AT ELEVEN'
 
-      // Where the keyer takes the letters' fill from. The loop bus is the
-      // vision mixer's frame store, with only the colour going round the loop
-      // and the loop delay walking, so the hue keeps turning.
-      const FILLS = [
-        { name: 'own colour', patch: {}, mod: [] },
+      // A camera films the set, words and all. Its line sweep runs backwards, so
+      // each lap lays down the picture and the words the other way round from the
+      // last. fbMix is how much of its picture goes back in.
+      const CAMERA = {
+        fbMirror: 1,
+        fbGain: 1.12,
+        fbZoom: 1.01,
+        fbRotateDeg: 9,
+        fbFocus: 0.1,
+        fbBlack: 0.05,
+        fbKnee: 0.6,
+        fbVign: 0.4,
+        fbHalo: 1.1,
+        fbHaloPx: 6,
+        fbLag: 0.1,
+        fbComet: 0.2,
+      }
+      // The deck patches a dropout with the last good line. Its detector fires on
+      // picture brighter than misfireLevelIre, which the letters are.
+      const TORN = {
+        ...CAMERA,
+        misfireMode: 1,
+        misfireNoiseIre: 10,
+        misfireWanderUs: 3,
+        noiseIre: 4,
+        hvSagUs: 12,
+        accLagLines: 0,
+        afpcLagLines: 0,
+        chromaGain: 1.5,
+        crtSat: 1.2,
+      }
+      const PRESETS = [
         {
+          name: 'mirrored',
+          patch: {
+            ...TORN,
+            misfireNoiseIre: 20,
+            misfireWanderUs: 4,
+            noiseIre: 8,
+            misfireLevelIre: 88,
+            fbMix: 0.52,
+          },
+          mod: [],
+        },
+        {
+          name: 'doubled',
+          patch: {
+            ...TORN,
+            misfireNoiseIre: 12,
+            misfireWanderUs: 4,
+            noiseIre: 6,
+            fbGain: 1.05,
+            fbZoom: 1,
+            fbRotateDeg: 4,
+            fbHalo: 0.6,
+            misfireLevelIre: 70,
+            fbMix: 0.36,
+          },
+          mod: [],
+        },
+        {
+          name: 'torn letters',
+          patch: { ...TORN, misfireLevelIre: 72, fbMix: 0 },
+          mod: [],
+        },
+        {
+          // The letters are filled from the vision mixer's frame store, with
+          // only the colour going round the loop and the loop delay walking, so
+          // the hue keeps turning.
           name: 'colour loop',
           patch: {
+            ...CAMERA,
             cfbMix: 0.88,
             cfbLines: 2,
             chromaGain: 2.2,
@@ -197,6 +264,7 @@
             cfbDelayUs: 0.419,
             cfbReturn: 1,
             cgFillFrom: 1,
+            misfireLevelIre: 110,
           },
           mod: [
             {
@@ -210,6 +278,7 @@
             },
           ],
         },
+        { name: 'clean', patch: { ...CAMERA, misfireLevelIre: 110 }, mod: [] },
       ]
 
       // Held down, the address counters lose count: the letters run through
@@ -218,7 +287,7 @@
         cgRomSlip: 2,
         cgRomLineSlip: 0.06,
         cgScale: 12,
-        cgX: 0.3,
+        cgX: 0.08,
         cgY: 0,
       }
       const BEAT_MS = 220
@@ -301,7 +370,7 @@
 
       const update = () => {
         show()
-        const chosen = FILLS[Number(fill.value)]
+        const chosen = PRESETS[Number(fill.value)]
         engine.applyControls({
           ...DEFAULT_CONTROLS,
           ...START,
@@ -310,11 +379,11 @@
         })
       }
 
-      engine.applyControls(START)
+      engine.applyControls({ ...START, ...PRESETS[0].patch })
       engine.setCaption(caption(WORDS))
 
       const pickFill = () => {
-        const chosen = FILLS[Number(fill.value)]
+        const chosen = PRESETS[Number(fill.value)]
         document.getElementById('fillOut').textContent = chosen.name
         engine.setModSlots([...chosen.mod])
         update()
