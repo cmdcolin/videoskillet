@@ -1316,11 +1316,11 @@ preset left underneath would fill those back in.
 Everything a packed link's meaning rests on outside the link — each control's
 wire number, step, default and choices, and the two lists `#mod=` reads by
 position — is pinned in `src/ui/packed.golden.txt`. Retuning any of them fails
-the build with the control named; `npx vitest run src/ui/packed.test.ts -u`
-admits the change, and the diff is the record of what existing links will do. A
-packed value is a count of the control's own `step` from zero, which is what
-keeps an old link honest: widening a range leaves every link that names the
-control reading as it always did.
+the build with the control named; `pnpm test src/ui/packed.test.ts -u` admits
+the change, and the diff is the record of what existing links will do. A packed
+value is a count of the control's own `step` from zero, which is what keeps an
+old link honest: widening a range leaves every link that names the control
+reading as it always did.
 
 `#iurl=` is what stops a shared link handing the reader a _different_ picture.
 `#src=wiki-random` names the pool, so a link carrying it alone rolls again on

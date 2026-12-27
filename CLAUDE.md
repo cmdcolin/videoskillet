@@ -24,6 +24,18 @@ decisions where the obvious thing is wrong.
   unless the reader needs the distinction to choose. `docs/WRITING.md` is the
   checklist for a prose pass.
 
+<!-- CROSS_REPO_SYNC(heavy-run-rules) -->
+
+## Tests and typecheck
+
+Agents run `pnpm test` and `pnpm typecheck`, never bare `vitest` or `tsrs`,
+through `npx` or `npm exec` included. Both queue on `BENDER_HEAVY_SLOTS`
+machine-wide slots (default 2, `scripts/heavy-run-slot.sh`), which bender and
+videoskillet share, so four agents at once cannot overload the machine.
+`BENDER_HEAVY_SLOTS=0` turns the gate off.
+
+<!-- CROSS_REPO_SYNC_END(heavy-run-rules) -->
+
 ## Testing WebGPU
 
 - **Test WebGPU on Linux in Firefox Nightly** (`scripts/browser.mjs` launches
