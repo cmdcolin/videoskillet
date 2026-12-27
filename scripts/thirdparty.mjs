@@ -14,15 +14,6 @@ const REHOSTED = {
     commons('ARTIFACTS_-_Fashion_Film.webm'),
     'transcoded',
   ],
-  'creatures-for-chroma-key-death.webm': [
-    {
-      title: 'Creatures For Chroma Key',
-      author: 'Eva Vikström',
-      license: 'CC BY 3.0',
-      url: 'https://archive.org/details/EvaVikstromCreaturesForChromaKey',
-    },
-    'trimmed and transcoded',
-  ],
   'fashion-film-phone-box.webm': [
     commons('Debora_Fantini_(Fashion_Film).webm'),
     'trimmed and transcoded',
@@ -95,11 +86,6 @@ const use = (key, where, change) => {
   if (change) work.changes.add(change)
 }
 
-// The skeleton is on archive.org, so its entry is the one its demos use.
-const workOf = ({ title, href }) =>
-  fileName(href) ??
-  Object.values(REHOSTED).find(entry => entry?.[0].title === title)[0]
-
 for (const [where, raw] of documents) {
   const text = raw.replace(/%2F/gi, '/').replace(/%3A/gi, ':')
   for (const [url] of text.matchAll(
@@ -110,7 +96,7 @@ for (const [where, raw] of documents) {
   }
   for (const [, file] of text.matchAll(/videoskillet\/lab\/([\w-]+)/g)) {
     const clip = CLIPS.find(c => c.file === file)
-    if (clip) use(workOf(clip.credit), where)
+    if (clip) use(fileName(clip.credit.href), where)
     if (NEBULA_FILE.startsWith(`${file}.`)) use(NEBULA_CREDIT, where)
   }
   for (const [, hosted] of text.matchAll(
@@ -163,7 +149,7 @@ use(
 
 for (const { file, credit } of CLIPS)
   use(
-    workOf(credit),
+    fileName(credit.href),
     'the lab’s chroma key',
     `videoskillet/lab/${file}: ${credit.made}, re-encoded`,
   )
@@ -194,11 +180,11 @@ for (const show of Object.values(guide.shows)) {
 
 // The performers of the presets in src/lab/stacks.ts, which node cannot load.
 for (const { label, credit } of CLIPS)
-  if (['flamenco', 'skeleton', 'skater'].includes(label))
+  if (['flamenco', 'skater'].includes(label))
     use(
-      workOf(credit),
+      fileName(credit.href),
       'the lab’s tiles',
-      `public/lab/stacks/ and videoskillet/lab-stacks/: keyed, under our effects, ${credit.licence}`,
+      `public/lab/stacks/ and public/demos/: keyed, under our effects, ${credit.licence}`,
     )
 
 const plain = html =>

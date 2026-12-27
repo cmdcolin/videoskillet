@@ -842,6 +842,7 @@ list and recording it.
 
 ```
 pnpm demoreel                    # the gallery's clips (the canvas alone)
+pnpm demoreel --stills --out=DIR # sixteen full-size shots of each, to pick a still from
 pnpm reel                        # the carousel's clips (the whole window, both frames)
 pnpm reel orb                    # just this slide
 pnpm reel:check                  # which slides show an older app

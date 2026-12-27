@@ -68,19 +68,6 @@ export const CLIPS = [
     },
   },
   {
-    label: 'skeleton',
-    file: 'skeleton-green-screen',
-    credit: {
-      what: 'Dancing skeleton from',
-      title: 'Creatures For Chroma Key',
-      href: 'https://archive.org/details/EvaVikstromCreaturesForChromaKey',
-      by: 'Eva Vikström',
-      licence: 'CC BY 3.0',
-      licenceHref: 'https://creativecommons.org/licenses/by/3.0',
-      made: 'trimmed',
-    },
-  },
-  {
     label: 'skater',
     file: 'skater-green-screen',
     credit: {

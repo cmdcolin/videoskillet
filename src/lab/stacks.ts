@@ -448,10 +448,8 @@ export interface Stack {
   name: string
   dancer: number
   on: On
-  // How fast the tile plays its clip. At full speed this one flickers near
-  // three times a second over a quarter of the picture, the limit WCAG 2.3.1
-  // sets.
-  pace?: number
+  // The picture on its tile, in public/.
+  still: string
 }
 
 // Its trails are long and barely turn, so they stay behind the dancer.
@@ -476,17 +474,7 @@ export const STACKS: readonly Stack[] = [
     name: 'Eaten tape',
     dancer: dancerOf('flamenco'),
     on: { ghosts: OLD_GHOSTS, tape: {} },
-    pace: 0.75,
-  },
-  {
-    slug: 'torn',
-    name: 'Torn skeleton',
-    dancer: dancerOf('skeleton'),
-    on: {
-      black: {},
-      tape: { shuttleX: 1, tbStickNs: 4500 },
-      torn: {},
-    },
+    still: 'lab/stacks/eaten.webp',
   },
   {
     // The dish is tuned well to one side, so the nebula comes through as static
@@ -507,6 +495,7 @@ export const STACKS: readonly Stack[] = [
         chromaGain: 3,
       },
     },
+    still: 'demos/skater-in-static.webp',
   },
 ]
 

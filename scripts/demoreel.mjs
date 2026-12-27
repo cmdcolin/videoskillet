@@ -16,11 +16,10 @@ import { appUp } from './until.mjs'
 // against a worktree's server on another port.
 //
 // Usage: node scripts/demoreel.mjs [--base=URL] [--out=DIR] [--browser=chrome|firefox]
-//        [--keep] [--no-upload] [name...]
+//        [--keep] [--no-upload] [--stills] [name...]
 //   (needs dev server + a browser, ffmpeg and cwebp on PATH). Writes
-//   <slug>.mp4 and <slug>.webp — the still, so the page can show every demo
-//   without fetching a dozen videos. Name demos to record a subset, which is
-//   the usual run: one new look, not the reel.
+//   <slug>.mp4, and <slug>.webp for a demo that has no still yet. Name demos to
+//   record a subset, which is the usual run: one new look, not the reel.
 //
 // **Frames are stepped and shot, not streamed**, the way `appreel.mjs` does it
 // and for a reason measured on the clips this replaced. This recorded the
@@ -48,7 +47,7 @@ import { appUp } from './until.mjs'
 // replaced. Not the other half, `startTake` — its `resetSignal` hits a real
 // bug on the caption decoder, unrelated to this and worth its own fix.
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { platform } from 'node:process'
@@ -66,6 +65,13 @@ const keep = argv.includes('--keep')
 // not been judged yet. The page reads the clip off the bucket, so a clip that
 // stays local is not reachable from a card until it is uploaded by hand.
 const upload = !argv.includes('--no-upload')
+// Photograph the demos in place of filming them. A frame out of a clip is small
+// and compressed, and the one ffmpeg calls most representative is the most
+// average one, so a card's still is a full-size shot picked by eye. This writes
+// `SHOTS` of each demo to <slug>-<n>.png in `--out`, and the one worth keeping
+// goes to public/demos with
+//   cwebp -q 80 -resize 960 768 <slug>-<n>.png -o public/demos/<slug>.webp
+const stills = argv.includes('--stills')
 const only = argv.filter(a => !a.startsWith('--'))
 
 // A demo whose picture comes down off the network before it is a picture.
@@ -119,12 +125,16 @@ const STEPS = 2
 // start of the warm-up, is N / 60 seconds into the source clip.
 const TICK_FPS = FPS * STEPS
 
+// Half a second apart, so sixteen of them see a slow look go round.
+const SHOTS = 16
+const SHOT_TICKS = TICK_FPS / 2
+
 // Recorded well above what is shipped: the clip is scaled down afterwards, and
 // a downscale is what hides the compression the capture itself put in. `dpr`
 // is where that headroom comes from now — a screenshot is CSS pixels times the
 // scale factor, so the canvas comes back at twice its box and lands on 640
 // with room to spare.
-const VIEWPORT = { width: 1100, height: 620, dpr: 2 }
+const VIEWPORT = { width: 1140, height: 620, dpr: 2 }
 
 async function record(demo, tmpDir) {
   const browser = await (engine === 'chrome'
@@ -329,12 +339,21 @@ async function record(demo, tmpDir) {
 
     const canvas = await page.$('canvas')
     const box = await canvas.boundingBox()
-    const frames = Math.round((demo.secs ?? SECS) * FPS)
+    const frames = stills ? SHOTS : Math.round((demo.secs ?? SECS) * FPS)
     for (let n = 0; n < frames; n++) {
-      await page.evaluate(async k => {
-        await window.__demoTicks(k)
-        await new Promise(r => setTimeout(r, 4))
-      }, STEPS)
+      await page.evaluate(
+        async k => {
+          await window.__demoTicks(k)
+          await new Promise(r => setTimeout(r, 4))
+        },
+        stills ? SHOT_TICKS : STEPS,
+      )
+      if (stills) {
+        await canvas.screenshot({
+          path: join(outDir, `${demo.file}-${n}.png`),
+        })
+        continue
+      }
       // JPEG rather than PNG for the intermediates, which is not a quality
       // question at this quality — it is a third of the time a frame, measured
       // in `appreel.mjs`, and the h264 encode after it loses more than the
@@ -361,7 +380,9 @@ async function record(demo, tmpDir) {
 // list because the clip only exists on the bucket: a run that records fine and
 // then cannot upload has produced a card pointing at a 404, and it should say
 // so before spending the recordings rather than after.
-for (const bin of upload ? ['ffmpeg', 'cwebp', 'aws'] : ['ffmpeg', 'cwebp']) {
+for (const bin of upload && !stills
+  ? ['ffmpeg', 'cwebp', 'aws']
+  : ['ffmpeg', 'cwebp']) {
   execFileSync('sh', ['-c', `command -v ${bin}`], { stdio: 'ignore' })
 }
 
@@ -399,6 +420,10 @@ for (const demo of wanted) {
         `    note: canvas is ${box.width}x${box.height} (${aspect.toFixed(3)}), not 5:4 — ${demo.file} will be stretched`,
       )
     }
+    if (stills) {
+      console.log(`  ✓ ${demo.file} — ${frames} shots`)
+      continue
+    }
     const mp4 = `${outDir}/${demo.file}.mp4`
     const kbps = demo.kbps ?? KBPS
     // prettier-ignore
@@ -410,33 +435,20 @@ for (const demo of wanted) {
       '-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`,
       '-profile:v', 'main', '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart', mp4])
-    // The still is the frame ffmpeg judges most representative of the whole
-    // clip, not one at a fixed timestamp. These looks are not evenly interesting
-    // over their length — a tape wow drags the picture through a dark trough and
-    // back — so a fixed seek lands on whatever the look happened to be doing at
-    // that second, and landed on black for three of them.
-    // prettier-ignore
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', mp4,
-      '-vf', `thumbnail=${frames}`, '-frames:v', '1',
-      `${outDir}/${demo.file}.png`])
-    // WebP rather than JPEG for the still, which is the one asset every card
-    // pays for whether or not anybody looks at it: on this material it lands at
-    // 30% of the JPEG at a quality nobody can pick out of a lineup — noise this
-    // dense hides ringing that a photograph would show.
-    execFileSync('cwebp', [
-      '-quiet',
-      '-q',
-      '72',
-      `${outDir}/${demo.file}.png`,
-      '-o',
-      `${outDir}/${demo.file}.webp`,
-    ])
-    rmSync(`${outDir}/${demo.file}.png`)
-    const kb = n =>
-      Math.round(statSync(`${outDir}/${demo.file}.${n}`).size / 1024)
-    console.log(
-      `  ✓ ${demo.file} — ${frames} frames, ${kb('mp4')}K mp4, ${kb('webp')}K still`,
-    )
+    // A new demo gets the frame ffmpeg judges most representative of the clip,
+    // until somebody picks a better one with `--stills`.
+    const still = `${outDir}/${demo.file}`
+    if (!existsSync(`${still}.webp`)) {
+      // prettier-ignore
+      execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', mp4,
+        '-vf', `thumbnail=${frames}`, '-frames:v', '1', `${still}.png`])
+      // prettier-ignore
+      execFileSync('cwebp',
+        ['-quiet', '-q', '72', `${still}.png`, '-o', `${still}.webp`])
+      rmSync(`${still}.png`)
+    }
+    const kb = Math.round(statSync(mp4).size / 1024)
+    console.log(`  ✓ ${demo.file} — ${frames} frames, ${kb}K mp4`)
     if (!upload) {
       console.log(`    kept local: ${outDir}/${demo.file}.mp4`)
       continue

@@ -14,13 +14,6 @@
     "query": "?p=A7.BGgTjAk1NCPEAQCQIACkBgBMAZwhAVwAkAEAHADMARCQAwDQAwDAWwAMAJADANgDAIABAkAA0AEAiAEAwIkBAJADJEAIBCKgnAEfBACgAwCcAQmQAw&mod=&vurl=https://upload.wikimedia.org/wikipedia/commons/6/6b/Gillette_Super-Speed_TV_commercial_with_Pee_Wee_Reese_circa_1956.webm&srcb=tv+static&speeda=0.39"
   },
   {
-    "name": "Torn skeleton",
-    "showcase": false,
-    "gallery": true,
-    "says": "A dancing skeleton keyed over black and played off a chewed tape. The deck's dropout compensator takes its bright bones for dropouts and patches them with lines from higher up the picture, and the timebase corrector pulls each line toward an edge it finds there, so it is built out of torn strips. Skeleton by Eva Vikström (CC BY 3.0).",
-    "query": "#set=demodMHz:0.45,chromaGain:2.8,killThresh:0,accLagLines:30,afpcLagLines:40,hHold:0.25,syncSlicer:1,hvSagUs:14,hvRing:0.6,abl:0.6,lumaMHz:2.6,misfireMode:1,misfireLevelIre:46,misfireNoiseIre:16,misfireWanderUs:3,relockPull:0.4,noiseIre:6,colorUnderMix:1,chromaNoiseIre:7,underJitterDeg:5,dropoutRate:10,dropoutLenUs:40,headSwitchNoise:1,headSwitchShiftUs:8,tbWowNs:2500,tbStickNs:4500,fbMix:0.72,fbZoom:1.02,fbRotateDeg:3,fbGain:1.12,fbFocus:0.3,fbVign:0.4,fbBlack:0.05,fbKnee:0.6,fbLag:0.5,fbComet:0.5,fbHalo:1.6,fbHaloPx:18,crtSat:1.3,crtBloom:0.5,crtHalation:0.4,bGain:1.7,bGenlock:1,bKey:1,bKeyHueDeg:252,bKeySpill:0.8,bKeyEdge:1,bKeyEdgeY:0.7,bKeyEdgeHueDeg:167,bKeyEdgeSat:0.6,bKeyFill:1,bKeyMatteY:0.03,bKeyMatteHueDeg:347,scanBloom:0.4&iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/lab/skeleton-green-screen.h264.mp4"
-  },
-  {
     "name": "I can't believe it's not analog butter",
     "showcase": false,
     "gallery": true,
@@ -137,14 +130,6 @@
     "posts": ["better-scramble-channel"]
   },
   {
-    "name": "Skeledance",
-    "showcase": false,
-    "gallery": true,
-    "says": "A chroma keyer that fills the green from its own frame store, recording every fourth frame, so a dancing skeleton leaves copies that fade back into a still of a graveyard at night. Colour framing on the store keeps the copies in their own colours. Skeleton by Eva Vikström (CC BY 3.0), graveyard by Guliolopez (CC BY-SA 3.0).",
-    "query": "#iurl=https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Temple_Hill_Graveyard_%28Cork%29_at_night_01.JPG/1280px-Temple_Hill_Graveyard_%28Cork%29_at_night_01.JPG&vurlb=https://myloveydove.com/videoskillet/sources/creatures-for-chroma-key-death.webm&set=chromaGain:1.3,crtSat:1.2,bGain:1,bGenlock:1,bKey:1,bKeyAcceptDeg:45,bKeyClip:0.05,bKeySpill:0.6,bKeyFill:2,cfbHold:3,bKeyFillMixA:0.15,bKeyFillFraming:1",
-    "posts": ["keyer-ghosts", "alpha-keying"]
-  },
-  {
     "name": "Gatecrasher",
     "showcase": false,
     "gallery": false,
@@ -172,6 +157,7 @@
     "gallery": true,
     "says": "A figure skater's spin cut out with a matting model and keyed off her own alpha over black, looped on a stretch whose last frame leads back into its first. The keyer fills from the mixer's frame store, which records every third frame, and a hue trim on the store's output turns each generation of copies 30° further round the colour wheel, so her legs and skates fan out in rainbow as she turns. Clip from Nina Pinzarrone's short program spins at the 2025 World Championships by FloweringDagwood (CC BY 4.0).",
     "query": "#iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/sources/figure-skater-spin-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0.05,bKeyFillHueDeg:30",
+    "posts": ["keyer-ghosts", "alpha-keying"],
     "riffs": [
       {
         "name": "Twirlwind",

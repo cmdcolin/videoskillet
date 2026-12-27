@@ -58,6 +58,9 @@ const behind = (name: string) => screen.getByRole('radio', { name })
 
 const clip = (label: string) => CLIPS.findIndex(c => c.label === label)
 
+// The dancer shredded over black, by an address of its own.
+const TORN = '#story=stack&preset=eaten&on=black;tape;torn'
+
 const pads = () =>
   screen.queryAllByRole('slider').map(p => p.getAttribute('aria-label'))
 
@@ -107,18 +110,14 @@ describe('the stacks', () => {
 })
 
 test('opens on a preset, with its dancer and a joystick for each circuit', () => {
-  const { engine, set } = open('#story=stack&preset=torn')
-  expect(set).toHaveBeenCalledWith({ kind: 'clip', clip: clip('skeleton') })
-  expect(engine.getControls()).toMatchObject({ bKey: 1, misfireMode: 1 })
-  expect(pads()).toEqual([
-    'Chewed tape joystick',
-    'Torn lines joystick',
-    'Black backdrop joystick',
-  ])
+  const { engine, set } = open('#story=stack&preset=static')
+  expect(set).toHaveBeenCalledWith({ kind: 'clip', clip: clip('skater') })
+  expect(engine.getControls()).toMatchObject({ bKey: 1, dishOn: 1 })
+  expect(pads()).toEqual(['Camera loop joystick', 'Bad dish joystick'])
 })
 
 test('switches one circuit out and another in, and leaves the rest', () => {
-  const { engine } = open('#story=stack&preset=torn')
+  const { engine } = open(TORN)
   fireEvent.click(screen.getByRole('button', { name: 'Chewed tape' }))
   expect(lit('Chewed tape')).toBe('false')
   expect(engine.getControls().tbWowNs).toBe(500)
@@ -152,7 +151,7 @@ test('plays a chewed tape slowly for a reader who asks for less motion', () => {
 })
 
 test('puts a circuit back as it was when it goes off and on again', () => {
-  const { engine } = open('#story=stack&preset=torn')
+  const { engine } = open('#story=stack&preset=eaten')
   const asPicked = engine.getControls()
   const tape = () => screen.getByRole('button', { name: 'Chewed tape' })
   fireEvent.click(tape())
@@ -160,7 +159,7 @@ test('puts a circuit back as it was when it goes off and on again', () => {
   expect(engine.getControls()).toEqual(asPicked)
   expect(
     screen
-      .getByRole('radio', { name: 'Torn skeleton' })
+      .getByRole('radio', { name: 'Eaten tape' })
       .getAttribute('aria-checked'),
   ).toBe('true')
   fireEvent.keyDown(
@@ -175,7 +174,7 @@ test('puts a circuit back as it was when it goes off and on again', () => {
 })
 
 test('steps back through the boards before', () => {
-  const { engine, set } = open('#story=stack&preset=torn')
+  const { engine, set } = open(TORN)
   const undo = screen.getByRole<HTMLButtonElement>('button', { name: 'Undo' })
   expect(undo.disabled).toBe(true)
   const first = engine.getControls()
@@ -190,7 +189,7 @@ test('steps back through the boards before', () => {
 })
 
 test('puts one thing round the dancer at a time', () => {
-  const { engine } = open('#story=stack&preset=torn')
+  const { engine } = open(TORN)
   fireEvent.click(behind('Ghosts'))
   expect(engine.getControls().bKeyFill).toBe(2)
   // The torn lines lose the dancer over anything but black.
@@ -218,7 +217,7 @@ test('keeps the magnet where a hand left it while circuits change', () => {
   act(() => void engine.applyControls({ magX: 0.2, magY: 0.8 }))
   fireEvent.click(screen.getByRole('button', { name: 'Camera loop' }))
   expect(engine.getControls()).toMatchObject({ magX: 0.2, magY: 0.8 })
-  fireEvent.click(preset('Torn skeleton'))
+  fireEvent.click(preset('Skater in static'))
   expect(engine.getControls()).toMatchObject({ magX: 0.5, magY: 0.5 })
 })
 

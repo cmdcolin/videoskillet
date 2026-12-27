@@ -13,8 +13,6 @@ look: '#vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm&vu
 We made the [chroma keyer](https://en.wikipedia.org/wiki/Chroma_key) leave
 ghosts! Set **Fill** to loop bus and anything you key trails copies of itself.
 Set the fade to 0 and the copies bury the room.
-[Skeledance](/app/#iurl=https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Temple_Hill_Graveyard_%28Cork%29_at_night_01.JPG/1280px-Temple_Hill_Graveyard_%28Cork%29_at_night_01.JPG&vurlb=https://myloveydove.com/videoskillet/sources/creatures-for-chroma-key-death.webm&mod=bKeyFillMixA:trig:1:1&set=chromaGain:1.3,crtSat:1.2,bGain:1,bGenlock:1,bKey:1,bKeyAcceptDeg:45,bKeyClip:0.05,bKeySpill:0.6,bKeyFill:2,cfbHold:3,bKeyFillMixA:0.03,bKeyFillFraming:1)
-wipes them away on each press.
 
 <div class="postPair">
 <figure>
@@ -29,12 +27,8 @@ wipes them away on each press.
 
 _Footage: the skater is
 [Nina Pinzarrone 2025 Worlds Short Program spins](https://commons.wikimedia.org/wiki/File:Nina_Pinzarrone_2025_Worlds_Short_Program_spins.webm)
-by FloweringDagwood (CC BY 4.0), the gymnast
+by FloweringDagwood (CC BY 4.0), and the gymnast
 [Varvara FILIOU (GRE) ribbon - 2016 Thiais trainings](<https://commons.wikimedia.org/wiki/File:Varvara_FILIOU_(GRE)_ribbon_-_2016_Thiais_trainings.webm>)
 by thelegendofNeshka (CC BY 3.0) over
 [Mila Azul - Forest and Lido](https://commons.wikimedia.org/wiki/File:Mila_Azul_-_Forest_and_Lido.webm)
-by Luther Photography (CC BY 3.0), and the skeleton
-[Creatures For Chroma Key](https://archive.org/details/EvaVikstromCreaturesForChromaKey)
-by Eva Vikström (CC BY 3.0) over
-[Temple Hill Graveyard (Cork) at night](<https://commons.wikimedia.org/wiki/File:Temple_Hill_Graveyard_(Cork)_at_night_01.JPG>)
-by Guliolopez (CC BY-SA 3.0)._
+by Luther Photography (CC BY 3.0)._
