@@ -163,7 +163,7 @@ const bands = (chance: number, seed: number): Band[] => {
   const rand = rngFor(seed)
   const out: Band[] = []
   for (let row = 0; row < LINES; row += BAND_ROWS) {
-    if (rand() < chance * 0.5) out.push({ row, rows: BAND_ROWS })
+    if (rand() < openChance(chance)) out.push({ row, rows: BAND_ROWS })
   }
   return out
 }
@@ -195,14 +195,27 @@ export const humColumn = (ire: number, points = 64): number[] =>
 export interface Lead {
   swapped: boolean
   potOhms: number
+  loose: number
 }
 
-const throughLead = (v: number, { swapped, potOhms }: Lead) =>
-  ((swapped ? -v : v) * POT_LOAD_OHMS) / (POT_LOAD_OHMS + potOhms)
+// The chance that a loose contact opens on a band of lines (connectorAt in
+// prelude.ts).
+const openChance = (loose: number) => loose * 0.5
+
+// connectorAt's centre pin, averaged over a frame. A band that lets go keeps a
+// tenth of the signal and sits lower. Its snow, and the hum a lifted shield
+// adds to other bands, average to nothing.
+const throughClip = (v: number, loose: number) =>
+  v + (0.1 * v - 35 * loose - v) * openChance(loose)
+
+const throughLead = (v: number, { swapped, potOhms, loose }: Lead) =>
+  ((swapped ? -1 : 1) * throughClip(v, loose) * POT_LOAD_OHMS) /
+  (POT_LOAD_OHMS + potOhms)
 
 // Two decks' lines added at the mixer's bus, as they would sit if the decks
-// were locked and each held a bar of its own. A swapped lead negates its whole line, sync included, and a pot
-// divides the line against the terminator.
+// were locked and each held a bar of its own. A swapped lead negates its whole
+// line, sync included, a pot divides the line against the terminator, and a
+// loose clip loses it on some bands.
 export const summedLines = (a: Lead, b: Lead): number[] => {
   const other = testLine(OTHER_BAR_US)
   return TEST_LINE.map((v, s) => throughLead(v, a) + throughLead(other[s]!, b))

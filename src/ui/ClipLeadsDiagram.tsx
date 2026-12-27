@@ -70,7 +70,8 @@ const groundSymbol = (x: number, y: number) =>
 // signal wire can carry a pot, the two wires can be crossed, and the clip on
 // the end is a switch that opens as it comes off the jack. Both signals meet
 // at the bus across its 75 Ω terminator, and the plot adds the decks' lines
-// there as they would land if the decks were locked.
+// there as they would land if the decks were locked, averaged over the frame
+// because a loose clip loses only some of its lines.
 export function ClipLeadsDrawing() {
   const r = useReadings(KEYS)
   const narrow = useNarrowBench()
@@ -80,6 +81,7 @@ export function ClipLeadsDrawing() {
   const [a, b] = DECKS.map(deck => ({
     swapped: r.value(deck.swap) > 0.5,
     potOhms: r.value(deck.pot),
+    loose: r.value(deck.clip),
   }))
   return (
     <Diagram
@@ -258,7 +260,7 @@ export function ClipLeadsDrawing() {
           {narrow ? null : (
             <TracePlot
               {...PLOT}
-              title="bus sum"
+              title="bus sum, average"
               values={summedLines(a!, b!)}
               scale={IRE_SCALE}
               format={ire}

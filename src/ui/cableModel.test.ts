@@ -209,7 +209,7 @@ describe('humColumn', () => {
 })
 
 describe('summedLines', () => {
-  const STRAIGHT = { swapped: false, potOhms: 0 }
+  const STRAIGHT = { swapped: false, potOhms: 0, loose: 0 }
 
   it('doubles the sync of two decks wired straight', () => {
     expect(summedLines(STRAIGHT, STRAIGHT)[SYNC]).toBe(2 * IRE_SYNC)
@@ -217,21 +217,30 @@ describe('summedLines', () => {
 
   it('cancels the sync of two decks when one lead is swapped', () => {
     expect(
-      summedLines(STRAIGHT, { swapped: true, potOhms: 0 })[SYNC],
+      summedLines(STRAIGHT, { swapped: true, potOhms: 0, loose: 0 })[SYNC],
     ).toBeCloseTo(0, 9)
   })
 
   it('turns the sync of two swapped decks into a pulse above blanking', () => {
     expect(
-      summedLines({ swapped: true, potOhms: 0 }, { swapped: true, potOhms: 0 })[
-        SYNC
-      ],
+      summedLines(
+        { swapped: true, potOhms: 0, loose: 0 },
+        { swapped: true, potOhms: 0, loose: 0 },
+      )[SYNC],
     ).toBe(-2 * IRE_SYNC)
   })
 
   it('divides one deck line by the pot', () => {
     expect(
-      summedLines(STRAIGHT, { swapped: false, potOhms: 150 })[BAR],
+      summedLines(STRAIGHT, { swapped: false, potOhms: 150, loose: 0 })[BAR],
     ).toBeCloseTo(IRE_WHITE + (IRE_BLACK * 150) / 300, 9)
+  })
+
+  it('loses about half of a deck whose clip hangs right off', () => {
+    const off = { ...STRAIGHT, loose: 1 }
+    expect(summedLines(STRAIGHT, off)[SYNC]).toBeCloseTo(
+      IRE_SYNC + 0.55 * IRE_SYNC - 17.5,
+      9,
+    )
   })
 })

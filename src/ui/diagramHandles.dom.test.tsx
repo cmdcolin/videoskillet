@@ -12,6 +12,7 @@ import { BypassContext } from './bypass'
 import { sliderFor } from './controls'
 import { DecoderDiagram } from './DecoderDiagram'
 import { DeflectionDiagram } from './DeflectionDiagram'
+import styles from './Diagram.module.css'
 import { EnhancerDiagram } from './EnhancerDiagram'
 import {
   ClipLeadsBends,
@@ -268,3 +269,21 @@ test('holds the clamp gate at the end of the line it is drawn on', () => {
   expect(last()?.enhClampUs).toBe(first)
   expect(gate().getAttribute('cx')).toBe(end)
 })
+
+test.each(['deck A clip', 'deck B clip', 'deck A pot', 'deck B pot'])(
+  'redraws the bus sum when %s moves',
+  name => {
+    mount(<ClipLeadsBends />)
+    const trace = () =>
+      screen
+        .getByRole('group', { name: 'alligator leads' })
+        .querySelector(`.${styles.curve}`)
+        ?.getAttribute('d')
+    const before = trace()
+    expect(before).toBeTruthy()
+    const handle = screen.getByRole('slider', { name })
+    for (const key of ['ArrowDown', 'ArrowRight'])
+      fireEvent.keyDown(handle, { key })
+    expect(trace()).not.toBe(before)
+  },
+)

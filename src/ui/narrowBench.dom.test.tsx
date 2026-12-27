@@ -39,7 +39,7 @@ const onBench = (drawing: ReactNode) =>
 describe('a lab drawing on a phone', () => {
   test('leaves out the bus sum and draws the leads larger', () => {
     onBench(<ClipLeadsDrawing />)
-    expect(screen.queryByText('bus sum')).toBeNull()
+    expect(screen.queryByText('bus sum, average')).toBeNull()
     const svg = screen.getByRole('group', { name: 'alligator leads' })
     expect(Number(svg.getAttribute('viewBox')!.split(' ')[2])).toBeLessThan(340)
     expect(screen.getAllByRole('slider').length).toBeGreaterThan(0)
@@ -60,6 +60,6 @@ describe('a lab drawing on a phone', () => {
         <ClipLeadsDrawing />
       </BypassContext>,
     )
-    expect(screen.getByText('bus sum')).toBeDefined()
+    expect(screen.getByText('bus sum, average')).toBeDefined()
   })
 })
