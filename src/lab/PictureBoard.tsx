@@ -158,7 +158,7 @@ const THROWS = [
   { name: 'Brake', key: 's', held: 'stop' },
   { name: 'Spin', key: 'd', held: 'spin' },
   { name: 'Crash', key: 'g', held: 'crash' },
-]
+] as const
 const throwsOn = (bender: Bender): readonly Throw[] =>
   THROWS.map(({ name, key, held }) => ({
     name,

@@ -40,7 +40,7 @@ const THROWS: readonly Throw[] = [
   },
   {
     name: 'Pull the aerial',
-    key: 'f',
+    key: 'g',
     peak: { rfSnow: 0.5, rfCochannel: 1.5 },
     frames: 16,
   },

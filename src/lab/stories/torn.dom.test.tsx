@@ -53,7 +53,7 @@ describe('the torn picture', () => {
   test.each([
     ['s', 'hDetuneHz'],
     ['d', 'vFreqHz'],
-    ['f', 'cfbMix'],
+    ['g', 'cfbMix'],
   ])('%s holds its own fault', (key, control) => {
     const { engine } = open()
     fireEvent.keyDown(window, { key })

@@ -287,19 +287,19 @@ const THROWS: readonly Throw[] = [
   },
   {
     name: 'Crash zoom',
-    key: 'f',
+    key: 'g',
     peak: { fbMix: 0.74, fbGain: 1.6, fbZoom: 1.25, fbRotateDeg: -3 },
     frames: 10,
   },
   {
     name: 'Shove',
-    key: 'g',
+    key: 'h',
     peak: { fbMix: 0.74, fbGain: 1.6, fbShiftX: 0.12, cfbDelayUs: 6 },
     frames: 10,
   },
   {
     name: 'Shred',
-    key: 'h',
+    key: 'j',
     peak: { cfbMix: 0.92, cfbGenlock: 0, cfbKeyLevel: 10 },
     frames: 8,
   },

@@ -120,7 +120,7 @@ const THROWS: readonly Throw[] = [
   },
   {
     name: 'Film the set',
-    key: 'f',
+    key: 'g',
     peak: FILMED,
     frames: 30,
   },

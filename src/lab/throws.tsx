@@ -7,12 +7,15 @@ import { usePress } from './usePress'
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 
+// The keys that play throws, in order. The page has F for full screen.
+export type ThrowKey = 'a' | 's' | 'd' | 'g' | 'h' | 'j'
+
 // A fault the hand puts in and takes out: the board travels to `peak` over the
 // first half of `frames`, stays there while the button or key is held, and
 // travels back over the second half when it is let go.
 export interface Throw {
   name: string
-  key: string
+  key: ThrowKey
   peak: Partial<Controls>
   frames: number
   // Holds something besides the board for as long as the throw is in, and hands

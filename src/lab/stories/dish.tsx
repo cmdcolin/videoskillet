@@ -115,7 +115,7 @@ const THROWS: readonly Throw[] = [
     // The receiver is off to the dark side, which leaves the camera enough light
     // to grow stripes from.
     name: 'Film the set',
-    key: 'f',
+    key: 'g',
     peak: { ...FILMED, dishOffMHz: -2.4, dishSnow: 0.15 },
     frames: 30,
   },

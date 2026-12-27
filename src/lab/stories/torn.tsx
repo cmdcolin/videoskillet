@@ -113,7 +113,7 @@ const THROWS: readonly Throw[] = [
   {
     // The deck drops into a mixer loop that comes back inverted and lower.
     name: 'Feed it back',
-    key: 'f',
+    key: 'g',
     peak: {
       cfbMix: 0.92,
       cfbGain: -1.1,

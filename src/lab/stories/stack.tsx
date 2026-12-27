@@ -97,7 +97,7 @@ const THROWS: readonly Throw[] = [
   },
   {
     name: 'Drop the hold',
-    key: 'f',
+    key: 'g',
     peak: { vFreqHz: 56, vHold: 0.05, hDetuneHz: 260, hHold: 0.08 },
     frames: 16,
   },
