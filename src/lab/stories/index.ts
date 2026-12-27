@@ -17,6 +17,7 @@ import { PedalsPanel } from './pedals'
 import { PinchfontPanel } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
+import { RecordPanel } from './record'
 import { ScramblerPanel } from './scrambler'
 import { ShortcircuitPanel } from './shortcircuit'
 import { SlantrollPanel } from './slantroll'
@@ -284,6 +285,15 @@ export const STORIES: readonly Story[] = [
     name: 'No-input television',
     group: 'Picture as sound',
     Panel: NoinputPanel,
+  },
+  {
+    id: 'record',
+    playsPicture: true,
+    playLabel: 'Cut the record',
+    owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
+    name: 'Picture on a record',
+    group: 'Picture as sound',
+    Panel: RecordPanel,
   },
   {
     id: 'vhs',

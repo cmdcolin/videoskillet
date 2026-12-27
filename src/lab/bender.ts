@@ -12,7 +12,7 @@ import workletUrl from './bender/bender.worklet.js?url'
 
 import type { AudioState } from '../core/signal/audiostate'
 import type { Voice } from '../core/signal/songscore'
-import type { Player, Report, Voice as Drum } from './bender/player'
+import type { Hearing, Player, Report, Voice as Drum } from './bender/player'
 import type { PadAxis, PadPoint } from './XYPad'
 
 export type { Drum, Report }
@@ -50,7 +50,7 @@ export type Settings = Readonly<Record<string, number>>
 // tune, for a page that puts a sound of its own through them.
 export type BenderBoard = { tune: string; at: PadPoint } | { patch: Settings }
 
-type TakeSound = (l: Float32Array, r: Float32Array) => void
+type FillSound = (l: Float32Array, r: Float32Array) => void
 
 const load = async (audio: AudioState, hear: (report: Report) => void) => {
   const ctx = audio.context()
@@ -78,9 +78,9 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
   let waiting: Report[] = []
   // What a page listening has yet to hear, with the time of the report before
   // each piece.
-  let ear: TakeSound | null = null
+  let ear: Hearing | null = null
   let deafen: (() => void) | null = null
-  let sound: { at: number; l: Float32Array; r: Float32Array }[] = []
+  let sound: { at: number; piece: Parameters<Hearing> }[] = []
   let reported = 0
   // Drums struck by hand while the sound loads, which it plays as it begins.
   const early = new Set<Drum>()
@@ -119,8 +119,8 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
     deafen = null
     sound = []
     if (ear === null || unplug === null || player === null) return
-    deafen = player.listen((l, r) => {
-      sound.push({ at: reported, l, r })
+    deafen = player.listen((...piece) => {
+      sound.push({ at: reported, piece })
       if (sound.length > MOST_WAITING) sound.shift()
     })
   }
@@ -180,15 +180,22 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
     // stops. `fill` writes both sides of it. A loop the length of the last one
     // carries on from the place that one had reached. A printed one has what
     // comes out of the board recorded back onto it, lap after lap.
-    film: (length: number, fill: TakeSound, print = false) => {
+    film: (length: number, fill: FillSound, print = false) => {
       if (unplug === null) return
       filming = true
       player?.film(length, fill, print)
     },
     noFilm,
+    // Turns that loop as a record turns, at 1 as it was recorded and under 0
+    // backwards, until it is taken off.
+    turn: (speed: number) => player?.turn(speed),
+    // Drags it by hand to `by` samples past where the hand went on, or lets go
+    // with null.
+    hand: (by: number | null) => player?.hand(by),
     // Calls `take` with what comes out of the board as the room hears it, a
-    // piece at a time and in order, and hands back the way to stop.
-    listen: (take: TakeSound) => {
+    // piece at a time and in order, with how far the loop had gone at even steps
+    // through the piece, and hands back the way to stop.
+    listen: (take: Hearing) => {
       ear = take
       listen()
       return () => {
@@ -221,8 +228,7 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
       // A page's own sound has no beat for the detector to find.
       if ('patch' in board || player.kicks()) audio.holdDetector()
       while (sound[0] !== undefined && sound[0].at <= upTo) {
-        const { l, r } = sound.shift()!
-        ear?.(l, r)
+        ear?.(...sound.shift()!.piece)
       }
       while (waiting[0] !== undefined && waiting[0].at <= upTo) {
         const report = waiting.shift()!

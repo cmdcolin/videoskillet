@@ -8,12 +8,14 @@ import { flagCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { AT, PictureBoard, pictureBoard, SHARE } from '../PictureBoard'
 import { between, SOCKETS, sweep } from '../picturePedals'
+import { playPicture } from '../picturePlayer'
 import { Range } from '../Range'
 import { createTubeCamera, mixIn } from '../tubeCamera'
 import { useHashState } from '../useHashState'
 import { Pads, XYPad } from '../XYPad'
 
 import type { Drums } from '../drumMachine'
+import type { Camera } from '../picturePlayer'
 import type { Format } from '../soundPicture'
 import type { StoryProps } from '../story'
 import type { Aim } from '../tubeCamera'
@@ -70,14 +72,17 @@ export const NoinputPanel = withDrums(function Noinput(
   useEffect(() => {
     live.current = latest
   })
-  const camera = useCallback(({ wide, high }: Format) => {
-    const look = createTubeCamera(wide, high)
-    return (set: Uint8Array, picture: () => Uint8ClampedArray | null) => {
-      const { aim, leak: share } = live.current
-      const seen = look(set, aim)
-      const plugged = share === 0 ? null : picture()
-      return plugged === null ? seen : mixIn(seen, plugged, share * MOST_LEAK)
+  const player = useCallback<typeof playPicture>((engine, bender, events) => {
+    const camera = ({ wide, high }: Format): Camera => {
+      const look = createTubeCamera(wide, high)
+      return (set, picture) => {
+        const { aim, leak: share } = live.current
+        const seen = look(set, aim)
+        const plugged = share === 0 ? null : picture()
+        return plugged === null ? seen : mixIn(seen, plugged, share * MOST_LEAK)
+      }
     }
+    return playPicture(engine, bender, { ...events, camera })
   }, [])
 
   const controls = (wake: () => void) => {
@@ -138,6 +143,10 @@ export const NoinputPanel = withDrums(function Noinput(
   }
 
   return (
-    <PictureBoard {...props} board={BOARD} feedback={{ camera, controls }} />
+    <PictureBoard
+      {...props}
+      board={BOARD}
+      rig={{ player, again: 'Start again from black', controls }}
+    />
   )
 })
