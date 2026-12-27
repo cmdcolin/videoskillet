@@ -32,6 +32,8 @@ export type GpuFault = 'lost' | 'hung'
 export interface EngineFatal {
   title: string
   body: string
+  // What the browser said, in its own words.
+  detail?: string
   kind: 'unavailable' | 'software' | 'lost' | 'hung' | 'build'
 }
 
@@ -109,7 +111,11 @@ export function superviseEngine(
   const onRebuilding = s.onRebuilding ?? (() => {})
   const onFrozen = s.onFrozen ?? (() => {})
   const onFatal =
-    s.onFatal ?? ((f: EngineFatal) => console.error(`${f.title}: ${f.body}`))
+    s.onFatal ??
+    ((f: EngineFatal) =>
+      console.error(
+        [`${f.title}: ${f.body}`, f.detail].filter(Boolean).join(' '),
+      ))
   const report = s.report ?? (() => {})
   let live: Engine | null = null
   // Latched by pagehide too, which can land while a create is in flight.
@@ -201,7 +207,8 @@ export function superviseEngine(
             }
           : {
               title: 'WebGPU device lost',
-              body: `The GPU device was replaced ${policy.limit} times and kept going away${message === '' ? '' : ` (${message})`}, so the session stopped trying.`,
+              body: `The GPU device was replaced ${policy.limit} times and kept going away, so the session stopped trying.`,
+              ...(message !== '' && { detail: message }),
               kind: 'lost',
             },
       )
@@ -296,7 +303,8 @@ export function superviseEngine(
                     fault === 'hung'
                       ? 'The GPU stopped responding'
                       : 'WebGPU device lost',
-                  body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced: ${reason(e)}`,
+                  body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced.`,
+                  detail: reason(e),
                   kind: fault,
                 },
           )

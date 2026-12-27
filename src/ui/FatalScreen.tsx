@@ -8,6 +8,8 @@ import type { EngineFatal } from '../core/gpu/engineSupervisor'
 export interface Fatal {
   title: string
   body: string
+  // What the browser said, in its own words.
+  detail?: string
   // 'lost' is a device the driver took away — reloading rebuilds it and works.
   // 'hung' is a GPU process that stopped completing work; it outlives the page,
   // so a reload lands on the same wedged process. Offering the same button for
@@ -52,6 +54,11 @@ export function FatalScreen({ fatal }: { fatal: Fatal }) {
             >
               {fatal.body}
             </p>
+            {fatal.detail === undefined ? null : (
+              <p style={{ margin: '0 0 14px', overflowWrap: 'anywhere' }}>
+                The browser reported: {fatal.detail}
+              </p>
+            )}
           </>
         )}
         {fatal.kind === 'unavailable' ? (

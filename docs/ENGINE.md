@@ -59,7 +59,7 @@ import { superviseEngine } from '@videoskillet/videoskillet'
 
 const stop = superviseEngine(canvas, {
   adopt: engine => engine.applyControls({ rfSnow: 0.3, ghostGain: 0.4 }),
-  onFatal: f => console.error(f.title, f.body),
+  onFatal: f => console.error(f.title, f.body, f.detail),
 })
 ```
 

@@ -49,7 +49,7 @@ const stop = superviseEngine(canvas, {
     if (replaced === null) engine.applyControls({ noiseIre: 4, rfSnow: 0.3 })
     else carryOver(engine, replaced)
   },
-  onFatal: f => showError(f.title, f.body),
+  onFatal: f => showError(f.title, f.body, f.detail),
 })
 ```
 

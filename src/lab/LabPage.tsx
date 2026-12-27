@@ -1115,6 +1115,17 @@ export function LabPage() {
                     <div className={styles.fatal}>
                       <h2>{fatal.title}</h2>
                       <p>{fatal.body}</p>
+                      {fatal.detail === undefined ? null : (
+                        <details>
+                          <summary>What the browser reported</summary>
+                          <p>{fatal.detail}</p>
+                        </details>
+                      )}
+                      {fatal.kind === 'lost' || fatal.kind === 'hung' ? (
+                        <Button type="button" onClick={() => location.reload()}>
+                          Reload the page
+                        </Button>
+                      ) : null}
                     </div>
                   )}
                 </div>

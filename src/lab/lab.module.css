@@ -532,6 +532,26 @@
   box-shadow: var(--shadow-pop);
 }
 
+/* Over the mallet, which hangs into the picture on a phone. */
+.fatal {
+  z-index: 5;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--space-md));
+  max-height: calc(100% - 2 * var(--space-md));
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.fatal h2 {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--fs-lg);
+}
+
+.fatal :is(p, details) {
+  margin: 0 0 var(--space-md);
+}
+
 .docs[inert] .drawing,
 .docs[inert] .booth {
   opacity: 0.4;
