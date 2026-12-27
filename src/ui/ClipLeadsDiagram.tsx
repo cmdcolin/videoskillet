@@ -260,7 +260,7 @@ export function ClipLeadsDrawing() {
           {narrow ? null : (
             <TracePlot
               {...PLOT}
-              title="bus sum, average"
+              title="both decks added"
               values={summedLines(a!, b!)}
               scale={IRE_SCALE}
               format={ire}

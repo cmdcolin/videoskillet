@@ -68,6 +68,7 @@ import {
   modsParam,
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
+import { SINGLES } from './singles'
 import { Snow } from './Snow'
 import { useSongVerb } from './songApi'
 import { useStepsVerbs } from './stepsApi'
@@ -259,6 +260,7 @@ export function LabPage() {
   const [storyId, setStoryId] = useState(storyFromHash)
   const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
   const story = STORIES.find(s => s.id === storyId) ?? FALLBACK
+  const line = SINGLES.find(s => s.id === story.id)?.line
   const shownId = useRef(story.id)
   useEffect(() => {
     shownId.current = story.id
@@ -1118,6 +1120,9 @@ export function LabPage() {
                 </div>
               </TvSet>
               <div className={styles.docs} inert={!on}>
+                {line === undefined ? null : (
+                  <p className={styles.storyLine}>{line}</p>
+                )}
                 {engine !== null && Panel !== undefined ? (
                   <WithDrums
                     engine={engine}

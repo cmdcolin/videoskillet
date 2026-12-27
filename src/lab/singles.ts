@@ -1,5 +1,6 @@
 // The experiments that play one circuit, as the lab's home page lists them. `line`
-// says what a hand does there, and `open` is the rest of its link, with a clip
+// says what a hand does there, on the home page and over the experiment's own
+// controls, and `open` is the rest of its link, with a clip
 // that suits it. The names repeat the experiments' own, because reading them
 // from `STORIES` would load every panel before the home page shows.
 export interface Single {
@@ -72,7 +73,7 @@ export const SINGLES: readonly Single[] = [
   {
     id: 'dirtymixer',
     name: 'Dirty video mixer',
-    line: 'Crash two tapes together through bare wires.',
+    line: 'Clip two tapes onto one wire and watch them fight.',
     open: 'show=fashion&clip=2',
   },
   {

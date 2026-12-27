@@ -988,6 +988,12 @@
   font-size: var(--fs-xs);
 }
 
+/* What a hand does in the experiment, in one line over its controls. */
+.docs .storyLine {
+  margin: 0 0 var(--space-md);
+  font-size: var(--fs-md);
+}
+
 /* Every credit on the page, in one quiet line at the foot of the column. */
 .credits {
   margin: var(--space-md) 0 0;

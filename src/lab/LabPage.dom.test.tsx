@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fakeEngine } from './fakeEngine'
 import { flushParams, forgetStories } from './hashParams'
 import { LabPage } from './LabPage'
+import { SINGLES } from './singles'
 
 import type * as Broadcast from './broadcast'
 import type { FakeEngine } from './fakeEngine'
@@ -94,6 +95,12 @@ vi.mock('./techno', () => ({
 
 const lead = (name: string) =>
   screen.getByRole('radio', { name }).getAttribute('aria-checked')
+
+test.each(SINGLES)('says what a hand does in the $id story', single => {
+  location.hash = `#story=${single.id}`
+  render(<LabPage />)
+  expect(screen.getByText(single.line)).toBeDefined()
+})
 
 describe('the mallet', () => {
   test.each(['loosecable', 'chromakey', 'feedback'])(
