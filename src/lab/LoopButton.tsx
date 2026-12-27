@@ -1,23 +1,74 @@
 import { loopLabel, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
 
-import type { GestureLoop } from './gestureLoop'
+import type { Circle } from './cycle'
+import type { GestureLoop, HandAt } from './gestureLoop'
 
-// The recorder's one button, lit while it records or plays.
-export function LoopButton({ loop, of }: { loop: GestureLoop; of: string }) {
-  const state = useLoopState(loop)
-  const [verb, ...rest] = loopLabel(state).split(' ')
+// One button of a control that can move by itself, lit while it does.
+export function MoveButton({
+  label,
+  of,
+  state,
+  onClick,
+}: {
+  label: string
+  of: string
+  state: 'idle' | 'recording' | 'playing'
+  onClick: () => void
+}) {
+  const [verb, ...rest] = label.split(' ')
   return (
     <button
       type="button"
       className={styles.loopButton}
-      aria-label={`${loopLabel(state)} on the ${of}`}
+      aria-label={`${label} on the ${of}`}
       aria-pressed={state !== 'idle'}
       data-state={state}
-      onClick={() => loop.toggle()}
+      onClick={onClick}
     >
       {verb}
-      <span className={styles.loopRest}> {rest.join(' ')}</span>
+      {rest.length === 0 ? null : (
+        <span className={styles.loopRest}> {rest.join(' ')}</span>
+      )}
     </button>
+  )
+}
+
+// The recorder's one button, lit while it records or plays.
+export function LoopButton({ loop, of }: { loop: GestureLoop; of: string }) {
+  const state = useLoopState(loop)
+  const resting = state === 'idle' || state === 'cycling'
+  return (
+    <MoveButton
+      label={loopLabel(state)}
+      of={of}
+      state={resting ? 'idle' : state}
+      onClick={() => loop.toggle()}
+    />
+  )
+}
+
+// Sends the control round and round by itself, lit while it goes.
+export function CycleButton({
+  loop,
+  of,
+  from,
+  circle,
+}: {
+  loop: GestureLoop
+  of: string
+  // Where the control stands, 0 to 1 along each axis.
+  from: () => HandAt
+  // The circle it takes, for a control that shows little round its middle.
+  circle?: Circle
+}) {
+  const cycling = useLoopState(loop) === 'cycling'
+  return (
+    <MoveButton
+      label={cycling ? 'Stop cycling' : 'Cycle'}
+      of={of}
+      state={cycling ? 'playing' : 'idle'}
+      onClick={() => loop.cycle(from(), circle)}
+    />
   )
 }

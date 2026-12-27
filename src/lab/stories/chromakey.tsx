@@ -15,6 +15,13 @@ import { numberCodec, readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
+import {
+  ACTIVE_LINES,
+  ACTIVE_US,
+  deckPlace,
+  deckTo,
+  usePlaceLoop,
+} from '../placeLoop'
 import { ResetPlace } from '../ResetPlace'
 import { ThrowButtons } from '../throws'
 import { benchFromHash, useHashState } from '../useHashState'
@@ -590,6 +597,8 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
                 <p className={styles.stickHint}>Drag the picture to move B.</p>
                 <ResetPlace
                   engine={engine}
+                  of="picture on B"
+                  from={deckPlace}
                   label="Reset position"
                   home={{ bHPosUs: 0, bVPosLines: 0 }}
                 />
@@ -632,9 +641,6 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
 
 export const ChromakeyPanel = withDrums(Chromakey)
 
-const ACTIVE_US = 52.66
-const ACTIVE_LINES = 480
-
 // One press of an arrow key moves deck B this far.
 const NUDGE_US = 1
 const NUDGE_LINES = 6
@@ -646,10 +652,14 @@ export function ChromakeyStage({ engine }: StoryProps) {
   const held = useRef<{ x: number; y: number; h: number; v: number } | null>(
     null,
   )
-  const place = (h: number, v: number) =>
+  const loop = usePlaceLoop(engine, to => engine.applyControls(deckTo(to)))
+  const place = (h: number, v: number) => {
     engine.applyControls({ bHPosUs: h, bVPosLines: v })
+    loop.hand(deckPlace(engine.getControls()))
+  }
   const { ref, handlers } = usePress<HTMLDivElement>({
     down: hand => {
+      loop.hand(deckPlace(engine.getControls()))
       const { bHPosUs, bVPosLines } = engine.getControls()
       held.current = {
         x: hand.clientX,

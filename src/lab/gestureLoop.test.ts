@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { CYCLE_MS } from './cycle'
 import { createGestureLoop, LONGEST_MS } from './gestureLoop'
 
 let clock = 0
@@ -80,5 +81,65 @@ describe('the move recorder', () => {
     clock += LONGEST_MS
     loop.hand({ x: 1, y: 1 })
     expect(loop.state).toBe('playing')
+  })
+})
+
+describe('a cycle', () => {
+  const cycling = (from = { x: 0.9, y: 0.5 }) => {
+    const loop = createGestureLoop(() => clock)
+    const seen: { x: number; y: number }[] = []
+    loop.drive(to => seen.push(to))
+    loop.cycle(from)
+    return { loop, seen }
+  }
+
+  test('starts where the control stands and comes round to it', () => {
+    const { seen } = cycling()
+    tick(0)
+    expect(seen.at(-1)).toEqual({ x: 0.9, y: 0.5 })
+    tick(CYCLE_MS / 4)
+    expect(seen.at(-1)?.x).toBeCloseTo(0.5)
+    expect(seen.at(-1)?.y).toBeCloseTo(0.1)
+    tick((CYCLE_MS * 3) / 4)
+    expect(seen.at(-1)?.x).toBeCloseTo(0.9)
+    expect(seen.at(-1)?.y).toBeCloseTo(0.5)
+  })
+
+  test('takes a wide circle from the middle, and stays on the surface from a corner', () => {
+    for (const from of [
+      { x: 0.5, y: 0.5 },
+      { x: 1, y: 1 },
+    ]) {
+      const { loop, seen } = cycling(from)
+      for (let i = 0; i < 60; i++) tick(CYCLE_MS / 30)
+      const lap = seen.slice(30)
+      const across = lap.map(to => to.x)
+      expect(Math.max(...across) - Math.min(...across)).toBeGreaterThan(0.55)
+      for (const { x, y } of lap) {
+        expect(Math.min(x, y)).toBeGreaterThanOrEqual(0)
+        expect(Math.max(x, y)).toBeLessThanOrEqual(1)
+      }
+      loop.stop()
+    }
+  })
+
+  test('stops on its button and under the hand', () => {
+    const { loop, seen } = cycling()
+    expect(loop.running).toBe(true)
+    loop.cycle({ x: 0, y: 0 })
+    expect(loop.state).toBe('idle')
+    loop.cycle({ x: 0, y: 0 })
+    loop.hand({ x: 0.2, y: 0.2 })
+    expect(loop.state).toBe('idle')
+    tick(50)
+    expect(seen).toHaveLength(0)
+  })
+
+  test('gives way to a recording', () => {
+    const { loop, seen } = cycling()
+    loop.toggle()
+    expect(loop.state).toBe('recording')
+    tick(50)
+    expect(seen).toHaveLength(0)
   })
 })

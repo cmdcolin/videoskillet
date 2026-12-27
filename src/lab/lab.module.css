@@ -1323,6 +1323,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
   gap: var(--space-md) var(--space-sm);
+  /* Pads stay level beside one whose name takes two lines. */
+  align-items: end;
 }
 
 .padCell {
@@ -1345,8 +1347,20 @@
   opacity: 0.5;
 }
 
-/* Room for Reset on the recorder's line. */
+/* Room for the recorder and the cycle side by side. */
 .padCell .loopRest {
+  display: none;
+}
+
+/* The name, and Reset at the far end of its line. */
+.padHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.padHead svg {
   display: none;
 }
 

@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 import { Button, ResetButton } from '../ui/LabDiagram'
 import { useGestureLoop, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
-import { LoopButton } from './LoopButton'
+import { CycleButton, LoopButton } from './LoopButton'
 import { usePress } from './usePress'
 
 import type { ControlKey } from '../core/controls'
+import type { Circle } from './cycle'
 import type { PressAt } from './usePress'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 
@@ -64,6 +65,7 @@ export function XYPad({
   home,
   title,
   lit,
+  circle,
   onMove,
   onHome,
 }: {
@@ -79,6 +81,8 @@ export function XYPad({
   // For pads of which one plays at a time: whether this is the one. A pad that
   // is put out stops its recorded move, so the move cannot take the turn back.
   lit?: boolean
+  // The circle Cycle takes, for a pad that shows little round its middle.
+  circle?: Circle
   onMove: (at: PadPoint) => void
   // What Reset does, for a pad whose first move also switches something on.
   // Left off, Reset moves the puck home.
@@ -140,6 +144,19 @@ export function XYPad({
   const placeAt = (to: PadPoint) =>
     placeOf(`${along(x, to.x) * 100}%`, `${(1 - along(y, to.y)) * 100}%`)
 
+  const reset = (
+    <ResetButton
+      label="Reset"
+      of={label}
+      disabled={!looping && atHome}
+      onClick={() => {
+        loop.stop()
+        if (onHome === undefined) onMove(home)
+        else onHome()
+      }}
+    />
+  )
+
   const pad = (
     <>
       <div
@@ -177,16 +194,13 @@ export function XYPad({
       </div>
       <div className={styles.row}>
         <LoopButton loop={loop} of={label} />
-        <ResetButton
-          label="Reset"
+        <CycleButton
+          loop={loop}
           of={label}
-          disabled={!looping && atHome}
-          onClick={() => {
-            loop.stop()
-            if (onHome === undefined) onMove(home)
-            else onHome()
-          }}
+          from={() => ({ x: along(x, at.x), y: along(y, at.y) })}
+          circle={circle}
         />
+        {title === undefined ? reset : null}
       </div>
     </>
   )
@@ -195,7 +209,10 @@ export function XYPad({
     pad
   ) : (
     <div className={styles.padCell}>
-      <p className={styles.padTitle}>{title}</p>
+      <div className={styles.padHead}>
+        <p className={styles.padTitle}>{title}</p>
+        {reset}
+      </div>
       {pad}
     </div>
   )

@@ -5,6 +5,10 @@ import {
   useSyncExternalStore,
 } from 'react'
 
+import { cycleAt } from './cycle'
+
+import type { Circle } from './cycle'
+
 // A point on a control surface, 0 to 1 along each of its two axes, so a move
 // recorded on one pad plays back on another with different ranges.
 export interface HandAt {
@@ -16,7 +20,7 @@ interface Sample extends HandAt {
   t: number
 }
 
-export type LoopState = 'idle' | 'recording' | 'playing'
+export type LoopState = 'idle' | 'recording' | 'playing' | 'cycling'
 
 // A recording longer than this stops and starts playing by itself.
 export const LONGEST_MS = 12_000
@@ -56,15 +60,21 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
     frame = 0
   }
 
-  const play = () => {
-    const lap = path.at(-1)!.t + SEAM_MS
-    started = now()
-    set('playing')
+  const running = () => state === 'playing' || state === 'cycling'
+
+  const run = (as: LoopState, to: (t: number) => HandAt) => {
+    set(as)
     const step = () => {
-      move(at(path, (now() - started) % lap))
+      move(to(now() - started))
       frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
+  }
+
+  const play = () => {
+    const lap = path.at(-1)!.t + SEAM_MS
+    started = now()
+    run('playing', t => at(path, t % lap))
   }
 
   const finish = () => {
@@ -75,6 +85,10 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
   return {
     get state() {
       return state
+    },
+    // Whether the control is moving by itself.
+    get running() {
+      return running()
     },
     subscribe: (listener: () => void) => {
       listeners.add(listener)
@@ -88,7 +102,8 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
     },
     // The button: arm, then stop recording and play, then stop playing.
     toggle: () => {
-      if (state === 'idle') {
+      if (state === 'idle' || state === 'cycling') {
+        halt()
         path = []
         set('recording')
       } else if (state === 'recording') {
@@ -98,9 +113,21 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
         set('idle')
       }
     },
-    // Every move the hand makes. A hand on a playing loop takes it back.
+    // The other button: send the control round and round from where it stands,
+    // or stop it there.
+    cycle: (from: HandAt, circle?: Circle) => {
+      const stopping = state === 'cycling'
+      halt()
+      if (stopping) set('idle')
+      else {
+        started = now()
+        run('cycling', t => cycleAt(from, t, circle))
+      }
+    },
+    // Every move the hand makes. A hand on a control that is moving by itself
+    // takes it back.
     hand: (to: HandAt) => {
-      if (state === 'playing') {
+      if (running()) {
         halt()
         set('idle')
       } else if (state === 'recording') {
@@ -127,14 +154,19 @@ export function useLoopState(loop: GestureLoop) {
   )
 }
 
-// One recorder for the life of the component, playing into `onMove`.
-export function useGestureLoop(onMove: (at: HandAt) => void) {
-  const [loop] = useState(() => createGestureLoop())
+// Plays a recorder into `onMove` for the life of the component.
+export function useDriven(loop: GestureLoop, onMove: (at: HandAt) => void) {
   const moved = useEffectEvent(onMove)
   useEffect(() => {
     loop.drive(to => moved(to))
     return () => loop.stop()
   }, [loop])
+}
+
+// One recorder for the life of the component, playing into `onMove`.
+export function useGestureLoop(onMove: (at: HandAt) => void) {
+  const [loop] = useState(() => createGestureLoop())
+  useDriven(loop, onMove)
   return loop
 }
 
@@ -142,6 +174,7 @@ const LABELS: Record<LoopState, string> = {
   idle: 'Record a move',
   recording: 'Stop recording',
   playing: 'Stop the loop',
+  cycling: 'Record a move',
 }
 
 export const loopLabel = (state: LoopState) => LABELS[state]

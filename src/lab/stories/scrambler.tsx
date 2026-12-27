@@ -9,6 +9,7 @@ import { DrawingBench } from './DrawingBench'
 
 import type { Controls } from '../../core/controls'
 import type { LabOption } from '../../ui/LabDiagram'
+import type { Circle } from '../cycle'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
@@ -113,6 +114,10 @@ const TIMING: PadAxis = {
   step: 0.1,
 }
 
+// Round the middle of the pad the receiver has the key and an early gate blacks
+// out most of the picture, so a cycle goes round the side that shows it.
+const NEAR_THE_KEY: Circle = { x: 0.7, y: 0.375, near: 0.15, far: 0.15 }
+
 // A whack shakes a bad joint in the box, so its gate and key receiver jump and
 // come back.
 const knocked = () => ({
@@ -133,6 +138,7 @@ export function ScramblerPanel(props: StoryProps) {
             y={TIMING}
             at={{ x: board.decoderKeyKHz, y: board.decoderSkewUs }}
             home={{ x: START.decoderKeyKHz, y: START.decoderSkewUs }}
+            circle={NEAR_THE_KEY}
             onMove={at => patch({ decoderKeyKHz: at.x, decoderSkewUs: at.y })}
           />
         )}

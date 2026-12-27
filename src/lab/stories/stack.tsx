@@ -12,6 +12,15 @@ import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wobble } from '../looks'
 import { useNotice } from '../notice'
+import {
+  ACTIVE_LINES,
+  ACTIVE_US,
+  deckPlace,
+  deckTo,
+  magnetPlace,
+  magnetTo,
+  usePlaceLoop,
+} from '../placeLoop'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
 import { boardFrom, boardParam } from '../sessionLink'
@@ -354,6 +363,8 @@ export const StackPanel = withDrums(function StackBooth({
         </p>
         <ResetPlace
           engine={engine}
+          of={'magnet' in on ? 'magnet' : 'dancer'}
+          from={placeOf}
           label="Reset position"
           home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
         />
@@ -362,18 +373,30 @@ export const StackPanel = withDrums(function StackBooth({
   )
 })
 
-const ACTIVE_US = 52.66
-const ACTIVE_LINES = 480
 const NUDGE = 0.02
+
+const placeOf = (board: Controls) =>
+  board.magField === 0 ? deckPlace(board) : magnetPlace(board)
 
 // Dragging the picture carries the magnet while it is on, and the dancer while
 // it is off.
 export function StackStage({ engine }: StoryProps) {
+  const loop = usePlaceLoop(engine, to =>
+    engine.applyControls(
+      engine.getControls().magField === 0 ? deckTo(to) : magnetTo(to),
+    ),
+  )
+  // Moves what the hand has, and tells the recorder where it went.
+  const byHand = (patch: Partial<Controls>) => {
+    engine.applyControls(patch)
+    loop.hand(placeOf(engine.getControls()))
+  }
   const from = useRef<{ x: number; y: number; h: number; v: number } | null>(
     null,
   )
   const { ref, handlers } = usePress<HTMLDivElement>({
     down: (hand, el) => {
+      loop.hand(placeOf(engine.getControls()))
       const { bHPosUs, bVPosLines, magField } = engine.getControls()
       from.current = {
         x: hand.clientX,
@@ -383,7 +406,7 @@ export function StackStage({ engine }: StoryProps) {
       }
       if (magField === 0) return
       const r = el.getBoundingClientRect()
-      engine.applyControls({
+      byHand({
         magX: unit((hand.clientX - r.left) / r.width),
         magY: unit((hand.clientY - r.top) / r.height),
       })
@@ -392,7 +415,7 @@ export function StackStage({ engine }: StoryProps) {
       const was = from.current
       if (was === null) return
       const r = el.getBoundingClientRect()
-      engine.applyControls(
+      byHand(
         engine.getControls().magField === 0
           ? {
               bHPosUs: was.h + ((hand.clientX - was.x) / r.width) * ACTIVE_US,
@@ -427,7 +450,7 @@ export function StackStage({ engine }: StoryProps) {
         e.preventDefault()
         const { bHPosUs, bVPosLines, magField, magX, magY } =
           engine.getControls()
-        engine.applyControls(
+        byHand(
           magField === 0
             ? { bHPosUs: bHPosUs + d[0]!, bVPosLines: bVPosLines + d[1]! * 6 }
             : {

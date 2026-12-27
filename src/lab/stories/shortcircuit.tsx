@@ -7,6 +7,7 @@ import { withDrums } from '../drumMachine'
 import { numberCodec, pointCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { wear, wobble, WORN_TAPE } from '../looks'
+import { MoveButton } from '../LoopButton'
 import { holds, useReopened } from '../reopened'
 import { typing } from '../typing'
 import { useHashState } from '../useHashState'
@@ -122,6 +123,9 @@ const onBoard = (engine: Engine): PadPoint => {
   return clipHz !== 0 ? onPin(clamp(clipPoint, 0, PINS.length - 1)) : ASIDE
 }
 
+// How long a cycle leaves the wire on each point.
+const VISIT_MS = 1200
+
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-NUDGE, 0],
   ArrowRight: [NUDGE, 0],
@@ -139,6 +143,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
   // The point a number key holds the wire on. The wire goes back when it is let
   // go, so the keys play the shorts like notes.
   const [keyed, setKeyed] = useState<number | null>(null)
+  const [cycling, setCycling] = useState(false)
   const reopened = useReopened()
   const [lost, setLost] = useState(
     () => reopened && !holds(engine.getControls(), SET),
@@ -157,6 +162,18 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
     })
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, tip.x, tip.y, pressed, playing, lost])
+
+  // A cycle carries the wire from point to point until a hand or a key takes it.
+  const visitNext = useEffectEvent(() => {
+    setLost(false)
+    setAt(onPin(((pin ?? -1) + 1) % PINS.length))
+  })
+  useEffect(() => {
+    if (!cycling) return undefined
+    visitNext()
+    const timer = setInterval(() => visitNext(), VISIT_MS)
+    return () => clearInterval(timer)
+  }, [cycling])
 
   // A knock throws the wire onto another point.
   useEffect(() =>
@@ -177,6 +194,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
     if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey || e.repeat)
       return
     setLost(false)
+    setCycling(false)
     setKeyed(i)
   })
   useEffect(() => {
@@ -208,6 +226,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
   const { ref, handlers } = usePress<SVGSVGElement>({
     down: (hand, el) => {
       setLost(false)
+      setCycling(false)
       setHeld(true)
       follow(hand, el)
     },
@@ -235,6 +254,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
           if (d === undefined) return
           e.preventDefault()
           setLost(false)
+          setCycling(false)
           move(at.x + d[0], at.y + d[1])
         }}
       >
@@ -250,10 +270,19 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
         />
       </svg>
       <div className={styles.row}>
+        <MoveButton
+          label={cycling ? 'Stop cycling' : 'Cycle'}
+          of="wire"
+          state={cycling ? 'playing' : 'idle'}
+          onClick={() => setCycling(c => !c)}
+        />
         <Button
           type="button"
           disabled={pinAt(at) === null}
-          onClick={() => setAt(ASIDE)}
+          onClick={() => {
+            setCycling(false)
+            setAt(ASIDE)
+          }}
         >
           Take the wire off
         </Button>

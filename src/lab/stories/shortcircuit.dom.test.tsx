@@ -160,3 +160,26 @@ describe('the short circuit', () => {
     },
   )
 })
+
+test('Cycle visits every point in turn until a hand takes the wire', () => {
+  vi.useFakeTimers()
+  try {
+    const { engine, board } = open()
+    fireEvent.click(screen.getByRole('button', { name: 'Cycle on the wire' }))
+    const visited = [engine.getControls().clipPoint]
+    for (let i = 0; i < PINS.length - 1; i++) {
+      act(() => {
+        vi.advanceTimersByTime(1200)
+      })
+      visited.push(engine.getControls().clipPoint)
+    }
+    expect(visited).toEqual([1, 2, 3, 0])
+    fireEvent.pointerDown(board, at(PINS[2].x, PINS[2].y))
+    act(() => {
+      vi.advanceTimersByTime(5000)
+    })
+    expect(engine.getControls().clipPoint).toBe(2)
+  } finally {
+    vi.useRealTimers()
+  }
+})

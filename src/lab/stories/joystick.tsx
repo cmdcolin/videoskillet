@@ -9,7 +9,7 @@ import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
-import { LoopButton } from '../LoopButton'
+import { CycleButton, LoopButton } from '../LoopButton'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
@@ -578,7 +578,7 @@ export function JoystickStage({ engine }: StoryProps) {
     let last = performance.now()
     setFlying(stick, true)
     fling.current = requestAnimationFrame(function fly(now) {
-      if (loop.state === 'playing') {
+      if (loop.running) {
         land()
         return
       }
@@ -627,7 +627,7 @@ export function JoystickStage({ engine }: StoryProps) {
 
   useEffect(() => {
     const push = (vx: number, vy: number) => {
-      if (!stick.held && loop.state !== 'playing') launch(stick.at, vx, vy)
+      if (!stick.held && !loop.running) launch(stick.at, vx, vy)
     }
     wire(stick, push, {
       down: (to, t) => {
@@ -803,6 +803,11 @@ export const JoystickPanel = withDrums(function JoystickBooth(
           Throw on the beat
         </button>
         <LoopButton loop={stick.loop} of="joystick" />
+        <CycleButton
+          loop={stick.loop}
+          of="joystick"
+          from={() => ({ x: (stick.at.x + 1) / 2, y: (stick.at.y + 1) / 2 })}
+        />
         <MoreButton of="joysticks" more={more} onChange={setMore} />
       </div>
     </div>

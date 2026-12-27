@@ -15,6 +15,7 @@ import {
   wobble,
   WORN_TAPE,
 } from '../looks'
+import { magnetPlace, usePlaceLoop } from '../placeLoop'
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
@@ -162,7 +163,13 @@ const hold = (engine: Engine, x: number, y: number) =>
 // The magnet follows the pointer over the glass and stays where it is let go.
 export function MagnetStage({ engine }: StoryProps) {
   const [at, setAt] = useMagnetAt(engine)
-  const move = (x: number, y: number) => setAt({ x: unit(x), y: unit(y) })
+  const loop = usePlaceLoop(engine, to =>
+    setAt({ x: unit(to.x), y: unit(1 - to.y) }),
+  )
+  const move = (x: number, y: number) => {
+    loop.hand({ x: unit(x), y: 1 - unit(y) })
+    setAt({ x: unit(x), y: unit(y) })
+  }
   const point = (hand: PressAt, el: HTMLDivElement) => {
     const r = el.getBoundingClientRect()
     move((hand.clientX - r.left) / r.width, (hand.clientY - r.top) / r.height)
@@ -285,6 +292,8 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
         </p>
         <ResetPlace
           engine={engine}
+          of="magnet"
+          from={magnetPlace}
           label="Reset magnet"
           home={{ magX: HOME.x, magY: HOME.y, magField: 1 }}
           onReset={() => setStrength(1)}

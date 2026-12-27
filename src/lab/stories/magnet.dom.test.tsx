@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
@@ -81,4 +88,15 @@ test('Reset puts the magnet and its strength back, and shows only once they move
   expect(reset().disabled).toBe(true)
   fireEvent.keyDown(glass(), { key: 'ArrowRight' })
   expect(engine.getControls().magX).toBeCloseTo(start.magX + 0.02)
+})
+
+test('Cycle carries the magnet round the glass until a hand takes it', async () => {
+  const engine = open()
+  const start = engine.getControls().magX
+  fireEvent.click(screen.getByRole('button', { name: 'Cycle on the magnet' }))
+  await waitFor(() => expect(engine.getControls().magX).not.toBe(start))
+  fireEvent.keyDown(glass(), { key: 'ArrowRight' })
+  expect(
+    screen.getByRole('button', { name: 'Cycle on the magnet' }).ariaPressed,
+  ).toBe('false')
 })

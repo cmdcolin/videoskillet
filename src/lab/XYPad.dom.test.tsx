@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
@@ -214,5 +214,38 @@ test('a pad put out stops its recorded move', () => {
   expect(
     screen.getByRole('button', { name: 'Record a move on the Tape' }),
   ).toBeTruthy()
+  expect(frames).toHaveLength(0)
+})
+
+test('Cycle carries the puck round by itself until Reset puts it home', () => {
+  const frames: FrameRequestCallback[] = []
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation(f => {
+    frames.push(f)
+    return frames.length
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {
+    frames.length = 0
+  })
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0)
+  render(<Held />)
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Cycle on the Colour loop' }),
+  )
+  const seen: PadPoint[] = []
+  for (let t = 0; t <= 6000; t += 500) {
+    clock.mockReturnValue(t)
+    act(() => {
+      for (const f of frames.splice(0)) f(t)
+    })
+    seen.push(last)
+  }
+  expect(new Set(seen.map(p => p.x)).size).toBeGreaterThan(4)
+  expect(new Set(seen.map(p => p.y)).size).toBeGreaterThan(4)
+  fireEvent.click(screen.getByRole('button', { name: 'Reset Colour loop' }))
+  expect(last).toEqual(START)
+  expect(
+    screen.getByRole('button', { name: 'Cycle on the Colour loop' })
+      .ariaPressed,
+  ).toBe('false')
   expect(frames).toHaveLength(0)
 })
