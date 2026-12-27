@@ -750,10 +750,12 @@ export function LabPage() {
     }
   }, [engine, session, deck.spec, backdrop, story.id, clipAt, seen])
 
+  // The panel mounts only once the engine is up, so a linked board waits for both.
   useEffect(() => {
+    if (engine === null) return undefined
     const timer = setTimeout(() => session.settle(), 0)
     return () => clearTimeout(timer)
-  }, [openKey, session])
+  }, [engine, openKey, session])
 
   const open = (id: string, from: string) => {
     if (id !== from && (wholeBoard(from) || wholeBoard(id))) {

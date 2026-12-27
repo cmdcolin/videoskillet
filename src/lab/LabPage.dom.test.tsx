@@ -911,3 +911,23 @@ describe('full screen', () => {
     expect(screen.queryByRole('button', { name: 'Full screen' })).toBeNull()
   })
 })
+
+// The page is up well before its engine is, and a reload always has a board in
+// the address.
+test('a hand moves the controls of a linked board once the engine is up', async () => {
+  location.hash = '#story=feedback&board=fbMix:0.66,fbRotateDeg:2'
+  await new Promise(done => setTimeout(done, 20))
+  const engine = lab.engine!
+  lab.engine = null
+  const view = render(<LabPage />)
+  await act(() => new Promise(done => setTimeout(done, 20)))
+  lab.engine = engine
+  view.rerender(<LabPage />)
+  await act(() => new Promise(done => setTimeout(done, 20)))
+  expect(engine.getControls().fbRotateDeg).toBe(2)
+  fireEvent.keyDown(
+    screen.getByRole('slider', { name: 'Spin and zoom joystick' }),
+    { key: 'ArrowRight', shiftKey: true },
+  )
+  expect(engine.getControls().fbRotateDeg).toBeCloseTo(3)
+})
