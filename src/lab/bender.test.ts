@@ -242,7 +242,7 @@ describe('bender with a page’s own sound going through it', () => {
     expect(player.film).not.toHaveBeenCalled()
     await bender.start()
     bender.film(64, fill)
-    expect(player.film).toHaveBeenLastCalledWith(64, fill)
+    expect(player.film).toHaveBeenLastCalledWith(64, fill, false)
     bender.stop()
     expect(player.noFilm).toHaveBeenCalledTimes(1)
     await bender.start()

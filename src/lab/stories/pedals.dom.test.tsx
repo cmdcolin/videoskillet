@@ -20,6 +20,7 @@ import { formatAt, samplesIn } from '../soundPicture'
 import { watchPicture } from '../watch'
 import { STORIES } from './index'
 import { PedalsPanel } from './pedals'
+import { TapeloopPanel } from './tapeloop'
 
 import type { Player, Report } from '../bender/player'
 import type { Drums } from '../drumMachine'
@@ -93,7 +94,11 @@ beforeEach(() => {
   vi.stubGlobal(
     'ImageData',
     class {
-      width = 1
+      constructor(
+        readonly data: Uint8ClampedArray,
+        readonly width: number,
+        readonly height: number,
+      ) {}
     },
   )
   URL.revokeObjectURL = vi.fn()
@@ -116,10 +121,13 @@ const warn = vi.fn<(message: string | null) => void>()
 function Lab({
   engine,
   here = true,
+  Panel = PedalsPanel,
   ...props
-}: { engine: FakeEngine; here?: boolean } & Partial<
-  Omit<StoryProps, 'engine'>
->) {
+}: {
+  engine: FakeEngine
+  here?: boolean
+  Panel?: typeof PedalsPanel
+} & Partial<Omit<StoryProps, 'engine'>>) {
   const own = useDrumMachine(asEngine(engine), 1)
   useEffect(() => {
     drums = own
@@ -127,7 +135,7 @@ function Lab({
   return (
     <NoticeContext value={warn}>
       <DrumsContext value={own}>
-        {here ? <PedalsPanel {...storyProps(engine)} {...props} /> : null}
+        {here ? <Panel {...storyProps(engine)} {...props} /> : null}
       </DrumsContext>
     </NoticeContext>
   )
@@ -391,6 +399,32 @@ describe('what plays along with the picture', () => {
     const [linked, after] = player.put.mock.calls.map(([patch]) => patch)
     expect(linked).toMatchObject({ ...patchOf(FIRST), drumKick: 0x8888 })
     expect(after).not.toHaveProperty('drumKick')
+  })
+})
+
+describe('Portrait on a tape loop', () => {
+  test('prints one frame, shows its laps, and goes back to one', async () => {
+    location.hash = '#story=tapeloop'
+    const engine = fakeEngine()
+    engine.audioState.context.mockReturnValue(fakeContext())
+    render(<Lab engine={engine} Panel={TapeloopPanel} />)
+    await settle()
+    await play(engine)
+    expect(board()).toMatchObject({ loopHold: 1 })
+    const [length, , print] = player.film.mock.lastCall as unknown[]
+    expect(print).toBe(true)
+    const loud = new Float32Array(Number(length)).fill(-0.5)
+    act(() => {
+      ear(loud, loud)
+      ear(loud, loud)
+    })
+    expect(await screen.findByText('Lap 2')).toBeTruthy()
+    player.film.mockClear()
+    await press('Go back to lap 1')
+    expect(player.film).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Lap 2')).toBe(null)
+    act(() => labApi.pedals!.take!())
+    await waitFor(() => expect(player.film).toHaveBeenCalledTimes(2))
   })
 })
 

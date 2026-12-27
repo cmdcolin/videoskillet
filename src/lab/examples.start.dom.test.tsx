@@ -136,6 +136,9 @@ const CHECKS: Readonly<Record<string, Check>> = {
   pedals: {
     opens: '{ controls: START }',
   },
+  tapeloop: {
+    opens: '{ controls: START }',
+  },
   joystick: {
     opens: 'look(PATCHES[0], HOME)',
     choices: {

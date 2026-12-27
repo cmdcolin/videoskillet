@@ -178,11 +178,12 @@ export const benderOn = (audio: AudioState, first: BenderBoard) => {
     },
     // Plays a stereo loop of `length` samples through the board, until the sound
     // stops. `fill` writes both sides of it. A loop the length of the last one
-    // carries on from the place that one had reached.
-    film: (length: number, fill: TakeSound) => {
+    // carries on from the place that one had reached. A printed one has what
+    // comes out of the board recorded back onto it, lap after lap.
+    film: (length: number, fill: TakeSound, print = false) => {
       if (unplug === null) return
       filming = true
-      player?.film(length, fill)
+      player?.film(length, fill, print)
     },
     noFilm,
     // Calls `take` with what comes out of the board as the room hears it, a

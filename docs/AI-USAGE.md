@@ -148,6 +148,10 @@ board's verbs under the same names, such as `videoskillet_find` and
   vfLab.pedals.strike('kick')
   ```
 
+  `vfLab.apply('#story=tapeloop')` records one frame over itself through the
+  pedals, lap after lap. `vfLab.pedals` works it the same way, and
+  `vfLab.pedals.take()` starts again from the picture itself.
+
   The pin matrix also plays from a MIDI controller after you press **Connect
   MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
   knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { asEngine, fakeEngine } from './fakeEngine'
 import { playPicture } from './picturePlayer'
-import { formatAt, samplesIn } from './soundPicture'
+import { formatAt, samplesIn, stillAt } from './soundPicture'
 import { watchPicture } from './watch'
 
 import type { Bender } from './bender'
@@ -68,7 +68,11 @@ const clip = (colour: Rgb) => {
 }
 
 // A bender with no pedals on: it plays the film round and hands it straight back.
-const bench = (picture: Picture | null, engine: FakeEngine = fakeEngine()) => {
+const bench = (
+  picture: Picture | null,
+  engine: FakeEngine = fakeEngine(),
+  onLap?: (image: ImageData) => void,
+) => {
   watchPicture(picture)
   let ear: ((l: Float32Array, r: Float32Array) => void) | null = null
   let film: { l: Float32Array; r: Float32Array } | null = null
@@ -78,6 +82,7 @@ const bench = (picture: Picture | null, engine: FakeEngine = fakeEngine()) => {
       (
         length: number,
         fill: (l: Float32Array, r: Float32Array) => void,
+        _print?: boolean,
       ): void => {
         if (film?.l.length !== length) at = 0
         film = { l: new Float32Array(length), r: new Float32Array(length) }
@@ -103,12 +108,18 @@ const bench = (picture: Picture | null, engine: FakeEngine = fakeEngine()) => {
   }
   const onRefused = vi.fn()
   const onSound = vi.fn<(l: Float32Array) => void>()
-  const stop = playPicture(asEngine(engine), bender as unknown as Bender, {
-    report: () => {},
-    onRefused,
-    onSound,
-  })
+  const { stop, take } = playPicture(
+    asEngine(engine),
+    bender as unknown as Bender,
+    {
+      report: () => {},
+      onRefused,
+      onSound,
+      ...(onLap ? { onLap } : {}),
+    },
+  )
   return {
+    take,
     engine,
     bender,
     stop,
@@ -236,6 +247,49 @@ describe('a picture played as a sound', () => {
     frame()
     hear(1)
     expect(onSound.mock.lastCall![0][0]).toBeCloseTo(-0.5)
+  })
+})
+
+describe('a picture on a tape loop', () => {
+  const lap = samplesIn(stillAt(48_000))
+  beforeEach(() => {
+    vi.stubGlobal(
+      'ImageData',
+      class {
+        constructor(
+          readonly data: Uint8ClampedArray,
+          readonly width: number,
+          readonly height: number,
+        ) {}
+      },
+    )
+  })
+  const pieces = (laps: number) => Math.ceil((laps * lap) / SLAB)
+
+  test('goes in once, printed, though the clip plays on', () => {
+    const { el, picture } = clip(RED)
+    const { bender, frame } = bench(picture, fakeEngine(), () => {})
+    for (let i = 0; i < 60; i++) {
+      el.currentTime += 1 / 60
+      frame()
+    }
+    expect(bender.film.mock.calls).toEqual([[lap, expect.any(Function), true]])
+  })
+
+  test('hands over each lap, and takes one back', () => {
+    const onLap = vi.fn<(image: ImageData) => void>()
+    const { bender, frame, hear, take } = bench(still(RED), fakeEngine(), onLap)
+    frame()
+    hear(pieces(2))
+    expect(onLap).toHaveBeenCalledTimes(2)
+    const [first] = onLap.mock.calls[0]!
+    const middle = (120 * first.width + 100) * 4
+    expect([...first.data.subarray(middle, middle + 3)]).toEqual(near(RED))
+    take(first)
+    expect(bender.film).toHaveBeenCalledTimes(2)
+    take()
+    frame()
+    expect(bender.film).toHaveBeenCalledTimes(3)
   })
 })
 

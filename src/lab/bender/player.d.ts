@@ -40,6 +40,7 @@ export interface Player {
   film: (
     length: number,
     fill: (l: Float32Array, r: Float32Array) => void,
+    print?: boolean,
   ) => void
   noFilm: () => void
   listen: (take: (l: Float32Array, r: Float32Array) => void) => () => void

@@ -1,3 +1,4 @@
+import { PORTRAIT_CREDIT, PORTRAIT_FILE } from '../src/lab/portrait.ts'
 import {
   CLIPS,
   NEBULA_CREDIT,
@@ -157,6 +158,11 @@ use(
   NEBULA_CREDIT,
   'the lab’s chroma key',
   `videoskillet/lab/${NEBULA_FILE}: resized`,
+)
+use(
+  PORTRAIT_CREDIT,
+  'the lab’s tape loop',
+  `public/lab/${PORTRAIT_FILE}: cropped and resized`,
 )
 use(
   fileName(CLIPS.find(c => c.label === 'ribbon').credit.href),

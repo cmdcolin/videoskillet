@@ -1,3 +1,5 @@
+import { publicUrl } from '../../publicUrl'
+import { PORTRAIT_CREDIT, PORTRAIT_FILE } from '../portrait'
 import { AudioglitchPanel } from './audioglitch'
 import { BenderPanel } from './bender'
 import { CameraPanel, CameraStage } from './camera'
@@ -18,6 +20,7 @@ import { ScramblerPanel } from './scrambler'
 import { ShortcircuitPanel } from './shortcircuit'
 import { SlantrollPanel } from './slantroll'
 import { StackPanel, StackStage } from './stack'
+import { TapeloopPanel } from './tapeloop'
 import { TornPanel } from './torn'
 import { VhsPanel } from './vhs'
 
@@ -49,6 +52,11 @@ const FAILING_MACHINE = [
   'underJitterDeg',
 ] as const
 
+const PORTRAIT = {
+  name: PORTRAIT_CREDIT.title,
+  url: publicUrl(`lab/${PORTRAIT_FILE}`),
+  credit: PORTRAIT_CREDIT,
+}
 const NEBULA = { name: 'Nebula', url: NEBULA_URL, credit: NEBULA_CREDIT }
 
 export const STORIES: readonly Story[] = [
@@ -257,6 +265,15 @@ export const STORIES: readonly Story[] = [
     name: 'Picture through pedals',
     group: 'Picture as sound',
     Panel: PedalsPanel,
+  },
+  {
+    id: 'tapeloop',
+    playsPicture: true,
+    backdrop: PORTRAIT,
+    owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
+    name: 'Portrait on a tape loop',
+    group: 'Picture as sound',
+    Panel: TapeloopPanel,
   },
   {
     id: 'vhs',

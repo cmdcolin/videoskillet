@@ -27,6 +27,7 @@ const STORIES = [
   'audioglitch',
   'bender',
   'pedals',
+  'tapeloop',
   'pinchfont',
   'enhancer',
   'loosecable',

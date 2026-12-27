@@ -13,8 +13,10 @@ const CONTROLS = new Set<string>(CONTROL_KEYS)
 
 const NOT_CONTROLS = new Set([
   'depth',
+  'count',
   'cut',
   'dancer',
+  'drawn',
   'dry',
   'duration',
   'frames',

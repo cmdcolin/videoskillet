@@ -4,9 +4,18 @@
 // The clip, the still or the camera goes on as it was. Its pixels go to bender
 // as a loop of sound, with a new loop for each new frame. bender hands the sound
 // back as the room hears it, and the set shows what the sound draws.
+//
+// Or one frame goes in on a tape loop, finer and slower, and what comes out is
+// recorded over it, so every lap has been through the pedals once more.
 
 import { coverFit43 } from '../core/gpu/sources'
-import { createReceiver, formatAt, samplesIn, writeSound } from './soundPicture'
+import {
+  createReceiver,
+  formatAt,
+  samplesIn,
+  stillAt,
+  writeSound,
+} from './soundPicture'
 import { show } from './useLabEngine'
 import { drawable, pictureOnSet, ready } from './watch'
 
@@ -61,19 +70,31 @@ export interface PlayerEvents {
   // The browser keeps the pixels of the picture on A from the page.
   onRefused: () => void
   // The left side of the sound as the room hears it, a piece at a time.
-  onSound: (l: Float32Array) => void
+  onSound?: (l: Float32Array) => void
+  // Puts one frame on a tape loop, and hears of each lap with what the set
+  // shows as it ends.
+  onLap?: (image: ImageData) => void
 }
 
-// Runs until the function it hands back is called, which puts the picture itself
-// back on A. bender has to be playing.
+export interface PicturePlayer {
+  // Puts a new frame on the loop: the picture on A as it stands, or one that
+  // `onLap` handed over.
+  take: (image?: ImageData) => void
+  // Puts the picture itself back on A.
+  stop: () => void
+}
+
+// Runs until it is stopped. bender has to be playing.
 export function playPicture(
   engine: Engine,
   bender: Bender,
-  { report, onRefused, onSound }: PlayerEvents,
-) {
+  { report, onRefused, onSound, onLap }: PlayerEvents,
+): PicturePlayer {
   const audio = engine.audioState
-  const format = formatAt(audio.context().sampleRate)
+  const looping = onLap !== undefined
+  const format = (looping ? stillAt : formatAt)(audio.context().sampleRate)
   const { wide, high } = format
+  const frame = samplesIn(format)
   let receiver = createReceiver(format)
   let eye = createEye(format)
   let playing: Picture | null = null
@@ -82,6 +103,8 @@ export function playPicture(
   let sentAt = -Infinity
   // Whether the sound has reached the set, which it takes over then.
   let drawing = false
+  // Samples heard of the lap going round.
+  let heard = 0
 
   const putBack = () => {
     if (!drawing) return
@@ -91,9 +114,15 @@ export function playPicture(
 
   const isNew = (picture: Picture) =>
     picture !== playing ||
-    (picture.kind === 'video' &&
+    (!looping &&
+      picture.kind === 'video' &&
       picture.el.currentTime !== time &&
       performance.now() - sentAt >= SEND_EVERY_MS)
+
+  const film = (rgba: Uint8ClampedArray) => {
+    heard = 0
+    bender.film(frame, (l, r) => writeSound(format, rgba, l, r), looping)
+  }
 
   const send = () => {
     const picture = pictureOnSet()
@@ -118,7 +147,7 @@ export function playPicture(
       receiver = createReceiver(format)
       receiver.rgba.set(rgba)
     }
-    bender.film(samplesIn(format), (l, r) => writeSound(format, rgba, l, r))
+    film(rgba)
   }
 
   const deafen = bender.listen((l, r) => {
@@ -127,7 +156,12 @@ export function playPicture(
     if (from < 0) return
     drawing = true
     receiver.take(l.subarray(from), r.subarray(from))
-    onSound(l.subarray(from))
+    onSound?.(l.subarray(from))
+    heard += l.length - from
+    if (heard >= frame) {
+      heard -= frame
+      onLap?.(new ImageData(new Uint8ClampedArray(receiver.rgba), wide, high))
+    }
   })
 
   const offFrame = audio.onFrame(() => {
@@ -136,10 +170,16 @@ export function playPicture(
     if (drawing) engine.setImagePixels(receiver.rgba, wide, high)
   })
 
-  return () => {
-    offFrame()
-    deafen()
-    bender.noFilm()
-    putBack()
+  return {
+    take: image => {
+      if (image === undefined) playing = null
+      else if (playing !== null) film(image.data)
+    },
+    stop: () => {
+      offFrame()
+      deafen()
+      bender.noFilm()
+      putBack()
+    },
   }
 }

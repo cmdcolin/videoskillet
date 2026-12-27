@@ -1778,6 +1778,39 @@
   opacity: 0.5;
 }
 
+/* The laps of a picture on a tape loop, a small print of each. */
+.reel p {
+  margin: 0 0 var(--space-xs);
+  color: var(--fg3);
+  font-size: var(--fs-xs);
+}
+
+.reel > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: var(--space-xs);
+}
+
+.lab .reel button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg4);
+  font: inherit;
+  font-size: var(--fs-xs);
+  text-align: left;
+}
+
+.lab .reel button:hover {
+  color: var(--fg);
+}
+
+.reel canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
 /* The wave of a picture as sound, over the same samples as the set takes them,
    from black to white. */
 .scope {

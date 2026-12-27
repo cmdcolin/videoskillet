@@ -1134,8 +1134,9 @@ film trimmed and whole are two rows, exactly as they are two files in the cache.
 
 ## bender's engine in the lab
 
-The lab's **Bender and the TV** and **Picture through pedals** play bender's own
-audio engine, bundled into `src/lab/bender/` and committed.
+The lab's **Bender and the TV**, **Picture through pedals** and **Portrait on a
+tape loop** play bender's own audio engine, bundled into `src/lab/bender/` and
+committed.
 
 ```
 node scripts/benderpack.mjs           # from the bender checkout beside this one
@@ -1163,6 +1164,10 @@ node scripts/benderpack.mjs <path>    # from another checkout, such as a worktre
   sync again, so a pedal that bends the sound rolls and tears the picture.
   `picturePlayer.ts` joins the two to the set, and `picturePedals.ts` holds the
   pedals and what each pad turns.
+- **How a portrait rots:** **Portrait on a tape loop** sends one frame, finer
+  and slower, and bender records its output back over it on every lap.
+  `loopPedals.ts` turns the pedals down for that, since a lap multiplies what
+  each one does. `PictureBoard.tsx` is the panel both pages share.
 
 ## The public archives (the one live dependency)
 

@@ -28,16 +28,26 @@ const LINE_HZ = 500
 const SYNC = 0.055
 const PORCH = 0.045
 const HIGH = 66
+// A picture that stands still can take its time: lines three times as long and
+// nearly four times as many come to a second and a half a frame.
+const STILL_LINE_HZ = 150
+const STILL_HIGH = 240
 // The field sync's lines. An even number of lines in all keeps the two colours
 // taking turns from one frame to the next.
 const FIELD_LINES = 2
 
-export const formatAt = (sampleRate: number): Format => {
-  const line = Math.round(sampleRate / LINE_HZ)
+const formatOf = (sampleRate: number, lineHz: number, high: number): Format => {
+  const line = Math.round(sampleRate / lineHz)
   const sync = Math.round(line * SYNC)
   const porch = Math.round(line * PORCH)
-  return { line, sync, porch, wide: line - sync - porch, high: HIGH }
+  return { line, sync, porch, wide: line - sync - porch, high }
 }
+
+export const formatAt = (sampleRate: number) =>
+  formatOf(sampleRate, LINE_HZ, HIGH)
+
+export const stillAt = (sampleRate: number) =>
+  formatOf(sampleRate, STILL_LINE_HZ, STILL_HIGH)
 
 export const samplesIn = ({ line, high }: Format) => line * (high + FIELD_LINES)
 
