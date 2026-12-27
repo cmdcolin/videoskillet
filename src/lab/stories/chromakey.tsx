@@ -18,6 +18,7 @@ import { FAILING_SET, wobble } from '../looks'
 import {
   ACTIVE_LINES,
   ACTIVE_US,
+  DECK_AXLES,
   deckPlace,
   deckTo,
   usePlaceLoop,
@@ -599,6 +600,7 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
                   engine={engine}
                   of="picture on B"
                   from={deckPlace}
+                  axles={DECK_AXLES}
                   label="Reset position"
                   home={{ bHPosUs: 0, bVPosLines: 0 }}
                 />

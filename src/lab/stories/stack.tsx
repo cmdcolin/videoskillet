@@ -15,8 +15,10 @@ import { useNotice } from '../notice'
 import {
   ACTIVE_LINES,
   ACTIVE_US,
+  DECK_AXLES,
   deckPlace,
   deckTo,
+  MAGNET_AXLES,
   magnetPlace,
   magnetTo,
   usePlaceLoop,
@@ -365,6 +367,7 @@ export const StackPanel = withDrums(function StackBooth({
           engine={engine}
           of={'magnet' in on ? 'magnet' : 'dancer'}
           from={placeOf}
+          axles={'magnet' in on ? MAGNET_AXLES : DECK_AXLES}
           label="Reset position"
           home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
         />

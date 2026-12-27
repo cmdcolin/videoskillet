@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { ResetButton } from '../../ui/LabDiagram'
@@ -17,6 +17,7 @@ import { MoreButton, Pads } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
+import type { Axles } from '../cycle'
 import type { Drums } from '../drumMachine'
 import type { GestureLoop } from '../gestureLoop'
 import type { StoryProps } from '../story'
@@ -716,6 +717,14 @@ export const JoystickPanel = withDrums(function JoystickBooth(
   const stick = stickFor(engine)
   const playing = PATCHES[chosen]!
 
+  const axles = useMemo<Axles>(
+    () => [
+      { key: playing.across.key, at: t => along(playing.across, t) },
+      { key: playing.up.key, at: t => along(playing.up, 1 - t) },
+    ],
+    [playing],
+  )
+
   useKicks(drums, beat, () => {
     const a = Math.random() * 2 * Math.PI
     stick.push?.(KICK.speed * Math.cos(a), KICK.speed * Math.sin(a))
@@ -807,6 +816,7 @@ export const JoystickPanel = withDrums(function JoystickBooth(
           loop={stick.loop}
           of="joystick"
           from={() => ({ x: (stick.at.x + 1) / 2, y: (stick.at.y + 1) / 2 })}
+          axles={axles}
         />
         <MoreButton of="joysticks" more={more} onChange={setMore} />
       </div>

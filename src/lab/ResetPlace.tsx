@@ -9,6 +9,7 @@ import { placeLoopFor } from './placeLoop'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
+import type { Axles } from './cycle'
 import type { HandAt } from './gestureLoop'
 
 // The buttons of what a hand drags over the picture: record a move, send it round
@@ -18,6 +19,7 @@ export function ResetPlace({
   engine,
   of,
   from,
+  axles,
   label,
   home,
   onReset,
@@ -27,6 +29,7 @@ export function ResetPlace({
   of: string
   // Where it is, as a share of the picture, up from its foot.
   from: (board: Controls) => HandAt
+  axles: Axles
   label: string
   home: Partial<Controls>
   onReset?: () => void
@@ -45,7 +48,9 @@ export function ResetPlace({
       <CycleButton
         loop={loop}
         of={of}
+        name="place"
         from={() => from(engine.getControls())}
+        axles={axles}
       />
       <ResetButton
         label={label}

@@ -168,10 +168,12 @@ describe('the short circuit', () => {
   )
 })
 
-test('Cycle visits every point in turn until a hand takes the wire', () => {
+test('Cycle visits every point in turn until a hand takes the wire', async () => {
+  const { engine, board } = open()
+  // The address's change is announced later, and would stop the cycle.
+  await new Promise(done => setTimeout(done, 20))
   vi.useFakeTimers()
   try {
-    const { engine, board } = open()
     fireEvent.click(screen.getByRole('button', { name: 'Cycle on the wire' }))
     const visited = [engine.getControls().clipPoint]
     for (let i = 0; i < PINS.length - 1; i++) {

@@ -5,7 +5,7 @@ import { Button, useMediaQuery } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { KICK_HOLD_MS } from '../cycle'
 import { withDrums } from '../drumMachine'
-import { numberCodec, pointCodec } from '../hashParams'
+import { flagCodec, numberCodec, pointCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { wear, wobble, WORN_TAPE } from '../looks'
 import { MoveButton } from '../LoopButton'
@@ -145,7 +145,7 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
   // The point a number key holds the wire on. The wire goes back when it is let
   // go, so the keys play the shorts like notes.
   const [keyed, setKeyed] = useState<number | null>(null)
-  const [cycling, setCycling] = useState(false)
+  const [cycling, setCycling] = useHashState('cycle.wire', flagCodec, false)
   const reopened = useReopened()
   const [lost, setLost] = useState(
     () => reopened && !holds(engine.getControls(), SET),

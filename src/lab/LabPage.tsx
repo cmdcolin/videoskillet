@@ -8,6 +8,7 @@ import { useBackdrop } from './broadcast'
 import { ClipButton, ClipCard, ShareLink, useClip } from './clip'
 import { CodePanel, CodeToggle } from './CodePanel'
 import { CreditsLine } from './creditsLine'
+import { cyclesMoving } from './cycling'
 import {
   cameraOnB,
   DeckBContext,
@@ -1030,16 +1031,22 @@ export function LabPage() {
                     appHref={() => {
                       if (engine === null) return null
                       flushParams()
-                      const moving = story.moving?.() ?? null
+                      const spun = story.moving?.()
+                      const cycles = cyclesMoving()
                       return appLink(
                         {
                           ...(on || kept.current === null
                             ? engine.getControls()
                             : kept.current),
-                          ...moving?.from,
+                          ...spun?.from,
+                          ...cycles.from,
                         },
                         document.baseURI,
-                        [...engine.getModSlots(), ...(moving?.slots ?? [])],
+                        [
+                          ...engine.getModSlots(),
+                          ...(spun?.slots ?? []),
+                          ...cycles.slots,
+                        ],
                         {
                           channel,
                           take: clip,

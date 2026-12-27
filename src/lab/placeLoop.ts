@@ -2,6 +2,7 @@ import { createGestureLoop, useDriven } from './gestureLoop'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
+import type { Axles } from './cycle'
 import type { GestureLoop, HandAt } from './gestureLoop'
 
 // What a hand drags over the picture moves on the stage and has its buttons on
@@ -28,6 +29,11 @@ export const magnetPlace = ({ magX, magY }: Controls): HandAt => ({
   y: 1 - magY,
 })
 
+export const MAGNET_AXLES: Axles = [
+  { key: 'magX', at: x => x },
+  { key: 'magY', at: y => 1 - y },
+]
+
 export const magnetTo = ({ x, y }: HandAt): Partial<Controls> => ({
   magX: Math.min(1, Math.max(0, x)),
   magY: Math.min(1, Math.max(0, 1 - y)),
@@ -41,6 +47,11 @@ export const deckPlace = ({ bHPosUs, bVPosLines }: Controls): HandAt => ({
   x: 0.5 + bHPosUs / ACTIVE_US,
   y: 0.5 - bVPosLines / ACTIVE_LINES,
 })
+
+export const DECK_AXLES: Axles = [
+  { key: 'bHPosUs', at: x => (x - 0.5) * ACTIVE_US },
+  { key: 'bVPosLines', at: y => (0.5 - y) * ACTIVE_LINES },
+]
 
 export const deckTo = ({ x, y }: HandAt): Partial<Controls> => ({
   bHPosUs: (x - 0.5) * ACTIVE_US,

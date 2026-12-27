@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
+import { ModState } from '../core/signal/modstate'
 import { appLink } from '../lab/appLink'
+import { asRoutings } from '../lab/cycle'
 import { movingIn } from '../lab/stories/keySpins'
 import { SLIDER_BY_KEY } from './controls'
 import { labNotice } from './labMod'
 import { parseSessionParams, writeSessionParams } from './urlParams'
 
 import type { ModSlot } from '../core/controls'
+import type { Axle, Axles } from '../lab/cycle'
 
-const opened = (slots: ModSlot[]) =>
+const opened = (slots: readonly ModSlot[]) =>
   parseSessionParams(
     new URL(
       appLink(
@@ -207,5 +210,54 @@ describe('a colour wheel the lab page is spinning', () => {
 
   test('a still wheel carries nothing', () => {
     expect(movingIn('still', 1, home)).toBeNull()
+  })
+})
+
+describe('a joystick the lab left cycling', () => {
+  const across: Axle = { key: 'fbRotateDeg', at: t => -12 + 24 * t }
+  const up: Axle = { key: 'fbHaloPx', at: t => 12 + 28 * t }
+  const down: Axle = { key: 'cfbLines', at: t => 40 - 80 * t }
+  const ring = { x: 0.5, y: 0.5, out: 0.3 }
+
+  // Where the app takes the pad's puck over one lap, as shares of its travel.
+  const lapInApp = (axles: Axles) => {
+    const { from, slots } = asRoutings([{ ring, axles }])
+    const mod = opened(slots).mod!
+    const state = new ModState()
+    const waves = mod.map(({ source, rateHz }, id) => ({ id, source, rateHz }))
+    return Array.from({ length: 360 }, () => {
+      const values = state.update(waves, 0, 0)
+      const [x = 0, y = 0] = axles.map(({ key, at }, i) => {
+        const { min, max } = SLIDER_BY_KEY.get(key)!
+        const value = from[key]! + mod[i]!.depth * (max - min) * values[i]!
+        return (value - at(0)) / (at(1) - at(0))
+      })
+      return { x, y }
+    })
+  }
+
+  test.each([
+    ['both axes count up', [across, up]],
+    ['the upward one counts down', [across, down]],
+    ['the one across counts down', [down, up]],
+  ] as const)('goes round the same circle, clockwise, where %s', (_, axles) => {
+    const path = lapInApp(axles)
+    let turned = 0
+    for (const [i, { x, y }] of path.entries()) {
+      const out = Math.hypot(x - 0.5, y - 0.5)
+      expect(out).toBeGreaterThan(0.24)
+      expect(out).toBeLessThan(0.31)
+      const next = path[(i + 1) % path.length]!
+      turned += (x - 0.5) * (next.y - 0.5) - (y - 0.5) * (next.x - 0.5)
+    }
+    expect(turned).toBeLessThan(-0.4)
+  })
+
+  test('takes the app the same six seconds a lap', () => {
+    const { from, slots } = asRoutings([{ ring, axles: [across, down] }])
+    expect(from.fbRotateDeg).toBeCloseTo(0)
+    expect(from.cfbLines).toBeCloseTo(0)
+    for (const { rateHz } of opened(slots).mod!)
+      expect(1 / rateHz).toBeCloseTo(6, 2)
   })
 })

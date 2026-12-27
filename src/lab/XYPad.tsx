@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { Button, ResetButton } from '../ui/LabDiagram'
 import { useGestureLoop, useLoopState } from './gestureLoop'
@@ -7,7 +7,7 @@ import { CycleButton, LoopButton } from './LoopButton'
 import { usePress } from './usePress'
 
 import type { ControlKey } from '../core/controls'
-import type { Circle } from './cycle'
+import type { Axles, Circle } from './cycle'
 import type { PressAt } from './usePress'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 
@@ -141,6 +141,17 @@ export function XYPad({
   }
 
   const atHome = isAt(x, y, at, home)
+  // The two axes of a pad that bends a sound name one stand-in control.
+  const axles = useMemo<Axles | undefined>(
+    () =>
+      x.key === y.key
+        ? undefined
+        : [
+            { key: x.key, at: t => valueAt(x, t) },
+            { key: y.key, at: t => valueAt(y, t) },
+          ],
+    [x, y],
+  )
   const placeAt = (to: PadPoint) =>
     placeOf(`${along(x, to.x) * 100}%`, `${(1 - along(y, to.y)) * 100}%`)
 
@@ -199,6 +210,7 @@ export function XYPad({
           of={label}
           from={() => ({ x: along(x, at.x), y: along(y, at.y) })}
           circle={circle}
+          axles={axles}
         />
         {title === undefined ? reset : null}
       </div>

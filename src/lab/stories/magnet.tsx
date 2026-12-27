@@ -15,7 +15,7 @@ import {
   wobble,
   WORN_TAPE,
 } from '../looks'
-import { magnetPlace, usePlaceLoop } from '../placeLoop'
+import { MAGNET_AXLES, magnetPlace, usePlaceLoop } from '../placeLoop'
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
@@ -294,6 +294,7 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
           engine={engine}
           of="magnet"
           from={magnetPlace}
+          axles={MAGNET_AXLES}
           label="Reset magnet"
           home={{ magX: HOME.x, magY: HOME.y, magField: 1 }}
           onReset={() => setStrength(1)}

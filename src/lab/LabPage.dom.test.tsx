@@ -914,8 +914,9 @@ describe('full screen', () => {
 
 // The page is up well before its engine is, and a reload always has a board in
 // the address.
-test('a hand moves the controls of a linked board once the engine is up', async () => {
-  location.hash = '#story=feedback&board=fbMix:0.66,fbRotateDeg:2'
+test('a hand and a cycle move the controls of a linked board once the engine is up', async () => {
+  location.hash =
+    '#story=feedback&board=fbMix:0.66,fbRotateDeg:2&cycle.howl-joystick=1'
   await new Promise(done => setTimeout(done, 20))
   const engine = lab.engine!
   lab.engine = null
@@ -930,4 +931,8 @@ test('a hand moves the controls of a linked board once the engine is up', async 
     { key: 'ArrowRight', shiftKey: true },
   )
   expect(engine.getControls().fbRotateDeg).toBeCloseTo(3)
+  const { cfbFilterMHz } = engine.getControls()
+  await waitFor(() =>
+    expect(engine.getControls().cfbFilterMHz).not.toBe(cfbFilterMHz),
+  )
 })

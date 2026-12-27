@@ -91,6 +91,10 @@ export function createGestureLoop(now: () => number = () => performance.now()) {
     get running() {
       return running()
     },
+    // The circle it is cycling on, or null.
+    get ring() {
+      return state === 'cycling' && round !== null ? round.ring : null
+    },
     subscribe: (listener: () => void) => {
       listeners.add(listener)
       return () => {
