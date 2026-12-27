@@ -15,12 +15,14 @@ import {
   wobble,
   WORN_TAPE,
 } from '../looks'
+import { CyclePresets } from '../LoopButton'
 import { MAGNET_AXLES, magnetPlace, usePlaceLoop } from '../placeLoop'
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
+import { usePresetCycle } from '../usePresetCycle'
 import { usePress } from '../usePress'
 
 import type { Engine } from '../../core/gpu/pipeline'
@@ -252,6 +254,7 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
     setLost(false)
     setTake(n => n + 1)
   }
+  const cycle = usePresetCycle(() => pick((over + 1) % OVER.length))
 
   useEffect(() => {
     const { magX, magY } = engine.getControls()
@@ -268,12 +271,18 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <ToggleButtonGroup
-        label="Magnet over"
-        options={OVER.map(o => o.name)}
-        value={lost ? -1 : over}
-        onChange={pick}
-      />
+      <div className={styles.row}>
+        <ToggleButtonGroup
+          label="Magnet over"
+          options={OVER.map(o => o.name)}
+          value={lost ? -1 : over}
+          onChange={index => {
+            cycle.stop()
+            pick(index)
+          }}
+        />
+        <CyclePresets cycle={cycle} />
+      </div>
       {lost ? <Changed onPutBack={() => pick(over)} /> : null}
       <Throws engine={engine} throws={THROWS} label="Coil and magnet" />
       <label className={styles.fader}>

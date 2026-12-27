@@ -8,10 +8,12 @@ import { flagCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
+import { CyclePresets } from '../LoopButton'
 import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { ThrowButtons } from '../throws'
 import { useHashState } from '../useHashState'
+import { usePresetCycle } from '../usePresetCycle'
 import { MoreButton, Pads, XYPad } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -405,6 +407,7 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
     setLost(false)
     setTake(n => n + 1)
   }
+  const cycle = usePresetCycle(() => pick((chosen + 1) % PRESETS.length))
   // A joystick on a loop whose fader is down brings the fader up, so moving
   // one always shows.
   const move = ({ fader, up }: Loop, to: Knobs) =>
@@ -444,16 +447,21 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
           label="Preset"
           options={LOOP_NAMES}
           value={lost ? -1 : chosen}
-          onChange={index => pick(index)}
+          onChange={index => {
+            cycle.stop()
+            pick(index)
+          }}
         />
         <Button
           type="button"
-          onClick={() =>
+          onClick={() => {
+            cycle.stop()
             pick(Math.floor(Math.random() * PRESETS.length), anyKnobs())
-          }
+          }}
         >
           Randomize
         </Button>
+        <CyclePresets cycle={cycle} />
       </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <div className={styles.row} role="group" aria-label="Hold to wreck it">

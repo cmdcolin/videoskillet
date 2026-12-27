@@ -7,9 +7,11 @@ import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FILMED, wear, wobble } from '../looks'
+import { CyclePresets } from '../LoopButton'
 import { holds, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
+import { usePresetCycle } from '../usePresetCycle'
 import { XYPad } from '../XYPad'
 
 import type { Controls } from '../../core/controls'
@@ -160,6 +162,7 @@ export function DishPanel({ engine, onWhack }: StoryProps) {
     setLost(false)
     setTake(n => n + 1)
   }
+  const cycle = usePresetCycle(() => pick((chosen + 1) % LINKS.length))
 
   useEffect(() => {
     wear(engine, { ...look, patch: { ...look.patch, ...steered(at) } })
@@ -172,12 +175,18 @@ export function DishPanel({ engine, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <ToggleButtonGroup
-        label="Preset"
-        options={LINKS.map(l => l.name)}
-        value={lost ? -1 : chosen}
-        onChange={pick}
-      />
+      <div className={styles.row}>
+        <ToggleButtonGroup
+          label="Preset"
+          options={LINKS.map(l => l.name)}
+          value={lost ? -1 : chosen}
+          onChange={index => {
+            cycle.stop()
+            pick(index)
+          }}
+        />
+        <CyclePresets cycle={cycle} />
+      </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <Throws engine={engine} throws={THROWS} label="Dish" />
       <XYPad

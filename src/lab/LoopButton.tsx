@@ -5,8 +5,10 @@ import { useKicked } from './useKicked'
 
 import type { Axles, Circle } from './cycle'
 import type { GestureLoop, HandAt } from './gestureLoop'
+import type { usePresetCycle } from './usePresetCycle'
 
-// One button of a control that can move by itself, lit while it does.
+// One button of something that can move by itself, lit while it does. `of` names a
+// control that shares the page with others like it.
 export function MoveButton({
   label,
   of,
@@ -15,7 +17,7 @@ export function MoveButton({
   onClick,
 }: {
   label: string
-  of: string
+  of?: string
   title?: string
   state: 'idle' | 'recording' | 'playing'
   onClick: () => void
@@ -25,7 +27,7 @@ export function MoveButton({
     <button
       type="button"
       className={styles.loopButton}
-      aria-label={`${label} on the ${of}`}
+      aria-label={of === undefined ? label : `${label} on the ${of}`}
       title={title}
       aria-pressed={state !== 'idle'}
       data-state={state}
@@ -85,6 +87,22 @@ export function CycleButton({
       title="Goes round by itself, and jumps on each kick while a sound plays"
       state={cycling ? 'playing' : 'idle'}
       onClick={cycle}
+    />
+  )
+}
+
+// Sends the page's presets round, one after another.
+export function CyclePresets({
+  cycle: { cycling, toggle },
+}: {
+  cycle: ReturnType<typeof usePresetCycle>
+}) {
+  return (
+    <MoveButton
+      label={cycling ? 'Stop cycling' : 'Cycle presets'}
+      title="Goes to the next preset by itself, every two bars while a sound plays"
+      state={cycling ? 'playing' : 'idle'}
+      onClick={toggle}
     />
   )
 }

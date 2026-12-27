@@ -7,9 +7,11 @@ import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear } from '../looks'
+import { CyclePresets } from '../LoopButton'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
+import { usePresetCycle } from '../usePresetCycle'
 import { XYPad } from '../XYPad'
 
 import type { Controls } from '../../core/controls'
@@ -168,6 +170,7 @@ export function TornPanel({ engine, onWhack }: StoryProps) {
     setLost(false)
     setTake(n => n + 1)
   }
+  const cycle = usePresetCycle(() => pick((chosen + 1) % TEARS.length))
 
   useEffect(() => {
     wear(engine, { patch: { ...patch, ...steered(at) } })
@@ -180,12 +183,18 @@ export function TornPanel({ engine, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <ToggleButtonGroup
-        label="Preset"
-        options={TEARS.map(t => t.name)}
-        value={lost ? -1 : chosen}
-        onChange={pick}
-      />
+      <div className={styles.row}>
+        <ToggleButtonGroup
+          label="Preset"
+          options={TEARS.map(t => t.name)}
+          value={lost ? -1 : chosen}
+          onChange={index => {
+            cycle.stop()
+            pick(index)
+          }}
+        />
+        <CyclePresets cycle={cycle} />
+      </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <XYPad
         label="Tear"
