@@ -1579,8 +1579,10 @@
   pointer-events: none;
 }
 
+/* Over the puck, so a puck at an edge leaves the name there readable. */
 .axis {
   position: absolute;
+  z-index: 1;
   color: var(--fg3);
   font-size: var(--fs-xs);
   letter-spacing: var(--caps-track);
@@ -1615,10 +1617,13 @@
   writing-mode: vertical-rl;
 }
 
+/* Drawn whole inside the pad, so one at an edge covers nothing beside it. */
 .puck {
+  --rim: calc(0.9rem + 1px);
+
   position: absolute;
-  left: var(--x);
-  top: var(--y);
+  left: clamp(var(--rim), var(--x), calc(100% - var(--rim)));
+  top: clamp(var(--rim), var(--y), calc(100% - var(--rim)));
   width: 0.9rem;
   height: 0.9rem;
   border: 2px solid var(--bg);
@@ -1633,9 +1638,11 @@
 
 /* Where Reset puts the puck. */
 .home {
+  --rim: calc(0.9rem + 1px);
+
   position: absolute;
-  left: var(--x);
-  top: var(--y);
+  left: clamp(var(--rim), var(--x), calc(100% - var(--rim)));
+  top: clamp(var(--rim), var(--y), calc(100% - var(--rim)));
   width: 0.9rem;
   height: 0.9rem;
   border: 1.5px dashed var(--fg3);
