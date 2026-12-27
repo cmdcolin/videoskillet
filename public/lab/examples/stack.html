@@ -274,8 +274,18 @@
           name: 'Eaten tape',
           dancer: 1,
           on: {
-            ghosts: { cfbHold: 29, bKeyFillHueDeg: 20, bKeyFillMixA: 0 },
-            camera: { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 },
+            // These ghosts never fade. The loop only dims the haze they start
+            // from.
+            ghosts: {
+              cfbHold: 29,
+              bKeyFillHueDeg: 20,
+              bKeyFillMixA: 0,
+              ...CIRCUITS.find(c => c.slug === 'camera').patch,
+              fbMix: 0.72,
+              fbGain: 1.12,
+              fbZoom: 1.02,
+              fbRotateDeg: 3,
+            },
             tape: {},
           },
         },
@@ -312,6 +322,8 @@
       // The camera loop runs on picture A, which the black matte covers, so with
       // both on the camera's own picture fills round the dancer.
       const LOOP_ON_BLACK = { bKeyFill: 0, fbMix: 1, fbGain: 0.6 }
+      // The ghosts take in the camera's picture in place of A.
+      const LOOP_IN_GHOSTS = { bKeyFillMixA: 0.3, fbMix: 1, fbGain: 0.9 }
 
       const board = on => ({
         ...CIRCUITS.reduce(
@@ -319,7 +331,8 @@
             on[slug] === undefined ? all : { ...all, ...patch, ...on[slug] },
           KEYED,
         ),
-        ...('black' in on && 'camera' in on ? LOOP_ON_BLACK : {}),
+        ...('camera' in on && 'black' in on ? LOOP_ON_BLACK : {}),
+        ...('camera' in on && 'ghosts' in on ? LOOP_IN_GHOSTS : {}),
       })
 
       // Of two that fill round the dancer, or one of those and the mixer loop,

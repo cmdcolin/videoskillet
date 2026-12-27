@@ -454,11 +454,20 @@ export interface Stack {
   pace?: number
 }
 
-// Its copies are far apart and never fade.
-const OLD_GHOSTS = { cfbHold: 29, bKeyFillHueDeg: 20, bKeyFillMixA: 0 }
-
 // Its trails are long and barely turn, so they stay behind the dancer.
 const TRAILS = { fbMix: 0.72, fbGain: 1.12, fbZoom: 1.02, fbRotateDeg: 3 }
+
+// Its copies are far apart and never fade. The store takes in picture A only for
+// the second it spends starting up, so a loop on A dims the haze they start
+// from and shows no more after that. It is a setting of these ghosts, and the
+// Camera loop button puts in one that lasts.
+const OLD_GHOSTS = {
+  cfbHold: 29,
+  bKeyFillHueDeg: 20,
+  bKeyFillMixA: 0,
+  ...CIRCUITS.find(c => c.slug === 'camera')!.patch,
+  ...TRAILS,
+}
 
 // Each keeps the dancer recognizable while a different fault takes her apart.
 export const STACKS: readonly Stack[] = [
@@ -466,7 +475,7 @@ export const STACKS: readonly Stack[] = [
     slug: 'eaten',
     name: 'Eaten tape',
     dancer: dancerOf('flamenco'),
-    on: { ghosts: OLD_GHOSTS, camera: TRAILS, tape: {} },
+    on: { ghosts: OLD_GHOSTS, tape: {} },
     pace: 0.75,
   },
   {
@@ -530,6 +539,15 @@ const KEYED: Partial<Controls> = {
 // fade before Torn lines takes them for the dancer.
 const LOOP_ON_BLACK: Partial<Controls> = { bKeyFill: 0, fbMix: 1, fbGain: 0.6 }
 
+// The ghosts let in only a little of A. With the loop on they take in more, and
+// the camera's picture takes A's place there too, so what they gather is her
+// own trails.
+const LOOP_IN_GHOSTS: Partial<Controls> = {
+  bKeyFillMixA: 0.3,
+  fbMix: 1,
+  fbGain: 0.9,
+}
+
 // The whole board, so nothing another experiment left on it shows through.
 export const boardOf = (on: On): Controls => ({
   ...CIRCUITS.reduce<Controls>(
@@ -537,7 +555,8 @@ export const boardOf = (on: On): Controls => ({
       on[slug] === undefined ? board : { ...board, ...patch, ...on[slug] },
     { ...DEFAULT_CONTROLS, ...KEYED },
   ),
-  ...('black' in on && 'camera' in on ? LOOP_ON_BLACK : {}),
+  ...('camera' in on && 'black' in on ? LOOP_ON_BLACK : {}),
+  ...('camera' in on && 'ghosts' in on ? LOOP_IN_GHOSTS : {}),
 })
 
 export const namesOn = (on: On) =>

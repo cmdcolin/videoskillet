@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
+import { keyMiss } from '../../core/signal/keyreceiver'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { ScramblerPanel } from './scrambler'
 
@@ -26,7 +27,9 @@ describe('the cable scrambler', () => {
     expect(c.scramble).toBe(1)
     expect(c.killThresh).toBe(0)
     expect(c.decoderDb).toBeGreaterThan(0)
-    expect(c.decoderKeyKHz).toBe(260)
+    expect(keyMiss(c.decoderKeyKHz)).toBe(1)
+    // The first nudge toward the key is heard.
+    expect(keyMiss(c.decoderKeyKHz - 20)).toBeLessThan(1)
     expect(c.decoderSkewUs).toBe(-2.5)
     expect(c.decoderInvert).toBe(0)
     expect(screen.getByText('no key')).toBeTruthy()
@@ -57,7 +60,7 @@ describe('the cable scrambler', () => {
   test('tunes the key receiver and the gate from their handles', () => {
     const engine = open()
     const receiver = screen.getByRole('slider', { name: 'key receiver' })
-    for (let i = 0; i < 13; i++)
+    for (let i = 0; i < 10; i++)
       fireEvent.keyDown(receiver, { key: 'ArrowLeft' })
     expect(engine.getControls().decoderKeyKHz).toBe(0)
     expect(screen.getByText('key heard')).toBeTruthy()

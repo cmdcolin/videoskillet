@@ -463,7 +463,8 @@ const rateFor = (row: number, rates: readonly number[]) => {
   return SOURCES[row]!.rate === undefined ? 1 : rates[rated]!
 }
 
-// One pin is one routing: the row's source into the column's knob.
+// One pin is one routing: the row's source into the column's knob. The routings
+// a patch brings with it, which for Burst is all it has, swing by the same depth.
 const slotsFor = (
   pins: readonly number[],
   rates: readonly number[],
@@ -488,7 +489,9 @@ const slotsFor = (
       range,
     )
   }),
-  ...rigMod(rig, scene).filter(slot => !pulled.has(slot.id)),
+  ...rigMod(rig, scene)
+    .filter(slot => !pulled.has(slot.id))
+    .map(slot => ({ ...slot, depth: slot.depth * depth })),
 ]
 
 const NONE_PULLED: ReadonlySet<number> = new Set()

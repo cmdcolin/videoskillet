@@ -60,7 +60,7 @@
     <fieldset id="systems" aria-label="System"></fieldset>
     <div class="controls">
       <label for="key">Key receiver</label>
-      <input id="key" type="range" min="-400" max="400" step="5" value="260" />
+      <input id="key" type="range" min="-400" max="400" step="5" value="200" />
       <output id="keyOut"></output>
 
       <label for="gate">Gate timing</label>
@@ -116,7 +116,7 @@
         noiseIre: 2,
         ...SYSTEMS[0].patch,
         decoderDb: 10,
-        decoderKeyKHz: 260,
+        decoderKeyKHz: 200,
         decoderSkewUs: -2.5,
         decoderInvert: 0,
       }

@@ -816,7 +816,10 @@
             max: knob.max,
           }
         }),
-        ...(patch?.mod ?? []),
+        ...(patch?.mod ?? []).map(slot => ({
+          ...slot,
+          depth: slot.depth * depth,
+        })),
       ]
 
       const MOD = slotsFor(START_PINS, 1)

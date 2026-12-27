@@ -180,6 +180,20 @@ describe('the pin matrix', () => {
     expect(chaos()?.depth).toBeCloseTo(before / 2)
   })
 
+  test('sets the depth of a patch that has no pins', () => {
+    const { engine } = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'Burst' }))
+    const tune = () => engine.getModSlots().find(s => s.source === 'note')
+    const before = tune()?.depth ?? 0
+    expect(before).toBeGreaterThan(0)
+    act(() => {
+      fireEvent.change(screen.getByLabelText('Depth'), {
+        target: { value: '0.5' },
+      })
+    })
+    expect(tune()?.depth).toBeCloseTo(before / 2)
+  })
+
   test('strikes only the envelope’s pins', () => {
     const { engine } = open('#story=pinmatrix&pins=walk-camera,hold-field')
     const strike = screen.getByRole('button', { name: 'Strike' })

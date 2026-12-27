@@ -1,4 +1,5 @@
 import { DEFAULT_CONTROLS } from '../../core/controls'
+import { KEY_LOST_KHZ } from '../../core/signal/keyreceiver'
 import { DescramblerBends, LabSwitch, PatchBench } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { FILMED } from '../looks'
@@ -51,14 +52,15 @@ const SYSTEMS: readonly LabOption[] = [
   { label: 'keyed modes', patch: { ...CHANNEL, scrambleMode: 6 } },
 ]
 
-// The box is in, but its key receiver is off the sound carrier and its gate
-// runs late, so it restores nothing until the key is found.
+// The box is in, but its key receiver is just far enough off the sound carrier
+// to miss the key, and its gate runs late, so it restores nothing until a hand
+// brings the receiver in.
 const START: Controls = {
   ...DEFAULT_CONTROLS,
   ...SET,
   ...SYSTEMS[0]!.patch,
   decoderDb: 10,
-  decoderKeyKHz: 260,
+  decoderKeyKHz: KEY_LOST_KHZ,
   decoderSkewUs: -2.5,
   decoderInvert: 0,
 }
@@ -97,8 +99,8 @@ const TUNING: PadAxis = {
   key: 'decoderKeyKHz',
   low: 'below the key',
   high: 'above the key',
-  min: -200,
-  max: 260,
+  min: -KEY_LOST_KHZ,
+  max: KEY_LOST_KHZ,
   step: 5,
 }
 
