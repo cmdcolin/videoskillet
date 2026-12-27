@@ -17,28 +17,69 @@
 const LEAD = 48u;
 // How far the head's sense of where it is wanders from line to line, tracks.
 const RAGGED = 1.0;
+// How many frames a line keeps its share of that under uneven strips. Drawn
+// afresh every frame, the seam between two strips flashed.
+const RAGGED_FRAMES = 30.0;
 const LOSS = 0.3;
+// A track holds its place, then slips to another over the last part of this
+// many frames, each on its own time.
+const HOLD_FRAMES = 90.0;
+const SLIP_FROM = 0.8;
+// How many lines the deck's servo takes to swing most of the way onto a track.
+const SWING_LINES = 7.0;
+
+// Where track k sits on its own, of -0.5 to 0.5. The tracks above the present
+// and below it are different ones, and the present stays where it is.
+fn placeOf(k: i32, above: bool) -> f32 {
+  if (k <= 0) {
+    return 0.0;
+  }
+  let id = pcg(u32(k) * 2654435761u + select(0u, 7919u, above));
+  let t = f32(P.frame) / HOLD_FRAMES + rand01(id);
+  let turn = u32(floor(t));
+  let before = rand01(pcg(id ^ (turn * 40961u)));
+  let next = rand01(pcg(id ^ ((turn + 1u) * 40961u)));
+  return mix(before, next, smoothstep(SLIP_FROM, 1.0, fract(t))) - 0.5;
+}
+
+// How late track k starts with the heads `at` tracks out, in whole subcarrier
+// cycles so that its hue holds. The heads come onto it from the track before,
+// and the servo is still where that one had it.
+fn startOf(k: i32, at: f32, above: bool) -> i32 {
+  var late = f32(max(k, 0)) * P.looseSkew;
+  if (P.looseUneven > 0.0) {
+    let onto = select(at - f32(k), f32(k) + 1.0 - at, above);
+    let lines = max(onto, 0.0) * f32(ACTIVE_H) / P.loosePull;
+    let last = placeOf(select(k - 1, k + 1, above), above);
+    late = late + P.looseUneven * mix(placeOf(k, above), last, exp(-lines / SWING_LINES));
+  }
+  return 4 * i32(round(0.25 * late));
+}
 
 // Sample i as recorded k tracks ago. A track recorded an odd number of frames
 // ago has its subcarrier upside down, which two samples puts right.
 //
-// The deck strips the sync off a track that starts late and puts its own on in
-// time, so the set keeps its lock and the picture slides under it. What slides
+// The deck strips the sync off a track that starts late or early and puts its own
+// on in time, so the set keeps its lock and the picture slides under it. What slides
 // in from the side is the gap between two lines, with the old burst still in it.
-fn track(k: i32, i: i32) -> f32 {
-  if (k <= 0 || P.looseTracks < 1.0) {
-    return src[clampIdx(i)];
-  }
-  let back = min(k, i32(P.looseTracks));
-  let slot = (P.frame / 2u + TAPE_TRACKS - u32(back)) % TAPE_TRACKS;
+fn track(k: i32, i: i32, start: i32) -> f32 {
   let here = clampIdx(i);
+  if (P.looseTracks < 1.0 || (k <= 0 && start == 0)) {
+    return src[here];
+  }
   let s = here % SPL;
   let row = here / SPL;
-  let slides = P.looseSkew > 0.0 && s >= ACTIVE_START && s < ACTIVE_START + ACTIVE_W && row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H;
-  let j = wrapIdx(i - select(0, k * i32(P.looseSkew), slides) - 2 * i32(P.frame % 2u));
+  let slides = start != 0 && s >= ACTIVE_START && s < ACTIVE_START + ACTIVE_W && row >= ACTIVE_TOP && row < ACTIVE_TOP + ACTIVE_H;
+  let turn = select(0, 2 * i32(P.frame % 2u), k > 0);
+  let j = wrapIdx(i - select(0, start, slides) - turn);
   if (slides && (j % SPL < SYNC_LEN || j / SPL < ACTIVE_TOP)) {
     return 0.0;
   }
+  if (k <= 0) {
+    return src[j];
+  }
+  let back = min(k, i32(P.looseTracks));
+  let slot = (P.frame / 2u + TAPE_TRACKS - u32(back)) % TAPE_TRACKS;
   return offTape(tape[slot * TAPE_WORDS + j / 4u], j);
 }
 
@@ -50,11 +91,18 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   }
   let seed = pcg(P.frame * 2654435761u + row * 7919u + 0x7a31u);
   let start = i32(row * SPL) - i32(LEAD);
-  let edge = RAGGED * (rand01(seed ^ 3u) - 0.5);
+  var wander = seed ^ 3u;
+  if (P.looseUneven > 0.0) {
+    let own = pcg(row * 7919u);
+    wander = own ^ pcg(u32(f32(P.frame) / RAGGED_FRAMES + rand01(own)));
+  }
+  let edge = RAGGED * (rand01(wander) - 0.5);
   var a = vec2f(0.0);
   var b = vec2f(0.0);
   var ear = earRest();
   var was = -1;
+  var startNear = 0;
+  var startFar = 0;
   for (var j = 0u; j < SPL + LEAD; j = j + 1u) {
     let i = start + i32(j);
     let y = (f32(row) + f32(j) / f32(SPL) - f32(ACTIVE_TOP)) / f32(ACTIVE_H);
@@ -67,10 +115,15 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     } else if (k < was) {
       b = a;
     }
+    if (k != was) {
+      let above = y < P.looseAt;
+      startNear = startOf(k, at, above);
+      startFar = startOf(k + 1, at, above);
+    }
     was = k;
     let f = at - f32(k);
-    let near = (track(k, i) - DISH_MID) / DISH_SWING;
-    let far = (track(k + 1, i) - DISH_MID) / DISH_SWING;
+    let near = (track(k, i, startNear) - DISH_MID) / DISH_SWING;
+    let far = (track(k + 1, i, startFar) - DISH_MID) / DISH_SWING;
     var sum = 0.0;
     for (var half = 0u; half < 2u; half = half + 1u) {
       a = tapeStep(a, near);

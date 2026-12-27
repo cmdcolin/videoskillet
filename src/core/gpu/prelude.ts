@@ -502,6 +502,7 @@ export const PARAM_DEFS = [
   ['loosePull', 'f32'], // tracks crossed down the picture
   ['looseAt', 'f32'], // where the present plays, 0 top .. 1 bottom
   ['looseSkew', 'f32'], // samples each track starts after the last, whole cycles
+  ['looseUneven', 'f32'], // samples between the earliest and the latest a track can start
   ['looseTracks', 'f32'], // tracks recorded so far
   ['looseOld', 'f32'], // the old recording's strength against the new one's
   ['looseSlot', 'f32'], // which kept frame it is

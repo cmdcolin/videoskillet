@@ -394,6 +394,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
         pull: c.loosePull,
         at: c.looseAt,
         skewUs: c.looseSkewUs,
+        unevenUs: c.looseUnevenUs,
         old: c.looseOld,
         lap: c.looseLap,
         slipNs: c.looseSlipNs,

@@ -438,6 +438,7 @@
 456 tripLines step=1 default=1
 457 tripSlipNs step=280 default=560
 458 tripSelf step=0.01 default=0
+459 looseUnevenUs step=0.28 default=0
 
 # ?mod= sources, by name
 sine

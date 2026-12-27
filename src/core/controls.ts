@@ -224,6 +224,7 @@ export const DEFAULT_CONTROLS = {
   loosePull: 0, // tracks the heads cross on the way down, each 1/30 s older than the last
   looseAt: 0.5, // where down the picture the present plays, 0 top .. 1 bottom
   looseSkewUs: 0, // how far each track starts after the last
+  looseUnevenUs: 0, // how far apart the earliest and latest starts are, on top of that
   looseOld: 0, // what was on the tape before, 1 = as strong as the new recording
   looseLap: 4, // frames until the heads record over the same stretch again
   looseSlipNs: 350, // how far each lap lands from the last, 70 ns = 90 degrees of hue

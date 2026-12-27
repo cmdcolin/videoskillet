@@ -1058,6 +1058,10 @@ looseSkewUs  (pull slant)
   0..3 step 0.28 µs  default 0
   How much later each track starts than the last. It leans the older parts of the picture over to one side, and the gap between two lines comes in behind them as a dark band. It moves by whole cycles of the colour signal, so the hues hold.
 
+looseUnevenUs  (uneven strips)
+  0..39.2 step 0.28 µs  default 0
+  How far apart the tracks can start. Each one holds a place of its own for a second or so and then slips to another, so the picture comes apart into strips that sit to the left and right of one another. The deck takes a few lines to swing from one track to the next, which curls the top of each strip. The strip at the pull centre stays put, and the hues hold as they do under pull slant.
+
 looseOld  (old recording)
   0..1.2 step 0.01 x  default 0
   How strongly the old recording plays under the new one. The brighter of the two wins at each point, and what comes out is recorded again, so moving light leaves copies of itself behind. Above 1 the copies pile up.

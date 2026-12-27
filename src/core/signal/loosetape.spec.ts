@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { SAMPLES_PER_LINE } from './constants'
+import { SAMPLE_RATE, SAMPLES_PER_LINE } from './constants'
 import {
   LAP_FRAMES,
   looseValues,
@@ -14,6 +14,7 @@ const loose = {
   pull: 40,
   at: 0.5,
   skewUs: 0,
+  unevenUs: 0,
   old: 0.8,
   lap: 4,
   slipNs: 350,
@@ -86,4 +87,10 @@ test('a wire lands whole cycles of the subcarrier along, at any spacing', () => 
 test('a slant moves by whole cycles of the subcarrier', () => {
   for (const skewUs of [0.1, 0.28, 1, 2.9])
     expect(looseValues({ ...loose, skewUs }, 9, 9).looseSkew % 4).toBe(0)
+})
+
+test('uneven strips spread over the samples that fit in the time given', () => {
+  expect(looseValues(loose, 9, 9).looseUneven).toBe(0)
+  const { looseUneven } = looseValues({ ...loose, unevenUs: 28 }, 9, 9)
+  expect(looseUneven).toBe(Math.round(28e-6 * SAMPLE_RATE))
 })

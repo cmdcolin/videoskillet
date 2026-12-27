@@ -60,6 +60,7 @@ export interface LooseKnobs {
   pull: number
   at: number
   skewUs: number
+  unevenUs: number
   old: number
   lap: number
   slipNs: number
@@ -76,6 +77,7 @@ export const looseValues = (k: LooseKnobs, frame: number, ran: number) => ({
   loosePull: k.pull,
   looseAt: k.at,
   looseSkew: wholeCycles(k.skewUs),
+  looseUneven: samples(k.unevenUs),
   looseTracks: tracksBack(frame, ran),
   looseOld: ran >= lapOf(k.lap) ? k.old : 0,
   looseSlot: lapSlot(frame, k.lap),
