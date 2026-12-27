@@ -152,6 +152,16 @@ board's verbs under the same names, such as `videoskillet_find` and
   pedals, lap after lap. `vfLab.pedals` works it the same way, and
   `vfLab.pedals.take()` starts again from the picture itself.
 
+  `vfLab.apply('#story=noinput')` sends a camera's view of the set round as
+  sound, so a pattern grows from nothing. The pedals work the same way, and the
+  camera's settings are in the address:
+
+  ```js
+  vfLab.apply('#story=noinput')
+  vfLab.pedals.play()
+  vfLab.apply('#aim=0.577,0.5&mirror=1&leak=0.3')
+  ```
+
   The pin matrix also plays from a MIDI controller after you press **Connect
   MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
   knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.

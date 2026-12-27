@@ -1134,9 +1134,8 @@ film trimmed and whole are two rows, exactly as they are two files in the cache.
 
 ## bender's engine in the lab
 
-The lab's **Bender and the TV**, **Picture through pedals** and **Portrait on a
-tape loop** play bender's own audio engine, bundled into `src/lab/bender/` and
-committed.
+The lab's **Bender and the TV** and the pages under **Picture as sound** play
+bender's own audio engine, bundled into `src/lab/bender/` and committed.
 
 ```
 node scripts/benderpack.mjs           # from the bender checkout beside this one
@@ -1167,7 +1166,12 @@ node scripts/benderpack.mjs <path>    # from another checkout, such as a worktre
 - **How a portrait rots:** **Portrait on a tape loop** sends one frame, finer
   and slower, and bender records its output back over it on every lap.
   `loopPedals.ts` turns the pedals down for that, since a lap multiplies what
-  each one does. `PictureBoard.tsx` is the panel both pages share.
+  each one does. `PictureBoard.tsx` is the panel these pages share.
+- **How a picture grows from nothing:** **No-input television** points a camera
+  (`tubeCamera.ts`) at the set. As each lap ends, what the camera sees becomes
+  the next frame of sound. The camera writes fresh sync on every lap, so the
+  picture holds however hard a pedal pulls. A lap takes 0.225 seconds, which
+  keeps a picture that turns over on every lap under three flashes a second.
 
 ## The public archives (the one live dependency)
 

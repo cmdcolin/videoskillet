@@ -74,6 +74,8 @@ export interface Story {
   // The sound is the picture on A, played through bender, so the set shows the
   // play button whenever it is not playing.
   playsPicture?: boolean
+  // What that button says, where it is not the picture on A that plays.
+  playLabel?: string
   // The picture a story brings itself for input A. It goes on the set the
   // first time the story is opened, and stays a choice beside the stations.
   backdrop?: {

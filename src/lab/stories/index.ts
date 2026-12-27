@@ -12,6 +12,7 @@ import { FeedbackPanel } from './feedback'
 import { JoystickPanel, JoystickStage } from './joystick'
 import { LoosecablePanel } from './loosecable'
 import { MagnetPanel, MagnetStage } from './magnet'
+import { NoinputPanel } from './noinput'
 import { PedalsPanel } from './pedals'
 import { PinchfontPanel } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
@@ -274,6 +275,15 @@ export const STORIES: readonly Story[] = [
     name: 'Portrait on a tape loop',
     group: 'Picture as sound',
     Panel: TapeloopPanel,
+  },
+  {
+    id: 'noinput',
+    playsPicture: true,
+    playLabel: 'Let it feed on itself',
+    owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
+    name: 'No-input television',
+    group: 'Picture as sound',
+    Panel: NoinputPanel,
   },
   {
     id: 'vhs',

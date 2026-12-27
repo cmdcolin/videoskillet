@@ -1,6 +1,7 @@
 import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { createPlayer } from './bender/player.js'
+import { FEEDBACK_PEDALS } from './feedbackPedals'
 import { LOOP_PEDALS } from './loopPedals'
 import { PICTURE_PEDALS, SOCKETS } from './picturePedals'
 
@@ -43,6 +44,7 @@ const patchesOf = (pedal: (typeof PICTURE_PEDALS)[number]) =>
 describe.each([
   ['live', PICTURE_PEDALS],
   ['loop', LOOP_PEDALS],
+  ['feedback', FEEDBACK_PEDALS],
 ])('%s pedals', (_, pedals) => {
   it('has unique ids', () => {
     const ids = pedals.map(p => p.id)

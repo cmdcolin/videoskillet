@@ -28,6 +28,7 @@ const STORIES = [
   'bender',
   'pedals',
   'tapeloop',
+  'noinput',
   'pinchfont',
   'enhancer',
   'loosecable',

@@ -7,10 +7,14 @@
 //
 // Or one frame goes in on a tape loop, finer and slower, and what comes out is
 // recorded over it, so every lap has been through the pedals once more.
+//
+// Or nothing goes in. A camera points at the set, and what it sees is the next
+// frame of the sound.
 
 import { coverFit43 } from '../core/gpu/sources'
 import {
   createReceiver,
+  fedAt,
   formatAt,
   samplesIn,
   stillAt,
@@ -74,11 +78,30 @@ export interface PlayerEvents {
   // Puts one frame on a tape loop, and hears of each lap with what the set
   // shows as it ends.
   onLap?: (image: ImageData) => void
+  // Builds a camera to point at the set.
+  camera?: (format: Format) => Camera
 }
+
+// Is handed what the set shows as each lap ends, and gives the next frame.
+// `picture` reads the picture on A, for a camera that mixes some of it in, and
+// gives null while there is none to read.
+export type Camera = (
+  set: Uint8Array,
+  picture: () => Uint8ClampedArray | null,
+) => Uint8ClampedArray
+
+// How each way of playing scans the picture.
+export const scanOf = (
+  { onLap, camera }: Pick<PlayerEvents, 'onLap' | 'camera'>,
+  sampleRate: number,
+) =>
+  (camera !== undefined ? fedAt : onLap !== undefined ? stillAt : formatAt)(
+    sampleRate,
+  )
 
 export interface PicturePlayer {
   // Puts a new frame on the loop: the picture on A as it stands, or one that
-  // `onLap` handed over.
+  // `onLap` handed over. With a camera, the set goes black and starts again.
   take: (image?: ImageData) => void
   // Puts the picture itself back on A.
   stop: () => void
@@ -88,16 +111,20 @@ export interface PicturePlayer {
 export function playPicture(
   engine: Engine,
   bender: Bender,
-  { report, onRefused, onSound, onLap }: PlayerEvents,
+  events: PlayerEvents,
 ): PicturePlayer {
+  const { report, onRefused, onSound, onLap } = events
   const audio = engine.audioState
   const looping = onLap !== undefined
-  const format = (looping ? stillAt : formatAt)(audio.context().sampleRate)
+  const format = scanOf(events, audio.context().sampleRate)
   const { wide, high } = format
   const frame = samplesIn(format)
+  const camera = events.camera?.(format)
   let receiver = createReceiver(format)
   let eye = createEye(format)
   let playing: Picture | null = null
+  // Whether the camera is running.
+  let fed = false
   let refused: Picture | null = null
   let time = -1
   let sentAt = -Infinity
@@ -119,24 +146,53 @@ export function playPicture(
       picture.el.currentTime !== time &&
       performance.now() - sentAt >= SEND_EVERY_MS)
 
+  // Puts a frame on the loop from the place the last one had reached.
+  const feed = (rgba: Uint8ClampedArray) =>
+    bender.film(frame, (l, r) => writeSound(format, rgba, l, r), looping)
+
   const film = (rgba: Uint8ClampedArray) => {
     heard = 0
-    bender.film(frame, (l, r) => writeSound(format, rgba, l, r), looping)
+    feed(rgba)
+  }
+
+  // The picture on A, or null for one that is not there yet or that the browser
+  // keeps from the page.
+  const read = (picture: Picture) => {
+    const rgba = eye(picture)
+    if (rgba !== null) return rgba
+    refused = picture
+    // A canvas that has held such a picture never gives its pixels up again.
+    eye = createEye(format)
+    onRefused()
+    return null
+  }
+
+  const readable = () => {
+    const picture = pictureOnSet()
+    return picture === null || picture === refused || !ready(picture)
+      ? null
+      : picture
+  }
+
+  const pictureNow = () => {
+    const picture = readable()
+    return picture === null ? null : read(picture)
+  }
+
+  const startCamera = () => {
+    if (fed) return
+    fed = true
+    film(new Uint8ClampedArray(wide * high * 4))
   }
 
   const send = () => {
-    const picture = pictureOnSet()
-    if (picture === null || picture === refused) return
-    if (!ready(picture) || !isNew(picture)) return
-    const rgba = eye(picture)
+    const picture = readable()
+    if (picture === null || !isNew(picture)) return
+    const rgba = read(picture)
     if (rgba === null) {
-      refused = picture
       playing = null
-      // A canvas that has held such a picture never gives its pixels up again.
-      eye = createEye(format)
       bender.noFilm()
       putBack()
-      onRefused()
       return
     }
     playing = picture
@@ -151,7 +207,7 @@ export function playPicture(
   }
 
   const deafen = bender.listen((l, r) => {
-    if (playing === null) return
+    if (playing === null && !fed) return
     const from = drawing ? 0 : l.findIndex(v => Math.abs(v) > SOUND)
     if (from < 0) return
     drawing = true
@@ -161,18 +217,23 @@ export function playPicture(
     if (heard >= frame) {
       heard -= frame
       onLap?.(new ImageData(new Uint8ClampedArray(receiver.rgba), wide, high))
+      if (camera !== undefined) feed(camera(receiver.rgba, pictureNow))
     }
   })
 
   const offFrame = audio.onFrame(() => {
-    send()
+    if (camera === undefined) send()
+    else startCamera()
     // On every frame, because a picture picked meanwhile goes on A as well.
     if (drawing) engine.setImagePixels(receiver.rgba, wide, high)
   })
 
   return {
     take: image => {
-      if (image === undefined) playing = null
+      if (camera !== undefined) {
+        receiver.rgba.fill(0)
+        fed = false
+      } else if (image === undefined) playing = null
       else if (playing !== null) film(image.data)
     },
     stop: () => {

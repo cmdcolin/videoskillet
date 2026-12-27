@@ -1108,9 +1108,10 @@ export function LabPage() {
                       className={styles.playOver}
                       onClick={playOver}
                     >
-                      {story.playsPicture === true
-                        ? 'Play the picture'
-                        : 'Play the music'}
+                      {story.playLabel ??
+                        (story.playsPicture === true
+                          ? 'Play the picture'
+                          : 'Play the music')}
                     </button>
                   ) : null}
                   {engine === null ? null : (

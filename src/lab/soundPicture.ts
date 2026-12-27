@@ -32,6 +32,11 @@ const HIGH = 66
 // nearly four times as many come to a second and a half a frame.
 const STILL_LINE_HZ = 150
 const STILL_HIGH = 240
+// A picture that feeds on itself goes round four or five times a second. One that
+// turned over on every lap would flash at half that, and three flashes a second
+// is the most that is safe to watch.
+const FED_LINE_HZ = 400
+const FED_HIGH = 88
 // The field sync's lines. An even number of lines in all keeps the two colours
 // taking turns from one frame to the next.
 const FIELD_LINES = 2
@@ -48,6 +53,9 @@ export const formatAt = (sampleRate: number) =>
 
 export const stillAt = (sampleRate: number) =>
   formatOf(sampleRate, STILL_LINE_HZ, STILL_HIGH)
+
+export const fedAt = (sampleRate: number) =>
+  formatOf(sampleRate, FED_LINE_HZ, FED_HIGH)
 
 export const samplesIn = ({ line, high }: Format) => line * (high + FIELD_LINES)
 

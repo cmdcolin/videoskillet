@@ -19,6 +19,7 @@ import { PICTURE_PEDALS, SOCKETS } from '../picturePedals'
 import { formatAt, samplesIn } from '../soundPicture'
 import { watchPicture } from '../watch'
 import { STORIES } from './index'
+import { NoinputPanel } from './noinput'
 import { PedalsPanel } from './pedals'
 import { TapeloopPanel } from './tapeloop'
 
@@ -425,6 +426,81 @@ describe('Portrait on a tape loop', () => {
     expect(screen.queryByText('Lap 2')).toBe(null)
     act(() => labApi.pedals!.take!())
     await waitFor(() => expect(player.film).toHaveBeenCalledTimes(2))
+  })
+})
+
+describe('No-input television', () => {
+  const openCamera = async (hash = '') => {
+    location.hash = `#story=noinput${hash}`
+    const engine = fakeEngine()
+    engine.audioState.context.mockReturnValue(fakeContext())
+    render(<Lab engine={engine} Panel={NoinputPanel} />)
+    await settle()
+    return engine
+  }
+  // The frame bender was last handed, as the level of each sample.
+  const lastFrame = () => {
+    const [length, fill] = player.film.mock.lastCall as unknown as [
+      number,
+      TakeSound,
+    ]
+    const l = new Float32Array(length)
+    const r = new Float32Array(length)
+    fill(l, r)
+    return l
+  }
+  // Plays the last frame back to the page for `laps` laps.
+  const goRound = async (laps: number) => {
+    for (let lap = 0; lap < laps; lap++) {
+      const l = lastFrame()
+      const { length } = player.film.mock.calls
+      act(() => ear(l, new Float32Array(l.length)))
+      await waitFor(() => expect(player.film).toHaveBeenCalledTimes(length + 1))
+    }
+  }
+  const mean = (l: Float32Array) => l.reduce((sum, v) => sum + v, 0) / l.length
+
+  test('starts with no picture on A, and feeds each lap to the next', async () => {
+    watchPicture(null)
+    const engine = await openCamera()
+    await play(engine)
+    const black = mean(lastFrame())
+    const [, , print] = player.film.mock.lastCall as unknown[]
+    expect(print).toBe(false)
+    await goRound(6)
+    expect(mean(lastFrame())).toBeGreaterThan(black + 0.1)
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Start again from black' }),
+    )
+    await waitFor(() => expect(mean(lastFrame())).toBeCloseTo(black))
+  })
+
+  test('reads the picture on A only once its fader is up', async () => {
+    const engine = await openCamera()
+    keptBack = true
+    await play(engine)
+    await goRound(2)
+    expect(warn).not.toHaveBeenCalled()
+    fireEvent.change(
+      screen.getByRole('slider', { name: 'Let the picture on A in' }),
+      { target: { value: '0.5' } },
+    )
+    await goRound(1)
+    expect(warn).toHaveBeenCalledTimes(1)
+    flushParams()
+    expect(location.hash).toContain('leak=0.5')
+  })
+
+  test('opens as its link has it', async () => {
+    await openCamera('&aim=0.5,0.25&wire=1,0&negative=1&mirror=1')
+    expect(
+      screen
+        .getByRole('button', { name: 'Negative' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
+    expect(
+      screen.getByRole('slider', { name: 'Camera pad' }).getAttribute('style'),
+    ).toContain('50%')
   })
 })
 

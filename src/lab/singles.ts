@@ -71,6 +71,12 @@ export const SINGLES: readonly Single[] = [
     open: '',
   },
   {
+    id: 'noinput',
+    name: 'No-input television',
+    line: 'Plug nothing in, and let the set howl at itself through guitar pedals.',
+    open: 'show=fashion&clip=1',
+  },
+  {
     id: 'vhs',
     name: 'VHS deck',
     line: 'Pause, search and chew a tape.',
