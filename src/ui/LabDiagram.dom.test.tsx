@@ -180,9 +180,10 @@ describe('the RCA plug drawing on a lab page', () => {
     expect(last()?.aConnectorMode).toBe(1)
   })
 
-  test('draws the contact bands the plug drives', () => {
+  test('draws the contact bands the plug drives, and no line plot', () => {
     mount(<FeedContactBends />, { aConnector: 0.5 })
     expect(screen.getByText('one frame, example')).toBeDefined()
+    expect(screen.queryByText('one scan line')).toBeNull()
   })
 
   test('keeps the last bad contact when it is pressed', () => {

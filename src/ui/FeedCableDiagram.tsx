@@ -47,8 +47,7 @@ const LINE = { left: 24, right: 164, ...PLOT }
 const WIDE_LINE = { left: 24, right: 336, ...PLOT }
 const RASTER = { left: 200, right: 336, ...PLOT }
 const HEIGHT = PLOT.bottom + 14
-// On a phone the lab drops the line plot. The S-video zoom then draws the chain
-// alone, and the contact zoom's frame takes the whole width.
+// On a phone the S-video zoom drops the line plot and draws the chain alone.
 const CHAIN_HEIGHT = ROW_Y + H + 10
 const WIDE_RASTER = { left: 24, right: 336, ...PLOT }
 const LANES = {
@@ -124,6 +123,9 @@ function FeedCableDiagram({
   const raster = rows || zoom === 'contact'
   const lanes = rows ? LANES : CONTACT_LANES
   const narrow = useNarrowBench()
+  // A loose contact works on bands of lines and leaves the example line alone,
+  // so the contact zoom gives the line's room to the frame.
+  const line = zoom !== 'contact' && !narrow
   const pick = useSelectedBox(rows ? null : 'plug')
   const { writeControl, beginHand } = useControlsApi()
   const hum = r.value(OPENS.hum[0])
@@ -228,7 +230,7 @@ function FeedCableDiagram({
 
             <Boxes boxes={boxes} pick={pick} />
 
-            {narrow ? null : (
+            {line && (
               <TracePlot
                 {...(raster ? LINE : WIDE_LINE)}
                 title="one scan line"
@@ -255,7 +257,7 @@ function FeedCableDiagram({
 
             {raster && (
               <RasterPanel
-                {...(narrow ? WIDE_RASTER : RASTER)}
+                {...(line ? RASTER : WIDE_RASTER)}
                 title="one frame, example"
                 lanes={[
                   {
@@ -337,8 +339,8 @@ export const FeedBCableDiagram = () => (
 
 // Feed A's drawing with no rows under it, for a lab page to work one zoom by
 // hand on a lead from the station into the set. The zoom stays drawn whichever
-// box is open. The S-video zoom gives the contact plot's room to the line, and
-// the contact zoom keeps the plot because its handles drive it.
+// box is open. The S-video zoom draws the line its pins change, and the contact
+// zoom draws the frame its handles change.
 export const FeedPlugBends = () => (
   <FeedCableDiagram feed="a" zoom="svideo" site="set" />
 )
