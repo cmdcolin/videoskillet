@@ -1,12 +1,17 @@
 ---
 import base from 'skillet-shared/base.css?raw'
 import SiteBar from 'skillet-shared/components/SiteBar.astro'
+import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
 import site from 'skillet-shared/site.css?raw'
 import designTokens from 'skillet-shared/tokens.css?raw'
 
 import Island from '../../../src/labIsland.tsx'
 import { SITE } from '../../lib/site'
 import tokens from '../../styles/tokens.css?raw'
+
+const URL = 'https://videoskillet.com/lab/'
+const DESCRIPTION =
+  'Working TVs to wreck by hand: steer a feedback loop, key a dancer over a nebula, drag a magnet over the glass, or play a beat that breaks the picture.'
 
 // The bar's app button opens an empty board, so the lab leaves that job to the
 // link over the TV, which carries the experiment along. On a phone the button's
@@ -67,11 +72,17 @@ const skip = `
     <meta name="theme-color" content="#0e0e11" />
     <meta name="color-scheme" content="dark" />
     <title>videoskillet lab</title>
-    <meta
-      name="description"
-      content="Nineteen working TVs to wreck by hand: steer a feedback loop, key a dancer over a nebula, drag a magnet over the glass, or play a beat that breaks the picture."
+    <meta name="description" content={DESCRIPTION} />
+    <link rel="canonical" href={URL} />
+    <SocialMeta
+      siteName="videoskillet"
+      url={URL}
+      title="videoskillet lab"
+      description={DESCRIPTION}
+      image="https://videoskillet.com/lab/og.jpg"
+      imageWidth={1200}
+      imageHeight={630}
     />
-    <link rel="canonical" href="https://videoskillet.com/lab/" />
     <style
       is:inline
       set:html={designTokens + base + tokens + site + bar + skip}

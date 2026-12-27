@@ -184,7 +184,7 @@ for (const { label, credit } of CLIPS)
     use(
       fileName(credit.href),
       'the lab’s tiles',
-      `public/lab/stacks/ and public/demos/: keyed, under our effects, ${credit.licence}`,
+      `public/lab/stacks/${label === 'flamenco' ? ', public/lab/og.jpg' : ''} and public/demos/: keyed, under our effects, ${credit.licence}`,
     )
 
 const plain = html =>
