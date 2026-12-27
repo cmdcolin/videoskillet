@@ -29,7 +29,15 @@ vi.mock('../techno', () => ({
   bassHit: () => Promise.resolve('blob:hit'),
 }))
 
+const motion = vi.hoisted(() => ({ less: false }))
+vi.mock('../../ui/useMediaQuery', () => ({
+  useMediaQuery: (query: string) =>
+    motion.less && query.includes('reduced-motion'),
+  useClickWord: () => 'click',
+}))
+
 beforeEach(() => {
+  motion.less = false
   vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue()
   vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   SVGElement.prototype.setPointerCapture = () => {}
@@ -191,6 +199,15 @@ test('Cycle visits every point in turn until a hand takes the wire', async () =>
   } finally {
     vi.useRealTimers()
   }
+})
+
+test('a linked cycle leaves the wire still for a reader who asks for less motion', () => {
+  motion.less = true
+  open('#story=shortcircuit&cycle.wire=1')
+  const cycle = screen.getByRole('button', { name: 'Cycle on the wire' })
+  expect(cycle.ariaPressed).toBe('false')
+  fireEvent.click(cycle)
+  expect(cycle.ariaPressed).toBe('true')
 })
 
 test('a kick carries a cycling wire to the next point', async () => {
