@@ -1177,6 +1177,8 @@ node scripts/benderpack.mjs <path>    # from another checkout, such as a worktre
   turns the loop and hands back how far it has gone with each piece of sound,
   and `beltedSet.ts` draws the picture there. The beam follows the needle
   through a spring, which is what bends the picture on a scratch.
+  A loop is the last few frames cut over and over all the way round, so the
+  needle never jumps. The kit's tempo on that page puts three frames in a beat.
 
 ## The public archives (the one live dependency)
 
