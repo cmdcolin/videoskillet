@@ -33,6 +33,7 @@ import { Footage } from './footage'
 import {
   atHome,
   bareStoryHash,
+  cleanStoryHash,
   flushParams,
   forgetStories,
   goHome,
@@ -205,18 +206,41 @@ function WithDrums({
 const backdropOf = (story: Story) =>
   story.backdrop === undefined ? null : BACKDROPS.indexOf(story.backdrop)
 
+// Stacked effects sets every control there is, so it starts from a clean board and
+// the experiment after it does too. It comes back on its own settings and its own
+// pictures.
+const wholeBoard = (id: string) =>
+  STORIES.some(s => s.id === id && s.owns.includes('*'))
+
+const storyIn = (url: string) =>
+  new URLSearchParams(new URL(url).hash.slice(1)).get('story') ?? ''
+
+const PICTURES = ['a', 'b', 'show', 'clip']
+
+// The experiments with settings in a session link, besides the one on screen.
+const settingsIn = (params: URLSearchParams) =>
+  [...params.keys()].filter(k => k.startsWith('s.')).map(k => k.slice(2))
+
+// The ones among them that are on the link's board. `up` names them where they
+// are not all of them, because a clean board keeps the settings.
+const othersIn = (params: URLSearchParams) =>
+  params.get('up')?.split(',').filter(Boolean) ??
+  settingsIn(params).filter(id => !wholeBoard(id))
+
+const backdropNamed = (name: string | null) => {
+  const at = BACKDROPS.findIndex(b => b.name.toLowerCase() === name)
+  return at < 0 ? null : at
+}
+
 // What a session link put in the address the page opened on.
 const linkAtLoad = () => {
   if (readParam('board') === null) return null
   const params = new URLSearchParams(location.hash.slice(1))
   const b = params.get('b')
-  const at = BACKDROPS.findIndex(x => x.name.toLowerCase() === params.get('a'))
   return {
-    others: [...params.keys()]
-      .filter(k => k.startsWith('s.'))
-      .map(k => k.slice(2)),
+    others: othersIn(params),
     deck: b === null ? null : deckFrom(b),
-    backdrop: at < 0 ? null : at,
+    backdrop: backdropNamed(params.get('a')),
   }
 }
 
@@ -226,14 +250,11 @@ const sessionAtLoad = () => {
   const session = new Session()
   const board = readParam('board')
   if (board === null) return session
-  const params = [...new URLSearchParams(location.hash.slice(1))]
+  const params = new URLSearchParams(location.hash.slice(1))
   recallStories(location.hash)
   session.restore(
-    [
-      storyFromHash(),
-      ...params.flatMap(([k]) => (k.startsWith('s.') ? [k.slice(2)] : [])),
-    ],
-    params.flatMap(([k, v]) =>
+    [storyFromHash(), ...othersIn(params)],
+    [...params].flatMap(([k, v]) =>
       k.startsWith('m.') ? [[k.slice(2), modsFrom(v)] as const] : [],
     ),
     boardFrom(board),
@@ -261,6 +282,7 @@ export function LabPage() {
   const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
   const story = STORIES.find(s => s.id === storyId) ?? FALLBACK
   const line = SINGLES.find(s => s.id === story.id)?.line
+  const alone = wholeBoard(story.id)
   const shownId = useRef(story.id)
   useEffect(() => {
     shownId.current = story.id
@@ -547,9 +569,13 @@ export function LabPage() {
           ],
     },
   ]
+  const hashTo = (id: string) =>
+    id !== story.id && (alone || wholeBoard(id))
+      ? cleanStoryHash(id, SINGLES.find(s => s.id === id)?.open)
+      : storyHash(id)
   const goTo = (id: string) => {
     flushParams()
-    if (id !== story.id) location.hash = storyHash(id)
+    if (id !== story.id) location.hash = hashTo(id)
   }
   // The row keeps the open experiment in the middle, so a name shows on each side
   // of it.
@@ -690,6 +716,14 @@ export function LabPage() {
       )
       for (const [name, value] of rememberedParams(story.id))
         keepParam(name, value)
+      const others = seen.filter(id => id !== story.id)
+      const withSettings = rememberedParams(story.id)
+        .map(([name]) => name.slice(2))
+        .filter(id => !wholeBoard(id))
+      const same =
+        withSettings.length === others.length &&
+        withSettings.every(id => others.includes(id))
+      keepParam('up', same ? null : others.join(','))
       for (const [id, slots] of session.modsByExperiment())
         keepParam(`m.${id}`, slots.length === 0 ? null : modsParam(slots))
     }
@@ -700,14 +734,30 @@ export function LabPage() {
       offControls()
       offBay()
     }
-  }, [engine, session, deck.spec, backdrop, story.id, clipAt])
+  }, [engine, session, deck.spec, backdrop, story.id, clipAt, seen])
 
   useEffect(() => {
     const timer = setTimeout(() => session.settle(), 0)
     return () => clearTimeout(timer)
   }, [openKey, session])
 
-  const open = (id: string) => {
+  const open = (id: string, from: string) => {
+    if (id !== from && (wholeBoard(from) || wholeBoard(id))) {
+      session.startOver()
+      // The reader's own video stays on B.
+      const b = readParam('b')
+      if (deck.spec === null || deckParam(deck.spec) !== null)
+        deck.set(b === null ? null : deckFrom(b))
+      setSeen([id])
+      // An address with a clip and no picture has a station on A.
+      const a = readParam('a')
+      setBackdrop(
+        a !== null || readParam('clip') !== null
+          ? backdropNamed(a)
+          : backdropOf(STORIES.find(s => s.id === id)!),
+      )
+      return
+    }
     if (seen.includes(id)) return
     setSeen(ids => [...ids, id])
     const brought = STORIES.find(s => s.id === id)
@@ -775,7 +825,7 @@ export function LabPage() {
       if (asked !== null) setCode(asked === 'open')
       setClip(now => readParamAs('clip', CLIP, now))
       if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
-        rememberStory(e.oldURL)
+        rememberStory(e.oldURL, wholeBoard(storyIn(e.oldURL)) ? PICTURES : [])
         stopGlides()
         const next = storyFromHash()
         // An edit of the settings of the experiment on screen opens it afresh
@@ -783,7 +833,7 @@ export function LabPage() {
         if (next === shownId.current)
           setRetries(r => ({ ...r, [next]: (r[next] ?? 0) + 1 }))
         setStoryId(next)
-        openRef.current(next)
+        openRef.current(next, shownId.current)
         setRods(readParamAs('ears', EARS, EARS_HOME))
         setWarning(null)
         setOn(true)
@@ -828,8 +878,10 @@ export function LabPage() {
               </a>
             </div>
             <p className={styles.lede}>
-              Drag a control, or hit the set with the mallet. What you change
-              stays on for the next experiment.
+              Drag a control, or hit the set with the mallet.{' '}
+              {alone
+                ? 'The next experiment starts without these effects.'
+                : 'What you change stays on for the next experiment.'}
             </p>
             <div
               ref={storiesRef}
@@ -848,7 +900,7 @@ export function LabPage() {
                     {STORIES.filter(s => s.group === group).map(s => (
                       <li key={s.id}>
                         <a
-                          href={storyHash(s.id)}
+                          href={hashTo(s.id)}
                           aria-current={s.id === story.id ? 'page' : undefined}
                           onClick={e => {
                             e.preventDefault()
@@ -1172,7 +1224,7 @@ export function LabPage() {
             {screen.filled ? null : (
               <a
                 className={styles.next}
-                href={storyHash(nextStory.id)}
+                href={hashTo(nextStory.id)}
                 onClick={e => {
                   e.preventDefault()
                   openStory(nextStory.id)

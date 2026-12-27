@@ -77,6 +77,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
     rewind: vi.fn<(r: Rewind) => void>(),
     playShot: vi.fn(),
     retakeFreeze: vi.fn(),
+    demagnetise: vi.fn(),
     setGun: vi.fn((level: number) => {
       gun = level
     }),

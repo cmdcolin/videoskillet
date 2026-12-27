@@ -9,6 +9,7 @@ const PAGE_KEYS = [
   'a',
   'b',
   'vurl',
+  'up',
 ]
 
 // The session's own keys: the page's, and each experiment's settings (`s.`)
@@ -40,8 +41,9 @@ export const writeParam = (name: string, value: string) =>
 // its settings back: the experiment then shows what it set up on the board.
 const remembered = new Map<string, URLSearchParams>()
 
-// Called with the address the page is leaving.
-export const rememberStory = (url: string) => {
+// Called with the address the page is leaving. `keep` names the page's own keys
+// that belong to this experiment too.
+export const rememberStory = (url: string, keep: readonly string[] = []) => {
   const params = paramsOf(new URL(url).hash)
   const story = params.get('story')
   if (story === null) return
@@ -56,7 +58,8 @@ export const rememberStory = (url: string) => {
     timer = undefined
   }
   params.delete('story')
-  for (const key of pageKeysOf(params)) params.delete(key)
+  for (const key of pageKeysOf(params))
+    if (!keep.includes(key)) params.delete(key)
   remembered.set(story, params)
 }
 
@@ -80,6 +83,22 @@ export const storyHash = (id: string) => {
   const params = new URLSearchParams({ story: id })
   for (const [key, value] of remembered.get(id) ?? []) params.set(key, value)
   for (const key of pageKeysOf(kept)) params.set(key, kept.get(key)!)
+  return `#${params}`
+}
+
+// An experiment on a board of its own, with the settings it last showed. `open` is
+// what its link on the home page sets, which names a clip that suits it.
+export const cleanStoryHash = (id: string, open = '') => {
+  const kept = paramsOf(location.hash)
+  const settings = remembered.get(id)
+  const params = new URLSearchParams({ story: id })
+  for (const [key, value] of new URLSearchParams(open))
+    if (settings === undefined || pageKey(key)) params.set(key, value)
+  for (const [key, value] of settings ?? []) params.set(key, value)
+  for (const [key, value] of kept)
+    if (['set', 'code', 'sound', 'beat', 'vurl'].includes(key))
+      params.set(key, value)
+    else if (key.startsWith('s.')) params.set(key, value)
   return `#${params}`
 }
 

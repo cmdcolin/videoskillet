@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 
+import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
 import { Button, ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { cameraOnB, useDeckB } from '../deckB'
 import { PlayKey } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
-import { slugCodec } from '../hashParams'
+import { keepParam, readParam, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wobble } from '../looks'
 import { useNotice } from '../notice'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
+import { boardFrom, boardParam } from '../sessionLink'
 import { SLOW_TAPE, useSlowTape } from '../slowTape'
 import {
   anyDancer,
@@ -114,6 +116,15 @@ const BY_PERSON = { bKeySource: 1, bKeyClip: 0.6, bKeySoft: 0.02 }
 
 const PLACED: readonly ControlKey[] = ['magX', 'magY', 'bHPosUs', 'bVPosLines']
 
+const placesOf = (board: Controls): Partial<Controls> =>
+  Object.fromEntries(PLACED.map(key => [key, board[key]]))
+
+// Where the reader dragged the magnet and the dancer, kept in the address.
+const placesInHash = () => {
+  const at = readParam('at')
+  return at === null ? {} : placesOf(boardFrom(at))
+}
+
 const placeOn = (axis: PadAxis, board: Controls) =>
   clamp(board[axis.key], ...limitsOf(axis))
 
@@ -198,7 +209,8 @@ export const StackPanel = withDrums(function StackBooth({
   }
 
   useEffect(() => {
-    if (!reopened) dance(STACKS[chosen]!.dancer)
+    // An address with a picture on B comes back with it.
+    if (!reopened && readParam('b') === null) dance(STACKS[chosen]!.dancer)
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
@@ -207,17 +219,35 @@ export const StackPanel = withDrums(function StackBooth({
   const placed = useRef(-1)
   useEffect(() => {
     if (lost) return
-    const now = engine.getControls()
-    const kept = placed.current === take ? PLACED : []
     engine.applyControls({
       ...board,
-      ...Object.fromEntries(kept.map(key => [key, now[key]])),
+      ...(placed.current === take
+        ? placesOf(engine.getControls())
+        : placed.current < 0
+          ? placesInHash()
+          : {}),
     })
     engine.setModSlots(KICKED)
     if (placed.current !== take) engine.retakeFreeze()
     placed.current = take
     // oxlint-disable-next-line react/exhaustive-deps
   }, [engine, on, take, own?.kind, slow])
+
+  useEffect(() => {
+    const keepPlaces = () => {
+      const at = boardParam({
+        ...DEFAULT_CONTROLS,
+        ...placesOf(engine.getControls()),
+      })
+      keepParam(
+        'at',
+        at === boardParam({ ...DEFAULT_CONTROLS, ...placesOf(boardOf(on)) })
+          ? null
+          : at,
+      )
+    }
+    return engine.subscribeControls(keepPlaces)
+  }, [engine, on])
 
   const asPicked =
     !lost && onCodec.write(on) === onCodec.write(STACKS[chosen]!.on)

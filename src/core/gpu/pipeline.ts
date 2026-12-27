@@ -2433,6 +2433,10 @@ export class Engine implements EngineApi {
     this.frameStore.retake()
   }
 
+  demagnetise() {
+    this.mask = new MaskField()
+  }
+
   settleFreezeNow(): void {
     this.frameStore.settleNow()
   }

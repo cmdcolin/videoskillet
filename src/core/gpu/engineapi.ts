@@ -84,6 +84,10 @@ export interface EngineApi {
 
   retakeFreeze: () => void
 
+  // Clears at once what a magnet left in the shadow mask, which the degauss coil
+  // takes about a second to do and shakes the picture as it does.
+  demagnetise: () => void
+
   // How an engine reports its own health. Four failures the app answers
   // differently, which is why they are four callbacks and not one: a lost device
   // rebuilds, a hang is fatal, a frozen tab is a banner that clears itself, and

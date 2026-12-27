@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fakeEngine } from './fakeEngine'
 import { flushParams, forgetStories } from './hashParams'
 import { LabPage } from './LabPage'
-import { SINGLES } from './singles'
+import { singleHash, SINGLES } from './singles'
 
 import type * as Broadcast from './broadcast'
 import type { FakeEngine } from './fakeEngine'
@@ -535,6 +535,144 @@ describe('the session', () => {
     navigate('#story=feedback')
     await settled()
     expect(lab.engine?.getControls().cfbHold).toBe(0)
+  })
+
+  describe('leaving Stacked effects', () => {
+    const boardOn = async (hash: string) => {
+      location.hash = hash
+      const page = render(<LabPage />)
+      await settled()
+      const board = lab.engine!.getControls()
+      flushParams()
+      page.unmount()
+      forgetStories()
+      lab.engine = fakeEngine()
+      return board
+    }
+    const linkTo = (name: string) =>
+      screen.getByRole('link', { name }).getAttribute('href') ?? ''
+
+    test.each(['eaten', 'static'])(
+      'opens the next experiment as the home page does, after %s',
+      async preset => {
+        const torn = SINGLES.find(s => s.id === 'torn')!
+        const fresh = await boardOn(singleHash(torn))
+        location.hash = `#story=stack&preset=${preset}`
+        render(<LabPage />)
+        await settled()
+        flushParams()
+        navigate(linkTo('Torn picture'))
+        await settled()
+        expect(lab.engine!.getControls()).toEqual(fresh)
+        expect(onTheSet()).toMatch(/A\s*Fashion film: portraits/)
+        expect(onTheSet()).toMatch(/B\s*off/)
+      },
+    )
+
+    test('opens the next experiment clean before the engine is up', async () => {
+      const torn = SINGLES.find(s => s.id === 'torn')!
+      const fresh = await boardOn(singleHash(torn))
+      location.hash = '#story=stack&preset=eaten&board=bKey:1,fbMix:0.66'
+      const engine = lab.engine
+      lab.engine = null
+      const page = render(<LabPage />)
+      navigate(linkTo('Torn picture'))
+      lab.engine = engine
+      page.rerender(<LabPage />)
+      await settled()
+      expect(lab.engine!.getControls()).toEqual(fresh)
+    })
+
+    test('takes the magnet off the glass and its kicks off the bay', async () => {
+      location.hash = '#story=magnet'
+      render(<LabPage />)
+      await settled()
+      lab.engine!.demagnetise.mockClear()
+      navigate(linkTo('Stacked effects'))
+      await settled()
+      expect(lab.engine!.demagnetise).toHaveBeenCalledOnce()
+      expect(lab.engine!.getModSlots().map(s => s.target)).not.toContain(
+        'magField',
+      )
+      navigate(linkTo('Torn picture'))
+      await settled()
+      expect(lab.engine!.demagnetise).toHaveBeenCalledTimes(2)
+    })
+
+    test('sets up an experiment opened before the stack again, after a reload', async () => {
+      location.hash = '#story=chromakey'
+      const first = render(<LabPage />)
+      await settled()
+      navigate(linkTo('Stacked effects'))
+      await settled()
+      navigate(linkTo('Torn picture'))
+      await settled()
+      flushParams()
+      const link = location.hash
+      first.unmount()
+      forgetStories()
+      lab.engine = fakeEngine()
+      location.hash = link
+      render(<LabPage />)
+      await settled()
+      navigate(linkTo('Chroma key'))
+      await settled()
+      expect(lab.engine.getControls().bKey).toBe(1)
+      expect(onTheSet()).toMatch(/A\s*Nebula/)
+    })
+
+    test('comes back with the pictures picked for it', async () => {
+      location.hash = '#story=stack&preset=eaten'
+      render(<LabPage />)
+      await settled()
+      pickOn('A', 'Fashion')
+      pickOn('B', 'dervish')
+      await settled()
+      flushParams()
+      const set = onTheSet()
+      navigate(linkTo('Torn picture'))
+      await settled()
+      flushParams()
+      expect(onTheSet()).not.toBe(set)
+      navigate(linkTo('Stacked effects'))
+      await settled()
+      expect(onTheSet()).toBe(set)
+    })
+
+    test('comes back to the stack the reader built, also after a reload', async () => {
+      location.hash = '#story=stack&preset=eaten'
+      const first = render(<LabPage />)
+      await settled()
+      fireEvent.click(screen.getByRole('button', { name: 'Magnet' }))
+      await settled()
+      act(() => {
+        lab.engine!.applyControls({ magX: 0.9, bHPosUs: 7 })
+      })
+      const built = lab.engine!.getControls()
+      expect(built.magField).not.toBe(0)
+      flushParams()
+      navigate(linkTo('Torn picture'))
+      await settled()
+      flushParams()
+      const link = location.hash
+      navigate(linkTo('Stacked effects'))
+      await settled()
+      expect(lab.engine!.getControls()).toEqual(built)
+      expect(onTheSet()).toMatch(/B\s*flamenco/)
+
+      flushParams()
+      first.unmount()
+      forgetStories()
+      lab.engine = fakeEngine()
+      location.hash = link
+      render(<LabPage />)
+      await settled()
+      navigate(linkTo('Stacked effects'))
+      await settled()
+      expect(lab.engine.getControls()).toEqual(built)
+      expect(onTheSet()).toMatch(/A\s*Nebula/)
+      expect(onTheSet()).toMatch(/B\s*flamenco/)
+    })
   })
 
   test('mounts only the experiment on screen', () => {

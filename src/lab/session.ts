@@ -112,8 +112,9 @@ export class Session {
     this.quiet = null
   }
 
-  // Every control to stock, every patch cord out, and every experiment set up
-  // afresh the next time it opens.
+  // Every control to stock, every patch cord out, the glass free of any magnet,
+  // and every experiment set up afresh the next time it opens. A linked board
+  // still waiting for an engine goes too.
   startOver() {
     this.mods.clear()
     this.script = []
@@ -121,7 +122,9 @@ export class Session {
     this.editors.clear()
     this.quiet = null
     this.current = null
+    this.linked = null
     this.engine?.applyControls(DEFAULT_CONTROLS)
+    this.engine?.demagnetise()
     this.patchBay()
   }
 
