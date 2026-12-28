@@ -76,24 +76,13 @@
      against the bezel on a phone. */
   padding: 2.25rem 1.25rem 2.75rem;
 }
-/* Centred under the headline, which is centred in its picture. */
-.heroSays {
-  color: var(--fg);
-  font-size: var(--read-lg);
-  max-width: 44rem;
-  margin: 0 auto;
-  text-align: center;
-  line-height: 1.5;
-  text-wrap: balance;
-}
-
 /* The three tools: a button each, and what it opens under it. */
 .tools {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 1rem 0.75rem;
-  margin: 1.4rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -143,6 +132,7 @@
   .tool.cam {
     order: -1;
   }
+  .deskOnly,
   .siteBar .btn.primary {
     display: none;
   }
@@ -150,6 +140,7 @@
 .phone .tool.cam {
   order: -1;
 }
+.phone .deskOnly,
 .phone .siteBar .btn.primary {
   display: none;
 }
@@ -482,4 +473,8 @@ code {
 
 .galleryPage {
   padding-block: 2.5rem 3.5rem;
+}
+
+#what {
+  padding-top: 0;
 }

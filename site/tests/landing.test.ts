@@ -56,6 +56,12 @@ test('each hero button names a tool and says what it is', () => {
   ])
 })
 
+test('the page ends on how to use it and what it is', () => {
+  const how = landing.indexOf('/guide/img/signal-path-callout.jpg')
+  expect(how).toBeGreaterThan(landing.indexOf('id="gallery"'))
+  expect(landing.indexOf('What is it?')).toBeGreaterThan(how)
+})
+
 test('the home page and the gallery page both show every preset', () => {
   expect(landing.match(/class="demo"/g)).toHaveLength(gallery.length)
   expect(page.match(/class="demo"/g)).toHaveLength(gallery.length)
