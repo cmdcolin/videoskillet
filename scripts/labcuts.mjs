@@ -30,12 +30,11 @@ const CHANNELS = [
     number: 13,
     shows: ['reefer_madness1938', 'NightOfTheLivingDead1968-Restored'],
   },
-  // Modern colour footage from Wikimedia Commons: a runway show and a fashion
-  // film. `=Name` is the name the clip goes under in the lab's clip list.
+  // Modern colour footage from Wikimedia Commons: a fashion film.
+  // `=Name` is the name the clip goes under in the lab's clip list.
   {
     number: 4,
     shows: [
-      'commons:Mama_Cax_at_Chromat_AW19_Climatic.webm@0+27=Chromat runway',
       'commons:ARTIFACTS_-_Fashion_Film.webm@30+30=Fashion film: portraits',
       'commons:ARTIFACTS_-_Fashion_Film.webm@0+30=Fashion film: opening',
       'FashionH1940=Fashion Horizons (1940)',

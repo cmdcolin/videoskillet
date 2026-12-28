@@ -244,13 +244,13 @@ test('counts every experiment on the way back to the tiles', () => {
 })
 
 test('keeps the clip in the address, and plays the one a link names', () => {
-  location.hash = '#story=torn&show=fashion&clip=2'
+  location.hash = '#story=torn&show=fashion&clip=1'
   render(<LabPage />)
   expect(
     screen.getByRole('button', { name: /^A Fashion film: opening/ }),
   ).toBeDefined()
   flushParams()
-  expect(location.hash).toContain('clip=2')
+  expect(location.hash).toContain('clip=1')
 })
 
 test.each([

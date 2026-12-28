@@ -25,11 +25,6 @@
       "number": 4,
       "cuts": [
         {
-          "show": "commons-mama-cax-at-chromat-aw19-climatic",
-          "base": "https://myloveydove.com/videoskillet/lab/commons-mama-cax-at-chromat-aw19-climatic-1",
-          "label": "Chromat runway"
-        },
-        {
           "show": "commons-artifacts-fashion-film",
           "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-1",
           "label": "Fashion film: portraits"
@@ -139,12 +134,6 @@
       "creator": "Unknown",
       "licence": "Public domain",
       "url": "https://archive.org/details/NightOfTheLivingDead1968-Restored"
-    },
-    "commons-mama-cax-at-chromat-aw19-climatic": {
-      "title": "Mama Cax at Chromat AW19 Climatic",
-      "creator": "CHROMAT",
-      "licence": "CC BY-SA 3.0",
-      "url": "https://commons.wikimedia.org/wiki/File:Mama_Cax_at_Chromat_AW19_Climatic.webm"
     },
     "commons-artifacts-fashion-film": {
       "title": "ARTIFACTS - Fashion Film",
