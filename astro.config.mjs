@@ -105,6 +105,8 @@ export default defineConfig({
     '/blog/alpha-keying': '/blog/keyer-ghosts/#transparent-pictures',
     '/blog/descrambler-loses-its-key':
       '/blog/better-scramble-channel/#the-box-on-a-weak-signal',
+    '/blog/oak-sigma-and-videocipher':
+      '/blog/better-scramble-channel/#videocipher-ii',
     '/blog/preset-tiles': '/blog/',
     '/blog/music-moves-the-picture': '/blog/audio-reactive-glitches/',
   },
