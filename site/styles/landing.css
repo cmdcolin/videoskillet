@@ -452,6 +452,9 @@ code {
 .postBody > figure {
   margin: 0 0 1.6rem;
 }
+.postFull .postHero {
+  margin-bottom: 1.6rem;
+}
 /* A long line of code scrolls in its own box, so a phone keeps the page still. */
 .postBody pre {
   margin: 0 0 1.6rem;
