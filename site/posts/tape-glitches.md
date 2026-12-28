@@ -14,13 +14,6 @@ look: '#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25
 We added two new tape effects. The first is pulled tape, which simulates the
 tape being pulled while the VCR reads it.
 
-A VCR records video as diagonal tracks across the tape, and its spinning head
-normally follows one track from the top of the picture to the bottom. When the
-tape is pulled, the head crosses several tracks on the way down, so the picture
-is made of a strip from each one. We also start each track at a different time.
-A TV draws a line further to the right when it starts late, so the strips don't
-line up.
-
 <figure>
 <div class="video-frame" style="--video-aspect: 640 / 512">
 <video controls playsinline preload="none" aria-label="Girl with a Pearl Earring, broken into horizontal strips that slide apart, curl into each other and settle somewhere new about once a second." poster="/demos/pearl.webp" src="https://myloveydove.com/videoskillet/demos/pearl.mp4"></video>
@@ -28,6 +21,72 @@ line up.
 </div>
 <figcaption><a href="/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg">Pulled tape</a></figcaption>
 </figure>
+
+A VCR records video as diagonal tracks across the tape, and its spinning head
+normally follows one track from the top of the picture to the bottom. When the
+tape is pulled, the head crosses several tracks on the way down, so the picture
+is made of a strip from each one. We also start each track at a different time.
+A TV draws a line further to the right when it starts late, so the strips don't
+line up.
+
+<div class="postPair">
+<figure>
+<svg viewBox="0 0 372 193" role="img" aria-label="Slanted tracks on a tape. The head follows one track from top to bottom, and the picture comes out whole." style="display:block;width:100%" font-family="system-ui, sans-serif" font-size="14" fill="#a6a6ba">
+<clipPath id="played-tape"><rect x="2" y="26" width="150" height="165"/></clipPath>
+<text x="2" y="16">tape tracks</text><text x="180" y="16">picture</text>
+<g clip-path="url(#played-tape)" stroke="#0e0e11" stroke-width="2">
+<polygon points="-26,26 -4,26 -34,191 -56,191" fill="#33333f"/>
+<polygon points="-4,26 18,26 -12,191 -34,191" fill="#33333f"/>
+<polygon points="18,26 40,26 10,191 -12,191" fill="#33333f"/>
+<polygon points="40,26 62,26 32,191 10,191" fill="#33333f"/>
+<polygon points="62,26 84,26 54,191 32,191" fill="#33333f"/>
+<polygon points="84,26 106,26 76,191 54,191" fill="#6fae7f"/>
+<polygon points="106,26 128,26 98,191 76,191" fill="#33333f"/>
+<polygon points="128,26 150,26 120,191 98,191" fill="#33333f"/>
+<polygon points="150,26 172,26 142,191 120,191" fill="#33333f"/>
+<polygon points="172,26 194,26 164,191 142,191" fill="#33333f"/>
+<polygon points="194,26 216,26 186,191 164,191" fill="#33333f"/>
+</g>
+<path d="M95 26L66 183" stroke="#fff" stroke-width="3" fill="none"/><circle cx="66" cy="183" r="6" fill="#fff"/>
+<rect x="180" y="26" width="190" height="165" fill="#000"/>
+<clipPath id="played-0"><rect x="180" y="26" width="190" height="165"/></clipPath><g clip-path="url(#played-0)"><image href="/lab/pearl.jpg" x="157" y="26" width="220" height="165"/></g>
+<rect x="168" y="26" width="8" height="165" fill="#6fae7f"/>
+</svg>
+<figcaption>Normal play: the head (white) stays on one track</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 372 193" role="img" aria-label="The same tape, pulled. The head cuts across five tracks, and the picture is five strips, one from each track, pushed left and right of each other." style="display:block;width:100%" font-family="system-ui, sans-serif" font-size="14" fill="#a6a6ba">
+<clipPath id="pulled-tape"><rect x="2" y="26" width="150" height="165"/></clipPath>
+<text x="2" y="16">tape tracks</text><text x="180" y="16">picture</text>
+<g clip-path="url(#pulled-tape)" stroke="#0e0e11" stroke-width="2">
+<polygon points="-26,26 -4,26 -34,191 -56,191" fill="#33333f"/>
+<polygon points="-4,26 18,26 -12,191 -34,191" fill="#33333f"/>
+<polygon points="18,26 40,26 10,191 -12,191" fill="#33333f"/>
+<polygon points="40,26 62,26 32,191 10,191" fill="#d0704a"/>
+<polygon points="62,26 84,26 54,191 32,191" fill="#d6a63f"/>
+<polygon points="84,26 106,26 76,191 54,191" fill="#6fae7f"/>
+<polygon points="106,26 128,26 98,191 76,191" fill="#4f8fb8"/>
+<polygon points="128,26 150,26 120,191 98,191" fill="#9a74bd"/>
+<polygon points="150,26 172,26 142,191 120,191" fill="#33333f"/>
+<polygon points="172,26 194,26 164,191 142,191" fill="#33333f"/>
+<polygon points="194,26 216,26 186,191 164,191" fill="#33333f"/>
+</g>
+<path d="M40 26L116 183" stroke="#fff" stroke-width="3" fill="none"/><circle cx="116" cy="183" r="6" fill="#fff"/>
+<rect x="180" y="26" width="190" height="165" fill="#000"/>
+<clipPath id="pulled-0"><rect x="180" y="26" width="190" height="33"/></clipPath><g clip-path="url(#pulled-0)"><image href="/lab/pearl.jpg" x="187" y="26" width="220" height="165"/></g>
+<rect x="168" y="26" width="8" height="33" fill="#d0704a"/>
+<clipPath id="pulled-1"><rect x="180" y="59" width="190" height="33"/></clipPath><g clip-path="url(#pulled-1)"><image href="/lab/pearl.jpg" x="123" y="26" width="220" height="165"/></g>
+<rect x="168" y="59" width="8" height="33" fill="#d6a63f"/>
+<clipPath id="pulled-2"><rect x="180" y="92" width="190" height="33"/></clipPath><g clip-path="url(#pulled-2)"><image href="/lab/pearl.jpg" x="157" y="26" width="220" height="165"/></g>
+<rect x="168" y="92" width="8" height="33" fill="#6fae7f"/>
+<clipPath id="pulled-3"><rect x="180" y="125" width="190" height="33"/></clipPath><g clip-path="url(#pulled-3)"><image href="/lab/pearl.jpg" x="195" y="26" width="220" height="165"/></g>
+<rect x="168" y="125" width="8" height="33" fill="#4f8fb8"/>
+<clipPath id="pulled-4"><rect x="180" y="158" width="190" height="33"/></clipPath><g clip-path="url(#pulled-4)"><image href="/lab/pearl.jpg" x="131" y="26" width="220" height="165"/></g>
+<rect x="168" y="158" width="8" height="33" fill="#9a74bd"/>
+</svg>
+<figcaption>Pulled: the head crosses five tracks</figcaption>
+</figure>
+</div>
 
 You can
 [open this one in the app](/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg)
