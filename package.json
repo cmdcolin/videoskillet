@@ -124,7 +124,7 @@
     "husky": "^9.1.7",
     "jsdom": "31.2.0",
     "lint-staged": "^17.7.1",
-    "markdown-it": "^15.2.0",
+    "markdown-it": "^15.2.2",
     "oxc-transform-react": "~0.164.0",
     "oxfmt": "^0.84.0",
     "oxlint": "^1.99.0",
@@ -135,7 +135,7 @@
     "tsrs": "7.1.0",
     "typescript": "^7.1.2",
     "unist-util-visit": "^5.2.0",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }
