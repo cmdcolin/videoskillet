@@ -802,9 +802,9 @@ palette-indexed format has.
 
 ### The blog post's take
 
-The post on driving the app with an agent shows Claude building the Purplady
-gallery look on its plain photo, one stage at a time. The task is a request a
-person would type, so the take ends when the terminal goes quiet:
+The post for developers and AI agents shows Claude building the Purplady gallery
+look on its plain photo, one stage at a time. The task is a request a person
+would type, so the take ends when the terminal goes quiet:
 
 ```
 pnpm agentreel --model=sonnet --until=quiet --chrome-width=1100 --font=18 \
@@ -829,9 +829,6 @@ A look built on static or a feedback loop grabs at several MB a second, so the
 grab is Matroska, which stays readable if ffmpeg is stopped before it finishes
 writing. Point `TMPDIR` at a disk with room: a five-minute grab of Rainbow
 snakes was 2 GB.
-
-The post's card is
-`node scripts/heroplate.mjs '--text=videoskillet<br>+ AI' --no-brand --out=public/blog/agent-ai-card.webp`.
 
 ## The landing page
 

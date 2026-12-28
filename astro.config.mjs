@@ -92,6 +92,7 @@ export default defineConfig({
   // costs are nothing against a handful of static pages.
   compressHTML: false,
   redirects: {
+    '/blog/agent-drives-the-app': '/blog/lab/#ask-an-ai-agent-for-a-look',
     '/blog/alpha-keying': '/blog/keyer-ghosts/#transparent-pictures',
     '/blog/descrambler-loses-its-key':
       '/blog/better-scramble-channel/#the-box-on-a-weak-signal',

@@ -38,7 +38,7 @@ and that stage's controls open underneath it.
   [command line](docs/CLI.md) tool with yt-dlp
 - Also renders videos entirely offline via [command line](docs/CLI.md)
 - Claude Code can interact with the webapp e.g.
-  [Automate it with an agent](https://videoskillet.com/blog/agent-drives-the-app/)
+  [Automate it with an agent](https://videoskillet.com/blog/lab/#ask-an-ai-agent-for-a-look)
 - ...[much more](docs/FEATURES.md)
 
 ## Docs
