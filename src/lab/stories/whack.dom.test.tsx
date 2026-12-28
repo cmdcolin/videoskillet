@@ -16,6 +16,7 @@ import { EnhancerPanel } from './enhancer'
 import { FeedbackPanel } from './feedback'
 import { LoosecablePanel } from './loosecable'
 import { PinchfontPanel } from './pinchfont'
+import { ScramblerPanel } from './scrambler'
 import { SlantrollPanel } from './slantroll'
 import { VhsPanel } from './vhs'
 
@@ -177,5 +178,14 @@ describe('a whack on the set', () => {
     expect(play).not.toHaveBeenCalled()
     whack()
     expect(play).toHaveBeenCalledTimes(1)
+  })
+
+  test('on a kick holds the scrambler’s key, whose loss blacks the screen out', () => {
+    const engine = fakeEngine()
+    const { whack } = mount(ScramblerPanel, engine)
+    whack()
+    expect(lastPeak(engine)).toHaveProperty('decoderKeyKHz')
+    whack(true)
+    expect(lastPeak(engine)).not.toHaveProperty('decoderKeyKHz')
   })
 })

@@ -40,16 +40,19 @@ export const jolt = (
   return engine.startFault({ peak, frames, cut: 0, onCut: healed })
 }
 
+// `onKick` is what a kick of the sound does in place of `peak`, for a whack that
+// would flash the screen more than three times a second at the pace of a beat.
 export function useJolt(
   { engine, onWhack }: Pick<StoryProps, 'engine' | 'onWhack'>,
   peak: (rest: Controls) => Partial<Controls>,
   frames = JOLT_FRAMES,
+  onKick = peak,
 ) {
   useEffect(() =>
     onWhack(byKick => {
       jolt(
         engine,
-        peak(engine.getControls()),
+        (byKick ? onKick : peak)(engine.getControls()),
         byKick ? Math.min(frames, KICK_FRAMES) : frames,
       )
     }),

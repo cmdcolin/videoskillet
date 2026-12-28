@@ -140,8 +140,14 @@ const knocked = () => ({
   dishSnow: 0.8,
 })
 
+// At the pace of a beat the full knock flashes too much.
+const kicked = () => ({
+  dishOffMHz: either() * between(2.2, 2.5),
+  dishSnow: 0.4,
+})
+
 export function DishPanel({ engine, onWhack }: StoryProps) {
-  useJolt({ engine, onWhack }, knocked)
+  useJolt({ engine, onWhack }, knocked, undefined, kicked)
   const [chosen, setChosen] = useHashState(
     'dish',
     slugCodec(LINKS.map(l => l.slug)),

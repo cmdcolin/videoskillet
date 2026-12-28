@@ -126,8 +126,16 @@ const knocked = () => ({
   decoderKeyKHz: either() * between(40, 120),
 })
 
+// A lost key blacks the screen out twice a whack, so a kick shakes the set's line
+// oscillator and the box's gate, and the key holds.
+const kicked = () => ({
+  syncBendUs: either() * between(25, 35),
+  hDetuneHz: either() * between(300, 400),
+  decoderSkewUs: -between(1.5, 4),
+})
+
 export function ScramblerPanel(props: StoryProps) {
-  useJolt(props, knocked)
+  useJolt(props, knocked, undefined, kicked)
   return (
     <DrawingBench engine={props.engine} name="scrambler" start={START}>
       <LabSwitch name="System" by={['scrambleMode']} options={SYSTEMS} />
