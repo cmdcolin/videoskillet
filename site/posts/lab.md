@@ -4,22 +4,22 @@ date: 2026-12-09
 summary:
   We publish the videoskillet engine on npm, so you can put our simulated TV on
   your own page in a few lines of code.
-image: /blog/npm-burst.webp
+image: /blog/code-sample.webp
 imageAlt:
-  The words "npm install videoskillet" in white on dark blue, with thick ridged
-  copies of the letters in orange and gold spreading out behind them.
+  A few lines of JavaScript on a dark blue screen. They import Engine from
+  videoskillet, create it on a canvas and give it a webcam.
 ---
 
 We publish the videoskillet engine on npm, so you can put our simulated TV on
-your own page. This one is running on the code below. Start it, then click the
-picture.
+your own page. This one is running on the code below. Start it, then move the
+mouse across the picture to pull its tape.
 
 <figure>
 <iframe
-  title="Live demo: click the picture and coloured copies of the letters spread out from it"
-  style="display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#020c26"
-  srcdoc="<style>body{margin:0}a{display:grid;box-sizing:border-box;height:100vh;padding-bottom:5vh;place-items:end center;text-decoration:none;background:url(/blog/npm-burst.webp) center/100% 100%}span{padding:.7em 1.2em;border-radius:2em;background:#fff;color:#0e0e11;font:600 1.1rem system-ui,sans-serif}a:hover span,a:focus-visible span{background:#ffd23f}</style><a href='/blog/burst.html'><span>Start the demo</span></a>"></iframe>
-<figcaption><a href="/blog/burst.html">Open the demo in its own tab</a></figcaption>
+  title="Live demo: move the mouse to the right and the code on the screen splits into strips that slide sideways"
+  style="display:block;width:100%;aspect-ratio:4/3;border:0;border-radius:4px;background:#14162a"
+  srcdoc="<style>body{margin:0}a{display:grid;box-sizing:border-box;height:100vh;padding-bottom:4vh;place-items:end center;text-decoration:none;background:url(/blog/code-sample.webp) center/100% 100%}span{padding:.6em 1.2em;border-radius:2em;background:#fff;color:#0e0e11;font:600 1.1rem system-ui,sans-serif}a:hover span,a:focus-visible span{background:#ffd866}</style><a href='/blog/pull-the-code.html'><span>Start the demo</span></a>"></iframe>
+<figcaption><a href="/blog/pull-the-code.html">Open the demo in its own tab</a></figcaption>
 </figure>
 
 ```html
@@ -28,25 +28,16 @@ picture.
   import { Engine } from 'https://esm.sh/videoskillet@2'
 
   const canvas = document.querySelector('canvas')
-  const engine = await Engine.create(canvas)
+  const tv = await Engine.create(canvas)
 
   const picture = await fetch('your-picture.jpg')
-  engine.setImageSource(await createImageBitmap(await picture.blob()))
-  engine.applyControls({ chromaGain: 1.5, noiseIre: 1.5, burstHueHz: 0.7 })
+  tv.setImageSource(await createImageBitmap(await picture.blob()))
+  tv.applyControls({ looseOn: 1, loosePull: 14 })
 
-  // Let a hit open the colour burst.
-  engine.setModSlots([
-    {
-      id: 1,
-      target: 'burstLoop',
-      source: 'hit',
-      rateHz: 1,
-      depth: 1,
-      min: 0,
-      max: 1,
-    },
-  ])
-  canvas.onpointerdown = () => engine.audioState.strikeByHand()
+  canvas.onpointermove = event => {
+    const across = event.offsetX / canvas.clientWidth
+    tv.applyControls({ looseUnevenUs: 34 * across })
+  }
 </script>
 ```
 
@@ -62,16 +53,16 @@ const video = document.createElement('video')
 video.muted = true
 video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true })
 await video.play()
-engine.setVideoSource(video)
+tv.setVideoSource(video)
 ```
 
 ## Try other glitches
 
 `applyControls` sets any control in the app, and [this list](/llms-full.txt) has
-each one with its range. Add these for a [pulled tape](/blog/tape-glitches/):
+each one with its range. This one is a worn rental tape:
 
 ```js
-engine.applyControls({ looseOn: 1, loosePull: 14, looseUnevenUs: 34 })
+tv.applyControls({ colorUnderMix: 1, noiseIre: 3, dropoutRate: 8 })
 ```
 
 Every experiment in [the lab](/lab/) is built on this package and has a Code

@@ -120,6 +120,16 @@ for (const [where, raw] of documents) {
 
 use('Station-Master Tama.JPG', 'public/sample.jpg')
 use(
+  {
+    title: 'Lava',
+    author: 'Acidrain',
+    license: 'CC BY-SA 2.5',
+    url: 'https://archive.org/details/gruen011',
+  },
+  'site/posts/audio-reactive-glitches.md',
+  'videoskillet/blog/audio-scream.mp4: cut to 18 seconds, CC BY-SA 2.5',
+)
+use(
   '1951 Toni Frissell outdoor fashion photo of model and lighthouse (enhanced).jpg',
   'public/lab/ (cropped)',
 )
