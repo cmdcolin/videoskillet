@@ -830,6 +830,9 @@ grab is Matroska, which stays readable if ffmpeg is stopped before it finishes
 writing. Point `TMPDIR` at a disk with room: a five-minute grab of Rainbow
 snakes was 2 GB.
 
+The post's card is
+`node scripts/heroplate.mjs '--text=videoskillet<br>+ AI' --no-brand --out=public/blog/agent-ai-card.webp`.
+
 ## The landing page
 
 [`../site/pages/index.astro`](../site/pages/index.astro), built by Astro with

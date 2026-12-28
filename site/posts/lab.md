@@ -1,14 +1,14 @@
 ---
-title: 'Videoskillet for developers and AI agents'
+title: 'videoskillet for developers and AI agents'
 date: 2026-12-09
 summary:
   We publish the videoskillet engine on npm, so you can put our simulated TV on
   your own page, and we made the app drivable by AI agents, so you can ask
   Claude Code for a look.
-image: /blog/code-sample.webp
+image: /blog/agent-ai-card.webp
 imageAlt:
-  A few lines of JavaScript on a dark blue screen. They import Engine from
-  videoskillet, create it on a canvas and give it a webcam.
+  The words "videoskillet + AI" in white type on black, fringed in violet and
+  crossed by tape dropouts.
 ---
 
 We publish the videoskillet engine on npm, so you can put our simulated TV on
