@@ -36,6 +36,35 @@ const open = () => {
 const glass = () =>
   screen.getByRole('application', { name: 'Drag the magnet over the glass' })
 
+const field = (engine: ReturnType<typeof fakeEngine>) =>
+  engine.getControls().magField
+
+test('opens with the magnet off, and a drag or the button puts it on', () => {
+  const engine = open()
+  expect(field(engine)).toBe(0)
+  expect(engine.getModSlots().map(s => s.target)).not.toContain('magField')
+  fireEvent.keyDown(glass(), { key: 'ArrowRight' })
+  expect(field(engine)).toBe(1)
+  expect(engine.getModSlots().map(s => s.target)).toContain('magField')
+  fireEvent.click(screen.getByRole('button', { name: 'Take the magnet off' }))
+  expect(field(engine)).toBe(0)
+  expect(engine.getModSlots().map(s => s.target)).not.toContain('magField')
+  fireEvent.click(screen.getByRole('button', { name: 'Put the magnet on' }))
+  expect(field(engine)).toBe(1)
+})
+
+test('taking the magnet off stops the move that carries it', async () => {
+  const engine = open()
+  const start = engine.getControls().magX
+  fireEvent.click(screen.getByRole('button', { name: 'Cycle on the magnet' }))
+  await waitFor(() => expect(engine.getControls().magX).not.toBe(start))
+  expect(field(engine)).toBe(1)
+  fireEvent.click(screen.getByRole('button', { name: 'Take the magnet off' }))
+  const { magX } = engine.getControls()
+  await new Promise(r => setTimeout(r, 60))
+  expect(engine.getControls()).toMatchObject({ magField: 0, magX })
+})
+
 test('the arrow keys carry the magnet over the glass and stop at its edge', () => {
   const engine = open()
   const { magX, magY } = engine.getControls()
@@ -79,7 +108,7 @@ test('Reset puts the magnet and its strength back, and shows only once they move
     })
   expect(reset().disabled).toBe(true)
   fireEvent.keyDown(glass(), { key: 'ArrowRight' })
-  fireEvent.change(screen.getByRole('slider', { name: 'Magnet' }), {
+  fireEvent.change(screen.getByRole('slider', { name: 'Strength' }), {
     target: { value: '0.2' },
   })
   expect(engine.getControls().magField).toBeCloseTo(0.2)

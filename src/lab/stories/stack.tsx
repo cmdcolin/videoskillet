@@ -53,18 +53,6 @@ import type { PadAxis } from '../XYPad'
 
 const THROWS: readonly Throw[] = [
   {
-    name: 'Huge magnet',
-    key: 'a',
-    peak: {
-      magField: 1.6,
-      magPull: 0.22,
-      magReach: 0.45,
-      magStain: 1.4,
-      magHold: 0.6,
-    },
-    frames: 16,
-  },
-  {
     // The camera's picture of the screen fills round the dancer, so whatever is
     // behind her flies out from the middle, and the magnifier goes in with it.
     name: 'Crash zoom',
@@ -111,12 +99,12 @@ const KICKED = [
   PUNCH,
 ]
 
+// A knock on the cabinet shakes the set off its hold, to either side.
 const knocked = () => ({
-  magField: either() * between(1.2, 1.8),
-  magPull: between(0.15, 0.3),
-  magReach: 0.4,
-  magX: between(0.2, 0.8),
-  magY: between(0.2, 0.8),
+  hDetuneHz: either() * between(180, 280),
+  hHold: 0.08,
+  vFreqHz: 60 + either() * between(2, 4),
+  vHold: 0.05,
   hvSagUs: 70,
 })
 

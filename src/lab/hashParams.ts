@@ -42,8 +42,12 @@ export const writeParam = (name: string, value: string) =>
 const remembered = new Map<string, URLSearchParams>()
 
 // Called with the address the page is leaving. `keep` names the page's own keys
-// that belong to this experiment too.
-export const rememberStory = (url: string, keep: readonly string[] = []) => {
+// that belong to this experiment too, and `drop` the settings to forget.
+export const rememberStory = (
+  url: string,
+  keep: readonly string[] = [],
+  drop: readonly string[] = [],
+) => {
   const params = paramsOf(new URL(url).hash)
   const story = params.get('story')
   if (story === null) return
@@ -60,6 +64,7 @@ export const rememberStory = (url: string, keep: readonly string[] = []) => {
   params.delete('story')
   for (const key of pageKeysOf(params))
     if (!keep.includes(key)) params.delete(key)
+  for (const key of drop) params.delete(key)
   remembered.set(story, params)
 }
 

@@ -122,11 +122,10 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   magnet: {
-    opens: '{ controls: { ...HELD, ...OVER[0].patch }, mod: OVER[0].mod }',
+    opens: 'look(OVER[0])',
     choices: {
       names: 'OVER.map(o => o.name)',
-      state: i =>
-        `{ controls: { ...HELD, ...OVER[${i}].patch }, mod: OVER[${i}].mod }`,
+      state: i => `look(OVER[${i}])`,
     },
   },
   audioglitch: {

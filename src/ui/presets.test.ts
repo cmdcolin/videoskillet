@@ -19,6 +19,7 @@ import {
   UNROLLED_GROUPS,
   blendMod,
   blendPresets,
+  bringsMagnet,
   controlsEqual,
   matchPreset,
   needsSourceB,
@@ -219,6 +220,15 @@ describe('blendPresets', () => {
         ).toBeLessThanOrEqual(12)
       }
     }
+  })
+
+  it('never rolls a magnet onto the glass', () => {
+    const withMagnet = new Set(PRESETS.filter(bringsMagnet).map(p => p.name))
+    expect(withMagnet).toContain('combedByAMagnet')
+    expect(withMagnet).toContain('swingingMagnet')
+    for (let i = 0; i < 2000; i++)
+      for (const roll of [randomPresetMix(true), randomSinglePreset(true)])
+        expect([...roll.keys()].some(name => withMagnet.has(name))).toBe(false)
   })
 
   // The cap is a rule about rolls, not about the presets: a chip is a hand

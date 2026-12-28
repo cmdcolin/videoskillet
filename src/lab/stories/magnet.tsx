@@ -1,9 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { clamp } from '../../core/math'
-import { ToggleButtonGroup } from '../../ui/LabDiagram'
+import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { numberCodec, pointCodec, slugCodec } from '../hashParams'
+import {
+  keepParamAs,
+  numberCodec,
+  pointCodec,
+  readParamAs,
+  slugCodec,
+} from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import {
@@ -16,7 +22,12 @@ import {
   WORN_TAPE,
 } from '../looks'
 import { CyclePresets } from '../LoopButton'
-import { MAGNET_AXLES, magnetPlace, usePlaceLoop } from '../placeLoop'
+import {
+  MAGNET_AXLES,
+  magnetPlace,
+  placeLoopFor,
+  usePlaceLoop,
+} from '../placeLoop'
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
@@ -36,8 +47,7 @@ const NUDGE = 0.02
 
 // The magnet sits on a loudspeaker's cone. While sound is playing, a kick
 // drives the voice coil against the magnet, so the picture springs out of its
-// field and falls back in. A coil that added to the field would leave the
-// loudest kick on the mask, and the picture would stop answering.
+// field and falls back in.
 const COIL_AGAINST = wobble(1, 'magField', 'hit', 1, -0.4, [-2, 2])
 
 // In a loop the field is weak, so there a kick throws the whole picture round.
@@ -47,9 +57,8 @@ const COIL_THROWS = wobble(1, 'magPull', 'hit', 1, 0.32, [0, 0.5])
 // and the raster heaves sideways.
 const SUPPLY_SLUMPS = wobble(2, 'hvSagUs', 'hit', 1, 0.45, [0, 60])
 
-// On the bare picture the mask keeps most of the field, so the colours stay
-// wherever the magnet has been. The tape's grain and dropouts bend round the
-// magnet with the picture, like filings.
+// The tape's grain and dropouts bend round the magnet with the picture, like
+// filings.
 const BARE: Look = {
   patch: {
     ...WORN_TAPE,
@@ -58,7 +67,6 @@ const BARE: Look = {
     magPull: 0.12,
     magStain: 1.8,
     magReach: 0.28,
-    magHold: 0.6,
     chromaGain: 1.4,
     crtSat: 1.2,
   },
@@ -66,8 +74,7 @@ const BARE: Look = {
 }
 
 // A camera films the screen, so each lap drags the last one the same step
-// round the magnet and the trails swirl. The mask keeps nothing here, because a
-// stain would go round too and turn grey.
+// round the magnet and the trails swirl.
 const SWIRL: Look = {
   patch: {
     ...WORN_TAPE,
@@ -150,6 +157,7 @@ const THROWS: readonly Throw[] = [
   },
 ]
 
+const STRENGTH = numberCodec(0, 1.5)
 const AT = pointCodec(numberCodec(0, 1), numberCodec(0, 1))
 const unit = (v: number) => Math.min(1, Math.max(0, v))
 
@@ -162,13 +170,20 @@ const useMagnetAt = (engine: Engine) =>
 const hold = (engine: Engine, x: number, y: number) =>
   engine.applyControls({ magX: unit(x), magY: unit(y) })
 
-// The magnet follows the pointer over the glass and stays where it is let go.
+const putOn = (engine: Engine) => {
+  if (engine.getControls().magField === 0) engine.applyControls({ magField: 1 })
+}
+
+// The page opens with the magnet off the glass. A drag puts it on, and it stays
+// where it is let go until the panel's button takes it off.
 export function MagnetStage({ engine }: StoryProps) {
   const [at, setAt] = useMagnetAt(engine)
-  const loop = usePlaceLoop(engine, to =>
-    setAt({ x: unit(to.x), y: unit(1 - to.y) }),
-  )
+  const loop = usePlaceLoop(engine, to => {
+    putOn(engine)
+    setAt({ x: unit(to.x), y: unit(1 - to.y) })
+  })
   const move = (x: number, y: number) => {
+    putOn(engine)
     loop.hand({ x: unit(x), y: 1 - unit(y) })
     setAt({ x: unit(x), y: unit(y) })
   }
@@ -234,12 +249,12 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
     slugCodec(OVER.map(o => o.slug)),
     0,
   )
-  const [strength, setStrength] = useHashState(
-    'strength',
-    numberCodec(0, 1.5),
-    1,
-    () => clamp(engine.getControls().magField, 0, 1.5),
+  // The board holds the strength, because a drag on the stage, Reset and the
+  // panel all turn it.
+  const strength = useSyncExternalStore(engine.subscribeControls, () =>
+    clamp(engine.getControls().magField, 0, 1.5),
   )
+  const isOn = strength > 0
   const { look } = OVER[over]!
   const reopened = useReopened()
   const [lost, setLost] = useState(
@@ -250,24 +265,40 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
   const [take, setTake] = useState(0)
   const pick = (index: number) => {
     setOver(index)
-    if (lost) setStrength(1)
     setLost(false)
     setTake(n => n + 1)
   }
   const cycle = usePresetCycle(() => pick((over + 1) % OVER.length))
+  const turn = (to: number) => {
+    // A move going round would put the magnet straight back on.
+    if (to === 0) placeLoopFor(engine).stop()
+    engine.applyControls({ magField: to })
+  }
+
+  // An address can open the page with the magnet on. A replaced engine carries
+  // the board over, so this runs once.
+  const begun = useRef(false)
+  useEffect(() => {
+    if (begun.current) return
+    begun.current = true
+    engine.applyControls({ magField: readParamAs('strength', STRENGTH, 0) })
+  }, [engine])
 
   useEffect(() => {
-    const { magX, magY } = engine.getControls()
+    keepParamAs('strength', STRENGTH, 0, strength)
+  }, [strength])
+
+  useEffect(() => {
+    const { magX, magY, magField } = engine.getControls()
     wear(engine, {
-      ...look,
-      patch: { ...look.patch, magX, magY, magField: strength },
+      patch: { ...look.patch, magX, magY, magField },
+      // The coil works the magnet, so its kicks go when the magnet does.
+      mod: (look.mod ?? []).filter(
+        slot => isOn || !slot.target.startsWith('mag'),
+      ),
     })
     // oxlint-disable-next-line react/exhaustive-deps
-  }, [engine, look, take])
-
-  useEffect(() => {
-    engine.applyControls({ magField: strength })
-  }, [engine, strength])
+  }, [engine, look, take, isOn])
 
   return (
     <div className={styles.booth}>
@@ -284,20 +315,20 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
         <CyclePresets cycle={cycle} />
       </div>
       {lost ? <Changed onPutBack={() => pick(over)} /> : null}
+      <div className={styles.row}>
+        <Button type="button" onClick={() => turn(isOn ? 0 : 1)}>
+          {isOn ? 'Take the magnet off' : 'Put the magnet on'}
+        </Button>
+      </div>
       <Throws engine={engine} throws={THROWS} label="Coil and magnet" />
       <label className={styles.fader}>
-        Magnet
-        <Range
-          min={0}
-          max={1.5}
-          step={0.01}
-          value={strength}
-          onTurn={setStrength}
-        />
+        Strength
+        <Range min={0} max={1.5} step={0.01} value={strength} onTurn={turn} />
       </label>
       <div className={styles.row}>
         <p className={styles.stickHint}>
-          Drag the magnet over the picture. Play a sound and it kicks.
+          Drag over the picture to put the magnet on it. Play a sound and it
+          kicks.
         </p>
         <ResetPlace
           engine={engine}
@@ -305,8 +336,8 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
           from={magnetPlace}
           axles={MAGNET_AXLES}
           label="Reset magnet"
-          home={{ magX: HOME.x, magY: HOME.y, magField: 1 }}
-          onReset={() => setStrength(1)}
+          home={{ magX: HOME.x, magY: HOME.y, magField: 0 }}
+          onReset={() => turn(0)}
         />
       </div>
     </div>

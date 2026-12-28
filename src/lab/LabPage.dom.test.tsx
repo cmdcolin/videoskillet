@@ -702,6 +702,55 @@ describe('the session', () => {
     })
   })
 
+  test('takes the magnet off as the reader leaves it, and keeps the rest', async () => {
+    location.hash = '#story=magnet&over=swirl&strength=1'
+    const first = render(<LabPage />)
+    await settled()
+    const engine = lab.engine!
+    expect(engine.getControls().magField).toBe(1)
+    engine.demagnetise.mockClear()
+    navigate('#story=chromakey')
+    await settled()
+    expect(engine.getControls().magField).toBe(0)
+    expect(engine.getControls().fbMix).toBeGreaterThan(0)
+    expect(engine.getModSlots().map(s => s.target)).not.toContain('magPull')
+    expect(engine.demagnetise).toHaveBeenCalledOnce()
+    flushParams()
+    const link = location.hash
+    expect(link).not.toContain('magField')
+    navigate(
+      screen
+        .getByRole('link', { name: 'Magnet on the glass' })
+        .getAttribute('href') ?? '',
+    )
+    await settled()
+    expect(engine.getControls().magField).toBe(0)
+    expect(engine.getControls().fbMix).toBeGreaterThan(0)
+
+    first.unmount()
+    forgetStories()
+    lab.engine = fakeEngine()
+    location.hash = link
+    render(<LabPage />)
+    await settled()
+    expect(lab.engine.getControls().magField).toBe(0)
+  })
+
+  test('opens an older link without the magnet another page left on', async () => {
+    location.hash =
+      '#story=chromakey&s.magnet=over%3Dswirl&board=magField:1,fbMix:0.72,bKey:1'
+    render(<LabPage />)
+    await settled()
+    expect(lab.engine!.getControls()).toMatchObject({
+      magField: 0,
+      fbMix: 0.72,
+      bKey: 1,
+    })
+    navigate('#story=magnet')
+    await settled()
+    expect(screen.queryByRole('button', { name: 'Put it back' })).toBeNull()
+  })
+
   test('mounts only the experiment on screen', () => {
     location.hash = '#story=chromakey'
     render(<LabPage />)

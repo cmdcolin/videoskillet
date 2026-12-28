@@ -5521,6 +5521,12 @@ export const UNROLLED_GROUPS: ReadonlySet<string> = new Set(['Phosphor / CRT'])
 // thirteen.
 const LOOP_LEAD_SHARE = 0.4
 
+// A magnet warps the whole picture smoothly, which reads as a computer filter,
+// so a roll never brings one. Its presets stay on the chips.
+export const bringsMagnet = (p: PresetDef) =>
+  (p.mod ?? []).some(slot => slot.target.startsWith('mag')) ||
+  Object.keys(p.patch).some(key => key.startsWith('mag'))
+
 const rollable = (sourceBOn: boolean, avoid: string | null) =>
   PRESETS.filter(
     p =>
@@ -5528,6 +5534,7 @@ const rollable = (sourceBOn: boolean, avoid: string | null) =>
       !UNROLLED_GROUPS.has(p.group) &&
       p.name !== avoid &&
       !waitsForHit(p) &&
+      !bringsMagnet(p) &&
       (sourceBOn || !needsSourceB(p)),
   )
 

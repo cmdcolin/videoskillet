@@ -220,6 +220,9 @@ const storyIn = (url: string) =>
 
 const PICTURES = ['a', 'b', 'show', 'clip']
 
+// An experiment whose circuit comes off the set as the reader leaves it.
+const comingOff = (id: string) => STORIES.find(s => s.id === id)?.takesOff
+
 // The experiments with settings in a session link, besides the one on screen.
 const settingsIn = (params: URLSearchParams) =>
   [...params.keys()].filter(k => k.startsWith('s.')).map(k => k.slice(2))
@@ -251,7 +254,7 @@ const linkAtLoad = () => {
   const params = new URLSearchParams(location.hash.slice(1))
   const b = params.get('b')
   return {
-    others: othersIn(params),
+    others: othersIn(params).filter(id => comingOff(id) === undefined),
     deck: b === null ? null : deckFrom(b),
     backdrop: backdropNamed(params.get('a')),
   }
@@ -265,13 +268,20 @@ const sessionAtLoad = () => {
   if (board === null) return session
   const params = new URLSearchParams(location.hash.slice(1))
   recallStories(location.hash)
+  const shown = storyFromHash()
+  const others = othersIn(params)
   session.restore(
-    [storyFromHash(), ...othersIn(params)],
+    [shown, ...others],
     [...params].flatMap(([k, v]) =>
       k.startsWith('m.') ? [[k.slice(2), modsFrom(v)] as const] : [],
     ),
     boardFrom(board),
   )
+  // A link from before an experiment came off as the reader left it.
+  for (const id of others) {
+    const gone = id === shown ? undefined : comingOff(id)
+    if (gone !== undefined) session.putAway(id, gone.controls)
+  }
   return session
 }
 
@@ -779,6 +789,11 @@ export function LabPage() {
       setBackdrop(pictureAsked(STORIES.find(s => s.id === id)!))
       return
     }
+    const gone = id === from ? undefined : comingOff(from)
+    if (gone !== undefined) {
+      session.putAway(from, gone.controls)
+      setSeen(ids => ids.filter(was => was !== from))
+    }
     if (seen.includes(id)) return
     setSeen(ids => [...ids, id])
     const brought = STORIES.find(s => s.id === id)
@@ -846,7 +861,12 @@ export function LabPage() {
       if (asked !== null) setCode(asked === 'open')
       setClip(now => readParamAs('clip', CLIP, now))
       if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
-        rememberStory(e.oldURL, wholeBoard(storyIn(e.oldURL)) ? PICTURES : [])
+        const left = storyIn(e.oldURL)
+        rememberStory(
+          e.oldURL,
+          wholeBoard(left) ? PICTURES : [],
+          comingOff(left)?.settings,
+        )
         stopGlides()
         const next = storyFromHash()
         // An edit of the settings of the experiment on screen opens it afresh

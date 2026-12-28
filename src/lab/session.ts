@@ -128,6 +128,19 @@ export class Session {
     this.patchBay()
   }
 
+  // Takes one experiment off the board as the reader leaves it: the controls it
+  // names to stock and its routings out. It sets up its look afresh the next
+  // time it opens.
+  putAway(id: string, controls: readonly string[]) {
+    this.seen.delete(id)
+    this.modsOf(id).length = 0
+    const stock = this.kept(controls, DEFAULT_CONTROLS)
+    if (this.linked !== null) this.linked = { ...this.linked, ...stock }
+    this.engine?.applyControls(stock)
+    this.engine?.demagnetise()
+    this.patchBay()
+  }
+
   // Each experiment's modulation, for the session's link.
   modsByExperiment(): (readonly [string, readonly ModSlot[]])[] {
     this.hearScript()

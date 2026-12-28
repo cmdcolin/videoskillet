@@ -82,6 +82,12 @@ export class MaskField {
   // Steps the mask one frame and answers whether the cells changed.
   step(m: Magnet): boolean {
     const magnetises = m.field !== 0 && m.hold > 0
+    if (this.on && m.field === 0 && m.hold <= 0) {
+      this.cells.fill(0)
+      this.on = false
+      this.settled = null
+      return true
+    }
     const wipes = this.on && m.degauss > 0
     if (!magnetises && !wipes) return false
     if (this.settled !== null && same(this.settled, m)) return false

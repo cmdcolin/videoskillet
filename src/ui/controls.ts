@@ -5452,7 +5452,7 @@ export const GROUPS: Group[] = [
         max: 1,
         step: 0.01,
         unit: '',
-        help: 'The share of the field the steel shadow mask keeps once the magnet has moved on. The colours stay where the magnet has been until the degaussing coil fires.',
+        help: 'The share of the field the steel shadow mask keeps once the magnet has moved on. The colours stay where the magnet has been until the degaussing coil fires, or until this and the magnet are both at 0.',
       },
       {
         key: 'degauss',

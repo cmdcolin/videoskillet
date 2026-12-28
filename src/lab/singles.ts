@@ -145,7 +145,7 @@ export const SINGLES: readonly Single[] = [
   {
     id: 'magnet',
     name: 'Magnet on the glass',
-    line: 'Drag a magnet over the glass.',
+    line: 'Drag a magnet over the glass, then take it off again.',
     open: 'show=fire&clip=6',
   },
 ]

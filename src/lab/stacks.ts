@@ -414,7 +414,6 @@ export const CIRCUITS: readonly Circuit[] = [
       magPull: 0.14,
       magStain: 1.4,
       magReach: 0.32,
-      magHold: 0.6,
     },
     x: {
       key: 'magPull',

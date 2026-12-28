@@ -108,6 +108,15 @@ describe('the shadow mask', () => {
     expect(mask.on).toBe(false)
   })
 
+  test('lets go of its stain once the magnet is off and its share is zero', () => {
+    const mask = new MaskField()
+    run(mask, HELD, 40)
+    expect(mask.step({ ...AWAY, hold: 0 })).toBe(true)
+    expect(mask.on).toBe(false)
+    expect(strongest(mask)).toBe(0)
+    expect(mask.step({ ...AWAY, hold: 0 })).toBe(false)
+  })
+
   test('one press of the lab’s Degauss wipes it clean', () => {
     const mask = new MaskField()
     run(mask, { ...HELD, hold: 1, field: 1.5 }, 60)

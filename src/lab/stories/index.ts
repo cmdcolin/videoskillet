@@ -526,6 +526,7 @@ export const STORIES: readonly Story[] = [
       'crtSat',
       ...FAILING_MACHINE,
     ],
+    takesOff: { controls: ['mag*', 'degauss'], settings: ['strength'] },
     name: 'Magnet on the glass',
     group: 'Inside the TV',
     Panel: MagnetPanel,

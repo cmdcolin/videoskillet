@@ -217,7 +217,7 @@ describe('a reopened panel reads the board', () => {
   test('the magnet strength', () => {
     const { fake, reopen } = bench('magnet')
     reopen(() => fake.applyControls({ magField: 0.25 }))
-    expect(value('Magnet')).toBe('0.25')
+    expect(value('Strength')).toBe('0.25')
   })
 
   test('the joystick stick', () => {
