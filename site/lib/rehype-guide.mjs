@@ -323,6 +323,8 @@ const wrapVideos = tree => {
   })
   visit(tree, 'element', (node, i, parent) => {
     if (node.tagName !== 'video' || parent === undefined) return
+    // A clip that starts by itself needs no button to start it.
+    if (node.properties.autoPlay) return
     if (parent.type === 'element' && parent.tagName === 'a') return
     if (
       parent.type === 'element' &&
