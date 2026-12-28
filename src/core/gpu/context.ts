@@ -185,6 +185,19 @@ const gpuGlobals: typeof globalThis & Partial<GpuGlobals> = globalThis
 // it, or '' before there is one.
 export const heldAdapter = (): string => gpuGlobals.ntscGpu?.adapter ?? ''
 
+// Calls `onLost` when the browser takes the device away. A loss after the
+// engine's own destroy(), which `released` reports, is not one. The browser's
+// reason does not settle that: Safari can say 'destroyed' when its GPU process
+// exits.
+export const watchLoss = (
+  device: Pick<GPUDevice, 'lost'>,
+  released: () => boolean,
+  onLost: (message: string) => void,
+) =>
+  device.lost.then(({ reason, message }) => {
+    if (!released()) onLost(message || `reason ${reason}`)
+  })
+
 // Let go of a device the next engine must not inherit: the caller is saying it is
 // the *device* that has to go, not just the engine on top of it (a loss, a hang, a
 // page unloading).

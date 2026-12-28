@@ -410,6 +410,14 @@ describe('superviseEngine', () => {
     expect(s.report).not.toHaveBeenCalled()
   })
 
+  it('asks for a reload when a later boot finds the GPU gone', async () => {
+    const { s } = harness([new AdapterGoneError('null adapter')])
+    await flush()
+    expect(s.onFatal).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'lost', detail: 'null adapter' }),
+    )
+  })
+
   it('reports a boot that failed for any other reason', async () => {
     const { s } = harness([new Error('requestDevice failed')])
     await flush()

@@ -55,6 +55,37 @@ const fitBackingStore = (canvas: HTMLCanvasElement, leastWidth: number) => {
   }
 }
 
+const log = (m: string) => {
+  trace.add('lifecycle', m)
+  trace.flush(true)
+}
+
+// Records when the page is hidden and shown, and reloads a page restored from the
+// back/forward cache, which let go of its GPU on the way in.
+export const watchPageLife = (reload = () => location.reload()) => {
+  const events = new AbortController()
+  const { signal } = events
+  document.addEventListener(
+    'visibilitychange',
+    () => log(`visibility -> ${document.visibilityState}`),
+    { signal },
+  )
+  window.addEventListener(
+    'pagehide',
+    e => log(`pagehide (persisted=${e.persisted})`),
+    { signal },
+  )
+  window.addEventListener(
+    'pageshow',
+    e => {
+      log(`pageshow (persisted=${e.persisted})`)
+      if (e.persisted) reload()
+    },
+    { signal },
+  )
+  return () => events.abort()
+}
+
 export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const [engine, setEngine] = useState<Engine | null>(null)
   const [fatal, setFatal] = useState<EngineFatal | null>(null)
@@ -64,34 +95,7 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const leastWidth = useRef(0)
   const report = useReport()
 
-  // A page restored from the back/forward cache let go of its GPU on the way in.
-  useEffect(() => {
-    const events = new AbortController()
-    const { signal } = events
-    const log = (m: string) => {
-      trace.add('lifecycle', m)
-      trace.flush(true)
-    }
-    document.addEventListener(
-      'visibilitychange',
-      () => log(`visibility -> ${document.visibilityState}`),
-      { signal },
-    )
-    window.addEventListener(
-      'pagehide',
-      e => log(`pagehide (persisted=${e.persisted})`),
-      { signal },
-    )
-    window.addEventListener(
-      'pageshow',
-      e => {
-        log(`pageshow (persisted=${e.persisted})`)
-        if (e.persisted) location.reload()
-      },
-      { signal },
-    )
-    return () => events.abort()
-  }, [])
+  useEffect(() => watchPageLife(), [])
 
   useEffect(() => {
     const canvas = canvasRef.current

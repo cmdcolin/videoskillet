@@ -296,7 +296,8 @@ if (mode === 'restore') {
     navigator.gpu.requestAdapter = () =>
       Promise.reject(new Error('adapter is gone for good (stub)'))
     window.vf.onDeviceLost('injected loss (deviceloss.mjs, permanent)')
-    await new Promise(r => setTimeout(r, 5000))
+    // The tries span about ten seconds (CREATE_TRIES, engineSupervisor.ts).
+    await new Promise(r => setTimeout(r, 12000))
   })
   const fatal = await fatalUp()
   console.log('permanent: fatal =', fatal)

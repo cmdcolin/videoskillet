@@ -13,6 +13,7 @@ import {
   isSoftwareAdapter,
   SoftwareAdapterError,
   underErrorScopes,
+  watchLoss,
 } from './context'
 
 describe('gpuPowerFromSearch', () => {
@@ -310,6 +311,27 @@ describe('isSoftwareAdapter', () => {
     expect(
       isSoftwareAdapter({ architecture: '', isFallbackAdapter: false }),
     ).toBe(false)
+  })
+})
+
+describe('watchLoss', () => {
+  const lose = async (released: boolean, message = '') => {
+    const onLost = vi.fn()
+    const lost = Promise.resolve({
+      reason: 'destroyed',
+      message,
+    } as GPUDeviceLostInfo)
+    await watchLoss({ lost }, () => released, onLost)
+    return onLost
+  }
+
+  it("takes a 'destroyed' the engine did not ask for as a real loss", async () => {
+    expect(await lose(false)).toHaveBeenCalledWith('reason destroyed')
+    expect(await lose(false, 'gone')).toHaveBeenCalledWith('gone')
+  })
+
+  it("stays quiet after the engine's own destroy", async () => {
+    expect(await lose(true)).not.toHaveBeenCalled()
   })
 })
 

@@ -21,7 +21,8 @@ export const CREATE_RETRY_MS = 700
 // Safari 27.3 gives a page no adapter again once its GPU process has exited, and
 // a reload does (https://bugs.webkit.org/show_bug.cgi?id=331190). One more try
 // covers a release with the fix, and then the page asks for the reload.
-const needsReload = (e: unknown) => e instanceof AdapterGoneError && isWebKit()
+const needsReload = (e: unknown): e is AdapterGoneError =>
+  e instanceof AdapterGoneError && isWebKit()
 
 // Well past the 17 s cold compile a Chrome visitor waited (docs/OPTIMIZATIONS.md).
 export const REBUILD_DEADLINE_MS = 45_000
@@ -89,6 +90,13 @@ const softwareFatal = (e: SoftwareAdapterError): EngineFatal => ({
   title: 'WebGPU is running on the CPU',
   body: e.message,
   kind: 'software',
+})
+
+const reloadFatal = (e: AdapterGoneError): EngineFatal => ({
+  title: 'The browser stopped its GPU process',
+  body: 'This page cannot use the GPU again until it is reloaded.',
+  detail: e.message,
+  kind: 'lost',
 })
 
 // Hands a replacement engine the state its dead predecessor held on the engine
@@ -311,12 +319,7 @@ export function superviseEngine(
             e instanceof SoftwareAdapterError
               ? softwareFatal(e)
               : needsReload(e)
-                ? {
-                    title: 'The browser stopped its GPU process',
-                    body: 'Safari cannot give this page the GPU again until the page is reloaded.',
-                    detail: reason(e),
-                    kind: 'lost',
-                  }
+                ? reloadFatal(e)
                 : {
                     title:
                       fault === 'hung'
@@ -348,11 +351,13 @@ export function superviseEngine(
               }
             : e instanceof SoftwareAdapterError
               ? softwareFatal(e)
-              : {
-                  title: 'WebGPU unavailable',
-                  body: reason(e),
-                  kind: 'unavailable',
-                }
+              : e instanceof AdapterGoneError
+                ? reloadFatal(e)
+                : {
+                    title: 'WebGPU unavailable',
+                    body: reason(e),
+                    kind: 'unavailable',
+                  }
         if (e instanceof WebGpuUnavailableError) onFatal(f)
         else fatal(f)
       },
