@@ -127,7 +127,7 @@ test('a browser that blocks storage still opens the lab', async () => {
   })
   const fresh = await import('./hashParams')
   expect(() => fresh.forgetStories()).not.toThrow()
-  expect(fresh.storyHash('torn')).toBe('#story=torn')
+  expect(fresh.storyHash('torn', '')).toBe('#story=torn')
   blocked.mockRestore()
   full.mockRestore()
 })

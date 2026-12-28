@@ -766,9 +766,24 @@
   }
 }
 
+/* A short window keeps every page in the sidebar in view. */
+@media (min-width: 1000.02px) and (max-height: 770px) {
+  .sidebar {
+    padding-block: var(--space-md);
+  }
+
+  .toPictures {
+    margin-bottom: var(--space-sm);
+  }
+
+  .stories a {
+    padding-block: 3px 4px;
+  }
+}
+
 /* Below 1000 px the sidebar is one line: the way to the tiles, the name of the
-   open experiment, and the next one. That leaves an 820 px window enough width
-   for the set and its controls side by side. */
+   open page with the others in a menu under it, and the next one. That leaves an
+   820 px window enough width for the set and its controls side by side. */
 @media (max-width: 1000px) {
   .lab {
     grid-template-columns: 1fr;
@@ -785,7 +800,7 @@
     border-bottom: 1px solid var(--border-faint);
   }
 
-  .sidebar :is(.wide, .flask, .stories li:not(:has([aria-current='page']))) {
+  .sidebar :is(.wide, .flask) {
     display: none;
   }
 
@@ -810,20 +825,25 @@
     font-weight: 400;
   }
 
-  .stories {
+  .pageName {
+    display: flex;
     flex: 1;
+    justify-content: center;
     min-width: 0;
-    text-align: center;
   }
 
-  .stories a[aria-current='page'] {
-    display: block;
-    overflow: hidden;
+  .pageName .setPick {
+    max-width: 100%;
+    min-height: 40px;
+    border-color: transparent;
     background: none;
     color: var(--fg);
     font-size: var(--fs-lg);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .pageName .setPick b {
+    display: none;
   }
 
   /* The name in that line is the title, and the page's heading stays for a

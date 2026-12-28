@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeContext, fakeEngine } from './fakeEngine'
-import { flushParams, forgetStories, storyHash } from './hashParams'
+import { flushParams, forgetStories, openFresh, storyHash } from './hashParams'
 import { LabPage } from './LabPage'
 import { boardParam } from './sessionLink'
 import { PAGES, singleHash, SINGLES } from './singles'
@@ -339,6 +339,41 @@ test('leads from the last page to the first, at the top of the page', async () =
   }
   expect(scrollTo).toHaveBeenCalledTimes(names.length)
   expect(scrollTo).toHaveBeenLastCalledWith(0, 0)
+})
+
+test('keeps a video from a link until the reader picks another picture', async () => {
+  location.hash = '#story=torn&vurl=https://a.test/b.mp4'
+  render(<LabPage />)
+  await screen.findByRole('button', { name: /^Picture your file/ })
+  expect(storyHash('vhs')).toContain('vurl=')
+  const menu = screen.getByRole('menu', { name: 'Picture', hidden: true })
+  fireEvent.click(
+    within(menu).getByRole('button', { name: /Nebula/, hidden: true }),
+  )
+  expect(location.hash).not.toContain('vurl')
+  expect(storyHash('vhs')).not.toContain('vurl')
+})
+
+test('leaves a click with a key held to the browser', () => {
+  location.hash = '#story=torn'
+  render(<LabPage />)
+  const vhs = screen.getByRole('link', { name: 'VHS deck' })
+  expect(fireEvent.click(vhs, { ctrlKey: true })).toBe(true)
+  expect(location.hash).toMatch(/^#story=torn/)
+  expect(vhs.getAttribute('href')).toMatch(/^#story=vhs/)
+})
+
+test('lists every page under the name of the open one in a narrow window', async () => {
+  lab.narrow = true
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+  location.hash = '#story=torn'
+  render(<LabPage />)
+  const menu = screen.getByRole('menu', { name: 'Pages', hidden: true })
+  const rows = within(menu).getAllByRole('button', { hidden: true })
+  expect(rows).toHaveLength(PAGES.length)
+  fireEvent.click(rows[PAGES.findIndex(page => page.name === 'VHS deck')]!)
+  await screen.findByRole('heading', { level: 1, name: 'VHS deck' })
+  expect(location.hash).toMatch(/^#story=vhs/)
 })
 
 test('gives the skip link a focusable experiment to land on', () => {
@@ -683,6 +718,75 @@ describe('the session', () => {
     await settled()
     navigate('#')
     expect(linkTo('magnet')).toBe('#story=magnet&show=fire&clip=6')
+  })
+
+  // A Back or a reload brings an address the page wrote, and a link one it has
+  // never seen.
+  test('finds the magnet off by Back and by a reload, and on by a link', async () => {
+    const field = () => lab.engine!.getControls().magField
+    location.hash = '#story=magnet&strength=1'
+    const first = render(<LabPage />)
+    await settled()
+    expect(field()).toBe(1)
+    flushParams()
+    const [written, wrote] = [location.hash, history.state as unknown]
+    expect(written).toContain('strength=1')
+    navigate(linkTo('torn'))
+    await settled()
+    act(() => {
+      const oldURL = location.href
+      history.replaceState(wrote, '', written)
+      window.dispatchEvent(
+        new HashChangeEvent('hashchange', { oldURL, newURL: location.href }),
+      )
+    })
+    await settled()
+    expect(field()).toBe(0)
+    first.unmount()
+    history.replaceState(wrote, '', written)
+    openFresh()
+    lab.engine = fakeEngine()
+    render(<LabPage />)
+    await settled()
+    expect(field()).toBe(0)
+    navigate(linkTo('torn'))
+    await settled()
+    navigate(written)
+    await settled()
+    expect(field()).toBe(1)
+  })
+
+  test('starting one page over leaves the others as they were', async () => {
+    location.hash = '#story=feedback&loop=zebra'
+    render(<LabPage />)
+    await settled()
+    flushParams()
+    navigate(linkTo('torn'))
+    await settled()
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
+    await settled()
+    expect(linkTo('feedback')).toContain('loop=zebra')
+  })
+
+  test('the joystick’s beat leaves the steps the reader wrote', async () => {
+    const steps = '8080-0808-2222-0000'
+    location.hash = `#story=joystick&beat=${steps}`
+    render(<LabPage />)
+    await settled()
+    fireEvent.click(screen.getByRole('button', { name: 'Throw on the beat' }))
+    flushParams()
+    expect(location.hash).toContain(`beat=${steps}`)
+    navigate(linkTo('torn'))
+    await settled()
+    flushParams()
+    expect(location.hash).toContain(`beat=${steps}`)
+    navigate(linkTo('joystick'))
+    await settled()
+    expect(
+      screen
+        .getByRole('button', { name: 'Throw on the beat' })
+        .getAttribute('aria-pressed'),
+    ).toBe('true')
   })
 
   test('keeps a page’s own station when a write was still waiting', async () => {

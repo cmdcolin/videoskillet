@@ -352,12 +352,10 @@ const reading = ({ hueDeg, saturation }: Backing) =>
 function DeckBChoice({
   backing,
   onBacking,
-  onClip,
   patchBench,
 }: {
   backing: Backing | null
   onBacking: (backing: Backing | null) => void
-  onClip: (clip: number) => void
   patchBench: (patch: Partial<Controls>) => void
 }) {
   const deck = useDeckB()
@@ -395,10 +393,7 @@ function DeckBChoice({
     if (shown.current === spec) return
     shown.current = spec
     onBacking(null)
-    if (spec?.kind === 'clip') {
-      onClip(spec.clip)
-      patchBench(CLIP_KEY)
-    }
+    if (spec?.kind === 'clip') patchBench(CLIP_KEY)
     // oxlint-disable-next-line react/exhaustive-deps
   }, [spec])
 
@@ -535,7 +530,9 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
   const more = useMore()
   const deck = useDeckB()
-  const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
+  // A link from before the page kept what is on B names the dancer in `clip=`,
+  // which is now the clip on A.
+  const [clipAt] = useState(() => readParamAs('clip', slugCodec(CLIP_SLUGS), 0))
   const [backing, setBacking] = useState<Backing | null>(null)
   const [spin, setSpin] = useHashState('spin', SPIN_CODEC, STILL)
   const [speed, setSpeed] = useHashState('speed', SPEED_CODEC, 1)
@@ -578,7 +575,6 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
             <DeckBChoice
               backing={backing}
               onBacking={setBacking}
-              onClip={setClipAt}
               patchBench={patchBench}
             />
           )}

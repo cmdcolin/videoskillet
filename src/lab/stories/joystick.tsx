@@ -720,7 +720,8 @@ export const JoystickPanel = withDrums(function JoystickBooth(
 ) {
   const { engine, drums } = props
   const [chosen, setChosen] = useHashState('patch', PATCH, 0)
-  const [beat, setBeat] = useHashState('beat', BEAT, false)
+  // `beat=` in the address is the steps the reader wrote.
+  const [beat, setBeat] = useHashState('thrown', BEAT, false)
   const more = useMore()
   const stick = stickFor(engine)
   const playing = PATCHES[chosen]!

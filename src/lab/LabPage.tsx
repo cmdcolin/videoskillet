@@ -37,15 +37,15 @@ import {
   dropParam,
   flagCodec,
   flushParams,
-  forgetStories,
   goHome,
   keepParam,
   keepParamAs,
-  lastLeft,
   numberCodec,
+  pageHash,
   pointCodec,
   readParam,
   readParamAs,
+  replaceHash,
   slugCodec,
   storyHash,
   storyParams,
@@ -59,6 +59,7 @@ import { NoticeContext, PICTURE_FAILED } from './notice'
 import { KeepMenu, OnTheSet, SetMenu } from './OnTheSet'
 import { useOwnPicture } from './ownPicture'
 import { usePictureKeys } from './pictureKeys'
+import { plainClick } from './plainClick'
 import { switchOff, switchOn, WARM_MS } from './power'
 import { Reopened } from './reopened'
 import { Session } from './session'
@@ -451,7 +452,9 @@ export function LabPage() {
     if (mine.current === null || ownOnB) put(picture)
   }
 
-  const own = useOwnPicture(picture => {
+  const own = useOwnPicture((picture, link) => {
+    // A link in the address goes once something else is on.
+    if (link !== readParam('vurl')) dropParam('vurl')
     mine.current = picture
     setOnB(picture)
     const next = ownOnB ? null : (picture ?? offered.current)
@@ -596,16 +599,8 @@ export function LabPage() {
     },
   ]
   const hashTo = (id: string) =>
-    id === story.id
-      ? location.hash
-      : storyHash(id, SINGLES.find(s => s.id === id)?.open)
-  // A page of several kinds opens on the one the reader was on last.
-  const pageTo = ({ id, kinds }: Page) =>
-    hashTo(
-      kinds.some(kind => kind.id === story.id)
-        ? story.id
-        : (lastLeft(kinds.map(kind => kind.id)) ?? id),
-    )
+    id === story.id ? location.hash : storyHash(id)
+  const pageTo = (to: Page) => (to === page ? location.hash : pageHash(to))
   const narrow = useMediaQuery('(max-width: 1000px)')
   // A narrow window may be scrolled down to the controls, and the next experiment
   // starts at the top.
@@ -614,7 +609,8 @@ export function LabPage() {
     if (narrow) window.scrollTo(0, 0)
   }
   const nextPage = PAGES[(PAGES.indexOf(page) + 1) % PAGES.length]!
-  // Full screen leaves the sidebar out, so the title becomes its menu.
+  // A narrow window has no room for the sidebar and full screen leaves it out, so
+  // the title becomes its menu.
   const storyBands: SetBand[] = [
     {
       head: null,
@@ -789,8 +785,7 @@ export function LabPage() {
     openRef.current = open
   })
 
-  // Every control to stock, every patch cord out and deck B empty, and each
-  // experiment forgets where it was left.
+  // Every control to stock, every patch cord out and deck B empty.
   const startOver = () => {
     stopGlides()
     session.startOver()
@@ -800,8 +795,7 @@ export function LabPage() {
     setRods(EARS_HOME)
     setBackdrop(backdropOf(story))
     flushParams()
-    forgetStories()
-    history.replaceState(null, '', bareStoryHash(story.id))
+    replaceHash(bareStoryHash(story.id))
     setRetries(r => ({ ...r, [story.id]: (r[story.id] ?? 0) + 1 }))
   }
 
@@ -919,10 +913,7 @@ export function LabPage() {
                 href="#"
                 className={styles.toPictures}
                 aria-label={`See all ${PAGES.length} pages of the lab`}
-                onClick={e => {
-                  e.preventDefault()
-                  goHome()
-                }}
+                onClick={plainClick(goHome)}
               >
                 <svg
                   className={styles.flask}
@@ -939,30 +930,36 @@ export function LabPage() {
                 <span className={styles.wide}>Lab</span>
                 <span className={styles.narrow}>See all {PAGES.length}</span>
               </a>
-              <ul className={styles.stories}>
-                {PAGES.map(to => (
-                  <li key={to.id}>
-                    <a
-                      href={pageTo(to)}
-                      aria-current={to === page ? 'page' : undefined}
-                      onClick={e => {
-                        e.preventDefault()
-                        openPage(to)
-                      }}
-                    >
-                      {to.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              {narrow ? (
+                <div className={styles.pageName}>
+                  <SetMenu
+                    tag="Pages"
+                    name={page.name}
+                    off={false}
+                    disabled={false}
+                    bands={storyBands}
+                  />
+                </div>
+              ) : (
+                <ul className={styles.stories}>
+                  {PAGES.map(to => (
+                    <li key={to.id}>
+                      <a
+                        href={pageTo(to)}
+                        aria-current={to === page ? 'page' : undefined}
+                        onClick={plainClick(() => openPage(to))}
+                      >
+                        {to.name}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
               <a
                 className={styles.next}
                 href={pageTo(nextPage)}
                 aria-label={`Next: ${nextPage.name}`}
-                onClick={e => {
-                  e.preventDefault()
-                  openPage(nextPage)
-                }}
+                onClick={plainClick(() => openPage(nextPage))}
               >
                 Next
               </a>

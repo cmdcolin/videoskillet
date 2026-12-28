@@ -28,7 +28,7 @@ describe('a picture of the reader’s own', () => {
     expect(put.mock.lastCall?.[0]?.kind).toBe('video')
     act(() => result.current.station())
     expect(result.current.from).toBe('station')
-    expect(put).toHaveBeenLastCalledWith(null)
+    expect(put).toHaveBeenLastCalledWith(null, null)
     expect(pause).toHaveBeenCalled()
     expect(revoke).toHaveBeenCalledWith('blob:clip')
   })

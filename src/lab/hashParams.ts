@@ -1,5 +1,7 @@
 import { SINGLES } from './singles'
 
+import type { Page } from './singles'
+
 const PAGE_KEYS = [
   'set',
   'code',
@@ -37,8 +39,15 @@ export const hashWith = (name: string, value: string) => {
   return `#${params}`
 }
 
+// What an address the page has written its settings to carries in the history, so
+// a Back or a reload can be told from a link.
+const WRITTEN = 'lab-written'
+
+export const replaceHash = (hash: string) =>
+  history.replaceState(history.state, '', hash)
+
 export const writeParam = (name: string, value: string) =>
-  history.replaceState(null, '', hashWith(name, value))
+  replaceHash(hashWith(name, value))
 
 // The keys that stay in the address from one experiment to the next.
 const STAYS = ['set', 'code', 'sound', 'beat', 'vurl']
@@ -67,6 +76,10 @@ const saveLeft = () => {
   }
 }
 
+// The address the reader went to the home page from. That page's own is empty, and
+// the next experiment takes from this what stays.
+let before = ''
+
 const rememberStory = (url: string) => {
   const params = paramsOf(new URL(url).hash)
   const story = params.get('story')
@@ -81,6 +94,7 @@ const rememberStory = (url: string) => {
     clearTimeout(timer)
     timer = undefined
   }
+  before = `#${params}`
   const own = new URLSearchParams(
     [...params].filter(
       ([key]) =>
@@ -94,29 +108,40 @@ const rememberStory = (url: string) => {
   saveLeft()
 }
 
-export const forgetStory = (id: string) => {
-  left.delete(id)
-  saveLeft()
-}
-
+// For a test, which starts as a new visit does.
 export const forgetStories = () => {
+  before = ''
   left.clear()
   saveLeft()
 }
 
-// The one of these the reader was on last.
-export const lastLeft = (ids: readonly string[]) =>
-  [...left.keys()].findLast(id => ids.includes(id))
-
-// The address that opens an experiment as the reader left it, or on `open` where
-// they have not been to it.
-export const storyHash = (id: string, open = '') => {
+// The address that opens an experiment as the reader left it, or on the clip that
+// suits it where they have not been to it.
+export const storyHash = (
+  id: string,
+  open = SINGLES.find(s => s.id === id)?.open ?? '',
+) => {
   const params = new URLSearchParams({ story: id })
   for (const [key, value] of new URLSearchParams(left.get(id) ?? open))
     params.set(key, value)
-  for (const [key, value] of paramsOf(location.hash))
+  for (const [key, value] of paramsOf(atHome() ? before : location.hash))
     if (STAYS.includes(key)) params.set(key, value)
   return `#${params}`
+}
+
+// A page of several kinds opens on the one the reader was on last.
+export const pageHash = ({ id, kinds }: Page) =>
+  storyHash(
+    [...left.keys()].findLast(last => kinds.some(kind => kind.id === last)) ??
+      id,
+  )
+
+// An experiment that opens fresh does so by Back and by a reload too. A link that
+// has it as someone else set it up shows that.
+export const openFresh = () => {
+  const story = SINGLES.find(s => s.id === readParam('story'))
+  if (story?.opensFresh === true && history.state === WRITTEN)
+    replaceHash(storyHash(story.id))
 }
 
 export const storyParams = (url: string) => {
@@ -146,7 +171,7 @@ const flush = () => {
       if (value === null) params.delete(name)
       else params.set(name, value)
     }
-    history.replaceState(null, '', `#${params}`)
+    history.replaceState(WRITTEN, '', `#${params}`)
   }
   queued.clear()
 }
@@ -158,8 +183,11 @@ addEventListener('pagehide', flush)
 addEventListener('hashchange', e => {
   // An event a script makes up names no addresses.
   if (e.oldURL === e.newURL) return
-  if (storyParams(e.oldURL) !== storyParams(e.newURL)) rememberStory(e.oldURL)
+  if (storyParams(e.oldURL) === storyParams(e.newURL)) return
+  rememberStory(e.oldURL)
+  openFresh()
 })
+openFresh()
 
 // Writes what is queued now, so the address the page leaves has it.
 export const flushParams = () => flush()
@@ -174,7 +202,7 @@ export const goHome = () => {
 export const bareStoryHash = (id: string) => {
   const kept = paramsOf(location.hash)
   const params = new URLSearchParams({ story: id })
-  for (const key of ['set', 'code', 'show', 'clip', 'sound', 'more']) {
+  for (const key of ['set', 'code', 'show', 'clip', 'sound', 'beat', 'more']) {
     const value = kept.get(key)
     if (value !== null) params.set(key, value)
   }
@@ -193,7 +221,7 @@ export const dropParam = (name: string) => {
   queued.delete(name)
   const params = paramsOf(location.hash)
   params.delete(name)
-  history.replaceState(null, '', `#${params}`)
+  replaceHash(`#${params}`)
 }
 
 export interface Codec<T> {

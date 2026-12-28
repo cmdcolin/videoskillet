@@ -1,15 +1,13 @@
 import { useEffect } from 'react'
 
 import { publicUrl } from '../publicUrl'
-import { forgetStory } from './hashParams'
+import { pageHash } from './hashParams'
 import styles from './home.module.css'
 import { labApi } from './labApi'
-import { PAGES, singleHash, SINGLES } from './singles'
+import { plainClick } from './plainClick'
+import { PAGES, SINGLES } from './singles'
 
-// A tile opens on the experiment as its picture has it, so what the reader last did
-// there goes.
-const open = (id: string, hash: string) => {
-  forgetStory(id)
+const open = (hash: string) => {
   window.scrollTo(0, 0)
   location.hash = hash
 }
@@ -29,18 +27,15 @@ export function LabHome() {
     <main id="experiment" className={styles.home} tabIndex={-1}>
       <h1>Pick a way to wreck the picture</h1>
       <ul className={styles.wall} aria-label="Experiments">
-        {PAGES.map(({ id, name }, i) => {
-          const hash = singleHash(SINGLES.find(s => s.id === id)!)
+        {PAGES.map((page, i) => {
+          const { id, name } = page
+          const hash = pageHash(page)
           return (
             <li key={id}>
               <a
                 href={hash}
                 className={styles.tile}
-                onClick={e => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-                  e.preventDefault()
-                  open(id, hash)
-                }}
+                onClick={plainClick(() => open(hash))}
               >
                 <img
                   src={publicUrl(`lab/stills/${id}.webp`)}

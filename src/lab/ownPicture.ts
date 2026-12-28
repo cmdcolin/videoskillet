@@ -17,8 +17,9 @@ const loopingVideo = () => {
   return el
 }
 
+// `put` also hears the link a picture came from.
 export function useOwnPicture(
-  put: (picture: Picture | null) => void,
+  put: (picture: Picture | null, link: string | null) => void,
   warn: (message: string | null) => void,
 ) {
   const [from, setFrom] = useState<PictureFrom>('station')
@@ -28,11 +29,12 @@ export function useOwnPicture(
     next: PictureFrom,
     picture: Picture | null,
     free: () => void,
+    link: string | null = null,
   ) => {
     release.current()
     release.current = free
     setFrom(next)
-    put(picture)
+    put(picture, link)
     if (picture !== null) warn(null)
   }
 
@@ -68,7 +70,7 @@ export function useOwnPicture(
     el.crossOrigin = 'anonymous'
     el.src = url
     el.play().then(
-      () => take('file', { kind: 'video', el }, () => el.pause()),
+      () => take('file', { kind: 'video', el }, () => el.pause(), url),
       () => warn(URL_FAILED),
     )
   }
