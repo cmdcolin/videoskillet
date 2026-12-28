@@ -1,6 +1,6 @@
 .home {
   box-sizing: border-box;
-  max-width: 110rem;
+  max-width: 78rem;
   min-height: calc(100svh - 57px);
   margin: 0 auto;
   padding: var(--space-2xl) clamp(var(--space-md), 3vw, 3rem) 4rem;
@@ -14,57 +14,62 @@
 
 .home h1 {
   margin: 0 0 var(--space-2xl);
-  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  font-size: 1.6rem;
   line-height: 1.15;
 }
 
+/* Small, with room between them, so the whole lab is on one screen. */
 .wall {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-xl) var(--space-lg);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .tile {
-  position: relative;
   display: block;
-  aspect-ratio: 5 / 4;
-  overflow: hidden;
-  background: #000;
-  color: #fff;
+  color: var(--fg2);
   text-decoration: none;
 }
 
 .tile img {
-  position: absolute;
-  inset: 0;
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  background: #000;
   object-fit: cover;
 }
 
 .name {
-  position: absolute;
-  inset: auto 0 0;
-  padding: 2rem var(--space-md) var(--space-sm);
-  background: linear-gradient(transparent, rgb(0 0 0 / 0.75));
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  line-height: 1.25;
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
 }
 
 .tile:focus-visible {
+  outline: none;
+  color: var(--fg);
+}
+
+.tile:focus-visible img {
   outline: 3px solid var(--accent);
-  outline-offset: -3px;
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .tile:hover {
-    outline: 3px solid var(--accent);
-    outline-offset: -3px;
+    color: var(--fg);
+  }
+
+  .tile:hover img {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
@@ -80,28 +85,18 @@
   color: var(--fg3);
 }
 
-/* Room for more than one row of tiles in a wide, low window. */
-@media (min-width: 1500px) {
-  .wall {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
   .home {
-    padding-top: var(--space-lg);
+    padding-block: var(--space-lg) 2rem;
   }
 
   .home h1 {
     margin-bottom: var(--space-lg);
+    font-size: 1.25rem;
   }
 
   .wall {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .name {
-    padding-inline: var(--space-sm);
-    font-size: var(--fs-md);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-md) var(--space-sm);
   }
 }

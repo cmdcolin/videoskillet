@@ -27,7 +27,7 @@ export function LabHome() {
     <main id="experiment" className={styles.home} tabIndex={-1}>
       <h1>Pick a way to wreck the picture</h1>
       <ul className={styles.wall} aria-label="Experiments">
-        {PAGES.map((page, i) => {
+        {PAGES.map(page => {
           const { id, name } = page
           const hash = pageHash(page)
           return (
@@ -42,7 +42,6 @@ export function LabHome() {
                   alt=""
                   width="960"
                   height="768"
-                  loading={i < 9 ? 'eager' : 'lazy'}
                   decoding="async"
                 />
                 <span className={styles.name}>{name}</span>
