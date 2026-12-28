@@ -294,7 +294,7 @@ describe('the chroma key story', () => {
 
   test('a new picture on deck B clears the ghosts of the last one', async () => {
     const engine = opened()
-    expect(onB()).toEqual(['ribbon'])
+    expect(onB()).toEqual(['ice dance'])
     engine.retakeFreeze.mockClear()
     clipB('dervish')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
@@ -314,7 +314,7 @@ describe('the chroma key story', () => {
     expect(onB()).toEqual(['your file'])
     expect(playing.from).toBe('blob:mine')
     expect(engine.getControls().bKeySource).toBe(1)
-    expect(screen.queryByText(/Ribbon gymnast from/)).toBeNull()
+    expect(screen.queryByText(/Ice dancers from/)).toBeNull()
     clipB('dervish')
     expect(engine.getControls().bKeySource).toBe(0)
     expect(playing.from).toMatch(/dervish-green-screen/)
@@ -410,15 +410,15 @@ describe('the chroma key story', () => {
         </WithDeckB>
       </CreditsLine>,
     )
-    expect(credits.textContent).toMatch(/Ribbon gymnast from/)
+    expect(credits.textContent).toMatch(/Ice dancers from/)
     credits.remove()
   })
 
-  test('deck B opens on the ribbon gymnast and credits her clip', () => {
+  test('deck B opens on the ice dancers and credits their clip', () => {
     opened()
-    expect(onB()).toEqual(['ribbon'])
-    expect(playing.from).toMatch(/gymnast-green-screen\.h264\.mp4$/)
-    expect(screen.getByText(/Ribbon gymnast from/)).toBeTruthy()
+    expect(onB()).toEqual(['ice dance'])
+    expect(playing.from).toMatch(/ice-dance-green-screen\.h264\.mp4$/)
+    expect(screen.getByText(/Ice dancers from/)).toBeTruthy()
   })
 
   test.each([

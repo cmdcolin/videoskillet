@@ -172,7 +172,7 @@ use(
   `public/lab/${PORTRAIT_FILE}: cropped and resized; public/lab/stills/: under our effects`,
 )
 use(
-  fileName(CLIPS.find(c => c.label === 'ribbon').credit.href),
+  fileName(CLIPS.find(c => c.label === 'ice dance').credit.href),
   'the home page’s lab card and the lab’s tiles',
   'public/lab/stories.webp and public/lab/stills/ (keyed over the nebula, under our effects)',
 )

@@ -2,33 +2,41 @@
 title: Chroma keying with ghosts
 date: 2026-11-02
 summary:
-  We made the keyer leave ghosts. Anything you key now trails copies of itself.
-image: /blog/keyer-ghosts-bury-poster.webp
+  The keyer can now leave ghosts, so anything you key over your picture trails
+  copies of itself.
+image: /blog/keyer-swarm-poster.webp
 imageAlt:
-  A ribbon gymnast in a forest, buried in a pile of rainbow copies of her
-  ribbon.
-look: '#vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0,bKeyFillHueDeg:30'
+  A bright blue butterfly on a pile of its own copies, which turn violet, pink
+  and brown the older they are.
+look: '#iurl=https://myloveydove.com/videoskillet/sources/black.png&iurlb=https://videoskillet.com/blog/morpho.webp&set=chromaGain:1.7,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:9,bKeyFillMixA:0.018,bKeyFillHueDeg:12,colorUnderMix:1,noiseIre:2,chromaNoiseIre:7,underJitterDeg:5,lumaMHz:3.2,demodMHz:0.6,tbWowNs:500,headSwitchNoise:0.8,headSwitchShiftUs:1.5,dropoutRate:8,dropoutLenUs:9,killThresh:0,hvRing:0.6,abl:0.6,agc:0.6,syncSlicer:2,hHold:0.25,hvSagUs:14,crtBloom:0.5,scanBloom:0.4&mod=bHPosUs:lorenz:0.6:0.36,bVPosLines:smooth:1.44:0.3'
 ---
 
-We made the [chroma keyer](https://en.wikipedia.org/wiki/Chroma_key) leave
-ghosts! Set **Fill** to loop bus and anything you key trails copies of itself.
-Set the fade to 0 and the copies bury the room.
+The [keyer](https://en.wikipedia.org/wiki/Chroma_key) can now leave ghosts, so
+anything you key over your picture trails copies of itself.
 
-<div class="postPair">
 <figure>
-<a href="/app/#iurl=https://myloveydove.com/videoskillet/sources/black.png&vurlb=https://myloveydove.com/videoskillet/sources/figure-skater-spin-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0.05,bKeyFillHueDeg:30"><video autoplay muted loop playsinline aria-label="A spinning figure skater over black, her legs fanning out into a ring of copies in every colour." poster="/blog/keyer-ghosts-skater-poster.webp" src="https://myloveydove.com/videoskillet/blog/keyer-ghosts-skater.mp4"></video></a>
-<figcaption>Store hue at 30°</figcaption>
-</figure>
-<figure>
-<a href="/app/#vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm&vurlb=https://myloveydove.com/videoskillet/sources/ribbon-gymnast-alpha.webm&set=chromaGain:1.4,crtSat:1.3,bGain:1,bGenlock:1,bKey:1,bKeySource:1,bKeyFill:2,bKeyFillFraming:1,cfbHold:3,bKeyFillMixA:0,bKeyFillHueDeg:30"><video autoplay muted loop playsinline aria-label="A ribbon gymnast in a forest, buried in a pile of rainbow copies of her ribbon that never fade." poster="/blog/keyer-ghosts-bury-poster.webp" src="https://myloveydove.com/videoskillet/blog/keyer-ghosts-bury.mp4"></video></a>
-<figcaption>Fade at 0: the ribbon buries the forest</figcaption>
-</figure>
+<div class="video-frame" style="--video-aspect: 4 / 3">
+<video controls loop muted playsinline preload="none" aria-label="A blue butterfly flits around a black screen. It leaves a copy wherever it has been, and the copies turn violet, then pink, then brown as they pile up." poster="/blog/keyer-swarm-poster.webp" src="https://myloveydove.com/videoskillet/blog/keyer-swarm.mp4"></video>
+<button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
+<figcaption>One butterfly and its ghosts</figcaption>
+</figure>
 
-_Footage: the skater is
-[Nina Pinzarrone 2025 Worlds Short Program spins](https://commons.wikimedia.org/wiki/File:Nina_Pinzarrone_2025_Worlds_Short_Program_spins.webm)
-by FloweringDagwood (CC BY 4.0), and the gymnast
-[Varvara FILIOU (GRE) ribbon - 2016 Thiais trainings](<https://commons.wikimedia.org/wiki/File:Varvara_FILIOU_(GRE)_ribbon_-_2016_Thiais_trainings.webm>)
-by thelegendofNeshka (CC BY 3.0) over
-[Mila Azul - Forest and Lido](https://commons.wikimedia.org/wiki/File:Mila_Azul_-_Forest_and_Lido.webm)
-by Luther Photography (CC BY 3.0)._
+A keyer cuts out picture B and fills the space around it with something else. To
+get ghosts, we fill it with a recording of the keyer's own output from a few
+frames ago. That recording already has the butterfly in it, so the old one shows
+behind the new one, and the next recording has both.
+
+Each copy also turns a little in hue every time it goes round, so you can tell
+how old it is by its colour.
+
+To try it, key something on **B** and set **Fill** to loop bus. **Store hue**
+sets how far the colour turns, and **program A in fill** sets how quickly the
+old copies fade. At 0 they stay until they fill the screen. You can also
+[play with it in the lab](/lab/#story=chromakey).
+
+_Picture:
+[Morpho menelaus huebneri](https://commons.wikimedia.org/wiki/File:Morpho_menelaus_huebneri_MHNT_Male.jpg)
+by Didier Descouens
+([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), which we cut
+out of its background. The clip has the same licence._

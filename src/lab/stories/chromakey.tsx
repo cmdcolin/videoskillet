@@ -99,6 +99,8 @@ const SLABS = {
 
 const FROM_B = 2
 
+const OPENS_ON = CLIPS.findIndex(c => c.label === 'ice dance')
+
 const FRAME_STORE = 2
 const FREEZE = 3
 const STAMP_FRAMES = 3
@@ -533,7 +535,9 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
   const deck = useDeckB()
   // A link from before the page kept what is on B names the dancer in `clip=`,
   // which is now the clip on A.
-  const [clipAt] = useState(() => readParamAs('clip', slugCodec(CLIP_SLUGS), 0))
+  const [clipAt] = useState(() =>
+    readParamAs('clip', slugCodec(CLIP_SLUGS), OPENS_ON),
+  )
   const [backing, setBacking] = useState<Backing | null>(null)
   const [spin, setSpin] = useHashState('spin', SPIN_CODEC, STILL)
   const [speed, setSpeed] = useHashState('speed', SPEED_CODEC, 1)

@@ -487,7 +487,7 @@ test('leaves a dancer on the chroma key after your own picture was the pirate', 
   })
   navigate(linkTo('chromakey'))
   await act(() => new Promise(done => setTimeout(done, 0)))
-  expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
+  expect(onTheSet()).toMatch(/Picture 2\s*ice dance/)
 })
 
 test('clips the guns on the tape’s own portrait, and not on another picture', async () => {
@@ -655,7 +655,7 @@ describe('the session', () => {
     navigate(linkTo('chromakey'))
     await settled()
     expect(lab.engine.getControls()).toMatchObject({ bKey: 1, bHPosUs: 12 })
-    expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
+    expect(onTheSet()).toMatch(/Picture 2\s*ice dance/)
   })
 
   test('comes back lit after the set was switched off', async () => {
