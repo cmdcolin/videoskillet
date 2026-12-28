@@ -161,6 +161,7 @@ export function superviseEngine(
 
   const onPageHide = () => {
     disposed = true
+    clearTimeout(retryId)
     waiting.abort()
     endDeadline()
     live?.destroy()

@@ -248,6 +248,17 @@ describe('superviseEngine', () => {
     expect(s.create).toHaveBeenCalledTimes(2)
   })
 
+  it('asks for no device once the page has gone between tries', async () => {
+    vi.useFakeTimers()
+    const { s, live } = harness([fake(), new Error('no adapter')])
+    await vi.advanceTimersByTimeAsync(0)
+    live[0]!.onHang()
+    await vi.advanceTimersByTimeAsync(0)
+    window.dispatchEvent(new Event('pagehide'))
+    await vi.advanceTimersByTimeAsync(ALL_TRIES_MS)
+    expect(s.create).toHaveBeenCalledTimes(2)
+  })
+
   const later = () => {
     let resolve: (engine: Fake) => void = () => {}
     const promise = new Promise<Fake>(r => {
