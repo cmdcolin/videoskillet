@@ -67,16 +67,16 @@ wide comb) run, at a lower resolution and frame rate than a laptop holds.
 
 ## How do I drive it with sound from YouTube or another tab?
 
-Pick **System audio** under **♪** and share the tab that plays the sound. In
+Pick **shared tab** under **♪ sound** and share the tab that plays the sound. In
 Chrome and Edge, pick the tab in the share dialog and tick **Also share tab
 audio**. On Windows, sharing the entire screen can carry all of the machine's
 sound as well.
 
 Firefox and Safari share the picture without sound, so in those browsers you
-make the machine's output into a microphone and pick **Microphone** under **♪**
-instead. Choose the loopback device when the browser asks which microphone to
-use, or later from the **input device** menu that appears under **♪**. The app
-remembers the choice.
+make the machine's output into a microphone and pick **microphone** under **♪
+sound** instead. Choose the loopback device when the browser asks which
+microphone to use, or later from the **input device** menu that appears under
+**♪**. The app remembers the choice.
 
 - **Linux with PipeWire** — save this as
   `~/.config/pipewire/pipewire.conf.d/system-audio.conf`, then log out and back
@@ -196,10 +196,10 @@ Most of this already works, with no code on either side:
 - **Control in** — MIDI CC and MIDI clock over a virtual port (IAC bus,
   loopMIDI). Every slider can learn a CC; see
   [Using a MIDI controller](MIDI.md).
-- **Audio in** — pick **System audio** under **♪** and share the tab or app your
-  patch plays out of, or pick a loopback device (BlackHole, or the equivalent on
-  your OS) as the microphone. Either feeds the audio-driven bend, load and level
-  controls.
+- **Audio in** — pick **shared tab** under **♪ sound** and share the tab or app
+  your patch plays out of, or pick a loopback device (BlackHole, or the
+  equivalent on your OS) as the microphone. Either feeds the audio-driven bend,
+  load and level controls.
 - **Video in** — a Jitter or TouchDesigner render can come in as a webcam source
   through a Syphon → virtual-camera bridge.
 - **Video out** — point an OBS browser source at the page.
