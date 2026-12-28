@@ -827,15 +827,13 @@ export const PRESETS: PresetDef[] = [
     displayName: 'Oak Sigma',
     group: 'RF / Broadcast',
     blurb:
-      "Oak's Sigma system with no decoder. The head-end removes every sync pulse, line and field, and sends three bytes of data where each line's sync was: a clock byte and two of encrypted sound. The set's sync separator catches on the data instead, so the picture hangs off a ragged edge with the data beside it as a speckled ribbon, and the ribbon's level swings fifteen times a second. The picture turns negative and back on a key that holds for at least three seconds. The vertical hold is trimmed until the frame nearly stands still, and it creeps as the oscillator warms.",
+      "Oak's Sigma system with no decoder. The head-end removes every sync pulse, line and field, and sends three bytes of data where each line's sync was: a clock byte and two of encrypted sound. The set's line oscillator drifts with nothing to lock to, so the data comes into the picture as a speckled ribbon beside a stripe of burst, and the ribbon's level swings fifteen times a second. The picture turns negative and back on a key that holds for at least three seconds. The vertical hold is trimmed until the frame nearly stands still, and it creeps as the oscillator warms.",
     patch: {
       scramble: 1,
       scrambleMode: 7,
       vFreqHz: 61.4,
       hDetuneHz: 4,
-      agc: 0,
-      abl: 0.6,
-      syncSlicer: 1,
+      agc: 0.4,
       hHold: 0.3,
       hvSagUs: 14,
       hvRing: 0.2,
@@ -848,16 +846,9 @@ export const PRESETS: PresetDef[] = [
       burstLock: 0.3,
       noiseIre: 2,
     },
-    // The fixed slicer let the picture and its dark ribbon sweep across several
-    // times a second, and the AGC pumped on the data's level. Together they
-    // flashed the whole screen twelve times a second.
     mod: [
-      {
-        target: 'scDetuneKHz',
-        source: 'lorenz',
-        rateHz: 0.2,
-        depth: 0.000003,
-      },
+      { target: 'scDetuneKHz', source: 'lorenz', rateHz: 0.2, depth: 0.00005 },
+      { target: 'rfMistuneMHz', source: 'lorenz', rateHz: 0.3, depth: 0.1 },
       { target: 'vFreqHz', source: 'lorenz', rateHz: 0.1, depth: 0.0004 },
     ],
   },
