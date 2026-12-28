@@ -78,7 +78,7 @@ comments. Posts are not reference pages.
   glitches", "Keying by alpha", "A more realistic scrambled channel". Write
   "Bending the picture with a magnet" for "Hold a magnet to the TV", and
   "Satellite dish glitches" for "Watch space on a mistuned satellite dish".
-- Write `videoskillet` in lowercase everywhere, including at the start of a title
-  or sentence.
+- Write `videoskillet` in lowercase everywhere, including at the start of a
+  title or sentence.
 - Dated updates stay at the bottom, and each says what we changed in the same
   voice.
