@@ -99,6 +99,11 @@ export const directVideoPath = (
 export const isVisible = (): boolean =>
   typeof document === 'undefined' || document.visibilityState === 'visible'
 
+// WebKit runs every browser on iOS and Safari on the Mac.
+export const isWebKit = (): boolean =>
+  typeof navigator !== 'undefined' &&
+  navigator.vendor === 'Apple Computer, Inc.'
+
 export const isFocused = (): boolean =>
   typeof document === 'undefined' || document.hasFocus()
 

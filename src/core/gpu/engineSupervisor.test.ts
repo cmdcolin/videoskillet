@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { worthMailing } from '../../../functions/digest.js'
-import { SoftwareAdapterError, WebGpuUnavailableError } from './context'
+import {
+  AdapterGoneError,
+  SoftwareAdapterError,
+  WebGpuUnavailableError,
+} from './context'
 import {
   CREATE_RETRY_MS,
   CREATE_TRIES,
@@ -196,6 +200,38 @@ describe('superviseEngine', () => {
     await vi.advanceTimersByTimeAsync(ALL_TRIES_MS - 10_000)
     expect(live).toHaveLength(2)
     expect(s.onFatal).not.toHaveBeenCalled()
+  })
+
+  const loseTheAdapter = async (vendor: string) => {
+    vi.useFakeTimers()
+    vi.stubGlobal('navigator', { vendor })
+    const gone = Array.from(
+      { length: CREATE_TRIES },
+      () => new AdapterGoneError('null adapter'),
+    )
+    const h = harness([fake(), ...gone])
+    await vi.advanceTimersByTimeAsync(0)
+    h.live[0]!.onHang()
+    await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS)
+    return h
+  }
+
+  it('asks for a reload after one retry when Safari has no adapter left', async () => {
+    const { s } = await loseTheAdapter('Apple Computer, Inc.')
+    expect(s.create).toHaveBeenCalledTimes(3)
+    expect(s.onFatal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'lost',
+        body: expect.stringContaining('reloaded') as string,
+      }),
+    )
+  })
+
+  it('keeps asking for an adapter in other browsers', async () => {
+    const { s } = await loseTheAdapter('')
+    expect(s.onFatal).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(ALL_TRIES_MS)
+    expect(s.create).toHaveBeenCalledTimes(1 + CREATE_TRIES)
   })
 
   const loseWhileHidden = async () => {

@@ -1,5 +1,9 @@
-import { SoftwareAdapterError, WebGpuUnavailableError } from './context'
-import { isVisible } from './env'
+import {
+  AdapterGoneError,
+  SoftwareAdapterError,
+  WebGpuUnavailableError,
+} from './context'
+import { isVisible, isWebKit } from './env'
 import { Engine, EngineBuildError } from './pipeline'
 import { RebuildPolicy } from './rebuildPolicy'
 import { trace } from './trace'
@@ -10,11 +14,14 @@ import type { FrozenKind } from './renderloop'
 
 // Tries per rebuild, and the first wait between them. Each later wait is twice
 // the one before, so the tries span about ten seconds. requestAdapter can fail
-// outright while the GPU stack is coming back from a driver reset. A Safari
-// visitor used up three tries in two seconds, and a page they loaded within a
-// minute of that had a working GPU.
+// outright while the GPU stack is coming back from a driver reset.
 export const CREATE_TRIES = 5
 export const CREATE_RETRY_MS = 700
+
+// Safari 27.3 gives a page no adapter again once its GPU process has exited, and
+// a reload does (https://bugs.webkit.org/show_bug.cgi?id=331190). One more try
+// covers a release with the fix, and then the page asks for the reload.
+const needsReload = (e: unknown) => e instanceof AdapterGoneError && isWebKit()
 
 // Well past the 17 s cold compile a Chrome visitor waited (docs/OPTIMIZATIONS.md).
 export const REBUILD_DEADLINE_MS = 45_000
@@ -280,10 +287,11 @@ export function superviseEngine(
       },
       (e: unknown) => {
         if (disposed) return
-        if (tries > 1) {
+        trace.add('rebuildFailed', reason(e).slice(0, 120))
+        trace.flush(true)
+        if (tries > (needsReload(e) ? CREATE_TRIES - 1 : 1)) {
           const wait = CREATE_RETRY_MS * 2 ** (CREATE_TRIES - tries)
           console.warn(`rebuild failed (${reason(e)}); retrying in ${wait}ms`)
-          trace.add('rebuildFailed', reason(e).slice(0, 120))
           retryId = setTimeout(() => replace(dead, fault, tries - 1), wait)
         } else if (!isVisible()) {
           console.warn(
@@ -302,15 +310,22 @@ export function superviseEngine(
           fatal(
             e instanceof SoftwareAdapterError
               ? softwareFatal(e)
-              : {
-                  title:
-                    fault === 'hung'
-                      ? 'The GPU stopped responding'
-                      : 'WebGPU device lost',
-                  body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced.`,
-                  detail: reason(e),
-                  kind: fault,
-                },
+              : needsReload(e)
+                ? {
+                    title: 'The browser stopped its GPU process',
+                    body: 'Safari cannot give this page the GPU again until the page is reloaded.',
+                    detail: reason(e),
+                    kind: 'lost',
+                  }
+                : {
+                    title:
+                      fault === 'hung'
+                        ? 'The GPU stopped responding'
+                        : 'WebGPU device lost',
+                    body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced.`,
+                    detail: reason(e),
+                    kind: fault,
+                  },
           )
         }
       },

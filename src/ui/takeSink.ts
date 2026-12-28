@@ -18,6 +18,7 @@
 // through a take with an UnknownError, so WebKit before 27 keeps the Blob sink
 // it had before. Safari 27.3 wrote, patched and closed an 800 MB file.
 
+import { isWebKit } from '../core/gpu/env'
 import { STREAM_HEAD } from './mp4'
 import { readStored, writeString } from './storage'
 
@@ -93,9 +94,6 @@ const DIR = 'takes'
 // have happened, and the next page load clears it.
 const KEEP_MS = 10 * 60 * 1000
 
-// WebKit runs every browser on iOS and Safari on the Mac.
-const webkit = (): boolean => navigator.vendor === 'Apple Computer, Inc.'
-
 // The WebKit release, read from Safari's `Version/27.3` or, in another iOS
 // browser, from the system's `OS 27_3`. Zero where the user agent says neither.
 export const webkitRelease = (agent = navigator.userAgent): number =>
@@ -105,10 +103,10 @@ export const webkitRelease = (agent = navigator.userAgent): number =>
 // failed for an unknown transient reason", which loses the whole take. An iOS
 // browser whose user agent reports a frozen, older system version stays on the
 // Blob sink as well.
-export const brokenStream = () => webkit() && webkitRelease() < 27
+export const brokenStream = () => isWebKit() && webkitRelease() < 27
 
 export function blobSink(
-  max = webkit() ? WEBKIT_BLOB_MAX : BLOB_MAX,
+  max = isWebKit() ? WEBKIT_BLOB_MAX : BLOB_MAX,
 ): TakeSink {
   const pieces: Blob[] = []
   let pending: Uint8Array<ArrayBuffer>[] = []

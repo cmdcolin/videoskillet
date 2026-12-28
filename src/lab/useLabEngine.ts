@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { copyOr } from '../core/gpu/copyOr'
 import { carryOver, superviseEngine } from '../core/gpu/engineSupervisor'
+import { trace } from '../core/gpu/trace'
 import { refused, useReport } from './report'
 import { watchPicture } from './watch'
 
@@ -62,6 +63,35 @@ export function useLabEngine(canvasRef: RefObject<HTMLCanvasElement | null>) {
   const pictureRef = useRef<Picture | null>(null)
   const leastWidth = useRef(0)
   const report = useReport()
+
+  // A page restored from the back/forward cache let go of its GPU on the way in.
+  useEffect(() => {
+    const events = new AbortController()
+    const { signal } = events
+    const log = (m: string) => {
+      trace.add('lifecycle', m)
+      trace.flush(true)
+    }
+    document.addEventListener(
+      'visibilitychange',
+      () => log(`visibility -> ${document.visibilityState}`),
+      { signal },
+    )
+    window.addEventListener(
+      'pagehide',
+      e => log(`pagehide (persisted=${e.persisted})`),
+      { signal },
+    )
+    window.addEventListener(
+      'pageshow',
+      e => {
+        log(`pageshow (persisted=${e.persisted})`)
+        if (e.persisted) location.reload()
+      },
+      { signal },
+    )
+    return () => events.abort()
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current

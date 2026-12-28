@@ -27,3 +27,8 @@ tab.
   the browser and never app policy.
 - **`scripts/devicetear.mjs` is the upstream test.** Its `destroy` arm starts
   surviving when Firefox fixes the bug.
+- **Safari 27.3 needs a reload after its GPU process exits.** `requestAdapter`
+  then returns null for the rest of the document
+  ([WebKit 331190](https://bugs.webkit.org/show_bug.cgi?id=331190)), and
+  `device.lost` can resolve with reason `destroyed` though the app destroyed
+  nothing. The supervisor retries once and then asks for the reload.

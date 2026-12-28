@@ -7,7 +7,9 @@ import {
   gpuDestroyAllowed,
   gpuPowerFromSearch,
   outOfGpuBudget,
+  AdapterGoneError,
   initGpu,
+  WebGpuUnavailableError,
   isSoftwareAdapter,
   SoftwareAdapterError,
   underErrorScopes,
@@ -308,6 +310,27 @@ describe('isSoftwareAdapter', () => {
     expect(
       isSoftwareAdapter({ architecture: '', isFallbackAdapter: false }),
     ).toBe(false)
+  })
+})
+
+describe('initGpu with no adapter', () => {
+  const ask = (builds: number | undefined) => {
+    vi.stubGlobal('ntscGpu', undefined)
+    vi.stubGlobal('ntscGpuBuilds', builds)
+    vi.stubGlobal('OffscreenCanvas', Object)
+    vi.stubGlobal('navigator', {
+      gpu: { requestAdapter: () => Promise.resolve(null) },
+    })
+    return initGpu(new OffscreenCanvas(4, 4))
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('tells a page that never had one from a page that lost it', async () => {
+    await expect(ask(undefined)).rejects.toBeInstanceOf(WebGpuUnavailableError)
+    await expect(ask(1)).rejects.toBeInstanceOf(AdapterGoneError)
   })
 })
 

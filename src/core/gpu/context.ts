@@ -11,6 +11,9 @@ export class WebGpuUnavailableError extends Error {}
 
 export class SoftwareAdapterError extends Error {}
 
+// No adapter, in a page that had one earlier.
+export class AdapterGoneError extends Error {}
+
 // Either kind of canvas. The app presents to an HTMLCanvasElement; the headless
 // renders in scripts/render present to an OffscreenCanvas.
 export type RenderTarget = HTMLCanvasElement | OffscreenCanvas
@@ -397,6 +400,11 @@ export async function initGpu(
   const adapter = await navigator.gpu.requestAdapter({
     powerPreference: power,
   })
+  if (!adapter && gpuBuilds() > 0) {
+    throw new AdapterGoneError(
+      'requestAdapter returned null, in a page that had an adapter earlier',
+    )
+  }
   if (!adapter) {
     throw new WebGpuUnavailableError(
       'WebGPU is present but no GPU adapter is available — usually a blocklisted GPU/driver or hardware acceleration disabled. In Firefox try gfx.webgpu.ignore-blocklist; in Chrome enable hardware acceleration.',

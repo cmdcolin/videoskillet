@@ -1802,16 +1802,18 @@ export class Engine implements EngineApi {
     // GPU error once per generation.
     this.gpu.device.addEventListener('uncapturederror', this.onUncaptured)
 
-    // reason 'destroyed' is our own destroy(); anything else is a real loss
-    // (driver reset, sleep/wake, GPU hang) — stop and surface it.
+    // Any loss before this engine's own destroy() is a real one (driver reset,
+    // sleep/wake, GPU hang), so stop and surface it. The browser's reason does
+    // not settle that: Safari can say 'destroyed' when its GPU process exits.
     // Keyed off `destroyed`, because an offline render pauses the loop and a
     // loss during one still has to reach the supervisor.
     void this.gpu.device.lost.then(info => {
-      if (!this.destroyed && info.reason !== 'destroyed') {
+      if (!this.destroyed) {
         this.loop.stop()
         console.error(`WebGPU device lost (${info.reason}): ${info.message}`)
-        this.stopFault = { kind: 'lost', message: info.message }
-        this.onDeviceLost(info.message)
+        const message = info.message || `reason ${info.reason}`
+        this.stopFault = { kind: 'lost', message }
+        this.onDeviceLost(message)
       }
     })
   }
