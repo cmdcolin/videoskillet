@@ -205,14 +205,18 @@ function ThrowButton({
 export function ThrowButtons({
   engine,
   throws,
-  show = throws.length,
+  show,
 }: {
   engine: Engine
   throws: readonly Throw[]
   // How many of them, from the first, have a button.
   show?: number
 }) {
-  const { held, press, release, drop } = useThrows(engine, throws, show)
+  const { held, press, release, drop } = useThrows(
+    engine,
+    throws,
+    show ?? throws.length,
+  )
   return throws
     .slice(0, show)
     .map(t => (

@@ -135,7 +135,8 @@ export function paletteActions(o: {
   onRecord: () => void
   onStill: () => void
   // Where the picture and the panel are.
-  onFullscreen: () => void
+  // Absent where the browser has no element fullscreen.
+  onFullscreen?: () => void
   onSidebar: () => void
   onBench: () => void
   onDiagrams: () => void
@@ -374,11 +375,15 @@ export function paletteActions(o: {
       blurb: 'download the current frame as a png',
       run: o.onStill,
     },
-    {
-      name: 'fullscreen',
-      blurb: 'give the picture the whole screen',
-      run: o.onFullscreen,
-    },
+    ...(o.onFullscreen
+      ? [
+          {
+            name: 'fullscreen',
+            blurb: 'give the picture the whole screen',
+            run: o.onFullscreen,
+          },
+        ]
+      : []),
     {
       name: 'toggle sidebar',
       blurb: 'hide or show the controls beside the picture',

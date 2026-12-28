@@ -103,7 +103,7 @@ export const isFocused = (): boolean =>
   typeof document === 'undefined' || document.hasFocus()
 
 export const isFullscreen = (): boolean =>
-  typeof document !== 'undefined' && document.fullscreenElement !== null
+  typeof document !== 'undefined' && Boolean(document.fullscreenElement)
 
 // The refresh driver's own clock, or null where there is nothing to read it
 // from. rAF callbacks and this advance from the same driver, so when the loop's

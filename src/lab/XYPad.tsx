@@ -66,7 +66,7 @@ export function XYPad({
   title,
   lit,
   circle,
-  leads = title === undefined,
+  leads,
   folded = false,
   onMove,
   onHome,
@@ -219,7 +219,7 @@ export function XYPad({
         from={() => ({ x: along(x, at.x), y: along(y, at.y) })}
         circle={circle}
         axles={axles}
-        leads={leads}
+        leads={leads ?? title === undefined}
       >
         {title === undefined ? reset : null}
       </MoveButtons>

@@ -231,13 +231,15 @@ export function AppMenu(props: {
           {/* Where the app sits: the rows that move the picture and the board
               around, or take them to the camera page, rather than changing
               either. */}
-          <MenuItem
-            icon={props.fullscreen ? '⤢' : '⛶'}
-            label={props.fullscreen ? 'exit fullscreen' : 'fullscreen'}
-            hint="f"
-            closes={id}
-            onClick={() => props.onToggleFullscreen()}
-          />
+          {document.fullscreenEnabled ? (
+            <MenuItem
+              icon={props.fullscreen ? '⤢' : '⛶'}
+              label={props.fullscreen ? 'exit fullscreen' : 'fullscreen'}
+              hint="f"
+              closes={id}
+              onClick={() => props.onToggleFullscreen()}
+            />
+          ) : null}
           {props.fullscreen || props.poppedOut ? null : (
             <MenuItem
               icon="◧"

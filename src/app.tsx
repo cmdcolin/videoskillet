@@ -307,6 +307,8 @@ const stageSet = (b: boolean): ReadonlySet<string> =>
 const OPEN_STAGES = [stageSet(false), stageSet(true)] as const
 
 const toggleFullscreen = () => {
+  // iPhone Safari has no element fullscreen at all.
+  if (!document.fullscreenEnabled) return
   if (document.fullscreenElement) {
     document.exitFullscreen().catch(() => {})
   } else {
@@ -1236,7 +1238,7 @@ export function App() {
     onAllSettings: openAll,
     onRecord: capture.toggleRecord,
     onStill: capture.grabStill,
-    onFullscreen: toggleFullscreen,
+    onFullscreen: document.fullscreenEnabled ? toggleFullscreen : undefined,
     onSidebar: toggleSidebar,
     onBench: toggleBench,
     onDiagrams: toggleSignalDiagrams,

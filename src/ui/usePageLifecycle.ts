@@ -21,7 +21,7 @@ export function usePageLifecycle(
       console.log(`[lifecycle] ${m}`)
     }
     const onFs = () => {
-      const fs = document.fullscreenElement !== null
+      const fs = Boolean(document.fullscreenElement)
       onFullscreenChange(fs)
       log(`fullscreen ${fs ? 'entered' : 'exited'}`)
       engineRef.current?.kick()
