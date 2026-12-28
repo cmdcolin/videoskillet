@@ -26,8 +26,13 @@ winds up around it.
 <figcaption><a href="/app/#preset=swingingMagnet&set=chromaGain:0,chromaNoiseIre:0,magStain:0,hvSagUs:8&vurl=https://upload.wikimedia.org/wikipedia/commons/1/18/Muybridge_race_horse.webm">Muybridge's horse gallops into the magnet, and we swing it from one pole to the other</a></figcaption>
 </figure>
 
-In colour, the magnet leaves a stain on the glass after you take it away. Press
-**Degauss** to shake it off with a wobble.
+<figure>
+<a href="/app/#set=chromaGain:0,chromaNoiseIre:0,magField:1,magPull:0.12,magReach:0.32,magStain:1.8,magHold:0.6,magX:0.5,magY:0.45,noiseIre:2&vurl=https://upload.wikimedia.org/wikipedia/commons/1/18/Muybridge_race_horse.webm"><img src="/blog/magnet-stain.webp" alt="The horse in black on pale grey, its belly twisted up under the rider. Rings of pink, yellow and blue spread out behind its legs and above its back." width="754" height="480" loading="lazy" /></a>
+<figcaption><a href="/app/#set=chromaGain:0,chromaNoiseIre:0,magField:1,magPull:0.12,magReach:0.32,magStain:1.8,magHold:0.6,magX:0.5,magY:0.45,noiseIre:2&vurl=https://upload.wikimedia.org/wikipedia/commons/1/18/Muybridge_race_horse.webm">The film is black and white, and all of the colour comes from the magnet</a></figcaption>
+</figure>
+
+Some of that colour stays on the glass after you take the magnet away. Press
+**Degauss** in the lab to shake it off with a wobble.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">

@@ -447,6 +447,24 @@ code {
   color: var(--fg);
 }
 
+/* A post is mostly its pictures, so its posters show at full brightness and each
+   caption stands closer to its own figure than to the text below. */
+.postBody > figure {
+  margin: 0 0 1.6rem;
+}
+.postBody figcaption {
+  margin: 0.5rem 0 0;
+}
+.postBody figure .video-frame {
+  margin: 0;
+}
+.postBody .video-frame:not(.is-playing) video {
+  filter: none;
+}
+.postBody .video-play-overlay:not(:hover, :focus-visible) {
+  background: none;
+}
+
 /* The demo gallery. Each card is the link it was in the README, so
    clicking one opens that exact board in the app. */
 .grid {

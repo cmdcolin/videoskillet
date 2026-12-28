@@ -28,9 +28,9 @@ in shreds.
 <figcaption><a href="/app/#set=rfSnow:0.03,ghostDelayUs:1.6,ghostGain:0.18,chromaGain:1.3,noiseIre:3,syncSlicer:1,hHold:0.5,killThresh:0,crtSat:1.1,fbMirror:1,fbGain:1.05,fbZoom:1,fbFocus:0.1,fbBlack:0.05,fbKnee:0.6,fbVign:0.4,fbHalo:0.6,fbHaloPx:6,fbLag:0.1,fbComet:0.2,cgMix:1,cgScale:9,cgEdgeX:0,cgEdgeY:0,cgSat:0.9,cgHueDeg:165,cgFill:112,misfireNoiseIre:14,misfireWanderUs:4,misfireMode:1,misfireLevelIre:78,fbMix:0,cgInvert:1,cgTrailS:0,cgTrailGrain:1,aGain:1.25,cgX:0.06,cgY:0.12&caption=THE%20GOLD%0AROOM.%0AOPEN%20ALL%0ANIGHT.&iurl=https://upload.wikimedia.org/wikipedia/commons/9/92/Gustav_Klimt_039.jpg">We cut the letters out of a black screen, and a Klimt shows through</a></figcaption>
 </figure>
 
-If you have nothing to say, press **Random Wikipedia** in the lab and we letter
-an article for you. You can also switch to **drawing** and scribble on the TV
-with a fat pen.
+If you have nothing to say, press **Random Wikipedia** in the lab and we roll an
+article up the screen for you. You can also
+[scribble on the TV with a fat pen](/lab/#story=pinchfont&show-on=drawing).
 
 _Pictures:
 [Otani Oniji](https://commons.wikimedia.org/wiki/File:Toshusai_Sharaku-_Otani_Oniji,_1794.jpg)
