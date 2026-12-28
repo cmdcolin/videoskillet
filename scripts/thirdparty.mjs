@@ -127,7 +127,7 @@ use(
     url: 'https://archive.org/details/gruen011',
   },
   'site/posts/audio-reactive-glitches.md',
-  'videoskillet/blog/audio-lightning.mp4: cut to 15 seconds, CC BY-SA 4.0',
+  'videoskillet/blog/audio-lightning.mp4 and audio-shared-tab.mp4: cut short, CC BY-SA 4.0',
 )
 use(
   '1951 Toni Frissell outdoor fashion photo of model and lighthouse (enhanced).jpg',

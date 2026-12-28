@@ -64,10 +64,21 @@ wide comb) run, at a lower resolution and frame rate than a laptop holds.
 
 ## How do I drive it with sound from YouTube or another tab?
 
-Pick **shared tab** under **♪ sound** and share the tab that plays the sound. In
-Chrome and Edge, pick the tab in the share dialog and tick **Also share tab
-audio**. On Windows, sharing the entire screen can carry all of the machine's
-sound as well.
+In Chrome and Edge on a computer, start the music in one tab, then pick **shared
+tab** under **♪ sound** in videoskillet. In the share window, pick the tab with
+the music, leave **Share with tab audio** on and press **Share with Audio**.
+Older versions call the switch **Also share tab audio**. The browser then jumps
+to the music tab, so click back to videoskillet.
+[The audio post](/blog/audio-reactive-glitches/) shows this in a video.
+
+For a music app such as Spotify on Windows, pick **Entire Screen** in the share
+window and turn on its switch for system audio. On a phone, pick **microphone**
+and play the music out loud. For a song you have as a file, pick **song file**.
+We have a few loops to try:
+[techno](https://myloveydove.com/videoskillet/blog/audio-track-techno.mp3),
+[breakbeat](https://myloveydove.com/videoskillet/blog/audio-track-breaks.mp3)
+and
+[sub drops](https://myloveydove.com/videoskillet/blog/audio-track-subdrops.mp3).
 
 Firefox and Safari share the picture without sound, so in those browsers you
 make the machine's output into a microphone and pick **microphone** under **♪
