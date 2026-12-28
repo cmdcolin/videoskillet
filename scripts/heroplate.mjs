@@ -13,7 +13,6 @@ import { PRESET, SET } from './herolook.mjs'
 //
 //   node scripts/heroplate.mjs        # public/hero-title.webp, -narrow.webp
 //   node scripts/heroplate.mjs --check
-//   node scripts/heroplate.mjs --plate   # public/hero-plate.png and no renders
 //   node scripts/heroplate.mjs --text='videoskillet<br>+ AI' --out=card.webp
 //                                      [--no-brand]
 //
@@ -248,23 +247,6 @@ for (const render of renders) {
   plates.set(render.out, png)
 }
 await chrome.close()
-
-// The wide card's plate ships too, because the home page links to the headline
-// running live on it (HERO_LOOK in site/components/Hero.astro).
-if (process.argv.includes('--plate')) {
-  const plate = join(scratch, 'wide.png')
-  writeFileSync(plate, plates.get('public/hero-title.webp'))
-  execFileSync('magick', [
-    plate,
-    '-strip',
-    '-define',
-    'png:compression-level=9',
-    'public/hero-plate.png',
-  ])
-  rmSync(scratch, { recursive: true, force: true })
-  console.log('wrote public/hero-plate.png')
-  process.exit(0)
-}
 
 // The plate reaches the app as an address rather than as a file pick, because
 // `?iurl=` is the only way in that a script can drive. `fetch` is what loads it

@@ -77,22 +77,14 @@
   padding: 2.25rem 1.25rem 2.75rem;
 }
 /* Centred under the headline, which is centred in its picture. */
-.heroSays,
-.heroNote {
+.heroSays {
+  color: var(--fg);
+  font-size: var(--read-lg);
   max-width: 44rem;
   margin: 0 auto;
   text-align: center;
   line-height: 1.5;
   text-wrap: balance;
-}
-.heroSays {
-  color: var(--fg);
-  font-size: var(--read-lg);
-}
-.heroNote {
-  margin-top: 1.5rem;
-  color: var(--fg3);
-  font-size: var(--read-sm);
 }
 
 /* The three tools: a button each, and what it opens under it. */
@@ -110,12 +102,22 @@
   text-align: center;
 }
 .tool .btn {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding-inline: 0.75rem;
+  white-space: nowrap;
+  background: rgb(8 8 10 / 55%);
+  border-color: rgb(255 255 255 / 38%);
 }
-.tool.app .btn {
-  background: var(--accent);
+.tool .btn:hover,
+.tool .btn:focus-visible {
   border-color: var(--accent);
-  color: var(--accent-ink);
+}
+.toolEmoji {
+  font-size: 1.5rem;
+  line-height: 1;
 }
 .toolSays {
   display: block;
@@ -125,7 +127,7 @@
 }
 
 /* A touch screen too small for the instrument's sidebar is a phone, and a
-   phone leads with the camera. The query uses the two sizes app.module.css
+   phone lists the camera first. The query uses the two sizes app.module.css
    restacks the instrument at, and adds touch so a narrow desktop window keeps
    the app first. The query is PHONE in src/ui/phone.ts. A phone showing the
    desktop site misses the query, and site/scripts/landingHead.js marks it with
@@ -135,32 +137,12 @@
   .tool.cam {
     order: -1;
   }
-  .tool.cam .btn {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--accent-ink);
-  }
-  .tool.app .btn {
-    background: var(--surface);
-    border-color: var(--border-faint);
-    color: var(--fg);
-  }
   .siteBar .btn.primary {
     display: none;
   }
 }
 .phone .tool.cam {
   order: -1;
-}
-.phone .tool.cam .btn {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-}
-.phone .tool.app .btn {
-  background: var(--surface);
-  border-color: var(--border-faint);
-  color: var(--fg);
 }
 .phone .siteBar .btn.primary {
   display: none;
@@ -486,11 +468,8 @@ code {
   color: var(--fg4);
 }
 
-/* The way from the home page's six presets to the rest. */
+/* The credits line under the gallery. */
 .galleryMore {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.5rem;
   margin: 1.1rem 0 0;
   font-size: var(--read);
 }

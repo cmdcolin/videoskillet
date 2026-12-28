@@ -39,32 +39,21 @@ test('the headline is the title card, and it says the headline', () => {
   expect(bytes('/hero-title-narrow.webp')).toBeGreaterThan(0)
 })
 
-test('the headline opens in the app on its own plate', () => {
-  const href = /<a href="(\/app\/\?iurl=[^"]+)"/.exec(landing)?.[1]
-  const query = new URL(
-    href!.replaceAll('&#38;', '&').replaceAll('&amp;', '&'),
-    'https://videoskillet.com',
-  ).searchParams
-  expect(bytes(query.get('iurl')!)).toBeGreaterThan(0)
-  expect(query.get('preset')).toBe('vhs')
-})
-
 test('each hero button names a tool and says what it is', () => {
   const tools = [
     ...landing.matchAll(
-      /<a class="btn" href="([^"]+)"[^>]*>\s*([^<]+?) →\s*<\/a>\s*<span class="toolSays"[^>]*>([^<]+)/g,
+      /<a class="btn" href="([^"]+)"[^>]*>\s*<span class="toolEmoji"[^>]*>[^<]+<\/span>\s*([^<]+?)\s*<\/a>\s*<span class="toolSays"[^>]*>([^<]+)/g,
     ),
   ].map(([, href, name, says]) => [href, name, says])
   expect(tools).toEqual([
-    ['/app/', 'Launch the emulator', 'Load a video, pick a preset'],
-    ['/lab/', 'Interactive demos', `${PAGES.length} effects, one at a time`],
-    ['/cam/', 'Use your camera', 'Live, on a phone or webcam'],
+    ['/app/', 'Glitch a video', 'Load your own, pick a preset'],
+    ['/lab/', 'Play with effects', `${PAGES.length} TV faults, one at a time`],
+    ['/cam/', 'Glitch your camera', 'Live, on a phone or webcam'],
   ])
 })
 
-test('the home page shows six presets and links the rest', () => {
-  expect(landing.match(/class="demo"/g)).toHaveLength(6)
-  expect(landing).toContain(`<a href="/gallery/">All ${gallery.length} in`)
+test('the home page and the gallery page both show every preset', () => {
+  expect(landing.match(/class="demo"/g)).toHaveLength(gallery.length)
   expect(page.match(/class="demo"/g)).toHaveLength(gallery.length)
 })
 

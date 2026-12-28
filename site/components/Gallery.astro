@@ -8,29 +8,11 @@
 //
 // A demo's posts are plain links under its card, so a reader can learn how the
 // mechanism on screen works. Its riffs are links to variations on its patch.
-//
-// `only` picks cards by name, in its own order. The home page shows six, and
-// /gallery/ shows them all.
 import { gallery } from '../../scripts/demos.mjs'
-
-interface Props {
-  only?: readonly string[]
-}
-
-const { only } = Astro.props
-const cards =
-  only === undefined
-    ? gallery
-    : only.map(name => {
-        const card = gallery.find(demo => demo.name === name)
-        if (card === undefined)
-          throw new Error(`no gallery card called ${name}`)
-        return card
-      })
 ---
 
 <ul class="grid">
-  {cards.map(demo => (
+  {gallery.map(demo => (
     <li>
       <a class="demo" href={demo.href} data-cam={demo.cam}>
         <span class="shot">

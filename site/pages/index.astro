@@ -6,8 +6,6 @@ import SignedInHint from 'skillet-shared/components/SignedInHint.astro'
 import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
 import WhySignInCard from '../components/WhySignInCard.astro'
 import Page from '../layouts/Page.astro'
-import { gallery } from '../../scripts/demos.mjs'
-import { PRESET, SET } from '../../scripts/herolook.mjs'
 import { PAGES } from '../../src/lab/singles.ts'
 import { SIGNED_IN_HINT } from '../../src/ui/cloud.ts'
 import { ORIGIN } from '../lib/site'
@@ -25,37 +23,28 @@ const SHARE_IMAGE = `${ORIGIN}og.jpg`
 const SHARE_IMAGE_W = 1200
 const SHARE_IMAGE_H = 630
 
-// The headline's own plate and settings, so the link opens it running live.
-const HEADLINE = `/app/?iurl=${encodeURIComponent('/hero-plate.png')}&srcb=none&preset=${PRESET}&set=${SET}`
-
 const TOOLS = [
   {
     kind: 'app',
     href: '/app/',
-    name: 'Launch the emulator',
-    says: 'Load a video, pick a preset',
+    emoji: '📼',
+    name: 'Glitch a video',
+    says: 'Load your own, pick a preset',
   },
   {
     kind: 'lab',
     href: '/lab/',
-    name: 'Interactive demos',
-    says: `${PAGES.length} effects, one at a time`,
+    emoji: '🧪',
+    name: 'Play with effects',
+    says: `${PAGES.length} TV faults, one at a time`,
   },
   {
     kind: 'cam',
     href: '/cam/',
-    name: 'Use your camera',
+    emoji: '📷',
+    name: 'Glitch your camera',
     says: 'Live, on a phone or webcam',
   },
-]
-
-const FEATURED = [
-  'Pearl',
-  'Zebrabell',
-  'Rainborb',
-  'Sandwich séance',
-  '1-800-s-video',
-  'Phaseyhaze',
 ]
 ---
 
@@ -92,22 +81,20 @@ const FEATURED = [
           and decoded again in compute shaders, in real time.
         </p>
         <!-- A desktop leads with the app and a phone with the camera.
-             landing.css orders them and fills the first one. -->
+             landing.css orders them. -->
         <ul class="tools">
           {TOOLS.map(tool => (
             <li class={`tool ${tool.kind}`}>
               <a class="btn" href={tool.href}>
-                {tool.name} →
+                <span class="toolEmoji" aria-hidden="true">
+                  {tool.emoji}
+                </span>
+                {tool.name}
               </a>
               <span class="toolSays">{tool.says}</span>
             </li>
           ))}
         </ul>
-        <p class="heroNote">
-          This headline is a frame from the engine: white type played off a worn
-          VHS tape, with camera and mixer feedback.{' '}
-          <a href={HEADLINE}>Open it in the emulator →</a>
-        </p>
 
         <p class="req gpuwarn">
           WebGPU is not available in this browser, so the app, the lab and the
@@ -125,9 +112,8 @@ const FEATURED = [
         <h2 class="head">Gallery</h2>
         <p class="sub">Open one to load its source and settings.</p>
         <div id="galleryHost">
-          <Gallery only={FEATURED} />
+          <Gallery />
           <p class="galleryMore">
-            <a href="/gallery/">All {gallery.length} in the gallery →</a>
             <a href="/credits/">Footage and photo credits</a>
           </p>
         </div>
