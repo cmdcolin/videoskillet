@@ -63,14 +63,6 @@ sync pulses, so the picture only washed out.
 
 After we rebuilt it, the picture tears and the colour comes in bands.
 
-<div class="video-frame" style="--video-aspect: 754 / 480">
-<video
-  aria-label="Three seconds of the 1984 catalogue cover through the scrambled channel. The torn shape of the model holds still while her face, arms and legs cycle through green, violet, magenta and yellow, and bands of colour drop out and come back across the frame."
-  autoplay muted loop playsinline
-  poster="/blog/scramble-chroma-chaos-poster.webp"
-  src="https://myloveydove.com/videoskillet/blog/scramble-chroma-chaos.mp4"></video>
-</div>
-
 ### How the TV loses its place
 
 A scrambler works on the sync pulses, the short dips at the start of every line
@@ -109,8 +101,8 @@ We simulated the gate that General Instrument and Jerrold built into cable
 equipment that sends the channels down the cable. It turned the broadcast signal
 down 6 dB (to half its strength) in the gap between lines. That gap shows up as
 a grey bar, and the TV turns up the colour to make up for the weak burst until
-it floods. The scrambled channel links and clips above use the settings from
-before we added the gate, and you can open
+it floods. The scrambled channel link and the pictures above use the settings
+from before we added the gate, and you can open
 [the preset with the gate](/app/#preset=scrambledChannel&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg).
 
 <figure style="margin: 1.5rem 0;">
@@ -129,18 +121,12 @@ second). We loosened the horizontal hold, the knob that stops the picture
 sliding sideways, and slowed the vertical oscillator, which starts each frame,
 to 58 Hz, so the picture wraps around the edge.
 
-![The 1984 catalogue cover with bands of the picture slid sideways and wrapped round the edge. The grid of swimsuit photos is torn into wavy columns, and the colour is flooded pink, green and violet.](/blog/scramble-turbo-sync-loss.webp)
-
 ### The box on a weak signal
 
 Subscribers rented a descrambler box to watch these channels, and we made it
 miss its timing pulses on a weak signal, so some lines reach the TV still
-scrambled! Try
+scrambled. Try
 [Foghorn](/app/#set=scramble:1,scrambleMode:3,decoderDb:10,rfSnow:0.14,hHold:0.08,syncSlicer:2,agc:1,chromaGain:1.5,crtSat:1.4,noiseIre:2,hDetuneHz:4,hvSagUs:14,hvRing:0.2,afpcLagLines:40,humMod:0.3,scDetuneKHz:0.06,burstLock:0.3,accLagLines:30,matrixClip:1,ghostGain:0.1,ghostDelayUs:1.2&mod=rfSnow:lorenz:0.15:0.12,hDetuneHz:lorenz:0.25:0.0015,hvSagUs:lorenz:0.15:0.05&iurl=https://upload.wikimedia.org/wikipedia/commons/4/40/Pink_sunglasses_on_swimsuit_model_%286080359110%29.jpg).
-
-<figure>
-<a href="/app/#set=scramble:1,scrambleMode:3,decoderDb:10,rfSnow:0.14,hHold:0.08,syncSlicer:2,agc:1,chromaGain:1.5,crtSat:1.4,noiseIre:2,hDetuneHz:4,hvSagUs:14,hvRing:0.2,afpcLagLines:40,humMod:0.3,scDetuneKHz:0.06,burstLock:0.3,accLagLines:30,matrixClip:1,ghostGain:0.1,ghostDelayUs:1.2&mod=rfSnow:lorenz:0.15:0.12,hDetuneHz:lorenz:0.25:0.0015,hvSagUs:lorenz:0.15:0.05&iurl=https://upload.wikimedia.org/wikipedia/commons/4/40/Pink_sunglasses_on_swimsuit_model_%286080359110%29.jpg"><video style="aspect-ratio: 754 / 480; object-fit: cover; margin: 0; width: 100%;" autoplay muted loop playsinline aria-label="A smiling woman in sunglasses, her face sweeping through magenta, blue and green, cut by grey streaks, with the right edge of the picture tearing and bending." poster="/blog/descrambler-foghorn-poster.webp" src="https://myloveydove.com/videoskillet/blog/descrambler-foghorn.mp4"></video></a>
-</figure>
 
 The box took its timing from pulses that the cable company sent on the
 [sound carrier](https://en.wikipedia.org/wiki/NTSC), the separate radio signal
@@ -152,19 +138,10 @@ picture tears, the gap comes on screen as a black band, and each missed line
 crosses that band in light grey and roughens the torn edge. **weak signal
 (snow)** sets how weak the signal is.
 
-<figure>
-<div class="video-frame" style="--video-aspect: 752 / 480">
-<video autoplay muted loop playsinline aria-label="The right half of the sunglasses picture, twice, side by side. On the left the black band at the torn edge is solid and its edge is smooth. On the right the same band is combed with light grey lines and its edge is ragged." poster="/blog/descrambler-missed-pulses-poster.webp" src="https://myloveydove.com/videoskillet/blog/descrambler-missed-pulses.mp4"></video>
-</div>
-<figcaption>The right half of the same Foghorn take, twice. On the left we made the box hear every pulse. On the right it misses them as it does in Foghorn, and the lines it misses comb through the black band.</figcaption>
-</figure>
-
-For Foghorn we drove the snow with a slow chaotic oscillator, so the streaks
-come and go at irregular intervals, added the drifting line oscillator from
-turbo sync loss and mains hum to bend the black band, and left the colour
-unlocked so the hues sweep through the rainbow. Radio-Electronics explained the
-trick to readers building their own decoders: "the sync signal is amplitude
-modulated onto the sound carrier"
+For Foghorn we made the snow come and go at irregular intervals and left the
+colour unlocked, so the hues sweep through the rainbow. Radio-Electronics
+explained the trick to readers building their own decoders: "the sync signal is
+amplitude modulated onto the sound carrier"
 ([February 1987, page 44](https://www.worldradiohistory.com/Archive-Radio-Electronics/80s/1987/Radio-Electronics-1987-02.pdf)),
 and three years earlier described the same "streaking horizontal lines" from a
 home-built box that triggered at the wrong moments
@@ -189,20 +166,19 @@ to watch it tear the catalogue cover live.
   src="https://myloveydove.com/videoskillet/blog/scramble-videocipher.mp4"></video>
 </div>
 
-### Flipped polarity
-
-You can flip it back to a positive! We turned **hard polarity (flips sync)** in
-**Cable / Wiring** up to 1, so the TV locks to the scrambler's speckled ribbon
-and keeps it at the left edge. Open
-[the flipped version](/app/#preset=videoCipher&set=polarityFlip:1,humMod:0.3&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
+You can also flip it back to a positive. We turned **hard polarity (flips
+sync)** in **Cable / Wiring** up to 1, so the TV locks to the scrambler's
+speckled ribbon and keeps it at the left edge. We also turned **horizontal
+hold** down to 0.03, so the picture bends only a little. Open
+[the flipped version](/app/#preset=videoCipher&set=polarityFlip:1,humMod:0.3,hHold:0.03&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
 to try it.
 
 <div class="video-frame" style="--video-aspect: 754 / 480">
 <video
-  aria-label="Five seconds of the 1984 catalogue cover through VideoCipher II with the polarity flipped, as a positive picture with the scrambler's speckled ribbon at the left edge."
+  aria-label="Five seconds of the 1984 catalogue cover through VideoCipher II with the polarity flipped. The picture is a positive that sways gently, the small swimsuit photos are easy to make out, the colours drift through the rainbow, and the scrambler's speckled ribbon stays at the left edge."
   autoplay muted loop playsinline
-  poster="/blog/scramble-videocipher-flipped-poster.webp"
-  src="https://myloveydove.com/videoskillet/blog/scramble-videocipher-flipped.mp4"></video>
+  poster="/blog/scramble-videocipher-steady-poster.webp"
+  src="https://myloveydove.com/videoskillet/blog/scramble-videocipher-steady.mp4"></video>
 </div>
 
 ## Oak Sigma
@@ -228,12 +204,11 @@ and the inversion level ourselves.
 _Photos from Wikimedia Commons under CC BY-SA 3.0, and the stills here are under
 the same licence: LIZ fashion's
 [1984 catalogue cover](https://commons.wikimedia.org/wiki/File:%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-(the hero, turbo sync loss, VideoCipher II and Oak Sigma), and
+(the hero, VideoCipher II and Oak Sigma), and
 [Tami Ben Ami in Gottex](<https://commons.wikimedia.org/wiki/File:Flickr_-_Government_Press_Office_(GPO)_-_Tami_Ben_Ami_in_a_Gottex_Bathing_Suit.jpg>)
 by Yaakov Saar for the Israeli Government Press Office, 1980. Foghorn plays
 [Pink sunglasses on swimsuit model](<https://commons.wikimedia.org/wiki/File:Pink_sunglasses_on_swimsuit_model_(6080359110).jpg>)
-by Michael Dorausch, under CC BY-SA 2.0, and the clips of it here are under the
-same licence. The photo of the ON TV box is
+by Michael Dorausch, under CC BY-SA 2.0. The photo of the ON TV box is
 [ONTV Box - front](https://commons.wikimedia.org/wiki/File:ONTV_Box_-_front.jpg)
 by OddityArchive, under CC BY-SA 4.0. The magazine pages come from the World
 Radio History archive._
