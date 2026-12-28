@@ -28,7 +28,9 @@ off a different stretch of tape.
 
 To pull a face of your own apart,
 [open Pearl in the app](/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg),
-choose your picture under **A** and drag **uneven strips** and **tape pull**.
+choose your picture under **A** and drag **uneven strips** and **tape pull**. Or
+play a track in [the lab](/lab/#story=pulledtape&slip=kick) and the strips jump
+on every kick!
 
 ## Eaten tape
 
