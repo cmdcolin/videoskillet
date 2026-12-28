@@ -41,8 +41,9 @@ Click a box on the **signal path** map and its controls open underneath. The
 
 ## Making it move
 
-Open the **⋮** menu on a slider to make that control move by itself or follow
-the sound. [A MIDI controller](MIDI.md) can turn the controls too.
+Open the **⋮** menu on a slider and pick **add modulation** to make that control
+move by itself or follow the sound. [A MIDI controller](MIDI.md) can turn the
+controls too.
 
 Pick a sound under **♪ sound**, or drop a song on the picture. The app reads a
 song file ahead and hits the picture on every kick. With a microphone or a

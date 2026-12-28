@@ -9,17 +9,15 @@ MIDI, which means Chrome or Edge.
 Open the ☰ menu and press **midi**, click **connect a controller**, and allow
 the browser prompt. The app reconnects on later visits.
 
-A **midi** button then stays at the top of the panel. It lights green once
-connected, and shows **3 waiting** in amber when knobs are waiting to pick up
-their control's value (see [Soft takeover](#soft-takeover)). **n/a** means no
-Web MIDI in this browser, and **refused** means the browser denied access.
+A **midi** button then stays at the top of the panel. **n/a** on it means this
+browser has no Web MIDI, and **refused** means the browser denied access.
 
 ## Binding one knob
 
-Open a slider's **⋮** menu, click **⚟** and wiggle the knob. The button then
-reads **CC7**; click it again to move the control to another knob, or `Esc` to
-cancel. The MIDI setup has the same button for every control, and **×** there
-unbinds.
+Once a controller is connected, open a slider's **⋮** menu, pick **assign a MIDI
+control** and turn the knob. `Esc` cancels, and the same menu item moves the
+control to another knob. The MIDI setup can bind any control too, and **×**
+there unbinds.
 
 A CC drives one control at a time. Binding a knob that was already driving
 something moves it to the new control.
@@ -62,7 +60,8 @@ no confirmation. Pads are left alone, and **clear all bindings** takes both.
 
 A knob that does nothing when you turn it has not caught its control yet. Sweep
 it **through** the control's current value and it takes over. An **amber mark**
-on the track shows where the knob is waiting.
+on the slider shows where the knob is waiting, and the **midi** button counts
+how many are.
 
 Knobs lose their catch whenever a value is set from elsewhere: loading a preset,
 undoing, randomizing.

@@ -1400,6 +1400,9 @@ until both repos have landed it.
   workflow on the commit, which for a release includes `release.yml`.
 - `scripts/wait-for-ci.mjs` does the waiting, and is shared with bender.
   `CI_WAIT_MINUTES` bounds it (default 45).
+- `release.yml` builds the command line binaries with
+  `scripts/render/compile.mjs`. `pnpm render:compile` builds one for the machine
+  it runs on, and `--all --out=dist-bin` cross-compiles every platform.
 - `release.yml` leaves the GitHub release as a draft; publish it from the
   Releases page.
 

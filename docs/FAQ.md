@@ -1,66 +1,15 @@
 # FAQ
 
-## How does it actually work?
-
-The whole program is one array of numbers and a chain of small GPU programs that
-rewrite it.
-
-### The array
-
-A frame of NTSC is 525 lines of 910 samples: 477,750 floats, one voltage each.
-It is allocated once in GPU memory and never comes back to the CPU. Sample `s`
-of line `row` is at index `row * 910 + s`.
-
-### A compute shader is the body of a for loop
-
-Shifting every line sideways means one interpolation per sample: 478k iterations
-of a `for` loop on the CPU, a dozen stages deep, 60 times a second, which is
-hopeless on one thread. A GPU runs that loop body for every `n` at once, so you
-write the body and it supplies the `n`. That is `timebase.wgsl`, trimmed:
-
-```wgsl
-@compute @workgroup_size(64, 1, 1)
-fn main(@builtin(global_invocation_id) gid: vec3u) {
-  let s = gid.x;      // sample across the line
-  let row = gid.y;    // which line
-  if (s >= SPL || row >= NLINES) { return; }
-
-  let n = row * SPL + s;
-  let pos = f32(n) + lineParams[row].x;
-  dst[n] = catmull(src, pos);
-}
-```
-
-Thousands of copies run at once in no particular order, safe because each one
-writes a single `dst[n]`. Threads launch in fixed blocks of 64, so 15 blocks
-cover a line's 910 samples with 50 to spare, and the `if (s >= SPL) { return; }`
-in every shader drops those 50.
-
-### The chain
-
-A dozen compute passes in a row, each reading the array and writing it back:
-encode the picture into the waveform, damage it, decode it back. The shaders
-stay resident, so moving a slider writes a number the next frame reads and
-nothing recompiles.
-
-[The architecture](ARCHITECTURE.md) has the pass order and buffer layouts.
-
 ## What does it need to run?
 
-The signal path runs in WebGPU compute shaders with no fallback renderer, so a
-browser without WebGPU gets the "this browser cannot run it" screen.
+A browser with WebGPU:
 
-- **Desktop** — Chrome, Edge, or Firefox with WebGPU enabled, on any OS with
-  working hardware acceleration. On Linux, use Firefox Nightly, or Chrome with
-  WebGPU enabled.
-- **Android** — Chrome 121 and up on Android 12 and up, where WebGPU is on by
-  default.
-- **iPhone and iPad** — iOS/iPadOS 18.2 and up, where Safari shipped WebGPU on
-  by default. A home-screen install runs on the same WebKit engine, so it gets
-  WebGPU on the same versions Safari does.
+- **Desktop**: Chrome or Edge with hardware acceleration on, or Firefox with
+  WebGPU enabled. On Linux, use Firefox Nightly, or Chrome with WebGPU enabled.
+- **Android**: Chrome 121 and up on Android 12 and up.
+- **iPhone and iPad**: iOS or iPadOS 18.2 and up.
 
-A phone GPU has much less headroom. The most expensive effects (feedback, the
-wide comb) run, at a lower resolution and frame rate than a laptop holds.
+A phone runs every effect, at a lower resolution and frame rate than a laptop.
 
 ## How do I drive it with sound from YouTube or another tab?
 
@@ -191,3 +140,28 @@ run from the source for now.
 
 [The comparison](COMPARISON.md) covers ntsc-rs, Yurenaki, Raster Weaver, BENDR,
 vhs-phys and vhs-decode.
+
+## How does it actually work?
+
+The program is one array of voltages and a chain of small GPU programs that
+rewrite it. A frame of NTSC is 525 lines of 910 samples, and sample `s` of line
+`row` is at index `row * 910 + s`. A dozen passes encode the picture into that
+array, damage it and decode it back, 60 times a second.
+
+Each pass is the body of a `for` loop, which the GPU runs for every sample at
+once. This one shifts every line sideways, trimmed from `timebase.wgsl`:
+
+```wgsl
+@compute @workgroup_size(64, 1, 1)
+fn main(@builtin(global_invocation_id) gid: vec3u) {
+  let s = gid.x;      // sample across the line
+  let row = gid.y;    // which line
+  if (s >= SPL || row >= NLINES) { return; }
+
+  let n = row * SPL + s;
+  let pos = f32(n) + lineParams[row].x;
+  dst[n] = catmull(src, pos);
+}
+```
+
+[The architecture](ARCHITECTURE.md) has the pass order and buffer layouts.

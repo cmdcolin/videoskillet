@@ -1,24 +1,19 @@
-# Agentic AI usage
+# AI agents
 
-An AI agent can play videoskillet. Claude Code, or any agent that can reach a
-browser, can open the app, set controls, read the board back and hand you the
-link to what it built. You describe a look in words and the agent turns the
-knobs.
+Describe a picture in words, and an AI agent can build it in videoskillet and
+hand you the link. This works with Claude Code, or any agent that can reach a
+browser.
 
 <video
   controls muted loop playsinline
   poster="img/agent-build-poster.jpg"
   src="https://myloveydove.com/videoskillet/agent-build.mp4"></video>
 
-The video shows the app's picture on the left and Claude Sonnet in Claude Code
-on the right. The prompt is the one the **agent** button copies, followed by a
-request to rebuild the Purplady gallery look from its plain photo one stage at a
-time. The model reads the look's settings, puts the plain photo back, and
-applies the stages in signal order, taking a screenshot after each one and
-saying what changed: tape grain, timebase wobble, the decoder's violet, then the
-chroma feedback loop. The waits between stages are cut out.
+In the video, Claude Sonnet rebuilds the Purplady gallery look from its plain
+photo, one stage at a time, and takes a screenshot after each. The waits between
+stages are cut out.
 
-## Automate a running instance with Claude Code
+## Starting with Claude Code
 
 Open [videoskillet.com/app/](https://videoskillet.com/app/) in Chrome, then
 start Claude Code with its Chrome integration:
@@ -27,8 +22,7 @@ start Claude Code with its Chrome integration:
 claude --chrome
 ```
 
-Claude Code now works in your browser, including the tab the app is already
-running in. Ask for a look in plain words:
+Ask for a look in plain words:
 
 ```
 In the videoskillet tab, put the color bars through a VHS deck with a bad head
@@ -36,163 +30,70 @@ switch, then slowly detune the subcarrier until the hue rolls. Give me the link
 when it looks right.
 ```
 
-The app's **agent** button, in the sidebar's masthead, copies a prompt that
-starts the agent from the look on screen.
+The app's **agent** button copies a prompt that starts the agent from the
+picture on screen.
 
-The agent has four ways to drive the tab. The desktop app's MCP tools carry the
-board's verbs under the same names, such as `videoskillet_find` and
-`videoskillet_measure`.
+## Driving the page
 
-- **The board.** `window.vfBoard` finds, sets, routes, checks and undoes.
-  `help()` describes every verb, so an agent can start there:
+`window.vfBoard` plays the app, and `vfBoard.help()` describes every verb to the
+agent:
 
-  ```js
-  vfBoard.help()
-  vfBoard.find('tape tear')
-  vfBoard.set({ noiseIre: 3, colorUnderMix: 1, tbStickNs: 1500 })
-  vfBoard.route({ tbStickNs: { source: 'hit', depth: 0.5 } })
-  vfBoard.sound('video')
-  await vfBoard.measure(5)
-  vfBoard.undo()
-  ```
-
-  Every verb that changes the board returns `problems`, a sentence for each
-  thing that did not land, with the nearest valid choice:
-
-  ```
-  No control "trackingError". Nearest: trackAmt, srcNoiseLine, cfbClockPct.
-  fbZoom does nothing until mix above 0 (fbMix: 0.5).
-  No source "kick". For that, use "hit". Sources are sine, triangle, …
-  ```
-
-  `state()` returns the preset, the sources, every control off stock, every
-  routing running, the sound and the link as JSON. `measure(seconds)` says
-  whether the picture is black, grey, still or moving, and how many of the kicks
-  moved it. It judges a beat only above 20 frames a second, and it cannot tell a
-  good picture from a bad one, so an agent still looks at a frame.
-
-  `apply(link)` lands a whole board in one step that `ctrl+z` undoes:
-
-  ```js
-  vfBoard.apply('#preset=vhs&set=noiseIre:9&mod=')
-  ```
-
-  It takes a link, a bare query or a whole board text. Every control the link
-  does not name goes back to stock, and a link with no `mod=` stops all motion.
-
-  `arrive(link, how)` lands the same board with a transition, and resolves once
-  it is up:
-
-  ```js
-  await vfBoard.arrive('#preset=wornTape', 'morph', 4)
-  await vfBoard.arrive('#preset=vhs&vurl=https://…', 'roll')
-  ```
-
-  A morph slides the controls over the seconds given, 1 by default. `tracking`,
-  `roll`, `collapse`, `shuttle` and `dub` are faults: the picture breaks, the
-  board changes while it is broken, and it heals into the new one. A clip in the
-  link gets up to ten seconds to load before the picture heals. For a sequence
-  saved as a video, use [a scenes file](CLI.md#scenes).
-
-  `demos()` lists the gallery's boards with a link each.
-
-- **The lab.** On a lab page, `window.vfLab` has the same `find`, `state`,
-  `set`, `route`, `measure` and `undo`, and each returns a promise. It also
-  opens the experiments and plays songs. `/lab/` itself is a wall of pictures
-  with no TV on it, so open an experiment there before calling the other verbs:
-
-  ```js
-  vfLab.help()
-  vfLab.stories()
-  vfLab.apply('#story=pinmatrix')
-  vfLab.pins.patch('tearing')
-  await vfLab.measure(5)
-  await vfLab.route({ hvSagUs: { source: 'hit', depth: 0.3 } })
-  ```
-
-  `vfLab.play(url)` works out a song's score from its sound, plays the picture
-  from it and resolves to it, so a script can plan the picture from the song's
-  bars. `help()` covers the rest: the drum pattern, the synth and pedals
-  borrowed from [bender](https://cmdcolin.github.io/bender/), and the pin
-  matrix.
-
-- **The engine.** `window.vf` is the engine under both.
-  `vf.applyControls({...})` and `vf.getControls()` write and read controls
-  directly, and those writes are not a step that `ctrl+z` takes back on its own.
-  In the app, a routing written with `vf.setModSlots` lasts until the next
-  change to the bay, so use `vfBoard.route`.
-
-- **The command palette.** `ctrl+k` (`⌘k`) opens a text box that takes a
-  control's name and a value in one line, such as `head switch 9` or `noise 12`,
-  and a preset or action by name, such as `vhs` or `still`. Each row shows
-  `current → target` before Enter commits it.
-
-### Scripted runs
-
-A coding agent with a shell can also launch its own browser with Playwright or
-Puppeteer and call `window.vfBoard` the same way. Use this for batch work, such
-as rendering a still for each of twenty looks:
-
-```
-node scripts/shot.mjs 'http://localhost:5199/app/#preset=vhs&set=headSwitchShiftUs:9' out.png 6000
+```js
+vfBoard.help()
+vfBoard.find('tape tear')
+vfBoard.set({ noiseIre: 3, colorUnderMix: 1, tbStickNs: 1500 })
+vfBoard.route({ tbStickNs: { source: 'hit', depth: 0.5 } })
+await vfBoard.measure(5)
+vfBoard.undo()
 ```
 
-The link the page opens on sets the sources: `#src=webcam&vurlb=<url>` puts the
-camera on A and a video file on B. On Linux, drive Firefox Nightly from a
-harness; `scripts/shot.mjs` launches it with the right prefs.
+A verb that changes the board returns `problems`, which has a sentence for each
+thing it could not do and the nearest valid choice:
 
-## Reading the board back
+```
+No control "trackingError". Nearest: trackAmt, srcNoiseLine, cfbClockPct.
+fbZoom does nothing until mix above 0 (fbMix: 0.5).
+```
 
-The picture is a `<canvas>`, so a screenshot shows what a fault looks like and
-never what a control is set to. Read state as text:
+On a lab page, `window.vfLab` has the same verbs and a `help()` of its own. Its
+verbs return promises. `/lab/` itself has no TV on it, so open an experiment
+first with `vfLab.apply('#story=pinmatrix')`.
 
-- `vfBoard.state()` returns the board as JSON, and `vfBoard.read()` as the text
-  the sidebar shows. In the lab, `vfLab.state()` does the same.
-- `window.vf.getControls()` returns every control's value.
-- The **board as text** section of the sidebar lists the look, both sources,
-  every control off stock with its key, reading and stock value, every
-  modulation routing, and the link. A link or a board pasted into the box under
-  it is applied when **apply** is pressed.
-- Every palette row is a button whose text contains the control's name, reading,
-  kind and group.
-- The address bar holds the link to the current look.
+`window.vf` is the engine under both. Its writes skip the undo history, and its
+methods can change between releases.
 
-## Driving it by link
+An agent with a shell can also launch a browser with Playwright or Puppeteer and
+call the same verbs, which suits batch work such as a still for each of twenty
+looks.
 
-An agent that can only navigate can still set every control through
-[the link](GETTING-STARTED.md#sharing-a-board). `#set=key:value,…` sets controls
-by key, `#preset=` applies a preset, and `#mod=` sets modulation routings.
-[`llms.txt`](https://videoskillet.com/llms.txt) is the reference, with an
-example for every parameter, and
-[`llms-full.txt`](https://videoskillet.com/llms-full.txt) lists every control
-key, its range and the fault it models. Both are generated from
-`src/ui/controls.ts`.
+## Driving by link
+
+An agent that can only open pages can still set every control through the
+address. [`llms.txt`](https://videoskillet.com/llms.txt) has an example of every
+parameter, and [`llms-full.txt`](https://videoskillet.com/llms-full.txt) lists
+every control with its key, its range and what it breaks.
+
+An agent that can type but not run scripts can press `ctrl+k` and enter a
+control's name and a value, such as `head switch 9`. The **board as text**
+section of the sidebar lists everything that is set.
 
 ## Things that trip agents up
 
-- **A backgrounded or minimized tab draws about one frame a second.** It still
-  reports `visible`, so a screenshot of it is seconds stale. Keep the tab in
-  front, or step frames with `window.vf.step()`.
+- **A tab in the background draws about one frame a second**, so a screenshot of
+  it is seconds old. Keep the tab in front.
+- **A screenshot does not show what a control is set to.** Read
+  `vfBoard.state()`.
+- **`measure()` cannot tell a good picture from a bad one.** Look at a frame
+  before calling it done.
 - **A link opened in the address bar drops what it does not recognize** and
-  reports no error. Apply it with `vfBoard.apply`, which lists what it dropped
-  under `problems`.
+  reports no error. `vfBoard.apply(link)` lists what it dropped.
 - **A clip that is missing or unreadable leaves the last picture up.**
   `vfBoard.state().problems` names it.
-- **A feedback look opens black without `#snow`.** The loop needs something to
-  amplify, and `#snow` seeds it with a burst of noise.
-- **A hash-only change does not reload the page.** The app notices and reloads
-  itself after a moment, so wait before sampling.
-- **`window.vf` is the concrete `Engine`**, and its methods can change between
-  releases. `src/core/gpu/engineapi.ts` at the deployed commit lists them, and
-  the tooltip on the app's name shows that commit.
+- **A feedback look opens black without `#snow`** in its link, because the loop
+  needs something to amplify.
+- **Changing only the part of the address after `#`** reloads the app after a
+  moment, so wait before taking a screenshot.
 - **On Linux, Chrome logs texture-allocation errors.** They come from the
-  ANGLE/Vulkan driver and do not mean the app is broken.
+  graphics driver, and the app is working.
 
-## Changing the code
-
-Agents wrote most of this codebase. An agent working on it starts at
-[`CLAUDE.md`](../CLAUDE.md), which points at
-[`ARCHITECTURE.md`](ARCHITECTURE.md), the [ADRs](adr/) and
-[`DEVELOPMENT.md`](DEVELOPMENT.md). A control added to `src/ui/controls.ts`
-works with every method above with no extra code: the palette indexes it,
-`#set=` takes its key, and `pnpm docgen` writes it into `llms-full.txt`.
+An agent that is changing the code starts at [`CLAUDE.md`](../CLAUDE.md).

@@ -1,4 +1,4 @@
-# Where videoskillet sits
+# Comparison with other tools
 
 Several projects make video look like it went through composite, tape and a CRT.
 They differ in what they operate on. videoskillet simulates one signal, live, so
@@ -119,10 +119,6 @@ every fault acts on the same waveform.
   says why. [A scenes file](CLI.md#scenes) renders a sequence of clips.
 - **The raster is fixed** at 910×525 samples, 754×480 active; a 4K source is
   sampled down to NTSC resolution.
-- **Offline renders of a clip-based take are identical.** A camera, screen share
-  or mic is live capture, so a take that uses one does not repeat.
-- **It needs a WebGPU browser.** [The FAQ](FAQ.md#what-does-it-need-to-run)
-  lists them.
 - **The model is progressive.** It runs 525/60 frames; real NTSC sends 60 fields
   a second. This is the largest remaining authenticity gap
   ([the architecture](ARCHITECTURE.md)).

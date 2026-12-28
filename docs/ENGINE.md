@@ -35,15 +35,12 @@ instead.
 
 ## Starting an engine
 
-`superviseEngine` is in the package from the release after 2.25.17. On 2.25.17,
-start the engine with `await Engine.create(canvas)`, as the lab's examples do.
+Start the engine through `superviseEngine`, which replaces it when the browser
+loses the GPU, as after a driver reset or a sleep. `Engine.create(canvas)`
+starts one with no replacement, as the lab's examples do.
 
-Start the engine through `superviseEngine` rather than `Engine.create`. A GPU
-device can be lost to a driver reset or a sleep, and a discrete card can stop
-completing work under a hidden tab. The supervisor replaces the engine on a
-fresh device each time that happens. When you stop it, the supervisor hands the
-device on to the next engine and never destroys it, because destroying a device
-that has presented stops some browsers painting the tab at all
+Leave the GPU device alone when you stop. Destroying one that has drawn to the
+page stops some browsers painting the tab at all
 ([ADR 0004](adr/0004-never-destroy-a-presenting-device.md)).
 
 ```ts
@@ -55,12 +52,9 @@ const stop = superviseEngine(canvas, {
 })
 ```
 
-`adopt` runs for the first engine and for every replacement, with the engine
-being replaced as its second argument. When you leave it out, the supervisor
-calls `carryOver`, which gives the replacement the controls, caption and
-switches of the engine it replaces. Set your picture source and any modulation
-again in `adopt`, because `carryOver` copies only the state it can read back
-from the engine.
+`adopt` runs for the first engine and for every replacement, so set your picture
+source and modulation there. Without it, a replacement takes over only the
+controls, caption and switches.
 
 ## Controls and sources
 
@@ -72,13 +66,10 @@ from the engine.
   bay does.
 - `setCaption(text)` sets the text that the caption decoder and the character
   generator draw.
-- `sendCaption(text)` queues live captions on line 21 alone. Each call's text
-  goes out once behind the text still being sent, as a roll-up caption, and the
-  character generator keeps the text `setCaption` gave it. Turn the decoder on
-  with the `cc` control.
-- `setTvDisplay({ corner, line })` sets the set's own green channel number and
-  status line, drawn on the set's raster after decoding. Each `█` in the line
-  draws a solid block, as a volume bar does, and empty strings clear both.
+- `sendCaption(text)` adds live captions to line 21. Turn the decoder on with
+  the `cc` control.
+- `setTvDisplay({ corner, line })` draws the set's own green channel number and
+  status line. A `█` in the line draws a solid block, as a volume bar does.
 - `preview(controls)` shows other controls until you call `preview(null)`.
 
 The package holds the signal path and leaves out the app's presets and slider

@@ -1,10 +1,7 @@
 # The command line
 
-`videoskillet` is the app's engine with no browser around it, and it does two
-things.
-
-**It renders a file.** The command puts a look over a clip or a still on disk
-and writes ProRes 4444 that an editor can open.
+`videoskillet` renders a look over a clip or a still, with no browser open, and
+writes ProRes 4444 that an editor can open:
 
 ```
 videoskillet in.mp4 out.mov --look='<a link copied from the app>'
@@ -12,31 +9,22 @@ videoskillet photo.jpg out.mov --preset=wornTape --seconds=8
 videoskillet out.mov --look='<a link that names its own source>'
 ```
 
-**It hosts the app.** `videoskillet serve` serves the app at a local address,
-with one source the hosted copy at videoskillet.com cannot offer: the video-URL
-option, which fetches a clip with yt-dlp. See
-[Serving the app](#serving-the-app).
-
-Each release packages both in a single executable, so neither needs a checkout
-or a toolchain. From a clone the same program is `pnpm render`, which takes the
-same arguments. Substitute it for `videoskillet` in the examples on this page.
+`videoskillet serve` hosts the app on your machine, where it can also play
+YouTube and other sites through yt-dlp. See [Serving the app](#serving-the-app).
 
 ## Installing
 
-Take the binary, or run it from a clone. A render needs ffmpeg on PATH to decode
-and encode, ffprobe to read the input's length, and a GPU that Deno can reach,
-since the shaders execute on Deno's own WebGPU.
-
-`serve` needs none of that. It needs [yt-dlp](https://github.com/yt-dlp/yt-dlp)
-on PATH for the video-URL source, and nothing at all for the rest of the app.
+A render needs ffmpeg and ffprobe on PATH, and a GPU. `serve` needs neither, and
+uses [yt-dlp](https://github.com/yt-dlp/yt-dlp) for video sites when it is on
+PATH.
 
 <!-- tabs: How to install -->
 
 ### The binary
 
-The [releases page](https://github.com/cmdcolin/videoskillet/releases) has one
-executable per platform, each holding the renderer, the engine and a Deno
-runtime:
+Download the archive for your platform from the
+[releases page](https://github.com/cmdcolin/videoskillet/releases) and unpack
+it:
 
 ```
 tar xzf videoskillet-x86_64-unknown-linux-gnu.tar.gz
@@ -44,10 +32,8 @@ mv videoskillet-x86_64-unknown-linux-gnu videoskillet
 ./videoskillet in.mp4 out.mov --preset=vhs
 ```
 
-Linux and macOS are built for x86_64 and aarch64 and ship as `.tar.gz`; Windows
-is x86_64 and ships as a `.zip` holding a `.exe`. `SHA256SUMS` beside them
-covers every archive. A download is around 30 MB and unpacks to about 100 MB,
-most of it the runtime.
+There are builds for Linux, macOS and Windows. Each one unpacks to about 100 MB
+and needs nothing else installed to run `serve`.
 
 ### From a clone
 
@@ -58,20 +44,8 @@ pnpm install
 pnpm render in.mp4 out.mov --preset=vhs
 ```
 
-Node and pnpm build the engine bundle and [Deno](https://deno.com/) runs it.
-`pnpm render` rebuilds the bundle on every run, so the first one takes a few
-seconds longer.
-
-A binary contains the engine it was built with, so render from a clone to test
-an edit you are making.
-
-#### Building a binary
-
-`pnpm render:compile` writes `bin/videoskillet` for the machine it runs on.
-`deno compile` cross-compiles, so
-`node scripts/render/compile.mjs --all --out=dist-bin` builds every platform
-from any one of them. `.github/workflows/release.yml` calls the same script on a
-version tag, which is where the release archives come from.
+This needs Node, pnpm and [Deno](https://deno.com/). `pnpm render` takes the
+same arguments as `videoskillet` in the examples on this page.
 
 <!-- /tabs -->
 
@@ -138,6 +112,10 @@ the deck's luma bandwidth.
 
 ## Render options
 
+The last argument is the output path: `.mov` for ProRes, `.mp4` for the H.264
+codecs. A render is as long as its input, and a still, a pattern or the synth
+renders ten seconds.
+
 | Flag               | Meaning                                             |
 | ------------------ | --------------------------------------------------- |
 | `--look=<url>`     | a whole address bar copied from the app             |
@@ -157,18 +135,13 @@ the deck's luma bandwidth.
 | `--scenes=<path>`  | a JSON list of scenes, rendered as one take         |
 | `--quiet`          | no progress line                                    |
 
-`--look` reads the link with the parser the app uses, so one link sets the
-board, the modulation bay, the source mode, the caption and the seed. A still or
-clip the link names by URL (`iurl`, `vurl`, `iurlb`, `vurlb`) is fetched when no
-file is given for that deck, and the render says which URL each deck took. A
-`yt` source is not fetched.
+`--look` takes everything in the link: the board, the motion, the caption and
+the seed. Clips and stills it names by URL are fetched, except from YouTube.
 [`llms-full.txt`](https://videoskillet.com/llms-full.txt) lists every control
 name that `--set` takes.
 
-`prores` is the default and the codec to cut with. `h264` writes High 4:4:4
-Predictive, which x264 encodes and no browser does, so the file stays small and
-keeps its chroma; some players decline the profile. `preview` writes 4:2:0 High
-with the index at the front, which opens anywhere.
+Cut with `prores`, the default. `h264` is small and keeps full colour, though
+some players refuse it. `preview` opens anywhere and loses colour detail.
 
 ## Scenes
 
@@ -192,10 +165,9 @@ videoskillet out.mp4 --scenes=scenes.json --bpm=138 --audio-file=song.wav --code
 ]
 ```
 
-One engine runs from the first scene to the last, so trails, feedback loops and
-sync trouble carry from each scene into the next. Whatever a scene leaves out
-carries on from the scene before it: the second scene above changes the clip and
-keeps the board, and the third changes the board and keeps the clip.
+Trails and feedback carry from each scene into the next, and so does whatever a
+scene leaves out. The second scene above changes the clip and keeps the board,
+and the third changes the board and keeps the clip.
 
 | Field                | Meaning                                                          |
 | -------------------- | ---------------------------------------------------------------- |
@@ -224,9 +196,7 @@ over silence.
 `--audio=auto` is the default: the input's track goes in, and the set's
 intercarrier buzz is written beside it when the look turns the buzz up.
 
-Two renders of one take produce the same file, sound included. `--seed` fixes
-the random sequence, the render supplies its own clock, and each audio window is
-cut at the frame being rendered.
+Two renders with the same `--seed` produce the same file, sound included.
 
 ## As a pipe stage
 
@@ -248,12 +218,3 @@ until the stream ends or `--seconds` cuts it short.
 
 A render through a pipe has no sound. `--audio-file` still drives the artifacts;
 mux the sound back on in the last ffmpeg.
-
-## Output
-
-The last argument is the output path, and its extension picks the container:
-`.mov` for ProRes, `.mp4` for the H.264 codecs.
-
-Length comes from the input. A clip renders for as long as it runs, `--seconds`
-overrides that, and a source with no inherent length — a still, a pattern, a
-link naming the synth — renders ten seconds by default.
