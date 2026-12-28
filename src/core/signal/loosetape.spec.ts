@@ -5,6 +5,8 @@ import {
   LAP_FRAMES,
   looseValues,
   RunClock,
+  servoSwing,
+  SlipClock,
   TAPE_TRACKS,
   tracksBack,
   tripValues,
@@ -15,11 +17,14 @@ const loose = {
   at: 0.5,
   skewUs: 0,
   unevenUs: 0,
+  tint: 0,
   old: 0.8,
   lap: 4,
   slipNs: 350,
   roll: 0,
 }
+const looseAt = (knobs: typeof loose, frame: number, ran: number) =>
+  looseValues(knobs, frame, ran, { turn: -1, slide: 1 })
 const trip = {
   reachIre: 85,
   noiseIre: 3,
@@ -59,19 +64,19 @@ test('the heads never reach a track from before the tape was in', () => {
 })
 
 test('an old recording waits for its first lap', () => {
-  expect(looseValues(loose, 103, 3).looseOld).toBe(0)
-  expect(looseValues(loose, 104, 4).looseOld).toBe(0.8)
+  expect(looseAt(loose, 103, 3).looseOld).toBe(0)
+  expect(looseAt(loose, 104, 4).looseOld).toBe(0.8)
   expect(tripValues(trip, 101, 1).tripLevel).toBeGreaterThan(150)
   expect(tripValues(trip, 102, 2).tripLevel).toBe(45)
 })
 
 test('a lap is read from the frame that recorded it', () => {
   for (let f = 0; f < 3 * LAP_FRAMES; f++)
-    expect(looseValues(loose, f + 4, 99).looseSlot).toBe(f % LAP_FRAMES)
+    expect(looseAt(loose, f + 4, 99).looseSlot).toBe(f % LAP_FRAMES)
 })
 
 test('a copy lands a line down and a whole sample along', () => {
-  expect(looseValues(loose, 9, 9).looseBack).toBe(SAMPLES_PER_LINE + 5)
+  expect(looseAt(loose, 9, 9).looseBack).toBe(SAMPLES_PER_LINE + 5)
 })
 
 test('a wire lands whole cycles of the subcarrier along, at any spacing', () => {
@@ -86,11 +91,43 @@ test('a wire lands whole cycles of the subcarrier along, at any spacing', () => 
 
 test('a slant moves by whole cycles of the subcarrier', () => {
   for (const skewUs of [0.1, 0.28, 1, 2.9])
-    expect(looseValues({ ...loose, skewUs }, 9, 9).looseSkew % 4).toBe(0)
+    expect(looseAt({ ...loose, skewUs }, 9, 9).looseSkew % 4).toBe(0)
 })
 
 test('uneven strips spread over the samples that fit in the time given', () => {
-  expect(looseValues(loose, 9, 9).looseUneven).toBe(0)
-  const { looseUneven } = looseValues({ ...loose, unevenUs: 28 }, 9, 9)
+  expect(looseAt(loose, 9, 9).looseUneven).toBe(0)
+  const { looseUneven } = looseAt({ ...loose, unevenUs: 28 }, 9, 9)
   expect(looseUneven).toBe(Math.round(28e-6 * SAMPLE_RATE))
+})
+
+// The envelope a kick leaves, falling by a fifth each frame.
+const kicksAt = (frames: readonly number[], n: number) =>
+  Array.from({ length: n }, (_, f) =>
+    Math.max(0, ...frames.filter(k => k <= f).map(k => 0.82 ** (f - k))),
+  )
+
+test('strips slip once for each kick', () => {
+  const clock = new SlipClock()
+  const turns = kicksAt([5, 35, 65], 90).map(hit => clock.step(true, hit).turn)
+  expect([0, 4, 5, 34, 35, 64, 65, 89].map(f => turns[f])).toEqual([
+    0, 0, 1, 1, 2, 2, 3, 3,
+  ])
+})
+
+test('a slip is most of the way in two frames and settles', () => {
+  const clock = new SlipClock()
+  const slides = kicksAt([5], 120).map(hit => clock.step(true, hit).slide)
+  expect(slides[4]).toBe(1)
+  expect(slides[5]).toBeGreaterThan(0.5)
+  expect(slides[6]).toBeGreaterThan(0.8)
+  for (const slide of slides.slice(20)) expect(slide).toBeCloseTo(1, 1)
+  expect(slides[119]).toBe(1)
+  expect(Math.max(...slides)).toBeLessThan(1.25)
+  expect(servoSwing(40)).toBeCloseTo(1, 3)
+})
+
+test('strips on their own time leave the kick alone', () => {
+  const clock = new SlipClock()
+  for (const hit of kicksAt([5], 20))
+    expect(clock.step(false, hit)).toEqual({ turn: -1, slide: 1 })
 })

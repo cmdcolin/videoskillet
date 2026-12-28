@@ -507,6 +507,9 @@ export const PARAM_DEFS = [
   ['looseAt', 'f32'], // where the present plays, 0 top .. 1 bottom
   ['looseSkew', 'f32'], // samples each track starts after the last, whole cycles
   ['looseUneven', 'f32'], // samples between the earliest and the latest a track can start
+  ['looseTint', 'f32'], // share of the tracks that start off the colour cycle
+  ['looseTurn', 'f32'], // kicks the strips have slipped on, -1 on their own time
+  ['looseSlide', 'f32'], // how far the last of those slips has got, 1 settled
   ['looseTracks', 'f32'], // tracks recorded so far
   ['looseOld', 'f32'], // the old recording's strength against the new one's
   ['looseSlot', 'f32'], // which kept frame it is

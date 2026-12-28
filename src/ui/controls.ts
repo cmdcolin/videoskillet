@@ -3206,6 +3206,27 @@ export const GROUPS: Group[] = [
         help: 'How far apart the tracks can start. Each one holds a place of its own for a second or so and then slips to another, so the picture comes apart into strips that sit to the left and right of one another. The deck takes a few lines to swing from one track to the next, which curls the top of each strip. The strip at the pull centre stays put, and the hues hold as they do under pull slant.',
       },
       {
+        key: 'looseSlip',
+        id: 463,
+        label: 'strips slip',
+        min: 0,
+        max: 1,
+        step: 1,
+        choices: ['by themselves', 'on the kick'],
+        unit: '',
+        help: 'When a strip under uneven strips goes to another place. By themselves, each one slips on its own time, about once a second and a half. On the kick, they stay still until a kick in the sound, and then more than half of them jump at once.',
+      },
+      {
+        key: 'looseTint',
+        id: 464,
+        label: 'tinted strips',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        unit: '',
+        help: 'How many of the strips come back in a wrong colour. A track that starts part of a colour cycle early or late has its hues turned by a quarter, a half or three quarters, and it keeps that tint for as long as it plays. At 1 every strip but the one at the pull centre is tinted.',
+      },
+      {
         key: 'looseOld',
         id: 448,
         label: 'old recording',
@@ -5703,6 +5724,12 @@ const tapePulled: SliderNeed = {
   fix: 30,
   hint: 'tape pull above 0',
 }
+const stripsUneven: SliderNeed = {
+  key: 'looseUnevenUs',
+  ok: above0,
+  fix: 28,
+  hint: 'uneven strips above 0',
+}
 const tripIn: SliderNeed = {
   key: 'tripOn',
   ok: above0,
@@ -5965,6 +5992,8 @@ export const NEEDS: Partial<Record<ControlKey, SliderNeed>> = {
   looseAt: tapePulled,
   looseSkewUs: tapePulled,
   looseUnevenUs: tapePulled,
+  looseSlip: stripsUneven,
+  looseTint: tapePulled,
   looseLap: tapeOld,
   looseSlipNs: tapeOld,
   looseRoll: tapeOld,

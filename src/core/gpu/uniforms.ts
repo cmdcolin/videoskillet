@@ -123,6 +123,8 @@ export interface UniformEnv {
   dbgView: number
   // How many frames the loose tape and the tripped switch have been recording.
   looseRan: number
+  // The kicks its strips have slipped on (signal/loosetape.ts).
+  looseSlip: { turn: number; slide: number }
   tripRan: number
 }
 
@@ -397,6 +399,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
         at: c.looseAt,
         skewUs: c.looseSkewUs,
         unevenUs: c.looseUnevenUs,
+        tint: c.looseTint,
         old: c.looseOld,
         lap: c.looseLap,
         slipNs: c.looseSlipNs,
@@ -404,6 +407,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
       },
       env.frame,
       env.looseRan,
+      env.looseSlip,
     ),
     ...tripValues(
       {

@@ -135,13 +135,16 @@ many tracks, and each track holds another moment. The heads hear two tracks at a
 time, both FM, and the limiter keeps the stronger, so the change from one moment
 to the next tears and fringes. With `looseSkewUs` up, each track starts later
 than the last, and `looseUnevenUs` gives each track a start of its own, which
-the deck's servo swings onto over a few lines. The deck puts its own sync on in
-time, so the picture slides and the set keeps its lock. `keepTrack` lays every
-other frame down for it, two seconds of them at a byte a sample. That is 31 MB,
-so `holdTape` keeps a stub in its place until `looseOn` is set. `looseOld` is
-the same deck with its erase head off. It plays the new recording and its own
-output from a few frames ago as two carriers, and `looseKeep` records what comes
-out.
+the deck's servo swings onto over a few lines. A track slips to another start on
+its own time, or on the kick under `looseSlip`, where `SlipClock` counts the
+kicks. Starts move by whole subcarrier cycles, except on the tracks `looseTint`
+picks, which start one to three samples past one and play in a turned hue. The
+deck puts its own sync on in time, so the picture slides and the set keeps its
+lock. `keepTrack` lays every other frame down for it, two seconds of them at a
+byte a sample. That is 31 MB, so `holdTape` keeps a stub in its place until
+`looseOn` is set. `looseOld` is the same deck with its erase head off. It plays
+the new recording and its own output from a few frames ago as two carriers, and
+`looseKeep` records what comes out.
 
 `trip` is a switch meant to count sync pulses, set so that edges in the picture
 throw it. Its second input is its own output from `tripLap` frames ago, so the

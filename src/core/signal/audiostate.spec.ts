@@ -244,6 +244,16 @@ describe('a struck onset envelope', () => {
     }
   })
 
+  it('lets a strike fade with no sound to read', () => {
+    const a = new AudioState()
+    a.strike()
+    a.hear()
+    expect(a.hit).toBe(1)
+    a.update(1)
+    for (let f = 0; f < 10; f++) a.hear()
+    expect(a.hit).toBeLessThan(0.25)
+  })
+
   it('shows a cue’s strike in the frame that calls it, until it is let go', () => {
     const a = quiet()
     const stop = a.onFrame(() => a.strike())

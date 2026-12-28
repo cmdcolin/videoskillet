@@ -31,6 +31,7 @@ import {
   pulled,
   recorded,
   RunClock,
+  SlipClock,
   TAPE_TRACKS,
   trips,
 } from '../signal/loosetape'
@@ -759,6 +760,8 @@ export class Engine implements EngineApi {
   private looseRun = new RunClock()
   private tripRun = new RunClock()
   private looseRan = 0
+  private slipClock = new SlipClock()
+  private looseSlip = this.slipClock.step(false, 0)
   private tripRan = 0
   private deskPass: Pass
   private deskBgs: [GPUBindGroup, GPUBindGroup]
@@ -2672,6 +2675,7 @@ export class Engine implements EngineApi {
       flagUs: this.track.flagUs,
       dbgView: this.dbgView,
       looseRan: this.looseRan,
+      looseSlip: this.looseSlip,
       tripRan: this.tripRan,
     })
   }
@@ -3569,6 +3573,7 @@ export class Engine implements EngineApi {
       d.queue.writeBuffer(this.maskBuf, 0, this.mask.cells)
     this.holdTape(c.looseOn !== 0)
     this.looseRan = this.looseRun.step(c.looseOn !== 0, this.frame)
+    this.looseSlip = this.slipClock.step(c.looseSlip !== 0, this.audioState.hit)
     this.tripRan = this.tripRun.step(c.tripOn !== 0, this.frame)
     const vals = Object.assign(
       Object.assign(

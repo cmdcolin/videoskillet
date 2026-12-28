@@ -25,25 +25,51 @@ const LOSS = 0.3;
 // many frames, each on its own time.
 const HOLD_FRAMES = 90.0;
 const SLIP_FROM = 0.8;
+// The share of the tracks that slip on each kick, where they wait for one. The
+// others hold, so the picture keeps some of itself across the kick.
+const SLIPS = 0.6;
 // How many lines the deck's servo takes to swing most of the way onto a track.
 const SWING_LINES = 7.0;
 
-// Where track k sits on its own, of -0.5 to 0.5. The tracks above the present
-// and below it are different ones, and the present stays where it is.
+// The tracks above the present and below it are different ones.
+fn trackId(k: i32, above: bool) -> u32 {
+  return pcg(u32(k) * 2654435761u + select(0u, 7919u, above));
+}
+
+fn drawn(id: u32, turn: u32) -> f32 {
+  return rand01(pcg(id ^ (turn * 40961u)));
+}
+
+// Where track k sits on its own, of -0.5 to 0.5. The present stays where it is.
 fn placeOf(k: i32, above: bool) -> f32 {
   if (k <= 0) {
     return 0.0;
   }
-  let id = pcg(u32(k) * 2654435761u + select(0u, 7919u, above));
+  let id = trackId(k, above);
+  if (P.looseTurn >= 0.0) {
+    let own = rand01(id);
+    let was = u32(floor(max(P.looseTurn - 1.0, 0.0) * SLIPS + own));
+    let now = u32(floor(P.looseTurn * SLIPS + own));
+    return mix(drawn(id, was), drawn(id, now), P.looseSlide) - 0.5;
+  }
   let t = f32(P.frame) / HOLD_FRAMES + rand01(id);
   let turn = u32(floor(t));
-  let before = rand01(pcg(id ^ (turn * 40961u)));
-  let next = rand01(pcg(id ^ ((turn + 1u) * 40961u)));
-  return mix(before, next, smoothstep(SLIP_FROM, 1.0, fract(t))) - 0.5;
+  return mix(drawn(id, turn), drawn(id, turn + 1u), smoothstep(SLIP_FROM, 1.0, fract(t))) - 0.5;
+}
+
+// The samples a tinted track starts late by, each a quarter turn of hue. The set
+// takes its colour reference from the burst the deck puts on in time, so the
+// whole strip keeps one wrong hue.
+fn tintOf(k: i32, above: bool) -> i32 {
+  if (k <= 0 || P.looseTint <= 0.0) {
+    return 0;
+  }
+  let id = pcg(trackId(k, above) ^ 0x7197u);
+  return select(0, 1 + i32(pcg(id) % 3u), rand01(id) < P.looseTint);
 }
 
 // How late track k starts with the heads `at` tracks out, in whole subcarrier
-// cycles so that its hue holds. The heads come onto it from the track before,
+// cycles so that its hue holds, and past them by its tint. The heads come onto it from the track before,
 // and the servo is still where that one had it.
 fn startOf(k: i32, at: f32, above: bool) -> i32 {
   var late = f32(max(k, 0)) * P.looseSkew;
@@ -53,7 +79,7 @@ fn startOf(k: i32, at: f32, above: bool) -> i32 {
     let last = placeOf(select(k - 1, k + 1, above), above);
     late = late + P.looseUneven * mix(placeOf(k, above), last, exp(-lines / SWING_LINES));
   }
-  return 4 * i32(round(0.25 * late));
+  return 4 * i32(round(0.25 * late)) + tintOf(k, above);
 }
 
 // Sample i as recorded k tracks ago. A track recorded an odd number of frames

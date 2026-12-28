@@ -227,6 +227,8 @@ export const DEFAULT_CONTROLS = {
   looseAt: 0.5, // where down the picture the present plays, 0 top .. 1 bottom
   looseSkewUs: 0, // how far each track starts after the last
   looseUnevenUs: 0, // how far apart the earliest and latest starts are, on top of that
+  looseSlip: 0, // when a track slips to another start: 0 on its own time, 1 on the kick
+  looseTint: 0, // share of the tracks that start part of a colour cycle off
   looseOld: 0, // what was on the tape before, 1 = as strong as the new recording
   looseLap: 4, // frames until the heads record over the same stretch again
   looseSlipNs: 350, // how far each lap lands from the last, 70 ns = 90 degrees of hue

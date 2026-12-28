@@ -792,7 +792,8 @@ export class AudioState {
         this.kickNow(sampleRate, a === null ? g!.ctx.currentTime : a.now?.()),
         elapsed,
       )
-    }
+      // With no sound to read, a strike by hand still fades.
+    } else this.moveHit(false, elapsed)
   }
 
   // Keeps the analysis level with the room. The window it reads ends as the
