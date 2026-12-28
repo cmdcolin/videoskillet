@@ -1,39 +1,10 @@
 import styles from '../lab.module.css'
+import { BOARD, CHASSIS, VIEW, PINS } from './circuitPins'
 
 import type { PadPoint } from '../XYPad'
 
-export const BOARD = { w: 320, h: 220 }
-
-// The metal frame the board is bolted to, which is the set's ground, and the
-// screw on it that holds the far end of the wire.
-const CHASSIS = 34
-export const VIEW = { w: BOARD.w, h: BOARD.h + CHASSIS }
+// The screw on the chassis that holds the far end of the wire.
 const SCREW = { x: 160, y: BOARD.h + CHASSIS / 2 }
-
-// Where each circuit has a bare point on the board, in the order the engine
-// numbers its contact points (core/signal/clip.ts). The engine's fifth, the
-// video output, only turns the colour up, so the board leaves it out.
-export const PINS = [
-  { slug: 'sync', name: 'sync', x: 62, y: 70 },
-  {
-    slug: 'vertical',
-    name: 'vertical',
-    x: 74,
-    y: 164,
-  },
-  {
-    slug: 'supply',
-    name: 'high voltage',
-    x: 256,
-    y: 156,
-  },
-  {
-    slug: 'chroma',
-    name: 'colour',
-    x: 160,
-    y: 104,
-  },
-] as const
 
 const LEGS = [0, 1, 2, 3, 4]
 

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 
 import { LabDrawing } from '../../ui/LabDiagram'
-import { useDeckB } from '../deckB'
+import { useDeckB } from '../deck'
 import { onJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { useMore } from '../more'
+import { useMore } from '../moreContext'
 import { useReopened } from '../reopened'
 import { anyTake } from '../shows'
 import { benchFromHash, keepBench } from '../useHashState'
@@ -18,7 +18,7 @@ const same = (controls: Controls) => controls
 
 // A second station on deck B, put there when the experiment opens with deck B
 // empty.
-export function useSecondStation(channel: number | undefined) {
+function useSecondStation(channel: number | undefined) {
   const deck = useDeckB()
   useEffect(() => {
     if (channel !== undefined && deck.spec === null)

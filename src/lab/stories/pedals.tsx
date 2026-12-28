@@ -1,5 +1,6 @@
+import { pictureBoard } from '../boardSpec'
 import { withDrums } from '../drumMachine'
-import { PictureBoard, pictureBoard } from '../PictureBoard'
+import { PictureBoard } from '../PictureBoard'
 import { PICTURE_PEDALS, SOCKETS } from '../picturePedals'
 
 import type { Drums } from '../drumMachine'

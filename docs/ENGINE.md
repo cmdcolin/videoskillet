@@ -26,7 +26,7 @@ The experiments themselves are React components in
 A lint rule limits `src/lab` to importing `src/core`, which is what the package
 contains, so the lab uses only what a page outside this repository can install.
 The experiments with a diagram to drag are the exception: they draw the app's
-own signal diagrams, which they reach through `src/ui/LabDiagram.tsx`, the only
+own signal diagrams, which they reach through `src/ui/LabDiagram.ts`, the only
 file of the app the rule lets the lab import.
 
 ## Installing

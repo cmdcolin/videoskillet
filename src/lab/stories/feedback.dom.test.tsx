@@ -4,8 +4,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { CONTROL_KEYS } from '../../core/controls'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams, readParam } from '../hashParams'
-import { MoreContext } from '../more'
-import { FeedbackPanel, LOOP_NAMES, LOOP_SLUGS } from './feedback'
+import { MoreContext } from '../moreContext'
+import { FeedbackPanel } from './feedback'
+import { LOOP_NAMES, LOOP_SLUGS } from './feedbackPresets'
 
 import { readFileSync } from 'node:fs'
 

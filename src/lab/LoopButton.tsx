@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useKeptCycle } from './cycling'
 import { loopLabel, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
-import { useMore } from './more'
+import { useMore } from './moreContext'
 import { useKicked } from './useKicked'
 
 import type { Axles, Circle } from './cycle'

@@ -1,6 +1,7 @@
+import { pictureBoard } from '../boardSpec'
 import { withDrums } from '../drumMachine'
 import { LOOP_BOARD, LOOP_PEDALS } from '../loopPedals'
-import { PictureBoard, pictureBoard } from '../PictureBoard'
+import { PictureBoard } from '../PictureBoard'
 
 import type { Drums } from '../drumMachine'
 import type { StoryProps } from '../story'

@@ -4,7 +4,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
 import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { useDeckB } from '../deckB'
+import { useDeckB } from '../deck'
 import { DrumKeys, PlayKey } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import {

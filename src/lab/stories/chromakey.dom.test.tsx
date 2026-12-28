@@ -10,14 +10,14 @@ import { useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { CreditsLine } from '../creditsLine'
-import { deckBName, useDeckB } from '../deckB'
+import { deckBName, useDeckB } from '../deck'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { WithDeckB } from '../testDeck'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
 import { CLIPS } from './chromakeyClips'
 
 import type { Cutter } from '../cutout'
-import type { DeckB, DeckBSpec } from '../deckB'
+import type { DeckB, DeckBSpec } from '../deck'
 
 const playing = vi.hoisted(() => ({
   from: '' as unknown,

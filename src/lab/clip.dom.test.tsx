@@ -2,8 +2,10 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { ClipButton, ClipCard, useClip, useShareLink } from './clip'
+import { ClipButton, ClipCard } from './clip'
 import { fakeEngine } from './fakeEngine'
+import { useClip } from './useClip'
+import { useShareLink } from './useShareLink'
 
 import type { Engine } from '../core/gpu/pipeline'
 import type * as LabDiagram from '../ui/LabDiagram'

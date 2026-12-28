@@ -9,7 +9,7 @@ import {
   targetLabel,
 } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { useDeckB } from '../deckB'
+import { useDeckB } from '../deck'
 import { DrumKeys } from '../DrumKeys'
 import { FAST, SONG, STEPS as STEPS_TRACK, withDrums } from '../drumMachine'
 import { flagCodec, numberCodec, slugCodec } from '../hashParams'
@@ -22,7 +22,8 @@ import {
   wear,
   wobble,
 } from '../looks'
-import { Extra, useMore } from '../more'
+import { Extra } from '../more'
+import { useMore } from '../moreContext'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'

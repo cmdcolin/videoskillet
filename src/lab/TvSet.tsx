@@ -4,7 +4,7 @@ import { ToggleButtonGroup, useMediaQuery } from '../ui/LabDiagram'
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
-import { useMore } from './more'
+import { useMore } from './moreContext'
 import { Credit } from './stories/photoCredits'
 
 import type { Ears } from './aerial'

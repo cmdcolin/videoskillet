@@ -9,7 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
-import { MoreContext } from '../more'
+import { MoreContext } from '../moreContext'
 import { JoystickPanel, JoystickStage } from './joystick'
 
 vi.mock('../techno', () => ({

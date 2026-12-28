@@ -2,7 +2,7 @@ import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 
 import type { Controls, ModSlot } from '../core/controls'
 import type { ModSource } from '../core/signal/modstate'
-import type { DeckBSpec } from './deckB'
+import type { DeckBSpec } from './deck'
 
 // The whole lab session in its address: the board as the controls off stock,
 // each experiment's modulation, and what is on deck B. With each experiment's

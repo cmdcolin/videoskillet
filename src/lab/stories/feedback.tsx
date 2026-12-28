@@ -9,13 +9,15 @@ import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { CyclePresets } from '../LoopButton'
-import { Extra, useMore } from '../more'
+import { Extra } from '../more'
+import { useMore } from '../moreContext'
 import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePresetCycle } from '../usePresetCycle'
 import { Pads, XYPad } from '../XYPad'
+import { PRESETS, LOOP_SLUGS, LOOP_NAMES } from './feedbackPresets'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Codec } from '../hashParams'
@@ -230,44 +232,6 @@ const DESK = {
   crtHalation: 0.4,
   scanBloom: 0.4,
 } satisfies Partial<Controls>
-
-// A preset sets where every joystick and fader stands. The joysticks keep the
-// same jobs under all of them.
-const PRESETS: readonly {
-  slug: string
-  name: string
-  patch: Partial<Controls>
-}[] = [
-  { slug: 'both', name: 'both loops', patch: {} },
-  { slug: 'echoes', name: 'torn echoes', patch: { fbMix: 0 } },
-  { slug: 'zebra', name: 'living zebra', patch: { cfbMix: 0 } },
-  {
-    slug: 'howl',
-    name: 'howlround',
-    patch: { fbMix: 0, cfbFilterBoost: 2.5 },
-  },
-  {
-    slug: 'burn',
-    name: 'rainbow burn',
-    patch: { cfbFilterMHz: 3.6, cfbFilterBoost: 2.6 },
-  },
-  {
-    // Only the colour goes round, over the live brightness.
-    slug: 'colour',
-    name: 'acid colour',
-    patch: {
-      fbMix: 0,
-      cfbReturn: 1,
-      cfbGain: 1.5,
-      cfbKeyLevel: 10,
-      cfbDelayUs: 1.2,
-      cfbLines: 2,
-    },
-  },
-]
-
-export const LOOP_SLUGS = PRESETS.map(p => p.slug)
-export const LOOP_NAMES = PRESETS.map(p => p.name)
 
 const THROWS: readonly Throw[] = [
   {

@@ -4,14 +4,15 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
 import { Button, ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { cameraOnB, useDeckB } from '../deckB'
+import { cameraOnB, useDeckB } from '../deck'
 import { PlayKey } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import { keepParam, readParam, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wobble } from '../looks'
-import { Extra, useMore } from '../more'
+import { Extra } from '../more'
+import { useMore } from '../moreContext'
 import { useNotice } from '../notice'
 import {
   ACTIVE_LINES,
@@ -144,7 +145,7 @@ const MOST_UNDOS = 50
 
 const unit = (v: number) => clamp(v, 0, 1)
 
-export const StackPanel = withDrums(function StackBooth({
+const StackBoothWithDrums = withDrums(function StackBooth({
   engine,
   onWhack,
   drums,
@@ -373,6 +374,10 @@ export const StackPanel = withDrums(function StackBooth({
     </div>
   )
 })
+
+export function StackPanel(props: StoryProps) {
+  return <StackBoothWithDrums {...props} />
+}
 
 const NUDGE = 0.02
 

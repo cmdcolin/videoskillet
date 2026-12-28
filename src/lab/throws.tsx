@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import styles from './lab.module.css'
-import { useMore } from './more'
+import { useMore } from './moreContext'
 import { typing } from './typing'
 import { usePress } from './usePress'
 

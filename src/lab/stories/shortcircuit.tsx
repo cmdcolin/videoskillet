@@ -16,14 +16,8 @@ import { typing } from '../typing'
 import { useHashState } from '../useHashState'
 import { useKicked } from '../useKicked'
 import { usePress } from '../usePress'
-import {
-  BOARD,
-  CircuitBoard,
-  GroundWire,
-  PinNames,
-  PINS,
-  VIEW,
-} from './CircuitBoard'
+import { CircuitBoard, GroundWire, PinNames } from './CircuitBoard'
+import { BOARD, PINS, VIEW } from './circuitPins'
 
 import type { Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'

@@ -2,7 +2,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
-import { CameraPanel, CameraStage, headOn, swing, TRAVEL } from './camera'
+import { CameraPanel, CameraStage } from './camera'
+import { headOn, swing, TRAVEL } from './cameraHead'
 
 import type { StoryProps } from '../story'
 

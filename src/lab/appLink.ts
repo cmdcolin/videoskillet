@@ -3,7 +3,7 @@ import { CLIPS, LAB_URL } from './stories/chromakeyClips'
 import guide from './tvGuide.json'
 
 import type { Controls, ModSlot } from '../core/controls'
-import type { DeckBSpec } from './deckB'
+import type { DeckBSpec } from './deck'
 import type { PictureFrom } from './ownPicture'
 
 const short = (v: number) => String(+v.toFixed(6))

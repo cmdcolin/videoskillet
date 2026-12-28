@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { copyOr } from '../core/gpu/copyOr'
 import { PICTURE_FAILED, useNotice } from './notice'
@@ -179,6 +179,9 @@ export function useForeground(
   const [video] = useState(tvVideo)
   const notice = useNotice()
   const report = useReport()
+  const keyed = useEffectEvent((canvas: OffscreenCanvas) => {
+    stillOnB(engine, canvas, report)
+  })
 
   useEffect(() => {
     let live = true
@@ -190,7 +193,7 @@ export function useForeground(
       void cutter(
         video,
         canvas => {
-          if (live) stillOnB(engine, canvas, report)
+          if (live) keyed(canvas)
         },
         whole,
       ).then(halt => {

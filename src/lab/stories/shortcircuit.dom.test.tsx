@@ -14,7 +14,7 @@ import { hitLeft } from '../../core/signal/onset'
 import { DrumsContext, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
-import { PINS, VIEW } from './CircuitBoard'
+import { PINS, VIEW } from './circuitPins'
 import { ShortcircuitPanel } from './shortcircuit'
 
 import type { Drums } from '../drumMachine'

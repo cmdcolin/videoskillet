@@ -1,15 +1,15 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import { DeckBContext } from '../deckB'
+import { DeckBContext } from '../deck'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
-import { MoreContext } from '../more'
+import { MoreContext } from '../moreContext'
 import { anyOn, boardOf, CIRCUITS, onCodec, STACKS } from '../stacks'
 import { CLIPS } from './chromakeyClips'
 import { StackPanel, StackStage } from './stack'
 
-import type { DeckBSpec } from '../deckB'
+import type { DeckBSpec } from '../deck'
 import type * as SlowTape from '../slowTape'
 
 const asks = vi.hoisted(() => ({ lessMotion: false }))

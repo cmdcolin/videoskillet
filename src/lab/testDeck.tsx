@@ -1,4 +1,5 @@
-import { DeckBContext, DeckBSource, useDeckBState } from './deckB'
+import { DeckBContext, useDeckBState } from './deck'
+import { DeckBSource } from './deckB'
 
 import type { Engine } from '../core/gpu/pipeline'
 import type { ReactNode } from 'react'

@@ -22,7 +22,7 @@ import {
   wear,
 } from '../looks'
 import { MoveButtons } from '../LoopButton'
-import { useMore } from '../more'
+import { useMore } from '../moreContext'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
@@ -732,7 +732,7 @@ function useKicks(drums: Drums, on: boolean, kicked: () => void) {
 // The sticks the page opens with, beside the one that is playing.
 const OUT_FRONT = ['slabs', 'bands', 'slant']
 
-export const JoystickPanel = withDrums(function JoystickBooth(
+const JoystickBoothWithDrums = withDrums(function JoystickBooth(
   props: StoryProps & { drums: Drums },
 ) {
   const { engine, drums } = props
@@ -847,3 +847,7 @@ export const JoystickPanel = withDrums(function JoystickBooth(
     </div>
   )
 })
+
+export function JoystickPanel(props: StoryProps) {
+  return <JoystickBoothWithDrums {...props} />
+}

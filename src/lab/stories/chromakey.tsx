@@ -9,13 +9,14 @@ import {
   PatchBench,
 } from '../../ui/LabDiagram'
 import { backingOf } from '../backing'
-import { useDeckB } from '../deckB'
+import { useDeckB } from '../deck'
 import { withDrums } from '../drumMachine'
-import { numberCodec, readParamAs, slugCodec } from '../hashParams'
+import { readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, FIELD_HZ, ROUGH_RAMPS, wobble } from '../looks'
-import { Extra, useMore } from '../more'
+import { Extra } from '../more'
+import { useMore } from '../moreContext'
 import {
   ACTIVE_LINES,
   ACTIVE_US,
@@ -30,21 +31,27 @@ import { benchFromHash, useHashState } from '../useHashState'
 import { usePress } from '../usePress'
 import { XYPad } from '../XYPad'
 import { CLIPS } from './chromakeyClips'
+import {
+  BACKING_HUE,
+  CLIP_WEDGE,
+  BORDER,
+  SPIN_CODEC,
+  SPEED_CODEC,
+  CLIP_HOME,
+} from './chromakeyMoving'
 import { DrawingBench } from './DrawingBench'
-import { homeOf, movingIn, SPINS, STILL } from './keySpins'
+import { homeOf, STILL } from './keySpins'
 import { KeyWheel } from './KeyWheel'
 import { kickStamp } from './kickStamp'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { LabOption, LabReset } from '../../ui/LabDiagram'
-import type { CutBy } from '../deckB'
+import type { CutBy } from '../deck'
 import type { Drums } from '../drumMachine'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis } from '../XYPad'
 
-const BACKING_HUE = 252
-const CLIP_WEDGE = 40
 const CAMERA_WEDGE = 25
 const SAMPLE = { width: 96, height: 72 }
 const SAMPLE_RETRY_MS = 300
@@ -152,14 +159,6 @@ const UNTAPED = Object.fromEntries(
   ),
 )
 
-const BORDER = {
-  bKeyEdge: 1,
-  bKeyEdgeUs: 0.5,
-  bKeyEdgeY: 0.7,
-  bKeyEdgeHueDeg: 167,
-  bKeyEdgeSat: 0.6,
-}
-
 const KEY_ON = { bKey: 1 }
 
 const GHOSTS = {
@@ -255,23 +254,6 @@ const START = {
 }
 
 const INVERTED = 2
-
-const SPIN_CODEC = slugCodec(SPINS.map(s => s.slug))
-const SPEED_CODEC = numberCodec(0.25, 4)
-
-const CLIP_HOME = {
-  hue: BACKING_HUE,
-  width: CLIP_WEDGE,
-  edge: BORDER.bKeyEdgeHueDeg,
-}
-
-// The wheel's spin, read off the address, for the link to the app.
-export const chromakeyMoving = () =>
-  movingIn(
-    SPINS[readParamAs('spin', SPIN_CODEC, STILL)]!.slug,
-    readParamAs('speed', SPEED_CODEC, 1),
-    CLIP_HOME,
-  )
 
 const CLIP_SLUGS = CLIPS.map(c => c.label.replace(' ', '-'))
 
@@ -654,7 +636,11 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
   )
 }
 
-export const ChromakeyPanel = withDrums(Chromakey)
+const ChromakeyWithDrums = withDrums(Chromakey)
+
+export function ChromakeyPanel(props: StoryProps) {
+  return <ChromakeyWithDrums {...props} />
+}
 
 // One press of an arrow key moves deck B this far.
 const NUDGE_US = 1

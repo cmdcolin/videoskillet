@@ -6,17 +6,12 @@ import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
 import { BeatMallet } from './BeatMallet'
 import { useBackdrop } from './broadcast'
-import { ClipButton, ClipCard, useClip, useShareLink } from './clip'
+import { ClipButton, ClipCard } from './clip'
 import { CodePanel } from './CodePanel'
 import { CreditsLine } from './creditsLine'
 import { cyclesMoving } from './cycling'
-import {
-  cameraOnB,
-  DeckBContext,
-  DeckBSource,
-  deckBName,
-  useDeckBState,
-} from './deckB'
+import { cameraOnB, DeckBContext, deckBName, useDeckBState } from './deck'
+import { DeckBSource } from './deckB'
 import {
   BENDER,
   BENDER_NAME,
@@ -55,7 +50,8 @@ import {
 import { hitBySlug, shotOf } from './hits'
 import styles from './lab.module.css'
 import { labApi } from './labApi'
-import { MoreButton, MoreContext } from './more'
+import { MoreButton } from './more'
+import { MoreContext } from './moreContext'
 import { NoticeContext, PICTURE_FAILED } from './notice'
 import { KeepMenu, OnTheSet, SetMenu } from './OnTheSet'
 import { useOwnPicture } from './ownPicture'
@@ -84,15 +80,17 @@ import { Credit, PhotoCredits } from './stories/photoCredits'
 import { resolveStory } from './storyAliases'
 import { ToApp } from './ToApp'
 import { TvSet } from './TvSet'
+import { useClip } from './useClip'
 import { useFullScreen } from './useFullScreen'
 import { useHashState } from './useHashState'
 import { useLabEngine } from './useLabEngine'
+import { useShareLink } from './useShareLink'
 import { watcherOn } from './watch'
 
 import type { Controls } from '../core/controls'
 import type { Engine } from '../core/gpu/pipeline'
 import type { Ears } from './aerial'
-import type { CutBy } from './deckB'
+import type { CutBy } from './deck'
 import type { Drums } from './drumMachine'
 import type { SourceKind } from './engineCode'
 import type { Codec } from './hashParams'

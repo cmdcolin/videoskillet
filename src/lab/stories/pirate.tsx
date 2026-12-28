@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { CochannelBends, PatchBench } from '../../ui/LabDiagram'
 import { aimed, keyedUp, passed, PIRATE_START } from '../cochannel'
-import { useDeckB } from '../deckB'
+import { useDeckB } from '../deck'
 import { between, useJolt } from '../jolt'
 import { Extra } from '../more'
 import { anyTake } from '../shows'

@@ -9,10 +9,11 @@ import {
 } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
-import { BeatMallet, nextKickMs } from './BeatMallet'
+import { BeatMallet } from './BeatMallet'
 import { DrumsContext, useDrumMachine } from './drumMachine'
 import { asEngine, fakeEngine } from './fakeEngine'
-import { MoreContext } from './more'
+import { MoreContext } from './moreContext'
+import { nextKickMs } from './nextKick'
 import { FAST_SCORE, TECHNO_SCORE } from './scores'
 
 vi.mock('./techno', () => ({
