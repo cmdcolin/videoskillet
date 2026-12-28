@@ -96,7 +96,7 @@ const CASES = [
   ...['ringing', 'sync', 'snapping'].map(
     slug => ['enhancer', `&bend=${slug}`] as const,
   ),
-  ...['sway', 'bands', 'lostsync', 'bars', 'slant', 'oilslick'].map(
+  ...['slabs', 'bands', 'lostsync', 'bars', 'slant', 'oilslick'].map(
     slug => ['joystick', `&patch=${slug}`] as const,
   ),
   ...[

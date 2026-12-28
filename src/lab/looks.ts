@@ -116,6 +116,22 @@ export const STEADY_TAPE = {
   killThresh: 0,
 }
 
+export const FIELD_HZ = 59.94
+
+// The synth's second ramp against its first, set to a whole multiple of
+// `FIELD_HZ`, in a comparator with noise on its inputs. The two cut uneven
+// slabs, where one sine draws the same smooth wave down every frame. Off a whole
+// multiple, or with much drift, the slabs land somewhere new on every frame and
+// the picture strobes. The second ramp is a little fast, so they creep.
+export const ROUGH_RAMPS = {
+  synthShape: 0,
+  synthMix: 3,
+  synthBHz: 120.25,
+  synthDriftPct: 0.5,
+  synthJitterUs: 40,
+  synthDirt: 1,
+}
+
 // A kick opens the camera's fader, so the bare picture lurches out of its loop
 // and the trails grow back over it before the next one. Left closed, a loop
 // churns between kicks and hides them.

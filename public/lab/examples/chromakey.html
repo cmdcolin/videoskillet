@@ -157,18 +157,24 @@
         synthShape: 2,
         synthJitterUs: 0,
         synthDriftPct: 0,
+        synthBHz: 60,
+        synthMix: 0,
+        synthDirt: 0,
         ...FILLS.backdrop,
       }
 
-      const SWAY = {
+      const SLABS = {
         syncSlicer: 0,
         hHold: 0.35,
         agc: 0,
-        synthDelayUs: 6,
-        synthAHz: 60,
-        synthShape: 2,
-        synthJitterUs: 8,
-        synthDriftPct: 3,
+        synthDelayUs: 8,
+        synthAHz: 239.76,
+        synthBHz: 120.25,
+        synthShape: 0,
+        synthMix: 3,
+        synthDriftPct: 0.5,
+        synthJitterUs: 40,
+        synthDirt: 1,
       }
 
       // A worn tape into a set whose supply sags, so the key's hard edges
@@ -254,14 +260,14 @@
           mod: [],
         },
         {
-          name: 'swaying ghosts',
+          name: 'torn ghosts',
           patch: {
             ...MIXER_AT_REST,
             ...TAPED,
             ...FILLS.ghosts,
             ...BORDER,
             ...KEY_ON,
-            ...SWAY,
+            ...SLABS,
           },
           mod: [],
         },

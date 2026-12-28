@@ -61,7 +61,7 @@ export const LEADS = [
   'latchedEnhancer',
   'tornBands',
   'jitteryRingMod',
-  'slowSwim',
+  'tornSlabs',
   'twoMultipliers',
   'contourLines',
   'outOfHeadroom',

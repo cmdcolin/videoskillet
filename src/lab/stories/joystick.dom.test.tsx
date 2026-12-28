@@ -85,10 +85,10 @@ const fakeFrames = () =>
   })
 
 describe('the video synth joystick', () => {
-  test('opens on the sway with the stick in the middle of both knobs', () => {
+  test('opens on the torn slabs with the stick in the middle of both knobs', () => {
     const c = open().getControls()
-    expect(c.synthAHz).toBeCloseTo(30 * Math.sqrt(8))
-    expect(c.synthDelayUs).toBeCloseTo(10)
+    expect(c.synthAHz).toBeCloseTo(4 * 59.94)
+    expect(c.synthDelayUs).toBeCloseTo(9)
     expect(c.synthBSrc).toBe(0)
     expect(c.hvSagUs).toBeGreaterThan(0)
   })
@@ -96,14 +96,14 @@ describe('the video synth joystick', () => {
   test('turns the two knobs wherever the picture is grabbed and dragged', () => {
     const engine = open()
     grab(0, 300)
-    expect(engine.getControls().synthAHz).toBeCloseTo(30)
-    expect(engine.getControls().synthDelayUs).toBeCloseTo(6)
+    expect(engine.getControls().synthAHz).toBeCloseTo(3 * 59.94)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(4)
     fireEvent.pointerMove(stick(), { clientX: 400, clientY: 0, pointerId: 1 })
-    expect(engine.getControls().synthAHz).toBeCloseTo(240)
+    expect(engine.getControls().synthAHz).toBeCloseTo(6 * 59.94)
     expect(engine.getControls().synthDelayUs).toBeCloseTo(14)
     fireEvent.pointerUp(stick(), { pointerId: 1 })
     fireEvent.pointerMove(stick(), { clientX: 200, clientY: 150, pointerId: 1 })
-    expect(engine.getControls().synthAHz).toBeCloseTo(240)
+    expect(engine.getControls().synthAHz).toBeCloseTo(6 * 59.94)
   })
 
   test('Reset stops a thrown stick and puts it back in the middle', () => {
@@ -123,7 +123,9 @@ describe('the video synth joystick', () => {
     release(50)
     frames(3)
     expect(engine.getControls().synthAHz).not.toBeCloseTo(home.synthAHz)
-    fireEvent.click(screen.getByRole('button', { name: 'Reset sway stick' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Reset torn slabs stick' }),
+    )
     frames(5)
     expect(engine.getControls().synthAHz).toBeCloseTo(home.synthAHz)
     expect(engine.getControls().synthDelayUs).toBeCloseTo(home.synthDelayUs)
@@ -145,7 +147,7 @@ describe('the video synth joystick', () => {
   test('moves the stick with the arrow keys', () => {
     const engine = open()
     fireEvent.keyDown(stick(), { key: 'ArrowUp' })
-    expect(engine.getControls().synthDelayUs).toBeCloseTo(10.2)
+    expect(engine.getControls().synthDelayUs).toBeCloseTo(9.25)
   })
 
   test('throws the stick when the hand lets go mid-move', () => {
@@ -154,14 +156,14 @@ describe('the video synth joystick', () => {
     grab(200, 150, 0)
     const el = stick()
     at(
-      createEvent.pointerMove(el, { clientX: 240, clientY: 150, pointerId: 1 }),
+      createEvent.pointerMove(el, { clientX: 200, clientY: 110, pointerId: 1 }),
       el,
       40,
     )
     release(40)
-    const letGo = engine.getControls().synthAHz
+    const letGo = engine.getControls().synthDelayUs
     frames(10)
-    expect(engine.getControls().synthAHz).toBeGreaterThan(letGo * 1.2)
+    expect(engine.getControls().synthDelayUs).toBeGreaterThan(letGo * 1.1)
     expect(stick().dataset.flying).toBe('true')
   })
 
@@ -171,7 +173,7 @@ describe('the video synth joystick', () => {
     grab(200, 150, 0)
     release(500)
     frames(10)
-    expect(engine.getControls().synthAHz).toBeCloseTo(30 * Math.sqrt(8))
+    expect(engine.getControls().synthAHz).toBeCloseTo(4 * 59.94)
   })
 
   test('throws the stick on each kick once the beat is on', () => {
@@ -181,22 +183,24 @@ describe('the video synth joystick', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Throw on the beat' }))
     expect(play).toHaveBeenCalled()
     const audio = engine.audioState as { hit: number }
-    const still = engine.getControls().synthAHz
+    const still = engine.getControls().synthDelayUs
     frames(5)
-    expect(engine.getControls().synthAHz).toBe(still)
+    expect(engine.getControls().synthDelayUs).toBe(still)
+    // A quarter turn, so the kick throws the stick along the knob read here.
+    vi.spyOn(Math, 'random').mockReturnValue(0.25)
     audio.hit = 1
     frames(10)
-    expect(engine.getControls().synthAHz).not.toBeCloseTo(still)
+    expect(engine.getControls().synthDelayUs).not.toBeCloseTo(still)
     expect(stick().dataset.flying).toBe('true')
   })
 
   test('leaves the stick alone on a kick while the beat is off', () => {
     fakeFrames()
     const engine = open()
-    const still = engine.getControls().synthAHz
+    const still = engine.getControls().synthDelayUs
     ;(engine.audioState as { hit: number }).hit = 1
     frames(10)
-    expect(engine.getControls().synthAHz).toBe(still)
+    expect(engine.getControls().synthDelayUs).toBe(still)
   })
 
   test('cuts into sync on lost sync and lets go of it on the next patch', () => {
@@ -212,7 +216,7 @@ describe('the video synth joystick', () => {
 })
 
 describe("the joystick's sticks in the panel", () => {
-  const panelStick = (patch = 'sway') =>
+  const panelStick = (patch = 'torn slabs') =>
     screen.getByRole('slider', { name: `${patch} stick` })
 
   const press = (patch: string, x: number, y: number) => {
@@ -235,27 +239,31 @@ describe("the joystick's sticks in the panel", () => {
         .getAllByRole('slider', { name: / stick$/ })
         .map(pad => pad.getAttribute('aria-label'))
     expect(shown()).toEqual([
-      'sway stick',
+      'torn slabs stick',
       'torn bands stick',
       'lost sync stick',
       'slant stick',
     ])
     fireEvent.click(screen.getByRole('button', { name: 'slant' }))
-    expect(shown()).toEqual(['sway stick', 'torn bands stick', 'slant stick'])
+    expect(shown()).toEqual([
+      'torn slabs stick',
+      'torn bands stick',
+      'slant stick',
+    ])
   })
 
   test('shows all six at once with their knobs named, the playing one lit', () => {
     open()
     expect(screen.getAllByRole('slider', { name: / stick$/ })).toHaveLength(6)
-    expect(screen.getByText('bends')).not.toBe(null)
+    expect(screen.getByText('shove')).not.toBe(null)
     expect(screen.getByText('roll')).not.toBe(null)
-    expect(lit()).toEqual(['sway'])
+    expect(lit()).toEqual(['torn slabs'])
   })
 
   test('turns the same two knobs as the picture', () => {
     const engine = open()
-    press('sway', 100, 0)
-    expect(engine.getControls().synthAHz).toBeCloseTo(240)
+    press('torn slabs', 100, 0)
+    expect(engine.getControls().synthAHz).toBeCloseTo(6 * 59.94)
     expect(engine.getControls().synthDelayUs).toBeCloseTo(14)
   })
 
@@ -282,7 +290,7 @@ describe("the joystick's sticks in the panel", () => {
     expect(panelStick().getAttribute('aria-valuenow')).toBe('-1')
     const ball = (patch: string) =>
       panelStick(patch).querySelector('circle:last-child')!.getAttribute('cx')
-    expect(ball('sway')).toBe('-1')
+    expect(ball('torn slabs')).toBe('-1')
     expect(ball('slant')).toBe('0')
   })
 })

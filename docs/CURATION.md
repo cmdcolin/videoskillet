@@ -800,11 +800,12 @@ every fix tried. Framing ends the shimmer that the blend of `ringLadder` and
 To find presets worth having alone, the 2026-12-09 round also screened 49
 layered combinations on a carousel clip, a night portrait and a wall of colour
 blocks. The seven that shipped, from `colourWalksOffTheEdges` to
-`swayingInTheDark`, each pair a mechanism that moves colour (chroma running late
-on a Lorenz attractor, a scrambler's hue lag, the loop's own oscillator) with a
-loop that accumulates it. Most single-mechanism presets have one half of that
-pair. A combination that cast one hue over the whole frame read as a filter, and
-peak hold over a colour loop came out grey.
+`swayingInTheDark` (since replaced by `slabsInTheDark`), each pair a mechanism
+that moves colour (chroma running late on a Lorenz attractor, a scrambler's hue
+lag, the loop's own oscillator) with a loop that accumulates it. Most
+single-mechanism presets have one half of that pair. A combination that cast one
+hue over the whole frame read as a filter, and peak hold over a colour loop came
+out grey.
 
 ## The labelling system
 

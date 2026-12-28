@@ -51,7 +51,7 @@
     <div class="controls">
       <label for="patch">Patch</label>
       <select id="patch">
-        <option value="0" selected>Sway</option>
+        <option value="0" selected>Torn slabs</option>
         <option value="1">Torn bands</option>
         <option value="2">Lost sync</option>
         <option value="3">Crushed bars</option>
@@ -163,24 +163,39 @@
         hvSagUs: 0,
       }
 
+      // The two ramps cut slabs that hold still while the first is a whole
+      // multiple of the field rate, so the stick steps from one to the next.
+      const FIELD_HZ = 59.94
+      const SLABS_ACROSS = {
+        key: 'synthAHz',
+        min: 3 * FIELD_HZ,
+        max: 6 * FIELD_HZ,
+        log: true,
+        snap: FIELD_HZ,
+      }
+
       // Each patch is the whole picture, and the stick plays two of its knobs:
       // `across` left to right and `up` bottom to top.
       const PATCHES = [
         {
-          name: 'sway',
+          name: 'torn slabs',
           patch: {
             ...VIVID,
             ...FAILING_SET,
-            hvSagUs: 6,
+            hvSagUs: 8,
             syncSlicer: 0,
             hHold: 0.35,
             agc: 0,
-            synthDriftPct: 6,
-            synthJitterUs: 8,
+            synthBHz: 120.25,
+            synthShape: 0,
+            synthMix: 3,
+            synthDriftPct: 0.5,
+            synthJitterUs: 40,
+            synthDirt: 1,
             chromaGain: 1.8,
           },
-          across: { key: 'synthAHz', min: 30, max: 240, log: true },
-          up: { key: 'synthDelayUs', min: 6, max: 14 },
+          across: SLABS_ACROSS,
+          up: { key: 'synthDelayUs', min: 4, max: 14 },
           loop: false,
         },
         {
@@ -203,12 +218,16 @@
             ...VIVID,
             ...FAILING_SET,
             hvSagUs: 24,
-            synthShape: 2,
-            synthJitterUs: 20,
-            synthDriftPct: 2,
-            synthDirt: 0.7,
+            agc: 0,
+            syncSlicer: 1,
+            synthBHz: 120.25,
+            synthShape: 0,
+            synthMix: 3,
+            synthDriftPct: 0.5,
+            synthJitterUs: 40,
+            synthDirt: 1,
           },
-          across: { key: 'synthAHz', min: 190, max: 600, log: true },
+          across: SLABS_ACROSS,
           up: { key: 'synthSyncIre', min: 34, max: 48 },
           loop: false,
         },
@@ -261,8 +280,10 @@
       // The stick runs from -1 to 1 across the picture and down it.
       const HOME = { x: 0, y: 0 }
 
-      const along = ({ min, max, log }, t) =>
-        log ? min * (max / min) ** t : min + (max - min) * t
+      const along = ({ min, max, log, snap }, t) => {
+        const value = log ? min * (max / min) ** t : min + (max - min) * t
+        return snap ? Math.round(value / snap) * snap : value
+      }
 
       const playAt = (p, at) => ({
         [p.across.key]: along(p.across, (at.x + 1) / 2),

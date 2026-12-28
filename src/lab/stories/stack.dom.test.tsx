@@ -264,7 +264,7 @@ test('Reset position brings a dragged dancer back', () => {
 })
 
 describe('with the further controls folded', () => {
-  const FOUR = '#story=stack&preset=eaten&on=ghosts;tape;enhancer;sway'
+  const FOUR = '#story=stack&preset=eaten&on=ghosts;tape;enhancer;slabs'
   const fold = (hash: string) => {
     location.hash = hash
     const engine = fakeEngine()

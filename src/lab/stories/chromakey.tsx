@@ -14,7 +14,7 @@ import { withDrums } from '../drumMachine'
 import { numberCodec, readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { FAILING_SET, wobble } from '../looks'
+import { FAILING_SET, FIELD_HZ, ROUGH_RAMPS, wobble } from '../looks'
 import { Extra, useMore } from '../more'
 import {
   ACTIVE_LINES,
@@ -81,19 +81,20 @@ const SYNTH_OFF = {
   synthShape: DEFAULT_CONTROLS.synthShape,
   synthJitterUs: DEFAULT_CONTROLS.synthJitterUs,
   synthDriftPct: DEFAULT_CONTROLS.synthDriftPct,
+  synthBHz: DEFAULT_CONTROLS.synthBHz,
+  synthMix: DEFAULT_CONTROLS.synthMix,
+  synthDirt: DEFAULT_CONTROLS.synthDirt,
 }
 
-// The set keeps a plain sync circuit here, because a slower one straightens
-// the sway.
-const SWAY = {
+// The set keeps a plain sync circuit here, because a slower one pulls the slabs
+// back into line.
+const SLABS = {
   syncSlicer: 0,
   hHold: 0.35,
   agc: 0,
-  synthDelayUs: 6,
-  synthAHz: 60,
-  synthShape: 2,
-  synthJitterUs: 8,
-  synthDriftPct: 3,
+  synthDelayUs: 8,
+  synthAHz: 4 * FIELD_HZ,
+  ...ROUGH_RAMPS,
 }
 
 const FROM_B = 2
@@ -183,7 +184,7 @@ const DELAY_BY_B = {
 
 const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
   { label: 'ghosts', patch: GHOSTS, mod: [] },
-  { label: 'swaying ghosts', patch: { ...GHOSTS, ...SWAY }, mod: [] },
+  { label: 'torn ghosts', patch: { ...GHOSTS, ...SLABS }, mod: [] },
   {
     label: 'bent ghosts',
     patch: { ...GHOSTS, ...DELAY_BY_B, bKeyFillMixA: 0.3 },

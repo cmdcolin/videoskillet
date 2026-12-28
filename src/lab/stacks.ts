@@ -1,5 +1,5 @@
 import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
-import { FAILING_SET } from './looks'
+import { FAILING_SET, FIELD_HZ, ROUGH_RAMPS } from './looks'
 import { CLIPS } from './stories/chromakeyClips'
 
 import type { Controls } from '../core/controls'
@@ -210,35 +210,33 @@ export const CIRCUITS: readonly Circuit[] = [
     },
   },
   {
-    // An oscillator sweeps a delay line in the backdrop's cable, and the set
-    // takes its sync from there. The set keeps a plain sync circuit, because a
-    // slower one straightens the sway.
-    slug: 'sway',
-    name: 'Sway',
+    // Two rough ramps in a comparator switch a delay line in the backdrop's cable,
+    // and the set takes its sync from there. The set keeps a plain sync circuit,
+    // because a slower one pulls the slabs back into line.
+    slug: 'slabs',
+    name: 'Torn slabs',
     sync: true,
     patch: {
       syncSlicer: 0,
       hHold: 0.35,
       agc: 0,
-      synthDelayUs: 12,
-      synthAHz: 60,
-      synthShape: 2,
-      synthJitterUs: 8,
-      synthDriftPct: 3,
+      synthDelayUs: 10,
+      synthAHz: 4 * FIELD_HZ,
+      ...ROUGH_RAMPS,
     },
     x: {
       key: 'synthAHz',
-      low: 'one bend',
-      high: 'many bends',
-      min: 40,
-      max: 200,
-      step: 1,
+      low: 'few slabs',
+      high: 'many slabs',
+      min: 3 * FIELD_HZ,
+      max: 6 * FIELD_HZ,
+      step: FIELD_HZ,
     },
     y: {
       key: 'synthDelayUs',
-      low: 'sways',
-      high: 'swings',
-      min: 5,
+      low: 'nudged',
+      high: 'shoved',
+      min: 4,
       max: 15,
       step: 0.1,
     },

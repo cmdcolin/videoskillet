@@ -127,7 +127,7 @@ const frames = (count: number) =>
 
 const PATCHES = [
   'ghosts',
-  'swaying ghosts',
+  'torn ghosts',
   'bent ghosts',
   'dancer bends the nebula',
   'clean',
@@ -167,7 +167,7 @@ describe('the chroma key story', () => {
       0, 0, 2,
     ])
     expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
-    pickIn('Patch', 'swaying ghosts')
+    pickIn('Patch', 'torn ghosts')
     expect(engine.getControls().synthCvSrc).toBe(0)
     expect(engine.getModSlots()).toEqual([])
     pickIn('Patch', 'clean')

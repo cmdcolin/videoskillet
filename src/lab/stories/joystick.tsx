@@ -14,7 +14,13 @@ import {
 } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
+import {
+  COLOUR_IN_THE_DARK,
+  FAILING_SET,
+  FIELD_HZ,
+  ROUGH_RAMPS,
+  wear,
+} from '../looks'
 import { MoveButtons } from '../LoopButton'
 import { useMore } from '../more'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
@@ -33,12 +39,13 @@ import type { ReactNode } from 'react'
 
 // One of the stick's two travels: the control it turns and the range it
 // turns it through. A frequency moves on a log scale, so equal travel is an
-// equal musical step.
+// equal musical step. With `snap` the control only takes whole multiples of it.
 interface Axis {
   key: ControlKey
   min: number
   max: number
   log?: boolean
+  snap?: number
 }
 
 interface SynthPatch {
@@ -62,30 +69,39 @@ const VIVID = { chromaGain: 2.2, crtSat: 1.3, noiseIre: 1.2 }
 // piles up lap after lap and drifts.
 const LOOP = { ...COLOUR_IN_THE_DARK.patch, cfbGain: 1.11 }
 
+const RAMPS_A_FIELD: Axis = {
+  key: 'synthAHz',
+  min: 3 * FIELD_HZ,
+  max: 6 * FIELD_HZ,
+  log: true,
+  snap: FIELD_HZ,
+}
+
 // Every patch is the whole picture: the stick plays two knobs of one synth
 // patch, and nothing on the screen is a shape the stick moves around.
 const PATCHES: readonly SynthPatch[] = [
-  // An oscillator at a few times field rate sweeps a delay line in A's cable,
-  // so the picture sways down the frame and its hue turns with the sway. The set
-  // keeps a plain sync circuit here, because a slower one straightens the sway.
+  // The comparator switches a delay line in A's cable between two lengths, so
+  // uneven slabs of the picture jump sideways and change hue. Where its two
+  // inputs sit close together it chatters, and the slab goes ragged. The set
+  // keeps a plain sync circuit here, because a slower one pulls the slabs back
+  // into line.
   {
-    slug: 'sway',
-    label: 'sway',
-    knobs: ['bends', 'swing'],
-    hint: 'Across sets how many bends run down the picture, and up sets how far they swing.',
+    slug: 'slabs',
+    label: 'torn slabs',
+    knobs: ['slabs', 'shove'],
+    hint: 'Across sets how many slabs the picture breaks into, and up sets how far they jump.',
     patch: {
       ...VIVID,
       ...FAILING_SET,
-      hvSagUs: 6,
+      hvSagUs: 8,
       syncSlicer: 0,
       hHold: 0.35,
       agc: 0,
-      synthDriftPct: 6,
-      synthJitterUs: 8,
+      ...ROUGH_RAMPS,
       chromaGain: 1.8,
     },
-    across: { key: 'synthAHz', min: 30, max: 240, log: true },
-    up: { key: 'synthDelayUs', min: 6, max: 14 },
+    across: RAMPS_A_FIELD,
+    up: { key: 'synthDelayUs', min: 4, max: 14 },
     loop: false,
   },
   // A ramp near twice line rate against a second ramp near line rate, through
@@ -121,12 +137,11 @@ const PATCHES: readonly SynthPatch[] = [
       ...VIVID,
       ...FAILING_SET,
       hvSagUs: 24,
-      synthShape: 2,
-      synthJitterUs: 20,
-      synthDriftPct: 2,
-      synthDirt: 0.7,
+      agc: 0,
+      syncSlicer: 1,
+      ...ROUGH_RAMPS,
     },
-    across: { key: 'synthAHz', min: 190, max: 600, log: true },
+    across: RAMPS_A_FIELD,
     up: { key: 'synthSyncIre', min: 34, max: 48 },
     loop: false,
   },
@@ -196,8 +211,10 @@ const PATCHES: readonly SynthPatch[] = [
   },
 ]
 
-const along = ({ min, max, log }: Axis, t: number) =>
-  log ? min * (max / min) ** t : min + (max - min) * t
+const along = ({ min, max, log, snap }: Axis, t: number) => {
+  const value = log ? min * (max / min) ** t : min + (max - min) * t
+  return snap === undefined ? value : Math.round(value / snap) * snap
+}
 
 // The stick's travel runs from -1 to 1 across the picture and down it, and
 // up the picture turns its knob up.
@@ -713,7 +730,7 @@ function useKicks(drums: Drums, on: boolean, kicked: () => void) {
 }
 
 // The sticks the page opens with, beside the one that is playing.
-const OUT_FRONT = ['sway', 'bands', 'slant']
+const OUT_FRONT = ['slabs', 'bands', 'slant']
 
 export const JoystickPanel = withDrums(function JoystickBooth(
   props: StoryProps & { drums: Drums },

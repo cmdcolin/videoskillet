@@ -193,7 +193,7 @@ const RECIPES = {
   matteFlood: { at: '0.5', b: () => SOURCE },
   // The bands are hard to see over a picture this bright.
   leakingFader: { at: '0.5', a: darkened(60) },
-  slowSwim: { at: '1' },
+  tornSlabs: { at: '1' },
   // Its bright half.
   slowSurge: { at: '1.8' },
   // Apart from the split frame that vertical roll already shows.

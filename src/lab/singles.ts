@@ -52,7 +52,7 @@ export const SINGLES: readonly Single[] = [
   {
     id: 'joystick',
     name: 'Video synth joystick',
-    line: 'Throw the picture into neon waves with a joystick.',
+    line: 'Break the picture into neon slabs with a joystick.',
     open: 'show=fashion&clip=0',
   },
   {
