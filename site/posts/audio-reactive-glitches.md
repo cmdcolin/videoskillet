@@ -17,8 +17,7 @@ under **♪** on the **Audio** stage: the mic, a file, the clip's own soundtrack
 or
 [another tab](/guide/faq/#how-do-i-drive-it-with-sound-from-youtube-or-another-tab).
 
-We have built plenty since we first posted this, so skip to
-[the newest looks](#update-27-december-2026) if you have been here before.
+New: [a synth that breaks the TV with it](#update-27-december-2026).
 
 <div class="postPair">
 <figure>
@@ -94,12 +93,11 @@ picture together. Run its batteries flat and the television sags with them.
 </div>
 
 We also let the kick [yank a loose tape](/lab/#story=audioglitch&patch=tape), so
-each hit drags old frames back over the new ones. Press **Cycle** beside any pad
-in the lab and each kick throws it somewhere else.
+each hit drags old frames back over the new ones.
 
-Live sound keeps up now too. Once we have learned the beat from your mic or a
-shared tab, we strike the next kick as it lands instead of waiting to hear it.
-In the song we tested we hit 106 of 113 kicks that way, up from 19.
+We play live sound on the beat now too. Once we have picked up a steady beat, we
+hit each kick as it lands. In the song we tested we caught 106 of 113 kicks, up
+from 19.
 
 _Footage:
 [Gloria Sol in Paris by night](https://commons.wikimedia.org/wiki/File:Gloria_Sol_in_Paris_by_night.webm)

@@ -12,9 +12,9 @@ imageAlt:
 look: '#preset=swingingMagnet&set=chromaGain:0,chromaNoiseIre:0,magStain:0,hvSagUs:8&vurl=https://upload.wikimedia.org/wikipedia/commons/1/18/Muybridge_race_horse.webm'
 ---
 
-You were told never to hold a magnet to the television. We made one you can't
-break, so go ahead! [Drag the magnet over the glass](/lab/#story=magnet) and the
-picture winds up around it.
+We made a magnet you can hold to the TV, so you can do what your parents told
+you never to do! [Drag it over the glass](/lab/#story=magnet) and the picture
+winds up around it.
 
 <!-- TODO: the clips are local until someone uploads them to https://myloveydove.com/videoskillet/blog/: magnet-horse.mp4, magnet-stripes.mp4, in /media/cdiesh/Beezle/videoskillet-agentreel/blog-2026-12-27/ -->
 
@@ -26,12 +26,8 @@ picture winds up around it.
 <figcaption><a href="/app/#preset=swingingMagnet&set=chromaGain:0,chromaNoiseIre:0,magStain:0,hvSagUs:8&vurl=https://upload.wikimedia.org/wikipedia/commons/1/18/Muybridge_race_horse.webm">Muybridge's horse gallops into the magnet, and we swing it from one pole to the other</a></figcaption>
 </figure>
 
-A real magnet bends the electron beams on their way to the screen, so we bent
-ours the same way. On a colour picture the beams also hit the wrong phosphors,
-and the stain stays on the glass after the magnet has gone. Press **Degauss** to
-shake it off with a wobble.
-
-## Stripes from a camera loop
+In colour, the magnet leaves a stain on the glass after you take it away. Press
+**Degauss** to shake it off with a wobble.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
@@ -41,8 +37,7 @@ shake it off with a wobble.
 <figcaption><a href="/app/#preset=combedByAMagnet&set=chromaGain:0,chromaNoiseIre:0,magStain:0,timeScale:0.3&vurl=https://upload.wikimedia.org/wikipedia/commons/1/18/Muybridge_race_horse.webm">We pointed a camera at the screen until it grew stripes, then combed them with the magnet</a></figcaption>
 </figure>
 
-In the lab, press **Cycle** and the magnet goes round by itself, or play a track
-under **Audio** and each kick springs the picture loose.
+Play a track under **Audio** in the lab and each kick springs the picture loose.
 
 _Film:
 [Muybridge race horse](https://commons.wikimedia.org/wiki/File:Muybridge_race_horse.webm)

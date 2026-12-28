@@ -14,7 +14,7 @@ look: '#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25
 
 We yanked the tape inside our simulated video deck while it was playing a
 Vermeer, and her face came apart in curls! Each strip of the picture comes off a
-different stretch of tape, and we kept her blues and golds as he painted them.
+different stretch of tape.
 
 <!-- TODO: the clips are local until someone uploads them to https://myloveydove.com/videoskillet/blog/: tape-eaten.mp4, in /media/cdiesh/Beezle/videoskillet-agentreel/blog-2026-12-27/ -->
 
@@ -39,9 +39,8 @@ and drag **uneven strips** and **tape pull**.
 <figcaption><a href="/app/#preset=eatenTape&vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm">Eaten tape: a cassette the deck has chewed, played in slow motion</a></figcaption>
 </figure>
 
-You know the sound a deck makes when it eats your tape. We simulated what it
-does to the picture: creases stick to the spinning head and jump free, and every
-slab in between comes off crooked. Find **eaten tape** in the presets, or
+We also simulated a deck eating your tape. The creases stick and jump free, and
+every slab in between comes off crooked. Find **eaten tape** in the presets, or
 [play with it in the lab](/lab/#story=stack&preset=eaten).
 
 _Painting:

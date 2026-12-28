@@ -12,9 +12,9 @@ imageAlt:
 look: '#set=dishOn:1,hHold:0.25,hvRing:0.6,hvSagUs:5,abl:0.6,agc:0.6,dishOffMHz:3,dishSnow:0.1,chromaGain:1.3&mod=dishOffMHz:sine:0.2:0.08&iurl=https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Giant_prominence_on_the_sun_erupted.jpg/1280px-Giant_prominence_on_the_sun_erupted.jpg'
 ---
 
-We built a satellite dish that you can knock off its satellite, so the brightest
-parts of the picture burn away into sparkling static! We tried it on pictures
-from space first. [Knock the dish yourself](/lab/#story=dish).
+We built a satellite dish you can knock off its satellite, and the brightest
+parts of the picture tear away into static! We tried it on pictures from space
+first. [Knock the dish yourself](/lab/#story=dish).
 
 <!-- TODO: the clips are local until someone uploads them to https://myloveydove.com/videoskillet/blog/: dish-sun.mp4, dish-astronaut.mp4, in /media/cdiesh/Beezle/videoskillet-agentreel/blog-2026-12-27/ -->
 
@@ -43,9 +43,6 @@ from space first. [Knock the dish yourself](/lab/#story=dish).
 Analog satellite TV came down as FM, like a radio station. Tune a little to one
 side and the dish loses the bright parts, and the other side loses the dark
 parts along with the pulses that hold the picture still.
-
-In the lab, drag the pad towards **eats shadows** or **eats highlights**, or
-press **Cloud it over** for bad weather.
 
 _Pictures:
 [Giant prominence on the Sun](https://commons.wikimedia.org/wiki/File:Giant_prominence_on_the_sun_erupted.jpg)
