@@ -48,7 +48,7 @@ export const CIRCUITS: readonly Circuit[] = [
     // times a second, so she leaves copies. A little of picture A goes in with
     // each, so the old ones fade.
     slug: 'ghosts',
-    name: 'Ghosts',
+    name: 'Freeze frames',
     fill: true,
     loops: true,
     patch: {

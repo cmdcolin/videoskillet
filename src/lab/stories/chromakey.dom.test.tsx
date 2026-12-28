@@ -126,9 +126,9 @@ const frames = (count: number) =>
   })
 
 const PATCHES = [
-  'ghosts',
-  'torn ghosts',
-  'bent ghosts',
+  'freeze frames',
+  'torn freeze frames',
+  'bent freeze frames',
   'dancer bends the nebula',
   'clean',
 ]
@@ -138,14 +138,14 @@ const pad = () => screen.queryByRole('slider', { name: 'Frame store' })
 const smear = () => screen.queryByRole('button', { name: /Smear/ })
 
 describe('the chroma key story', () => {
-  test('opens on ghosts: the store as the fill, a long odd hold and a border', () => {
+  test('opens on freeze frames: the store as the fill, a long odd hold and a border', () => {
     const engine = opened()
     const { scramble, bKeyFill, cfbHold, bKeyEdge, cfbMix } =
       engine.getControls()
     expect([scramble, bKeyFill, bKeyEdge, cfbMix]).toEqual([0, 2, 1, 0])
     expect(cfbHold).toBeGreaterThan(20)
     expect((cfbHold + 1) % 2).toBe(0)
-    expect(chosenIn('Patch')).toEqual(['ghosts'])
+    expect(chosenIn('Patch')).toEqual(['freeze frames'])
   })
 
   test.each(PATCHES)('marks %s, and only it, as the chosen patch', name => {
@@ -156,7 +156,7 @@ describe('the chroma key story', () => {
 
   test('every patch replaces the one before it', () => {
     const engine = opened()
-    pickIn('Patch', 'bent ghosts')
+    pickIn('Patch', 'bent freeze frames')
     const bent = engine.getControls()
     expect([bent.bKeyFill, bent.synthCvSrc, bent.cfbMix]).toEqual([2, 2, 0])
     expect(bent.bKeyFillMixA).toBeGreaterThan(0)
@@ -167,7 +167,7 @@ describe('the chroma key story', () => {
       0, 0, 2,
     ])
     expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
-    pickIn('Patch', 'torn ghosts')
+    pickIn('Patch', 'torn freeze frames')
     expect(engine.getControls().synthCvSrc).toBe(0)
     expect(engine.getModSlots()).toEqual([])
     pickIn('Patch', 'clean')
@@ -190,7 +190,7 @@ describe('the chroma key story', () => {
     const engine = opened()
     pickIn('Patch', 'clean')
     pickIn('Keyer', 'inverted')
-    pickIn('Patch', 'ghosts')
+    pickIn('Patch', 'freeze frames')
     expect(engine.getControls().bKey).toBe(1)
   })
 
@@ -372,10 +372,10 @@ describe('the chroma key story', () => {
     fireEvent.keyDown(at, { key: 'ArrowUp', shiftKey: true })
     const { cfbHold, bKeyFillHueDeg } = engine.getControls()
     expect([cfbHold, bKeyFillHueDeg]).toEqual([27, 30])
-    expect(chosenIn('Patch')).toEqual(['ghosts'])
-    pickIn('Patch', 'bent ghosts')
+    expect(chosenIn('Patch')).toEqual(['freeze frames'])
+    pickIn('Patch', 'bent freeze frames')
     fireEvent.keyDown(pad()!, { key: 'ArrowLeft' })
-    expect(chosenIn('Patch')).toEqual(['bent ghosts'])
+    expect(chosenIn('Patch')).toEqual(['bent freeze frames'])
   })
 
   test('the store pad and Smear show only while the store is the fill', () => {
@@ -488,7 +488,7 @@ describe('the colour wheel', () => {
     frames(40)
     expect(engine.getControls()).not.toEqual(before)
     expect(chosenIn('Spin')).toEqual([name])
-    expect(chosenIn('Patch')).toEqual(['ghosts'])
+    expect(chosenIn('Patch')).toEqual(['freeze frames'])
     pickIn('Spin', 'still')
     frames(40)
     expect(engine.getControls()).toEqual(before)

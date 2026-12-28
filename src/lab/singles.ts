@@ -41,7 +41,7 @@ export const SINGLES: readonly Single[] = [
   {
     id: 'chromakey',
     name: 'Chroma key',
-    line: 'Key a dancer over a nebula and pile up the ghosts.',
+    line: 'Key a dancer over a nebula and pile up freeze frames.',
   },
   {
     id: 'vhs',

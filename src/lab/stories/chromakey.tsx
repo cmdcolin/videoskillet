@@ -184,10 +184,10 @@ const DELAY_BY_B = {
 }
 
 const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
-  { label: 'ghosts', patch: GHOSTS, mod: [] },
-  { label: 'torn ghosts', patch: { ...GHOSTS, ...SLABS }, mod: [] },
+  { label: 'freeze frames', patch: GHOSTS, mod: [] },
+  { label: 'torn freeze frames', patch: { ...GHOSTS, ...SLABS }, mod: [] },
   {
-    label: 'bent ghosts',
+    label: 'bent freeze frames',
     patch: { ...GHOSTS, ...DELAY_BY_B, bKeyFillMixA: 0.3 },
     mod: [DELAY_SWINGS],
   },

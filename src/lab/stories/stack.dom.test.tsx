@@ -191,7 +191,7 @@ test('steps back through the boards before', () => {
 
 test('puts one thing round the dancer at a time', () => {
   const { engine } = open(TORN)
-  fireEvent.click(behind('Ghosts'))
+  fireEvent.click(behind('Freeze frames'))
   expect(engine.getControls().bKeyFill).toBe(2)
   // The torn lines lose the dancer over anything but black.
   expect(lit('Torn lines')).toBe('false')
@@ -207,7 +207,7 @@ test('clears what covers the picture for the mixer loop', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Mixer loop' }))
   expect(behind('Picture').getAttribute('aria-checked')).toBe('true')
   expect(engine.getControls()).toMatchObject({ bKeyFill: 0, cfbMix: 1 })
-  fireEvent.click(behind('Ghosts'))
+  fireEvent.click(behind('Freeze frames'))
   expect(lit('Mixer loop')).toBe('false')
   expect(engine.getControls()).toMatchObject({ bKeyFill: 2, cfbMix: 0 })
 })
