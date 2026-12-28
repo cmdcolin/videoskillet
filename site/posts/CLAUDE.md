@@ -10,6 +10,12 @@ history sections, no lists of every control. Lead with one hero at full width
 and cut the rest. Of four small clips in a grid, Colin said "we need like one
 good hero, not a million little ones".
 
+The two scrambler posts are the exception, and they stay long. An agent cut them
+to a few lines and a pair of small clips, and Colin said the result "looks
+boring" and asked for the decoder box photo back. Keep their pictures, history
+and full-width clips, and lead both on the 1984 catalogue cover. A post Colin
+has already published keeps its pictures and length unless he asks for a cut.
+
 This overrides the neutral register in `docs/WRITING.md`, which is for docs and
 comments. Posts are not reference pages.
 
