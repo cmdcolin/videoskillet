@@ -5,7 +5,9 @@ import {
   LOCK_GRACE,
   LOCK_PROBE_MS,
   LOCK_PROBE_MS_MAX,
+  LOCK_REST_MS,
   LOCK_STARTUP_GRACE,
+  LOCK_STREAK,
   LOCK_WINDOW,
 } from './framelock'
 
@@ -26,6 +28,8 @@ function feed(
 
 // Enough steady frames to burn the startup grace and settle one full window.
 const WARM = LOCK_STARTUP_GRACE + LOCK_WINDOW
+// Enough uneven ones to engage the lock.
+const ENGAGE = LOCK_STARTUP_GRACE + LOCK_STREAK * LOCK_WINDOW
 
 // A 48 Hz panel's kept refresh, and the doubled interval of a skipped one.
 const KEPT = 21
@@ -56,7 +60,7 @@ describe('AutoLock', () => {
 
   it('engages on a wavering cadence', () => {
     const lock = new AutoLock()
-    const wavering = Array.from({ length: WARM }, (_, i) =>
+    const wavering = Array.from({ length: ENGAGE }, (_, i) =>
       i % 2 === 0 ? KEPT : SKIPPED,
     )
     const { divs } = feed(lock, 0, wavering)
@@ -90,7 +94,7 @@ describe('AutoLock', () => {
 
   it('probes full rate after the wait, and unlocks on a clean window', () => {
     const lock = new AutoLock()
-    const wavering = Array.from({ length: WARM }, (_, i) =>
+    const wavering = Array.from({ length: ENGAGE }, (_, i) =>
       i % 2 === 0 ? KEPT : SKIPPED,
     )
     let { t } = feed(lock, 0, wavering)
@@ -120,7 +124,9 @@ describe('AutoLock', () => {
       )
     let { t } = feed(lock, 0, [
       ...Array.from({ length: LOCK_STARTUP_GRACE }, () => KEPT),
-      ...waveringWindow(),
+      ...Array.from({ length: LOCK_STREAK * LOCK_WINDOW }, (_, i) =>
+        i % 2 === 0 ? KEPT : SKIPPED,
+      ),
     ])
     expect(lock.div).toBe(2)
     // Fail probe after probe; each relock must wait at least as long as the
@@ -140,5 +146,42 @@ describe('AutoLock', () => {
     }
     expect(lastWait).toBeLessThanOrEqual(LOCK_PROBE_MS_MAX + KEPT)
     expect(lastWait).toBeGreaterThan(LOCK_PROBE_MS * 4)
+  })
+
+  const waver = (n: number) =>
+    Array.from({ length: n }, (_, i) => (i % 2 === 0 ? KEPT : SKIPPED))
+  const steady = (n: number) => Array.from({ length: n }, () => KEPT)
+
+  it('rides out a burst from another program', () => {
+    const lock = new AutoLock()
+    const { divs } = feed(lock, 0, [
+      ...steady(WARM),
+      ...waver(LOCK_WINDOW),
+      ...steady(LOCK_WINDOW * 4),
+    ])
+    expect(divs.every(d => d === 1)).toBe(true)
+  })
+
+  it('lets go when the frames it draws are no steadier, and rests', () => {
+    const lock = new AutoLock()
+    const { t } = feed(lock, 0, waver(ENGAGE))
+    expect(lock.div).toBe(2)
+    // Two kept refreshes and two skipped, so the drawn pairs waver as well.
+    const uneven = (n: number) =>
+      Array.from({ length: n }, (_, i) => (i % 4 < 2 ? KEPT : SKIPPED))
+    const locked = feed(lock, t, uneven(LOCK_GRACE + LOCK_WINDOW))
+    expect(lock.div).toBe(1)
+    const rest = Math.floor(LOCK_REST_MS / SKIPPED)
+    const resting = feed(lock, locked.t, uneven(rest))
+    expect(resting.divs.every(d => d === 1)).toBe(true)
+    const after = feed(lock, resting.t, uneven(rest))
+    expect(after.divs).toContain(2)
+  })
+
+  it('stays locked while the lock keeps the picture steady', () => {
+    const lock = new AutoLock()
+    const { t } = feed(lock, 0, waver(ENGAGE))
+    const { divs } = feed(lock, t, steady(LOCK_GRACE + LOCK_WINDOW))
+    expect(divs.every(d => d === 2)).toBe(true)
   })
 })

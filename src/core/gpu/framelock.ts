@@ -20,12 +20,30 @@
 // and it needs no absolute refresh estimate (panels run 48, 60 or 144 as
 // happily). A window that is slow but STEADY deliberately does not engage:
 // the lock trades rate for steadiness, and that window has nothing to trade.
+//
+// Other programs on the machine spread the intervals too, and halving this one's
+// work does nothing about them. Under a load average of 20 to 30 on 16 cores the
+// loop kept 45 to 48 fps on a 48 Hz panel between bursts of about a second, and
+// one burst used to take the picture to 24 fps for 4 to 64 seconds. So the lock
+// waits for a second uneven window in a row, and it lets go when the frames it
+// draws are no steadier.
 
 // Cadence is judged one window at a time.
 export const LOCK_WINDOW = 60
 const LOCK_P_LO = 15
 const LOCK_P_HI = 45
 const LOCK_SPREAD = 1.5
+// Uneven windows in a row before the lock engages. One is a burst.
+export const LOCK_STREAK = 2
+// A locked loop draws every second refresh, so it is judged on half as many
+// intervals. One late refresh in a drawn pair makes the pair 1.5 times as long
+// at most, so the bar is lower than for single refreshes.
+const HELD_WINDOW = LOCK_WINDOW / 2
+const HELD_P_LO = 7
+const HELD_P_HI = 22
+const HELD_SPREAD = 1.3
+// How long the lock stays off after it failed to steady the picture.
+export const LOCK_REST_MS = 20000
 // How long to hold the lock before probing full rate again. Doubles on every
 // failed probe up to the cap, so a rig that is genuinely too slow settles into
 // a steady half rate with a brief wobble once a minute instead of flapping.
@@ -51,6 +69,12 @@ export class AutoLock {
   private probing = false
   private grace = LOCK_STARTUP_GRACE
   private divisor = 1
+  private streak = 0
+  private restUntil = 0
+  // The locked loop's drawn-frame intervals, two refreshes each.
+  private held = new Float32Array(HELD_WINDOW)
+  private heldN = 0
+  private half = 0
 
   // Read-only views for the stats readout and harness traces.
   get div(): number {
@@ -65,11 +89,16 @@ export class AutoLock {
   tick(now: number): number {
     const dt = now - this.lastT
     this.lastT = now
-    // While locked, the only question is whether it is time to try full rate
-    // again; the locked loop's own cadence says nothing about what full rate
-    // would cost.
+    // The locked loop's own cadence says whether the lock steadies the picture,
+    // and nothing about what full rate would cost, which takes a probe.
     if (this.divisor === 2) {
-      if (now >= this.probeAt) {
+      if (this.stillUneven(dt)) {
+        this.divisor = 1
+        this.restUntil = now + LOCK_REST_MS
+        this.probeWait = LOCK_PROBE_MS
+        this.grace = LOCK_GRACE
+        this.n = 0
+      } else if (now >= this.probeAt) {
         this.divisor = 1
         this.probing = true
         this.grace = LOCK_GRACE
@@ -97,8 +126,16 @@ export class AutoLock {
     // that used to sit here was only ever buying `Array`'s lexicographic
     // default something to be talked out of.
     const sorted = this.dts.toSorted()
-    if (sorted[LOCK_P_HI]! > sorted[LOCK_P_LO]! * LOCK_SPREAD) {
+    const uneven = sorted[LOCK_P_HI]! > sorted[LOCK_P_LO]! * LOCK_SPREAD
+    this.streak = uneven ? this.streak + 1 : 0
+    if (uneven) {
+      // A failed probe locks again at once.
+      if (!this.probing && (this.streak < LOCK_STREAK || now < this.restUntil))
+        return 1
       this.divisor = 2
+      this.streak = 0
+      this.heldN = 0
+      this.half = 0
       // A probe that failed doubles the wait; wavering that arrived on its
       // own starts the backoff over.
       this.probeWait = this.probing
@@ -113,5 +150,29 @@ export class AutoLock {
       this.probeWait = LOCK_PROBE_MS
     }
     return this.divisor
+  }
+  // Whether a full window of locked frames came out uneven.
+  private stillUneven(dt: number): boolean {
+    if (dt <= 0 || dt > LOCK_GAP_MS) {
+      this.grace = Math.max(this.grace, LOCK_GRACE)
+      this.heldN = 0
+      this.half = 0
+      return false
+    }
+    if (this.grace > 0) {
+      this.grace -= 1
+      return false
+    }
+    if (this.half === 0) {
+      this.half = dt
+      return false
+    }
+    this.held[this.heldN] = this.half + dt
+    this.half = 0
+    this.heldN += 1
+    if (this.heldN < HELD_WINDOW) return false
+    this.heldN = 0
+    const sorted = this.held.toSorted()
+    return sorted[HELD_P_HI]! > sorted[HELD_P_LO]! * HELD_SPREAD
   }
 }

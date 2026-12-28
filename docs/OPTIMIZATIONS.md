@@ -564,6 +564,16 @@ depending on whether refreshes present, and the handover would otherwise score
 phantom misses against the mode that just started. Failed probes back off to a
 minute.
 
+**Other programs on the machine spread the intervals too, and the lock cannot
+steady those.** With the load average between 20 and 32 on 16 cores, the lab's
+feedback page kept 45 to 48 fps on the 48 Hz panel between bursts of about a
+second. One burst used to halve the rate for 4 seconds, and each probe that met
+another burst doubled that, up to 64. In one stretch rAF delivered 36 refreshes
+a second and the lock drew 23 frames. So the lock takes two uneven windows in a
+row to engage, and once engaged it is judged on the intervals between the frames
+it draws: if those are uneven as well it lets go and stays off for 20 seconds
+(measured 2026-12-28).
+
 **A discrete GPU presenting through the integrated one paces unevenly by
 itself.** The dev laptop is PRIME: the UHD 630 drives the 47.89 Hz panel. With
 Firefox presenting WebGPU from the WX 3200, a bare clear-screen page ran a p99
