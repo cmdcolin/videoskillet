@@ -124,10 +124,6 @@ use(
   'public/lab/ (cropped)',
 )
 use(
-  'Chemistry General.jpg',
-  'public/blog/lab-flask.webp (cropped and widened, under our effects, CC BY-SA 4.0)',
-)
-use(
   'Nathalia Novaes modeling Chromat Spring-Summer 2018, headshot.jpg',
   'public/camthumbs/ (cropped, and under our effects, CC BY-SA 3.0)',
 )

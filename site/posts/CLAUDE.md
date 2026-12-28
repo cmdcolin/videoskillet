@@ -6,8 +6,9 @@ weird video, and the post should sound like a friend showing off something new.
 
 The clips and the links to try them are the post. Keep the text to an opening of
 two or three sentences, a short caption under each clip and the credits: no
-history sections, no lists of every control. Pick the few clips that make people
-go "wow" and cut the rest.
+history sections, no lists of every control. Lead with one hero at full width
+and cut the rest. Of four small clips in a grid, Colin said "we need like one
+good hero, not a million little ones".
 
 This overrides the neutral register in `docs/WRITING.md`, which is for docs and
 comments. Posts are not reference pages.

@@ -452,6 +452,14 @@ code {
 .postBody > figure {
   margin: 0 0 1.6rem;
 }
+/* A long line of code scrolls in its own box, so a phone keeps the page still. */
+.postBody pre {
+  margin: 0 0 1.6rem;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border-faint);
+  border-radius: 0.4rem;
+}
 .postBody figcaption {
   margin: 0.5rem 0 0;
 }

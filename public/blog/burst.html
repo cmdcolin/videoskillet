@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Click for a burst · videoskillet engine example</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #020c26;
+        color: #e6e6ee;
+        font:
+          1rem system-ui,
+          sans-serif;
+      }
+      body {
+        display: grid;
+        place-items: center;
+      }
+      canvas {
+        max-width: 100%;
+        max-height: 100%;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas width="960" height="720"></canvas>
+    <script type="module">
+      import { Engine } from 'https://esm.sh/videoskillet@2'
+
+      const canvas = document.querySelector('canvas')
+      const engine = await Engine.create(canvas).catch(error => {
+        document.body.textContent = `This demo needs a browser with WebGPU: ${error.message}`
+        throw error
+      })
+
+      const picture = await fetch('/blog/npm-install.webp')
+      engine.setImageSource(await createImageBitmap(await picture.blob()))
+      engine.applyControls({ chromaGain: 1.5, noiseIre: 1.5, burstHueHz: 0.7 })
+
+      // Each hit opens the burst, and the engine lets it fade.
+      engine.setModSlots([
+        {
+          id: 1,
+          target: 'burstLoop',
+          source: 'hit',
+          rateHz: 1,
+          depth: 1,
+          min: 0,
+          max: 1,
+        },
+      ])
+      const hit = () => engine.audioState.strikeByHand()
+      canvas.addEventListener('pointerdown', hit)
+      hit()
+    </script>
+  </body>
+</html>
