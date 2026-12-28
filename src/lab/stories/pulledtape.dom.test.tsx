@@ -76,6 +76,18 @@ describe('the pulled tape', () => {
     })
   })
 
+  test('the drawing of the tape follows the presets, and a drag on it pulls', () => {
+    const engine = open()
+    const tape = () => screen.getByRole('img', { name: /tracks of the tape/ })
+    expect(tape().getAttribute('aria-label')).toContain('crosses 14 tracks')
+    fireEvent.click(screen.getByRole('radio', { name: 'big chunks' }))
+    expect(tape().getAttribute('aria-label')).toContain('crosses 5 tracks')
+    Object.defineProperty(tape(), 'clientWidth', { value: 400 })
+    fireEvent.pointerDown(tape(), { pointerId: 1, clientX: 0, button: 0 })
+    fireEvent.pointerMove(tape(), { pointerId: 1, clientX: 100, buttons: 1 })
+    expect(engine.getControls().loosePull).toBe(17)
+  })
+
   test('the arrow keys move the part that stays whole', () => {
     const engine = open()
     fireEvent.keyDown(screen.getByRole('slider', { name: /stays whole/ }), {

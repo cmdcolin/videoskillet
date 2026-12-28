@@ -11,8 +11,11 @@ imageAlt:
 look: '#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg'
 ---
 
-We added two new tape effects. The first is pulled tape, which simulates the
-tape being pulled while the VCR reads it.
+We added two new tape effects, pulled tape and eaten tape.
+
+## Pulled tape
+
+Pulled tape simulates the tape being pulled while the VCR reads it.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 640 / 512">
@@ -23,18 +26,19 @@ tape being pulled while the VCR reads it.
 </figure>
 
 A VCR records video as diagonal tracks across the tape, and its spinning head
-normally follows one track from the top of the picture to the bottom. When the
-tape is pulled, the head crosses several tracks on the way down, so the picture
-is made of a strip from each one. We also start each track at a different time.
-A TV draws a line further to the right when it starts late, so the strips don't
-line up.
+normally follows one track from the top of the picture to the bottom. Pulling
+the tape drags the tracks past the head while it reads, so the head crosses
+several of them on the way down and gets one strip of the picture from each. In
+our version, each track also plays a little early or late. A TV draws a late
+line further to the right and an early line further to the left, so the strips
+don't line up.
 
 <div class="postPair">
 <figure>
 <svg viewBox="0 0 372 193" role="img" aria-label="Slanted tracks on a tape. The head follows one track from top to bottom, and the picture comes out whole." style="display:block;width:100%" font-family="system-ui, sans-serif" font-size="14" fill="#a6a6ba">
-<clipPath id="played-tape"><rect x="2" y="26" width="150" height="165"/></clipPath>
+<clipPath id="tracks-played"><rect x="2" y="26" width="150" height="165"/></clipPath>
 <text x="2" y="16">tape tracks</text><text x="180" y="16">picture</text>
-<g clip-path="url(#played-tape)" stroke="#0e0e11" stroke-width="2">
+<g clip-path="url(#tracks-played)" stroke="#0e0e11" stroke-width="2">
 <polygon points="-26,26 -4,26 -34,191 -56,191" fill="#33333f"/>
 <polygon points="-4,26 18,26 -12,191 -34,191" fill="#33333f"/>
 <polygon points="18,26 40,26 10,191 -12,191" fill="#33333f"/>
@@ -56,9 +60,9 @@ line up.
 </figure>
 <figure>
 <svg viewBox="0 0 372 193" role="img" aria-label="The same tape, pulled. The head cuts across five tracks, and the picture is five strips, one from each track, pushed left and right of each other." style="display:block;width:100%" font-family="system-ui, sans-serif" font-size="14" fill="#a6a6ba">
-<clipPath id="pulled-tape"><rect x="2" y="26" width="150" height="165"/></clipPath>
+<clipPath id="tracks-pulled"><rect x="2" y="26" width="150" height="165"/></clipPath>
 <text x="2" y="16">tape tracks</text><text x="180" y="16">picture</text>
-<g clip-path="url(#pulled-tape)" stroke="#0e0e11" stroke-width="2">
+<g clip-path="url(#tracks-pulled)" stroke="#0e0e11" stroke-width="2">
 <polygon points="-26,26 -4,26 -34,191 -56,191" fill="#33333f"/>
 <polygon points="-4,26 18,26 -12,191 -34,191" fill="#33333f"/>
 <polygon points="18,26 40,26 10,191 -12,191" fill="#33333f"/>
@@ -91,17 +95,14 @@ line up.
 You can
 [open this one in the app](/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg)
 and load your own picture under **A**. **Tape pull** sets how thin the strips
-are, and **uneven strips** sets how far they slide. On the
-[lab page](/lab/#story=pulledtape&slip=kick) you can also make the strips move
-on the kick drum of a song.
+are, and **uneven strips** sets how far they slide. The
+[lab page](/lab/#story=pulledtape&slip=kick) has a drawing like the one above
+that changes as you drag the tape, and it can move the strips on the kick drum
+of a song.
 
 ## Eaten tape
 
-Eaten tape simulates a cassette that the VCR has chewed. The creases stick to
-the spinning drum that holds the heads, then jump free. While the tape sticks,
-each line comes in a little further out of time than the one above it, so that
-section of the picture leans. It is a preset in the app, and you can also
-[try it in the lab](/lab/#story=stack&preset=eaten).
+Eaten tape simulates a cassette that the VCR has chewed.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
@@ -110,6 +111,13 @@ section of the picture leans. It is a preset in the app, and you can also
 </div>
 <figcaption><a href="/app/#preset=eatenTape&vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm">Eaten tape, in slow motion</a></figcaption>
 </figure>
+
+Chewed tape is creased, and the creases stick to the spinning drum that holds
+the heads, then jump free. While the tape sticks, each line is a little more
+early or late than the one above it, so that part of the picture leans.
+
+Eaten tape is a preset in the app, and you can also
+[try it in the lab](/lab/#story=stack&preset=eaten).
 
 _Painting:
 [Girl with a Pearl Earring](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg)

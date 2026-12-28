@@ -10,6 +10,7 @@ import { wear, wobble } from '../looks'
 import { CyclePresets } from '../LoopButton'
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
+import { TapeTracks } from '../TapeTracks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePresetCycle } from '../usePresetCycle'
@@ -277,9 +278,18 @@ export function PulledtapePanel({ engine, onWhack }: StoryProps) {
         <Range min={0} max={1} step={0.01} value={tint} onTurn={setTint} />
       </label>
       <Throws engine={engine} throws={THROWS} label="Tape" />
+      <TapeTracks
+        engine={engine}
+        range={PULL}
+        onPull={x => setAt(on => ({ ...on, x }))}
+      />
+      <p className={styles.stickHint}>
+        The heads (white) read a strip of the picture from each track they
+        cross. Drag the tape to pull it.
+      </p>
       <p className={styles.stickHint}>
         {slip === 1 ? 'Play a sound, and the strips jump on each kick. ' : ''}
-        Tap the picture, or drag up or down it, to choose the part that stays
+        Tap the TV picture, or drag up or down it, to choose the part that stays
         whole.
       </p>
     </div>

@@ -1,0 +1,48 @@
+.figure {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  fill: var(--fg3);
+  font-size: 14px;
+  user-select: none;
+}
+
+.tape {
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.blank {
+  fill: var(--border-quiet);
+}
+
+.black {
+  fill: #000;
+}
+
+/* Track 0, which stays whole, is green. The others take turns, so that a strip
+   and the track it came from can be matched by eye. */
+.colour0 {
+  fill: #6fae7f;
+}
+.colour1 {
+  fill: #4f8fb8;
+}
+.colour2 {
+  fill: #9a74bd;
+}
+.colour3 {
+  fill: #d0704a;
+}
+.colour4 {
+  fill: #d6a63f;
+}
+
+.path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.head {
+  fill: #fff;
+}
