@@ -282,10 +282,15 @@ export function parseSessionParams(search: string): SessionParams {
     const n = raw === null || raw === '' ? fallback : Number(raw)
     return Number.isFinite(n) ? clamp(n, min, max) : fallback
   }
+  // `portrait` was a second bundled photo, and links that name it open the one
+  // there is.
   const one = <T extends string>(
     key: string,
     allowed: readonly T[],
-  ): T | null => allowed.find(m => m === q.get(key)) ?? null
+  ): T | null => {
+    const asked = q.get(key) === 'portrait' ? 'cat' : q.get(key)
+    return allowed.find(m => m === asked) ?? null
+  }
   const card = (
     textKey: string,
     crawlKey: string,

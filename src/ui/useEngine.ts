@@ -124,9 +124,8 @@ const decodeImage = (src: Blob | File): Promise<ImageBitmap> =>
 
 // The one photograph the app ships with, offered as a source in its own right:
 // the patterns show what a mechanism does to a known signal, a real picture
-// shows what the look does to a face-sized subject — and it needs no file pick.
+// shows what the look does to a subject — and it needs no file pick.
 const CAT_URL = publicUrl('sample.jpg')
-const PORTRAIT_URL = publicUrl('presetthumbs/source.jpg')
 
 // Load an image source from a URL, for the ?iurl / ?iurlb query params and the
 // bundled cat.
@@ -1164,8 +1163,8 @@ export function useEngine(args: { rand: Rand }) {
     else if (mode === 'vhs static') slot.setNoise(2)
     else if (mode === 'synth') slot.setNoise(3)
     else if (mode === 'teletype') printCard(slot, slot.card())
-    else if (mode === 'cat' || mode === 'portrait')
-      loadImage(mode === 'cat' ? CAT_URL : PORTRAIT_URL).then(
+    else if (mode === 'cat')
+      loadImage(CAT_URL).then(
         bmp => {
           if (fresh()) slot.setImage(bmp, bmp.width / bmp.height)
         },

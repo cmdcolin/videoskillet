@@ -48,7 +48,6 @@ const SHORT: Record<Mode, string> = {
   'vhs static': 'vhs static',
   synth: 'synth',
   cat: 'photo',
-  portrait: 'portrait',
   'clip-test': 'test clip',
   'wiki-random': 'commons',
   'ia-random': 'archive',

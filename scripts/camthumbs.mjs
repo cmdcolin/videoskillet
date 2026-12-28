@@ -1,7 +1,7 @@
 // The still on each of the camera page's look tiles: the page's own picture a
 // few seconds after the look goes up, cropped square.
 //
-// No phone is involved. The page's camera is `public/camthumbs/source.jpg` on
+// No phone is involved. The page's camera is the cat in `public/sample.jpg` on
 // a canvas, standing in for getUserMedia, and the mix tab's second picture is
 // `public/sample-b.jpg` panning, encoded to an mp4 with ffmpeg and handed to
 // the page's own file picker.
@@ -61,23 +61,26 @@ await page.evaluateOnNewDocument(src => {
     c.height = 1280
     const g = c.getContext('2d')
     const h = c.height * 1.06
-    const w = h * (img.width / img.height)
+    // The upright part of the photo the cat sits in, drawn low enough to keep
+    // the cap in the square, with the photo's top row stretched over the gap.
+    // It is drawn backwards because the page mirrors a front camera.
+    const cut = { x: 60, w: 360 }
+    const w = h * (cut.w / img.height)
+    const top = 105
+    g.translate(c.width, 0)
+    g.scale(-1, 1)
     const t0 = performance.now()
     const tick = () => {
       const t = (performance.now() - t0) / 1000
-      g.drawImage(
-        img,
-        -(w - c.width) * (0.5 + 0.25 * Math.sin(t * 0.7)),
-        -(h - c.height) / 2,
-        w,
-        h,
-      )
+      const x = -(w - c.width) * (0.5 + 0.25 * Math.sin(t * 0.7))
+      g.drawImage(img, cut.x, 0, cut.w, 1, x, 0, w, top)
+      g.drawImage(img, cut.x, 0, cut.w, img.height, x, top, w, h)
     }
     // A timer, because Firefox throttles rAF in an occluded window.
     setInterval(tick, 33)
     return c.captureStream(30)
   }
-}, `${APP}/camthumbs/source.jpg`)
+}, `${APP}/sample.jpg`)
 
 const phone = () =>
   page.setViewport({

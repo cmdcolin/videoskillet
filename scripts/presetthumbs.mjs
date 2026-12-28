@@ -1,6 +1,6 @@
-// The still the app shows for each preset: the preset over
-// `public/presetthumbs/source.jpg`, with `public/sample-b.jpg` on deck B and a
-// caption for the character generator, rendered by the command-line engine, so
+// The still the app shows for each preset: the preset over the cat in
+// `public/sample.jpg`, with `public/sample-b.jpg` on deck B and a caption for
+// the character generator, rendered by the command-line engine, so
 // no browser window opens. A preset that is flat or close to the clean picture
 // at the usual moment gets the frame furthest from clean. A preset that this
 // cannot show has a recipe in `RECIPES`.
@@ -11,19 +11,26 @@
 // Usage: node scripts/presetthumbs.mjs [--only=name,name] [--at=2.5]
 //   [--zoom=1.5] [--out=dir]
 //   needs `pnpm render:build` first, and deno, ffmpeg and ImageMagick.
-//   About 9 s a preset.
+//   About 9 s a preset. Each still is compared with `clean.webp`, so after a
+//   change of picture run `--only=clean` before the rest.
 
 import { flag } from './harness.mjs'
 
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import {
+  closeSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  readSync,
+  rmSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const OUT = 'public/presetthumbs'
-const SOURCE = join(OUT, 'source.jpg')
 const SECONDS = 3
-const DECK_B = 'public/sample-b.jpg'
 // Something for the character generator's presets to set in type.
 const CAPTION = encodeURIComponent('STAND BY\nTAPE 4 ROLLING')
 const FLAT = 0.05
@@ -32,7 +39,7 @@ const OTHER_MOMENTS = ['0.1', '0.25', '0.6', '1.2', '1.8', '2.9']
 const FIT = ['-resize', '160x120^', '-gravity', 'center', '-extent', '160x120']
 // The face's centre in the 754×480 raster. A zoomed still is cut around it,
 // so that a fault a line or two wide survives the shrink to a tile.
-const FACE = { x: 400, y: 250 }
+const FACE = { x: 311, y: 160 }
 const framed = zoom => {
   const w = Math.round(640 / zoom)
   const h = Math.round(480 / zoom)
@@ -54,7 +61,10 @@ const RASTER =
   'scale=754:480:force_original_aspect_ratio=increase,crop=754:480,setsar=1'
 
 const dir = mkdtempSync(join(tmpdir(), 'presetthumbs-'))
-const mov = join(dir, 'take.mov')
+// The take as raw frames, since an encoder would spend longer on it than the
+// engine does and all but a frame or two are thrown away.
+const take = join(dir, 'take.rgba')
+const FRAME_BYTES = 754 * 480 * 4
 const staged = join(dir, 'staged')
 mkdirSync(staged)
 
@@ -69,6 +79,18 @@ const magick = (file, args) => {
   return path
 }
 
+// The cat from the medal up, so the face is big enough to read on a tile. Both
+// pictures are cut to the raster's width, because ffmpeg decodes a still again
+// for every frame of the take.
+const SOURCE = magick('source.jpg', [
+  'public/sample.jpg',
+  ...['-crop', '400x300+30+5', '+repage', '-resize', '754x', '-quality', '95'],
+])
+const DECK_B = magick('deck-b.jpg', [
+  'public/sample-b.jpg',
+  ...['-resize', '754x', '-quality', '95'],
+])
+
 const liftedBlacks = () => magick('lifted.png', [SOURCE, '+level', '14%,100%'])
 
 const darkened = percent => () =>
@@ -80,7 +102,7 @@ const disc = (file, size, tone) => {
   const half = size / 2
   return magick(file, [
     SOURCE,
-    ...['-crop', '640x640+283+120', '+repage', '-resize', `${size}x${size}`],
+    ...['-crop', '358x358+141+19', '+repage', '-resize', `${size}x${size}`],
     ...tone,
     ...['(', '-size', `${size}x${size}`, 'xc:black', '-fill', 'white'],
     ...['-draw', `circle ${half},${half} ${half},2`, ')'],
@@ -88,7 +110,7 @@ const disc = (file, size, tone) => {
   ])
 }
 
-// The portrait, then bars: a held frame shows the one and a live frame the
+// The cat, then bars: a held frame shows the one and a live frame the
 // other.
 const cutToBars = () =>
   ffmpeg('cut.mp4', [
@@ -219,7 +241,7 @@ const RECIPES = {
   protectedTape: { zoom: 2 },
   roundTube: { zoom: 2 },
   shadowLadder: { zoom: 2 },
-  strobedTube: { zoom: 2 },
+  strobedTube: { at: '2.6', zoom: 2 },
   stuckTape: { zoom: 2 },
   turnedAHair: { zoom: 2 },
   vhs: { zoom: 2 },
@@ -229,6 +251,8 @@ const RECIPES = {
   wipeFight: { zoom: 1.5 },
   wornTape: { zoom: 1.5 },
   // The moment that shows it best.
+  strobeBloom: { at: '2.6' },
+  railSlam: { at: '0.083' },
   chromaRails: { at: '0.6' },
   extrudedRibbons: { at: '1.625' },
   keyLoop: { at: '0.05' },
@@ -262,10 +286,15 @@ const presets = readFileSync('src/ui/presets.ts', 'utf8')
 // with a picture.
 const frame = moment => {
   const path = join(dir, `frame-${moment}.png`)
-  execFileSync('ffmpeg', [
-    ...['-v', 'error', '-y', '-ss', moment, '-i', mov],
-    ...['-frames:v', '1', path],
-  ])
+  const pixels = Buffer.alloc(FRAME_BYTES)
+  const file = openSync(take, 'r')
+  readSync(file, pixels, 0, FRAME_BYTES, Math.ceil(moment * 60) * FRAME_BYTES)
+  closeSync(file)
+  execFileSync(
+    'magick',
+    ['-size', '754x480', '-depth', '8', 'rgba:-', '-alpha', 'off', path],
+    { input: pixels },
+  )
   const measure = args => Number(execFileSync('magick', args).toString())
   const spread = measure([
     path,
@@ -288,11 +317,12 @@ for (const { name, synthOnB } of presets) {
   const recipe = RECIPES[name] ?? {}
   const seconds = Math.max(SECONDS, Math.ceil(Number(recipe.at ?? 0) + 0.5))
   try {
+    const out = openSync(take, 'w')
     execFileSync(
       'deno',
       [
         ...['run', '-A', '--config', 'scripts/gpuprof/deno.json'],
-        ...['scripts/render/main.ts', recipe.a?.() ?? SOURCE, mov],
+        ...['scripts/render/main.ts', recipe.a?.() ?? SOURCE, '-'],
         ...[`--preset=${name}`, `--seconds=${seconds}`],
         ...(synthOnB
           ? ['--look=?srcb=synth']
@@ -303,8 +333,9 @@ for (const { name, synthOnB } of presets) {
         ...(recipe.set ? [`--set=${recipe.set}`] : []),
         '--quiet',
       ],
-      { stdio: ['ignore', 'ignore', 'pipe'] },
+      { stdio: ['ignore', out, 'pipe'] },
     )
+    closeSync(out)
     const first = frame(recipe.at ?? usualMoment)
     const settled =
       recipe.at !== undefined ||

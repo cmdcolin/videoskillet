@@ -138,11 +138,11 @@ use(
   'public/lab/ (cropped)',
 )
 use(
-  'Nathalia Novaes modeling Chromat Spring-Summer 2018, headshot.jpg',
+  'Station-Master Tama.JPG',
   'public/camthumbs/ (cropped, and under our effects, CC BY-SA 3.0)',
 )
 use(
-  'Nathalia Novaes modeling Chromat Spring-Summer 2018, headshot.jpg',
+  'Station-Master Tama.JPG',
   'public/presetthumbs/ (cropped, and under our effects, CC BY-SA 3.0)',
 )
 use('Station-Master Tama.JPG', 'public/demo-v2.mp4 (our effects, CC BY-SA 3.0)')

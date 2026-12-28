@@ -132,7 +132,11 @@ describe('session params', () => {
     // file/youtube carry their own url params
     expect(parseSessionParams('?src=bars').src).toBe(null)
     expect(parseSessionParams('?srcb=bars').srcb).toBe(null)
-    expect(parseSessionParams('?src=portrait').src).toBe('portrait')
+    // a bundled photo that is gone, in links people have already sent
+    expect(parseSessionParams('?src=portrait&srcb=portrait')).toMatchObject({
+      src: 'cat',
+      srcb: 'cat',
+    })
     expect(parseSessionParams('?src=file').src).toBe(null)
     // a share grant dies with the page, so a link cannot ask for one back
     expect(parseSessionParams('?src=screen').src).toBe(null)

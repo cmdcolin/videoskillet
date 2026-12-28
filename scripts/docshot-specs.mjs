@@ -48,7 +48,7 @@ const MAP = { selector: 'svg[aria-label="signal chain"]' }
 export const SPECS = [
   {
     name: 'overview',
-    params: { ...WILD, src: 'portrait' },
+    params: WILD,
     format: 'jpeg',
     width: 1360,
     height: 860,
