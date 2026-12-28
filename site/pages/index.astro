@@ -27,23 +27,23 @@ const TOOLS = [
   {
     kind: 'app',
     href: '/app/',
-    emoji: '📼',
-    name: 'Glitch a video',
-    says: 'Load your own, pick a preset',
+    icon: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+    name: 'Video workstation',
+    says: 'Two-source mixer with MIDI',
   },
   {
     kind: 'lab',
     href: '/lab/',
-    emoji: '🧪',
-    name: 'Play with effects',
-    says: `${PAGES.length} TV faults, one at a time`,
+    icon: 'M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9',
+    name: 'Lab experiments',
+    says: `${PAGES.length} effects, each on its own page`,
   },
   {
     kind: 'cam',
     href: '/cam/',
-    emoji: '📷',
-    name: 'Glitch your camera',
-    says: 'Live, on a phone or webcam',
+    icon: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2',
+    name: 'Mobile camera',
+    says: 'The same engine, on your phone',
   },
 ]
 ---
@@ -86,9 +86,9 @@ const TOOLS = [
           {TOOLS.map(tool => (
             <li class={`tool ${tool.kind}`}>
               <a class="btn" href={tool.href}>
-                <span class="toolEmoji" aria-hidden="true">
-                  {tool.emoji}
-                </span>
+                <svg class="toolIcon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d={tool.icon} />
+                </svg>
                 {tool.name}
               </a>
               <span class="toolSays">{tool.says}</span>

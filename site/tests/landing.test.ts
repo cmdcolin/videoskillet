@@ -42,13 +42,17 @@ test('the headline is the title card, and it says the headline', () => {
 test('each hero button names a tool and says what it is', () => {
   const tools = [
     ...landing.matchAll(
-      /<a class="btn" href="([^"]+)"[^>]*>\s*<span class="toolEmoji"[^>]*>[^<]+<\/span>\s*([^<]+?)\s*<\/a>\s*<span class="toolSays"[^>]*>([^<]+)/g,
+      /<a class="btn" href="([^"]+)"[^>]*>\s*<svg class="toolIcon".*?<\/svg>\s*([^<]+?)\s*<\/a>\s*<span class="toolSays"[^>]*>([^<]+)/gs,
     ),
   ].map(([, href, name, says]) => [href, name, says])
   expect(tools).toEqual([
-    ['/app/', 'Glitch a video', 'Load your own, pick a preset'],
-    ['/lab/', 'Play with effects', `${PAGES.length} TV faults, one at a time`],
-    ['/cam/', 'Glitch your camera', 'Live, on a phone or webcam'],
+    ['/app/', 'Video workstation', 'Two-source mixer with MIDI'],
+    [
+      '/lab/',
+      'Lab experiments',
+      `${PAGES.length} effects, each on its own page`,
+    ],
+    ['/cam/', 'Mobile camera', 'The same engine, on your phone'],
   ])
 })
 
