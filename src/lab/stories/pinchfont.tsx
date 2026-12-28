@@ -7,7 +7,7 @@ import { Changed } from '../Changed'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { BROADCAST, COLOUR_IN_THE_DARK, OLD_SET } from '../looks'
+import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
 import { CyclePresets } from '../LoopButton'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
@@ -32,25 +32,27 @@ const CAPTION: Codec<string> = {
   write: text => text,
 }
 
+// The set itself is a good one: its supply holds and its lines stay put, so the
+// letters are what breaks.
 const START = {
   ...DEFAULT_CONTROLS,
   ...BROADCAST.patch,
-  // The letters are the brightest thing on the screen, so they pull the set's
-  // supply down and drag the picture beside them sideways.
-  ...OLD_SET,
-  agc: 0,
-  hvSagUs: 18,
+  rfSnow: 0.03,
   noiseIre: 3,
+  syncSlicer: 1,
+  hHold: 0.5,
+  killThresh: 0,
+  chromaGain: 1.3,
+  crtSat: 1.1,
   cgMix: 1,
   cgX: 0.08,
-  cgY: 0.3,
+  cgY: 0.42,
   cgScale: 6,
   cgEdgeX: 6,
   cgEdgeY: 4,
   cgSat: 0.9,
   cgHueDeg: 165,
   cgFill: 112,
-  cgPageAddr: 2,
 }
 
 const SETUP: readonly ControlKey[] = [
@@ -66,7 +68,6 @@ const SETUP: readonly ControlKey[] = [
 const RESETS: readonly LabReset[] = [
   {
     label: 'Free all lines',
-    again: 'Bend again',
     keys: ['cgPageAddr', 'cgRomAddr', 'cgRomData', 'cgRomCross'],
     to: { cgPageAddr: 0, cgRomAddr: 0, cgRomData: 0, cgRomCross: 0 },
   },
@@ -79,32 +80,25 @@ const RESETS: readonly LabReset[] = [
 // pad can bring it in on any of them.
 const CAMERA = {
   fbMirror: 1,
-  fbGain: 1.12,
-  fbZoom: 1.01,
-  fbRotateDeg: 9,
+  fbGain: 1.05,
+  fbZoom: 1,
   fbFocus: 0.1,
   fbBlack: 0.05,
   fbKnee: 0.6,
   fbVign: 0.4,
-  fbHalo: 1.1,
+  fbHalo: 0.6,
   fbHaloPx: 6,
   fbLag: 0.1,
   fbComet: 0.2,
 } satisfies Partial<Controls>
 
 // The deck patches a dropout with the last good line, and here its detector
-// fires on bright picture, which the letters are. Colour that follows its own line
-// keeps the tears in the picture's hues.
+// fires on bright picture, which the letters are. Its noise makes it cut in and
+// out in dashes, and the tape's wander lands each repeat to one side of the last.
 const TORN = {
   ...CAMERA,
-  misfireNoiseIre: 10,
-  misfireWanderUs: 3,
-  noiseIre: 4,
-  hvSagUs: 12,
-  accLagLines: 0,
-  afpcLagLines: 0,
-  chromaGain: 1.5,
-  crtSat: 1.2,
+  misfireNoiseIre: 14,
+  misfireWanderUs: 4,
 } satisfies Partial<Controls>
 
 const HOLDS = 110
@@ -154,35 +148,38 @@ const PRESETS: readonly {
   look: Look
 }[] = [
   {
-    slug: 'mirrored',
-    name: 'mirrored',
-    home: { x: 88, y: 0.52 },
-    look: {
-      patch: { ...TORN, misfireNoiseIre: 20, misfireWanderUs: 4, noiseIre: 8 },
-    },
+    slug: 'torn',
+    name: 'torn letters',
+    home: { x: 82, y: 0 },
+    look: { patch: TORN },
+  },
+  {
+    // The detector trips on skin and cloth too.
+    slug: 'face',
+    name: 'torn face',
+    home: { x: 64, y: 0 },
+    look: { patch: TORN },
   },
   {
     slug: 'doubled',
     name: 'doubled',
-    home: { x: 70, y: 0.36 },
+    home: { x: 80, y: 0.36 },
+    look: { patch: TORN },
+  },
+  {
+    slug: 'woven',
+    name: 'woven',
+    home: { x: 84, y: 0.46 },
     look: {
       patch: {
         ...TORN,
-        misfireNoiseIre: 12,
-        misfireWanderUs: 4,
-        noiseIre: 6,
-        fbGain: 1.05,
-        fbZoom: 1,
+        misfireNoiseIre: 16,
+        noiseIre: 7,
+        fbGain: 1.08,
         fbRotateDeg: 4,
-        fbHalo: 0.6,
+        fbHalo: 0.9,
       },
     },
-  },
-  {
-    slug: 'torn',
-    name: 'torn letters',
-    home: { x: 72, y: 0 },
-    look: { patch: TORN },
   },
   {
     // The letters are filled from the mixer's loop.
@@ -202,15 +199,16 @@ const PRESETS: readonly {
   },
 ]
 
-// Held by hand: the address counters lose count, so huge letters run through
-// the font, the font ROM's lines cross, the set loses its holds, and the camera
-// swings round on its head, so the words and their reflections cross.
+// Held by hand: the address counter loses count, so huge letters run through the
+// font, the font ROM's lines cross, the set loses its vertical hold, and the
+// camera swings round on its head, so the words and their reflections cross. The
+// first and the third run slowly, because faster they flash the whole screen.
 const THROWS: readonly Throw[] = [
   {
     name: 'Slip the counter',
     key: 'a',
     peak: {
-      cgRomSlip: 2,
+      cgRomSlip: 0.2,
       cgRomLineSlip: 0.06,
       cgScale: 12,
       cgX: 0,
@@ -236,7 +234,7 @@ const THROWS: readonly Throw[] = [
   {
     name: 'Roll the titles',
     key: 'd',
-    peak: { vFreqHz: 55, vHold: 0, hDetuneHz: 500, cgRomSlip: 3 },
+    peak: { vFreqHz: 59.4, vHold: 0 },
     frames: 20,
   },
   {

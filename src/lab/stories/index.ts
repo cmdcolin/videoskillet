@@ -361,6 +361,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pinchfont',
+    backdrop: PORTRAIT,
     owns: [
       'syncSlicer',
       'hHold',

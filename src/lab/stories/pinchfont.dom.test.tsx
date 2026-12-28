@@ -61,7 +61,8 @@ describe('the character generator panel', () => {
     return engine
   }
 
-  test('fills the letters from the loop bus and keeps the held page line', () => {
+  test('fills the letters from the loop bus and keeps a held page line', () => {
+    location.hash = '#story=pinchfont&bench=cgPageAddr:2'
     const engine = open()
     fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
     expect(engine.getControls().cgFillFrom).toBe(1)
@@ -79,10 +80,17 @@ describe('the character generator panel', () => {
     expect(engine.getModSlots()).toHaveLength(0)
   })
 
+  test('opens on a set that holds its lines still, with the words whole', () => {
+    const board = open().getControls()
+    expect(board).toMatchObject({ hvSagUs: 0, abl: 0, cgPageAddr: 0 })
+    expect(board).toMatchObject({ misfireMode: 1, fbMix: 0 })
+  })
+
   test('films the letters in a mirror, and tears them, until the pad takes both out', () => {
     const engine = open()
+    fireEvent.click(screen.getByRole('radio', { name: 'woven' }))
     expect(engine.getControls()).toMatchObject({ fbMirror: 1, misfireMode: 1 })
-    expect(engine.getControls().fbMix).toBeGreaterThan(0.5)
+    expect(engine.getControls().fbMix).toBeGreaterThan(0.4)
     const pad = screen.getByRole('slider', { name: 'Texture' })
     for (let i = 0; i < 8; i++) {
       fireEvent.keyDown(pad, { key: 'ArrowLeft', shiftKey: true })
