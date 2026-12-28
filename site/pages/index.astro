@@ -32,20 +32,20 @@ const TOOLS = [
   {
     kind: 'app',
     href: '/app/',
-    name: 'Video mixer',
-    says: 'Two sources, the full signal path',
+    name: 'Launch the emulator',
+    says: 'Load a video, pick a preset',
   },
   {
     kind: 'lab',
     href: '/lab/',
-    name: 'Effects lab',
-    says: `${PAGES.length} single-effect experiments`,
+    name: 'Interactive demos',
+    says: `${PAGES.length} effects, one at a time`,
   },
   {
     kind: 'cam',
     href: '/cam/',
-    name: 'Live camera',
-    says: 'For phones and webcams',
+    name: 'Use your camera',
+    says: 'Live, on a phone or webcam',
   },
 ]
 
@@ -91,7 +91,7 @@ const FEATURED = [
           Every frame is encoded to a 525-line NTSC composite signal, damaged,
           and decoded again in compute shaders, in real time.
         </p>
-        <!-- A desktop leads with the mixer and a phone with the camera.
+        <!-- A desktop leads with the app and a phone with the camera.
              landing.css orders them and fills the first one. -->
         <ul class="tools">
           {TOOLS.map(tool => (
@@ -106,7 +106,7 @@ const FEATURED = [
         <p class="heroNote">
           This headline is a frame from the engine: white type played off a worn
           VHS tape, with camera and mixer feedback.{' '}
-          <a href={HEADLINE}>Open it in the app →</a>
+          <a href={HEADLINE}>Open it in the emulator →</a>
         </p>
 
         <p class="req gpuwarn">
