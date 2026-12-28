@@ -4,11 +4,11 @@ date: 2026-12-12
 summary:
   We connected sound to our simulated TV. Play a track, use the mic or share a
   tab, and each kick drum breaks up the picture for a moment.
-image: /blog/audio-scream-poster.webp
+image: /blog/audio-lightning-poster.webp
 imageAlt:
-  A screaming Medusa in orange light, with thick ridged bands of violet
-  spreading from her face, her mouth and her snakes.
-look: '#iurl=https://videoskillet.com/blog/medusa.jpg&set=burstHueHz:0.02,colorUnderMix:1,noiseIre:3,chromaNoiseIre:7,underJitterDeg:5,lumaMHz:3.2,demodMHz:0.6,tbWowNs:300,headSwitchNoise:0.8,headSwitchShiftUs:1.5,dropoutRate:8,dropoutLenUs:9,killThresh:0,hvRing:0.6,abl:0.6,agc:0.6,syncSlicer:2,hHold:0.25,hvSagUs:2,chromaGain:1.5,crtSat:1.2,looseOn:1,looseAt:0.42,looseSlip:1,loosePull:7&mod=burstLoop:hit:1:1,looseUnevenUs:hit:1:0.9'
+  A lightning storm over a dark tree, with each bolt repeated in gold across a
+  violet sky.
+look: '#iurl=https://videoskillet.com/blog/lightning.jpg&set=colorUnderMix:1,noiseIre:3,chromaNoiseIre:7,underJitterDeg:5,lumaMHz:3.2,demodMHz:0.6,tbWowNs:300,headSwitchNoise:0.8,headSwitchShiftUs:1.5,dropoutRate:8,dropoutLenUs:9,killThresh:0,hvRing:0.6,abl:0.6,agc:0.6,syncSlicer:2,hHold:0.25,hvSagUs:3,chromaGain:1.8,crtSat:1.3,burstHueHz:0.4,looseOn:1,looseAt:0.42,looseSlip:1,loosePull:9&mod=burstLoop:hit:1:1,vSize:hit:1:0.09,looseUnevenUs:hit:1:0.9'
 ---
 
 We connected sound to our simulated TV, so a kick drum can set off almost any
@@ -16,16 +16,16 @@ glitch in it. Play this one with the sound on.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 4 / 3">
-<video controls playsinline preload="none" aria-label="A painting of a screaming Medusa. Static and tearing build up over her while the music has no drums. When the drums come in, each kick spreads coloured bands from her face and mouth, and later each clap cuts her face into strips that slide sideways and come back together." poster="/blog/audio-scream-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-scream.mp4"></video>
+<video controls playsinline preload="none" aria-label="A lightning storm at night over a single tree. The drums come in after a second. Each kick repeats the lightning across the sky in a new colour, and it fades before the next one. Later, each clap cuts the picture into strips that slide sideways and come back together." poster="/blog/audio-lightning-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-lightning.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
 <figcaption>The kick sets off a colour burst, and the clap pulls the tape</figcaption>
 </figure>
 
 The kick sets off a colour burst, which points a simulated camera at its own
-screen. The camera picks out the shape of the face, puts it back on the screen a
-little larger, then picks that one out too, so outlines spread from the face
-until they wear away. The kick switches the camera on for a moment.
+screen. The camera picks out the lightning, puts it back on the screen a little
+larger, then picks that one out too, so copies spread across the sky until they
+wear away. The kick switches the camera on for a moment.
 
 Halfway through, the clap starts to [pull the tape](/blog/tape-glitches/). The
 strips slide out of line and settle back before the next beat.
@@ -36,7 +36,7 @@ You can drive the picture with YouTube, SoundCloud or anything else that plays
 in a browser tab. This works in Chrome and Edge on a computer.
 
 1. Start your music in one tab, and
-   [open these glitches](/app/#iurl=https://videoskillet.com/blog/medusa.jpg&set=burstHueHz:0.02,colorUnderMix:1,noiseIre:3,chromaNoiseIre:7,underJitterDeg:5,lumaMHz:3.2,demodMHz:0.6,tbWowNs:300,headSwitchNoise:0.8,headSwitchShiftUs:1.5,dropoutRate:8,dropoutLenUs:9,killThresh:0,hvRing:0.6,abl:0.6,agc:0.6,syncSlicer:2,hHold:0.25,hvSagUs:2,chromaGain:1.5,crtSat:1.2,looseOn:1,looseAt:0.42,looseSlip:1,loosePull:7&mod=burstLoop:hit:1:1,looseUnevenUs:hit:1:0.9)
+   [open these glitches](/app/#iurl=https://videoskillet.com/blog/lightning.jpg&set=colorUnderMix:1,noiseIre:3,chromaNoiseIre:7,underJitterDeg:5,lumaMHz:3.2,demodMHz:0.6,tbWowNs:300,headSwitchNoise:0.8,headSwitchShiftUs:1.5,dropoutRate:8,dropoutLenUs:9,killThresh:0,hvRing:0.6,abl:0.6,agc:0.6,syncSlicer:2,hHold:0.25,hvSagUs:3,chromaGain:1.8,crtSat:1.3,burstHueHz:0.4,looseOn:1,looseAt:0.42,looseSlip:1,loosePull:9&mod=burstLoop:hit:1:1,vSize:hit:1:0.09,looseUnevenUs:hit:1:0.9)
    in another.
 2. Click **♪ sound** and pick **shared tab**.
 
@@ -106,7 +106,9 @@ synth. In [Bender and the TV](/lab/#story=bender), one pad bends its sound and
 your picture together.
 
 _Music: "Lava" by Acidrain, from [Maridia](https://archive.org/details/gruen011)
-([CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)), cut to 18
-seconds. The clip has the same licence. Painting:
-[Medusa](https://commons.wikimedia.org/wiki/File:Caravaggio_-_Medusa_-_Google_Art_Project.jpg)
-by Caravaggio (public domain)._
+([CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/)), cut to 15
+seconds. Photo:
+[Extremes Wetter](https://commons.wikimedia.org/wiki/File:004_2018_05_14_Extremes_Wetter.jpg)
+by Friedrich Haag
+([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), cropped. The
+clip is under CC BY-SA 4.0._
