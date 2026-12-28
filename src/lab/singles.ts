@@ -8,6 +8,9 @@ export interface Single {
   name: string
   line: string
   open?: string
+  // Opens each time as it does the first, so a reader who left it with something
+  // on finds it off.
+  opensFresh?: true
 }
 
 export const SINGLES: readonly Single[] = [
@@ -129,6 +132,7 @@ export const SINGLES: readonly Single[] = [
     name: 'Magnet on the glass',
     line: 'Drag a magnet over the glass, then take it off again.',
     open: 'show=fire&clip=6',
+    opensFresh: true,
   },
   {
     id: 'pinmatrix',

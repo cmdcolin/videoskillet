@@ -505,7 +505,6 @@ export const STORIES: readonly Story[] = [
       'crtSat',
       ...FAILING_MACHINE,
     ],
-    opensFresh: true,
     name: 'Magnet on the glass',
     Panel: MagnetPanel,
     Stage: MagnetStage,

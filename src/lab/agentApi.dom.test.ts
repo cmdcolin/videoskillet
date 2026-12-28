@@ -42,6 +42,18 @@ describe('the lab verbs a script shares with the app', () => {
     expect((await lab.undo()).undone).toBe(false)
   })
 
+  it('takes nothing back from an experiment that has been left', async () => {
+    location.hash = '#story=feedback'
+    const engine = fakeEngine()
+    const lab = labVerbs(asEngine(engine), () => null)
+    await lab.set({ noiseIre: 40 })
+    location.hash = '#story=vhs'
+    expect((await lab.state()).canUndo).toBe(false)
+    expect((await lab.undo()).undone).toBe(false)
+    expect(engine.getControls().noiseIre).toBe(40)
+    location.hash = ''
+  })
+
   it('adds a routing beside the pins and pulls only that one back', async () => {
     const engine = fakeEngine()
     engine.setModSlots([pin])

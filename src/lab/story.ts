@@ -88,9 +88,6 @@ export interface Story {
   // The controls the experiment edits, by name or by a prefix ending in `*`.
   // It writes only these, so it never resets what a script set beside them.
   owns: readonly string[]
-  // Opens each time as it does the first, so a reader who left it with something
-  // on finds it off.
-  opensFresh?: boolean
   // What the page itself is moving, as routings and the board they move from,
   // so the app can carry on with it. Null while it moves nothing.
   moving?: () => Moving | null

@@ -114,3 +114,20 @@ describe('lab hash params', () => {
     vi.useRealTimers()
   })
 })
+
+test('a browser that blocks storage still opens the lab', async () => {
+  vi.resetModules()
+  const blocked = vi
+    .spyOn(Storage.prototype, 'getItem')
+    .mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
+  const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new DOMException('full', 'QuotaExceededError')
+  })
+  const fresh = await import('./hashParams')
+  expect(() => fresh.forgetStories()).not.toThrow()
+  expect(fresh.storyHash('torn')).toBe('#story=torn')
+  blocked.mockRestore()
+  full.mockRestore()
+})

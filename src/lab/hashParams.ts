@@ -1,3 +1,5 @@
+import { SINGLES } from './singles'
+
 const PAGE_KEYS = [
   'set',
   'code',
@@ -44,14 +46,28 @@ const STAYS = ['set', 'code', 'sound', 'beat', 'vurl']
 // Where each experiment was left, as the address it had, so going back to it
 // opens it as it was. A reload keeps it too.
 const LEFT = 'lab-left'
-const left = new Map<string, string>(
-  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-  JSON.parse(sessionStorage.getItem(LEFT) ?? '[]') as [string, string][],
-)
-const saveLeft = () => sessionStorage.setItem(LEFT, JSON.stringify([...left]))
+// A browser that blocks storage, or has none left, forgets on a reload.
+const leftBefore = (): [string, string][] => {
+  try {
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    return JSON.parse(sessionStorage.getItem(LEFT) ?? '[]') as [
+      string,
+      string,
+    ][]
+  } catch {
+    return []
+  }
+}
+const left = new Map(leftBefore())
+const saveLeft = () => {
+  try {
+    sessionStorage.setItem(LEFT, JSON.stringify([...left]))
+  } catch {
+    // Kept until the reload.
+  }
+}
 
-// Called with the address the page is leaving.
-export const rememberStory = (url: string) => {
+const rememberStory = (url: string) => {
   const params = paramsOf(new URL(url).hash)
   const story = params.get('story')
   if (story === null) return
@@ -73,7 +89,8 @@ export const rememberStory = (url: string) => {
   )
   // The last one left goes to the end.
   left.delete(story)
-  left.set(story, `${own}`)
+  if (!SINGLES.some(s => s.id === story && s.opensFresh === true))
+    left.set(story, `${own}`)
   saveLeft()
 }
 
@@ -136,13 +153,20 @@ const flush = () => {
 
 addEventListener('pagehide', flush)
 
+// Here, so it is heard before anything on the page that follows the address, and
+// a write still queued goes to the experiment it was made on.
+addEventListener('hashchange', e => {
+  // An event a script makes up names no addresses.
+  if (e.oldURL === e.newURL) return
+  if (storyParams(e.oldURL) !== storyParams(e.newURL)) rememberStory(e.oldURL)
+})
+
 // Writes what is queued now, so the address the page leaves has it.
 export const flushParams = () => flush()
 
 // The address keeps the session, so Back from the home page returns to it.
 export const goHome = () => {
   flush()
-  rememberStory(location.href)
   location.hash = ''
 }
 

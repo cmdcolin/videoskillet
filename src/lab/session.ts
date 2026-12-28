@@ -116,9 +116,11 @@ export class Session {
     this.onScreen = null
     this.restored = null
     this.linked = null
+    // Before the controls, because whoever hears of those reads the bay too, and
+    // one that is not as the session laid it counts as a script's.
+    this.patchBay()
     this.engine?.applyControls(DEFAULT_CONTROLS)
     this.engine?.demagnetise()
-    this.patchBay()
   }
 
   // The modulation in the bay by who patched it, for the address.

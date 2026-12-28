@@ -34,15 +34,14 @@ import { Footage } from './footage'
 import {
   atHome,
   bareStoryHash,
+  dropParam,
   flagCodec,
   flushParams,
   forgetStories,
-  forgetStory,
   goHome,
   keepParam,
   keepParamAs,
   lastLeft,
-  rememberStory,
   numberCodec,
   pointCodec,
   readParam,
@@ -60,7 +59,7 @@ import { NoticeContext, PICTURE_FAILED } from './notice'
 import { KeepMenu, OnTheSet, SetMenu } from './OnTheSet'
 import { useOwnPicture } from './ownPicture'
 import { usePictureKeys } from './pictureKeys'
-import { switchOff, switchOn } from './power'
+import { switchOff, switchOn, WARM_MS } from './power'
 import { Reopened } from './reopened'
 import { Session } from './session'
 import {
@@ -201,9 +200,11 @@ function WithDrums({
   return children(drums)
 }
 
-const goTo = (hash: string) => {
+// `to` is asked for the address once what is still queued is in it.
+const goTo = (to: () => string) => {
   flushParams()
-  location.hash = hash
+  const hash = to()
+  if (hash !== location.hash) location.hash = hash
 }
 
 const backdropOf = (story: Story) =>
@@ -238,9 +239,21 @@ const restoreFrom = (session: Session, id: string) => {
   )
 }
 
+// What the address has for the reader's own video on B, which it cannot carry.
+const OWN_ON_B = 'own'
+
+// A board is keyed for what was on B, so with something else there the experiment
+// opens from its settings.
+const boardFits = (mineOnB: boolean) => {
+  if (mineOnB === (readParam('b') === OWN_ON_B)) return true
+  dropParam('board')
+  dropParam('b')
+  return false
+}
+
 const sessionAtLoad = () => {
   const session = new Session()
-  restoreFrom(session, storyFromHash())
+  if (boardFits(false)) restoreFrom(session, storyFromHash())
   return session
 }
 
@@ -386,10 +399,14 @@ export function LabPage() {
   const [more, setMore] = useState(() => readParamAs('more', flagCodec, false))
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
+  // Whether the picture is still coming up after the set was switched on.
+  const [warming, setWarming] = useState(false)
+  const asSet = on && !warming
 
   const stopGlides = () => {
     for (const stop of glides.current) stop()
     glides.current = []
+    setWarming(false)
   }
 
   const flipSet = () => {
@@ -401,7 +418,12 @@ export function LabPage() {
       } else if (kept.current !== null) {
         const { phosphor, phosphorBleed, crtBloom, crtHalation } = kept.current
         engine.applyControls({ phosphor, phosphorBleed, crtBloom, crtHalation })
-        glides.current = switchOn(engine, kept.current)
+        setWarming(true)
+        const lit = setTimeout(() => setWarming(false), WARM_MS)
+        glides.current = [
+          () => clearTimeout(lit),
+          ...switchOn(engine, kept.current),
+        ]
       }
     }
     setOn(o => !o)
@@ -588,7 +610,7 @@ export function LabPage() {
   // A narrow window may be scrolled down to the controls, and the next experiment
   // starts at the top.
   const openPage = (to: Page) => {
-    if (to !== page) goTo(pageTo(to))
+    if (to !== page) goTo(() => pageTo(to))
     if (narrow) window.scrollTo(0, 0)
   }
   const nextPage = PAGES[(PAGES.indexOf(page) + 1) % PAGES.length]!
@@ -715,6 +737,7 @@ export function LabPage() {
     document.title = `${page.name} · videoskillet lab`
   }, [page])
 
+  const mineOnB = deck.spec?.kind === 'file' || deck.spec?.kind === 'camera'
   // The address bar has all that is on the set, so a reload, a shared link or a
   // return to the page brings back what the reader built. A set switched off is
   // written as it was lit.
@@ -724,11 +747,11 @@ export function LabPage() {
       keepParam(
         'board',
         boardParam(
-          on || kept.current === null ? engine.getControls() : kept.current,
+          asSet || kept.current === null ? engine.getControls() : kept.current,
         ),
       )
       keepParam('clip', `${clipAt}`)
-      keepParam('b', deckParam(deck.spec))
+      keepParam('b', mineOnB ? OWN_ON_B : deckParam(deck.spec))
       keepParam(
         'a',
         backdrop === null ? null : BACKDROPS[backdrop]!.name.toLowerCase(),
@@ -743,7 +766,7 @@ export function LabPage() {
       offControls()
       offBay()
     }
-  }, [engine, session, deck.spec, backdrop, story.id, clipAt, on])
+  }, [engine, session, deck.spec, mineOnB, backdrop, story.id, clipAt, asSet])
 
   // The panel mounts only once the engine is up, so a linked board waits for both.
   useEffect(() => {
@@ -756,9 +779,9 @@ export function LabPage() {
   // address brings. The reader's own video stays where it is, and so does a sound.
   const open = (id: string) => {
     session.startOver()
-    restoreFrom(session, id)
-    if (deck.spec === null || deckParam(deck.spec) !== null)
-      deck.set(deckAsked())
+    const fits = boardFits(mineOnB)
+    if (fits) restoreFrom(session, id)
+    if (!mineOnB) deck.set(fits ? deckAsked() : null)
     setBackdrop(pictureAsked(STORIES.find(s => s.id === id)!))
   }
   const openRef = useRef(open)
@@ -821,18 +844,13 @@ export function LabPage() {
       if (asked !== null) setCode(asked === 'open')
       setClip(now => readParamAs('clip', CLIP, now))
       if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
-        rememberStory(e.oldURL)
         stopGlides()
         const next = storyFromHash()
         // An edit of the settings of the experiment on screen opens it again from
         // them, on the board as it stands.
         if (next === shownId.current)
           setRetries(r => ({ ...r, [next]: (r[next] ?? 0) + 1 }))
-        else {
-          const from = STORIES.find(s => s.id === shownId.current)
-          if (from?.opensFresh === true) forgetStory(from.id)
-          openRef.current(next)
-        }
+        else openRef.current(next)
         setStoryId(next)
         setRods(readParamAs('ears', EARS, EARS_HOME))
         setWarning(null)
@@ -857,7 +875,9 @@ export function LabPage() {
     const cycles = cyclesMoving()
     return appLink(
       {
-        ...(on || kept.current === null ? engine.getControls() : kept.current),
+        ...(asSet || kept.current === null
+          ? engine.getControls()
+          : kept.current),
         ...spun?.from,
         ...cycles.from,
       },
@@ -1205,7 +1225,7 @@ export function LabPage() {
                         value={page.kinds.findIndex(
                           kind => kind.id === story.id,
                         )}
-                        onChange={i => goTo(hashTo(page.kinds[i]!.id))}
+                        onChange={i => goTo(() => hashTo(page.kinds[i]!.id))}
                       />
                     </div>
                   )}

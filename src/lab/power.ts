@@ -11,6 +11,9 @@ export const AFTERGLOW = {
 }
 export const DARK = { vSize: 0.01, crtCutoff: 0.97 }
 
+// How long a set takes to come up.
+export const WARM_MS = 1600
+
 const ease = (t: number) => 1 - (1 - t) ** 3
 
 function animate(ms: number, delayMs: number, apply: (t: number) => void) {

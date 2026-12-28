@@ -423,6 +423,22 @@ describe('the pirate on your channel', () => {
   })
 })
 
+test('leaves a dancer on the chroma key after your own picture was the pirate', async () => {
+  const bitmap = { width: 4, height: 3, close: () => {} }
+  vi.stubGlobal('createImageBitmap', () => Promise.resolve(bitmap))
+  location.hash = '#story=pirate'
+  const { container } = render(<LabPage />)
+  await act(async () => {
+    fireEvent.change(container.querySelector('input[type=file]')!, {
+      target: { files: [new File(['x'], 'own.png', { type: 'image/png' })] },
+    })
+    await Promise.resolve()
+  })
+  navigate(linkTo('chromakey'))
+  await act(() => new Promise(done => setTimeout(done, 0)))
+  expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
+})
+
 describe('the session', () => {
   test('puts a station, a keyed clip or nothing on deck B from the header', () => {
     location.hash = '#story=feedback&more=1'
@@ -601,6 +617,96 @@ describe('the session', () => {
     await settled()
     expect(lab.engine?.getControls().fbMix).toBeGreaterThan(0.5)
     expect(lab.engine?.getControls().tintDeg).not.toBe(0)
+  })
+
+  test('leaves a script’s routing behind with the page it was patched on', async () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    await settled()
+    act(() =>
+      lab.engine!.setModSlots([
+        ...lab.engine!.getModSlots(),
+        {
+          id: 1,
+          target: 'tintDeg',
+          source: 'sine',
+          rateHz: 1,
+          depth: 9,
+          min: 0,
+          max: 9,
+        },
+      ]),
+    )
+    navigate(linkTo('torn'))
+    await settled()
+    flushParams()
+    expect(lab.engine!.getModSlots()).toEqual([])
+    expect(location.hash).not.toContain('m.script')
+  })
+
+  test('puts the dancer back on a board keyed for a camera that has gone', async () => {
+    location.hash = '#story=stack&preset=eaten&b=own&board=bKey:1,bKeySource:1'
+    render(<LabPage />)
+    await settled()
+    expect(onTheSet()).toMatch(/Picture 2\s*flamenco/)
+    expect(lab.engine!.getControls().bKeySource).toBe(0)
+    expect(screen.queryByRole('button', { name: 'Put it back' })).toBeNull()
+  })
+
+  test('comes back lit after leaving while the set warms up', async () => {
+    location.hash = '#story=loosecable'
+    render(<LabPage />)
+    await settled()
+    const lit = lab.engine!.getControls()
+    const power = () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Power' }))
+    power()
+    power()
+    expect(lab.engine!.getControls().vSize).toBeLessThan(0.1)
+    flushParams()
+    navigate(linkTo('torn'))
+    await settled()
+    navigate(linkTo('loosecable'))
+    await settled()
+    expect(rounded(lab.engine!.getControls())).toEqual(rounded(lit))
+  })
+
+  test('remembers a page left for the pictures, and never the magnet’s', async () => {
+    location.hash = '#story=feedback&loop=zebra'
+    render(<LabPage />)
+    await settled()
+    navigate('#')
+    expect(linkTo('feedback')).toContain('loop=zebra')
+    cleanup()
+    location.hash = '#story=magnet&strength=1'
+    render(<LabPage />)
+    await settled()
+    navigate('#')
+    expect(linkTo('magnet')).toBe('#story=magnet&show=fire&clip=6')
+  })
+
+  test('keeps a page’s own station when a write was still waiting', async () => {
+    location.hash = '#story=feedback&show=fire'
+    render(<LabPage />)
+    await settled()
+    act(() => lab.engine!.applyControls({ cfbLines: 3 }))
+    navigate('#story=vhs&show=fashion')
+    const link = linkTo('feedback')
+    expect(link).toContain('show=fire')
+    expect(link).toContain('cfbLines%3A3')
+  })
+
+  test('a press on the kind that is lit changes nothing', async () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    await settled()
+    act(() => lab.engine!.applyControls({ cfbLines: 3 }))
+    const before = history.length
+    fireEvent.click(screen.getByRole('radio', { name: 'two loops' }))
+    await settled()
+    expect(history.length).toBe(before)
+    expect(lab.engine!.getControls().cfbLines).toBe(3)
+    expect(location.hash).toContain('cfbLines%3A3')
   })
 
   test('opens the next page clean before the engine is up', async () => {

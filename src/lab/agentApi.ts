@@ -52,6 +52,8 @@ const drawn = () =>
   })
 
 interface Step {
+  // The experiment it was made on. Another has a board of its own.
+  story: string
   controls: Partial<Controls>
   slots: ModSlot[] | null
   pins: string[] | null
@@ -62,8 +64,12 @@ export const labVerbs = (
   soundName: () => string | null,
 ): LabVerbs => {
   const past: Step[] = []
-  const bank = (step: Step) => {
-    past.push(step)
+  const drop = () => {
+    while (past.length > 0 && past.at(-1)!.story !== labApi.story()) past.pop()
+  }
+  const bank = (step: Omit<Step, 'story'>) => {
+    drop()
+    past.push({ ...step, story: labApi.story() })
     if (past.length > HISTORY) past.shift()
   }
   const problemsNow = () =>
@@ -96,7 +102,7 @@ export const labVerbs = (
         level: Number(audio.level.toFixed(2)),
         hit: Number(audio.hit.toFixed(2)),
       },
-      canUndo: past.length > 0,
+      canUndo: past.at(-1)?.story === labApi.story(),
       link: labApi.read(),
     }
   }
@@ -172,6 +178,7 @@ export const labVerbs = (
       }
     },
     undo: async () => {
+      drop()
       const step = past.pop()
       if (step !== undefined) {
         engine.applyControls(step.controls)
