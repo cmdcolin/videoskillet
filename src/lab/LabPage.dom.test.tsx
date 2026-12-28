@@ -1113,6 +1113,52 @@ describe('More controls', () => {
     })
     fireEvent.keyUp(window, { key: 'j' })
   })
+
+  test('leaves an effect that is off as it is', () => {
+    location.hash = '#story=feedback'
+    render(<LabPage />)
+    press('Turn effect off')
+    press('More controls')
+    act(() => lab.engine?.applyControls({ cfbLines: 3 }))
+    expect(screen.getByRole('button', { name: 'Turn effect on' })).toBeDefined()
+  })
+
+  test('comes back open after Back leaves it with a pad cycling', () => {
+    location.hash = '#story=feedback&more=1&cycle.echo-joystick=1'
+    render(<LabPage />)
+    act(() => lab.engine?.applyControls({ cfbLines: 3 }))
+    navigate('#story=vhs')
+    navigate(linkTo('Video feedback'))
+    expect(screen.getByRole('button', { name: 'Fewer controls' })).toBeDefined()
+  })
+
+  test('lets go of a held button it puts away', () => {
+    HTMLElement.prototype.setPointerCapture = () => {}
+    location.hash = '#story=feedback&more=1'
+    const heal = vi.fn<() => void>()
+    lab.engine!.startFault.mockReturnValue(heal)
+    render(<LabPage />)
+    vi.useFakeTimers()
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Shove' }), {
+      button: 0,
+      pointerId: 1,
+    })
+    press('Fewer controls')
+    act(() => {
+      vi.runOnlyPendingTimers()
+    })
+    vi.useRealTimers()
+    expect(heal).toHaveBeenCalled()
+  })
+
+  test('keeps the second picture’s menu for a reader who has just emptied it', () => {
+    location.hash = '#story=feedback&b=clip:0'
+    render(<LabPage />)
+    navigate('#story=chromakey')
+    navigate('#story=feedback')
+    pickOn('Picture 2', 'off')
+    expect(onTheSet()).toMatch(/Picture 2\s*off/)
+  })
 })
 
 test('saves, shares and shows the code from one menu', () => {
@@ -1124,6 +1170,11 @@ test('saves, shares and shows the code from one menu', () => {
   expect(
     menu.getAllByRole('button', { hidden: true }).map(b => b.textContent),
   ).toEqual(['Save a clip', 'Share this setup', 'Show the code'])
-  fireEvent.click(menu.getByText('Show the code'))
+  // The browser closes the menu from the button that was pressed, so it has to
+  // still be there when its words change.
+  const code = menu.getByRole('button', { name: 'Show the code', hidden: true })
+  fireEvent.click(code)
   expect(screen.getByRole('complementary', { name: 'Code' })).toBeDefined()
+  expect(code.isConnected).toBe(true)
+  expect(code.textContent).toBe('Hide the code')
 })

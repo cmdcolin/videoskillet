@@ -169,7 +169,8 @@ const throwsOn = (bender: Bender): readonly Throw[] =>
     hold: () => bender.hold(held),
   }))
 
-// How many pedals show before More controls is pressed, besides any that is on.
+// How many pedals show before More controls is pressed, besides any that is on and
+// the one whose pad is in view.
 const OUT_FRONT = 4
 
 // The number key that stomps a pedal, for as many as there are keys.
@@ -408,7 +409,7 @@ export function PictureBoard({
       {feedback?.controls(wake)}
       <div className={styles.stompboxes} role="group" aria-label="Pedals">
         {pedals.map(({ id, name, kind }, i) =>
-          more || i < OUT_FRONT || on.includes(id) ? (
+          more || i < OUT_FRONT || on.includes(id) || id === shown ? (
             <button
               key={id}
               type="button"

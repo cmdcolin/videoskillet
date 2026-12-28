@@ -11,9 +11,10 @@ export function Reel({
   laps: Laps
   onPick: (image: ImageData) => void
 }) {
+  if (count === 0) return null
   return (
     <div className={styles.reel}>
-      <p>{count === 0 ? 'Laps' : `Lap ${count}`}</p>
+      <p>Lap {count}</p>
       <div>
         {kept.map(({ lap, image }) => (
           <button

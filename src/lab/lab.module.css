@@ -847,7 +847,7 @@
 }
 
 .drawing,
-.drawing > div:not([class*='row']) {
+.drawing > div:only-child {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
@@ -1261,6 +1261,17 @@
   flex-direction: column;
   gap: var(--space-xs);
   min-width: 0;
+}
+
+/* A pad that folds on its own, spaced as one that does not. */
+.padAlone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+:is(.padCell, .padAlone)[hidden] {
+  display: none;
 }
 
 .padCell .pad {
@@ -1899,7 +1910,6 @@
    while the recorded move plays. */
 .loopButton {
   composes: outline from '../ui/ui.module.css';
-  align-self: flex-start;
 }
 
 .loopButton::before {
@@ -2156,6 +2166,7 @@
 .stickButtons {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -2499,6 +2510,11 @@
     min-width: 6.5em;
   }
 
+  /* The sound's name is short, so the pictures' names give way to it. */
+  .nowPlaying .setPick:last-of-type {
+    flex-shrink: 0;
+  }
+
   /* The picture and its joysticks come first, and what is pressed once a visit
      goes to the foot of the page. */
   .storyHead {
@@ -2544,11 +2560,14 @@
     aspect-ratio: 6 / 5;
   }
 
-  .padCell:last-child:nth-child(odd):has(> .pad) {
+  .padCell:nth-last-child(1 of :not([hidden])):nth-child(
+      odd of :not([hidden])
+    ):has(> .pad) {
     grid-column: 1 / -1;
   }
 
-  .padCell:last-child:nth-child(odd) > .pad,
+  .padCell:nth-last-child(1 of :not([hidden])):nth-child(odd of :not([hidden]))
+    > .pad,
   .docs .pad:not(.padCell .pad) {
     width: 100%;
     aspect-ratio: 12 / 5;

@@ -30,7 +30,13 @@ export function MoreButton({
   onChange: (more: boolean) => void
 }) {
   return (
-    <Button type="button" aria-expanded={more} onClick={() => onChange(!more)}>
+    <Button
+      type="button"
+      aria-expanded={more}
+      // Showing more changes no setting, so an effect that is off stays off.
+      data-effect-off
+      onClick={() => onChange(!more)}
+    >
       {more ? 'Fewer controls' : 'More controls'}
     </Button>
   )

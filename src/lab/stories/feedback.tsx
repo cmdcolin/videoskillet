@@ -466,24 +466,23 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
       </div>
       <Pads>
         {LOOPS.flatMap(loop =>
-          loop.joysticks
-            .filter(joystick => more || joystick.front)
-            .map(joystick => {
-              const { title, x, y } = joystick
-              return (
-                <XYPad
-                  key={title}
-                  label={`${title} joystick`}
-                  title={title}
-                  x={x}
-                  y={y}
-                  at={{ x: knobs[x.key]!, y: knobs[y.key]! }}
-                  home={{ x: home[x.key]!, y: home[y.key]! }}
-                  onMove={at => move(loop, { [x.key]: at.x, [y.key]: at.y })}
-                  onHome={() => rest(loop, joystick)}
-                />
-              )
-            }),
+          loop.joysticks.map(joystick => {
+            const { title, x, y } = joystick
+            return (
+              <XYPad
+                key={title}
+                label={`${title} joystick`}
+                title={title}
+                folded={!more && joystick.front !== true}
+                x={x}
+                y={y}
+                at={{ x: knobs[x.key]!, y: knobs[y.key]! }}
+                home={{ x: home[x.key]!, y: home[y.key]! }}
+                onMove={at => move(loop, { [x.key]: at.x, [y.key]: at.y })}
+                onHome={() => rest(loop, joystick)}
+              />
+            )
+          }),
         )}
       </Pads>
       <Throws engine={engine} throws={THROWS} />

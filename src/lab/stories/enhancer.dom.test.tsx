@@ -69,7 +69,7 @@ describe('the enhancer’s pads', () => {
   test('puts its fault in when touched, beside the ones already in', () => {
     const { engine, pad } = open('#story=enhancer')
     expect(engine.getControls().enhSync).toBe(0)
-    fireEvent.keyDown(pad('sync from picture'), { key: 'ArrowRight' })
+    fireEvent.keyDown(pad('torn sync'), { key: 'ArrowRight' })
     const c = engine.getControls()
     expect(c.enhSync).toBe(1)
     expect(c.enhSliceIre).toBeGreaterThan(40)

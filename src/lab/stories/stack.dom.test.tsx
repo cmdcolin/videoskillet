@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { DeckBContext } from '../deckB'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
+import { MoreContext } from '../more'
 import { anyOn, boardOf, CIRCUITS, onCodec, STACKS } from '../stacks'
 import { CLIPS } from './chromakeyClips'
 import { StackPanel, StackStage } from './stack'
@@ -185,7 +186,7 @@ test('steps back through the boards before', () => {
   fireEvent.click(undo()!)
   expect(engine.getControls()).toEqual(first)
   expect(set).toHaveBeenCalled()
-  expect(undo()).toBeNull()
+  expect((undo() as HTMLButtonElement).disabled).toBe(true)
 })
 
 test('puts one thing round the dancer at a time', () => {
@@ -260,4 +261,49 @@ test('Reset position brings a dragged dancer back', () => {
   fireEvent.keyDown(screen.getByRole('application'), { key: 'ArrowRight' })
   fireEvent.click(screen.getByRole('button', { name: 'Reset position' }))
   expect(engine.getControls()).toEqual(before)
+})
+
+describe('with the further controls folded', () => {
+  const FOUR = '#story=stack&preset=eaten&on=ghosts;tape;enhancer;sway'
+  const fold = (hash: string) => {
+    location.hash = hash
+    const engine = fakeEngine()
+    const props = storyProps(engine)
+    const page = (more: boolean) => (
+      <MoreContext value={more}>
+        <StackPanel {...props} />
+      </MoreContext>
+    )
+    const view = render(page(false))
+    return { engine, unfold: (more: boolean) => view.rerender(page(more)) }
+  }
+
+  test('keeps a fourth joystick that is moving by itself, and only while it is', () => {
+    const { unfold } = fold(FOUR)
+    expect(pads()).toHaveLength(3)
+    unfold(true)
+    expect(pads()).toHaveLength(4)
+    const last = pads().at(-1)!
+    fireEvent.click(
+      screen.getByRole('button', { name: `Cycle on the ${last}` }),
+    )
+    unfold(false)
+    expect(pads()).toContain(last)
+    fireEvent.click(
+      screen.getByRole('button', { name: `Stop cycling on the ${last}` }),
+    )
+    expect(pads()).toHaveLength(3)
+  })
+
+  test('shows the way back once the dancer has been dragged', () => {
+    const { engine } = fold('#story=stack&preset=eaten')
+    const back = () => screen.queryByRole('button', { name: 'Reset position' })
+    expect(back()).toBeNull()
+    act(() => {
+      engine.applyControls({ bHPosUs: 9 })
+    })
+    fireEvent.click(back()!)
+    expect(engine.getControls().bHPosUs).toBe(0)
+    expect(back()).toBeNull()
+  })
 })

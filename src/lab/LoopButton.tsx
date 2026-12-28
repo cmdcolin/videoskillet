@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { useKeptCycle } from './cycling'
 import { loopLabel, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
@@ -98,10 +100,13 @@ export function CycleButton({
 // control that leads. One that is going keeps its button, so it can be stopped.
 export function MoveButtons({
   leads = true,
+  resting = false,
   children,
   ...cycle
 }: ComponentProps<typeof CycleButton> & {
   leads?: boolean
+  // Whether the whole row can go while it has nothing to show.
+  resting?: boolean
   // Reset, where it stands on this row.
   children?: ReactNode
 }) {
@@ -109,14 +114,20 @@ export function MoveButtons({
   const { loop, of } = cycle
   const state = useLoopState(loop)
   const cycling = state === 'cycling'
-  const showsCycle = more || leads || cycling
+  // A button pressed to stop the control stays until the reader has moved on.
+  const [here, setHere] = useState(false)
+  const showsCycle = more || leads || cycling || here
   const showsRecord = more || (state !== 'idle' && !cycling)
   return (
     <div
       className={styles.moves}
-      hidden={!(showsCycle || showsRecord) && children === null}
+      hidden={!(showsCycle || showsRecord) && (resting || children === null)}
     >
-      <span hidden={!showsCycle}>
+      <span
+        hidden={!showsCycle}
+        onFocus={() => setHere(true)}
+        onBlur={() => setHere(false)}
+      >
         <CycleButton {...cycle} />
       </span>
       <span hidden={!showsRecord}>

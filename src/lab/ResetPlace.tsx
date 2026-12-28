@@ -21,6 +21,7 @@ export function ResetPlace({
   axles,
   label,
   home,
+  folded = false,
   onReset,
 }: {
   engine: Engine
@@ -31,6 +32,9 @@ export function ResetPlace({
   axles: Axles
   label: string
   home: Partial<Controls>
+  // Kept back until More controls is pressed, or until the thing has moved, which
+  // is when a hand looks for the way back.
+  folded?: boolean
   onReset?: () => void
 }) {
   const away = useSyncExternalStore(engine.subscribeControls, () => {
@@ -43,6 +47,8 @@ export function ResetPlace({
   const looping = useLoopState(loop) !== 'idle'
   return (
     <MoveButtons
+      leads={!folded}
+      resting={folded && !away && !looping}
       loop={loop}
       of={of}
       name="place"

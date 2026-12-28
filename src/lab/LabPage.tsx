@@ -40,6 +40,7 @@ import {
   forgetStories,
   goHome,
   keepParam,
+  keepParamAs,
   recallStories,
   rememberedParams,
   rememberStory,
@@ -383,6 +384,9 @@ export function LabPage() {
   // come up with their effect on.
   const openKey = `${story.id}-${retries[story.id] ?? 0}`
   const [offIn, setOffIn] = useState<string | null>(null)
+  // The opening in which the reader took the second picture off, which keeps its
+  // menu so they can put one back.
+  const [emptied, setEmptied] = useState<string | null>(null)
   const effectOff = offIn === openKey
   const bodyRef = useRef<HTMLDivElement>(null)
   useEffectOff({
@@ -408,8 +412,22 @@ export function LabPage() {
   const film = useClip(canvasRef, engine, story.id, drawAtLeast, setWarning)
   const filmButton = <ClipButton clip={film} disabled={engine === null} />
   const filming = film.filming || film.finishing
+  const actionsRef = useRef<HTMLDivElement>(null)
+  // Stop goes with the clip, and leaves its place to the menu that started it.
+  const wasFilming = useRef(false)
+  useEffect(() => {
+    if (
+      wasFilming.current &&
+      !filming &&
+      document.activeElement === document.body
+    )
+      actionsRef.current?.querySelector('button')?.focus()
+    wasFilming.current = filming
+  }, [filming])
   const shared = useShareLink(`${story.name} · videoskillet lab`)
-  const [more, setMore] = useHashState('more', flagCodec, false)
+  // Read from the address in `onHash`, once the story being left has been
+  // remembered with its own.
+  const [more, setMore] = useState(() => readParamAs('more', flagCodec, false))
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
 
@@ -554,7 +572,14 @@ export function LabPage() {
     {
       head: null,
       choices: [
-        { label: 'off', chosen: spec === null, pick: () => deck.set(null) },
+        {
+          label: 'off',
+          chosen: spec === null,
+          pick: () => {
+            setEmptied(openKey)
+            deck.set(null)
+          },
+        },
       ],
     },
     {
@@ -876,6 +901,7 @@ export function LabPage() {
         setWarning(null)
         setOn(true)
       }
+      setMore(readParamAs('more', flagCodec, false))
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -911,6 +937,20 @@ export function LabPage() {
       },
     )
   }
+
+  // A finished clip waits over the picture for its own buttons, because another
+  // take would throw it away.
+  const acts = [
+    ...(engine === null || filming || film.shot !== null
+      ? []
+      : [{ label: 'Save a clip', act: film.press }]),
+    ...(screen.filled
+      ? []
+      : [
+          { label: 'Share this setup', act: shared.share },
+          { label: code ? 'Hide the code' : 'Show the code', act: toggleCode },
+        ]),
+  ]
 
   return (
     <NoticeContext value={setWarning}>
@@ -999,7 +1039,10 @@ export function LabPage() {
                     disabled={!on}
                     bands={aBands}
                   />
-                  {more || story.second === true || deck.spec !== null ? (
+                  {more ||
+                  story.second === true ||
+                  deck.spec !== null ||
+                  emptied === openKey ? (
                     <SetMenu
                       tag="Picture 2"
                       name={deckBName(deck.spec) ?? 'off'}
@@ -1050,28 +1093,13 @@ export function LabPage() {
                     }}
                   />
                 </OnTheSet>
-                <div className={styles.headActions}>
+                <div ref={actionsRef} className={styles.headActions}>
                   {filming && !coarse ? filmButton : null}
-                  <KeepMenu
-                    said={shared.said}
-                    disabled={engine === null}
-                    acts={[
-                      ...(filming
-                        ? []
-                        : [{ label: 'Save a clip', act: film.press }]),
-                      ...(screen.filled
-                        ? []
-                        : [
-                            { label: 'Share this setup', act: shared.share },
-                            {
-                              label: code ? 'Hide the code' : 'Show the code',
-                              act: toggleCode,
-                            },
-                          ]),
-                    ]}
-                  >
-                    {screen.filled ? null : <ToApp appHref={appHref} />}
-                  </KeepMenu>
+                  {screen.filled && acts.length === 0 ? null : (
+                    <KeepMenu said={shared.said} acts={acts}>
+                      {screen.filled ? null : <ToApp appHref={appHref} />}
+                    </KeepMenu>
+                  )}
                   {screen.can ? (
                     <Button
                       type="button"
@@ -1273,7 +1301,13 @@ export function LabPage() {
                     </WithDrums>
                   ) : null}
                   {engine === null ? null : (
-                    <MoreButton more={more} onChange={setMore} />
+                    <MoreButton
+                      more={more}
+                      onChange={to => {
+                        setMore(to)
+                        keepParamAs('more', flagCodec, false, to)
+                      }}
+                    />
                   )}
                   <PhotoCredits only={['Mallet']} />
                   <details className={styles.creditsFold}>

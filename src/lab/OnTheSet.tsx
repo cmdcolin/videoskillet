@@ -88,12 +88,10 @@ export function SetMenu({
 // name for a moment after a link is copied.
 export function KeepMenu({
   said,
-  disabled,
   acts,
   children,
 }: {
   said: string
-  disabled: boolean
   acts: readonly { label: string; act: () => void }[]
   children: ReactNode
 }) {
@@ -106,7 +104,6 @@ export function KeepMenu({
           className={styles.setPick}
           popoverTarget={attrs.popoverTarget}
           style={attrs.style}
-          disabled={disabled}
         >
           <span aria-live="polite">{said === '' ? KEEP : said}</span>
           <span className={styles.setCaret} aria-hidden="true">
@@ -117,9 +114,11 @@ export function KeepMenu({
     >
       {id => (
         <div className={styles.setList} role="menu" aria-label={KEEP}>
-          {acts.map(({ label, act }) => (
+          {/* By place, because a line whose words change on a press is still the
+              button that closes the menu. */}
+          {acts.map(({ label, act }, i) => (
             <MenuItem
-              key={label}
+              key={i}
               icon=""
               label={label}
               hint=""

@@ -75,7 +75,7 @@ const BENDS: readonly Bend[] = [
   },
   {
     slug: 'sync',
-    name: 'sync from picture',
+    name: 'torn sync',
     patch: {
       enhSync: 1,
       enhSliceIre: 40,

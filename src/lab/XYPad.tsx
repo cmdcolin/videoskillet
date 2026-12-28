@@ -67,6 +67,7 @@ export function XYPad({
   lit,
   circle,
   leads = title === undefined,
+  folded = false,
   onMove,
   onHome,
 }: {
@@ -87,6 +88,9 @@ export function XYPad({
   // Whether Cycle shows before More controls is pressed. One pad on a page of
   // several has it.
   leads?: boolean
+  // Kept back until More controls is pressed. One that is moving by itself shows
+  // all the same, with the button that stops it.
+  folded?: boolean
   onMove: (at: PadPoint) => void
   // What Reset does, for a pad whose first move also switches something on.
   // Left off, Reset moves the puck home.
@@ -222,10 +226,17 @@ export function XYPad({
     </>
   )
 
-  return title === undefined ? (
-    pad
-  ) : (
-    <div className={styles.padCell}>
+  const away = folded && !looping
+  if (title === undefined)
+    return folded ? (
+      <div className={styles.padAlone} hidden={away}>
+        {pad}
+      </div>
+    ) : (
+      pad
+    )
+  return (
+    <div className={styles.padCell} hidden={away}>
       <div className={styles.padHead}>
         <p className={styles.padTitle}>{title}</p>
         {reset}

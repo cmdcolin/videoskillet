@@ -185,6 +185,8 @@ export const StackPanel = withDrums(function StackBooth({
     setTake(n => n + 1)
   }
   const [past, setPast] = useState<readonly Before[]>([])
+  // Undo comes in with the first change, and stays.
+  const [undone, setUndone] = useState(false)
   const keep = () => {
     const dancer = deck.spec?.kind === 'clip' ? deck.spec.clip : null
     setPast(all => [...all, { on, chosen, dancer }].slice(-MOST_UNDOS))
@@ -192,6 +194,7 @@ export const StackPanel = withDrums(function StackBooth({
   const undo = () => {
     const last = past.at(-1)
     if (last === undefined) return
+    setUndone(true)
     setPast(past.slice(0, -1))
     setChosen(last.chosen)
     putOn(last.on)
@@ -255,10 +258,7 @@ export const StackPanel = withDrums(function StackBooth({
     !lost && onCodec.write(on) === onCodec.write(STACKS[chosen]!.on)
   const fill = FILLS.findIndex(c => c.slug in on)
   const more = useMore()
-  const sticks = JOYSTICKS.filter(c => c.slug in on).slice(
-    0,
-    more ? undefined : OUT_FRONT,
-  )
+  const sticks = JOYSTICKS.filter(c => c.slug in on)
   return (
     <div className={styles.booth}>
       <div className={styles.row}>
@@ -278,8 +278,8 @@ export const StackPanel = withDrums(function StackBooth({
         >
           Randomize
         </Button>
-        {past.length === 0 ? null : (
-          <Button type="button" onClick={undo}>
+        {past.length === 0 && !undone ? null : (
+          <Button type="button" disabled={past.length === 0} onClick={undo}>
             Undo
           </Button>
         )}
@@ -295,6 +295,7 @@ export const StackPanel = withDrums(function StackBooth({
               label={`${name} joystick`}
               title={name}
               leads={i === 0}
+              folded={!more && i >= OUT_FRONT}
               x={x}
               y={y}
               at={{ x: placeOn(x, board), y: placeOn(y, board) }}
@@ -314,6 +315,15 @@ export const StackPanel = withDrums(function StackBooth({
           )
         })}
       </Pads>
+      <ResetPlace
+        engine={engine}
+        of={'magnet' in on ? 'magnet' : 'dancer'}
+        from={placeOf}
+        axles={'magnet' in on ? MAGNET_AXLES : DECK_AXLES}
+        label="Reset position"
+        folded={!more}
+        home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
+      />
       <Throws engine={engine} throws={THROWS} />
       {lost ? <Changed onPutBack={() => putOn(on)} /> : null}
       <Extra>
@@ -346,14 +356,6 @@ export const StackPanel = withDrums(function StackBooth({
             Drag the picture to move{' '}
             {'magnet' in on ? 'the magnet' : 'the dancer'}.
           </p>
-          <ResetPlace
-            engine={engine}
-            of={'magnet' in on ? 'magnet' : 'dancer'}
-            from={placeOf}
-            axles={'magnet' in on ? MAGNET_AXLES : DECK_AXLES}
-            label="Reset position"
-            home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
-          />
         </div>
         <div className={styles.row}>
           <Button

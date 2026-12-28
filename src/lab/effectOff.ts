@@ -64,7 +64,8 @@ export function useEffectOff({
     let early = false
     const hand = (e: Event) => {
       const control = controlIn(el, e.target)
-      // On a touch screen the button itself stands on the picture.
+      // On a touch screen the button itself stands on the picture, and More
+      // controls stands among them everywhere.
       if (control === null || control.hasAttribute('data-effect-off')) return
       if (e instanceof KeyboardEvent && e.key === 'Tab') return
       last = performance.now()

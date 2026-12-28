@@ -29,7 +29,12 @@ export const BEAT_MS = 220
 
 const noCut = () => {}
 
-function useThrows(engine: Engine, throws: readonly Throw[]) {
+function useThrows(
+  engine: Engine,
+  throws: readonly Throw[],
+  // How many have a button.
+  show: number,
+) {
   const [held, setHeld] = useState<string | null>(null)
   const live = useRef<{ throw: Throw; at: number; let: () => void } | null>(
     null,
@@ -122,7 +127,10 @@ function useThrows(engine: Engine, throws: readonly Throw[]) {
   }, [])
 
   // A throw taken off the row while it is held is let go.
-  const names = throws.map(t => t.name).join('|')
+  const names = throws
+    .slice(0, show)
+    .map(t => t.name)
+    .join('|')
   useEffect(() => {
     const running = live.current?.throw.name
     if (running !== undefined && !names.split('|').includes(running)) {
@@ -204,7 +212,7 @@ export function ThrowButtons({
   // How many of them, from the first, have a button.
   show?: number
 }) {
-  const { held, press, release, drop } = useThrows(engine, throws)
+  const { held, press, release, drop } = useThrows(engine, throws, show)
   return throws
     .slice(0, show)
     .map(t => (

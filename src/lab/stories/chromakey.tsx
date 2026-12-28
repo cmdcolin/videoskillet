@@ -15,7 +15,7 @@ import { numberCodec, readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
-import { Extra } from '../more'
+import { Extra, useMore } from '../more'
 import {
   ACTIVE_LINES,
   ACTIVE_US,
@@ -510,15 +510,18 @@ function StoreKeys({
 function StorePad({
   patchBench,
   board,
+  folded,
 }: {
   patchBench: (patch: Partial<Controls>) => void
   board: Controls
+  folded: boolean
 }) {
   if (board.bKeyFill !== FRAME_STORE || stamping(board)) return null
   const { x, y } = STORE_PAD
   return (
     <XYPad
       label="Frame store"
+      folded={folded}
       x={x}
       y={y}
       at={{ x: board[x.key], y: board[y.key] }}
@@ -530,6 +533,7 @@ function StorePad({
 
 function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
   useJolt({ engine, onWhack }, colourLockSlipped, RELOCK_FRAMES)
+  const more = useMore()
   const deck = useDeckB()
   const [clipAt, setClipAt] = useHashState('clip', slugCodec(CLIP_SLUGS), 0)
   const [backing, setBacking] = useState<Backing | null>(null)
@@ -609,20 +613,21 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
                 patchBench={patchBench}
                 board={board}
               />
+              <StorePad patchBench={patchBench} board={board} folded={!more} />
+              <ResetPlace
+                engine={engine}
+                of="dancer"
+                from={deckPlace}
+                axles={DECK_AXLES}
+                label="Reset position"
+                folded={!more}
+                home={{ bHPosUs: 0, bVPosLines: 0 }}
+              />
               <Extra>
-                <StorePad patchBench={patchBench} board={board} />
                 <div className={styles.row}>
                   <p className={styles.stickHint}>
                     Drag the picture to move the dancer.
                   </p>
-                  <ResetPlace
-                    engine={engine}
-                    of="dancer"
-                    from={deckPlace}
-                    axles={DECK_AXLES}
-                    label="Reset position"
-                    home={{ bHPosUs: 0, bVPosLines: 0 }}
-                  />
                 </div>
                 <LabSwitch
                   name="Keyer"
