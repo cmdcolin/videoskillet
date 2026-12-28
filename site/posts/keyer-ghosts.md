@@ -1,9 +1,9 @@
 ---
-title: Chroma keying, alpha and ghosts
+title: Chroma keying, alpha and freeze frames
 date: 2026-11-11
 summary:
-  The keyer can now cut out transparent pictures and leave ghosts, so you can
-  put anything over your picture without a green screen and trail copies of it.
+  The keyer can now cut out transparent pictures, so you can put anything over
+  your picture without a green screen and leave freeze frames of it behind.
 image: /blog/alpha-macaw-poster.webp
 imageAlt:
   A giant red, yellow and blue macaw over the Hong Kong skyline at night. The
@@ -13,7 +13,8 @@ look: '#iurl=https://videoskillet.com/blog/hong-kong.jpg&iurlb=https://videoskil
 
 We made the [keyer](https://en.wikipedia.org/wiki/Chroma_key) cut out
 transparent pictures, so you can put a macaw over Hong Kong without a green
-screen. It can also leave ghosts, so whatever you key trails copies of itself.
+screen. It can also leave freeze frames behind, so whatever you key leaves
+copies of itself wherever it has been.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 4 / 3">
@@ -38,20 +39,20 @@ around, and in this clip two slow random waves turn those two controls.
 The keyer sits ahead of the tape and the TV, so the bird and the city go through
 the same faults and tear as one picture.
 
-## Ghosts
+## Freeze frames
 
 <figure>
 <div class="video-frame" style="--video-aspect: 4 / 3">
 <video controls loop muted playsinline preload="none" aria-label="A blue butterfly flits around a black screen. It leaves a copy wherever it has been, and the copies turn violet, then pink, then brown as they pile up." poster="/blog/keyer-swarm-poster.webp" src="https://myloveydove.com/videoskillet/blog/keyer-swarm.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
-<figcaption>One butterfly and its ghosts</figcaption>
+<figcaption>One butterfly and its freeze frames</figcaption>
 </figure>
 
 A keyer cuts out picture B and fills the space around it with something else. To
-get ghosts, we fill it with a recording of the keyer's own output from a few
-frames ago. That recording already has the butterfly in it, so the old one shows
-behind the new one, and the next recording has both.
+get freeze frames, we fill it with a recording of the keyer's own output from a
+few frames ago. That recording already has the butterfly in it, so the old one
+shows behind the new one, and the next recording has both.
 
 Each copy also turns a little in hue every time it goes round, so you can tell
 how old it is by its colour.
