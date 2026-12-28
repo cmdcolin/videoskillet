@@ -4,6 +4,7 @@ import { CochannelBends, PatchBench } from '../../ui/LabDiagram'
 import { aimed, keyedUp, passed, PIRATE_START } from '../cochannel'
 import { useDeckB } from '../deckB'
 import { between, useJolt } from '../jolt'
+import { Extra } from '../more'
 import { anyTake } from '../shows'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
@@ -112,36 +113,36 @@ export function PiratePanel(props: StoryProps) {
   }, [engine, ears])
 
   return (
-    <>
-      <DrawingBench
-        engine={engine}
-        name="pirate"
-        start={PIRATE_START}
-        resets={RESETS}
-        adapt={adapt}
-      >
-        <PatchBench>
-          {(patch, at) => (
-            <XYPad
-              label="Pirate"
-              x={BEAT}
-              y={NEARNESS}
-              at={{ x: at.rfCochannelKHz, y: at.rfCochannel }}
-              home={{
-                x: PIRATE_START.rfCochannelKHz,
-                y: PIRATE_START.rfCochannel,
-              }}
-              onMove={to => patch({ rfCochannelKHz: to.x, rfCochannel: to.y })}
-            />
-          )}
-        </PatchBench>
-        <CochannelBends passed={passed(ears)} />
-      </DrawingBench>
+    <DrawingBench
+      engine={engine}
+      name="pirate"
+      start={PIRATE_START}
+      resets={RESETS}
+      adapt={adapt}
+    >
+      <PatchBench>
+        {(patch, at) => (
+          <XYPad
+            label="Pirate"
+            x={BEAT}
+            y={NEARNESS}
+            at={{ x: at.rfCochannelKHz, y: at.rfCochannel }}
+            home={{
+              x: PIRATE_START.rfCochannelKHz,
+              y: PIRATE_START.rfCochannel,
+            }}
+            onMove={to => patch({ rfCochannelKHz: to.x, rfCochannel: to.y })}
+          />
+        )}
+      </PatchBench>
       <Throws
         engine={engine}
         label="Key the pirate"
         throws={[keyedUp(ears, board ?? PIRATE_START), ...THROWS]}
       />
-    </>
+      <Extra>
+        <CochannelBends passed={passed(ears)} />
+      </Extra>
+    </DrawingBench>
   )
 }

@@ -10,6 +10,7 @@ import {
 import { dropParam, readParam, writeParam } from '../hashParams'
 import { useJolt } from '../jolt'
 import { FILMED, OLD_SET, wobble } from '../looks'
+import { Extra } from '../more'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
@@ -211,9 +212,11 @@ export function LoosecablePanel({ engine, onWhack }: StoryProps) {
             />
           )}
         </PatchBench>
-        <lead.Drawing />
+        <Throws engine={engine} throws={lead.throws} label="Tug" />
+        <Extra>
+          <lead.Drawing />
+        </Extra>
       </DrawingBench>
-      <Throws engine={engine} throws={lead.throws} label="Tug" />
     </>
   )
 }

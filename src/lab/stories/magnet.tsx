@@ -22,6 +22,7 @@ import {
   WORN_TAPE,
 } from '../looks'
 import { CyclePresets } from '../LoopButton'
+import { Extra } from '../more'
 import {
   MAGNET_AXLES,
   magnetPlace,
@@ -314,32 +315,28 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
         />
         <CyclePresets cycle={cycle} />
       </div>
-      {lost ? <Changed onPutBack={() => pick(over)} /> : null}
       <div className={styles.row}>
         <Button type="button" onClick={() => turn(isOn ? 0 : 1)}>
           {isOn ? 'Take the magnet off' : 'Put the magnet on'}
         </Button>
       </div>
+      <ResetPlace
+        engine={engine}
+        of="magnet"
+        from={magnetPlace}
+        axles={MAGNET_AXLES}
+        label="Reset magnet"
+        home={{ magX: HOME.x, magY: HOME.y, magField: 0 }}
+        onReset={() => turn(0)}
+      />
       <Throws engine={engine} throws={THROWS} label="Coil and magnet" />
-      <label className={styles.fader}>
-        Strength
-        <Range min={0} max={1.5} step={0.01} value={strength} onTurn={turn} />
-      </label>
-      <div className={styles.row}>
-        <p className={styles.stickHint}>
-          Drag over the picture to put the magnet on it. Play a sound and it
-          kicks.
-        </p>
-        <ResetPlace
-          engine={engine}
-          of="magnet"
-          from={magnetPlace}
-          axles={MAGNET_AXLES}
-          label="Reset magnet"
-          home={{ magX: HOME.x, magY: HOME.y, magField: 0 }}
-          onReset={() => turn(0)}
-        />
-      </div>
+      {lost ? <Changed onPutBack={() => pick(over)} /> : null}
+      <Extra>
+        <label className={styles.fader}>
+          Strength
+          <Range min={0} max={1.5} step={0.01} value={strength} onTurn={turn} />
+        </label>
+      </Extra>
     </div>
   )
 }

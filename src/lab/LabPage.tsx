@@ -5,8 +5,8 @@ import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
 import { useBackdrop } from './broadcast'
-import { ClipButton, ClipCard, ShareLink, useClip } from './clip'
-import { CodePanel, CodeToggle } from './CodePanel'
+import { ClipButton, ClipCard, useClip, useShareLink } from './clip'
+import { CodePanel } from './CodePanel'
 import { CreditsLine } from './creditsLine'
 import { cyclesMoving } from './cycling'
 import {
@@ -35,6 +35,7 @@ import {
   atHome,
   bareStoryHash,
   cleanStoryHash,
+  flagCodec,
   flushParams,
   forgetStories,
   goHome,
@@ -54,8 +55,9 @@ import {
 import { hitBySlug, shotOf } from './hits'
 import styles from './lab.module.css'
 import { labApi } from './labApi'
+import { MoreButton, MoreContext } from './more'
 import { NoticeContext, PICTURE_FAILED } from './notice'
-import { OnTheSet, SetMenu } from './OnTheSet'
+import { KeepMenu, OnTheSet, SetMenu } from './OnTheSet'
 import { useOwnPicture } from './ownPicture'
 import { usePictureKeys } from './pictureKeys'
 import { switchOff, switchOn } from './power'
@@ -70,7 +72,7 @@ import {
   modsParam,
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
-import { SINGLES } from './singles'
+import { NAMED, SINGLES } from './singles'
 import { Snow } from './Snow'
 import { useSongVerb } from './songApi'
 import { useStepsVerbs } from './stepsApi'
@@ -99,7 +101,8 @@ import type { Story } from './story'
 import type { Picture } from './useLabEngine'
 import type { ReactNode } from 'react'
 
-const GROUPS = [...new Set(STORIES.map(s => s.group))]
+// In the order of the home page.
+const ORDERED = SINGLES.map(({ id }) => STORIES.find(s => s.id === id)!)
 
 const CODE_KEY = 'lab-code'
 
@@ -136,12 +139,6 @@ const BACKDROPS = [
     STORIES.flatMap(s => (s.backdrop === undefined ? [] : [s.backdrop])),
   ),
 ]
-
-const slideTo = (row: HTMLElement, name: HTMLElement) => {
-  const box = name.getBoundingClientRect()
-  const view = row.getBoundingClientRect()
-  row.scrollLeft += box.left + box.width / 2 - (view.left + view.width / 2)
-}
 
 function Backdrop({
   url,
@@ -405,11 +402,14 @@ export function LabPage() {
       {effectOff ? 'Turn effect on' : 'Turn effect off'}
     </Button>
   )
-  // A finger films and turns the effect off from the picture, which stays in
-  // view while it plays; a mouse has the buttons beside the page's others.
+  // A finger turns the effect off from the picture, which stays in view while it
+  // plays; a mouse has the buttons beside the page's others.
   const coarse = useMediaQuery('(pointer: coarse)')
   const film = useClip(canvasRef, engine, story.id, drawAtLeast, setWarning)
   const filmButton = <ClipButton clip={film} disabled={engine === null} />
+  const filming = film.filming || film.finishing
+  const shared = useShareLink(`${story.name} · videoskillet lab`)
+  const [more, setMore] = useHashState('more', flagCodec, false)
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
 
@@ -600,31 +600,28 @@ export function LabPage() {
     flushParams()
     if (id !== story.id) location.hash = hashTo(id)
   }
-  // The row keeps the open experiment in the middle, so a name shows on each side
-  // of it.
-  const storiesRef = useRef<HTMLDivElement>(null)
   const narrow = useMediaQuery('(max-width: 1000px)')
-  useEffect(() => {
-    const row = storiesRef.current
-    const here = row?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (narrow && row && here) slideTo(row, here)
-  }, [narrow, story.id])
-  // The link at the foot of the page leaves a narrow window scrolled down, and
-  // the next experiment starts at the top.
+  // A narrow window may be scrolled down to the controls, and the next experiment
+  // starts at the top.
   const openStory = (id: string) => {
     goTo(id)
     if (narrow) window.scrollTo(0, 0)
   }
-  const nextStory = STORIES[(STORIES.indexOf(story) + 1) % STORIES.length]!
+  const place = ORDERED.indexOf(story)
+  const nextStory = ORDERED[(place + 1) % ORDERED.length]!
+  // One that the sidebar leaves to the home page is named while it is open.
+  const named = [...ORDERED.slice(0, NAMED), ...(place < NAMED ? [] : [story])]
   // Full screen leaves the sidebar out, so the title becomes its menu.
-  const storyBands: SetBand[] = GROUPS.map(group => ({
-    head: group,
-    choices: STORIES.filter(s => s.group === group).map(s => ({
-      label: s.name,
-      chosen: s.id === story.id,
-      pick: () => goTo(s.id),
-    })),
-  }))
+  const storyBands: SetBand[] = [
+    {
+      head: null,
+      choices: ORDERED.map(s => ({
+        label: s.name,
+        chosen: s.id === story.id,
+        pick: () => goTo(s.id),
+      })),
+    },
+  ]
   const drumsDo = (act: (drums: Drums) => void) => () => {
     if (drumsRef.current !== null) act(drumsRef.current)
   }
@@ -885,408 +882,417 @@ export function LabPage() {
     // oxlint-disable-next-line react/exhaustive-deps
   }, [])
 
+  const overButton = (
+    <Button type="button" disabled={!on} onClick={startOver}>
+      Start over
+    </Button>
+  )
+  const appHref = () => {
+    if (engine === null) return null
+    flushParams()
+    const spun = story.moving?.()
+    const cycles = cyclesMoving()
+    return appLink(
+      {
+        ...(on || kept.current === null ? engine.getControls() : kept.current),
+        ...spun?.from,
+        ...cycles.from,
+      },
+      document.baseURI,
+      [...engine.getModSlots(), ...(spun?.slots ?? []), ...cycles.slots],
+      {
+        channel,
+        take: clip,
+        backdrop: backdrop === null ? null : BACKDROPS[backdrop]!.url,
+        own: own.from,
+        deck: deck.spec,
+        beat: sound.playing !== null,
+        caption: engine.getCaption(),
+      },
+    )
+  }
+
   return (
     <NoticeContext value={setWarning}>
       <CreditsLine value={credits}>
-        <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
-          <nav className={styles.sidebar} aria-label="Experiments">
-            <div className={styles.sideHead}>
-              <p className={styles.title}>
-                <svg
-                  className={styles.flask}
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+        <MoreContext value={more}>
+          <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
+            <nav className={styles.sidebar} aria-label="Experiments">
+              <div className={styles.sideHead}>
+                <p className={styles.title}>
+                  <svg
+                    className={styles.flask}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
+                  </svg>
+                  Lab
+                </p>
+                <a
+                  href="#"
+                  className={styles.seeAll}
+                  aria-label={`See all ${STORIES.length} experiments`}
+                  onClick={e => {
+                    e.preventDefault()
+                    goHome()
+                  }}
                 >
-                  <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
-                </svg>
-                Lab
-              </p>
-              <a
-                href="#"
-                className={styles.seeAll}
-                aria-label={`See all ${STORIES.length} experiments`}
-                onClick={e => {
-                  e.preventDefault()
-                  goHome()
-                }}
-              >
-                See all {STORIES.length}
-              </a>
-            </div>
-            <p className={styles.lede}>
-              Drag a control, or hit the set with the mallet.{' '}
-              {alone
-                ? 'The next experiment starts without these effects.'
-                : 'What you change stays on for the next experiment.'}
-            </p>
-            <div
-              ref={storiesRef}
-              className={styles.groups}
-              // A press focuses a name too, and must not move it from under the
-              // finger.
-              onFocus={e => {
-                if (e.target.matches(':focus-visible'))
-                  slideTo(e.currentTarget, e.target)
-              }}
-            >
-              {GROUPS.map(group => (
-                <div key={group} className={styles.group}>
-                  <h2 className={styles.groupTitle}>{group}</h2>
-                  <ul className={styles.stories}>
-                    {STORIES.filter(s => s.group === group).map(s => (
-                      <li key={s.id}>
-                        <a
-                          href={hashTo(s.id)}
-                          aria-current={s.id === story.id ? 'page' : undefined}
-                          onClick={e => {
-                            e.preventDefault()
-                            openStory(s.id)
-                          }}
-                        >
-                          <span className={styles.storyName}>{s.name}</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </nav>
-          <main
-            ref={mainRef}
-            id="experiment"
-            className={styles.main}
-            tabIndex={-1}
-          >
-            <header className={styles.storyHead}>
-              {screen.filled ? null : <h1>{story.name}</h1>}
-              <OnTheSet>
-                {screen.filled ? (
-                  <SetMenu
-                    tag="Lab"
-                    name={story.name}
-                    off={false}
-                    disabled={false}
-                    bands={storyBands}
-                  />
-                ) : null}
-                <SetMenu
-                  tag="A"
-                  name={loading ? `${pictureName}…` : pictureName}
-                  off={false}
-                  disabled={!on}
-                  bands={aBands}
-                />
-                <SetMenu
-                  tag="B"
-                  name={deckBName(deck.spec) ?? 'off'}
-                  off={deck.spec === null}
-                  disabled={!on || engine === null}
-                  bands={bBands}
-                />
-                <SetMenu
-                  tag="Audio"
-                  name={sound.name ?? 'off'}
-                  off={sound.name === null}
-                  disabled={!on || engine === null || Panel === undefined}
-                  bands={audioBands}
-                  calling={on && story.playsSound === true && !sound.started}
-                />
-                {coarse ? null : effectButton}
-                <Button type="button" disabled={!on} onClick={startOver}>
-                  Start over
-                </Button>
-                {pictureKeys.fileInput}
-                <input
-                  ref={bFile}
-                  type="file"
-                  accept="video/*"
-                  aria-label="Your video for deck B"
-                  hidden
-                  onChange={e => {
-                    const picked = e.currentTarget.files?.[0]
-                    e.currentTarget.value = ''
-                    if (picked !== undefined)
-                      deck.set({
-                        kind: 'file',
-                        url: URL.createObjectURL(picked),
-                        cut: ownCut,
-                      })
-                  }}
-                />
-                <input
-                  ref={soundFile}
-                  type="file"
-                  accept="audio/*,video/*"
-                  aria-label="Your sound"
-                  hidden
-                  onChange={e => {
-                    const picked = e.currentTarget.files?.[0]
-                    e.currentTarget.value = ''
-                    if (picked !== undefined) drumsRef.current?.openOwn(picked)
-                  }}
-                />
-              </OnTheSet>
-              <div className={styles.headActions}>
-                {coarse ? null : filmButton}
-                {screen.filled ? null : (
-                  <ShareLink title={`${story.name} · videoskillet lab`} />
-                )}
-                {screen.can ? (
-                  <Button
-                    type="button"
-                    aria-keyshortcuts="F"
-                    title={`${screen.filled ? 'Leave full screen' : 'Full screen'} (F)`}
-                    onClick={screen.flip}
-                  >
-                    {screen.filled ? 'Leave full screen' : 'Full screen'}
-                  </Button>
-                ) : null}
-                {screen.filled ? null : (
-                  <CodeToggle open={code} onToggle={toggleCode} />
-                )}
-                {screen.filled ? null : (
-                  <ToApp
-                    appHref={() => {
-                      if (engine === null) return null
-                      flushParams()
-                      const spun = story.moving?.()
-                      const cycles = cyclesMoving()
-                      return appLink(
-                        {
-                          ...(on || kept.current === null
-                            ? engine.getControls()
-                            : kept.current),
-                          ...spun?.from,
-                          ...cycles.from,
-                        },
-                        document.baseURI,
-                        [
-                          ...engine.getModSlots(),
-                          ...(spun?.slots ?? []),
-                          ...cycles.slots,
-                        ],
-                        {
-                          channel,
-                          take: clip,
-                          backdrop:
-                            backdrop === null ? null : BACKDROPS[backdrop]!.url,
-                          own: own.from,
-                          deck: deck.spec,
-                          beat: sound.playing !== null,
-                          caption: engine.getCaption(),
-                        },
-                      )
-                    }}
-                  />
-                )}
+                  See all {STORIES.length}
+                </a>
               </div>
-            </header>
-            <div
-              ref={bodyRef}
-              className={styles.body}
-              data-ears-touched={earsTouched}
-              onDragOver={e => e.preventDefault()}
-              onDrop={e => {
-                const file = e.dataTransfer.files[0]
-                if (file !== undefined) {
-                  e.preventDefault()
-                  openFile(file)
-                }
-              }}
-            >
-              <TvSet
-                bare={screen.filled}
-                antenna={
-                  story.aerial === true ? { ears, onEars: setEars } : undefined
-                }
-                onPerch={setPerch}
-                power={{
-                  on,
-                  onPower: flipSet,
-                }}
-              >
-                <div className={styles.stage}>
-                  <canvas ref={canvasRef} className={styles.canvas} />
-                  {fatal === null ? <Snow engine={engine} /> : null}
-                  {engine === null ? null : backdrop === null ? (
-                    <Footage
-                      channel={channel}
-                      take={clip}
-                      onLoading={setLoading}
-                      showPicture={show}
-                      credited={ownOnB || own.from === 'station'}
-                    />
-                  ) : (
-                    <>
-                      <Backdrop
-                        url={BACKDROPS[backdrop]!.url}
-                        showPicture={show}
-                      />
-                      <Credit>
-                        {BACKDROPS[backdrop]!.credit.title}:{' '}
-                        <a href={BACKDROPS[backdrop]!.credit.url}>
-                          {BACKDROPS[backdrop]!.credit.author}
-                        </a>
-                      </Credit>
-                    </>
-                  )}
-                  {mallet.element}
-                  {on && engine !== null && fatal === null && waiting ? (
-                    <button
-                      type="button"
-                      className={styles.playOver}
-                      onClick={playOver}
+              <ul className={styles.stories}>
+                {named.map(s => (
+                  <li key={s.id}>
+                    <a
+                      href={hashTo(s.id)}
+                      aria-current={s.id === story.id ? 'page' : undefined}
+                      onClick={e => {
+                        e.preventDefault()
+                        openStory(s.id)
+                      }}
                     >
-                      {story.playLabel ??
-                        (story.playsPicture === true
-                          ? 'Play the picture'
-                          : 'Play the music')}
-                    </button>
-                  ) : null}
-                  {engine === null ? null : (
-                    <DeckBSource
-                      engine={engine}
-                      spec={deck.spec}
-                      onVideo={setVideo}
-                      onCutout={setCutout}
-                    />
-                  )}
-                  {engine !== null && story.Stage !== undefined ? (
-                    <story.Stage
-                      key={`${story.id}-${retries[story.id] ?? 0}`}
-                      engine={session.editorFor(story)}
-                      bay={session.bayFor(story.id)}
-                      showPicture={show}
-                      channel={channel}
-                      ears={ears}
-                      on={on}
-                      onWhack={onWhack}
-                      onSoundFile={onSoundFile}
-                      own={ownOnB ? onB : null}
-                    />
-                  ) : null}
-                  {coarse && fatal === null && film.shot === null ? (
-                    <div className={styles.clipOver}>
-                      {effectButton}
-                      {filmButton}
-                    </div>
-                  ) : null}
-                  <ClipCard clip={film} />
-                  {rebuilding === null ? null : (
-                    <p className={styles.notice}>Replacing the GPU device…</p>
-                  )}
-                  {warning === null ? null : (
-                    <p className={styles.notice} role="status">
-                      {warning}{' '}
-                      {warning === PICTURE_FAILED ? (
-                        <Button
-                          type="button"
-                          onClick={() => {
-                            setWarning(null)
-                            setRetries(r => ({
-                              ...r,
-                              [story.id]: (r[story.id] ?? 0) + 1,
-                            }))
-                            setClip(t => t + 1)
-                          }}
-                        >
-                          Try again
-                        </Button>
-                      ) : (
-                        <Button type="button" onClick={() => setWarning(null)}>
-                          OK
-                        </Button>
-                      )}
-                    </p>
-                  )}
-                  {fatal === null ? null : (
-                    <div className={styles.fatal}>
-                      <h2>{fatal.title}</h2>
-                      <p>{fatal.body}</p>
-                      {fatal.detail === undefined ? null : (
-                        <details>
-                          <summary>What the browser reported</summary>
-                          <p>{fatal.detail}</p>
-                        </details>
-                      )}
-                      {fatal.kind === 'lost' || fatal.kind === 'hung' ? (
-                        <Button type="button" onClick={() => location.reload()}>
-                          Reload the page
-                        </Button>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-              </TvSet>
-              <div className={styles.docs} inert={!on}>
-                {line === undefined ? null : (
-                  <p className={styles.storyLine}>{line}</p>
-                )}
-                {engine !== null && Panel !== undefined ? (
-                  <WithDrums
-                    engine={engine}
-                    level={on ? 1 : 0}
-                    plain={effectOff}
-                    onSound={onSound}
-                    onDrums={drums => {
-                      drumsRef.current = drums
-                    }}
-                  >
-                    {drums => (
-                      <Reopened value={session.reopening(story.id)}>
-                        <DrumsContext value={drums}>
-                          <DeckBContext value={deck}>
-                            <Panel
-                              key={`${story.id}-${retries[story.id] ?? 0}-panel`}
-                              engine={session.editorFor(story)}
-                              bay={session.bayFor(story.id)}
-                              showPicture={show}
-                              channel={channel}
-                              ears={ears}
-                              on={on}
-                              plain={effectOff && on}
-                              onWhack={onWhack}
-                              onSoundFile={onSoundFile}
-                              own={ownOnB ? onB : null}
-                            />
-                          </DeckBContext>
-                        </DrumsContext>
-                      </Reopened>
-                    )}
-                  </WithDrums>
-                ) : null}
-                <PhotoCredits only={['Mallet']} />
-                <p ref={setCredits} className={styles.credits} />
-              </div>
-            </div>
-            {screen.filled ? null : (
+                      {s.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
               <a
                 className={styles.next}
                 href={hashTo(nextStory.id)}
+                aria-label={`Next experiment: ${nextStory.name}`}
                 onClick={e => {
                   e.preventDefault()
                   openStory(nextStory.id)
                 }}
               >
-                Next experiment: {nextStory.name}
+                Next
               </a>
-            )}
-          </main>
-          {code ? (
-            <CodePanel
-              engine={engine}
-              id={story.id}
-              source={source}
-              onClose={toggleCode}
-            />
-          ) : null}
-        </div>
+            </nav>
+            <main
+              ref={mainRef}
+              id="experiment"
+              className={styles.main}
+              tabIndex={-1}
+            >
+              <header className={styles.storyHead}>
+                {screen.filled ? null : <h1>{story.name}</h1>}
+                <OnTheSet>
+                  {screen.filled ? (
+                    <SetMenu
+                      tag="Lab"
+                      name={story.name}
+                      off={false}
+                      disabled={false}
+                      bands={storyBands}
+                    />
+                  ) : null}
+                  <SetMenu
+                    tag="Picture"
+                    name={loading ? `${pictureName}…` : pictureName}
+                    off={false}
+                    disabled={!on}
+                    bands={aBands}
+                  />
+                  {more || story.second === true || deck.spec !== null ? (
+                    <SetMenu
+                      tag="Picture 2"
+                      name={deckBName(deck.spec) ?? 'off'}
+                      off={deck.spec === null}
+                      disabled={!on || engine === null}
+                      bands={bBands}
+                    />
+                  ) : null}
+                  <SetMenu
+                    tag="Sound"
+                    name={sound.name ?? 'off'}
+                    off={sound.name === null}
+                    disabled={!on || engine === null || Panel === undefined}
+                    bands={audioBands}
+                    calling={on && story.playsSound === true && !sound.started}
+                  />
+                  {coarse ? null : effectButton}
+                  {coarse ? null : overButton}
+                  {pictureKeys.fileInput}
+                  <input
+                    ref={bFile}
+                    type="file"
+                    accept="video/*"
+                    aria-label="Your video for the second picture"
+                    hidden
+                    onChange={e => {
+                      const picked = e.currentTarget.files?.[0]
+                      e.currentTarget.value = ''
+                      if (picked !== undefined)
+                        deck.set({
+                          kind: 'file',
+                          url: URL.createObjectURL(picked),
+                          cut: ownCut,
+                        })
+                    }}
+                  />
+                  <input
+                    ref={soundFile}
+                    type="file"
+                    accept="audio/*,video/*"
+                    aria-label="Your sound"
+                    hidden
+                    onChange={e => {
+                      const picked = e.currentTarget.files?.[0]
+                      e.currentTarget.value = ''
+                      if (picked !== undefined)
+                        drumsRef.current?.openOwn(picked)
+                    }}
+                  />
+                </OnTheSet>
+                <div className={styles.headActions}>
+                  {filming && !coarse ? filmButton : null}
+                  <KeepMenu
+                    said={shared.said}
+                    disabled={engine === null}
+                    acts={[
+                      ...(filming
+                        ? []
+                        : [{ label: 'Save a clip', act: film.press }]),
+                      ...(screen.filled
+                        ? []
+                        : [
+                            { label: 'Share this setup', act: shared.share },
+                            {
+                              label: code ? 'Hide the code' : 'Show the code',
+                              act: toggleCode,
+                            },
+                          ]),
+                    ]}
+                  >
+                    {screen.filled ? null : <ToApp appHref={appHref} />}
+                  </KeepMenu>
+                  {screen.can ? (
+                    <Button
+                      type="button"
+                      aria-keyshortcuts="F"
+                      title={`${screen.filled ? 'Leave full screen' : 'Full screen'} (F)`}
+                      onClick={screen.flip}
+                    >
+                      {screen.filled ? 'Leave full screen' : 'Full screen'}
+                    </Button>
+                  ) : null}
+                </div>
+              </header>
+              <div
+                ref={bodyRef}
+                className={styles.body}
+                data-ears-touched={earsTouched}
+                onDragOver={e => e.preventDefault()}
+                onDrop={e => {
+                  const file = e.dataTransfer.files[0]
+                  if (file !== undefined) {
+                    e.preventDefault()
+                    openFile(file)
+                  }
+                }}
+              >
+                <TvSet
+                  bare={screen.filled}
+                  antenna={
+                    story.aerial === true
+                      ? { ears, onEars: setEars }
+                      : undefined
+                  }
+                  onPerch={setPerch}
+                  power={{
+                    on,
+                    onPower: flipSet,
+                  }}
+                >
+                  <div className={styles.stage}>
+                    <canvas ref={canvasRef} className={styles.canvas} />
+                    {fatal === null ? <Snow engine={engine} /> : null}
+                    {engine === null ? null : backdrop === null ? (
+                      <Footage
+                        channel={channel}
+                        take={clip}
+                        onLoading={setLoading}
+                        showPicture={show}
+                        credited={ownOnB || own.from === 'station'}
+                      />
+                    ) : (
+                      <>
+                        <Backdrop
+                          url={BACKDROPS[backdrop]!.url}
+                          showPicture={show}
+                        />
+                        <Credit>
+                          {BACKDROPS[backdrop]!.credit.title}:{' '}
+                          <a href={BACKDROPS[backdrop]!.credit.url}>
+                            {BACKDROPS[backdrop]!.credit.author}
+                          </a>
+                        </Credit>
+                      </>
+                    )}
+                    {mallet.element}
+                    {on && engine !== null && fatal === null && waiting ? (
+                      <button
+                        type="button"
+                        className={styles.playOver}
+                        onClick={playOver}
+                      >
+                        {story.playLabel ??
+                          (story.playsPicture === true
+                            ? 'Play the picture'
+                            : 'Play the music')}
+                      </button>
+                    ) : null}
+                    {engine === null ? null : (
+                      <DeckBSource
+                        engine={engine}
+                        spec={deck.spec}
+                        onVideo={setVideo}
+                        onCutout={setCutout}
+                      />
+                    )}
+                    {engine !== null && story.Stage !== undefined ? (
+                      <story.Stage
+                        key={`${story.id}-${retries[story.id] ?? 0}`}
+                        engine={session.editorFor(story)}
+                        bay={session.bayFor(story.id)}
+                        showPicture={show}
+                        channel={channel}
+                        ears={ears}
+                        on={on}
+                        onWhack={onWhack}
+                        onSoundFile={onSoundFile}
+                        own={ownOnB ? onB : null}
+                      />
+                    ) : null}
+                    {coarse && fatal === null && film.shot === null ? (
+                      <div className={styles.clipOver}>
+                        {filming ? (
+                          filmButton
+                        ) : (
+                          <>
+                            {effectButton}
+                            {overButton}
+                          </>
+                        )}
+                      </div>
+                    ) : null}
+                    <ClipCard clip={film} />
+                    {rebuilding === null ? null : (
+                      <p className={styles.notice}>Replacing the GPU device…</p>
+                    )}
+                    {warning === null ? null : (
+                      <p className={styles.notice} role="status">
+                        {warning}{' '}
+                        {warning === PICTURE_FAILED ? (
+                          <Button
+                            type="button"
+                            onClick={() => {
+                              setWarning(null)
+                              setRetries(r => ({
+                                ...r,
+                                [story.id]: (r[story.id] ?? 0) + 1,
+                              }))
+                              setClip(t => t + 1)
+                            }}
+                          >
+                            Try again
+                          </Button>
+                        ) : (
+                          <Button
+                            type="button"
+                            onClick={() => setWarning(null)}
+                          >
+                            OK
+                          </Button>
+                        )}
+                      </p>
+                    )}
+                    {fatal === null ? null : (
+                      <div className={styles.fatal}>
+                        <h2>{fatal.title}</h2>
+                        <p>{fatal.body}</p>
+                        {fatal.detail === undefined ? null : (
+                          <details>
+                            <summary>What the browser reported</summary>
+                            <p>{fatal.detail}</p>
+                          </details>
+                        )}
+                        {fatal.kind === 'lost' || fatal.kind === 'hung' ? (
+                          <Button
+                            type="button"
+                            onClick={() => location.reload()}
+                          >
+                            Reload the page
+                          </Button>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
+                </TvSet>
+                <div className={styles.docs} inert={!on}>
+                  {line === undefined ? null : (
+                    <p className={styles.storyLine}>{line}</p>
+                  )}
+                  {engine !== null && Panel !== undefined ? (
+                    <WithDrums
+                      engine={engine}
+                      level={on ? 1 : 0}
+                      plain={effectOff}
+                      onSound={onSound}
+                      onDrums={drums => {
+                        drumsRef.current = drums
+                      }}
+                    >
+                      {drums => (
+                        <Reopened value={session.reopening(story.id)}>
+                          <DrumsContext value={drums}>
+                            <DeckBContext value={deck}>
+                              <Panel
+                                key={`${story.id}-${retries[story.id] ?? 0}-panel`}
+                                engine={session.editorFor(story)}
+                                bay={session.bayFor(story.id)}
+                                showPicture={show}
+                                channel={channel}
+                                ears={ears}
+                                on={on}
+                                plain={effectOff && on}
+                                onWhack={onWhack}
+                                onSoundFile={onSoundFile}
+                                own={ownOnB ? onB : null}
+                              />
+                            </DeckBContext>
+                          </DrumsContext>
+                        </Reopened>
+                      )}
+                    </WithDrums>
+                  ) : null}
+                  {engine === null ? null : (
+                    <MoreButton more={more} onChange={setMore} />
+                  )}
+                  <PhotoCredits only={['Mallet']} />
+                  <details className={styles.creditsFold}>
+                    <summary>Credits</summary>
+                    <p ref={setCredits} className={styles.credits} />
+                  </details>
+                </div>
+              </div>
+            </main>
+            {code ? (
+              <CodePanel
+                engine={engine}
+                id={story.id}
+                source={source}
+                onClose={toggleCode}
+              />
+            ) : null}
+          </div>
+        </MoreContext>
       </CreditsLine>
     </NoticeContext>
   )

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { CONTROL_KEYS } from '../../core/controls'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams, readParam } from '../hashParams'
+import { MoreContext } from '../more'
 import { FeedbackPanel, LOOP_NAMES, LOOP_SLUGS } from './feedback'
 
 import { readFileSync } from 'node:fs'
@@ -18,10 +19,14 @@ afterEach(() => {
 
 const JOYSTICKS = ['Echo', 'Bite', 'Howl', 'Aim', 'Spin and zoom', 'Stripes']
 
-const open = (hash: string) => {
-  location.hash = `#story=feedback${hash.includes('more=') ? '' : '&more=1'}${hash}`
+const open = (hash: string, more = true) => {
+  location.hash = `#story=feedback${hash}`
   const engine = fakeEngine()
-  render(<FeedbackPanel {...storyProps(engine)} />)
+  render(
+    <MoreContext value={more}>
+      <FeedbackPanel {...storyProps(engine)} />
+    </MoreContext>,
+  )
   return engine
 }
 
@@ -66,7 +71,7 @@ describe('a joystick’s reset', () => {
 
 describe('the joysticks', () => {
   test('three show until the rest are asked for', () => {
-    open('&more=0')
+    open('', false)
     const shown = () =>
       screen
         .getAllByRole('slider', { name: / joystick$/ })
@@ -76,7 +81,8 @@ describe('the joysticks', () => {
       'Howl joystick',
       'Spin and zoom joystick',
     ])
-    fireEvent.click(screen.getByRole('button', { name: 'More joysticks' }))
+    cleanup()
+    open('')
     expect(shown()).toEqual(JOYSTICKS.map(name => `${name} joystick`))
   })
 

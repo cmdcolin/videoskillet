@@ -21,6 +21,7 @@ import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST } from '../looks'
 import { CyclePresets } from '../LoopButton'
+import { Extra } from '../more'
 import { useNotice } from '../notice'
 import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
@@ -492,7 +493,6 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
         />
         <CyclePresets cycle={cycle} />
       </div>
-      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <div className={styles.row}>
         <span className={styles.lineLabel} aria-hidden="true">
           Show
@@ -502,15 +502,6 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
           options={[...SHOWS]}
           value={show}
           onChange={setShow}
-        />
-        <span className={styles.lineLabel} aria-hidden="true">
-          as
-        </span>
-        <ToggleButtonGroup
-          label="Cut as"
-          options={[...CUTS]}
-          value={cut}
-          onChange={setCut}
         />
       </div>
       {drawn ? (
@@ -543,17 +534,6 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
             </Button>
           </div>
           <p className={styles.stickHint}>Draw on the picture.</p>
-          <div className={styles.row}>
-            <span className={styles.lineLabel} aria-hidden="true">
-              Drawing
-            </span>
-            <ToggleButtonGroup
-              label="Drawing"
-              options={[...DRIFTS]}
-              value={drift}
-              onChange={setDrift}
-            />
-          </div>
         </>
       ) : (
         <>
@@ -571,9 +551,6 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
                 }}
               />
             </label>
-            <Button type="button" disabled={asking} onClick={() => void ask()}>
-              {asking ? 'Asking Wikipedia…' : 'Random Wikipedia'}
-            </Button>
           </div>
           {article === '' ? null : (
             <Credit>
@@ -583,39 +560,8 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
               </a>
             </Credit>
           )}
-          <label className={styles.fader}>
-            Text size
-            <Range
-              min={SIZE.min}
-              max={SIZE.max}
-              step={SIZE.step}
-              value={size}
-              onTurn={setSize}
-            />
-          </label>
-          <div className={styles.row}>
-            <span className={styles.lineLabel} aria-hidden="true">
-              Scroll
-            </span>
-            <ToggleButtonGroup
-              label="Scroll"
-              options={[...SCROLLS]}
-              value={scroll}
-              onChange={setScroll}
-            />
-          </div>
         </>
       )}
-      <label className={styles.fader}>
-        Trail
-        <Range
-          min={0}
-          max={MOST_TRAIL}
-          step={0.05}
-          value={trail}
-          onTurn={setTrail}
-        />
-      </label>
       <XYPad
         label="Texture"
         x={TEAR}
@@ -624,28 +570,98 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
         home={home}
         onMove={setAt}
       />
-      <LabDrawing
-        name="pinchfont"
-        start={START}
-        from={from}
-        resets={RESETS}
-        setup={SETUP}
-        jolts={onJolt}
-        onChange={controls => {
-          board.current = controls
-          engine.applyControls({
-            ...controls,
-            ...look.patch,
-            ...steered(at),
-            ...cutAs(cut, trail),
-            ...where.current,
-          })
-          keepBench(START, controls)
-        }}
-      >
-        <ChyronBends first="page bus" />
-      </LabDrawing>
       <Throws engine={engine} throws={THROWS} />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
+      <Extra>
+        <div className={styles.row}>
+          <span className={styles.lineLabel} aria-hidden="true">
+            Letters
+          </span>
+          <ToggleButtonGroup
+            label="Cut as"
+            options={[...CUTS]}
+            value={cut}
+            onChange={setCut}
+          />
+        </div>
+        {drawn ? (
+          <div className={styles.row}>
+            <span className={styles.lineLabel} aria-hidden="true">
+              Drawing
+            </span>
+            <ToggleButtonGroup
+              label="Drawing"
+              options={[...DRIFTS]}
+              value={drift}
+              onChange={setDrift}
+            />
+          </div>
+        ) : (
+          <>
+            <label className={styles.fader}>
+              Text size
+              <Range
+                min={SIZE.min}
+                max={SIZE.max}
+                step={SIZE.step}
+                value={size}
+                onTurn={setSize}
+              />
+            </label>
+            <div className={styles.row}>
+              <span className={styles.lineLabel} aria-hidden="true">
+                Scroll
+              </span>
+              <ToggleButtonGroup
+                label="Scroll"
+                options={[...SCROLLS]}
+                value={scroll}
+                onChange={setScroll}
+              />
+            </div>
+            <div className={styles.row}>
+              <Button
+                type="button"
+                disabled={asking}
+                onClick={() => void ask()}
+              >
+                {asking ? 'Asking Wikipedia…' : 'Random Wikipedia'}
+              </Button>
+            </div>
+          </>
+        )}
+        <label className={styles.fader}>
+          Trail
+          <Range
+            min={0}
+            max={MOST_TRAIL}
+            step={0.05}
+            value={trail}
+            onTurn={setTrail}
+          />
+        </label>
+        <LabDrawing
+          name="pinchfont"
+          start={START}
+          from={from}
+          resets={RESETS}
+          setup={SETUP}
+          jolts={onJolt}
+          onChange={controls => {
+            board.current = controls
+            engine.applyControls({
+              ...controls,
+              ...look.patch,
+              ...steered(at),
+              ...cutAs(cut, trail),
+              ...where.current,
+            })
+            keepBench(START, controls)
+          }}
+        >
+          <ChyronBends first="page bus" />
+        </LabDrawing>
+      </Extra>
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either } from '../jolt'
 import styles from '../lab.module.css'
 import { TUBE_CAMERA, WEAK_SUPPLY, WORN_TAPE, wear } from '../looks'
+import { Extra } from '../more'
 import { holds, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
@@ -568,26 +569,6 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <div className={styles.row}>
-        <ToggleButtonGroup
-          label="Head"
-          options={[...HEADS]}
-          value={mode}
-          onChange={i => setMode(i)}
-        />
-        <Button type="button" onClick={() => head.knock()}>
-          Knock the tripod
-        </Button>
-      </div>
-      {lost ? (
-        <Changed
-          onPutBack={() => {
-            head.square()
-            putOn()
-            setLost(false)
-          }}
-        />
-      ) : null}
       <p className={styles.stickHint}>
         {coarse
           ? 'Drag the picture to aim the camera. Pinch it to zoom, and twist two fingers to turn.'
@@ -605,6 +586,7 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
         />
         <XYPad
           title="Turn and zoom"
+          leads
           label="Turn and zoom of the camera"
           x={TURN}
           y={ZOOMED}
@@ -625,6 +607,28 @@ export function CameraPanel({ engine, onWhack }: StoryProps) {
           onMove={setStripes}
         />
       </Pads>
+      {lost ? (
+        <Changed
+          onPutBack={() => {
+            head.square()
+            putOn()
+            setLost(false)
+          }}
+        />
+      ) : null}
+      <Extra>
+        <div className={styles.row}>
+          <ToggleButtonGroup
+            label="Head"
+            options={[...HEADS]}
+            value={mode}
+            onChange={i => setMode(i)}
+          />
+          <Button type="button" onClick={() => head.knock()}>
+            Knock the tripod
+          </Button>
+        </div>
+      </Extra>
     </div>
   )
 }

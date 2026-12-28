@@ -168,7 +168,7 @@ function LoopbackSteps({ system }: { system: System }) {
           free VB-CABLE and set CABLE Input as your speakers.
         </li>
         <li>
-          Pick Microphone in the Audio menu and choose Stereo Mix (or CABLE
+          Pick Microphone in the Sound menu and choose Stereo Mix (or CABLE
           Output) as the input.
         </li>
       </ol>
@@ -182,7 +182,7 @@ function LoopbackSteps({ system }: { system: System }) {
           your speakers and BlackHole 2ch. Choose it as the sound output.
         </li>
         <li>
-          Pick Microphone in the Audio menu and choose BlackHole 2ch as the
+          Pick Microphone in the Sound menu and choose BlackHole 2ch as the
           input.
         </li>
       </ol>
@@ -204,7 +204,7 @@ function LoopbackSteps({ system }: { system: System }) {
         </Button>
       </li>
       <li>
-        Pick Microphone in the Audio menu and choose system_audio as the input.
+        Pick Microphone in the Sound menu and choose system_audio as the input.
       </li>
     </ol>
   )

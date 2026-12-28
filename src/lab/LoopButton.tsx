@@ -1,11 +1,13 @@
 import { useKeptCycle } from './cycling'
 import { loopLabel, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
+import { useMore } from './more'
 import { useKicked } from './useKicked'
 
 import type { Axles, Circle } from './cycle'
 import type { GestureLoop, HandAt } from './gestureLoop'
 import type { usePresetCycle } from './usePresetCycle'
+import type { ComponentProps, ReactNode } from 'react'
 
 // One button of something that can move by itself, lit while it does. `of` names a
 // control that shares the page with others like it.
@@ -88,6 +90,40 @@ export function CycleButton({
       state={cycling ? 'playing' : 'idle'}
       onClick={cycle}
     />
+  )
+}
+
+// The row under what a hand drags: send it round by itself, and record a move.
+// Recording is one of the page's further controls, and so is Cycle on all but the
+// control that leads. One that is going keeps its button, so it can be stopped.
+export function MoveButtons({
+  leads = true,
+  children,
+  ...cycle
+}: ComponentProps<typeof CycleButton> & {
+  leads?: boolean
+  // Reset, where it stands on this row.
+  children?: ReactNode
+}) {
+  const more = useMore()
+  const { loop, of } = cycle
+  const state = useLoopState(loop)
+  const cycling = state === 'cycling'
+  const showsCycle = more || leads || cycling
+  const showsRecord = more || (state !== 'idle' && !cycling)
+  return (
+    <div
+      className={styles.moves}
+      hidden={!(showsCycle || showsRecord) && children === null}
+    >
+      <span hidden={!showsCycle}>
+        <CycleButton {...cycle} />
+      </span>
+      <span hidden={!showsRecord}>
+        <LoopButton loop={loop} of={of} />
+      </span>
+      {children}
+    </div>
   )
 }
 

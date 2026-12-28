@@ -6,6 +6,7 @@ import {
   TapeKeys,
 } from '../../ui/LabDiagram'
 import { between, useJolt } from '../jolt'
+import { Extra } from '../more'
 import { otherChannel } from '../shows'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
@@ -142,39 +143,39 @@ const rattled = ({ aConnector, bConnector, aPotOhms, bPotOhms }: Controls) => {
 export function DirtymixerPanel(props: StoryProps) {
   useJolt(props, rattled)
   return (
-    <>
-      <DrawingBench
-        engine={props.engine}
-        name="dirtymixer"
-        start={START}
-        resets={RESETS}
-        second={otherChannel(props.channel)}
-        keeps={KEPT}
-        adapt={withHands}
-      >
-        <PatchBench>
-          {(patch, board) => (
-            <XYPad
-              label="Clips"
-              x={CLIP_A}
-              y={CLIP_B}
-              at={{ x: board.aConnector, y: board.bConnector }}
-              home={{ x: START.aConnector, y: START.bConnector }}
-              onMove={at => patch({ aConnector: at.x, bConnector: at.y })}
-            />
-          )}
-        </PatchBench>
-        <ClipLeadsBends />
-        <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
-        <LabSwitch name="Loop lead" by={['cfbMix']} options={LOOP} />
-        <TapeKeys name="Deck A" control="shuttleX" keys={DECK_KEYS} />
-        <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_KEYS} />
-      </DrawingBench>
+    <DrawingBench
+      engine={props.engine}
+      name="dirtymixer"
+      start={START}
+      resets={RESETS}
+      second={otherChannel(props.channel)}
+      keeps={KEPT}
+      adapt={withHands}
+    >
+      <PatchBench>
+        {(patch, board) => (
+          <XYPad
+            label="Clips"
+            x={CLIP_A}
+            y={CLIP_B}
+            at={{ x: board.aConnector, y: board.bConnector }}
+            home={{ x: START.aConnector, y: START.bConnector }}
+            onMove={at => patch({ aConnector: at.x, bConnector: at.y })}
+          />
+        )}
+      </PatchBench>
+      <LabSwitch name="Loop lead" by={['cfbMix']} options={LOOP} />
       <Throws
         engine={props.engine}
         throws={THROWS}
         label="Hands on the leads"
       />
-    </>
+      <Extra>
+        <ClipLeadsBends />
+        <LabSwitch name="Genlock" by={['bGenlock']} options={GENLOCK} />
+        <TapeKeys name="Deck A" control="shuttleX" keys={DECK_KEYS} />
+        <TapeKeys name="Deck B" control="bShuttleX" keys={DECK_KEYS} />
+      </Extra>
+    </DrawingBench>
   )
 }

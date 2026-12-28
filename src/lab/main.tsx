@@ -4,8 +4,6 @@ import '../theme.css'
 import { atHome } from './hashParams'
 import { LabHome } from './LabHome'
 
-import type { Gallery } from './LabHome'
-
 document.body.style.margin = '0'
 
 // The page and its engine load beside the home page, so the tiles are up first
@@ -13,7 +11,7 @@ document.body.style.margin = '0'
 const page = import('./LabPage')
 const LabPage = lazy(() => page.then(m => ({ default: m.LabPage })))
 
-export default function Lab({ gallery }: { gallery: Gallery }) {
+export default function Lab() {
   const [home, setHome] = useState(atHome)
   useEffect(() => {
     const follow = () => setHome(atHome())
@@ -21,7 +19,7 @@ export default function Lab({ gallery }: { gallery: Gallery }) {
     return () => window.removeEventListener('hashchange', follow)
   }, [])
   return home ? (
-    <LabHome gallery={gallery} />
+    <LabHome />
   ) : (
     <Suspense>
       <LabPage />

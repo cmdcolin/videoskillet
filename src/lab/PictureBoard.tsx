@@ -10,6 +10,7 @@ import styles from './lab.module.css'
 import { labApi } from './labApi'
 import { keepLap, NO_LAPS } from './laps'
 import { wear } from './looks'
+import { Extra, useMore } from './more'
 import { useNotice } from './notice'
 import { playPicture, scanOf } from './picturePlayer'
 import { Range } from './Range'
@@ -58,7 +59,7 @@ const DRUMS: readonly { name: string; drum: Drum }[] = [
 const QUIET = 0.3
 
 const NOT_SHARED =
-  'The site this picture is from does not let this page read it, so it cannot be played as a sound. Pick another picture on A.'
+  'The site this picture is from does not let this page read it, so it cannot be played as a sound. Pick another picture.'
 
 const homeOf = ({ start: [x, y] }: PicturePedal): PadPoint => ({ x, y })
 
@@ -168,6 +169,9 @@ const throwsOn = (bender: Bender): readonly Throw[] =>
     hold: () => bender.hold(held),
   }))
 
+// How many pedals show before More controls is pressed, besides any that is on.
+const OUT_FRONT = 4
+
 // The number key that stomps a pedal, for as many as there are keys.
 const keyOf = (index: number) => (index < 9 ? `${index + 1}` : undefined)
 
@@ -177,6 +181,8 @@ export interface Feedback {
   camera: NonNullable<PlayerEvents['camera']>
   // The camera's own controls. `wake` brings the effect back when it is off.
   controls: (wake: () => void) => ReactNode
+  // The ones More controls brings out.
+  extra?: (wake: () => void) => ReactNode
 }
 
 export function PictureBoard({
@@ -193,6 +199,7 @@ export function PictureBoard({
 }) {
   const { id: story, pedals, loop, settings } = board
   const { bender } = drums
+  const more = useMore()
   const camera = feedback?.camera
   const warn = useNotice()
   const report = useReport()
@@ -388,17 +395,6 @@ export function PictureBoard({
         >
           {!playing ? 'Play' : sounding ? 'Stop' : 'Loading the sound…'}
         </button>
-        {DRUMS.map(({ name, drum }) => (
-          <button
-            key={drum}
-            type="button"
-            className={styles.playKey}
-            onClick={() => strike(drum)}
-          >
-            {name}
-          </button>
-        ))}
-        <ToggleButton label="Beat" pressed={beat} onChange={setBeat} />
         {again ? (
           <button
             type="button"
@@ -411,22 +407,24 @@ export function PictureBoard({
       </div>
       {feedback?.controls(wake)}
       <div className={styles.stompboxes} role="group" aria-label="Pedals">
-        {pedals.map(({ id, name, kind }, i) => (
-          <button
-            key={id}
-            type="button"
-            className={styles.stompbox}
-            aria-pressed={on.includes(id)}
-            aria-keyshortcuts={keyOf(i)}
-            data-shown={id === shown}
-            onClick={() => stomp(id)}
-          >
-            <span className={styles.stompLamp} aria-hidden="true" />
-            <kbd aria-hidden="true">{keyOf(i)}</kbd>
-            <b>{name}</b>
-            <span>{kind}</span>
-          </button>
-        ))}
+        {pedals.map(({ id, name, kind }, i) =>
+          more || i < OUT_FRONT || on.includes(id) ? (
+            <button
+              key={id}
+              type="button"
+              className={styles.stompbox}
+              aria-pressed={on.includes(id)}
+              aria-keyshortcuts={keyOf(i)}
+              data-shown={id === shown}
+              onClick={() => stomp(id)}
+            >
+              <span className={styles.stompLamp} aria-hidden="true" />
+              <kbd aria-hidden="true">{keyOf(i)}</kbd>
+              <b>{name}</b>
+              <span>{kind}</span>
+            </button>
+          ) : null,
+        )}
       </div>
       {pedals.map(pedal => (
         // Each pad stays up while another is in view, so a move recorded on it
@@ -452,30 +450,45 @@ export function PictureBoard({
         </div>
       ))}
       <Throws engine={engine} throws={throwsOn(bender)} />
-      <label className={styles.fader}>
-        Loudness
-        <Range
-          min={0}
-          max={1}
-          step={0.01}
-          value={loudness}
-          onTurn={setLoudness}
-        />
-      </label>
-      {loop ? (
-        <Reel laps={laps} onPick={take} />
-      ) : (
-        <Scope ref={scope} caption="Two lines of the picture, as sound" />
-      )}
-      <div className={styles.row}>
-        <Button
-          type="button"
-          disabled={!sounding}
-          onClick={() => window.open(link(), '_blank', 'noopener')}
-        >
-          Open these pedals in Bender
-        </Button>
-      </div>
+      {loop ? <Reel laps={laps} onPick={take} /> : null}
+      <Extra>
+        {feedback?.extra?.(wake)}
+        <div className={styles.drumKeys}>
+          {DRUMS.map(({ name, drum }) => (
+            <button
+              key={drum}
+              type="button"
+              className={styles.playKey}
+              onClick={() => strike(drum)}
+            >
+              {name}
+            </button>
+          ))}
+          <ToggleButton label="Beat" pressed={beat} onChange={setBeat} />
+        </div>
+        <label className={styles.fader}>
+          Loudness
+          <Range
+            min={0}
+            max={1}
+            step={0.01}
+            value={loudness}
+            onTurn={setLoudness}
+          />
+        </label>
+        {loop ? null : (
+          <Scope ref={scope} caption="Two lines of the picture, as sound" />
+        )}
+        <div className={styles.row}>
+          <Button
+            type="button"
+            disabled={!sounding}
+            onClick={() => window.open(link(), '_blank', 'noopener')}
+          >
+            Open these pedals in Bender
+          </Button>
+        </div>
+      </Extra>
     </div>
   )
 }

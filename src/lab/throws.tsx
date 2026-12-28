@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import styles from './lab.module.css'
+import { useMore } from './more'
 import { typing } from './typing'
 import { usePress } from './usePress'
 
@@ -190,43 +191,59 @@ function ThrowButton({
   )
 }
 
-// The throws as buttons, for a row of hits: press and hold puts the fault in,
-// and letting go springs it back. Each also answers to its key, held the same
-// way.
+// The throws as buttons, for a line that has others beside them: press and hold
+// puts the fault in, and letting go springs it back. Each also answers to its
+// key, held the same way, whether its button shows or not.
 export function ThrowButtons({
   engine,
   throws,
+  show = throws.length,
 }: {
   engine: Engine
   throws: readonly Throw[]
+  // How many of them, from the first, have a button.
+  show?: number
 }) {
   const { held, press, release, drop } = useThrows(engine, throws)
-  return throws.map(t => (
-    <ThrowButton
-      key={t.name}
-      name={t.name}
-      hotkey={t.key.toUpperCase()}
-      thrown={held === t.name}
-      onPress={() => press(t)}
-      onRelease={() => release(t.name)}
-      onDrop={() => drop(t.name)}
-    />
-  ))
+  return throws
+    .slice(0, show)
+    .map(t => (
+      <ThrowButton
+        key={t.name}
+        name={t.name}
+        hotkey={t.key.toUpperCase()}
+        thrown={held === t.name}
+        onPress={() => press(t)}
+        onRelease={() => release(t.name)}
+        onDrop={() => drop(t.name)}
+      />
+    ))
 }
 
-// A row of throws on its own, for a story with no hits beside them.
+// How many of a page's throws show before More controls is pressed.
+const OUT_FRONT = 3
+
+// A page's throws in a row of their own.
 export function Throws({
   engine,
   throws,
-  label = 'Throws',
+  label = 'Hold to wreck it',
 }: {
   engine: Engine
   throws: readonly Throw[]
   label?: string
 }) {
+  const more = useMore()
   return (
     <div className={styles.row} role="group" aria-label={label}>
-      <ThrowButtons engine={engine} throws={throws} />
+      <span className={styles.lineLabel} aria-hidden="true">
+        Hold
+      </span>
+      <ThrowButtons
+        engine={engine}
+        throws={throws}
+        show={more ? throws.length : OUT_FRONT}
+      />
     </div>
   )
 }

@@ -84,6 +84,58 @@ export function SetMenu({
   )
 }
 
+// What a reader does with a setup once it is made. `said` stands in for the
+// name for a moment after a link is copied.
+export function KeepMenu({
+  said,
+  disabled,
+  acts,
+  children,
+}: {
+  said: string
+  disabled: boolean
+  acts: readonly { label: string; act: () => void }[]
+  children: ReactNode
+}) {
+  return (
+    <Popover
+      align="end"
+      trigger={attrs => (
+        <button
+          type="button"
+          className={styles.setPick}
+          popoverTarget={attrs.popoverTarget}
+          style={attrs.style}
+          disabled={disabled}
+        >
+          <span aria-live="polite">{said === '' ? KEEP : said}</span>
+          <span className={styles.setCaret} aria-hidden="true">
+            ▾
+          </span>
+        </button>
+      )}
+    >
+      {id => (
+        <div className={styles.setList} role="menu" aria-label={KEEP}>
+          {acts.map(({ label, act }) => (
+            <MenuItem
+              key={label}
+              icon=""
+              label={label}
+              hint=""
+              closes={id}
+              onClick={act}
+            />
+          ))}
+          {children}
+        </div>
+      )}
+    </Popover>
+  )
+}
+
+const KEEP = 'Save or share'
+
 export function OnTheSet({ children }: { children: ReactNode }) {
   return (
     <div className={styles.nowPlaying} role="group" aria-label="On the set">

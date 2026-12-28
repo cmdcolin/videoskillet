@@ -10,6 +10,7 @@ import { numberCodec, pointCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { wear, wobble, WORN_TAPE } from '../looks'
 import { MoveButton } from '../LoopButton'
+import { Extra } from '../more'
 import { holds, useReopened } from '../reopened'
 import { typing } from '../typing'
 import { useHashState } from '../useHashState'
@@ -249,7 +250,6 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
 
   return (
     <div className={styles.booth}>
-      {lost ? <Changed onPutBack={() => setLost(false)} /> : null}
       <svg
         ref={ref}
         className={styles.circuitBoard}
@@ -300,11 +300,14 @@ export const ShortcircuitPanel = withDrums(function ShortcircuitBench({
           Take the wire off
         </Button>
       </div>
-      <p className={styles.stickHint}>
-        One end of the wire is screwed to ground. Drag the bare end onto a
-        circuit to short it out{coarse ? '' : ', or hold 1 to 4'}. Left there,
-        it touches at random. Play a sound and each kick presses it down.
-      </p>
+      {lost ? <Changed onPutBack={() => setLost(false)} /> : null}
+      <Extra>
+        <p className={styles.stickHint}>
+          One end of the wire is screwed to ground. Drag the bare end onto a
+          circuit to short it out{coarse ? '' : ', or hold 1 to 4'}. Left there,
+          it touches at random. Play a sound and each kick presses it down.
+        </p>
+      </Extra>
     </div>
   )
 })

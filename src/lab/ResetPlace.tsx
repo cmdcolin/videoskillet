@@ -3,8 +3,7 @@ import { useSyncExternalStore } from 'react'
 import { CONTROL_KEYS } from '../core/controls'
 import { ResetButton } from '../ui/LabDiagram'
 import { useLoopState } from './gestureLoop'
-import styles from './lab.module.css'
-import { CycleButton, LoopButton } from './LoopButton'
+import { MoveButtons } from './LoopButton'
 import { placeLoopFor } from './placeLoop'
 
 import type { Controls } from '../core/controls'
@@ -43,15 +42,13 @@ export function ResetPlace({
   const loop = placeLoopFor(engine)
   const looping = useLoopState(loop) !== 'idle'
   return (
-    <div className={styles.row}>
-      <LoopButton loop={loop} of={of} />
-      <CycleButton
-        loop={loop}
-        of={of}
-        name="place"
-        from={() => from(engine.getControls())}
-        axles={axles}
-      />
+    <MoveButtons
+      loop={loop}
+      of={of}
+      name="place"
+      from={() => from(engine.getControls())}
+      axles={axles}
+    >
       <ResetButton
         label={label}
         disabled={!away && !looping}
@@ -61,6 +58,6 @@ export function ResetPlace({
           onReset?.()
         }}
       />
-    </div>
+    </MoveButtons>
   )
 }

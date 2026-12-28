@@ -4,6 +4,7 @@ import { hueColour, ResetButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { PlayKey } from '../DrumKeys'
 import { soundToPlay } from '../drumMachine'
 import styles from '../lab.module.css'
+import { Extra, useMore } from '../more'
 import { Range } from '../Range'
 import { usePress } from '../usePress'
 import { homeOf, KICK_TURN, ON_KICK, SPINS, STILL, wrapped } from './keySpins'
@@ -55,6 +56,9 @@ const TURNS: Record<string, number> = {
 // The chroma key's colour wheel, which a hand turns from anywhere on it. The
 // coloured ring takes a finger at once, and a quick swipe over the middle
 // scrolls the page.
+// How many spins show before More controls is pressed.
+const OUT_FRONT = 3
+
 export function KeyWheel({
   board,
   home,
@@ -154,6 +158,9 @@ export function KeyWheel({
     width === rest.bKeyAcceptDeg &&
     board.bHueDeg === rest.bHueDeg
 
+  const more = useMore()
+  const spins = more || spin >= OUT_FRONT ? SPINS : SPINS.slice(0, OUT_FRONT)
+
   return (
     <div className={styles.keyWheel}>
       <div className={styles.wheelLine}>
@@ -193,7 +200,7 @@ export function KeyWheel({
         <ToggleButtonGroup
           label="Spin"
           className={styles.spins}
-          options={SPINS.map(s => s.name)}
+          options={spins.map(s => s.name)}
           value={spin}
           onChange={pick}
         />
@@ -201,8 +208,7 @@ export function KeyWheel({
       <div className={styles.wheelSays}>
         <p className={styles.stickHint}>
           Turn the wheel. The lit colours are{' '}
-          {board.bKey < 0 ? 'all that stays' : 'cut out'} of B. The white mark
-          is its backing.
+          {board.bKey < 0 ? 'all that stays' : 'cut out'}.
         </p>
         <ResetButton
           label="Reset wheel"
@@ -210,19 +216,21 @@ export function KeyWheel({
           onClick={() => pick(STILL)}
         />
       </div>
-      <label className={styles.fader}>
-        Width
-        <Range
-          min={0}
-          max={180}
-          step={1}
-          value={width}
-          onTurn={to => {
-            if (movesWidth) byHand({ bKeyAcceptDeg: to })
-            else turn({ bKeyAcceptDeg: to })
-          }}
-        />
-      </label>
+      <Extra>
+        <label className={styles.fader}>
+          Width
+          <Range
+            min={0}
+            max={180}
+            step={1}
+            value={width}
+            onTurn={to => {
+              if (movesWidth) byHand({ bKeyAcceptDeg: to })
+              else turn({ bKeyAcceptDeg: to })
+            }}
+          />
+        </label>
+      </Extra>
       {(spin === ON_KICK || drums.playing !== null) && (
         <div className={styles.row}>
           <PlayKey drums={drums} />

@@ -187,8 +187,6 @@ export function DishPanel({ engine, onWhack }: StoryProps) {
         />
         <CyclePresets cycle={cycle} />
       </div>
-      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
-      <Throws engine={engine} throws={THROWS} label="Dish" />
       <XYPad
         label="Receiver"
         x={TUNING}
@@ -197,10 +195,8 @@ export function DishPanel({ engine, onWhack }: StoryProps) {
         home={home}
         onMove={setAt}
       />
-      <p className={styles.stickHint}>
-        Tune the receiver off the satellite. Play a sound and each kick knocks
-        the dish.
-      </p>
+      <Throws engine={engine} throws={THROWS} label="Dish" />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
     </div>
   )
 }

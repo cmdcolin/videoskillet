@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { useRef } from 'react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { ClipButton, ClipCard, ShareLink, useClip } from './clip'
+import { ClipButton, ClipCard, useClip, useShareLink } from './clip'
 import { fakeEngine } from './fakeEngine'
 
 import type { Engine } from '../core/gpu/pipeline'
@@ -52,6 +52,15 @@ function Lab() {
       <ClipButton clip={clip} disabled={false} />
       <ClipCard clip={clip} />
     </>
+  )
+}
+
+function Share() {
+  const link = useShareLink('lab')
+  return (
+    <button onClick={link.share}>
+      {link.said === '' ? 'Share' : link.said}
+    </button>
   )
 }
 
@@ -123,9 +132,9 @@ test('copies a link to the setup and says so', async () => {
     Promise.resolve(),
   )
   Object.assign(navigator, { clipboard: { writeText } })
-  render(<ShareLink title="lab" />)
+  render(<Share />)
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'Share this setup' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Share' }))
     await Promise.resolve()
   })
   expect(writeText).toHaveBeenCalledWith(location.href)

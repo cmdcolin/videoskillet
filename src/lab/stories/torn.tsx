@@ -94,28 +94,9 @@ const TEARS: readonly {
 
 const THROWS: readonly Throw[] = [
   {
-    name: 'Tear it all',
-    key: 'a',
-    peak: { misfireLevelIre: 42, relockPull: 1, misfireWanderUs: 9 },
-    frames: 12,
-  },
-  {
-    // The line oscillator runs free, so the picture shreds into slanting bars.
-    name: 'Pull the line hold',
-    key: 's',
-    peak: { hDetuneHz: 600, hHold: 0.02 },
-    frames: 16,
-  },
-  {
-    name: 'Roll it',
-    key: 'd',
-    peak: { vFreqHz: 55, vHold: 0, misfireWanderUs: 8 },
-    frames: 16,
-  },
-  {
     // The deck drops into a mixer loop that comes back inverted and lower.
     name: 'Feed it back',
-    key: 'g',
+    key: 'a',
     peak: {
       cfbMix: 0.92,
       cfbGain: -1.1,
@@ -125,6 +106,25 @@ const THROWS: readonly Throw[] = [
       cfbKeyLevel: 36,
       cfbGenlock: 1,
     },
+    frames: 16,
+  },
+  {
+    // The line oscillator runs free, so the picture shreds into slanting bars.
+    name: 'Pull the line hold',
+    key: 's',
+    peak: { hDetuneHz: 600, hHold: 0.02 },
+    frames: 16,
+  },
+  {
+    name: 'Tear it all',
+    key: 'd',
+    peak: { misfireLevelIre: 42, relockPull: 1, misfireWanderUs: 9 },
+    frames: 12,
+  },
+  {
+    name: 'Roll it',
+    key: 'g',
+    peak: { vFreqHz: 55, vHold: 0, misfireWanderUs: 8 },
     frames: 16,
   },
 ]
@@ -195,7 +195,6 @@ export function TornPanel({ engine, onWhack }: StoryProps) {
         />
         <CyclePresets cycle={cycle} />
       </div>
-      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <XYPad
         label="Tear"
         x={PATCHER}
@@ -205,6 +204,7 @@ export function TornPanel({ engine, onWhack }: StoryProps) {
         onMove={setAt}
       />
       <Throws engine={engine} throws={THROWS} label="Tear" />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { LabDrawing } from '../../ui/LabDiagram'
 import { useDeckB } from '../deckB'
 import { onJolt } from '../jolt'
 import styles from '../lab.module.css'
+import { useMore } from '../more'
 import { useReopened } from '../reopened'
 import { anyTake } from '../shows'
 import { benchFromHash, keepBench } from '../useHashState'
@@ -54,6 +55,7 @@ export function DrawingBench({
   adapt = same,
   children,
 }: Bench) {
+  const more = useMore()
   const reopened = useReopened()
   const [from] = useState(() => {
     const live = engine.getControls()
@@ -78,7 +80,7 @@ export function DrawingBench({
         name={name}
         start={start}
         from={from}
-        resets={resets}
+        resets={more ? resets : []}
         jolts={onJolt}
         onChange={controls => {
           engine.applyControls(adapt(controls))

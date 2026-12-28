@@ -15,6 +15,7 @@ import { numberCodec, readParamAs, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { FAILING_SET, wobble } from '../looks'
+import { Extra } from '../more'
 import {
   ACTIVE_LINES,
   ACTIVE_US,
@@ -189,7 +190,7 @@ const PATCHES: readonly (LabOption & { mod: readonly ModSlot[] })[] = [
     mod: [DELAY_SWINGS],
   },
   {
-    label: 'B bends the nebula',
+    label: 'dancer bends the nebula',
     patch: { ...MIXER_AT_REST, ...TAPED, ...KEY_ON, ...DELAY_BY_B },
     mod: [DELAY_SWINGS],
   },
@@ -338,11 +339,11 @@ const PERSON_KEY = {
 
 const PERSON_READINGS = {
   loading:
-    'Loading the person cutout, about 4.5 MB. Deck B shows the picture whole until it arrives.',
+    'Loading the person cutout, about 4.5 MB. The second picture shows whole until it arrives.',
   ready:
     'A segmenter finds the person in each frame and hands the keyer their outline on its external key input. The colour wheel comes back when you cut by colour.',
   failed:
-    'The person cutout did not load, so deck B shows the picture whole. Cut by colour still works.',
+    'The person cutout did not load, so the second picture shows whole. Cut by colour still works.',
 }
 
 const reading = ({ hueDeg, saturation }: Backing) =>
@@ -594,27 +595,6 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
                   patchBench={patchBench}
                 />
               )}
-              <div className={styles.row}>
-                <p className={styles.stickHint}>Drag the picture to move B.</p>
-                <ResetPlace
-                  engine={engine}
-                  of="picture on B"
-                  from={deckPlace}
-                  axles={DECK_AXLES}
-                  label="Reset position"
-                  home={{ bHPosUs: 0, bVPosLines: 0 }}
-                />
-              </div>
-              <LabSwitch
-                name="Keyer"
-                options={KEYER}
-                onPick={index => {
-                  const { bKeyFill } = engine.getControls()
-                  if (index === INVERTED && bKeyFill >= FRAME_STORE)
-                    patchBench(FILLS.backdrop)
-                  if (bKeyFill !== FREEZE) engine.retakeFreeze()
-                }}
-              />
               <LabSwitch
                 name="Patch"
                 options={PATCHES}
@@ -629,13 +609,40 @@ function Chromakey({ engine, onWhack, drums }: StoryProps & { drums: Drums }) {
                 patchBench={patchBench}
                 board={board}
               />
-              <StorePad patchBench={patchBench} board={board} />
+              <Extra>
+                <StorePad patchBench={patchBench} board={board} />
+                <div className={styles.row}>
+                  <p className={styles.stickHint}>
+                    Drag the picture to move the dancer.
+                  </p>
+                  <ResetPlace
+                    engine={engine}
+                    of="dancer"
+                    from={deckPlace}
+                    axles={DECK_AXLES}
+                    label="Reset position"
+                    home={{ bHPosUs: 0, bVPosLines: 0 }}
+                  />
+                </div>
+                <LabSwitch
+                  name="Keyer"
+                  options={KEYER}
+                  onPick={index => {
+                    const { bKeyFill } = engine.getControls()
+                    if (index === INVERTED && bKeyFill >= FRAME_STORE)
+                      patchBench(FILLS.backdrop)
+                    if (bKeyFill !== FREEZE) engine.retakeFreeze()
+                  }}
+                />
+              </Extra>
             </>
           )}
         </PatchBench>
-        <div className={styles.keyPath}>
-          <ChromaKeyBends />
-        </div>
+        <Extra>
+          <div className={styles.keyPath}>
+            <ChromaKeyBends />
+          </div>
+        </Extra>
       </DrawingBench>
     </>
   )
@@ -687,8 +694,8 @@ export function ChromakeyStage({ engine }: StoryProps) {
       ref={ref}
       className={styles.dragStage}
       role="application"
-      aria-roledescription="deck B"
-      aria-label="Drag deck B"
+      aria-roledescription="second picture"
+      aria-label="Drag the second picture"
       tabIndex={0}
       onKeyDown={e => {
         const d = {

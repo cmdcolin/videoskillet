@@ -163,12 +163,12 @@ use(
 use(
   PORTRAIT_CREDIT,
   'the lab’s tape loop',
-  `public/lab/${PORTRAIT_FILE}: cropped and resized`,
+  `public/lab/${PORTRAIT_FILE}: cropped and resized; public/lab/stills/: under our effects`,
 )
 use(
   fileName(CLIPS.find(c => c.label === 'ribbon').credit.href),
-  'the home page’s lab card',
-  'public/lab/stories.webp (keyed over the nebula, under our effects)',
+  'the home page’s lab card and the lab’s tiles',
+  'public/lab/stories.webp and public/lab/stills/ (keyed over the nebula, under our effects)',
 )
 
 const guide = JSON.parse(readFileSync('src/lab/tvGuide.json', 'utf8'))
@@ -181,7 +181,7 @@ for (const show of Object.values(guide.shows)) {
       url: show.url,
     },
     'the lab’s station footage',
-    'videoskillet/lab/: cut and re-encoded',
+    'videoskillet/lab/: cut and re-encoded; public/lab/stills/: under our effects',
   )
 }
 
@@ -191,7 +191,9 @@ for (const { label, credit } of CLIPS)
     use(
       fileName(credit.href),
       'the lab’s tiles',
-      `public/lab/stacks/${label === 'flamenco' ? ', public/lab/og.jpg' : ''} and public/demos/: keyed, under our effects, ${credit.licence}`,
+      label === 'flamenco'
+        ? `public/lab/stills/ and public/lab/og.jpg: keyed, under our effects, ${credit.licence}`
+        : `public/demos/: keyed, under our effects, ${credit.licence}`,
     )
 
 const plain = html =>

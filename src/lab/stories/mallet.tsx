@@ -1,7 +1,6 @@
 import { useRef } from 'react'
 import { createPortal } from 'react-dom'
 
-import { Help } from '../Help'
 import styles from '../lab.module.css'
 import mallet from '../photos/mallet.webp?url'
 import { primeSmack, smack } from '../smack'
@@ -61,16 +60,12 @@ export function useMallet(perch: HTMLElement | null, onStrike: () => void) {
             <button
               ref={button}
               type="button"
-              aria-label="Whack the set"
-              title="Whack the set (W)"
+              aria-label="Hit the TV"
+              title="Hit the TV (W)"
               onClick={swing}
             >
               <img src={mallet} alt="" draggable={false} />
             </button>
-            <Help label="What is the mallet?">
-              A rubber mallet for knocking the set. The jolt can knock parts
-              loose, which can fix the picture or make it worse.
-            </Help>
           </div>,
           perch,
         )

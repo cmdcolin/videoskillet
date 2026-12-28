@@ -22,6 +22,7 @@ import {
   wear,
   wobble,
 } from '../looks'
+import { Extra, useMore } from '../more'
 import { AUTO_LOOP_MIX, autoStep, startAuto } from '../pinAuto'
 import { FIRST_NOTE, noteName, readPinMidi } from '../pinMidi'
 import { followsBeat, followsSteps, PIN_PATCHES } from '../pinPatches'
@@ -409,6 +410,9 @@ const ratesCodec: Codec<readonly number[]> = {
 const cellsOf = (names: readonly string[]) =>
   [...new Set(names.map(atOf))].toSorted((a, b) => a - b)
 
+// How many patches show before More controls is pressed.
+const OUT_FRONT = 7
+
 const PATCH_CELLS = PIN_PATCHES.map(patch => cellsOf(patch.pins))
 
 const START_PINS = PATCH_CELLS[0]!
@@ -543,6 +547,7 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
   const [depth, setDepth] = useHashState('depth', numberCodec(0, 1.5), 1)
   const [rig, setRig] = useHashState('rig', rigCodec, NO_RIG)
   const [auto, setAuto] = useHashState('auto', flagCodec, false)
+  const more = useMore()
   const [scene, setScene] = useState(0)
   const [said, setSaid] = useState('')
   // The ids of the patch's own routings that have been pulled out. The next
@@ -941,19 +946,19 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     if (SOURCES[row]!.rate !== undefined && !rated.has(row)) rated.set(row, key)
   }
 
+  const patches =
+    more || patched >= OUT_FRONT ? PIN_PATCHES : PIN_PATCHES.slice(0, OUT_FRONT)
+
   return (
     <div className={styles.booth}>
-      <DrumKeys drums={drums} />
-      <StepGrid drums={drums} />
       <div title="Keys 1 to 9 pick a patch.">
         <LabChoice
           name="Patch"
-          options={PIN_PATCHES.map(p => p.name)}
+          options={patches.map(p => p.name)}
           pressed={i => i === patched}
           onPick={patch}
         />
       </div>
-      {lost ? <Changed onPutBack={putBack} /> : null}
       <ul className={styles.bay} aria-label="Running now">
         {routings.map((routing, i) => {
           const { key, own, slot } = routing
@@ -1014,95 +1019,104 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
           )
         })}
       </ul>
-      <div className={styles.pinActions}>
-        <select
-          aria-label="Source"
-          value={adding.source}
-          onChange={e => {
-            const source = Number(e.currentTarget.value)
-            setAdding(now => ({ ...now, source }))
-          }}
-        >
-          {SOURCES.map((s, i) => (
-            <option key={s.slug} value={i}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Knob"
-          value={adding.knob}
-          onChange={e => {
-            const knob = Number(e.currentTarget.value)
-            setAdding(now => ({ ...now, knob }))
-          }}
-        >
-          {DESTINATIONS.map((d, i) => (
-            <option key={d.slug} value={i}>
-              {d.name}
-            </option>
-          ))}
-        </select>
-        <Button
-          type="button"
-          disabled={pins.includes(addAt)}
-          title={
-            midi === 'on'
-              ? `Pad ${noteName(FIRST_NOTE + adding.knob * SOURCES.length + adding.source)}`
-              : undefined
-          }
-          onClick={() => toggle(addAt)}
-        >
-          Add pin
-        </Button>
-      </div>
-      <div className={styles.pinActions}>
-        <label className={styles.fader}>
-          Depth
-          <Range
-            min={0}
-            max={1.5}
-            step={0.01}
-            value={depth}
-            onTurn={setDepth}
-          />
-        </label>
+      <div className={styles.row}>
         <Button type="button" onClick={() => setAuto(!auto)}>
           {auto ? 'Stop playing' : 'Play by itself'}
         </Button>
-        <Button
-          type="button"
-          disabled={!routings.some(r => isOneShot(r.slot.source))}
-          onClick={strike}
-        >
-          Strike
-        </Button>
-        <Button
-          type="button"
-          disabled={midi !== 'off'}
-          title="Pads from C2 toggle the pins, a source at a time and then the next knob. CC 0 to 3 set the first four rates, and CC 4 sets the depth."
-          onClick={connectMidi}
-        >
-          {MIDI_WORDS[midi]}
-        </Button>
-        <ResetButton
-          label="Pull all pins"
-          disabled={
-            pins.length === 0 && rig === NO_RIG && !routings.some(r => r.script)
-          }
-          onClick={() => {
-            setPins([])
-            setRig(NO_RIG)
-            setScene(0)
-            bay.pullScript()
-          }}
-        />
       </div>
       {auto ? (
         <p className={styles.pinSaid} aria-live="polite">
           {said}
         </p>
       ) : null}
+      {lost ? <Changed onPutBack={putBack} /> : null}
+      <Extra>
+        <div className={styles.pinActions}>
+          <select
+            aria-label="Source"
+            value={adding.source}
+            onChange={e => {
+              const source = Number(e.currentTarget.value)
+              setAdding(now => ({ ...now, source }))
+            }}
+          >
+            {SOURCES.map((s, i) => (
+              <option key={s.slug} value={i}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Knob"
+            value={adding.knob}
+            onChange={e => {
+              const knob = Number(e.currentTarget.value)
+              setAdding(now => ({ ...now, knob }))
+            }}
+          >
+            {DESTINATIONS.map((d, i) => (
+              <option key={d.slug} value={i}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          <Button
+            type="button"
+            disabled={pins.includes(addAt)}
+            title={
+              midi === 'on'
+                ? `Pad ${noteName(FIRST_NOTE + adding.knob * SOURCES.length + adding.source)}`
+                : undefined
+            }
+            onClick={() => toggle(addAt)}
+          >
+            Add pin
+          </Button>
+        </div>
+        <div className={styles.pinActions}>
+          <label className={styles.fader}>
+            Depth
+            <Range
+              min={0}
+              max={1.5}
+              step={0.01}
+              value={depth}
+              onTurn={setDepth}
+            />
+          </label>
+          <Button
+            type="button"
+            disabled={!routings.some(r => isOneShot(r.slot.source))}
+            onClick={strike}
+          >
+            Strike
+          </Button>
+          <Button
+            type="button"
+            disabled={midi !== 'off'}
+            title="Pads from C2 toggle the pins, a source at a time and then the next knob. CC 0 to 3 set the first four rates, and CC 4 sets the depth."
+            onClick={connectMidi}
+          >
+            {MIDI_WORDS[midi]}
+          </Button>
+          <ResetButton
+            label="Pull all pins"
+            disabled={
+              pins.length === 0 &&
+              rig === NO_RIG &&
+              !routings.some(r => r.script)
+            }
+            onClick={() => {
+              setPins([])
+              setRig(NO_RIG)
+              setScene(0)
+              bay.pullScript()
+            }}
+          />
+        </div>
+        <DrumKeys drums={drums} />
+        <StepGrid drums={drums} />
+      </Extra>
     </div>
   )
 })

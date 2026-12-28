@@ -11,7 +11,7 @@ export function ToApp({ appHref }: { appHref: () => string | null }) {
   }
   return (
     <a
-      className={styles.toApp}
+      className={styles.menuLink}
       href="../app/"
       target="_blank"
       rel="noreferrer"
@@ -20,7 +20,10 @@ export function ToApp({ appHref }: { appHref: () => string | null }) {
       onContextMenu={follow}
       onClick={follow}
     >
-      Open this in the app →
+      <span className={styles.menuWords}>
+        <span className={styles.menuGap} />
+        Open this in the app
+      </span>
     </a>
   )
 }

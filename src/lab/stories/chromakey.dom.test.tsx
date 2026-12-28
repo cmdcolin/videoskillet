@@ -129,7 +129,7 @@ const PATCHES = [
   'ghosts',
   'swaying ghosts',
   'bent ghosts',
-  'B bends the nebula',
+  'dancer bends the nebula',
   'clean',
 ]
 
@@ -161,7 +161,7 @@ describe('the chroma key story', () => {
     expect([bent.bKeyFill, bent.synthCvSrc, bent.cfbMix]).toEqual([2, 2, 0])
     expect(bent.bKeyFillMixA).toBeGreaterThan(0)
     expect(engine.getModSlots().map(m => m.target)).toEqual(['synthDelayUs'])
-    pickIn('Patch', 'B bends the nebula')
+    pickIn('Patch', 'dancer bends the nebula')
     const driven = engine.getControls()
     expect([driven.cfbMix, driven.cfbReturn, driven.synthCvSrc]).toEqual([
       0, 0, 2,
@@ -223,7 +223,7 @@ describe('the chroma key story', () => {
   test('a patch retakes the backdrop, and a frozen fill keeps what it holds', () => {
     const engine = opened()
     engine.retakeFreeze.mockClear()
-    pickIn('Patch', 'B bends the nebula')
+    pickIn('Patch', 'dancer bends the nebula')
     expect(engine.retakeFreeze).toHaveBeenCalledTimes(1)
     stamp()
     pickIn('Keyer', 'off')
@@ -350,7 +350,7 @@ describe('the chroma key story', () => {
 
   test('Stamp from a patch with no store freezes the picture as it stands', () => {
     const engine = opened()
-    pickIn('Patch', 'B bends the nebula')
+    pickIn('Patch', 'dancer bends the nebula')
     stamp()
     const { bKeyFill, cfbMix } = engine.getControls()
     expect([bKeyFill, cfbMix]).toEqual([3, 0])
@@ -381,7 +381,7 @@ describe('the chroma key story', () => {
   test('the store pad and Smear show only while the store is the fill', () => {
     opened()
     expect([pad(), smear()]).not.toContain(null)
-    pickIn('Patch', 'B bends the nebula')
+    pickIn('Patch', 'dancer bends the nebula')
     expect([pad(), smear()]).toEqual([null, null])
     stamp()
     expect(pad()).toBeNull()
@@ -595,7 +595,7 @@ describe('dragging deck B', () => {
         <ChromakeyStage {...storyProps(engine)} />
       </CreditsLine>,
     )
-    const stage = screen.getByLabelText('Drag deck B')
+    const stage = screen.getByLabelText('Drag the second picture')
     stage.setPointerCapture = () => {}
     stage.getBoundingClientRect = () =>
       DOMRect.fromRect({ width: 400, height: 300 })

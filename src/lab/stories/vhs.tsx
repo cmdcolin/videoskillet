@@ -2,6 +2,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LabSwitch, PatchBench, TapeKeys } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { OLD_SET } from '../looks'
+import { Extra } from '../more'
 import { SLOW_TAPE, useSlowTape } from '../slowTape'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
@@ -181,31 +182,35 @@ export function VhsPanel(props: StoryProps) {
   useJolt(props, knocked)
   const slow = useSlowTape()
   return (
-    <>
-      <Throws engine={props.engine} throws={THROWS} label="Hold a transport" />
-      <DrawingBench
-        engine={props.engine}
-        name="vhs"
-        start={START}
-        adapt={slow ? slowed : asSet}
-      >
-        <TapeKeys name="Deck" control="shuttleX" keys={KEYS} />
-        <PatchBench>
-          {(patch, board) => (
-            <XYPad
-              label="Shuttle and tracking"
-              x={SHUTTLE}
-              y={TRACK}
-              at={{ x: board.shuttleX, y: board.trackPos }}
-              home={{ x: START.shuttleX, y: START.trackPos }}
-              onMove={at => patch({ shuttleX: at.x, trackPos: at.y })}
-            />
-          )}
-        </PatchBench>
-        <LabSwitch name="Tape" by={TAPE_IS} options={TAPES} />
+    <DrawingBench
+      engine={props.engine}
+      name="vhs"
+      start={START}
+      adapt={slow ? slowed : asSet}
+    >
+      <LabSwitch name="Tape" by={TAPE_IS} options={TAPES} />
+      <TapeKeys name="Deck" control="shuttleX" keys={KEYS} />
+      <PatchBench>
+        {(patch, board) => (
+          <XYPad
+            label="Shuttle and tracking"
+            x={SHUTTLE}
+            y={TRACK}
+            at={{ x: board.shuttleX, y: board.trackPos }}
+            home={{ x: START.shuttleX, y: START.trackPos }}
+            onMove={at => patch({ shuttleX: at.x, trackPos: at.y })}
+          />
+        )}
+      </PatchBench>
+      <Extra>
         <LabSwitch name="Tracking" by={TRACKING_IS} options={TRACKING} />
         <LabSwitch name="Display" by={['osd']} options={DISPLAY} />
-      </DrawingBench>
-    </>
+        <Throws
+          engine={props.engine}
+          throws={THROWS}
+          label="Hold a transport"
+        />
+      </Extra>
+    </DrawingBench>
   )
 }

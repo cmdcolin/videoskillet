@@ -186,8 +186,9 @@ export function ClipCard({ clip }: { clip: Clip }) {
 const SAID_MS = 2500
 
 // Hands on the address, which holds the whole session. A phone opens its share
-// sheet, and anything else copies the link.
-export function ShareLink({ title }: { title: string }) {
+// sheet, and anything else copies the link. `said` is what came of it, for a
+// moment.
+export function useShareLink(title: string) {
   const coarse = useMediaQuery('(pointer: coarse)')
   const [said, setSaid] = useState('')
   useEffect(() => {
@@ -195,22 +196,13 @@ export function ShareLink({ title }: { title: string }) {
     const id = setTimeout(() => setSaid(''), SAID_MS)
     return () => clearTimeout(id)
   }, [said])
-  const press = () => {
+  const share = () => {
     flushParams()
     const url = location.href
     void (coarse ? shareLink(url, title) : copyLink(url)).then(setSaid)
   }
-  return (
-    <Button
-      type="button"
-      title="A link that opens the lab just as you have set it"
-      onClick={press}
-    >
-      <span aria-live="polite">
-        {said === ''
-          ? 'Share this setup'
-          : `${said[0]!.toUpperCase()}${said.slice(1)}`}
-      </span>
-    </Button>
-  )
+  return {
+    said: said === '' ? '' : `${said[0]!.toUpperCase()}${said.slice(1)}`,
+    share,
+  }
 }

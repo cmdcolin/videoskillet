@@ -3,6 +3,7 @@ import { KEY_LOST_KHZ } from '../../core/signal/keyreceiver'
 import { DescramblerBends, LabSwitch, PatchBench } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { FILMED } from '../looks'
+import { Extra } from '../more'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
@@ -143,8 +144,10 @@ export function ScramblerPanel(props: StoryProps) {
           />
         )}
       </PatchBench>
-      <DescramblerBends />
       <Throws engine={props.engine} throws={THROWS} />
+      <Extra>
+        <DescramblerBends />
+      </Extra>
     </DrawingBench>
   )
 }

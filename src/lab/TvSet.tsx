@@ -4,6 +4,7 @@ import { ToggleButtonGroup, useMediaQuery } from '../ui/LabDiagram'
 import { EAR_LIMIT } from './aerial'
 import { readParam, writeParam } from './hashParams'
 import styles from './lab.module.css'
+import { useMore } from './more'
 import { Credit } from './stories/photoCredits'
 
 import type { Ears } from './aerial'
@@ -172,6 +173,7 @@ const pickedSet = () => {
 }
 
 export function TvSet({ bare, antenna, power, onPerch, children }: TvSetProps) {
+  const more = useMore()
   const [picked, setSet] = useState(pickedSet)
   // A phone, upright or on its side, has no room to spare for a cabinet, so it
   // starts without one.
@@ -206,7 +208,7 @@ export function TvSet({ bare, antenna, power, onPerch, children }: TvSetProps) {
           />
         )}
       </div>
-      <div className={styles.credit}>
+      {more ? (
         <div className={styles.setLine}>
           <span aria-hidden="true">TV</span>
           <ToggleButtonGroup
@@ -217,17 +219,17 @@ export function TvSet({ bare, antenna, power, onPerch, children }: TvSetProps) {
             onChange={i => choose(SETS[i]!.name)}
           />
         </div>
-        {credit === null ? null : (
-          <Credit>
-            TV photo: <a href={credit.page}>{credit.author}</a>,{' '}
-            {credit.licenceUrl === undefined ? (
-              credit.licence
-            ) : (
-              <a href={credit.licenceUrl}>{credit.licence}</a>
-            )}
-          </Credit>
-        )}
-      </div>
+      ) : null}
+      {credit === null ? null : (
+        <Credit>
+          TV photo: <a href={credit.page}>{credit.author}</a>,{' '}
+          {credit.licenceUrl === undefined ? (
+            credit.licence
+          ) : (
+            <a href={credit.licenceUrl}>{credit.licence}</a>
+          )}
+        </Credit>
+      )}
     </div>
   )
 }

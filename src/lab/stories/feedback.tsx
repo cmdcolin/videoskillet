@@ -4,17 +4,18 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { flagCodec, slugCodec } from '../hashParams'
+import { slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wear, wobble } from '../looks'
 import { CyclePresets } from '../LoopButton'
+import { Extra, useMore } from '../more'
 import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
-import { ThrowButtons } from '../throws'
+import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePresetCycle } from '../usePresetCycle'
-import { MoreButton, Pads, XYPad } from '../XYPad'
+import { Pads, XYPad } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Codec } from '../hashParams'
@@ -24,7 +25,7 @@ import type { PadAxis } from '../XYPad'
 
 interface Joystick {
   title: string
-  // Whether the page opens with it. The others come up with More joysticks.
+  // Whether the page opens with it. The others come up with More controls.
   front?: boolean
   x: PadAxis
   y: PadAxis
@@ -276,34 +277,34 @@ const THROWS: readonly Throw[] = [
     frames: 8,
   },
   {
-    name: 'Burn',
+    name: 'Crash zoom',
     key: 's',
+    peak: { fbMix: 0.74, fbGain: 1.6, fbZoom: 1.25, fbRotateDeg: -3 },
+    frames: 10,
+  },
+  {
+    name: 'Shred',
+    key: 'd',
+    peak: { cfbMix: 0.92, cfbGenlock: 0, cfbKeyLevel: 10 },
+    frames: 8,
+  },
+  {
+    name: 'Burn',
+    key: 'g',
     peak: { cfbMix: 0.92, cfbFilterMHz: 3.6, cfbFilterBoost: 5 },
     frames: 8,
   },
   {
     name: 'Spin',
-    key: 'd',
+    key: 'h',
     peak: { fbMix: 0.74, fbGain: 1.6, fbRotateDeg: 16, fbZoom: 0.92 },
     frames: 10,
   },
   {
-    name: 'Crash zoom',
-    key: 'g',
-    peak: { fbMix: 0.74, fbGain: 1.6, fbZoom: 1.25, fbRotateDeg: -3 },
-    frames: 10,
-  },
-  {
     name: 'Shove',
-    key: 'h',
+    key: 'j',
     peak: { fbMix: 0.74, fbGain: 1.6, fbShiftX: 0.12, cfbDelayUs: 6 },
     frames: 10,
-  },
-  {
-    name: 'Shred',
-    key: 'j',
-    peak: { cfbMix: 0.92, cfbGenlock: 0, cfbKeyLevel: 10 },
-    frames: 8,
   },
 ]
 
@@ -394,7 +395,7 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
   const [knobs, setKnobs] = useHashState('knobs', knobsCodec(home), home, () =>
     knobsOn(engine.getControls()),
   )
-  const [more, setMore] = useHashState('more', flagCodec, false)
+  const more = useMore()
   const reopened = useReopened()
   const [lost, setLost] = useState(
     () => reopened && !holds(engine.getControls(), patch, KNOB_KEYS),
@@ -463,27 +464,6 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
         </Button>
         <CyclePresets cycle={cycle} />
       </div>
-      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
-      <div className={styles.row} role="group" aria-label="Hold to wreck it">
-        <span className={styles.lineLabel} aria-hidden="true">
-          Hold
-        </span>
-        <ThrowButtons engine={engine} throws={THROWS} />
-      </div>
-      {LOOPS.map(loop => (
-        <label key={loop.name} className={styles.fader}>
-          {loop.name}
-          <Range
-            min={0}
-            max={loop.max}
-            step={0.01}
-            value={knobs[loop.fader]!}
-            onTurn={amount =>
-              setKnobs(now => ({ ...now, [loop.fader]: amount }))
-            }
-          />
-        </label>
-      ))}
       <Pads>
         {LOOPS.flatMap(loop =>
           loop.joysticks
@@ -506,9 +486,24 @@ export function FeedbackPanel({ engine, onWhack }: StoryProps) {
             }),
         )}
       </Pads>
-      <div className={styles.row}>
-        <MoreButton of="joysticks" more={more} onChange={setMore} />
-      </div>
+      <Throws engine={engine} throws={THROWS} />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
+      <Extra>
+        {LOOPS.map(loop => (
+          <label key={loop.name} className={styles.fader}>
+            {loop.name}
+            <Range
+              min={0}
+              max={loop.max}
+              step={0.01}
+              value={knobs[loop.fader]!}
+              onTurn={amount =>
+                setKnobs(now => ({ ...now, [loop.fader]: amount }))
+              }
+            />
+          </label>
+        ))}
+      </Extra>
     </div>
   )
 }

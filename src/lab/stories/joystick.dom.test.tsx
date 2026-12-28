@@ -9,6 +9,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { fakeEngine, storyProps } from '../fakeEngine'
+import { MoreContext } from '../more'
 import { JoystickPanel, JoystickStage } from './joystick'
 
 vi.mock('../techno', () => ({
@@ -31,15 +32,15 @@ afterEach(() => {
   location.hash = ''
 })
 
-const open = () => {
-  location.hash = '#story=joystick&more=1'
+const open = (more = true, hash = '#story=joystick') => {
+  location.hash = hash
   const engine = fakeEngine()
   const props = storyProps(engine)
   render(
-    <>
+    <MoreContext value={more}>
       <JoystickStage {...props} />
       <JoystickPanel {...props} />
-    </>,
+    </MoreContext>,
   )
   return engine
 }
@@ -227,14 +228,12 @@ describe("the joystick's sticks in the panel", () => {
       .getAllByRole('button', { pressed: true })
       .map(button => button.textContent)
 
-  test('folds to three, and keeps the one that is playing', () => {
-    open()
+  test('opens on three, beside the one that is playing', () => {
+    open(false, '#story=joystick&patch=lostsync')
     const shown = () =>
       screen
         .getAllByRole('slider', { name: / stick$/ })
         .map(pad => pad.getAttribute('aria-label'))
-    fireEvent.click(screen.getByRole('button', { name: 'lost sync' }))
-    fireEvent.click(screen.getByRole('button', { name: 'Fewer joysticks' }))
     expect(shown()).toEqual([
       'sway stick',
       'torn bands stick',

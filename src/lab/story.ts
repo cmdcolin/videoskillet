@@ -59,9 +59,11 @@ export interface Moving {
 export interface Story {
   id: string
   name: string
-  group: string
   aerial?: boolean
   ownOnB?: boolean
+  // The experiment works on two pictures, so the header keeps the second one's
+  // menu in view. On the others it is one of the further controls.
+  second?: boolean
   // The reader's own video on B comes up cut out by person rather than keyed
   // by colour.
   cutsOwnB?: boolean

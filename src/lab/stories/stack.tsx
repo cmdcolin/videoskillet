@@ -11,6 +11,7 @@ import { keepParam, readParam, slugCodec } from '../hashParams'
 import { between, either, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { wobble } from '../looks'
+import { Extra, useMore } from '../more'
 import { useNotice } from '../notice'
 import {
   ACTIVE_LINES,
@@ -38,7 +39,7 @@ import {
   onCodec,
   STACKS,
 } from '../stacks'
-import { ThrowButtons } from '../throws'
+import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
 import { Pads, XYPad } from '../XYPad'
@@ -130,6 +131,8 @@ const placeOn = (axis: PadAxis, board: Controls) =>
 // The circuits that run on the signal, and then what is behind the dancer.
 const FAULTS = CIRCUITS.filter(c => !c.fill)
 const JOYSTICKS = [...FAULTS, ...FILLS]
+// How many of their joysticks show before More controls is pressed.
+const OUT_FRONT = 3
 
 // A board Undo goes back to. Its dancer is null while something else is on B.
 interface Before {
@@ -251,6 +254,11 @@ export const StackPanel = withDrums(function StackBooth({
   const asPicked =
     !lost && onCodec.write(on) === onCodec.write(STACKS[chosen]!.on)
   const fill = FILLS.findIndex(c => c.slug in on)
+  const more = useMore()
+  const sticks = JOYSTICKS.filter(c => c.slug in on).slice(
+    0,
+    more ? undefined : OUT_FRONT,
+  )
   return (
     <div className={styles.booth}>
       <div className={styles.row}>
@@ -260,8 +268,6 @@ export const StackPanel = withDrums(function StackBooth({
           value={asPicked ? chosen : -1}
           onChange={pick}
         />
-      </div>
-      <div className={styles.row}>
         <Button
           type="button"
           onClick={() => {
@@ -272,53 +278,14 @@ export const StackPanel = withDrums(function StackBooth({
         >
           Randomize
         </Button>
-        <Button type="button" disabled={past.length === 0} onClick={undo}>
-          Undo
-        </Button>
-        <Button
-          type="button"
-          onClick={() => {
-            if (own === null) cameraOnB(deck, 'person', notice)
-            else deck.set({ kind: 'clip', clip: STACKS[chosen]!.dancer })
-          }}
-        >
-          {own === null ? 'Dance in it yourself' : 'Bring back the dancer'}
-        </Button>
-        <PlayKey drums={drums} />
-      </div>
-      {lost ? <Changed onPutBack={() => putOn(on)} /> : null}
-      <div className={styles.row}>
-        <span className={styles.lineLabel} aria-hidden="true">
-          Behind
-        </span>
-        <ToggleButtonGroup
-          label="Behind the dancer"
-          options={['Picture A', ...FILLS.map(c => c.name)]}
-          value={fill + 1}
-          onChange={i => {
-            const next = FILLS[i - 1] ?? FILLS[fill]
-            if (next !== undefined && i !== fill + 1) flip(next.slug)
-          }}
-        />
-      </div>
-      <div className={styles.row} role="group" aria-label="Circuits">
-        {FAULTS.map(({ slug, name }) => (
-          <ToggleButton
-            key={slug}
-            label={name}
-            pressed={slug in on}
-            onChange={() => flip(slug)}
-          />
-        ))}
-      </div>
-      <div className={styles.row} role="group" aria-label="Hold to wreck it">
-        <span className={styles.lineLabel} aria-hidden="true">
-          Hold
-        </span>
-        <ThrowButtons engine={engine} throws={THROWS} />
+        {past.length === 0 ? null : (
+          <Button type="button" onClick={undo}>
+            Undo
+          </Button>
+        )}
       </div>
       <Pads>
-        {JOYSTICKS.filter(c => c.slug in on).map(circuit => {
+        {sticks.map((circuit, i) => {
           const { slug, name, x, y } = circuit
           const preset = STACKS[chosen]!.on[slug] ?? {}
           const stock = boardOf({ [slug]: preset })
@@ -327,6 +294,7 @@ export const StackPanel = withDrums(function StackBooth({
               key={slug}
               label={`${name} joystick`}
               title={name}
+              leads={i === 0}
               x={x}
               y={y}
               at={{ x: placeOn(x, board), y: placeOn(y, board) }}
@@ -346,20 +314,60 @@ export const StackPanel = withDrums(function StackBooth({
           )
         })}
       </Pads>
-      <div className={styles.row}>
-        <p className={styles.stickHint}>
-          Drag the picture to move{' '}
-          {'magnet' in on ? 'the magnet' : 'the dancer'}.
-        </p>
-        <ResetPlace
-          engine={engine}
-          of={'magnet' in on ? 'magnet' : 'dancer'}
-          from={placeOf}
-          axles={'magnet' in on ? MAGNET_AXLES : DECK_AXLES}
-          label="Reset position"
-          home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
-        />
-      </div>
+      <Throws engine={engine} throws={THROWS} />
+      {lost ? <Changed onPutBack={() => putOn(on)} /> : null}
+      <Extra>
+        <div className={styles.row} role="group" aria-label="Circuits">
+          {FAULTS.map(({ slug, name }) => (
+            <ToggleButton
+              key={slug}
+              label={name}
+              pressed={slug in on}
+              onChange={() => flip(slug)}
+            />
+          ))}
+        </div>
+        <div className={styles.row}>
+          <span className={styles.lineLabel} aria-hidden="true">
+            Behind
+          </span>
+          <ToggleButtonGroup
+            label="Behind the dancer"
+            options={['Picture', ...FILLS.map(c => c.name)]}
+            value={fill + 1}
+            onChange={i => {
+              const next = FILLS[i - 1] ?? FILLS[fill]
+              if (next !== undefined && i !== fill + 1) flip(next.slug)
+            }}
+          />
+        </div>
+        <div className={styles.row}>
+          <p className={styles.stickHint}>
+            Drag the picture to move{' '}
+            {'magnet' in on ? 'the magnet' : 'the dancer'}.
+          </p>
+          <ResetPlace
+            engine={engine}
+            of={'magnet' in on ? 'magnet' : 'dancer'}
+            from={placeOf}
+            axles={'magnet' in on ? MAGNET_AXLES : DECK_AXLES}
+            label="Reset position"
+            home={Object.fromEntries(PLACED.map(key => [key, board[key]]))}
+          />
+        </div>
+        <div className={styles.row}>
+          <Button
+            type="button"
+            onClick={() => {
+              if (own === null) cameraOnB(deck, 'person', notice)
+              else deck.set({ kind: 'clip', clip: STACKS[chosen]!.dancer })
+            }}
+          >
+            {own === null ? 'Dance in it yourself' : 'Bring back the dancer'}
+          </Button>
+          <PlayKey drums={drums} />
+        </div>
+      </Extra>
     </div>
   )
 })

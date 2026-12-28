@@ -10,6 +10,7 @@ import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import styles from '../lab.module.css'
 import { labApi } from '../labApi'
 import { wear } from '../looks'
+import { Extra } from '../more'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
@@ -201,16 +202,6 @@ export const BenderPanel = withDrums(function BenderBooth({
               ? 'Stop the sound'
               : 'Loading the sound…'}
         </button>
-        {DRUMS.map(({ name, drum }) => (
-          <button
-            key={drum}
-            type="button"
-            className={styles.playKey}
-            onClick={() => strike(drum)}
-          >
-            {name}
-          </button>
-        ))}
       </div>
       <ToggleButtonGroup
         label="Tune"
@@ -218,8 +209,6 @@ export const BenderPanel = withDrums(function BenderBooth({
         value={lost ? -1 : chosen}
         onChange={pick}
       />
-      {lost ? <Changed onPutBack={putBack} /> : null}
-      <p className={styles.stickHint}>In the picture, {tune.picture}.</p>
       <XYPad
         label="Bend the sound and the picture"
         x={benderAxis('steady', tune.across)}
@@ -229,15 +218,29 @@ export const BenderPanel = withDrums(function BenderBooth({
         onMove={move}
       />
       <Throws engine={engine} throws={throwsOn(engine, drums)} />
-      <div className={styles.row}>
-        <Button
-          type="button"
-          disabled={!sounding}
-          onClick={() => window.open(bender.link(), '_blank', 'noopener')}
-        >
-          Open this sound in Bender
-        </Button>
-      </div>
+      {lost ? <Changed onPutBack={putBack} /> : null}
+      <Extra>
+        <p className={styles.stickHint}>In the picture, {tune.picture}.</p>
+        <div className={styles.row}>
+          {DRUMS.map(({ name, drum }) => (
+            <button
+              key={drum}
+              type="button"
+              className={styles.playKey}
+              onClick={() => strike(drum)}
+            >
+              {name}
+            </button>
+          ))}
+          <Button
+            type="button"
+            disabled={!sounding}
+            onClick={() => window.open(bender.link(), '_blank', 'noopener')}
+          >
+            Open this sound in Bender
+          </Button>
+        </div>
+      </Extra>
     </div>
   )
 })

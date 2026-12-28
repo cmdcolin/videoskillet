@@ -487,7 +487,7 @@ describe('No-input television', () => {
     await goRound(2)
     expect(warn).not.toHaveBeenCalled()
     fireEvent.change(
-      screen.getByRole('slider', { name: 'Let the picture on A in' }),
+      screen.getByRole('slider', { name: 'Mix in the picture' }),
       { target: { value: '0.5' } },
     )
     await goRound(1)

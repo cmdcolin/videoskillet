@@ -5,7 +5,7 @@ import { clamp } from '../../core/math'
 import { ToggleButton, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { useDeckB } from '../deckB'
-import { DrumKeys } from '../DrumKeys'
+import { DrumKeys, PlayKey } from '../DrumKeys'
 import { withDrums } from '../drumMachine'
 import {
   dropParam,
@@ -17,13 +17,14 @@ import {
 } from '../hashParams'
 import styles from '../lab.module.css'
 import { BOXED_SET, FAILING_SET, STEADY_TAPE, wear, wobble } from '../looks'
+import { Extra } from '../more'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { anyTake, otherChannel } from '../shows'
 import { fireOn } from '../songLook'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { useSongLook } from '../useSongLook'
-import { MoreButton, Pads, XYPad } from '../XYPad'
+import { Pads, XYPad } from '../XYPad'
 
 import type { Controls, ModSlot } from '../../core/controls'
 import type { Voice } from '../../core/signal/songscore'
@@ -881,16 +882,14 @@ const THROWS: readonly Throw[] = [
 
 // After the patches comes the whole set, which moves from look to look with the
 // parts of the song. It has no knobs of its own.
-const WHOLE_SET = { slug: 'song', name: 'whole set' }
+const WHOLE_SET = { slug: 'song', name: 'follow the song' }
 const CHOICES = [...PATCHES, WHOLE_SET]
 const SONG = PATCHES.length
 
-// The choices a row at a time: the whole set, then the patches in the order the
-// signal meets them, which is the order of the lab's own list of experiments.
+// The patches a row at a time, in the order the signal meets them.
 const patchesAt = (place: Place) =>
   PATCHES.flatMap((p, i) => (p.place === place ? [i] : []))
 const ROWS = [
-  { name: 'Into', label: 'The sound goes into', choices: [SONG] },
   { name: 'Studio', label: 'Studio equipment', choices: patchesAt('studio') },
   {
     name: 'On the way',
@@ -921,7 +920,6 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
 }: StoryProps & { drums: Drums }) {
   const [chosen, setChosen] = useState(patchFromHash)
   const whole = chosen === SONG
-  const [more, setMore] = useHashState('more', flagCodec, false)
   const patch = PATCHES[chosen] ?? PATCHES[0]!
   const [fixed, setFixed] = useHashState('fix', flagCodec, false, () => {
     const board = engine.getControls()
@@ -994,59 +992,14 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
 
   return (
     <div className={styles.booth}>
-      <DrumKeys drums={drums} play />
       <div className={styles.row}>
-        {more ? null : (
-          <ToggleButton
-            label={WHOLE_SET.name}
-            pressed={whole}
-            onChange={to => pick(to ? SONG : 0)}
-          />
-        )}
-        <MoreButton of="patches" more={more} onChange={setMore} />
+        <PlayKey drums={drums} />
+        <ToggleButton
+          label={WHOLE_SET.name}
+          pressed={whole}
+          onChange={to => pick(to ? SONG : 0)}
+        />
       </div>
-      {more ? (
-        <div className={styles.intoRows}>
-          {ROWS.map(({ name, label, choices }) => (
-            <Fragment key={name}>
-              <span className={styles.lineLabel} aria-hidden="true">
-                {name}
-              </span>
-              <ToggleButtonGroup
-                label={label}
-                options={choices.map(i => CHOICES[i]!.name)}
-                value={lost ? -1 : choices.indexOf(chosen)}
-                onChange={i => pick(choices[i]!)}
-              />
-            </Fragment>
-          ))}
-        </div>
-      ) : null}
-      <div className={styles.intoRow}>
-        {fix ? (
-          <ToggleButton
-            label={fix.name}
-            pressed={fixed}
-            onChange={to => {
-              setLost(false)
-              setFixed(to)
-              if (to) setSwaying(false)
-            }}
-          />
-        ) : null}
-        {whole || patch.sway === undefined ? null : (
-          <ToggleButton
-            label="Wobble all the time"
-            pressed={swaying}
-            onChange={to => {
-              setLost(false)
-              setSwaying(to)
-              if (to) setFixed(false)
-            }}
-          />
-        )}
-      </div>
-      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <Pads>
         {shown.map(i => {
           const p = PATCHES[i]!
@@ -1079,6 +1032,49 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
           whole || patch.throw === undefined ? THROWS : [...THROWS, patch.throw]
         }
       />
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
+      <Extra>
+        <div className={styles.intoRows}>
+          {ROWS.map(({ name, label, choices }) => (
+            <Fragment key={name}>
+              <span className={styles.lineLabel} aria-hidden="true">
+                {name}
+              </span>
+              <ToggleButtonGroup
+                label={label}
+                options={choices.map(i => CHOICES[i]!.name)}
+                value={lost ? -1 : choices.indexOf(chosen)}
+                onChange={i => pick(choices[i]!)}
+              />
+            </Fragment>
+          ))}
+        </div>
+        <div className={styles.intoRow}>
+          {fix ? (
+            <ToggleButton
+              label={fix.name}
+              pressed={fixed}
+              onChange={to => {
+                setLost(false)
+                setFixed(to)
+                if (to) setSwaying(false)
+              }}
+            />
+          ) : null}
+          {whole || patch.sway === undefined ? null : (
+            <ToggleButton
+              label="Wobble all the time"
+              pressed={swaying}
+              onChange={to => {
+                setLost(false)
+                setSwaying(to)
+                if (to) setFixed(false)
+              }}
+            />
+          )}
+        </div>
+        <DrumKeys drums={drums} />
+      </Extra>
     </div>
   )
 })

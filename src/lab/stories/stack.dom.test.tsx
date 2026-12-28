@@ -175,17 +175,17 @@ test('puts a circuit back as it was when it goes off and on again', () => {
 
 test('steps back through the boards before', () => {
   const { engine, set } = open(TORN)
-  const undo = screen.getByRole<HTMLButtonElement>('button', { name: 'Undo' })
-  expect(undo.disabled).toBe(true)
+  const undo = () => screen.queryByRole('button', { name: 'Undo' })
+  expect(undo()).toBeNull()
   const first = engine.getControls()
   fireEvent.click(screen.getByRole('button', { name: 'Randomize' }))
   expect(engine.getControls()).not.toEqual(first)
   fireEvent.click(preset('Eaten tape'))
-  fireEvent.click(undo)
-  fireEvent.click(undo)
+  fireEvent.click(undo()!)
+  fireEvent.click(undo()!)
   expect(engine.getControls()).toEqual(first)
   expect(set).toHaveBeenCalled()
-  expect(undo.disabled).toBe(true)
+  expect(undo()).toBeNull()
 })
 
 test('puts one thing round the dancer at a time', () => {
@@ -196,15 +196,15 @@ test('puts one thing round the dancer at a time', () => {
   expect(lit('Torn lines')).toBe('false')
   fireEvent.click(behind('Black backdrop'))
   expect(engine.getControls().bKeyFill).toBe(1)
-  fireEvent.click(behind('Picture A'))
+  fireEvent.click(behind('Picture'))
   expect(engine.getControls().bKeyFill).toBe(0)
-  expect(behind('Picture A').getAttribute('aria-checked')).toBe('true')
+  expect(behind('Picture').getAttribute('aria-checked')).toBe('true')
 })
 
-test('clears what covers picture A for the mixer loop', () => {
+test('clears what covers the picture for the mixer loop', () => {
   const { engine } = open('#story=stack&preset=eaten')
   fireEvent.click(screen.getByRole('button', { name: 'Mixer loop' }))
-  expect(behind('Picture A').getAttribute('aria-checked')).toBe('true')
+  expect(behind('Picture').getAttribute('aria-checked')).toBe('true')
   expect(engine.getControls()).toMatchObject({ bKeyFill: 0, cfbMix: 1 })
   fireEvent.click(behind('Ghosts'))
   expect(lit('Mixer loop')).toBe('false')

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 
-import { Button, ResetButton } from '../ui/LabDiagram'
+import { ResetButton } from '../ui/LabDiagram'
 import { useGestureLoop, useLoopState } from './gestureLoop'
 import styles from './lab.module.css'
-import { CycleButton, LoopButton } from './LoopButton'
+import { MoveButtons } from './LoopButton'
 import { usePress } from './usePress'
 
 import type { ControlKey } from '../core/controls'
@@ -66,6 +66,7 @@ export function XYPad({
   title,
   lit,
   circle,
+  leads = title === undefined,
   onMove,
   onHome,
 }: {
@@ -83,6 +84,9 @@ export function XYPad({
   lit?: boolean
   // The circle Cycle takes, for a pad that shows little round its middle.
   circle?: Circle
+  // Whether Cycle shows before More controls is pressed. One pad on a page of
+  // several has it.
+  leads?: boolean
   onMove: (at: PadPoint) => void
   // What Reset does, for a pad whose first move also switches something on.
   // Left off, Reset moves the puck home.
@@ -155,6 +159,8 @@ export function XYPad({
   const placeAt = (to: PadPoint) =>
     placeOf(`${along(x, to.x) * 100}%`, `${(1 - along(y, to.y)) * 100}%`)
 
+  // On the line of the pad's name where it has one, so a pad with nothing else
+  // to press needs no row under it.
   const reset = (
     <ResetButton
       label="Reset"
@@ -203,17 +209,16 @@ export function XYPad({
         {atHome ? null : <span className={styles.home} style={placeAt(home)} />}
         <span className={styles.puck} data-grip />
       </div>
-      <div className={styles.row}>
-        <LoopButton loop={loop} of={label} />
-        <CycleButton
-          loop={loop}
-          of={label}
-          from={() => ({ x: along(x, at.x), y: along(y, at.y) })}
-          circle={circle}
-          axles={axles}
-        />
+      <MoveButtons
+        loop={loop}
+        of={label}
+        from={() => ({ x: along(x, at.x), y: along(y, at.y) })}
+        circle={circle}
+        axles={axles}
+        leads={leads}
+      >
         {title === undefined ? reset : null}
-      </div>
+      </MoveButtons>
     </>
   )
 
@@ -234,21 +239,4 @@ export function XYPad({
 // preset only moves the pucks.
 export function Pads({ children }: { children: ReactNode }) {
   return <div className={styles.pads}>{children}</div>
-}
-
-// Unfolds what a page keeps back, so it opens on three joysticks.
-export function MoreButton({
-  of,
-  more,
-  onChange,
-}: {
-  of: string
-  more: boolean
-  onChange: (more: boolean) => void
-}) {
-  return (
-    <Button type="button" aria-expanded={more} onClick={() => onChange(!more)}>
-      {`${more ? 'Fewer' : 'More'} ${of}`}
-    </Button>
-  )
 }

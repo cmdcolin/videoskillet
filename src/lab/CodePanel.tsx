@@ -45,37 +45,6 @@ const read = (engine: Engine, source: SourceKind) =>
     source,
   })
 
-export function CodeToggle({
-  open,
-  onToggle,
-}: {
-  open: boolean
-  onToggle: () => void
-}) {
-  return (
-    <button
-      type="button"
-      className={styles.codeToggle}
-      aria-expanded={open}
-      aria-controls="lab-code"
-      onClick={onToggle}
-    >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M8 7l-5 5 5 5M16 7l5 5-5 5" />
-      </svg>
-      Code
-    </button>
-  )
-}
-
 export function CodePanel({
   engine,
   id,

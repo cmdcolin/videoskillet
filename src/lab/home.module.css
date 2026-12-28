@@ -12,80 +12,15 @@
   outline: none;
 }
 
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg) var(--space-2xl);
-  margin-bottom: var(--space-2xl);
-}
-
-.head h1 {
-  margin: 0;
+.home h1 {
+  margin: 0 0 var(--space-2xl);
   font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
   line-height: 1.15;
 }
 
-.surprise {
-  min-height: 2.75rem;
-  padding: 0 1.25rem;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--ctl-on-fg);
-  font: 700 var(--fs-lg) var(--font);
-  cursor: pointer;
-}
-
-.surprise:hover {
-  filter: brightness(1.12);
-}
-
-.ways {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-md);
-}
-
-.toSingles {
-  min-height: 2.75rem;
-  padding: 0 1.25rem;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--fg);
-  font: 600 var(--fs-lg) var(--font);
-  cursor: pointer;
-}
-
-.toSingles:hover {
-  border-color: var(--accent);
-}
-
-/* The lab's own presets, large and cut wide so the gallery starts on the first
-   screen. */
-.own {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.own .tile {
-  aspect-ratio: 5 / 3;
-}
-
-.elsewhere {
-  margin: var(--space-2xl) 0 var(--space-lg);
-  font-size: var(--fs-xl);
-}
-
 .wall {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin: 0;
   padding: 0;
@@ -133,66 +68,22 @@
   }
 }
 
-.singles {
-  margin-top: 3rem;
-  padding-top: var(--space-2xl);
-  border-top: 1px solid var(--border-faint);
-}
-
-.singles h2:focus {
-  outline: none;
-}
-
-.singles h2 {
-  scroll-margin-top: var(--space-lg);
-  margin: 0 0 var(--space-lg);
-  font-size: var(--fs-xl);
-}
-
-.singles ul {
-  columns: 17rem;
-  column-gap: 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.singles li {
-  break-inside: avoid;
-}
-
-.single {
-  display: block;
-  padding: var(--space-sm) 0;
-  color: var(--fg3);
-  font-size: var(--fs-md);
-  line-height: 1.4;
-  text-decoration: none;
-}
-
-.single b {
-  display: block;
-  color: var(--fg);
-}
-
-@media (hover: hover) {
-  .single:hover b {
-    color: var(--accent);
-  }
-}
-
-.credits {
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-xl);
   margin: 2.25rem 0 0;
   font-size: var(--fs-md);
 }
 
-.credits a {
+.foot a {
   color: var(--fg3);
 }
 
-@media (max-width: 1080px) {
+/* Room for more than one row of tiles in a wide, low window. */
+@media (min-width: 1500px) {
   .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -201,26 +92,8 @@
     padding-top: var(--space-lg);
   }
 
-  .head {
+  .home h1 {
     margin-bottom: var(--space-lg);
-  }
-
-  .ways {
-    width: 100%;
-  }
-
-  .ways button {
-    flex: 1;
-    padding-inline: var(--space-sm);
-    font-size: var(--fs-md);
-  }
-
-  .own {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .elsewhere {
-    margin-top: var(--space-lg);
   }
 
   .wall {

@@ -56,6 +56,15 @@ const aimOf = (
   mirror,
 })
 
+// A setting that also brings the effect back when it is off.
+const waking =
+  (wake: () => void) =>
+  <T,>(set: (value: T) => void) =>
+  (value: T) => {
+    set(value)
+    wake()
+  }
+
 export const NoinputPanel = withDrums(function Noinput(
   props: StoryProps & { drums: Drums },
 ) {
@@ -81,56 +90,57 @@ export const NoinputPanel = withDrums(function Noinput(
   }, [])
 
   const controls = (wake: () => void) => {
-    const waking =
-      <T,>(set: (value: T) => void) =>
-      (value: T) => {
-        set(value)
-        wake()
-      }
+    const on = waking(wake)
+    return (
+      <Pads>
+        <XYPad
+          label="Camera pad"
+          title="Camera"
+          x={TURN}
+          y={ZOOM}
+          at={at}
+          home={POINTED}
+          onMove={on(setAt)}
+          onHome={() => setAt(POINTED)}
+        />
+        <XYPad
+          label="Circuit pad"
+          title="Its circuit"
+          x={DETAIL}
+          y={HUE}
+          at={wired}
+          home={WIRED}
+          onMove={on(setWired)}
+          onHome={() => setWired(WIRED)}
+        />
+      </Pads>
+    )
+  }
+
+  const extra = (wake: () => void) => {
+    const on = waking(wake)
     return (
       <>
-        <Pads>
-          <XYPad
-            label="Camera pad"
-            title="Camera"
-            x={TURN}
-            y={ZOOM}
-            at={at}
-            home={POINTED}
-            onMove={waking(setAt)}
-            onHome={() => setAt(POINTED)}
-          />
-          <XYPad
-            label="Circuit pad"
-            title="Its circuit"
-            x={DETAIL}
-            y={HUE}
-            at={wired}
-            home={WIRED}
-            onMove={waking(setWired)}
-            onHome={() => setWired(WIRED)}
-          />
-        </Pads>
         <div className={styles.drumKeys}>
           <ToggleButton
             label="Negative"
             pressed={negative}
-            onChange={waking(setNegative)}
+            onChange={on(setNegative)}
           />
           <ToggleButton
             label="Mirror"
             pressed={mirror}
-            onChange={waking(setMirror)}
+            onChange={on(setMirror)}
           />
         </div>
         <label className={styles.fader}>
-          Let the picture on A in
+          Mix in the picture
           <Range
             min={0}
             max={1}
             step={0.01}
             value={leak}
-            onTurn={waking(setLeak)}
+            onTurn={on(setLeak)}
           />
         </label>
       </>
@@ -138,6 +148,10 @@ export const NoinputPanel = withDrums(function Noinput(
   }
 
   return (
-    <PictureBoard {...props} board={BOARD} feedback={{ camera, controls }} />
+    <PictureBoard
+      {...props}
+      board={BOARD}
+      feedback={{ camera, controls, extra }}
+    />
   )
 })

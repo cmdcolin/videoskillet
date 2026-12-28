@@ -64,11 +64,11 @@ const NEBULA = { name: 'Nebula', url: NEBULA_URL, credit: NEBULA_CREDIT }
 export const STORIES: readonly Story[] = [
   {
     id: 'stack',
+    second: true,
     cutsOwnB: true,
     // A stack is the whole board.
     owns: ['*'],
     name: 'Stacked effects',
-    group: 'Several at once',
     Panel: StackPanel,
     Stage: StackStage,
     backdrop: NEBULA,
@@ -77,14 +77,12 @@ export const STORIES: readonly Story[] = [
     id: 'feedback',
     owns: ['cfb*', 'fb*', 'chromaGain', 'crtSat', ...FAILING_MACHINE],
     name: 'Video feedback',
-    group: 'Feedback and colour',
     Panel: FeedbackPanel,
   },
   {
     id: 'camera',
     owns: ['fb*', 'chromaGain', 'crtSat', 'tintDeg', ...FAILING_MACHINE],
     name: 'Camera on the monitor',
-    group: 'Feedback and colour',
     Panel: CameraPanel,
     Stage: CameraStage,
   },
@@ -99,7 +97,6 @@ export const STORIES: readonly Story[] = [
       ...FAILING_MACHINE,
     ],
     name: 'Video synth joystick',
-    group: 'Feedback and colour',
     Panel: JoystickPanel,
     Stage: JoystickStage,
   },
@@ -120,11 +117,11 @@ export const STORIES: readonly Story[] = [
       'syncSlicer',
     ],
     name: 'Circuit-bent enhancer',
-    group: 'Feedback and colour',
     Panel: EnhancerPanel,
   },
   {
     id: 'chromakey',
+    second: true,
     cutsOwnB: true,
     owns: [
       ...FAILING_MACHINE,
@@ -142,7 +139,6 @@ export const STORIES: readonly Story[] = [
     ],
     needs: { bGenlock: 1 },
     name: 'Chroma key',
-    group: 'Feedback and colour',
     moving: chromakeyMoving,
     Panel: ChromakeyPanel,
     Stage: ChromakeyStage,
@@ -195,7 +191,6 @@ export const STORIES: readonly Story[] = [
       'vSize',
     ],
     name: 'Audio-reactive glitches',
-    group: 'Plays to music',
     Panel: AudioglitchPanel,
   },
   {
@@ -221,7 +216,6 @@ export const STORIES: readonly Story[] = [
       'vHold',
     ],
     name: 'Bender and the TV',
-    group: 'Plays to music',
     Panel: BenderPanel,
   },
   {
@@ -257,7 +251,6 @@ export const STORIES: readonly Story[] = [
       'decoder*',
     ],
     name: 'Pin matrix',
-    group: 'Plays to music',
     Panel: PinmatrixPanel,
   },
   {
@@ -265,7 +258,6 @@ export const STORIES: readonly Story[] = [
     playsPicture: true,
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
     name: 'Picture through pedals',
-    group: 'Picture as sound',
     Panel: PedalsPanel,
   },
   {
@@ -274,7 +266,6 @@ export const STORIES: readonly Story[] = [
     backdrop: PORTRAIT,
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
     name: 'Portrait on a tape loop',
-    group: 'Picture as sound',
     Panel: TapeloopPanel,
   },
   {
@@ -283,7 +274,6 @@ export const STORIES: readonly Story[] = [
     playLabel: 'Let it feed on itself',
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
     name: 'No-input television',
-    group: 'Picture as sound',
     Panel: NoinputPanel,
   },
   {
@@ -317,7 +307,6 @@ export const STORIES: readonly Story[] = [
       'underJitterDeg',
     ],
     name: 'VHS deck',
-    group: 'Tapes and mixers',
     Panel: VhsPanel,
   },
   {
@@ -333,7 +322,6 @@ export const STORIES: readonly Story[] = [
       'noiseIre',
     ],
     name: 'Torn picture',
-    group: 'Tapes and mixers',
     Panel: TornPanel,
   },
   {
@@ -341,12 +329,12 @@ export const STORIES: readonly Story[] = [
     backdrop: PORTRAIT,
     owns: ['loose*', 'chromaGain', 'noiseIre'],
     name: 'Pulled tape',
-    group: 'Tapes and mixers',
     Panel: PulledtapePanel,
     Stage: PulledtapeStage,
   },
   {
     id: 'dirtymixer',
+    second: true,
     owns: [
       'aConnector*',
       'bConnector*',
@@ -367,7 +355,6 @@ export const STORIES: readonly Story[] = [
     ],
     needs: { bGenlock: 0 },
     name: 'Dirty video mixer',
-    group: 'Tapes and mixers',
     Panel: DirtymixerPanel,
   },
   {
@@ -395,7 +382,6 @@ export const STORIES: readonly Story[] = [
       'rfSnow',
     ],
     name: 'Character generator faults',
-    group: 'Tapes and mixers',
     Panel: PinchfontPanel,
     Stage: PinchfontStage,
   },
@@ -419,11 +405,11 @@ export const STORIES: readonly Story[] = [
       'noiseIre',
     ],
     name: 'Loose cable',
-    group: 'Bad reception',
     Panel: LoosecablePanel,
   },
   {
     id: 'pirate',
+    second: true,
     owns: [
       'rfCochannel*',
       'accLagLines',
@@ -439,7 +425,6 @@ export const STORIES: readonly Story[] = [
       'rfSnow',
     ],
     name: 'Pirate on your channel',
-    group: 'Bad reception',
     Panel: PiratePanel,
     aerial: true,
     ownOnB: true,
@@ -448,7 +433,6 @@ export const STORIES: readonly Story[] = [
     id: 'dish',
     owns: ['dish*', 'fb*', 'hHold', 'hvRing', 'hvSagUs', 'abl', 'agc'],
     name: 'Satellite dish',
-    group: 'Bad reception',
     Panel: DishPanel,
   },
   {
@@ -470,7 +454,6 @@ export const STORIES: readonly Story[] = [
       'syncSlicer',
     ],
     name: 'Cable scrambler',
-    group: 'Bad reception',
     Panel: ScramblerPanel,
   },
   {
@@ -498,7 +481,6 @@ export const STORIES: readonly Story[] = [
       'rfSnow',
     ],
     name: 'Rolling and tearing picture',
-    group: 'Inside the TV',
     Panel: SlantrollPanel,
   },
   {
@@ -513,7 +495,6 @@ export const STORIES: readonly Story[] = [
       'noiseIre',
     ],
     name: 'Short circuit',
-    group: 'Inside the TV',
     Panel: ShortcircuitPanel,
   },
   {
@@ -528,7 +509,6 @@ export const STORIES: readonly Story[] = [
     ],
     takesOff: { controls: ['mag*', 'degauss'], settings: ['strength'] },
     name: 'Magnet on the glass',
-    group: 'Inside the TV',
     Panel: MagnetPanel,
     Stage: MagnetStage,
   },

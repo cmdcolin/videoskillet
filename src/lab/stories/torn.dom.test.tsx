@@ -51,9 +51,9 @@ describe('the torn picture', () => {
   })
 
   test.each([
+    ['a', 'cfbMix'],
     ['s', 'hDetuneHz'],
-    ['d', 'vFreqHz'],
-    ['g', 'cfbMix'],
+    ['g', 'vFreqHz'],
   ])('%s holds its own fault', (key, control) => {
     const { engine } = open()
     fireEvent.keyDown(window, { key })
@@ -62,9 +62,9 @@ describe('the torn picture', () => {
     expect(Object.keys(plan!.peak)).toContain(control)
   })
 
-  test('A tears it all while held', () => {
+  test('D tears it all while held', () => {
     const { engine } = open()
-    fireEvent.keyDown(window, { key: 'a' })
+    fireEvent.keyDown(window, { key: 'd' })
     expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
       held: true,
       peak: { relockPull: 1 },

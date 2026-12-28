@@ -23,6 +23,7 @@
 }
 
 .sideHead {
+  margin-bottom: var(--space-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -45,31 +46,9 @@
   color: var(--accent);
 }
 
-.lede {
-  margin: var(--space-xs) 0 var(--space-lg);
-  padding: 0 var(--space-md);
-  color: var(--fg3);
-  font-size: var(--fs-md);
-  line-height: var(--prose-lh);
-}
-
 .seeAll {
   composes: outline from '../ui/ui.module.css';
   text-decoration: none;
-}
-
-.group + .group {
-  margin-top: var(--space-lg);
-}
-
-.groupTitle {
-  margin: 0;
-  padding: var(--space-sm) var(--space-md) var(--space-xs);
-  color: var(--fg4);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .stories {
@@ -80,15 +59,12 @@
 
 .stories a {
   display: grid;
-  padding: 5px var(--space-md) 6px;
+  padding: 7px var(--space-md) 8px;
   border-radius: 6px;
   color: var(--fg2);
-  text-decoration: none;
-}
-
-.storyName {
   font-size: var(--fs-md);
   font-weight: 600;
+  text-decoration: none;
 }
 
 .stories a:hover {
@@ -98,10 +74,6 @@
 
 .stories a[aria-current='page'] {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--fg);
-}
-
-.stories a[aria-current='page'] .storyName {
   color: var(--accent);
 }
 
@@ -138,23 +110,6 @@
   flex-direction: column;
   align-items: start;
   gap: var(--space-xl);
-}
-
-.codeToggle {
-  composes: outline from '../ui/ui.module.css';
-  flex: none;
-  gap: 0.4em;
-}
-
-.lab .codeToggle[aria-expanded='true'] {
-  color: var(--fg);
-  background: var(--chosen-bg);
-  border-color: var(--fg4);
-}
-
-.codeToggle svg {
-  width: 1.1em;
-  height: 1.1em;
 }
 
 .code {
@@ -329,7 +284,7 @@
   --set-w: calc((100svh - 5rem) / 0.95);
 }
 
-.main:fullscreen .set > .credit {
+.main:fullscreen .setLine {
   display: none;
 }
 
@@ -578,6 +533,29 @@
   margin-bottom: var(--space-md);
 }
 
+/* What More controls brings out, spaced as the panel round it. */
+.extra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.extra[hidden] {
+  display: none;
+}
+
+/* Under a pad: Cycle, Record a move and Reset. */
+.moves {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.moves[hidden] {
+  display: none;
+}
+
 .fader {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -740,7 +718,7 @@
       align-self: center;
     }
 
-    .body > .set > .credit {
+    .setLine {
       margin-bottom: var(--space-xl);
     }
 
@@ -780,12 +758,19 @@
 }
 
 .next {
-  display: none;
+  composes: outline from '../ui/ui.module.css';
+  text-decoration: none;
 }
 
-/* Below 1000 px the sidebar is one line: the way to the tiles, and the
-   experiments in a row that slides sideways. That leaves an 820 px window
-   enough width for the set and its controls side by side. */
+@media (min-width: 1000.02px) {
+  .next {
+    display: none;
+  }
+}
+
+/* Below 1000 px the sidebar is one line: the way to the tiles, the name of the
+   open experiment, and the next one. That leaves an 820 px window enough width
+   for the set and its controls side by side. */
 @media (max-width: 1000px) {
   .lab {
     grid-template-columns: 1fr;
@@ -794,61 +779,53 @@
 
   .sidebar {
     position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
     max-height: none;
     padding: var(--space-sm);
     border-bottom: 1px solid var(--border-faint);
   }
 
-  /* As tall as the names beside it. */
-  .sidebar .seeAll {
-    min-height: 40px;
+  .sideHead {
+    margin: 0;
   }
 
-  .sidebar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    padding-right: 0;
-  }
-
-  .sidebar :is(.title, .lede, .groupTitle) {
+  .sidebar :is(.title, .stories li:not(:has([aria-current='page']))) {
     display: none;
   }
 
-  /* The fade marks the names past the edge, and the last one scrolls clear of
-     it. */
-  .groups {
+  .sidebar :is(.seeAll, .next) {
     display: flex;
+    flex: none;
+    min-height: 40px;
+    align-items: center;
+  }
+
+  .stories {
     flex: 1;
     min-width: 0;
-    padding-right: 2rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-    mask-image: linear-gradient(to left, transparent, #000 2rem);
+    text-align: center;
   }
 
-  .groups :is(.group, .stories) {
-    display: contents;
-  }
-
-  .groups li {
-    flex: none;
-  }
-
-  /* The row clips a ring drawn outside a name. */
-  .groups a {
-    padding-block: 10px;
-    outline-offset: -2px;
-  }
-
-  .next {
-    align-self: flex-start;
+  .stories a[aria-current='page'] {
     display: block;
-    padding-block: 10px;
-    color: var(--accent);
-    font-size: var(--fs-md);
-    font-weight: 600;
+    overflow: hidden;
+    background: none;
+    color: var(--fg);
+    font-size: var(--fs-lg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The name in that line is the title, and the page's heading stays for a
+     screen reader. */
+  .storyHead h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .main {
@@ -867,6 +844,13 @@
   [data-ears-touched='false'] .earHalo {
     animation: none;
   }
+}
+
+.drawing,
+.drawing > div:not([class*='row']) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
 }
 
 .drawing {
@@ -996,14 +980,13 @@
   filter: brightness(1.12);
 }
 
-.credit {
-  align-self: stretch;
+/* The choice of cabinet, under the picture. */
+.setLine {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  align-self: stretch;
   align-items: center;
-  gap: var(--space-xs) var(--space-md);
-  margin: 4px 0 0;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
   color: var(--fg3);
   font-size: var(--fs-xs);
 }
@@ -1014,15 +997,25 @@
   font-size: var(--fs-md);
 }
 
-/* Every credit on the page, in one quiet line at the foot of the column. */
-.credits {
-  margin: var(--space-md) 0 0;
-  color: var(--fg3);
+/* Every credit on the page, one press away at the foot of the column. */
+.creditsFold {
+  margin-top: var(--space-md);
+  color: var(--fg4);
   font-size: var(--fs-xs);
 }
 
-.credits:empty {
+.creditsFold:has(.credits:empty) {
   display: none;
+}
+
+.creditsFold summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.credits {
+  margin: var(--space-xs) 0 0;
+  color: var(--fg3);
 }
 
 .credits > span + span::before {
@@ -1067,69 +1060,6 @@
   width: 100%;
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.55));
   user-select: none;
-}
-
-.mallet .help {
-  position: absolute;
-  top: 10%;
-  left: -0.4rem;
-}
-
-.toApp {
-  composes: outline outlineOn from '../ui/ui.module.css';
-  text-decoration: none;
-}
-
-/* The cabinet is a quiet choice: a small segment row under the picture,
-   with the photo's credit after it. */
-.setLine {
-  flex-basis: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2xs) var(--space-sm);
-  margin: 0;
-}
-
-.help {
-  position: relative;
-  display: inline-flex;
-}
-
-.lab .helpButton {
-  display: grid;
-  place-items: center;
-  width: 1.4rem;
-  height: 1.4rem;
-  min-height: 0;
-  padding: 0;
-  border-radius: 50%;
-  background: rgb(12 13 16 / 0.8);
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  line-height: 1;
-}
-
-.lab .helpButton[aria-expanded='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.helpTip {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 5;
-  width: 13rem;
-  padding: var(--space-sm);
-  border: 1px solid var(--border);
-  border-radius: var(--ctl-radius);
-  background: #14151a;
-  box-shadow: var(--shadow-pop);
-  color: var(--fg2);
-  font-size: var(--fs-sm);
-  line-height: 1.4;
-  text-align: left;
 }
 
 .caption {
@@ -1323,8 +1253,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
   gap: var(--space-md) var(--space-sm);
-  /* Pads stay level beside one whose name takes two lines. */
-  align-items: end;
+  align-items: start;
 }
 
 .padCell {
@@ -1347,7 +1276,7 @@
   opacity: 0.5;
 }
 
-/* Room for the recorder and the cycle side by side. */
+/* Room for Cycle and the recorder side by side. */
 .padCell .loopRest {
   display: none;
 }
@@ -1597,10 +1526,10 @@
 .axis {
   position: absolute;
   z-index: 1;
+  padding: 0 0.35em;
+  background: var(--surface);
   color: var(--fg3);
   font-size: var(--fs-xs);
-  letter-spacing: var(--caps-track);
-  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -1622,6 +1551,7 @@
   left: 6px;
   transform: translateY(-50%) rotate(180deg);
   writing-mode: vertical-rl;
+  padding: 0.35em 0;
 }
 
 .axis[data-edge='right'] {
@@ -1629,6 +1559,7 @@
   right: 6px;
   transform: translateY(-50%);
   writing-mode: vertical-rl;
+  padding: 0.35em 0;
 }
 
 /* Drawn whole inside the pad, so one at an edge covers nothing beside it. */
@@ -2196,6 +2127,10 @@
   max-width: 22em;
 }
 
+.setPick b {
+  flex: none;
+}
+
 .setName {
   min-width: 0;
   overflow: hidden;
@@ -2252,8 +2187,6 @@
   position: absolute;
   color: var(--fg3);
   font-size: var(--fs-xs);
-  letter-spacing: var(--caps-track);
-  text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -2329,6 +2262,20 @@
   flex-direction: column;
   max-height: min(70vh, 520px);
   overflow-y: auto;
+}
+
+.menuLink {
+  composes: menuItem from '../ui/Popover.module.css';
+  text-decoration: none;
+}
+
+/* Its words, after the room the other lines keep for a tick. */
+.menuWords {
+  composes: menuLabel from '../ui/Popover.module.css';
+}
+
+.menuGap {
+  composes: menuIcon from '../ui/Popover.module.css';
 }
 
 .setBand + .setBand {
@@ -2529,32 +2476,12 @@
     right: 0;
     width: 6rem;
   }
-
-  .set[data-set='none'] .mallet .help {
-    display: none;
-  }
-}
-
-@media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
-  .groups {
-    scroll-behavior: smooth;
-  }
 }
 
 @media (max-width: 720px), (max-height: 480px) {
   .main {
     gap: var(--space-md);
     padding: var(--space-md) var(--space-sm);
-  }
-
-  /* The lit name in the row of experiments is the title, and the page's heading
-     stays for a screen reader. */
-  .storyHead h1 {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
 
   /* What is on the set keeps to one line, which slides sideways when a name is
@@ -2567,12 +2494,9 @@
     scrollbar-width: none;
   }
 
-  .nowPlaying > * {
-    flex: none;
-  }
-
   .nowPlaying .setPick {
-    max-width: 9.5em;
+    flex: 0 1 auto;
+    min-width: 6.5em;
   }
 
   /* The picture and its joysticks come first, and what is pressed once a visit
@@ -2592,7 +2516,7 @@
       max(var(--space-sm), env(safe-area-inset-left));
   }
 
-  .body > .set > .credit {
+  .setLine {
     order: 1;
   }
 
@@ -2603,7 +2527,7 @@
 
   .booth > .pads,
   .booth > .pad,
-  .booth > .pad + .row {
+  .booth > .pad + .moves {
     order: -1;
   }
 
@@ -2628,6 +2552,10 @@
   .docs .pad:not(.padCell .pad) {
     width: 100%;
     aspect-ratio: 12 / 5;
+  }
+
+  .stompboxes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .smallGate {

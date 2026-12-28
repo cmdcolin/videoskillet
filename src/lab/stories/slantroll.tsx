@@ -2,6 +2,7 @@ import { DEFAULT_CONTROLS } from '../../core/controls'
 import { LabSwitch, PatchBench, SyncBends } from '../../ui/LabDiagram'
 import { between, either, useJolt } from '../jolt'
 import { BROADCAST, FILMED } from '../looks'
+import { Extra } from '../more'
 import { Throws } from '../throws'
 import { XYPad } from '../XYPad'
 import { DrawingBench } from './DrawingBench'
@@ -145,24 +146,24 @@ const shaken = () => ({
 export function SlantrollPanel(props: StoryProps) {
   useJolt(props, shaken, SHAKE_FRAMES)
   return (
-    <>
+    <DrawingBench engine={props.engine} name="slantroll" start={START}>
+      <LabSwitch name="Preset" by={SET_IS} options={SETS} />
+      <PatchBench>
+        {(patch, board) => (
+          <XYPad
+            label="Oscillators"
+            x={LINE}
+            y={FIELD}
+            at={{ x: board.hDetuneHz, y: board.vFreqHz }}
+            home={{ x: START.hDetuneHz, y: START.vFreqHz }}
+            onMove={at => patch({ hDetuneHz: at.x, vFreqHz: at.y })}
+          />
+        )}
+      </PatchBench>
       <Throws engine={props.engine} throws={THROWS} label="Hold knobs" />
-      <DrawingBench engine={props.engine} name="slantroll" start={START}>
-        <LabSwitch name="Preset" by={SET_IS} options={SETS} />
-        <PatchBench>
-          {(patch, board) => (
-            <XYPad
-              label="Oscillators"
-              x={LINE}
-              y={FIELD}
-              at={{ x: board.hDetuneHz, y: board.vFreqHz }}
-              home={{ x: START.hDetuneHz, y: START.vFreqHz }}
-              onMove={at => patch({ hDetuneHz: at.x, vFreqHz: at.y })}
-            />
-          )}
-        </PatchBench>
+      <Extra>
         <SyncBends />
-      </DrawingBench>
-    </>
+      </Extra>
+    </DrawingBench>
   )
 }

@@ -447,8 +447,6 @@ export interface Stack {
   name: string
   dancer: number
   on: On
-  // The picture on its tile, in public/.
-  still: string
 }
 
 // Its trails are long and barely turn, so they stay behind the dancer.
@@ -473,7 +471,6 @@ export const STACKS: readonly Stack[] = [
     name: 'Eaten tape',
     dancer: dancerOf('flamenco'),
     on: { ghosts: OLD_GHOSTS, tape: {} },
-    still: 'lab/stacks/eaten.webp',
   },
   {
     // The dish is tuned well to one side, so the nebula comes through as static
@@ -494,7 +491,6 @@ export const STACKS: readonly Stack[] = [
         chromaGain: 3,
       },
     },
-    still: 'demos/skater-in-static.webp',
   },
 ]
 
@@ -549,14 +545,6 @@ export const boardOf = (on: On): Controls => ({
 
 export const namesOn = (on: On) =>
   CIRCUITS.filter(c => c.slug in on).map(c => c.name)
-
-export const stackHash = ({ slug }: Stack) => `#story=stack&preset=${slug}`
-
-// The preset only brings its dancer; the circuits are the draw's own.
-export const anyStackHash = () => {
-  const { slug } = STACKS[Math.floor(Math.random() * STACKS.length)]!
-  return `#${new URLSearchParams({ story: 'stack', preset: slug, on: onCodec.write(anyOn()) })}`
-}
 
 const AXES = CIRCUITS.flatMap(({ x, y }) => [x, y])
 

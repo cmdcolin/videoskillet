@@ -9,11 +9,12 @@ import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
-import { CycleButton, LoopButton } from '../LoopButton'
+import { MoveButtons } from '../LoopButton'
+import { useMore } from '../more'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { useHashState } from '../useHashState'
 import { usePress } from '../usePress'
-import { MoreButton, Pads } from '../XYPad'
+import { Pads } from '../XYPad'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { Engine } from '../../core/gpu/pipeline'
@@ -713,7 +714,7 @@ export const JoystickPanel = withDrums(function JoystickBooth(
   const { engine, drums } = props
   const [chosen, setChosen] = useHashState('patch', PATCH, 0)
   const [beat, setBeat] = useHashState('beat', BEAT, false)
-  const [more, setMore] = useHashState('more', flagCodec, false)
+  const more = useMore()
   const stick = stickFor(engine)
   const playing = PATCHES[chosen]!
 
@@ -782,7 +783,6 @@ export const JoystickPanel = withDrums(function JoystickBooth(
 
   return (
     <div className={styles.booth}>
-      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <Pads>
         {PATCHES.map((p, i) =>
           more || i === chosen || OUT_FRONT.includes(p.slug) ? (
@@ -811,15 +811,14 @@ export const JoystickPanel = withDrums(function JoystickBooth(
         >
           Throw on the beat
         </button>
-        <LoopButton loop={stick.loop} of="joystick" />
-        <CycleButton
+        <MoveButtons
           loop={stick.loop}
           of="joystick"
           from={() => ({ x: (stick.at.x + 1) / 2, y: (stick.at.y + 1) / 2 })}
           axles={axles}
         />
-        <MoreButton of="joysticks" more={more} onChange={setMore} />
       </div>
+      {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
     </div>
   )
 })

@@ -5,6 +5,7 @@ import { clamp, clamp01 } from '../../core/math'
 import { numberCodec, pointCodec } from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
+import { Extra } from '../more'
 import { Range } from '../Range'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
@@ -277,37 +278,12 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
 
   return (
     <div className={styles.booth}>
-      <div className={styles.row} role="group" aria-label="Faults in the box">
-        {BENDS.map(b => (
-          <button
-            key={b.slug}
-            type="button"
-            className={styles.loopButton}
-            aria-pressed={live(b)}
-            data-state={live(b) ? 'playing' : 'idle'}
-            onClick={() => toggle(b.slug)}
-          >
-            {b.name}
-          </button>
-        ))}
-      </div>
-      <label className={`${styles.fader} ${styles.faultFader}`}>
-        Fault
-        <Range
-          min={0}
-          max={1}
-          step={0.01}
-          value={shown}
-          aria-valuetext={faultText(shown)}
-          onTurn={turnFault}
-        />
-        <output className={styles.faultReading}>{faultText(shown)}</output>
-      </label>
       <Pads>
-        {pads.map(({ bend, home, at, setAt }) => (
+        {pads.map(({ bend, home, at, setAt }, i) => (
           <XYPad
             key={bend.slug}
             title={bend.name}
+            leads={i === 0}
             label={`${bend.name} bend`}
             x={bend.x}
             y={bend.y}
@@ -322,6 +298,34 @@ export function EnhancerPanel({ engine, onWhack }: StoryProps) {
         ))}
       </Pads>
       <Throws engine={engine} throws={[SHORT]} label="Short the jumper" />
+      <Extra>
+        <div className={styles.row} role="group" aria-label="Faults in the box">
+          {BENDS.map(b => (
+            <button
+              key={b.slug}
+              type="button"
+              className={styles.loopButton}
+              aria-pressed={live(b)}
+              data-state={live(b) ? 'playing' : 'idle'}
+              onClick={() => toggle(b.slug)}
+            >
+              {b.name}
+            </button>
+          ))}
+        </div>
+        <label className={`${styles.fader} ${styles.faultFader}`}>
+          Fault
+          <Range
+            min={0}
+            max={1}
+            step={0.01}
+            value={shown}
+            aria-valuetext={faultText(shown)}
+            onTurn={turnFault}
+          />
+          <output className={styles.faultReading}>{faultText(shown)}</output>
+        </label>
+      </Extra>
     </div>
   )
 }

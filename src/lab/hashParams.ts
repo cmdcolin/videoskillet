@@ -154,7 +154,7 @@ export const goHome = () => {
 export const bareStoryHash = (id: string) => {
   const kept = paramsOf(location.hash)
   const params = new URLSearchParams({ story: id })
-  for (const key of ['set', 'code', 'show', 'clip', 'sound']) {
+  for (const key of ['set', 'code', 'show', 'clip', 'sound', 'more']) {
     const value = kept.get(key)
     if (value !== null) params.set(key, value)
   }

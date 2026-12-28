@@ -8,6 +8,7 @@ import { ModState } from '../../core/signal/modstate'
 import { DeckBContext } from '../deckB'
 import { DrumsContext, MIC, OWN, SONG, useDrumMachine } from '../drumMachine'
 import { asEngine, fakeEngine, storyProps } from '../fakeEngine'
+import { MoreContext } from '../more'
 import { SONG_SCORE } from '../scores'
 import { AudioglitchPanel } from './audioglitch'
 import { STORIES } from './index'
@@ -203,27 +204,25 @@ describe('the rows of patches', () => {
       .getAllByRole('radio', { checked: true })
       .map(radio => radio.textContent)
 
-  test('put the whole set first and every patch under its part of the path', () => {
-    location.hash = '#story=audioglitch&more=1'
+  test('put every patch under its part of the path', () => {
+    location.hash = '#story=audioglitch'
     const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
-    expect(rows(view)[0]?.names).toEqual(['whole set'])
     expect(rows(view).map(row => row.label)).toEqual([
-      'The sound goes into',
       'Studio equipment',
       'Between the station and the TV',
       'Inside the TV',
     ])
-    expect(rows(view).flatMap(row => row.names)).toHaveLength(19)
+    expect(rows(view).flatMap(row => row.names)).toHaveLength(18)
   })
 
-  test('have one patch chosen between them', () => {
-    location.hash = '#story=audioglitch&more=1'
+  test('have one patch chosen between them, and none while it follows the song', () => {
+    location.hash = '#story=audioglitch'
     const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
     expect(checked(view)).toEqual(['power supply'])
     fireEvent.click(view.getByRole('radio', { name: 'sticky tape' }))
     expect(checked(view)).toEqual(['sticky tape'])
-    fireEvent.click(view.getByRole('radio', { name: 'whole set' }))
-    expect(checked(view)).toEqual(['whole set'])
+    fireEvent.click(view.getByRole('button', { name: 'follow the song' }))
+    expect(view.queryAllByRole('radio', { checked: true })).toEqual([])
   })
 })
 
@@ -236,7 +235,11 @@ describe('the joysticks out front', () => {
 
   test('three show, with the rest of the patches folded away', () => {
     location.hash = '#story=audioglitch'
-    const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
+    const view = render(
+      <MoreContext value={false}>
+        <AudioglitchPanel {...storyProps(fakeEngine())} />
+      </MoreContext>,
+    )
     expect(joysticks(view)).toEqual([
       ['power supply patch', 'true'],
       ['audio mixer patch', 'false'],
@@ -261,10 +264,8 @@ describe('the joysticks out front', () => {
   test('a patch picked by name adds its joystick, and only its own', () => {
     location.hash = '#story=audioglitch'
     const view = render(<AudioglitchPanel {...storyProps(fakeEngine())} />)
-    fireEvent.click(view.getByRole('button', { name: 'More patches' }))
     fireEvent.click(view.getByRole('radio', { name: 'deflection' }))
     fireEvent.click(view.getByRole('radio', { name: 'colour loop' }))
-    fireEvent.click(view.getByRole('button', { name: 'Fewer patches' }))
     expect(joysticks(view)).toEqual([
       ['power supply patch', 'false'],
       ['audio mixer patch', 'false'],
@@ -576,7 +577,6 @@ describe('wobble all the time', () => {
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
     const strays = new Set<string>()
     for (const patch of view.getAllByRole('radio')) {
-      if (patch.textContent === 'whole set') continue
       fireEvent.click(patch)
       const board = engine.getControls()
       for (const key of CONTROL_KEYS)
