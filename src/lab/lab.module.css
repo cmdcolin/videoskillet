@@ -2179,6 +2179,17 @@
   touch-action: pan-y;
 }
 
+.drawStage {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.drawStage[data-tool='move'] {
+  cursor: move;
+}
+
 .setPick {
   composes: outline from '../ui/ui.module.css';
   gap: 0.35em;

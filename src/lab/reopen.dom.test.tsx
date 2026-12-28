@@ -128,7 +128,7 @@ const CASES = [
   ['shortcircuit', ''],
   ['shortcircuit', '&wire=160,176'],
   ['camera', ''],
-  ['pinchfont', '&fill=loop'],
+  ['pinchfont', '&fill=windows'],
   ['pinmatrix', ''],
 ] as const
 
@@ -168,7 +168,6 @@ describe('the chroma key’s ghosts taking the frame store', () => {
     ['feedback', '&loop=colour'],
     ['joystick', '&patch=bars'],
     ['audioglitch', '&patch=loop'],
-    ['pinchfont', '&fill=loop'],
   ])('%s%s says so and takes the whole store back', (id, hash) => {
     const { fake, reopen } = bench(id, hash)
     const { cfbMix } = fake.getControls()

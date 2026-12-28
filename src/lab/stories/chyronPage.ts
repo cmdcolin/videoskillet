@@ -134,6 +134,22 @@ const held = (words: string, size: number): Programme => {
   return { lap: 1, at: () => page }
 }
 
+// A drawing covers the picture. Left to drift, it wanders over it on two waves whose
+// periods never line up.
+const DRAWN = { cgScale: 2.6, cgX: 0.06, cgY: 0 }
+export const DRAWN_BLOCK = {
+  across: (DRAWN.cgScale * GLYPH_W) / 2 / ACTIVE_WIDTH,
+  down: (DRAWN.cgScale * GLYPH_H) / 3 / ACTIVE_HEIGHT,
+}
+export const drawnAt = (
+  moved: { x: number; y: number },
+  seconds: number,
+): Page['where'] => ({
+  cgScale: DRAWN.cgScale,
+  cgX: DRAWN.cgX + moved.x + 0.18 * Math.sin(seconds * 1.1),
+  cgY: DRAWN.cgY + moved.y + 0.12 * Math.sin(seconds * 1.43),
+})
+
 const HOW = { roll: rolled, crawl: crawled, still: held }
 
 export const programme = (how: Scroll, words: string, size: number) =>

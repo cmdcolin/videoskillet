@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
@@ -10,10 +10,16 @@ import {
   useMediaQuery,
 } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
-import { numberCodec, pointCodec, slugCodec } from '../hashParams'
+import {
+  keepParamAs,
+  numberCodec,
+  pointCodec,
+  readParamAs,
+  slugCodec,
+} from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
-import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
+import { BROADCAST } from '../looks'
 import { CyclePresets } from '../LoopButton'
 import { useNotice } from '../notice'
 import { Range } from '../Range'
@@ -23,7 +29,17 @@ import { benchFromHash, keepBench, useHashState } from '../useHashState'
 import { usePresetCycle } from '../usePresetCycle'
 import { articleUrl, randomArticle } from '../wiki'
 import { XYPad } from '../XYPad'
-import { programme, SCROLLS, SIZE } from './chyronPage'
+import {
+  BLANK,
+  DRAWING,
+  drawingBoardFor,
+  GLASSES,
+  pageOf,
+  stroked,
+  TOOLS,
+  useDrawingBoard,
+} from './blockDrawing'
+import { drawnAt, DRAWN_BLOCK, programme, SCROLLS, SIZE } from './chyronPage'
 import { Credit } from './photoCredits'
 
 import type { ControlKey, Controls } from '../../core/controls'
@@ -32,7 +48,9 @@ import type { Codec } from '../hashParams'
 import type { Look } from '../looks'
 import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
+import type { PressAt } from '../usePress'
 import type { PadAxis, PadPoint } from '../XYPad'
+import type { Block, Drawing } from './blockDrawing'
 
 const WORDS =
   'TONIGHT AT ELEVEN. THE GIRL WHO LOOKED BACK. THEN THE WEATHER, AND A LATE FILM.'
@@ -152,6 +170,27 @@ const AT = pointCodec(
   numberCodec(LAYERS.min, LAYERS.max),
 )
 
+// Solid letters lie over the picture. Windows are holes in a black screen, and the
+// picture is what shows through them. The edge is a shadow on the picture, so a
+// window has none.
+const CUTS = ['solid', 'windows'] as const
+type Cut = (typeof CUTS)[number]
+const MOST_TRAIL = 4
+
+const cutAs = (cut: number, trail: number) => ({
+  ...(CUTS[cut] === 'windows'
+    ? { cgInvert: 1, cgEdgeX: 0, cgEdgeY: 0 }
+    : { cgInvert: 0, cgEdgeX: START.cgEdgeX, cgEdgeY: START.cgEdgeY }),
+  cgTrailS: trail,
+  cgTrailGrain: 1,
+})
+
+const SHOWS = ['words', 'drawing'] as const
+const DRIFTS = ['still', 'drift'] as const
+const MOST_UNDOS = 40
+const NOT_MOVED = { x: 0, y: 0 }
+const MOVED = pointCodec(numberCodec(-1, 1), numberCodec(-1, 1))
+
 // Each look sets only controls the drawing leaves alone, so the lines held in the
 // drawing stay held. `home` is where the pad starts.
 const PRESETS: readonly {
@@ -159,6 +198,8 @@ const PRESETS: readonly {
   name: string
   home: PadPoint
   look: Look
+  trail?: number
+  cut?: Cut
 }[] = [
   {
     slug: 'torn',
@@ -195,14 +236,20 @@ const PRESETS: readonly {
     },
   },
   {
-    // The letters are filled from the mixer's loop.
-    slug: 'loop',
-    name: 'colour loop',
-    home: { x: HOLDS, y: 0 },
-    look: {
-      ...COLOUR_IN_THE_DARK,
-      patch: { ...CAMERA, ...COLOUR_IN_THE_DARK.patch, cgFillFrom: 1 },
-    },
+    // White, because what an older letter leaves is a big part of the picture.
+    slug: 'trails',
+    name: 'trails',
+    home: { x: 82, y: 0 },
+    look: { patch: { ...TORN, cgSat: 0, cgFill: 105 } },
+    trail: 1.2,
+  },
+  {
+    slug: 'windows',
+    name: 'windows',
+    home: { x: 78, y: 0 },
+    look: { patch: TORN },
+    trail: 2.5,
+    cut: 'windows',
   },
   {
     slug: 'own',
@@ -301,6 +348,8 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   const [at, setAt] = useHashState('pad', AT, home, () =>
     onPad(engine.getControls()),
   )
+  const [cut, setCut] = useHashState('cut', slugCodec(CUTS), 0)
+  const [trail, setTrail] = useHashState('trail', numberCodec(0, MOST_TRAIL), 0)
   const reopened = useReopened()
   const [from] = useState(() =>
     reopened ? engine.getControls() : benchFromHash(START),
@@ -312,10 +361,41 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
     if (lost) board.current = { ...board.current, ...STORE_AT_REST }
     setChosen(index)
     setAt(PRESETS[index]!.home)
+    setCut(CUTS.indexOf(PRESETS[index]!.cut ?? 'solid'))
+    setTrail(PRESETS[index]!.trail ?? 0)
     setLost(false)
     setTake(n => n + 1)
   }
   const cycle = usePresetCycle(() => pick((chosen + 1) % PRESETS.length))
+
+  const [show, setShow] = useHashState('show-on', slugCodec(SHOWS), 0)
+  const drawn = SHOWS[show] === 'drawing'
+  const [drawing, setDrawing] = useHashState('drawing', DRAWING, GLASSES)
+  const [drift, setDrift] = useHashState('drift', slugCodec(DRIFTS), 0)
+  const [past, setPast] = useState<readonly Drawing[]>([])
+  const pad = drawingBoardFor(engine)
+  const { tool } = useDrawingBoard(pad)
+  useEffect(() => {
+    pad.set({ on: drawn })
+    return () => pad.set({ on: false })
+  }, [pad, drawn])
+  // Where a hand has moved it to goes in the address with the rest.
+  useEffect(() => {
+    pad.set({ at: readParamAs('moved', MOVED, NOT_MOVED) })
+    return pad.subscribe(() =>
+      keepParamAs('moved', MOVED, NOT_MOVED, pad.get().at),
+    )
+  }, [pad])
+  const keep = () => setPast(all => [...all, drawing].slice(-MOST_UNDOS))
+  const onStroke = useEffectEvent((start: Block, to: Block, first: boolean) => {
+    if (tool === 'move') return
+    if (first) keep()
+    setDrawing(now => stroked(now, start, to, tool))
+  })
+  useEffect(
+    () => pad.onStroke((start, to, first) => onStroke(start, to, first)),
+    [pad],
+  )
 
   // Where the words stand, which moves with every frame while they scroll.
   const where = useRef<Partial<Controls>>({})
@@ -325,6 +405,7 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
     gone.current = 0
   }, [words, scroll])
   useEffect(() => {
+    if (drawn) return undefined
     const { lap, at: pageAt } = programme(SCROLLS[scroll]!, words, size)
     let last: number | null = null
     let written: string | null = null
@@ -344,7 +425,29 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
     return SCROLLS[scroll] === 'still'
       ? undefined
       : engine.audioState.onFrame(draw)
-  }, [engine, scroll, words, size])
+  }, [engine, scroll, words, size, drawn])
+
+  useEffect(() => {
+    if (drawn) engine.setPage(pageOf(drawing))
+  }, [engine, drawn, drawing])
+  const drifted = useRef(0)
+  useEffect(() => {
+    if (!drawn) return undefined
+    let last: number | null = null
+    const draw = () => {
+      const now = performance.now()
+      const { at: moved, held } = pad.get()
+      if (last !== null && DRIFTS[drift] === 'drift' && !held)
+        drifted.current += Math.min(now - last, 100) / 1000
+      last = now
+      const page = drawnAt(moved, drifted.current)
+      where.current = page
+      pad.place(page)
+      engine.applyControls(page)
+    }
+    draw()
+    return engine.audioState.onFrame(draw)
+  }, [engine, drawn, drift, pad])
   useEffect(() => () => engine.setCaption(''), [engine])
 
   const ask = async () => {
@@ -364,6 +467,7 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
       ...board.current,
       ...look.patch,
       ...steered(at),
+      ...cutAs(cut, trail),
       ...where.current,
     })
     engine.setModSlots([...(look.mod ?? [])])
@@ -371,8 +475,8 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   }, [look, take])
 
   useEffect(() => {
-    engine.applyControls(steered(at))
-  }, [engine, at])
+    engine.applyControls({ ...steered(at), ...cutAs(cut, trail) })
+  }, [engine, at, cut, trail])
 
   return (
     <div className={styles.drawing}>
@@ -390,52 +494,128 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
       </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <div className={styles.row}>
-        <label className={styles.caption}>
-          Caption
-          <input
-            type="text"
-            value={words}
-            maxLength={MAX_WORDS}
-            spellCheck={false}
-            onChange={e => {
-              setWords(e.currentTarget.value)
-              setArticle('')
-            }}
-          />
-        </label>
-        <Button type="button" disabled={asking} onClick={() => void ask()}>
-          {asking ? 'Asking Wikipedia…' : 'Random Wikipedia'}
-        </Button>
-      </div>
-      {article === '' ? null : (
-        <Credit>
-          Words: <a href={articleUrl(article)}>{article}</a> on Wikipedia,{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0">
-            CC BY-SA 4.0
-          </a>
-        </Credit>
-      )}
-      <label className={styles.fader}>
-        Text size
-        <Range
-          min={SIZE.min}
-          max={SIZE.max}
-          step={SIZE.step}
-          value={size}
-          onTurn={setSize}
-        />
-      </label>
-      <div className={styles.row}>
         <span className={styles.lineLabel} aria-hidden="true">
-          Scroll
+          Show
         </span>
         <ToggleButtonGroup
-          label="Scroll"
-          options={[...SCROLLS]}
-          value={scroll}
-          onChange={setScroll}
+          label="Show"
+          options={[...SHOWS]}
+          value={show}
+          onChange={setShow}
+        />
+        <span className={styles.lineLabel} aria-hidden="true">
+          as
+        </span>
+        <ToggleButtonGroup
+          label="Cut as"
+          options={[...CUTS]}
+          value={cut}
+          onChange={setCut}
         />
       </div>
+      {drawn ? (
+        <>
+          <div className={styles.row}>
+            <ToggleButtonGroup
+              label="Draw with"
+              options={[...TOOLS]}
+              value={TOOLS.indexOf(tool)}
+              onChange={i => pad.set({ tool: TOOLS[i]! })}
+            />
+            <Button
+              type="button"
+              disabled={past.length === 0}
+              onClick={() => {
+                setDrawing(past.at(-1)!)
+                setPast(past.slice(0, -1))
+              }}
+            >
+              Undo
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                keep()
+                setDrawing(BLANK)
+              }}
+            >
+              Clear
+            </Button>
+          </div>
+          <p className={styles.stickHint}>Draw on the picture.</p>
+          <div className={styles.row}>
+            <span className={styles.lineLabel} aria-hidden="true">
+              Drawing
+            </span>
+            <ToggleButtonGroup
+              label="Drawing"
+              options={[...DRIFTS]}
+              value={drift}
+              onChange={setDrift}
+            />
+          </div>
+        </>
+      ) : (
+        <>
+          <div className={styles.row}>
+            <label className={styles.caption}>
+              Caption
+              <input
+                type="text"
+                value={words}
+                maxLength={MAX_WORDS}
+                spellCheck={false}
+                onChange={e => {
+                  setWords(e.currentTarget.value)
+                  setArticle('')
+                }}
+              />
+            </label>
+            <Button type="button" disabled={asking} onClick={() => void ask()}>
+              {asking ? 'Asking Wikipedia…' : 'Random Wikipedia'}
+            </Button>
+          </div>
+          {article === '' ? null : (
+            <Credit>
+              Words: <a href={articleUrl(article)}>{article}</a> on Wikipedia,{' '}
+              <a href="https://creativecommons.org/licenses/by-sa/4.0">
+                CC BY-SA 4.0
+              </a>
+            </Credit>
+          )}
+          <label className={styles.fader}>
+            Text size
+            <Range
+              min={SIZE.min}
+              max={SIZE.max}
+              step={SIZE.step}
+              value={size}
+              onTurn={setSize}
+            />
+          </label>
+          <div className={styles.row}>
+            <span className={styles.lineLabel} aria-hidden="true">
+              Scroll
+            </span>
+            <ToggleButtonGroup
+              label="Scroll"
+              options={[...SCROLLS]}
+              value={scroll}
+              onChange={setScroll}
+            />
+          </div>
+        </>
+      )}
+      <label className={styles.fader}>
+        Trail
+        <Range
+          min={0}
+          max={MOST_TRAIL}
+          step={0.05}
+          value={trail}
+          onTurn={setTrail}
+        />
+      </label>
       <XYPad
         label="Texture"
         x={TEAR}
@@ -457,6 +637,7 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
             ...controls,
             ...look.patch,
             ...steered(at),
+            ...cutAs(cut, trail),
             ...where.current,
           })
           keepBench(START, controls)
@@ -466,5 +647,65 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
       </LabDrawing>
       <Throws engine={engine} throws={THROWS} />
     </div>
+  )
+}
+
+// The picture takes the pen while a drawing is up. A finger draws at once, so the
+// page scrolls from everywhere else.
+export function PinchfontStage({ engine }: StoryProps) {
+  const pad = drawingBoardFor(engine)
+  const { on, tool } = useDrawingBoard(pad)
+  const last = useRef<{ block: Block; x: number; y: number } | null>(null)
+  if (!on) return null
+  const placed = (
+    hand: Pick<PressAt, 'clientX' | 'clientY'>,
+    el: HTMLDivElement,
+  ) => {
+    const r = el.getBoundingClientRect()
+    const x = (hand.clientX - r.left) / r.width
+    const y = (hand.clientY - r.top) / r.height
+    const corner = pad.corner()
+    return {
+      x,
+      y,
+      block: {
+        x: Math.floor((x - corner.cgX) / DRAWN_BLOCK.across),
+        y: Math.floor((y - corner.cgY) / DRAWN_BLOCK.down),
+      },
+    }
+  }
+  const go = (
+    hand: Pick<PressAt, 'clientX' | 'clientY'>,
+    el: HTMLDivElement,
+    first: boolean,
+  ) => {
+    const to = placed(hand, el)
+    const from = first ? to : (last.current ?? to)
+    last.current = to
+    if (tool === 'move') {
+      const { at } = pad.get()
+      pad.set({
+        at: { x: at.x + to.x - from.x, y: at.y + to.y - from.y },
+      })
+    } else pad.stroke(from.block, to.block, first)
+  }
+  return (
+    <div
+      className={styles.drawStage}
+      data-tool={tool}
+      role="application"
+      aria-label="Draw on the picture"
+      onPointerDown={e => {
+        if (e.button !== 0) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        pad.set({ held: true })
+        go(e, e.currentTarget, true)
+      }}
+      onPointerMove={e => {
+        if (pad.get().held) go(e, e.currentTarget, false)
+      }}
+      onPointerUp={() => pad.set({ held: false })}
+      onPointerCancel={() => pad.set({ held: false })}
+    />
   )
 }

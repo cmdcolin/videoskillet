@@ -14,7 +14,7 @@ import { LoosecablePanel } from './loosecable'
 import { MagnetPanel, MagnetStage } from './magnet'
 import { NoinputPanel } from './noinput'
 import { PedalsPanel } from './pedals'
-import { PinchfontPanel } from './pinchfont'
+import { PinchfontPanel, PinchfontStage } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
 import { ScramblerPanel } from './scrambler'
@@ -387,6 +387,7 @@ export const STORIES: readonly Story[] = [
     name: 'Character generator faults',
     group: 'Tapes and mixers',
     Panel: PinchfontPanel,
+    Stage: PinchfontStage,
   },
   {
     id: 'loosecable',

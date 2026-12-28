@@ -98,6 +98,7 @@ export const fakeEngine = (audioState = fakeAudio()) => {
       caption = text
     },
     getCaption: () => caption,
+    setPage: vi.fn<(text: string) => void>(),
     sendCaption: () => {},
     setTvDisplay: (next: { corner: string; line: string }) => {
       display = next

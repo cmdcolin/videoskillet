@@ -4,6 +4,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
@@ -18,7 +19,7 @@ import { ACTIVE_WIDTH } from '../../core/signal/constants'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams, readParam } from '../hashParams'
 import { pageRows } from './chyronPage'
-import { PinchfontPanel } from './pinchfont'
+import { PinchfontPanel, PinchfontStage } from './pinchfont'
 
 const SCALE = 6
 const SHOWN_COLS = Math.ceil(ACTIVE_WIDTH / (GLYPH_W * SCALE))
@@ -67,27 +68,35 @@ afterEach(() => {
 describe('the character generator panel', () => {
   const open = () => {
     const engine = fakeEngine()
-    render(<PinchfontPanel {...storyProps(engine)} />)
+    const props = storyProps(engine)
+    render(
+      <>
+        <PinchfontStage {...props} />
+        <PinchfontPanel {...props} />
+      </>,
+    )
     return engine
   }
+  const choice = (group: string, name: string) =>
+    within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', {
+      name,
+    })
 
-  test('fills the letters from the loop bus and keeps a held page line', () => {
+  test('cuts windows, and keeps a held page line through a change of preset', () => {
     history.replaceState(null, '', '#story=pinchfont&bench=cgPageAddr:2')
     const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
-    expect(engine.getControls().cgFillFrom).toBe(1)
-    expect(engine.getControls().cfbMix).toBeGreaterThan(0)
-    expect(engine.getControls().cgPageAddr).toBe(2)
-    expect(engine.getModSlots()).toHaveLength(1)
-  })
-
-  test('takes the loop out again on the clean preset', () => {
-    const engine = open()
-    fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
-    fireEvent.click(screen.getByRole('radio', { name: 'clean' }))
-    expect(engine.getControls().cgFillFrom).toBe(0)
-    expect(engine.getControls().cfbMix).toBe(0)
-    expect(engine.getModSlots()).toHaveLength(0)
+    expect(engine.getControls()).toMatchObject({ cgInvert: 0, cgTrailS: 0 })
+    fireEvent.click(choice('Preset', 'windows'))
+    expect(engine.getControls()).toMatchObject({
+      cgInvert: 1,
+      cgEdgeX: 0,
+      cgTrailS: 2.5,
+      cgPageAddr: 2,
+    })
+    fireEvent.click(choice('Preset', 'torn letters'))
+    expect(engine.getControls()).toMatchObject({ cgInvert: 0, cgTrailS: 0 })
+    fireEvent.click(choice('Cut as', 'windows'))
+    expect(engine.getControls().cgInvert).toBe(1)
   })
 
   test('opens on a set that holds its lines still, with the words whole', () => {
@@ -166,5 +175,85 @@ describe('the character generator panel', () => {
     expect(engine.getCaption()).toContain('MY OWN')
     flushParams()
     expect(readParam('article')).toBeNull()
+  })
+
+  describe('while a drawing is up', () => {
+    const drawing = () => {
+      HTMLElement.prototype.setPointerCapture = () => {}
+      const engine = open()
+      fireEvent.click(choice('Show', 'drawing'))
+      const picture = screen.getByRole('application', {
+        name: 'Draw on the picture',
+      })
+      picture.getBoundingClientRect = () => new DOMRect(0, 0, 754, 480)
+      const page = () => engine.setPage.mock.lastCall![0]
+      const drag = (...points: (readonly [number, number])[]) => {
+        const at = ([x, y]: readonly [number, number]) => ({
+          clientX: x * 754,
+          clientY: y * 480,
+          button: 0,
+          pointerId: 1,
+        })
+        fireEvent.pointerDown(picture, at(points[0]!))
+        for (const point of points.slice(1))
+          fireEvent.pointerMove(picture, at(point))
+        fireEvent.pointerUp(picture)
+      }
+      return { engine, page, drag }
+    }
+
+    test('it opens with something drawn, and the picture takes the pen', () => {
+      const { page, drag } = drawing()
+      expect(page().trim()).not.toBe('')
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+      expect(page().trim()).toBe('')
+      drag([0.1, 0.5], [0.8, 0.5])
+      const rows = page().split('\n')
+      const drawn = rows.filter(row => row.trim() !== '')
+      expect(drawn).toHaveLength(1)
+      // One stroke without a gap, though the hand was seen at its two ends.
+      expect(drawn[0]!.trim()).not.toContain(' ')
+      expect(Array.from(drawn[0]!.trim()).length).toBeGreaterThan(22)
+      fireEvent.click(choice('Draw with', 'eraser'))
+      drag([0.1, 0.5], [0.8, 0.5])
+      expect(page().trim()).toBe('')
+    })
+
+    test('Undo goes back a stroke at a time', () => {
+      const { page, drag } = drawing()
+      const before = page()
+      drag([0.1, 0.1], [0.2, 0.1])
+      const once = page()
+      drag([0.1, 0.9], [0.2, 0.9])
+      const undo = screen.getByRole('button', { name: 'Undo' })
+      fireEvent.click(undo)
+      expect(page()).toBe(once)
+      fireEvent.click(undo)
+      expect(page()).toBe(before)
+      expect(undo).toHaveProperty('disabled', true)
+    })
+
+    test('the move tool carries it, and a link keeps the drawing and its place', async () => {
+      const { engine, drag, page } = drawing()
+      const { cgX } = engine.getControls()
+      fireEvent.click(choice('Draw with', 'move'))
+      const before = page()
+      drag([0.5, 0.5], [0.7, 0.5])
+      await waitFor(() =>
+        expect(engine.getControls().cgX).toBeCloseTo(cgX + 0.2),
+      )
+      expect(page()).toBe(before)
+      flushParams()
+      expect(readParam('moved')).toBe('0.2,0')
+      expect(readParam('show-on')).toBe('drawing')
+    })
+
+    test('going back to words takes the picture and the page back', () => {
+      const { engine } = drawing()
+      fireEvent.click(choice('Show', 'words'))
+      expect(screen.queryByRole('application', { name: /Draw/ })).toBeNull()
+      expect(engine.getCaption()).toContain('TONIGHT')
+      expect(engine.getControls().cgScale).toBe(6)
+    })
   })
 })
