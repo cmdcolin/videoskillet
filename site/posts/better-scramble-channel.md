@@ -14,192 +14,109 @@ look: '#preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8&i
 ---
 
 We simulated the scrambled premium channels of the 1980s, as a TV showed them
-with no decoder box. The
-[scrambled channel](/app/#preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-preset simulates what
-[Jerrold](https://en.wikipedia.org/wiki/Jerrold_Electronics) and
-[General Instrument](https://en.wikipedia.org/wiki/General_Instrument) boxes did
-to cable channels: they weakened the sync pulses that tell the TV where each
-line starts, so the picture tears and the colour floods.
-[VideoCipher II](/app/#preset=videoCipher&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-and
-[Oak Sigma](/app/#preset=oakSigma&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-took the sync out entirely and put encrypted sound in its place, so you get a
-speckled ribbon down the screen and the picture as a negative.
+with no decoder box.
 
 ## Background
 
-Before streaming, a subscription channel sent its signal through the air or a
-cable to everyone, paying or not. The channels kept non-subscribers out by
-[scrambling](https://en.wikipedia.org/wiki/Television_encryption) the signal on
-purpose. Your TV could still receive the channel, but the picture rolled, tore
-and flashed, and you couldn't watch it. When you subscribed, you rented a
-decoder box that put the signal back together.
+<div class="postPair">
+<figure>
+<img loading="lazy" src="/blog/oak-ontv-decoder.webp" alt="An ON TV decoder box: a black front panel in a woodgrain frame, with the striped blue ON logo and &quot;Subscription TV&quot; on the left, an OFF/ON knob on the right, and &quot;Tune TV to ch 3 for ON&quot; below it." style="aspect-ratio: 1280 / 563">
+<figcaption>A decoder box for ON TV, a US pay channel</figcaption>
+</figure>
+<div>
 
-[Oak Industries](https://en.wikipedia.org/wiki/Oak_Industries) made the
-scrambling boxes behind
-[ON TV](<https://en.wikipedia.org/wiki/ON_TV_(TV_network)#/media/File:ONTV_Box_-_front.jpg>),
-a US pay-TV channel that broadcast over the air. Oak's later Sigma system moved
-the same idea onto cable, and
-[VideoCipher II](https://en.wikipedia.org/wiki/Videocipher) did it for
-satellite, where people with backyard dishes could pick up channels the
-broadcasters sold only to paying subscribers.
+Pay channels sent the same signal to everyone and
+[scrambled](https://en.wikipedia.org/wiki/Television_encryption) it on purpose.
+Subscribers rented a box that put it back together. Everyone else saw a picture
+that rolled, tore and flashed.
 
-![An ON TV decoder box: a black front panel in a woodgrain frame, with the striped blue ON logo and "Subscription TV" on the left, an OFF/ON knob on the right, and "Tune TV to ch 3 for ON" below it.](/blog/oak-ontv-decoder.webp)
-
-Each system used its own simple trick, so each scrambled picture failed in its
-own way, with lost sync, flipped brightness or a data ribbon where the sync
-belongs. Hobbyists who wanted to watch without paying built their own decoders,
-which is part of why the makers kept adding to their systems.
+</div>
+</div>
 
 ## Jerrold and General Instrument
 
-![A 1980 swimwear model in a zebra-print swimsuit and a white cape, arms spread against wood panelling, clean apart from noise and a soft cast.](/blog/scramble-before.webp)
+[Jerrold](https://en.wikipedia.org/wiki/Jerrold_Electronics) and
+[General Instrument](https://en.wikipedia.org/wiki/General_Instrument) cable
+systems weakened the sync pulses, which tell the TV where each line starts.
 
-In our first version of the scrambled channel preset, the TV still found the
-sync pulses, so the picture only washed out.
+<div class="postPair">
+<figure>
+<img loading="lazy" src="/blog/scramble-before.webp" alt="A 1980 swimwear model in a zebra-print swimsuit and a white cape, arms spread against wood panelling, clean apart from noise and a soft cast.">
+<figcaption>Our first version: the TV still finds the sync</figcaption>
+</figure>
+<figure>
+<img loading="lazy" src="/blog/scramble-colour-loops.webp" alt="The same model with the cape torn into wavy slabs, the cape pink, the wall behind her bright green and a band of red across her legs.">
+<figcaption>Rebuilt: the TV loses the sync</figcaption>
+</figure>
+</div>
 
-![The same model with the cape torn into wavy slabs, the cape pink, the wall behind her bright green and a band of red across her legs.](/blog/scramble-colour-loops.webp)
-
-After we rebuilt it, the picture tears and the colour comes in bands.
-
-### How the TV loses its place
-
-A scrambler works on the sync pulses, the short dips at the start of every line
-that tell the TV where the line begins. A premium channel scrambled the program
-after the studio had mixed it, because the studio's switcher needs clean sync on
-every input to cut between them. We did the same, so you'll find the scrambler
-as **sync suppression** and **system** in the **Cable / Wiring** group of
-**Channel**.
-
-Nothing in the TV knows the channel is scrambled. The tearing and the flooded
-colour come from the TV hunting for pulses it can't find, and we set its **sync
-slicer**, **horizontal hold** and **vertical hold** to decide how it hunts.
-
-To scramble a single input before the mix, use **A sync suppression** in Source
-A.
-
-### Why the colour looks right
-
-In our first tries we added faults straight to the colour, and they looked fake.
-The real cable scramblers left the colour alone and only weakened the sync, so
-we did the same, and the colour went wrong by itself. Without sync, the TV looks
-for its colour reference, the
-[burst](https://en.wikipedia.org/wiki/Color_burst), in the wrong part of each
-line. Its colour gain circuit, the ACC (automatic colour control), averages the
-burst over 30 lines, and its hue circuit, the colour
-[PLL](https://en.wikipedia.org/wiki/Phase-locked_loop), averages it over 40, so
-one bad reading shifts the colour of a whole band. We let the TV's
-[colour crystal](https://en.wikipedia.org/wiki/Crystal_oscillator) (the quartz
-that keeps its colour timing) drift slowly, and that slides the bands down the
-screen.
-
-### The gap between lines
-
-We simulated the gate that General Instrument and Jerrold built into cable
-[head-ends](https://en.wikipedia.org/wiki/Cable_television_headend), the
-equipment that sends the channels down the cable. It turned the broadcast signal
-down 6 dB (to half its strength) in the gap between lines. That gap shows up as
-a grey bar, and the TV turns up the colour to make up for the weak burst until
-it floods. The scrambled channel link and the pictures above use the settings
-from before we added the gate, and you can open
-[the preset with the gate](/app/#preset=scrambledChannel&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg).
+Without sync, the TV starts each line in the wrong place, so the picture tears.
+It also looks for its colour reference, the
+[burst](https://en.wikipedia.org/wiki/Color_burst), in the wrong part of the
+line. It averages the burst over 30 to 40 lines, so one bad reading recolours a
+whole band.
 
 <figure style="margin: 1.5rem 0;">
 <img style="margin: 0; width: 100%; aspect-ratio: 1480 / 1012; background: white;" loading="lazy" src="/blog/radio-electronics-1987-tri-mode-fig1.webp" alt="A waveform diagram that draws one stretch of signal three times, labelled clear, 6dB and 10dB. We drew each row's black level as a dashed blue line and pointed a blue arrow at its sync pulse. In the clear row the arrow is labelled sync below black and the pulse dips under the line. In the 6dB row it is labelled sync at black and the pulse rests on the line. In the 10dB row it is labelled sync above black and the whole gap floats over the line.">
-<figcaption>Fig. 1 from Radio-Electronics, February 1987, page 44, drawing one channel at its clear, 6 dB and 10 dB scrambling levels. We added the blue marks. A TV finds each line by the sync pulse that dips below black, and at 6 dB and 10 dB the scrambler lifts the pulse to black or above it, where the TV can't find it.</figcaption>
+<figcaption>A TV finds each line by the pulse that dips below black. At 6 dB and 10 dB the scrambler lifts the pulse to black or above it. Radio-Electronics, February 1987, page 44, with our marks in blue.</figcaption>
 </figure>
 
-### A turbo version
+We made two harsher versions:
 
-Real scrambled channels slide the picture sideways harder than our preset does,
-so we also built
-[turbo sync loss](/app/#preset=turboSyncLoss&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-to match them. We made the TV's line oscillator, the clock that starts each
-line, drift a few tens of hertz either side of the line rate (15,734 lines a
-second). We loosened the horizontal hold, the knob that stops the picture
-sliding sideways, and slowed the vertical oscillator, which starts each frame,
-to 58 Hz, so the picture wraps around the edge.
-
-### The box on a weak signal
-
-Subscribers rented a descrambler box to watch these channels, and we made it
-miss its timing pulses on a weak signal, so some lines reach the TV still
-scrambled. Try
-[Foghorn](/app/#set=scramble:1,scrambleMode:3,decoderDb:10,rfSnow:0.14,hHold:0.08,syncSlicer:2,agc:1,chromaGain:1.5,crtSat:1.4,noiseIre:2,hDetuneHz:4,hvSagUs:14,hvRing:0.2,afpcLagLines:40,humMod:0.3,scDetuneKHz:0.06,burstLock:0.3,accLagLines:30,matrixClip:1,ghostGain:0.1,ghostDelayUs:1.2&mod=rfSnow:lorenz:0.15:0.12,hDetuneHz:lorenz:0.25:0.0015,hvSagUs:lorenz:0.15:0.05&iurl=https://upload.wikimedia.org/wikipedia/commons/4/40/Pink_sunglasses_on_swimsuit_model_%286080359110%29.jpg).
-
-The box took its timing from pulses that the cable company sent on the
-[sound carrier](https://en.wikipedia.org/wiki/NTSC), the separate radio signal
-for the channel's audio. The sound carrier is much weaker than the picture, so
-at the far end of a long cable run, or on a line split between several TVs, the
-box misses some pulses while the picture is still watchable. On each line whose
-pulse it misses, the box leaves the gap between lines turned down. Where the
-picture tears, the gap comes on screen as a black band, and each missed line
-crosses that band in light grey and roughens the torn edge. **weak signal
-(snow)** sets how weak the signal is.
-
-For Foghorn we made the snow come and go at irregular intervals and left the
-colour unlocked, so the hues sweep through the rainbow. Radio-Electronics
-explained the trick to readers building their own decoders: "the sync signal is
-amplitude modulated onto the sound carrier"
-([February 1987, page 44](https://www.worldradiohistory.com/Archive-Radio-Electronics/80s/1987/Radio-Electronics-1987-02.pdf)),
-and three years earlier described the same "streaking horizontal lines" from a
-home-built box that triggered at the wrong moments
-([February 1984, page 49](https://www.worldradiohistory.com/Archive-Radio-Electronics/80s/1984/Radio_Electronics_February_1984.CV01.pdf)).
+- [Turbo sync loss](/app/#preset=turboSyncLoss&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
+  slides the picture sideways until it wraps around the edge.
+- [Foghorn](/app/#set=scramble:1,scrambleMode:3,decoderDb:10,rfSnow:0.14,hHold:0.08,syncSlicer:2,agc:1,chromaGain:1.5,crtSat:1.4,noiseIre:2,hDetuneHz:4,hvSagUs:14,hvRing:0.2,afpcLagLines:40,humMod:0.3,scDetuneKHz:0.06,burstLock:0.3,accLagLines:30,matrixClip:1,ghostGain:0.1,ghostDelayUs:1.2&mod=rfSnow:lorenz:0.15:0.12,hDetuneHz:lorenz:0.25:0.0015,hvSagUs:lorenz:0.15:0.05&iurl=https://upload.wikimedia.org/wikipedia/commons/4/40/Pink_sunglasses_on_swimsuit_model_%286080359110%29.jpg)
+  simulates a decoder box on a weak signal. The box misses some of its timing
+  pulses, so some lines reach the TV still scrambled.
 
 ## VideoCipher II
 
-We simulated VideoCipher II, which hides the sound inside the picture. It puts
-sound and addressing data (which told each box whether you had paid) at the
-start of every line, where the sync pulse belongs, and sits the colour burst on
-a mid-grey step after it. It also inverts the video at 1.4 times the gain, so
-the brightest parts of the scene sink below black, and a TV mistakes them for
-sync pulses and tears the picture there. Open
-[VideoCipher II](/app/#preset=videoCipher&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-to watch it tear the catalogue cover live.
+[VideoCipher II](https://en.wikipedia.org/wiki/Videocipher) scrambled satellite
+channels. It replaced the sync with sound data, which shows up as a speckled
+ribbon, and it inverted the picture. The brightest parts then sink below black,
+where the TV mistakes them for sync and tears the picture.
 
-<div class="video-frame" style="--video-aspect: 754 / 480">
+<div class="postPair">
+<figure>
+<div class="video-frame" style="--video-aspect: 4 / 3">
 <video
+  style="object-fit: fill"
   aria-label="Five seconds of the 1984 catalogue cover through VideoCipher II. The picture is torn into wavy horizontal slabs of red, violet, green and yellow that shift and recolour, and a ribbon of black-and-white speckle winds down the middle of the frame."
   autoplay muted loop playsinline
   poster="/blog/scramble-videocipher-poster.webp"
   src="https://myloveydove.com/videoskillet/blog/scramble-videocipher.mp4"></video>
 </div>
-
-You can also flip it back to a positive. We turned **hard polarity (flips
-sync)** in **Cable / Wiring** up to 1, so the TV locks to the scrambler's
-speckled ribbon and keeps it at the left edge. We also turned **horizontal
-hold** down to 0.03, so the picture bends only a little. Open
-[the flipped version](/app/#preset=videoCipher&set=polarityFlip:1,humMod:0.3,hHold:0.03&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg)
-to try it.
-
-<div class="video-frame" style="--video-aspect: 754 / 480">
+<figcaption><a href="/app/#preset=videoCipher&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg">VideoCipher II</a></figcaption>
+</figure>
+<figure>
+<div class="video-frame" style="--video-aspect: 4 / 3">
 <video
+  style="object-fit: fill"
   aria-label="Five seconds of the 1984 catalogue cover through VideoCipher II with the polarity flipped. The picture is a positive that sways gently, the small swimsuit photos are easy to make out, the colours drift through the rainbow, and the scrambler's speckled ribbon stays at the left edge."
   autoplay muted loop playsinline
   poster="/blog/scramble-videocipher-steady-poster.webp"
   src="https://myloveydove.com/videoskillet/blog/scramble-videocipher-steady.mp4"></video>
 </div>
+<figcaption><a href="/app/#preset=videoCipher&set=polarityFlip:1,humMod:0.3,hHold:0.03&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg">Flipped back to a positive</a>, so the TV locks to the ribbon</figcaption>
+</figure>
+</div>
 
 ## Oak Sigma
 
-Without a decoder, Oak Sigma runs a speckled ribbon down the side of the screen
-and turns the picture negative without warning. We replaced each line's sync
-pulse with three bytes of data at 250 nanoseconds a bit: a clock byte and two
-bytes of encrypted sound. We made the level of that data wobble at about 15 Hz.
-The real system flipped the picture to negative at scene changes, at most once
-every 3 seconds. We flip ours at random intervals of 3 to 25 seconds, so you
-never know when the negative is coming.
+[Oak](https://en.wikipedia.org/wiki/Oak_Industries)'s Sigma cable system also
+put encrypted sound where the sync belongs, and it flipped the picture to a
+negative at scene changes. We flip ours at random, every 3 to 25 seconds.
 
-![The 1984 catalogue cover as a negative. The model is green at the head, violet across the arms, blue at the waist and magenta at the knees, and a ribbon of black-and-white speckle with wavy edges runs down the right of the frame.](/blog/scramble-oak-sigma.webp)
+<figure>
+<img loading="lazy" src="/blog/scramble-oak-sigma.webp" alt="The 1984 catalogue cover as a negative. The model is green at the head, violet across the arms, blue at the waist and magenta at the knees, and a ribbon of black-and-white speckle with wavy edges runs down the right of the frame.">
+<figcaption><a href="/app/#preset=oakSigma&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg">Oak Sigma</a></figcaption>
+</figure>
 
-## Where the numbers come from
-
-We took Sigma's timing from Oak's US patents
+_Sigma's timing comes from US patents
 [4,336,553](https://patents.google.com/patent/US4336553A) and
 [4,340,906](https://patents.google.com/patent/US4340906A), and VideoCipher II's
-from Communications Technology (June 1986, page 70). We chose the data levels
-and the inversion level ourselves.
+from Communications Technology, June 1986, page 70. We chose the data and
+inversion levels ourselves._
 
 _Photos from Wikimedia Commons under CC BY-SA 3.0, and the stills here are under
 the same licence: LIZ fashion's

@@ -10,14 +10,14 @@ history sections, no lists of every control. Lead with one hero at full width
 and cut the rest. Of four small clips in a grid, Colin said "we need like one
 good hero, not a million little ones".
 
-The scrambler post is the exception, and it stays long. It merges two posts. An
-agent cut those to a few lines and a pair of small clips, and Colin said the
-result "looks boring" and asked for the decoder box photo back. Keep its history
-and full-width pictures, and lead it on the 1984 catalogue cover. Colin later
-cut four pictures from it, because a clip where only the colour cycles looks
-static and a picture has to be interesting by itself. Give a preset like that a
-link in the text. A post Colin has already published keeps its pictures and
-length unless he asks for a cut.
+The scrambler post covers three systems, so it keeps a section and a picture for
+each, the decoder box photo, and the 1984 catalogue cover as its hero. Colin
+asked for its text to be trimmed because "no one will read it", with left and
+right splits for some pictures (`postPair`). An earlier cut to a few lines and
+two small clips "looks boring", so keep the pictures when you trim. A clip where
+only the colour cycles looks static: give a preset like that a link in the text.
+A post Colin has already published keeps its pictures and length unless he asks
+for a cut.
 
 This overrides the neutral register in `docs/WRITING.md`, which is for docs and
 comments. Posts are not reference pages.
