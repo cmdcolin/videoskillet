@@ -33,6 +33,17 @@ if (
 )
   Element.prototype.scrollIntoView = () => {}
 
+// jsdom plays no animations and has no `animate`, which the lab's static calls.
+if (
+  typeof Element !== 'undefined' &&
+  typeof Element.prototype.animate !== 'function'
+)
+  Object.defineProperty(Element.prototype, 'animate', {
+    configurable: true,
+    writable: true,
+    value: () => ({ cancel: () => {} }),
+  })
+
 // A test file's page goes away at the end, and says so as a browser's does, so
 // a write still waiting on a timer lands before its page is gone.
 afterAll(() => {
