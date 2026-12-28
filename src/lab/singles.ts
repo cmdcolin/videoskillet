@@ -89,6 +89,12 @@ export const SINGLES: readonly Single[] = [
     open: 'tear=grain',
   },
   {
+    id: 'pulledtape',
+    name: 'Pulled tape',
+    line: 'Pull a tape past its heads until a face slips apart.',
+    open: '',
+  },
+  {
     id: 'dirtymixer',
     name: 'Dirty video mixer',
     line: 'Clip two tapes onto one wire and watch them fight.',

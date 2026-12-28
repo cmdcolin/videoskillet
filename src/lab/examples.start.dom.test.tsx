@@ -96,6 +96,14 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `TEARS[${i}]`,
     },
   },
+  pulledtape: {
+    opens: '{ controls: PULLS[0].controls, mod: [] }',
+    choices: {
+      names: 'PULLS.map(p => p.name)',
+      state: i =>
+        `{ controls: PULLS[${i}].controls, mod: PULLS[${i}].mod ?? [] }`,
+    },
+  },
   enhancer: {
     opens: '{ controls: { ...SET, ...BENDS[0].patch } }',
     // The faults run together, so each button after the first adds one.

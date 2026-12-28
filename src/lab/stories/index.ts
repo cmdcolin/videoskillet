@@ -17,6 +17,7 @@ import { PedalsPanel } from './pedals'
 import { PinchfontPanel, PinchfontStage } from './pinchfont'
 import { PinmatrixPanel } from './pinmatrix'
 import { PiratePanel } from './pirate'
+import { PulledtapePanel, PulledtapeStage } from './pulledtape'
 import { ScramblerPanel } from './scrambler'
 import { ShortcircuitPanel } from './shortcircuit'
 import { SlantrollPanel } from './slantroll'
@@ -334,6 +335,15 @@ export const STORIES: readonly Story[] = [
     name: 'Torn picture',
     group: 'Tapes and mixers',
     Panel: TornPanel,
+  },
+  {
+    id: 'pulledtape',
+    backdrop: PORTRAIT,
+    owns: ['loose*', 'chromaGain', 'noiseIre'],
+    name: 'Pulled tape',
+    group: 'Tapes and mixers',
+    Panel: PulledtapePanel,
+    Stage: PulledtapeStage,
   },
   {
     id: 'dirtymixer',

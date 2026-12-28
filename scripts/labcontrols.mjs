@@ -22,6 +22,7 @@ const STORIES = [
   'pinmatrix',
   'vhs',
   'torn',
+  'pulledtape',
   'dirtymixer',
   'chromakey',
   'audioglitch',

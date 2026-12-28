@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pulled tape · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      p {
+        color: #a6a6ba;
+        line-height: 1.5;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+        border-radius: 8px;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto 1fr auto auto;
+        gap: 0.6rem 1rem;
+        align-items: center;
+        margin-top: 1rem;
+      }
+      output {
+        min-width: 5.5em;
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+      button[aria-pressed='true'] {
+        background: #ffb347;
+        color: #0e0e11;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Pulled tape</h1>
+    <canvas id="screen"></canvas>
+    <div id="pulls" class="row"></div>
+    <div class="row">
+      <button id="slip" type="button" aria-pressed="false">
+        Slip only when I say
+      </button>
+      <button id="now" type="button" disabled>Slip now</button>
+    </div>
+    <div class="controls">
+      <label for="pull">Tape pull</label>
+      <input id="pull" type="range" min="2" max="50" step="1" />
+      <output id="pullOut"></output>
+      <span></span>
+      <label for="uneven">Uneven strips</label>
+      <input id="uneven" type="range" min="0" max="39.2" step="0.28" />
+      <output id="unevenOut"></output>
+      <span></span>
+      <label for="tint">Tinted strips</label>
+      <input id="tint" type="range" min="0" max="1" step="0.01" />
+      <output id="tintOut"></output>
+      <span></span>
+    </div>
+    <p id="status"></p>
+
+    <script type="module">
+      import {
+        Engine,
+        DEFAULT_CONTROLS,
+      } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      const PORTRAIT = 'https://videoskillet.com/lab/pearl.jpg'
+
+      // One sweep of the heads crosses `loosePull` tracks, so each strip of the
+      // picture comes off another one. `looseUnevenUs` gives every track a start
+      // of its own, `looseAt` is where down the picture the present plays, and
+      // `looseTint` is the share of tracks that start part of a colour cycle off.
+      const TAPE = {
+        looseOn: 1,
+        looseAt: 0.42,
+        looseUnevenUs: 34,
+        chromaGain: 1.25,
+        noiseIre: 1.5,
+      }
+      // The heads wander, so the whole strip goes up and down the picture.
+      const WANDERS = {
+        id: 1,
+        target: 'looseAt',
+        source: 'sine',
+        rateHz: 0.08,
+        depth: 0.35,
+        min: 0,
+        max: 1,
+      }
+      const PULLS = [
+        { name: 'curling strips', controls: { ...TAPE, loosePull: 14 } },
+        {
+          name: 'coming together',
+          controls: { ...TAPE, loosePull: 14 },
+          mod: [WANDERS],
+        },
+        { name: 'big chunks', controls: { ...TAPE, loosePull: 5 } },
+        { name: 'threads', controls: { ...TAPE, loosePull: 40 } },
+        {
+          name: 'tinted strips',
+          controls: { ...TAPE, loosePull: 14, looseTint: 0.3 },
+        },
+      ]
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      const pull = document.getElementById('pull')
+      const uneven = document.getElementById('uneven')
+      const tint = document.getElementById('tint')
+      const slip = document.getElementById('slip')
+      const now = document.getElementById('now')
+
+      const image = new Image()
+      image.crossOrigin = 'anonymous'
+      image.src = PORTRAIT
+
+      const fit = () => {
+        const scale = Math.min(window.devicePixelRatio, 2)
+        canvas.width = Math.round(canvas.clientWidth * scale)
+        canvas.height = Math.round(canvas.clientHeight * scale)
+      }
+      fit()
+      new ResizeObserver(fit).observe(canvas)
+
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      await image.decode()
+
+      // The top of the portrait, which is where she is.
+      const eye = document.createElement('canvas')
+      eye.width = 960
+      eye.height = 720
+      const across = image.naturalWidth
+      const pixels = eye.getContext('2d')
+      pixels.drawImage(image, 0, 0, across, across * 0.75, 0, 0, 960, 720)
+      const { data } = pixels.getImageData(0, 0, 960, 720)
+      engine.setImagePixels(new Uint8Array(data), 960, 720)
+
+      const read = () => {
+        document.getElementById('pullOut').textContent = `${pull.value} tracks`
+        document.getElementById('unevenOut').textContent = `${uneven.value} µs`
+        document.getElementById('tintOut').textContent = tint.value
+      }
+      const steer = () => {
+        engine.applyControls({
+          loosePull: Number(pull.value),
+          looseUnevenUs: Number(uneven.value),
+          looseTint: Number(tint.value),
+        })
+        read()
+      }
+      for (const input of [pull, uneven, tint])
+        input.addEventListener('input', steer)
+
+      let waits = false
+      const buttons = PULLS.map(preset => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.textContent = preset.name
+        button.addEventListener('click', () => choose(preset))
+        document.getElementById('pulls').append(button)
+        return button
+      })
+      const choose = preset => {
+        buttons.forEach((button, i) =>
+          button.setAttribute('aria-pressed', String(PULLS[i] === preset)),
+        )
+        engine.applyControls({
+          ...DEFAULT_CONTROLS,
+          ...preset.controls,
+          looseSlip: waits ? 1 : 0,
+        })
+        engine.setModSlots(preset.mod ?? [])
+        pull.value = preset.controls.loosePull
+        uneven.value = preset.controls.looseUnevenUs
+        tint.value = preset.controls.looseTint ?? 0
+        read()
+      }
+      choose(PULLS[0])
+
+      // With `looseSlip` at 1 the strips hold still until a kick. A sound's kicks
+      // reach them by themselves, and `strike` is one by hand.
+      slip.addEventListener('click', () => {
+        waits = !waits
+        slip.setAttribute('aria-pressed', String(waits))
+        now.disabled = !waits
+        engine.applyControls({ looseSlip: waits ? 1 : 0 })
+      })
+      now.addEventListener('click', () => engine.audioState.strike())
+    </script>
+  </body>
+</html>
