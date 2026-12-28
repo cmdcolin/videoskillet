@@ -72,7 +72,7 @@ describe('the pulled tape', () => {
     fireEvent.keyDown(window, { key: 's' })
     expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
       held: true,
-      peak: { looseTint: 1, chromaGain: 8, crtSat: 1.5, matrixClip: 1 },
+      peak: { looseTint: 1, chromaGain: 8, crtSat: 3, matrixClip: 0.2 },
     })
   })
 
