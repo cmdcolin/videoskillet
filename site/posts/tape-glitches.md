@@ -1,7 +1,6 @@
 ---
 title: 'Two new tape glitches: pulled tape and eaten tape'
-date: 2026-12-27
-draft: true
+date: 2026-12-28
 summary:
   'We yanked the tape inside our simulated video deck while it played Girl with
   a Pearl Earring, and her face came apart in curls.'
