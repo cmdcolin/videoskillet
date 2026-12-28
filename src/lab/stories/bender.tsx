@@ -141,7 +141,11 @@ export const BenderPanel = withDrums(function BenderBooth({
     if (!playing) drums.toggleTrack(BENDER)
     bender.strike(drum)
   }
-  useEffect(() => onWhack(drums.thump))
+  useEffect(() =>
+    onWhack(byKick => {
+      if (!byKick) drums.thump()
+    }),
+  )
   useEffect(() => onSoundFile(drums.openOwn))
 
   const live = useRef({ pick, move, drums, tune, at })

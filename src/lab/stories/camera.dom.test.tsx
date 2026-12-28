@@ -180,7 +180,7 @@ describe('the camera on the monitor', () => {
   test('a whack knocks the tripod', () => {
     let whack = () => {}
     const { engine } = open('', heard => {
-      whack = heard
+      whack = () => heard(false)
       return () => {}
     })
     act(() => {

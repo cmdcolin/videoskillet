@@ -44,7 +44,10 @@ export interface StoryProps {
   // The reader has turned the effect off, which shows a stock board. An
   // experiment that changes the picture on A itself puts it back meanwhile.
   plain?: boolean
-  onWhack: (heard: () => void) => () => void
+  // Calls `heard` when the mallet hits the set. `byKick` says a kick of the sound
+  // swung it, so a page whose whack plays a bass hit stays quiet: that hit would
+  // be heard as the next kick.
+  onWhack: (heard: (byKick: boolean) => void) => () => void
   // A story that plays sound takes an audio file dropped or pasted on the
   // page; every other file still goes to the picture.
   onSoundFile: (take: (file: File) => void) => () => void

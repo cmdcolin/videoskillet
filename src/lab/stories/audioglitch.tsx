@@ -967,7 +967,11 @@ export const AudioglitchPanel = withDrums(function AudioglitchBooth({
     // oxlint-disable-next-line react/exhaustive-deps
   }, [chosen])
 
-  useEffect(() => onWhack(drums.thump))
+  useEffect(() =>
+    onWhack(byKick => {
+      if (!byKick) drums.thump()
+    }),
+  )
   useEffect(() => onSoundFile(drums.openOwn))
 
   useSongLook(engine, drums, whole)

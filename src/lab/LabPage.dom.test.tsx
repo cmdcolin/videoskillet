@@ -119,6 +119,22 @@ describe('the mallet', () => {
       ).toHaveLength(1)
     },
   )
+
+  test('hits on every press, as the pointer goes down', async () => {
+    location.hash = '#story=slantroll'
+    render(<LabPage />)
+    await act(() => new Promise(done => setTimeout(done, 0)))
+    const { startFault } = lab.engine!
+    startFault.mockClear()
+    const button = screen.getByRole('button', { name: 'Hit the TV' })
+    fireEvent.pointerDown(button, { button: 0 })
+    fireEvent.pointerDown(button, { button: 0 })
+    expect(startFault).toHaveBeenCalledTimes(2)
+    fireEvent.click(button, { detail: 1 })
+    expect(startFault).toHaveBeenCalledTimes(2)
+    fireEvent.click(button, { detail: 0 })
+    expect(startFault).toHaveBeenCalledTimes(3)
+  })
 })
 
 describe('photo credits', () => {
@@ -787,6 +803,34 @@ describe('the session', () => {
         .getByRole('button', { name: 'Throw on the beat' })
         .getAttribute('aria-pressed'),
     ).toBe('true')
+  })
+
+  test('keeps the mallet on the beat with its page, and Start over takes it off', async () => {
+    location.hash = '#story=slantroll'
+    render(<LabPage />)
+    await settled()
+    const pressed = () =>
+      screen
+        .getByRole('button', { name: 'Hit the TV on the beat', hidden: true })
+        .getAttribute('aria-pressed')
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Hit the TV on the beat',
+        hidden: true,
+      }),
+    )
+    expect(pressed()).toBe('true')
+    navigate(linkTo('torn'))
+    await settled()
+    expect(pressed()).toBe('false')
+    navigate(linkTo('slantroll'))
+    await settled()
+    expect(pressed()).toBe('true')
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
+    await settled()
+    expect(pressed()).toBe('false')
+    flushParams()
+    expect(location.hash).not.toContain('mallet')
   })
 
   test('keeps a page’s own station when a write was still waiting', async () => {

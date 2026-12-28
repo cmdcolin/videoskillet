@@ -6,6 +6,9 @@ import type { Jolt } from '../ui/LabDiagram'
 import type { StoryProps } from './story'
 
 const JOLT_FRAMES = 30
+// A jolt on a kick clears before the next one, which the fast loop plays 24 frames
+// later.
+const KICK_FRAMES = 18
 
 const healed = () => {}
 
@@ -43,8 +46,12 @@ export function useJolt(
   frames = JOLT_FRAMES,
 ) {
   useEffect(() =>
-    onWhack(() => {
-      jolt(engine, peak(engine.getControls()), frames)
+    onWhack(byKick => {
+      jolt(
+        engine,
+        peak(engine.getControls()),
+        byKick ? Math.min(frames, KICK_FRAMES) : frames,
+      )
     }),
   )
   useEffect(

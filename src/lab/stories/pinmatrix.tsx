@@ -604,7 +604,9 @@ export const PinmatrixPanel = withDrums(function PinmatrixBooth({
     )
 
   useEffect(() =>
-    onWhack(() => {
+    onWhack(byKick => {
+      // The pins hear the kick themselves.
+      if (byKick) return
       drums.thump()
       strike()
     }),

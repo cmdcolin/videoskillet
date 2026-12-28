@@ -58,7 +58,7 @@ const open = (hash = '#story=shortcircuit') => {
     <ShortcircuitPanel
       {...storyProps(engine, {
         onWhack: heard => {
-          whack = heard
+          whack = () => heard(false)
           return () => {}
         },
       })}

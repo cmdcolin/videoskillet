@@ -1051,6 +1051,7 @@
   background: none;
   transform: rotate(-6deg);
   transform-origin: 95% 55%;
+  touch-action: manipulation;
   transition: transform 180ms ease-out;
 }
 
@@ -1067,6 +1068,7 @@
 .mallet img {
   display: block;
   width: 100%;
+  transform-origin: 95% 55%;
   filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.55));
   user-select: none;
 }

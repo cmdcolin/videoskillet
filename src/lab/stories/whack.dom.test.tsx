@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
@@ -45,7 +52,7 @@ afterEach(() => {
 })
 
 const mount = (Panel: ComponentType<StoryProps>, engine: FakeEngine) => {
-  const heard = new Set<() => void>()
+  const heard = new Set<(byKick: boolean) => void>()
   const view = render(
     <Panel
       {...storyProps(engine, {
@@ -60,8 +67,8 @@ const mount = (Panel: ComponentType<StoryProps>, engine: FakeEngine) => {
   )
   return {
     ...view,
-    whack: () => {
-      for (const listener of heard) listener()
+    whack: (byKick = false) => {
+      for (const listener of heard) listener(byKick)
     },
   }
 }
@@ -150,5 +157,25 @@ describe('a whack on the set', () => {
       peak: {},
       frames: 1,
     })
+  })
+
+  test('on a kick clears before the fast loop’s next one', () => {
+    const engine = fakeEngine()
+    const { whack } = mount(SlantrollPanel, engine)
+    whack(true)
+    expect(engine.startFault.mock.lastCall?.[0].frames).toBeLessThan(24)
+  })
+
+  test('on a kick plays no bass hit, which would be heard as another kick', async () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play')
+    play.mockResolvedValue()
+    const { whack } = mount(AudioglitchPanel, fakeEngine())
+    whack()
+    await waitFor(() => expect(play).toHaveBeenCalled())
+    play.mockClear()
+    whack(true)
+    expect(play).not.toHaveBeenCalled()
+    whack()
+    expect(play).toHaveBeenCalledTimes(1)
   })
 })

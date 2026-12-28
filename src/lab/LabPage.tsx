@@ -4,6 +4,7 @@ import { Button, ToggleButtonGroup, useMediaQuery } from '../ui/LabDiagram'
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
+import { BeatMallet } from './BeatMallet'
 import { useBackdrop } from './broadcast'
 import { ClipButton, ClipCard, useClip, useShareLink } from './clip'
 import { CodePanel } from './CodePanel'
@@ -318,8 +319,8 @@ export function LabPage() {
   const [code, setCode] = useState(codeOpenAtStart)
   const [source, setSource] = useState<SourceKind>('image')
   const ownOnB = story.ownOnB === true
-  const whacks = useRef<Set<() => void>>(new Set())
-  const onWhack = (heard: () => void) => {
+  const whacks = useRef<Set<(byKick: boolean) => void>>(new Set())
+  const onWhack = (heard: (byKick: boolean) => void) => {
     whacks.current.add(heard)
     return () => {
       whacks.current.delete(heard)
@@ -332,8 +333,8 @@ export function LabPage() {
       if (soundTaker.current === take) soundTaker.current = null
     }
   }
-  const mallet = useMallet(perch, () => {
-    if (on) for (const heard of whacks.current) heard()
+  const mallet = useMallet(perch, byKick => {
+    if (on) for (const heard of whacks.current) heard(byKick)
   })
 
   useEffect(() => {
@@ -344,7 +345,7 @@ export function LabPage() {
       const chord = e.metaKey || e.ctrlKey || e.altKey
       if (typing || chord) return
       const key = e.key.toLowerCase()
-      if (key === 'w') mallet.swing()
+      if (key === 'w' && !e.repeat) mallet.swing()
       else if (key === 'f' && !e.repeat && screen.can) screen.flip()
     }
     window.addEventListener('keydown', onKey)
@@ -398,6 +399,9 @@ export function LabPage() {
   // Read from the address in `onHash`, once the story being left has been
   // remembered with its own.
   const [more, setMore] = useState(() => readParamAs('more', flagCodec, false))
+  const [malletOnBeat, setMalletOnBeat] = useState(() =>
+    readParamAs('mallet', flagCodec, false),
+  )
   const kept = useRef<Controls | null>(null)
   const glides = useRef<(() => void)[]>([])
   // Whether the picture is still coming up after the set was switched on.
@@ -791,6 +795,7 @@ export function LabPage() {
     session.startOver()
     deck.set(null)
     drumsRef.current?.stop()
+    setMalletOnBeat(false)
     own.station()
     setRods(EARS_HOME)
     setBackdrop(backdropOf(story))
@@ -851,6 +856,7 @@ export function LabPage() {
         setOn(true)
       }
       setMore(readParamAs('more', flagCodec, false))
+      setMalletOnBeat(readParamAs('mallet', flagCodec, false))
     }
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
@@ -1257,6 +1263,16 @@ export function LabPage() {
                                 own={ownOnB ? onB : null}
                               />
                             </DeckBContext>
+                            <BeatMallet
+                              beat={malletOnBeat}
+                              live={on && !effectOff}
+                              onBeat={to => {
+                                setMalletOnBeat(to)
+                                keepParamAs('mallet', flagCodec, false, to)
+                              }}
+                              land={mallet.land}
+                              rest={mallet.rest}
+                            />
                           </DrumsContext>
                         </Reopened>
                       )}
