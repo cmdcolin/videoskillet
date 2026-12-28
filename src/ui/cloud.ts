@@ -2,6 +2,7 @@ import { createCloud } from 'skillet-shared/cloud'
 import { FIREBASE_CONFIG } from 'skillet-shared/firebase-config'
 
 import { RECENT_MAX } from './profileModel'
+import { reportsQuiet } from './quietReports'
 import { readStored, removeStored, writeString } from './storage'
 
 import type { RecentSession, SavedProfile } from './profileModel'
@@ -165,6 +166,7 @@ const putReport = async (
   collection: 'takeReports' | 'errorReports',
   report: Record<string, string | number | boolean>,
 ) => {
+  if (reportsQuiet()) return
   try {
     const { db, fs } = await loadSdk()
     await fs.addDoc(fs.collection(db, collection), {

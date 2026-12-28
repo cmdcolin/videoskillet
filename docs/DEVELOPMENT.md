@@ -1292,6 +1292,7 @@ for `hashchange` and reloads.
 | `#gpu=low-power`     | run on the integrated GPU instead of the discrete one  |
 | `#vidbitmap`         | force the bitmap video path where zero-copy exists     |
 | `#vidext`            | use the zero-copy video path in Firefox too            |
+| `#noreports=1`       | stop this browser reporting errors; `=0` undoes it     |
 
 Example: `/app/#iurl=/sample.jpg&preset=dirty%20mix`. Either half of the bar is
 read, so every one of these also works spelled `?`, which is what the harnesses
