@@ -756,6 +756,14 @@ cgPageSlip  (cg page counter slip)
   -4..4 step 0.05 /frame  default 0
   The same slip on the page-memory counter, so the block walks diagonally through itself a cell at a time.
 
+cgTrailS  (cg key memory)
+  0..6 step 0.05 s  default 0
+  An effects box after the generator that keeps the shape of the key and lets it run down, so a letter that moves leaves itself behind for this long. With the key inverted, the holes stay open behind the letters.
+
+cgTrailGrain  (cg memory break-up)
+  0..1 step 0.01  default 0.7
+  How an old key goes. At 0 it fades evenly, and turned up it breaks into short dashes that let go one at a time.
+
 ## Crosspoint
 
 busSound  (sound on the A/B switch)

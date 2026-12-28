@@ -254,6 +254,9 @@ export interface EngineApi {
   // engine is handed them back rather than coming up mute.
   setCaption: (text: string) => void
   getCaption: () => string
+  // A page of up to sixteen rows of 32 cells for the switcher's character generator
+  // alone, in characters and Unicode's block graphics.
+  setPage: (text: string) => void
   // A live roll-up feed on line 21, queued and sent once, for a programme
   // being captioned as it plays. `setCaption` goes back to a looping page.
   sendCaption: (text: string) => void

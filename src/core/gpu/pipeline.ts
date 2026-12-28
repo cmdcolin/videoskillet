@@ -52,11 +52,14 @@ import { BuzzRead } from './buzzread'
 import { CameraRead, type CameraSink } from './cameraread'
 import {
   buildCaptionRom,
+  buildFullPage,
   buildPage,
   buildTvPage,
   CC_BUF_LEN,
   CC_CURSOR,
   CC_PAGE,
+  CG_BUF_LEN,
+  CG_CELLS,
   TV_CORNER,
   TV_DARK,
 } from './captionrom'
@@ -706,6 +709,7 @@ export class Engine implements EngineApi {
   private ccBuf: GPUBuffer
   private tvDisplay = TV_DARK
   private cgBuf: GPUBuffer
+  private cgKeyBuf: GPUBuffer
   private osdRomBuf: GPUBuffer
   private osdEdgeBuf: GPUBuffer
   // The one-line colour loop: a frame of it, and the line still in the glass.
@@ -936,8 +940,9 @@ export class Engine implements EngineApi {
     // The switcher's character generator has a chip of its own: same ROM, its
     // own page, and its own pin to hold. Two boxes, so bending one says nothing
     // about the other.
-    this.cgBuf = storage(CC_BUF_LEN * 4, GPUBufferUsage.COPY_DST)
-    d.queue.writeBuffer(this.cgBuf, 0, rom)
+    this.cgBuf = storage(CG_BUF_LEN * 4, GPUBufferUsage.COPY_DST)
+    d.queue.writeBuffer(this.cgBuf, 0, rom.subarray(0, CC_PAGE))
+    this.cgKeyBuf = storage(ACTIVE_WIDTH * ACTIVE_HEIGHT * 4)
     const osdRom = buildOsdRom()
     this.osdRomBuf = storage(osdRom.byteLength, GPUBufferUsage.COPY_DST)
     d.queue.writeBuffer(this.osdRomBuf, 0, osdRom)
@@ -1277,6 +1282,7 @@ export class Engine implements EngineApi {
           { buffer: this.cgBuf },
           // the mixer loop's bus, for the fill input
           { buffer: this.compPrev },
+          { buffer: this.cgKeyBuf },
         ],
         perLine,
         () => c.cgMix > 0,
@@ -2159,7 +2165,20 @@ export class Engine implements EngineApi {
   // difference between them legible as the chain degrades.
   setCaption(text: string): void {
     this.captionState.setText(text)
-    this.gpu.device.queue.writeBuffer(this.cgBuf, CC_PAGE * 4, buildPage(text))
+    this.writePage(buildPage(text))
+  }
+
+  // A page for the switcher's generator alone, up to sixteen rows of 32 cells from
+  // its top left. A cell is a character or a block graphic, and line 21 goes on
+  // with its own words. The next `setCaption` takes the page back.
+  setPage(text: string): void {
+    this.writePage(buildFullPage(text))
+  }
+
+  private writePage(page: Uint32Array<ArrayBuffer>): void {
+    const { queue } = this.gpu.device
+    queue.writeBuffer(this.cgBuf, CC_PAGE * 4, page)
+    queue.writeBuffer(this.cgBuf, CG_CELLS * 4, Uint32Array.of(page.length))
   }
 
   getCaption(): string {
@@ -2397,6 +2416,7 @@ export class Engine implements EngineApi {
       this.looseLapBuf,
       this.tripLapBuf,
       ...this.persistBufs,
+      this.cgKeyBuf,
       this.targetBuf,
     ]
   }

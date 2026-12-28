@@ -3,14 +3,20 @@ import { describe, expect, it } from 'vitest'
 import { CAPTION_FONT } from './captionfont'
 import {
   buildCaptionRom,
+  buildFullPage,
   buildTvPage,
   CC_BLOCK,
   CC_BUF_LEN,
+  CC_COLS,
+  CC_MOSAIC,
   CC_PAGE,
+  CC_SET,
+  CG_ROWS,
   GLYPH_COUNT,
   GLYPH_FIRST,
   GLYPH_H,
-  CC_SET,
+  mosaicChar,
+  mosaicOf,
   TV_CORNER_COLS,
   TV_LINE_COLS,
 } from './captionrom'
@@ -65,5 +71,28 @@ describe('buildTvPage', () => {
     expect(Array.from(page.subarray(TV_CORNER_COLS)).every(c => c !== 0)).toBe(
       true,
     )
+  })
+})
+
+describe('the generator’s page', () => {
+  it('holds every pattern of blocks under a character of its own', () => {
+    const chars = Array.from({ length: 64 }, (_, blocks) => mosaicChar(blocks))
+    expect(new Set(chars).size).toBe(64)
+    chars.forEach((ch, blocks) => expect(mosaicOf(ch)).toBe(blocks))
+    expect(mosaicOf('A')).toBeNull()
+  })
+
+  it('writes letters and blocks from the top left, and cuts what runs off', () => {
+    const rows = ['A█', '', `${'B'.repeat(CC_COLS)}C`]
+    const page = buildFullPage(
+      [...rows, ...Array.from({ length: 20 }, () => 'D')].join('\n'),
+    )
+    expect(page.length).toBe(CG_ROWS * CC_COLS)
+    expect(page[0]).toBe((0x41 - 0x20) | CC_SET)
+    expect(page[1]).toBe(0b111111 | CC_MOSAIC | CC_SET)
+    expect(page[2]).toBe(0)
+    expect(page[CC_COLS]).toBe(0)
+    expect(page[2 * CC_COLS + CC_COLS - 1]).toBe((0x42 - 0x20) | CC_SET)
+    expect(page[3 * CC_COLS]).toBe((0x44 - 0x20) | CC_SET)
   })
 })

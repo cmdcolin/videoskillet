@@ -153,6 +153,8 @@ export const CHYRON_KEYS: readonly ControlKey[] = [
   'cgEdgeX',
   'cgEdgeY',
   'cgInvert',
+  'cgTrailS',
+  'cgTrailGrain',
   ...Object.values(CG_BENDS),
 ]
 
@@ -174,6 +176,8 @@ export const CHYRON_OPENS = {
     'cgEdgeX',
     'cgEdgeY',
     'cgInvert',
+    'cgTrailS',
+    'cgTrailGrain',
   ],
   mix: ['cgMix', 'cgFill'],
   'page bus': [CG_BENDS.pageAddr],

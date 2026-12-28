@@ -456,7 +456,7 @@ fn captionAt(x: u32, y: u32) -> vec2f {
   if (col >= CC_COLS || row >= CC_ROWS) {
     return vec2f(0.0);
   }
-  let cell = cc[CC_PAGE + pageAddr(row, col, P.ccPageAddr, ccPageSlip())];
+  let cell = cc[CC_PAGE + pageAddr(row, col, P.ccPageAddr, ccPageSlip(), CC_ROWS * CC_COLS)];
   if ((cell & CC_SET) == 0u) {
     return vec2f(0.0);
   }

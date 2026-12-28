@@ -440,6 +440,8 @@
 458 tripSelf step=0.01 default=0
 459 looseUnevenUs step=0.28 default=0
 460 fbMirror step=1 default=0 choices=forward|reversed
+461 cgTrailS step=0.05 default=0
+462 cgTrailGrain step=0.01 default=0.7
 
 # ?mod= sources, by name
 sine

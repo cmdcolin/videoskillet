@@ -318,6 +318,8 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     cgRomRot: c.cgRomRot,
     cgPageAddr: c.cgPageAddr,
     cgPageSlip: c.cgPageSlip,
+    cgTrailFall: c.cgTrailS > 0 ? 1 / (60 * c.cgTrailS) : 0,
+    cgTrailGrain: c.cgTrailGrain,
     osdLevel: env.osd.visible ? c.osd : 0,
     osdLabel: env.osd.label,
     osdBar: env.osd.bar,

@@ -31,10 +31,22 @@ export const CC_BLOCK = 1 << 8 // parity failed: draw the block, not a guess
 // an untouched cell and a received space would be the same value — and they
 // are not, because the caption's black box only covers what arrived.
 export const CC_SET = 1 << 9
+// A cell of the switcher's generator that holds a block graphic in place of a
+// character: its low six bits are the lit blocks of a grid two across and three
+// down, from the top left. A teletext chip made these from the code itself, so
+// they come from no font.
+export const CC_MOSAIC = 1 << 10
 
 const FONT_LEN = GLYPH_COUNT * GLYPH_H
 export const CC_PAGE = FONT_LEN // first cell of page RAM
 export const CC_CURSOR = CC_PAGE + CC_ROWS * CC_COLS
+
+// The switcher's generator has a page of its own, which takes a drawing as well as
+// a caption. After it comes how many of its cells are in use: a caption's four
+// rows or the whole page.
+export const CG_ROWS = 16
+export const CG_CELLS = CC_PAGE + CG_ROWS * CC_COLS
+export const CG_BUF_LEN = CG_CELLS + 1
 
 // The set's own channel and volume readout. Sets built after the decoder
 // mandate ran captions and the readout off one chip, so it shares this memory
@@ -109,7 +121,7 @@ export function buildTvPage({ corner, line }: TvDisplay): Uint32Array {
 //
 // The rows come from the same wrap the encoder rolls the page by, so the open
 // and closed caption show the same words.
-export function buildPage(text: string): Uint32Array {
+export function buildPage(text: string): Uint32Array<ArrayBuffer> {
   const page = new Uint32Array(CC_ROWS * CC_COLS)
   // The last rows rather than the first: a lower third that overran should show
   // where the text got to, the same way the roll-up page does.
@@ -117,13 +129,64 @@ export function buildPage(text: string): Uint32Array {
   shown.forEach((line, r) => {
     const row = r + CC_ROWS - shown.length
     Array.from(line).forEach((ch, c) => {
-      const code = ch.codePointAt(0) ?? 0x20
-      const glyph =
-        code >= GLYPH_FIRST && code < GLYPH_FIRST + GLYPH_COUNT
-          ? code - GLYPH_FIRST
-          : 0
-      page[row * CC_COLS + c] = glyph | CC_SET
+      page[row * CC_COLS + c] = pageCell(ch)
     })
   })
+  return page
+}
+
+// Unicode's sextants, in the order of their patterns. Four patterns had characters
+// of their own already, so the range leaves them out.
+const SEXTANTS = 0x1fb00
+const LEFT_HALF = 0b010101
+const RIGHT_HALF = 0b101010
+const FULL = 0b111111
+const OWN: Readonly<Record<string, number>> = {
+  ' ': 0,
+  '▌': LEFT_HALF,
+  '▐': RIGHT_HALF,
+  '█': FULL,
+}
+
+// The lit blocks of a block graphic, or null for any other character.
+export const mosaicOf = (ch: string): number | null => {
+  const own = OWN[ch]
+  if (own !== undefined) return own
+  const nth = (ch.codePointAt(0) ?? 0) - SEXTANTS + 1
+  if (nth < 1 || nth > FULL - 3) return null
+  const past = nth >= LEFT_HALF ? nth + 1 : nth
+  return past >= RIGHT_HALF ? past + 1 : past
+}
+
+export const mosaicChar = (blocks: number): string => {
+  const own = Object.keys(OWN).find(ch => OWN[ch] === blocks)
+  if (own !== undefined) return own
+  const skipped = (blocks > LEFT_HALF ? 1 : 0) + (blocks > RIGHT_HALF ? 1 : 0)
+  return String.fromCodePoint(SEXTANTS + blocks - skipped - 1)
+}
+
+const pageCell = (ch: string) => {
+  const blocks = ch === ' ' ? null : mosaicOf(ch)
+  if (blocks !== null) return blocks | CC_MOSAIC | CC_SET
+  const code = ch.codePointAt(0) ?? GLYPH_FIRST
+  return code >= GLYPH_FIRST && code < GLYPH_FIRST + GLYPH_COUNT
+    ? (code - GLYPH_FIRST) | CC_SET
+    : CC_SET
+}
+
+// A whole page for the switcher's generator, its rows as they are typed from the
+// top. What runs past the page is cut off.
+export function buildFullPage(text: string): Uint32Array<ArrayBuffer> {
+  const page = new Uint32Array(CG_ROWS * CC_COLS)
+  text
+    .split('\n')
+    .slice(0, CG_ROWS)
+    .forEach((line, r) => {
+      Array.from(line)
+        .slice(0, CC_COLS)
+        .forEach((ch, c) => {
+          page[r * CC_COLS + c] = pageCell(ch)
+        })
+    })
   return page
 }

@@ -80,9 +80,11 @@ import {
   CC_CELLS,
   CC_COLS,
   CC_CURSOR,
+  CC_MOSAIC,
   CC_PAGE,
   CC_ROWS,
   CC_SET,
+  CG_CELLS,
   GLYPH_COUNT,
   GLYPH_H,
   GLYPH_W,
@@ -437,6 +439,8 @@ export const PARAM_DEFS = [
   ['cgRomRot', 'f32'], // its decayed fraction; sign is the erased state
   ['cgPageAddr', 'f32'], // a line held on its page-address counter
   ['cgPageSlip', 'f32'], // and that counter slipping, counts per frame
+  ['cgTrailFall', 'f32'], // how far its key memory falls in a frame, 0 = it keeps none
+  ['cgTrailGrain', 'f32'], // how much of that fall is a break-up, 0..1
   // the deck's on-screen display, drawn into the output after the tape
   ['osdLevel', 'f32'], // letter level while it is up, 0 when it is down
   ['osdLabel', 'f32'], // which word: play, pause, slow, cue, rev, tracking
@@ -802,6 +806,8 @@ const CC_PAGE = ${CC_PAGE}u;
 const CC_CURSOR = ${CC_CURSOR}u;
 const CC_BLOCK = ${CC_BLOCK}u;
 const CC_SET = ${CC_SET}u;
+const CC_MOSAIC = ${CC_MOSAIC}u;
+const CG_CELLS = ${CG_CELLS}u;
 const CC_CR = ${CC_CR}u;
 const CC_EDM = ${CC_EDM}u;
 const GLYPH_W = ${GLYPH_W}u;
@@ -1737,12 +1743,14 @@ fn romData(stored: u32, addr: u32, seed: u32, rot: f32, hold: f32) -> u32 {
 // an undamaged font, sitting in a cell it was never written to. Slip the counter
 // instead of holding a line on it and the whole page walks through itself, a few
 // cells a field.
-fn pageAddr(row: u32, col: u32, hold: f32, slip: u32) -> u32 {
+//
+// cells is how much of the memory the page takes up.
+fn pageAddr(row: u32, col: u32, hold: f32, slip: u32, cells: u32) -> u32 {
   var idx = row * CC_COLS + col + slip;
   if (hold > 0.5) {
     idx = idx | (1u << u32(hold - 1.0));
   }
-  return idx % (CC_ROWS * CC_COLS);
+  return idx % cells;
 }
 
 // What a detector hands back when the signal it was demodulating is not there.

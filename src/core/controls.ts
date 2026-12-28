@@ -184,6 +184,8 @@ export const DEFAULT_CONTROLS = {
   cgRomRot: 0, // its decayed fraction; negative if the erased cell reads dark
   cgPageAddr: 0, // a line held on its page-address counter
   cgPageSlip: 0, // and that counter slipping, counts per frame
+  cgTrailS: 0, // how long its key memory keeps a letter that has moved on, seconds
+  cgTrailGrain: 0.7, // how that key goes: 0 fades evenly, 1 breaks up into dashes
   // The deck's on-screen display, drawn after the tape
   osd: 0, // letter level (0 = the deck draws nothing)
   osdHoldS: 4, // seconds PLAY stays up after the transport moves

@@ -22,6 +22,8 @@
 @group(0) @binding(1) var<storage, read_write> comp: array<f32>;
 @group(0) @binding(2) var<storage, read> cg: array<u32>;
 @group(0) @binding(3) var<storage, read> loopBus: array<f32>;
+// The key as it was, one value for each sample of the picture.
+@group(0) @binding(4) var<storage, read_write> keyWas: array<f32>;
 
 // This box's own font ROM, with its own pins held on it. The caption decoder in
 // the set has a chip of its own and bends of its own — two boxes, so bending
@@ -57,10 +59,11 @@ fn cgInk(x: f32, y: f32) -> f32 {
   }
   let col = u32(px / cw);
   let row = u32(py / ch);
-  if (col >= CC_COLS || row >= CC_ROWS) {
+  let cells = max(cg[CG_CELLS], CC_COLS);
+  if (col >= CC_COLS || row >= cells / CC_COLS) {
     return 0.0;
   }
-  let cell = cg[CC_PAGE + pageAddr(row, col, P.cgPageAddr, counterSlip(P.cgPageSlip, P.frame, CC_ROWS * CC_COLS))];
+  let cell = cg[CC_PAGE + pageAddr(row, col, P.cgPageAddr, counterSlip(P.cgPageSlip, P.frame, cells), cells)];
   if ((cell & CC_SET) == 0u) {
     return 0.0;
   }
@@ -69,7 +72,30 @@ fn cgInk(x: f32, y: f32) -> f32 {
   if (gx >= GLYPH_W || gy >= GLYPH_H) {
     return 0.0;
   }
+  // A block graphic is wired straight from its code: each pair of blocks fills four
+  // dots a side for a third of the cell. The data bus is the same one, so a pin
+  // held on it stripes a drawing as it does a letter.
+  if ((cell & CC_MOSAIC) != 0u) {
+    let pair = cell >> (gy / (GLYPH_H / 3u) * 2u);
+    let dots = select(0u, 0x0fu, (pair & 1u) != 0u) | select(0u, 0xf0u, (pair & 2u) != 0u);
+    return f32((romData(dots, ROM_FONT + gy, ROM_DIE_CG, P.cgRomRot, P.cgRomData) >> gx) & 1u);
+  }
   return f32((cgRom(cell & 0xffu, gy, u32(max(y, 0.0))) >> gx) & 1u);
+}
+
+// The key memory of an effects box, which kept the cut-out shape and let it run
+// down, so a title that moved left itself behind. The memory is a value a sample
+// that falls by the same step every frame, and the live key fills it up again.
+//
+// The memory was a few bits deep, and what reads it is a slicer with noise on it.
+// At full grain each short dash of the line lets go all at once, at a level of its
+// own that stays put, so an old key breaks up like worn tape and never flickers.
+fn keyTrail(at: u32, x: u32, line: u32, body: f32) -> f32 {
+  let left = max(body, keyWas[at] - P.cgTrailFall);
+  keyWas[at] = left;
+  let seed = pcg(line * 7919u);
+  let level = rand01(seed ^ (((x + (seed & 7u)) / 5u) * 2654435761u));
+  return max(body, mix(left, step(level, left) * step(0.001, left), P.cgTrailGrain));
 }
 
 // The key through the box's own key-processing amplifier, which is narrower
@@ -169,7 +195,11 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // nothing inside it.
   let kx = x + P.cgKeyDelay;
   let body = cgSlice(cgKeyAt(kx, y));
-  var matte = body;
+  var trail = body;
+  if (P.cgTrailFall > 0.0) {
+    trail = keyTrail((row - ACTIVE_TOP) * ACTIVE_W + s - ACTIVE_START, s, row, body);
+  }
+  var matte = trail;
 
   // The edge generator, OR-ed into the key rather than drawn separately —
   // which is how the box made a border out of one extra tap. The matte widens
@@ -177,8 +207,15 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // what the widened hole shows. Bending the two delays apart is what detaches
   // it and walks it in front of the type instead of behind it.
   if (P.cgEdgeX != 0.0 || P.cgEdgeY != 0.0) {
-    matte = max(matte, cgSlice(cgKeyAt(kx - P.cgEdgeX, y - P.cgEdgeY)));
+    let edge = cgSlice(cgKeyAt(kx - P.cgEdgeX, y - P.cgEdgeY));
+    matte = max(matte, edge);
+    // The live letter's edge falls in front of what an older one left.
+    trail = max(body, trail * (1.0 - edge));
   }
+  // What is left of an older letter is the shape alone, at half the light of a live
+  // one. Behind a hole that is closing there is only the box's black.
+  let old = select(0.5 * step(0.001, trail - body), 0.0, P.cgInvert > 0.5);
+  let lit = max(body, old);
 
   // The fill wire. From the box itself it is the characters as *video*, black
   // where they are not. This is the half that makes the box a keyer rather
@@ -196,9 +233,9 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   // sliced above is the fill's ink.
   var fill = 0.0;
   if (P.cgBus > 0.5) {
-    fill = mix(busFill(n, comp[n]), IRE_BLACK, matte - body);
+    fill = mix(busFill(n, comp[n]), IRE_BLACK, matte - trail);
   } else if (P.cgKeyDelay == 0.0) {
-    fill = charFill(n, body);
+    fill = charFill(n, lit);
   } else {
     fill = charFill(n, cgSlice(cgKeyAt(x, y)));
   }
