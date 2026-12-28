@@ -16,8 +16,6 @@ We yanked the tape inside our simulated video deck while it played Girl with a
 Pearl Earring, and her face came apart in curls! Each strip of the picture comes
 off a different stretch of tape.
 
-<!-- TODO: the clips are local until someone uploads them to https://myloveydove.com/videoskillet/blog/: tape-eaten.mp4, in /media/cdiesh/Beezle/videoskillet-agentreel/blog-2026-12-27/ -->
-
 <figure>
 <div class="video-frame" style="--video-aspect: 640 / 512">
 <video controls playsinline preload="none" aria-label="Girl with a Pearl Earring, broken into horizontal strips that slide apart, curl into each other and settle somewhere new about once a second." poster="/demos/pearl.webp" src="https://myloveydove.com/videoskillet/demos/pearl.mp4"></video>

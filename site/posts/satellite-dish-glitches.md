@@ -16,8 +16,6 @@ We built a satellite dish you can [knock off its satellite](/lab/#story=dish),
 so the brightest parts of the picture tear away into static! We tried it on the
 Sun and an astronaut first.
 
-<!-- TODO: the clips are local until someone uploads them to https://myloveydove.com/videoskillet/blog/: dish-sun.mp4, dish-astronaut.mp4, in /media/cdiesh/Beezle/videoskillet-agentreel/blog-2026-12-27/ -->
-
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
 <video controls playsinline preload="none" aria-label="The surface of the Sun turns from orange to hot pink as the dish drifts, and black holes full of coloured static eat the brightest parts." poster="/blog/dish-sun-poster.webp" src="https://myloveydove.com/videoskillet/blog/dish-sun.mp4"></video>
