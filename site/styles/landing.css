@@ -87,7 +87,7 @@
   list-style: none;
 }
 .tool {
-  width: 14rem;
+  width: 16.5rem;
   text-align: center;
 }
 .tool .btn {
@@ -114,11 +114,18 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The headline picture's static runs behind these, so they are near white with
+   a dark edge. */
 .toolSays {
   display: block;
-  margin-top: 0.4rem;
-  font-size: var(--read-sm);
-  color: var(--fg3);
+  margin-top: 0.5rem;
+  font-size: var(--read);
+  line-height: 1.4;
+  color: var(--fg);
+  text-shadow:
+    0 0 3px #050701,
+    0 0 6px #050701,
+    0 0 10px #050701;
 }
 
 /* A touch screen too small for the instrument's sidebar is a phone, and a
