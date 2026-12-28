@@ -13,6 +13,7 @@
 // waveform traced onto the picture. `hit` is an onset envelope, not a level, so
 // it punches on each kick instead of riding the bassline.
 
+import { askForShare } from '../displayShare'
 import { BuzzOut } from './buzz'
 import { LINES } from './constants'
 import { inputLag } from './inputlag'
@@ -543,7 +544,7 @@ export class AudioState {
   // "stop sharing" bar.
   async enableSystem(onEnded?: () => void): Promise<'ok' | 'no-audio' | null> {
     const stream = await this.latest(
-      navigator.mediaDevices.getDisplayMedia({
+      askForShare({
         video: true,
         // All three off. Chrome hands display audio through the voice-call
         // chain by default, and that chain is built for speech: measured

@@ -67,8 +67,7 @@ wide comb) run, at a lower resolution and frame rate than a laptop holds.
 In Chrome and Edge on a computer, start the music in one tab, then pick **shared
 tab** under **♪ sound** in videoskillet. In the share window, pick the tab with
 the music, leave **Share with tab audio** on and press **Share with Audio**.
-Older versions call the switch **Also share tab audio**. The browser then jumps
-to the music tab, so click back to videoskillet.
+Older versions call the switch **Also share tab audio**.
 [The audio post](/blog/audio-reactive-glitches/) shows this in a video.
 
 For a music app such as Spotify on Windows, pick **Entire Screen** in the share

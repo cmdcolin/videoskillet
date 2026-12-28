@@ -37,7 +37,7 @@ works in Chrome and Edge on a computer.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 1280 / 880">
-<video controls playsinline preload="none" aria-label="A screen recording of Chrome. Music plays in one tab. In the videoskillet tab, the sound menu is opened and shared tab is picked. Chrome asks what to share, the music tab is picked and Share with Audio is pressed. Chrome jumps to the music tab, and after a click back to videoskillet the lightning flashes on every beat." poster="/blog/audio-shared-tab-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-shared-tab.mp4"></video>
+<video controls playsinline preload="none" aria-label="A screen recording of Chrome. Music plays in one tab. In the videoskillet tab, the sound menu is opened and shared tab is picked. Chrome asks what to share, the music tab is picked and Share with Audio is pressed. Chrome stays on the videoskillet tab, and the lightning flashes on every beat." poster="/blog/audio-shared-tab-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-shared-tab.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
 </figure>
