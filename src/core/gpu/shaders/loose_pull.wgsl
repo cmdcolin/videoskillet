@@ -17,8 +17,9 @@
 const LEAD = 48u;
 // How far the head's sense of where it is wanders from line to line, tracks.
 const RAGGED = 1.0;
-// How many frames a line keeps its share of that under uneven strips. Drawn
-// afresh every frame, the seam between two strips flashed.
+// How many frames a line keeps its share of that where the strips differ in place
+// or in hue. Drawn afresh every frame, the seam between two of them flashed.
+// Strips that wait for the kick keep it until the kick.
 const RAGGED_FRAMES = 30.0;
 const LOSS = 0.3;
 // A track holds its place, then slips to another over the last part of this
@@ -118,9 +119,10 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
   let seed = pcg(P.frame * 2654435761u + row * 7919u + 0x7a31u);
   let start = i32(row * SPL) - i32(LEAD);
   var wander = seed ^ 3u;
-  if (P.looseUneven > 0.0) {
+  if (P.looseUneven > 0.0 || P.looseTint > 0.0) {
     let own = pcg(row * 7919u);
-    wander = own ^ pcg(u32(f32(P.frame) / RAGGED_FRAMES + rand01(own)));
+    let held = select(f32(P.frame) / RAGGED_FRAMES + rand01(own), P.looseTurn, P.looseTurn >= 0.0);
+    wander = own ^ pcg(u32(held));
   }
   let edge = RAGGED * (rand01(wander) - 0.5);
   var a = vec2f(0.0);

@@ -64,7 +64,16 @@ describe('the pulled tape', () => {
     expect(screen.queryByRole('button', { name: 'Slip now' })).toBeNull()
     fireEvent.click(screen.getByRole('radio', { name: 'on the kick' }))
     fireEvent.click(screen.getByRole('button', { name: 'Slip now' }))
-    expect(engine.audioState.strike).toHaveBeenCalledOnce()
+    expect(engine.audioState.strikeByHand).toHaveBeenCalledOnce()
+  })
+
+  test('putting it back together lines the strips up in their own colours', () => {
+    const engine = open('&pull=tinted')
+    fireEvent.keyDown(window, { key: 'd' })
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      held: true,
+      peak: { looseUnevenUs: 0, looseTint: 0 },
+    })
   })
 
   test('the arrow keys move the part that stays whole', () => {

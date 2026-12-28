@@ -33,10 +33,9 @@ export class RunClock {
   }
 }
 
-// The onset envelope has to rise through SLIP_ON for a kick to count, and to fall
-// below SLIP_OFF before the next one does.
-const SLIP_ON = 0.5
-const SLIP_OFF = 0.25
+// How far the onset envelope jumps in a frame for a kick to count. It only falls
+// between kicks, so kicks too close for it to fade are still told apart.
+const SLIP_RISE = 0.3
 
 // How far the deck's servo has swung a strip onto its new place, `frames` after
 // the kick that sent it there. It gets most of the way in two frames, runs past
@@ -50,12 +49,15 @@ export const servoSwing = (frames: number) =>
 export class SlipClock {
   private turn = 0
   private since = Infinity
-  private high = false
+  private last = 0
 
   step(onKick: boolean, hit: number): { turn: number; slide: number } {
-    const struck = !this.high && hit >= SLIP_ON
-    this.high = this.high ? hit > SLIP_OFF : struck
-    if (!onKick) return { turn: -1, slide: 1 }
+    const struck = hit - this.last > SLIP_RISE
+    this.last = hit
+    if (!onKick) {
+      this.since = Infinity
+      return { turn: -1, slide: 1 }
+    }
     if (struck) {
       this.turn++
       this.since = 0

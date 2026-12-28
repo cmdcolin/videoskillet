@@ -116,6 +116,9 @@ const CASES = [
   ...['bare', 'swirl', 'stripes'].map(
     slug => ['magnet', `&over=${slug}`] as const,
   ),
+  ...['curls', 'wander', 'chunks', 'threads', 'tinted&slip=kick'].map(
+    slug => ['pulledtape', `&pull=${slug}`] as const,
+  ),
   ...['mistuned', 'drifting', 'loop'].map(
     slug => ['dish', `&dish=${slug}`] as const,
   ),

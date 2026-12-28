@@ -309,6 +309,13 @@ export class AudioState {
     this.holdDetector()
   }
 
+  // A kick struck by hand over whatever is playing. The detector goes on
+  // listening, so the sound's own kicks still come after it.
+  strikeByHand(): void {
+    this.hit = 1
+    this.seen = false
+  }
+
   // Leaves the detector's own reading out. A sequencer calls this on every
   // frame it plays, so a break with no kick in it has no hits, where the
   // detector would strike on the bass and the fills.

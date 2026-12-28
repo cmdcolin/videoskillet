@@ -114,6 +114,25 @@ test('strips slip once for each kick', () => {
   ])
 })
 
+test.each([20, 30, 60])('kicks on sixteenths all count at %i fps', fps => {
+  const clock = new SlipClock()
+  const kicks = Array.from({ length: 12 }, (_, k) => k * 0.11)
+  let turn = 0
+  for (let f = 0; f < 2 * fps; f++) {
+    const t = f / fps
+    const since = t - Math.max(-Infinity, ...kicks.filter(k => k <= t))
+    turn = clock.step(true, 0.82 ** (60 * since)).turn
+  }
+  expect(turn).toBe(12)
+})
+
+test('a slip cut off by the other mode does not finish later', () => {
+  const clock = new SlipClock()
+  clock.step(true, 1)
+  clock.step(false, 0.82)
+  expect(clock.step(true, 0.67)).toEqual({ turn: 1, slide: 1 })
+})
+
 test('a slip is most of the way in two frames and settles', () => {
   const clock = new SlipClock()
   const slides = kicksAt([5], 120).map(hit => clock.step(true, hit).slide)

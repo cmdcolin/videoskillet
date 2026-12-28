@@ -203,14 +203,14 @@
       choose(PULLS[0])
 
       // With `looseSlip` at 1 the strips hold still until a kick. A sound's kicks
-      // reach them by themselves, and `strike` is one by hand.
+      // reach them by themselves, and `strikeByHand` is one by hand.
       slip.addEventListener('click', () => {
         waits = !waits
         slip.setAttribute('aria-pressed', String(waits))
         now.disabled = !waits
         engine.applyControls({ looseSlip: waits ? 1 : 0 })
       })
-      now.addEventListener('click', () => engine.audioState.strike())
+      now.addEventListener('click', () => engine.audioState.strikeByHand())
     </script>
   </body>
 </html>

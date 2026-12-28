@@ -110,10 +110,10 @@ const THROWS: readonly Throw[] = [
     frames: 8,
   },
   {
-    // The heads cross back to the present, so the picture is whole while held.
+    // Every strip lines up in its own colours, so the picture is whole while held.
     name: 'Put it back together',
     key: 'd',
-    peak: { looseUnevenUs: 0 },
+    peak: { looseUnevenUs: 0, looseTint: 0 },
     frames: 24,
   },
 ]
@@ -256,7 +256,10 @@ export function PulledtapePanel({ engine, onWhack }: StoryProps) {
           onChange={setSlip}
         />
         {slip === 1 ? (
-          <Button type="button" onClick={() => engine.audioState.strike()}>
+          <Button
+            type="button"
+            onClick={() => engine.audioState.strikeByHand()}
+          >
             Slip now
           </Button>
         ) : null}
@@ -276,7 +279,8 @@ export function PulledtapePanel({ engine, onWhack }: StoryProps) {
       <Throws engine={engine} throws={THROWS} label="Tape" />
       <p className={styles.stickHint}>
         {slip === 1 ? 'Play a sound, and the strips jump on each kick. ' : ''}
-        Drag up or down the picture to choose the part that stays whole.
+        Tap the picture, or drag up or down it, to choose the part that stays
+        whole.
       </p>
     </div>
   )

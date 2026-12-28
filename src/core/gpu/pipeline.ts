@@ -2955,6 +2955,7 @@ export class Engine implements EngineApi {
 
     this.lineState = new LineState(this.rand)
     this.mask = new MaskField()
+    this.slipClock = new SlipClock()
     this.mixState = new MixState(this.rand)
     this.potHands = this.newPotHands()
     const caption = this.captionState.text()

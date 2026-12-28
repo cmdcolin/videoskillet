@@ -244,6 +244,23 @@ describe('a struck onset envelope', () => {
     }
   })
 
+  it('goes on listening after a kick by hand', () => {
+    const a = new AudioState()
+    let loud = 0
+    a.setAnalysisSource(
+      sourceOf(i => loud * Math.sin((2 * Math.PI * 60 * i) / 48000)),
+    )
+    a.strikeByHand()
+    let next = Infinity
+    for (let n = 0; n < 120 && next === Infinity; n++) {
+      loud = n % 30 < 15 ? 0.6 : 0
+      a.hear()
+      a.update(1)
+      if (n > 10 && a.hit === 1) next = n / 60
+    }
+    expect(next).toBeLessThan(1.2)
+  })
+
   it('lets a strike fade with no sound to read', () => {
     const a = new AudioState()
     a.strike()

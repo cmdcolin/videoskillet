@@ -31,6 +31,7 @@ export const fakeAudio = () => ({
   learnBeat: vi.fn(),
   holdDetector: vi.fn(),
   strike: vi.fn<(level?: number) => void>(),
+  strikeByHand: vi.fn<() => void>(),
   context: vi.fn(),
   playNode: vi.fn(() => () => {}),
   nodeTime: (): number | null => null,
