@@ -60,13 +60,14 @@ fn placeOf(k: i32, above: bool) -> f32 {
 
 // The samples a tinted track starts late by, each a quarter turn of hue. The set
 // takes its colour reference from the burst the deck puts on in time, so the
-// whole strip keeps one wrong hue.
+// whole strip keeps one wrong hue. The three take turns down the tape, so two
+// tinted strips side by side never share one.
 fn tintOf(k: i32, above: bool) -> i32 {
   if (k <= 0 || P.looseTint <= 0.0) {
     return 0;
   }
   let id = pcg(trackId(k, above) ^ 0x7197u);
-  return select(0, 1 + i32(pcg(id) % 3u), rand01(id) < P.looseTint);
+  return select(0, 1 + (k + select(0, 1, above)) % 3, rand01(id) < P.looseTint);
 }
 
 // How late track k starts with the heads `at` tracks out, in whole subcarrier

@@ -67,6 +67,15 @@ describe('the pulled tape', () => {
     expect(engine.audioState.strikeByHand).toHaveBeenCalledOnce()
   })
 
+  test('tinting every strip turns the colour all the way up while held', () => {
+    const engine = open()
+    fireEvent.keyDown(window, { key: 's' })
+    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+      held: true,
+      peak: { looseTint: 1, chromaGain: 8, crtSat: 1.5, matrixClip: 1 },
+    })
+  })
+
   test('putting it back together lines the strips up in their own colours', () => {
     const engine = open('&pull=tinted')
     fireEvent.keyDown(window, { key: 'd' })

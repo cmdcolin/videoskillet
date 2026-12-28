@@ -106,9 +106,11 @@ const THROWS: readonly Throw[] = [
     frames: 16,
   },
   {
+    // The colour is turned up until the tube's guns clip, so that even the dark
+    // ground behind her takes each strip's hue.
     name: 'Tint every strip',
     key: 's',
-    peak: { looseTint: 1 },
+    peak: { looseTint: 1, chromaGain: 8, crtSat: 1.5, matrixClip: 1 },
     frames: 8,
   },
   {
