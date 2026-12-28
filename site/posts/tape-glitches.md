@@ -2,8 +2,8 @@
 title: 'Two new tape glitches: pulled tape and eaten tape'
 date: 2026-12-28
 summary:
-  'We yanked the tape inside our simulated video deck while it played Girl with
-  a Pearl Earring, and her face came apart in curls.'
+  'We added two tape effects. Pulled tape splits the picture into strips that
+  slide sideways, and eaten tape looks like a cassette the VCR has chewed.'
 image: /demos/pearl.webp
 imageAlt:
   'Girl with a Pearl Earring in her own blue and gold, her face and headscarf
@@ -11,36 +11,38 @@ imageAlt:
 look: '#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg'
 ---
 
-We yanked the tape inside our simulated video deck while it played Girl with a
-Pearl Earring, and her face came apart in curls! Each strip of the picture comes
-off a different stretch of tape.
+We added two new tape effects. The first is pulled tape, which simulates the
+tape being pulled while the VCR reads it. The picture splits into horizontal
+strips that slide left and right.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 640 / 512">
 <video controls playsinline preload="none" aria-label="Girl with a Pearl Earring, broken into horizontal strips that slide apart, curl into each other and settle somewhere new about once a second." poster="/demos/pearl.webp" src="https://myloveydove.com/videoskillet/demos/pearl.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
-<figcaption><a href="/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg">Pearl, now in the gallery</a></figcaption>
+<figcaption><a href="/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg">Pulled tape</a></figcaption>
 </figure>
 
-To pull a face of your own apart,
-[open Pearl in the app](/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg),
-choose your picture under **A** and drag **uneven strips** and **tape pull**. Or
-play a track in [the lab](/lab/#story=pulledtape&slip=kick) and the strips jump
-on every kick!
+You can
+[open this one in the app](/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg)
+and load your own picture under **A**. **Tape pull** sets how thin the strips
+are, and **uneven strips** sets how far they slide. On the
+[lab page](/lab/#story=pulledtape&slip=kick) you can also make the strips move
+on the kick drum of a song.
 
 ## Eaten tape
 
-We also let the deck eat the tape! The creases stick and jump free, and every
-slab of picture between them comes off crooked. Find **eaten tape** in the
-presets, or [play with it in the lab](/lab/#story=stack&preset=eaten).
+Eaten tape simulates a cassette that the VCR has chewed. The tape is creased, so
+the picture breaks into sections that lean in different directions. It is a
+preset in the app, and you can also
+[try it in the lab](/lab/#story=stack&preset=eaten).
 
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
 <video controls playsinline preload="none" aria-label="A woman in a red top in a forest, in slow motion. The picture is sheared into slabs that lean different ways, so her face, hands and top no longer line up." poster="/blog/tape-eaten-poster.webp" src="https://myloveydove.com/videoskillet/blog/tape-eaten.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
-<figcaption><a href="/app/#preset=eatenTape&vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm">A forest clip on a chewed cassette, played in slow motion</a></figcaption>
+<figcaption><a href="/app/#preset=eatenTape&vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm">Eaten tape, in slow motion</a></figcaption>
 </figure>
 
 _Painting:

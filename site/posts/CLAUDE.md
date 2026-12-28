@@ -31,8 +31,8 @@ comments. Posts are not reference pages.
 - Use active verbs and ordinary words, and describe what the reader sees. "We
   made the keyer show its own last frame wherever the green screen was" beats
   "The fill is sourced from the prior output".
-- Show enthusiasm with specifics and the occasional exclamation mark. Say what
-  looks good about the result, such as "it looks gloriously broken".
+- Show enthusiasm with specifics. Say what looks good about the result, in words
+  you would say aloud.
 - Put the link to try it near the top, then explain.
 - Explain the mechanism in one sentence at most, after the payoff, or in a
   caption.
@@ -44,6 +44,13 @@ comments. Posts are not reference pages.
 
 ## Do not write
 
+- A stunt with a punchline. Colin called this opening "very inhuman" and "silly
+  sounding": "We yanked the tape inside our simulated video deck while it played
+  Girl with a Pearl Earring, and her face came apart in curls!" Say what the
+  effect is and what the picture does: "The first is pulled tape, which
+  simulates the tape being pulled while the VCR reads it. The picture splits
+  into horizontal strips that slide left and right." A post needs no exclamation
+  mark.
 - Neutral spec sentences, such as "Key source switches the keyer's key input
   from the chroma slice of B to B's alpha channel". Say what you can now do.
 - Hype adjectives such as `groundbreaking`, `stunning` and `powerful`, and
