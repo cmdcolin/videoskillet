@@ -1,4 +1,4 @@
-import { unified } from '@astrojs/markdown-remark'
+import { rehypeShiki, unified } from '@astrojs/markdown-remark'
 import react from '@astrojs/react'
 import { defineConfig } from 'astro/config'
 import rehypeRaw from 'rehype-raw'
@@ -19,6 +19,13 @@ const TYPES = {
   '.png': 'image/png',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+}
+
+// Blog posts get coloured code. The guide keeps its plain <pre>.
+const rehypePostCode = () => {
+  const highlight = rehypeShiki({ theme: 'github-dark' })
+  return (tree, file) =>
+    file.path?.includes('/site/posts/') ? highlight(tree, file) : undefined
 }
 
 // The figures stay at `/guide/img/<name>`, copied flat rather than handed to
@@ -92,7 +99,7 @@ export default defineConfig({
   // costs are nothing against a handful of static pages.
   compressHTML: false,
   redirects: {
-    '/blog/agent-drives-the-app': '/blog/lab/#ask-an-ai-agent-for-a-look',
+    '/blog/agent-drives-the-app': '/blog/lab/',
     '/blog/alpha-keying': '/blog/keyer-ghosts/#transparent-pictures',
     '/blog/descrambler-loses-its-key':
       '/blog/better-scramble-channel/#the-box-on-a-weak-signal',
@@ -140,7 +147,7 @@ export default defineConfig({
       // The diagrams and the figures are raw HTML in the markdown. rehype-raw
       // parses it into the tree, which is what lets the transforms below be
       // structural rather than regexes over a string of HTML.
-      rehypePlugins: [rehypeRaw, rehypeGuide],
+      rehypePlugins: [rehypeRaw, rehypeGuide, rehypePostCode],
       remarkRehype: { allowDangerousHtml: true },
     }),
   },

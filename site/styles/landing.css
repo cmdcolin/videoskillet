@@ -460,6 +460,10 @@ code {
   border: 1px solid var(--border-faint);
   border-radius: 0.4rem;
 }
+/* The highlighter writes its theme's background inline. */
+.postBody pre.astro-code {
+  background: none !important;
+}
 .postBody figcaption {
   margin: 0.5rem 0 0;
 }

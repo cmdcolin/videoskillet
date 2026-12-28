@@ -802,7 +802,7 @@ palette-indexed format has.
 
 ### The blog post's take
 
-The post for developers and AI agents shows Claude building the Purplady gallery
+The post for AI agents and developers shows Claude building the Purplady gallery
 look on its plain photo, one stage at a time. The task is a request a person
 would type, so the take ends when the terminal goes quiet:
 
