@@ -1,5 +1,5 @@
 ---
-title: 'Captions that tear themselves apart'
+title: Glitchy TV captions
 date: 2026-12-27
 draft: true
 summary:
@@ -47,7 +47,7 @@ watch it roll.
 The links open with these words over our own portrait. Pick **Your file…** under
 **A** to put your picture behind them.
 
-## Out of things to say?
+## Random Wikipedia and drawing
 
 Press **Random Wikipedia** and we letter the opening of an article for you. You
 can also switch from **words** to **drawing** and scribble straight onto the

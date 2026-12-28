@@ -1,5 +1,5 @@
 ---
-title: 'Hold a magnet to the TV'
+title: Bending the picture with a magnet
 date: 2026-12-27
 draft: true
 summary:
@@ -31,7 +31,7 @@ ours the same way. On a colour picture the beams also hit the wrong phosphors,
 and the stain stays on the glass after the magnet has gone. Press **Degauss** to
 shake it off with a wobble.
 
-## Zebra horse
+## Stripes from a camera loop
 
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">

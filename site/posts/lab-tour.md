@@ -1,5 +1,5 @@
 ---
-title: '23 ways to wreck a television'
+title: A tour of the lab
 date: 2026-12-27
 draft: true
 summary:
@@ -30,7 +30,7 @@ mallet.
 <figcaption><a href="/lab/#story=pinmatrix">Pin matrix</a>: plug anything into anything, or let the board play itself</figcaption>
 </figure>
 
-## Hands free
+## Cycling and recording
 
 - Press **Cycle** beside a pad and it goes round by itself. Play a track and
   each kick throws it to a new spot.
@@ -39,7 +39,7 @@ mallet.
   every second bar.
 - Press **Record a move** and wiggle something. We loop your wiggle.
 
-## Take it with you
+## Saving and sharing
 
 **Save a clip** records what is on the TV, **Share this setup** copies a link to
 it, and **Open this in the app** carries it over to the full board. Your own

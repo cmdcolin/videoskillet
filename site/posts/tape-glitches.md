@@ -1,5 +1,5 @@
 ---
-title: 'Vermeer on a pulled tape'
+title: 'Two new tape glitches: pulled tape and eaten tape'
 date: 2026-12-27
 draft: true
 summary:

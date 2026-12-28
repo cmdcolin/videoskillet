@@ -1,5 +1,5 @@
 ---
-title: 'Watch space on a mistuned satellite dish'
+title: Satellite dish glitches
 date: 2026-12-27
 draft: true
 summary:

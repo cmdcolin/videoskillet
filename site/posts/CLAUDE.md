@@ -57,5 +57,9 @@ comments. Posts are not reference pages.
 
 - Figures, captions, alt text, look links and licence credits stay as they are.
 - Headings name the subject, in plain words.
+- Titles name the feature first, as the published ones do: "Audio-reactive
+  glitches", "Keying by alpha", "A more realistic scrambled channel". Write
+  "Bending the picture with a magnet" for "Hold a magnet to the TV", and
+  "Satellite dish glitches" for "Watch space on a mistuned satellite dish".
 - Dated updates stay at the bottom, and each says what we changed in the same
   voice.
