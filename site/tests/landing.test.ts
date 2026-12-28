@@ -42,17 +42,13 @@ test('the headline is the title card, and it says the headline', () => {
 test('each hero button names a tool and says what it is', () => {
   const tools = [
     ...landing.matchAll(
-      /<a class="btn" href="([^"]+)"[^>]*>\s*<svg class="toolIcon".*?<\/svg>\s*([^<]+?)\s*<\/a>\s*<span class="toolSays"[^>]*>([^<]+)/gs,
+      /<a class="btn" href="([^"]+)"[^>]*>\s*<svg class="toolIcon".*?<\/svg>\s*<span[^>]*>([^<]+)<\/span>\s*<span class="toolSays"[^>]*>([^<]+)/gs,
     ),
   ].map(([, href, name, says]) => [href, name, says])
   expect(tools).toEqual([
-    ['/app/', 'Video workstation', 'Two-source mixer with MIDI'],
-    [
-      '/lab/',
-      'Lab experiments',
-      `${PAGES.length} effects, each on its own page`,
-    ],
-    ['/cam/', 'Mobile camera', 'The same engine, on your phone'],
+    ['/app/', 'Video workstation', 'The full app for your video'],
+    ['/lab/', 'Lab experiments', `${PAGES.length} effects, one per page`],
+    ['/cam/', 'Mobile camera', 'Live effects on your phone'],
   ])
 })
 
@@ -120,12 +116,12 @@ test.each(posts)('$title is a link under its demo’s card', post => {
 })
 
 test.each(gallery.filter(demo => demo.posts.length > 0))(
-  '$name labels its posts blog, or blog1, blog2 when there are several',
+  '$name labels its posts blog post, with a number when there are several',
   demo => {
     expect(demo.posts.map(post => post.label)).toEqual(
       demo.posts.length === 1
-        ? ['blog']
-        : demo.posts.map((_, i) => `blog${i + 1}`),
+        ? ['blog post']
+        : demo.posts.map((_, i) => `blog post ${i + 1}`),
     )
   },
 )

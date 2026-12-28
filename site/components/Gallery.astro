@@ -34,30 +34,27 @@ import { gallery } from '../../scripts/demos.mjs'
             aria-hidden="true"
           />
         </span>
-        <span class="name">
-          {demo.name}
-          <span class="open">open →</span>
-        </span>
+        <span class="name">{demo.name}</span>
       </a>
-      {demo.riffs.length > 0 && (
+      {demo.riffs.length + demo.posts.length > 0 && (
         <p class="links">
-          riffs:{' '}
-          {demo.riffs.map((riff, i) => (
-            <>
-              {i > 0 && ' · '}
-              <a href={riff.href} data-cam={riff.cam} set:text={riff.name} />
-            </>
-          ))}
-        </p>
-      )}
-      {demo.posts.length > 0 && (
-        <p class="links">
-          read:{' '}
-          {demo.posts.map((post, i) => (
-            <>
-              {i > 0 && ' · '}
-              <a href={post.href} title={post.title} set:text={post.label} />
-            </>
+          {demo.riffs.length > 0 && (
+            <span class="riffs">
+              riffs:{' '}
+              {demo.riffs.map((riff, i) => (
+                <>
+                  {i > 0 && ' · '}
+                  <a
+                    href={riff.href}
+                    data-cam={riff.cam}
+                    set:text={riff.name}
+                  />
+                </>
+              ))}
+            </span>
+          )}
+          {demo.posts.map(post => (
+            <a href={post.href} title={post.title} set:text={post.label} />
           ))}
         </p>
       )}

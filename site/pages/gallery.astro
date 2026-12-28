@@ -1,6 +1,7 @@
 ---
 import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
 
+import { gallery } from '../../scripts/demos.mjs'
 import Gallery from '../components/Gallery.astro'
 import Page from '../layouts/Page.astro'
 import { ORIGIN } from '../lib/site'
@@ -39,7 +40,9 @@ const DESCRIPTION =
 
   <main class="wrap wide galleryPage">
     <h1 class="head">Gallery</h1>
-    <p class="sub">Open one to load its source and settings.</p>
+    <p class="sub">
+      {gallery.length} presets. Open one to load its source and settings.
+    </p>
     <Gallery />
     <p class="galleryMore">
       <a href="/credits/">Footage and photo credits</a>

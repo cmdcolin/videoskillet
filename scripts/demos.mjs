@@ -132,7 +132,7 @@ export const demos = listed.map(demo => {
   checkQuery(demo.name, demo.query)
   const posts = (demo.posts ?? []).map((id, i, ids) => ({
     ...postLink(demo.name, id),
-    label: ids.length === 1 ? 'blog' : `blog${i + 1}`,
+    label: ids.length === 1 ? 'blog post' : `blog post ${i + 1}`,
   }))
   const riffs = (demo.riffs ?? []).map(riff => {
     checkQuery(`${demo.name}: ${riff.name}`, riff.query)

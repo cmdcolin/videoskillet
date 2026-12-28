@@ -30,6 +30,7 @@
    notice grows the second row, and the first falls to its floor to pay. */
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(max(11rem, 21vw), 1fr) auto;
   /* A section's own 3.5rem, which the card used to cover from under its
      absolute inset and now would sit in as a band of page colour. */
@@ -67,8 +68,17 @@
   height: calc(100% + 16rem);
   object-fit: cover;
   object-position: 50% calc(50% - 8rem);
+  /* The 16rem under the row fades into the header's black, so the static in the
+     picture stops short of the buttons and the text under them. */
+  mask-image: linear-gradient(
+    to bottom,
+    #000 calc(100% - 17.5rem),
+    transparent calc(100% - 14.5rem)
+  );
 }
 .heroBody {
+  box-sizing: border-box;
+  width: 100%;
   /* Positioned, so it stacks over the card's overhang rather than under it. */
   position: relative;
   /* The side padding is `.wrap`'s own: zeroing it stood the hero title
@@ -76,56 +86,68 @@
      against the bezel on a phone. */
   padding: 2.25rem 1.25rem 2.75rem;
 }
-/* The three tools: a button each, and what it opens under it. */
+/* The three tools: a button each, with its name and what it opens. */
 .tools {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.tool {
-  width: 16.5rem;
-  text-align: center;
+@media (min-width: 34rem) {
+  .tools {
+    grid-template-columns: minmax(0, 22rem);
+    justify-content: center;
+  }
+}
+@media (min-width: 44rem) {
+  .tools {
+    grid-template-columns: repeat(3, minmax(0, 16.5rem));
+  }
 }
 .tool .btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  padding-inline: 0.75rem;
-  white-space: nowrap;
-  background: rgb(8 8 10 / 55%);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.8rem;
+  row-gap: 0.1rem;
+  align-content: center;
+  height: 100%;
+  padding: 0.75rem 0.9rem;
+  background: rgb(8 8 10 / 78%);
   border-color: rgb(255 255 255 / 38%);
+  text-align: left;
 }
 .tool .btn:hover,
 .tool .btn:focus-visible {
   border-color: var(--accent);
 }
 .toolIcon {
-  flex: none;
-  width: 1.2rem;
-  height: 1.2rem;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 1.4rem;
+  height: 1.4rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-/* The headline picture's static runs behind these, so they are near white with
-   a dark edge. */
 .toolSays {
-  display: block;
-  margin-top: 0.5rem;
-  font-size: var(--read);
-  line-height: 1.4;
-  color: var(--fg);
-  text-shadow:
-    0 0 3px #050701,
-    0 0 6px #050701,
-    0 0 10px #050701;
+  font-size: var(--read-sm);
+  font-weight: 400;
+  color: var(--fg2);
+}
+
+/* The bar has no room for this link beside the site's pages in a tablet-width
+   window, where it wrapped and was cut off. */
+#why {
+  white-space: nowrap;
+}
+@media (max-width: 56rem) {
+  #why {
+    display: none;
+  }
 }
 
 /* A touch screen too small for the instrument's sidebar is a phone, and a
@@ -240,7 +262,10 @@ code {
    clicking one opens that exact board in the app. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(15rem, 30%)), 1fr)
+  );
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -261,7 +286,7 @@ code {
 }
 .demo .shot {
   position: relative;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 4 / 3;
   background: #000;
   display: block;
 }
@@ -319,47 +344,27 @@ code {
   justify-content: space-between;
   align-items: baseline;
   gap: 0.5rem;
-  padding: 0.7rem 0.85rem 0.35rem;
+  padding: 0.65rem 0.85rem;
   font-size: var(--read);
   border-top: 1px solid var(--border-faint);
 }
-.demo .open {
-  color: var(--fg4);
-  font-size: var(--read-sm);
-  white-space: nowrap;
-}
-.demo:hover .open,
-.demo:focus-visible .open {
-  color: var(--accent);
-}
-/* A demo's links, under its card rather than in it — the <li> carries the
-   border so the card and its links read as one block, the way a saved look's
-   card and its button row do in site.css. */
-.grid li:has(> .links) {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border-faint);
-  border-radius: 0.6rem;
-  background: var(--surface);
-}
-.grid li:has(> .links) > .demo {
-  border: 0;
-  border-radius: 0;
-}
-.grid li:has(> .demo:hover, > .demo:focus-visible) {
-  border-color: var(--accent);
+/* A demo's links sit at the right of its name, over the card rather than in it,
+   so every card is the same height. */
+.grid > li {
+  position: relative;
+  container-type: inline-size;
 }
 .links {
-  margin: 0 0 0.75rem;
-  font-size: var(--read-xs);
+  font-size: var(--read-sm);
   color: var(--fg4);
-  line-height: 1.5;
 }
 .grid .links {
+  position: absolute;
+  right: 0.85rem;
+  bottom: 0.7rem;
+  display: flex;
+  gap: 0.75rem;
   margin: 0;
-  padding: 0.5rem 0.85rem 0.6rem;
-  border-top: 1px solid var(--border-faint);
 }
 .links a {
   color: var(--fg2);
@@ -367,6 +372,25 @@ code {
 .links a:hover,
 .links a:focus-visible {
   color: var(--accent);
+}
+/* A narrow card has no room for a riff beside its name. */
+@container (max-width: 20rem) {
+  .riffs {
+    display: none;
+  }
+}
+.galleryHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.galleryHead a {
+  display: none;
+}
+@media (max-width: 34rem) {
+  .galleryHead a {
+    display: inline;
+  }
 }
 /* On a phone the gallery is a row a thumb swipes, so
    fourteen demos take one screen of the page and the links stay on desktop. */
@@ -390,8 +414,7 @@ code {
     width: 64vw;
     scroll-snap-align: start;
   }
-  #galleryHost .links,
-  #galleryHost .demo .open {
+  #galleryHost .links {
     display: none;
   }
   #galleryHost .demo .name {
@@ -417,9 +440,6 @@ code {
   .grid.looks .name {
     padding: 0.5rem 0.6rem 0.2rem;
     font-size: var(--read-sm);
-  }
-  .grid.looks .open {
-    display: none;
   }
   .grid.looks .says {
     padding: 0 0.6rem 0.55rem;
@@ -484,4 +504,7 @@ code {
 
 #what {
   padding-top: 0;
+}
+#what a {
+  white-space: nowrap;
 }

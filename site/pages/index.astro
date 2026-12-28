@@ -6,6 +6,7 @@ import SignedInHint from 'skillet-shared/components/SignedInHint.astro'
 import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
 import WhySignInCard from '../components/WhySignInCard.astro'
 import Page from '../layouts/Page.astro'
+import { gallery } from '../../scripts/demos.mjs'
 import { PAGES } from '../../src/lab/singles.ts'
 import { SIGNED_IN_HINT } from '../../src/ui/cloud.ts'
 import { ORIGIN } from '../lib/site'
@@ -29,21 +30,21 @@ const TOOLS = [
     href: '/app/',
     icon: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
     name: 'Video workstation',
-    says: 'Two-source mixer with MIDI',
+    says: 'The full app for your video',
   },
   {
     kind: 'lab',
     href: '/lab/',
     icon: 'M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9',
     name: 'Lab experiments',
-    says: `${PAGES.length} effects, each on its own page`,
+    says: `${PAGES.length} effects, one per page`,
   },
   {
     kind: 'cam',
     href: '/cam/',
     icon: 'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2',
     name: 'Mobile camera',
-    says: 'The same engine, on your phone',
+    says: 'Live effects on your phone',
   },
 ]
 ---
@@ -85,9 +86,9 @@ const TOOLS = [
                 <svg class="toolIcon" viewBox="0 0 24 24" aria-hidden="true">
                   <path d={tool.icon} />
                 </svg>
-                {tool.name}
+                <span>{tool.name}</span>
+                <span class="toolSays">{tool.says}</span>
               </a>
-              <span class="toolSays">{tool.says}</span>
             </li>
           ))}
         </ul>
@@ -105,8 +106,13 @@ const TOOLS = [
 
     <section id="gallery">
       <div class="wrap wide">
-        <h2 class="head">Gallery</h2>
-        <p class="sub">Open one to load its source and settings.</p>
+        <div class="galleryHead">
+          <h2 class="head">Gallery</h2>
+          <a href="/gallery/">See all</a>
+        </div>
+        <p class="sub">
+          {gallery.length} presets. Open one to load its source and settings.
+        </p>
         <div id="galleryHost">
           <Gallery />
           <p class="galleryMore">
