@@ -321,6 +321,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'torn',
+    backdrop: PORTRAIT,
     owns: [
       'misfire*',
       'relock*',
@@ -441,6 +442,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'scrambler',
+    backdrop: PORTRAIT,
     owns: [
       'decoder*',
       'scramble*',

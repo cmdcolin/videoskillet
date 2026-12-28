@@ -86,7 +86,7 @@ export const SINGLES: readonly Single[] = [
     id: 'torn',
     name: 'Torn picture',
     line: 'Shred the picture along its own outlines.',
-    open: 'tear=grain&show=fashion&clip=1',
+    open: 'tear=grain',
   },
   {
     id: 'dirtymixer',
@@ -122,7 +122,7 @@ export const SINGLES: readonly Single[] = [
     id: 'scrambler',
     name: 'Cable scrambler',
     line: 'Tune in a pay channel without the box.',
-    open: 'show=fashion&clip=1',
+    open: '',
   },
   {
     id: 'slantroll',

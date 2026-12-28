@@ -235,6 +235,16 @@ const backdropNamed = (name: string | null) => {
   return at < 0 ? null : at
 }
 
+// The picture A opens on. An address that names a picture has that one, and one
+// that names a station or a clip and no picture has the station. Any other has what
+// the experiment brings.
+const pictureAsked = (story: Story) => {
+  const a = readParam('a')
+  return a !== null || readParam('clip') !== null || readParam('show') !== null
+    ? backdropNamed(a)
+    : backdropOf(story)
+}
+
 // What a session link put in the address the page opened on.
 const linkAtLoad = () => {
   if (readParam('board') === null) return null
@@ -310,7 +320,7 @@ export function LabPage() {
     link === null ? [story.id] : [story.id, ...link.others],
   )
   const [backdrop, setBackdrop] = useState(() =>
-    link === null ? backdropOf(story) : link.backdrop,
+    link === null ? pictureAsked(story) : link.backdrop,
   )
   const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
   const ears = useMemo(() => ({ left: rods.x, right: rods.y }), [rods])
@@ -766,13 +776,7 @@ export function LabPage() {
       if (deck.spec === null || deckParam(deck.spec) !== null)
         deck.set(b === null ? null : deckFrom(b))
       setSeen([id])
-      // An address with a clip and no picture has a station on A.
-      const a = readParam('a')
-      setBackdrop(
-        a !== null || readParam('clip') !== null
-          ? backdropNamed(a)
-          : backdropOf(STORIES.find(s => s.id === id)!),
-      )
+      setBackdrop(pictureAsked(STORIES.find(s => s.id === id)!))
       return
     }
     if (seen.includes(id)) return

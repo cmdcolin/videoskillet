@@ -253,6 +253,16 @@ test('keeps the clip in the address, and plays the one a link names', () => {
   expect(location.hash).toContain('clip=2')
 })
 
+test.each([
+  ['', /^A Girl with a Pearl Earring/],
+  ['&a=nebula', /^A Nebula/],
+  ['&show=fire', /^A (?!Girl with a Pearl)/],
+])('opens A on what the address asks for: %s', (more, on) => {
+  location.hash = `#story=torn${more}`
+  render(<LabPage />)
+  expect(screen.getByRole('button', { name: on })).toBeDefined()
+})
+
 test.each(['audioglitch', 'bender'])(
   'offers the music on the picture of %s until it plays',
   async id => {
@@ -581,7 +591,7 @@ describe('the session', () => {
         navigate(linkTo('Torn picture'))
         await settled()
         expect(lab.engine!.getControls()).toEqual(fresh)
-        expect(onTheSet()).toMatch(/A\s*Fashion film: portraits/)
+        expect(onTheSet()).toMatch(/A\s*Girl with a Pearl Earring/)
         expect(onTheSet()).toMatch(/B\s*off/)
       },
     )
