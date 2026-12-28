@@ -1,9 +1,9 @@
 ---
 import GuideDoc from '../../components/GuideDoc.astro'
-import { ALL } from '../../lib/pages.mjs'
+import { GUIDE } from '../../lib/pages.mjs'
 
 export function getStaticPaths() {
-  return ALL.filter(spec => spec.slug !== '').map(spec => ({
+  return GUIDE.filter(spec => spec.slug !== '').map(spec => ({
     params: { page: spec.slug },
     props: { spec },
   }))

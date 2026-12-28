@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 const docs = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs')
 const graphviz = join(docs, 'graphviz')
 const img = join(docs, 'img')
-const graphs = ['pipeline', 'pipeline-simple', 'domains', 'controls']
+const graphs = ['pipeline', 'domains', 'controls']
 
 // Paired by role, so a missing dark value is a syntax error rather than a
 // silently light-looking diagram.

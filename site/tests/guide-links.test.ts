@@ -1,11 +1,12 @@
 import { experimental_AstroContainer } from 'astro/container'
 import { beforeAll, expect, test } from 'vitest'
 
+import { gallery } from '../../scripts/demos.mjs'
 import { GUIDE_URL } from '../../src/ui/links'
-import { ALL, href, slug } from '../lib/pages.mjs'
+import { GUIDE, LINKS, MOVED, REPO, href, slug } from '../lib/pages.mjs'
 import Landing from '../pages/index.astro'
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 
 // The landing page and the app menu are the two places a stranger walks into the
 // guide, and they walk in by page address and section anchor. Nothing else
@@ -34,7 +35,7 @@ test('every page the landing page links to is a page the guide renders', () => {
     const [path = ''] = link.split('#')
     if (path !== '' && !path.startsWith('img/')) {
       expect(
-        ALL.map(spec => href(spec.slug)),
+        GUIDE.map(spec => href(spec.slug)),
         `the landing page links to /guide/${path}`,
       ).toContain(`/guide/${path}`)
     }
@@ -61,7 +62,7 @@ test('every section the landing page deep-links to is a heading that exists', ()
   const anchored = into.filter(link => link.includes('#'))
   for (const link of anchored) {
     const [path, hash] = link.split('#')
-    const spec = ALL.find(page => href(page.slug) === `/guide/${path}`)
+    const spec = GUIDE.find(page => href(page.slug) === `/guide/${path}`)
     if (spec === undefined) {
       expect.fail(
         `the landing page deep-links to /guide/${path}, which is no page`,
@@ -74,4 +75,53 @@ test('every section the landing page deep-links to is a heading that exists', ()
 
 test('the app menu opens the guide at its root', () => {
   expect(GUIDE_URL).toBe('https://videoskillet.com/guide/')
+})
+
+test('every address the guide retired sends a reader somewhere that exists', () => {
+  for (const [from, to] of Object.entries(MOVED)) {
+    const file = to.startsWith(REPO)
+      ? to.slice(REPO.length)
+      : to === '/guide/'
+        ? 'docs/GETTING-STARTED.md'
+        : `public${to}`
+    expect(existsSync(file), `${from} goes to ${to}`).toBe(true)
+  }
+})
+
+test('every markdown link in the guide lands on a file and a heading', () => {
+  for (const page of GUIDE) {
+    const text = readFileSync(page.file, 'utf8')
+    for (const [, path, hash] of text.matchAll(
+      /\]\(([\w./-]+\.md)?(?:#([\w-]+))?\)/g,
+    )) {
+      const file =
+        path === undefined ? page.file : new URL(path, `file:///${page.file}`)
+      const target =
+        typeof file === 'string' ? file : file.pathname.replace(/^\//, '')
+      expect(existsSync(target), `${page.file} links to ${target}`).toBe(true)
+      if (hash !== undefined && LINKS.has(target)) {
+        expect(headings(target), `${page.file} links to #${hash}`).toContain(
+          hash,
+        )
+      }
+    }
+  }
+})
+
+// Getting started opens three gallery boards. The gallery is edited more often
+// than the guide, so a board changed or dropped there has to be changed here.
+test('the boards Getting started opens are the ones in the gallery', () => {
+  const text = readFileSync('docs/GETTING-STARTED.md', 'utf8')
+  const boards = [
+    ...text.matchAll(/demos\/([\w-]+)\.webp\)\]\(([^)]+)\)/g),
+  ].map(m => ({ still: m[1], link: m[2] }))
+  expect(boards).toHaveLength(3)
+  const known = new Map(gallery.map(d => [d.poster, d.href]))
+  for (const { still, link } of boards) {
+    const at = known.get(`/demos/${still}.webp`)
+    expect(at, still).toBeDefined()
+    expect(new URL(link!).href).toBe(
+      new URL(at!, 'https://videoskillet.com').href,
+    )
+  }
 })

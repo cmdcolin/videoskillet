@@ -1,12 +1,10 @@
 import { visit } from 'unist-util-visit'
 
-import { LINKS } from './pages.mjs'
+import { LINKS, REPO } from './pages.mjs'
 
 import { posix, relative } from 'node:path'
 
-const REPO = 'https://github.com/cmdcolin/videoskillet/blob/main/'
-// A directory has no blob to point at, and the two the docs link to are the two
-// that have an index page here anyway.
+// A directory has no blob to point at.
 const REPO_DIR = 'https://github.com/cmdcolin/videoskillet/tree/main/'
 const IMG = 'docs/img/'
 

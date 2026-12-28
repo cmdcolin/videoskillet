@@ -12,7 +12,7 @@
 //        node scripts/docshots.mjs --check   which shots are behind the app
 //   needs the dev server (pnpm dev), Firefox Nightly, ImageMagick and ffmpeg,
 //   optionally pngquant. Names filter the run: `node scripts/docshots.mjs
-//   overview presets`.
+//   overview chain`.
 //
 // Unchanged shots are left alone (a pixel-diff gate below `diff`), so a regen
 // touches only what actually moved; --force rewrites everything.
@@ -46,7 +46,6 @@ import { join } from 'node:path'
 const argv = process.argv.slice(2)
 const force = argv.includes('--force')
 const upload = argv.includes('--upload')
-const freeze = argv.includes('--freeze')
 const check = argv.includes('--check')
 const base = flag('base', 'http://localhost:5199/app/')
 const outDir = flag('out', 'docs/img')
@@ -518,18 +517,6 @@ for (const spec of shots) {
   }
 }
 await shared?.close()
-// --freeze pins the looks this run landed on: a spec that rolls the dice
-// ("surprise me") becomes a spec with the exact params behind the picture, so
-// the next regen reproduces it instead of rolling again.
-if (freeze) {
-  const file = 'scripts/docshot-frozen.json'
-  const kept = JSON.parse(readFileSync(file, 'utf8'))
-  for (const [name, url] of liveUrls) {
-    kept[name] = Object.fromEntries(new URL(url).searchParams)
-  }
-  writeFileSync(file, `${JSON.stringify(kept, null, 2)}\n`)
-  console.log(`froze ${liveUrls.size} shot(s) into ${file}`)
-}
 writeManifest()
 // The README's figure is composed from `chain` and `signal-path`, so a run that
 // retook either one leaves it a shot behind the app.

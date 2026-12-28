@@ -56,9 +56,9 @@ test('each hero button names a tool and says what it is', () => {
     ),
   ].map(([, href, name, says]) => [href, name, says])
   expect(tools).toEqual([
-    ['/app/', 'Launch the emulator', 'Load a video, pick a preset'],
-    ['/lab/', 'Interactive demos', `${PAGES.length} effects, one at a time`],
-    ['/cam/', 'Use your camera', 'Live, on a phone or webcam'],
+    ['/app/', 'Video mixer', 'Two sources, the full signal path'],
+    ['/lab/', 'Effects lab', `${PAGES.length} single-effect experiments`],
+    ['/cam/', 'Live camera', 'For phones and webcams'],
   ])
 })
 

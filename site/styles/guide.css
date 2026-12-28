@@ -435,9 +435,11 @@ table {
   min-width: 26rem;
   font-size: var(--read);
 }
-/* Except the picture grids, which are headerless and shrink happily. */
+/* Except the picture grids, which are headerless and shrink happily. Fixed
+   columns keep the pictures one size whatever their captions say. */
 table:has(th:empty) {
   min-width: 0;
+  table-layout: fixed;
 }
 th,
 td {

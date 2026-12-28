@@ -39,7 +39,6 @@ and that stage's controls open underneath it.
 - Also renders videos entirely offline via [command line](docs/CLI.md)
 - Claude Code can interact with the webapp e.g.
   [Automate it with an agent](https://videoskillet.com/blog/ai-agents-and-developers/)
-- ...[much more](docs/FEATURES.md)
 
 ## Docs
 

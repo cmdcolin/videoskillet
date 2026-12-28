@@ -110,7 +110,6 @@ every fault acts on the same waveform.
 - Two feedback loops: a camera aimed at its monitor, and a mixer patched into
   itself at signal level.
 - Records a take to MP4; `pnpm render` writes ProRes 4444.
-  [The features](FEATURES.md) list the rest.
 - License: MIT.
 
 ### Limitations

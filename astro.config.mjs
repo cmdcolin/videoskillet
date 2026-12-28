@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config'
 import rehypeRaw from 'rehype-raw'
 
 import { stampDist } from './scripts/swstamp.mjs'
+import { MOVED } from './site/lib/pages.mjs'
 import { rehypeGuide } from './site/lib/rehype-guide.mjs'
 import { remarkGuide } from './site/lib/remark-guide.mjs'
 import { appDefine, appPlugins, reactCompiler } from './vite.shared.ts'
@@ -29,9 +30,8 @@ const rehypePostCode = () => {
 }
 
 // The figures stay at `/guide/img/<name>`, copied flat rather than handed to
-// Astro's asset pipeline. Two things depend on the literal path: the landing
-// page loads `signal-path-callout.jpg` from it directly, and `shots.json` joins
-// a figure to the app session that produced it on the bare filename.
+// Astro's asset pipeline. `shots.json` joins a figure to the app session that
+// produced it on the bare filename.
 const figures = () => ({
   name: 'guide-figures',
   hooks: {
@@ -87,8 +87,8 @@ export default defineConfig({
   // A page is a directory with an index inside it, so it is read at
   // `/guide/faq/` and every link the site writes ends in a slash. `preserve`
   // emitted `faq.html` and put that filename in the address bar. The slugs stay
-  // flat (`adr-0004-…`), so every page is one level deep and the figures are at
-  // `/guide/img/` from all of them.
+  // flat, so every page is one level deep and the figures are at `/guide/img/`
+  // from all of them.
   // `assets` rather than `_astro`: `scripts/render/compile.mjs` bundles
   // `dist/assets` into the `serve` binary.
   build: { format: 'directory', assets: 'assets' },
@@ -99,6 +99,7 @@ export default defineConfig({
   // costs are nothing against a handful of static pages.
   compressHTML: false,
   redirects: {
+    ...MOVED,
     '/blog/agent-drives-the-app': '/blog/ai-agents-and-developers/',
     '/blog/lab': '/blog/ai-agents-and-developers/',
     '/blog/alpha-keying': '/blog/keyer-ghosts/#transparent-pictures',

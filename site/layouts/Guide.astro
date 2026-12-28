@@ -12,23 +12,21 @@ import footer from 'skillet-shared/footer.css?raw'
 import tokens from '../styles/tokens.css?raw'
 import { SITE as SITE_INFO } from '../lib/site'
 
-import { href } from '../lib/pages.mjs'
+import { GUIDE, href } from '../lib/pages.mjs'
 
 const { spec, outline, summary } = Astro.props
 
 const SITE = 'https://videoskillet.com'
 
 // Short pages don't get a section nav — four sections you can see by scrolling
-// are not worth one — but the effects page is 25,000 pixels tall on a phone.
+// are not worth one.
 const NAV_MIN = 5
 
 const title = `${spec.nav} — videoskillet`
 const canonical = SITE + href(spec.slug)
-const pages = spec.group.pages
-const at = pages.findIndex(page => page.slug === spec.slug)
-const prev = pages[at - 1]
-const next = pages[at + 1]
-const marked = spec.group.mark(spec)
+const at = GUIDE.findIndex(page => page.slug === spec.slug)
+const prev = GUIDE[at - 1]
+const next = GUIDE[at + 1]
 ---
 
 <html lang="en">
@@ -67,11 +65,11 @@ const marked = spec.group.mark(spec)
       Skip to content
     </a>
     <Header
-      label={spec.group.label}
-      links={spec.group.nav.map(page => ({
+      label="guide"
+      links={GUIDE.map(page => ({
         href: href(page.slug),
         nav: page.nav,
-        on: page.slug === marked,
+        on: page.slug === spec.slug,
       }))}
     />
     <div class="wrap">

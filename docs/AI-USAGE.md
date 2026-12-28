@@ -103,68 +103,18 @@ board's verbs under the same names, such as `videoskillet_find` and
 
   ```js
   vfLab.help()
+  vfLab.stories()
   vfLab.apply('#story=pinmatrix')
   vfLab.pins.patch('tearing')
   await vfLab.measure(5)
-  vfLab.pins.set(['kick-tear', 'walk-camera'])
   await vfLab.route({ hvSagUs: { source: 'hit', depth: 0.3 } })
   ```
 
-  `help()` covers every verb, including `hit(name)` for a one-shot knock,
-  `steps` for writing a drum pattern, and `play(url, score)` for a song whose
-  score drives the picture. The pin matrix lists every routing running on the
-  engine with a meter beside it, a script's own included.
-
-  `vfLab.play(url)` works a song's score out from its sound and resolves to it,
-  so a script can plan the picture from the song's bars. Most songs take a few
-  seconds, and one that changes tempo takes longer. A part with its own tempo
-  has its own score under `stretches`, and `swing` says how late each of a
-  beat's sixteenths plays. It resolves to `null` for a song with no steady beat,
-  and it throws when the link has no sound the page can read.
-  `vfLab.apply('#story=audioglitch&patch=song')` plays the whole set from the
-  song's parts. `pins.patch('burst')` plays a 20-bar loop whose board changes
-  with its intro, build, drops and break.
-
-  `vfLab.apply('#story=bender')` opens bender, the sibling synth, and
-  `vfLab.bender` plays it there. `play('tornacid')` starts a tune, and
-  `pad(0.6, 0.4)` bends the sound and the picture together:
-
-  ```js
-  vfLab.apply('#story=bender')
-  vfLab.bender.describe()
-  vfLab.bender.play('scratched')
-  vfLab.bender.pad(0.4, 0.9)
-  ```
-
-  `vfLab.apply('#story=pedals')` plays the picture itself as a sound through
-  bender's pedals and draws it again from what comes out. `vfLab.pedals` works
-  the pedals, and several can be on at once:
-
-  ```js
-  vfLab.apply('#story=pedals')
-  vfLab.pedals.play()
-  vfLab.pedals.stomp('gnash')
-  vfLab.pedals.pad('boing', 0.8, 0.4)
-  vfLab.pedals.strike('kick')
-  ```
-
-  `vfLab.apply('#story=tapeloop')` records one frame over itself through the
-  pedals, lap after lap. `vfLab.pedals` works it the same way, and
-  `vfLab.pedals.take()` starts again from the picture itself.
-
-  `vfLab.apply('#story=noinput')` sends a camera's view of the set round as
-  sound, so a pattern grows from nothing. The pedals work the same way, and the
-  camera's settings are in the address:
-
-  ```js
-  vfLab.apply('#story=noinput')
-  vfLab.pedals.play()
-  vfLab.apply('#aim=0.577,0.5&mirror=1&leak=0.3')
-  ```
-
-  The pin matrix also plays from a MIDI controller after you press **Connect
-  MIDI**. Pads from C2 toggle the pins, a source at a time and then the next
-  knob, CC 0 to 3 set the first four rates, and CC 4 sets the depth.
+  `vfLab.play(url)` works out a song's score from its sound, plays the picture
+  from it and resolves to it, so a script can plan the picture from the song's
+  bars. `help()` covers the rest: the drum pattern, the synth and pedals
+  borrowed from [bender](https://cmdcolin.github.io/bender/), and the pin
+  matrix.
 
 - **The engine.** `window.vf` is the engine under both.
   `vf.applyControls({...})` and `vf.getControls()` write and read controls

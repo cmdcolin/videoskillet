@@ -187,6 +187,6 @@ nobody making it, so write the claim as its own sentence or drop it.
   video emulation" is written by a person and reads like one.
 - **The distinctions an ADR is about.** A record that names the option it
   declined needs both halves.
-- **Generated prose.** `EFFECTS.md`, `llms.txt`, `llms-full.txt` and the loop
-  block in `FEATURES.md` come from `src/ui/controls.ts` via `pnpm docgen`, so an
-  edit to the output lasts until the next build. Fix the control table.
+- **Generated prose.** `llms.txt` and `llms-full.txt` come from
+  `src/ui/controls.ts` via `pnpm docgen`, so an edit to the output lasts until
+  the next build. Fix the control table.

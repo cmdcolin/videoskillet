@@ -688,16 +688,14 @@ the Linux import (bug 2008705); `launchFirefox({ prefs })` in
 
 ## Documentation screenshots
 
-Every figure in [`GETTING-STARTED.md`](GETTING-STARTED.md), plus the two shots
-behind the README's signal-path figure, is captured from the running app:
+The labelled window in [`GETTING-STARTED.md`](GETTING-STARTED.md), and the two
+shots behind the README's signal-path figure, are captured from the running app:
 
 ```
 pnpm docshots                    # all of them, into docs/img/
-pnpm docshots chain look-loop    # just these
+pnpm docshots chain              # just this one
 pnpm docshots --force            # rewrite even unchanged shots
 pnpm docshots:check              # which ones are behind the app
-pnpm docshots --freeze look-loop # capture, then record the look it landed on
-pnpm docshots --upload clip-feedback
 pnpm callout                     # recompose docs/img/signal-path-callout.jpg
 ```
 
@@ -711,9 +709,7 @@ actions that put the app in the state being documented, and the red callouts
 drawn over the result. Callouts and crops resolve against live elements at
 capture time, so nothing is a hand-measured pixel offset. Captures run at 2x as
 JPEG, or PNG when a shot is UI rather than picture. The runner refuses to save a
-dead-black frame or one with the stage's error banner up. `--freeze` writes what
-the address bar said into `scripts/docshot-frozen.json`, and that entry then
-wins over the spec's own params.
+dead-black frame or one with the stage's error banner up.
 
 **Staleness is stamped.** `docs:check` and `docgen:check` regenerate and
 compare; a screenshot cannot, because comparing means recapturing, which needs
@@ -721,9 +717,7 @@ Firefox Nightly, a GPU and a minute — which is how `chain.jpg` spent two
 releases showing a stage that had been renamed. So every capture stamps the app
 version and commit into `docs/img/shots.json` and `pnpm docshots:check` reads it
 back, headless and in CI. It fires **once per release**, whether or not the
-panel moved. Only shots with the app's chrome in them are checked, read off the
-spec (`crop: 'canvas'`, or a `video`), because flagging all eleven canvas tiles
-every release is how a check stops being read.
+panel moved.
 
 `shots.json` also holds the app's own address bar at the moment of each capture,
 which is what puts the "open this in the app" link under every figure on the
@@ -731,17 +725,10 @@ docs site — read back from the live session rather than rebuilt from the spec,
 so it holds even for a shot whose look the app rolled itself.
 
 **The bar for adding a figure is high.** A full window with a red box round a
-300px strip says what the prose already says. Each figure that remains shows
-something a sentence cannot: `overview` labels the four regions at once, `chain`
-shows a map you would not guess the shape of, and `slider-help` is the guide's
-own argument for why there is no per-control reference in it. Reach for a tight
-crop of the region rather than another boxed window.
-
-The `look-*` gallery shots are one named mechanism each, pushed well past where
-its preset stops. What a tile has to have is structure the chain made rather
-than a subject that came through. The three failure modes are full white, full
-black and undifferentiated hash, and every patch sits one control away from all
-three, so a change wants looking at.
+300px strip says what the prose already says. `overview` labels the four regions
+at once, and `chain` shows a map you would not guess the shape of. Reach for a
+tight crop of the region rather than another boxed window. A still of a look
+comes from the gallery's own files in `public/demos`.
 
 ## Recording an agent driving the app
 
@@ -993,10 +980,15 @@ cards were opening alongside the picture in front of the reader.
 `pnpm guide` (also run by `pnpm build`) renders the reader-facing markdown into
 `dist/guide/`, which Pages serves at `/guide/`. Markdown stays the source of
 truth and stays readable on GitHub; the site adds the nav, the live links and
-the styling. It is an Astro project rooted at [`../site`](../site), with `docs/`
-as a content collection. To add a page, add it to `GUIDE` or `NOTES` in
-[`../site/lib/pages.mjs`](../site/lib/pages.mjs) — the decision records are read
-off their own directory, so one is a page as soon as it is a file.
+the styling. It is an Astro project rooted at [`../site`](../site). `GUIDE` in
+[`../site/lib/pages.mjs`](../site/lib/pages.mjs) lists the pages. Everything
+else in `docs/`, this file and the decision records included, is for whoever
+changes the code and is read on GitHub. `MOVED` in the same file redirects the
+addresses those files used to have on the site.
+
+Keep the guide short, because people learn the app by playing with it. A page
+covers what the screen does not say, and the reference for every control is
+`public/llms-full.txt`, which `pnpm docgen` writes for agents.
 
 Astro builds everything in `dist/`: the site, the guide and the two app pages
 (`site/pages/{app,cam}/`). Each app page is an `.astro` shell around a
@@ -1041,9 +1033,9 @@ still switches them.
 
 Every address is site-absolute and ends in a slash: a page is a directory with
 an index in it, and `pages.mjs` is the one place that turns a slug into that
-address. The slugs stay flat — an ADR is `adr-0004-…`, not a page inside `adr/`
-— so every page is one level deep and reaches the figures at `/guide/img/` from
-the same distance. A relative href would have to know that depth.
+address. The slugs stay flat, so every page is one level deep and reaches the
+figures at `/guide/img/` from the same distance. A relative href would have to
+know that depth.
 
 The site has one theme and it is dark, so the renderer collapses each diagram's
 `<picture>` down to the dark SVG; left alone, `prefers-color-scheme` would hand
@@ -1420,6 +1412,6 @@ until both repos have landed it.
 - [`CURATION.md`](CURATION.md) — screening presets, and what the eye added to
   the numbers
 - [`adr/`](adr/) — the decision records
-- [`EFFECTS.md`](EFFECTS.md) — every control, **generated** by
+- [`llms-full.txt`](../public/llms-full.txt) — every control, **generated** by
   `scripts/docgen.mjs`. Edit `src/ui/controls.ts`, then run `pnpm docgen`;
   `pnpm build` runs `--check` and fails on a stale copy

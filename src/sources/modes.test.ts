@@ -6,7 +6,6 @@ import {
   SOURCE_B_MODES,
   SOURCE_DESC,
   SOURCE_KIND,
-  SOURCE_KIND_DOC,
   SOURCE_KIND_LABEL,
   SOURCE_KIND_ORDER,
   SOURCE_MODES,
@@ -42,15 +41,6 @@ describe('source pickers', () => {
       expect(Object.hasOwn(SOURCE_KIND_LABEL, kind)).toBe(true)
   })
 
-  // docs/EFFECTS.md lists one line per band, so a labelled band with no summary
-  // would print `undefined` on the page.
-  it('summarizes every band it labels for the docs', () => {
-    for (const kind of SOURCE_KIND_ORDER) {
-      if (SOURCE_KIND_LABEL[kind] === null) continue
-      expect(SOURCE_KIND_DOC[kind]).toBeTruthy()
-    }
-  })
-
   // Both decks offer both live inputs. B's live band used to hold the screen
   // share alone, and nothing about the signal path was making it so — the camera
   // was A's from the first commit and stayed that way because the picker, the
@@ -72,7 +62,7 @@ describe('the pool tables', () => {
   })
 })
 
-// The shipped lists feed docs/EFFECTS.md (scripts/docgen.mjs), so a mode
+// The shipped lists feed public/llms.txt (scripts/docgen.mjs), so a mode
 // added to a picker and forgotten here would ship a page that under-describes
 // the app — the same class of drift the generated page exists to end. The
 // webcam assertion is the one the hand-written page actually got wrong: it said

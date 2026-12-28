@@ -13,21 +13,13 @@ built on the package alone: your own camera on a TV, studio equipment such as a
 camera aimed at its own monitor, faults between the station and the set, and
 faults inside the set.
 
-Each experiment has a Code button. Its Example tab is one HTML file that stands
-the experiment up on its own, with its controls, and imports nothing but the
-package from esm.sh. The files are in
+Each experiment has a Code button. Its Example tab is one HTML file that runs
+the experiment on its own and imports only the package from esm.sh. The Live
+state tab writes out the calls that reproduce what is on screen. The example
+files are in
 [`public/lab/examples/`](https://github.com/cmdcolin/videoskillet/tree/main/public/lab/examples),
-and a test checks that each one imports only the package and sets only controls
-the engine has. The Live state tab writes out the calls that reproduce what the
-experiment has set on the engine at that moment.
-
-The experiments themselves are React components in
+and the experiments themselves are React components in
 [`src/lab/stories/`](https://github.com/cmdcolin/videoskillet/tree/main/src/lab/stories).
-A lint rule limits `src/lab` to importing `src/core`, which is what the package
-contains, so the lab uses only what a page outside this repository can install.
-The experiments with a diagram to drag are the exception: they draw the app's
-own signal diagrams, which they reach through `src/ui/LabDiagram.ts`, the only
-file of the app the rule lets the lab import.
 
 ## Installing
 
@@ -74,8 +66,7 @@ from the engine.
 
 - `applyControls(patch)` and `setControl(key, value)` set controls.
   [`llms-full.txt`](https://videoskillet.com/llms-full.txt) lists every control
-  by key with its range and default, and the [effects reference](EFFECTS.md)
-  describes each one by the name the panel gives it.
+  by key with its range, its default and what it breaks.
 - `setImageSource(bitmap)` and `setVideoSource(video)` set the picture.
 - `setModSlots(slots)` attaches oscillators to controls, as the app's modulation
   bay does.

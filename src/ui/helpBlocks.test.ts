@@ -85,7 +85,7 @@ describe('mode switch blurbs', () => {
   }
 })
 
-// Every `help` string is also its control's row in docs/EFFECTS.md, so the page
+// Every `help` string is also its control's row in public/llms-full.txt, so the file
 // is the sum of them and 200+ controls make a long one out of a few extra
 // sentences each. These two numbers are what hold the length the page was cut
 // to: the cap catches the four-paragraph essay on one slider, and the median

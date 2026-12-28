@@ -1,66 +1,61 @@
 # Getting started
 
-videoskillet simulates the analog video signal in WebGPU shaders, so it needs a
-browser with WebGPU. [The FAQ](FAQ.md#what-does-it-need-to-run) lists which
-ones, phones and tablets included.
+The quickest way to learn videoskillet is to
+[open the app](https://videoskillet.com/app/) and press **randomize** until you
+like the picture. **undo** takes back anything, and holding **compare** shows
+the clean picture.
 
-Visit https://videoskillet.com/app/
+[The lab](https://videoskillet.com/lab/) is easier to start with: each page has
+one effect and a few large controls.
 
-## The window
+The rest of this page covers what the screen does not tell you. If the app says
+it cannot run, [the FAQ](FAQ.md#what-does-it-need-to-run) lists the browsers
+that work.
+
+## Three boards to open
+
+Each picture opens in the app with its settings, so you can take it apart.
+
+|                                                                                                                                                                                                                                                                  |                                                                                                                                                                                                                                                                                   |                                                                                                                                                                                               |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| [![Girl with a Pearl Earring split into strips that curl sideways](../public/demos/pearl.webp)](https://videoskillet.com/app/#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg) | [![A swimwear catalogue cover torn and bent, in wrong colours](../public/demos/spicey.webp)](https://videoskillet.com/app/#preset=videoCipher&set=polarityFlip:1,humMod:0.3&iurl=https://upload.wikimedia.org/wikipedia/commons/f/f9/%D7%A7%D7%98%D7%9C%D7%95%D7%92_1984_-_1.jpg) | [![A white disc with rainbow stripes spiralling out of it](../public/demos/rainborb.webp)](https://videoskillet.com/app/?p=zD.GNADE4QCRYQDAJgfANYEAvAlAOQBFNwBAdAFL0AIBCKcvgE&mod=&srcb=none) |
+|                                                                                                      **Pearl**: the tape is pulled while the deck plays it                                                                                                       |                                                                                                           **Spicey**: a scrambled satellite channel with no descrambler                                                                                                           |                                                                       **Rainborb**: a camera pointed at its own screen                                                                        |
+
+[The gallery](https://videoskillet.com/gallery/) has more.
+
+## Finding your way around
 
 ![The videoskillet window with five labels: the picture on the left, and down the right-hand panel the menu, the source line, the presets and the signal path map](img/overview.jpg)
 
-**The picture** is on the left. Shift-drag a box across it to zoom in,
-double-click to pull back. **The ☰ menu**, top right, holds stills, recording,
-fullscreen and settings.
+Click a box on the **signal path** map and its controls open underneath. The
+**?** beside a control says what it breaks.
 
-**The source line**, at the top of the sidebar, names what each deck is playing:
-A on the left, and B, which mixes in a second picture, on the right. Click
-either name for the list of sources; B's list also turns B off. The fader
-between them sets how much of B you see, and the **mix** menu underneath sets
-how the two combine: an unlocked sum, a dissolve, a wipe (click it again for the
-next shape), a key or an inset. To play your own video, click A and pick _video
-or photo file_ at the top of the list, drop the file on the window, or paste the
-address of a video file, such as one ending in .mp4 or .webm. Hold Shift while
-dropping to send it to B.
+- `ctrl+k` finds any control or preset by name. Type a value after the name,
+  such as `noise 12`, to set it.
+- Drop a video or photo on the window to play it on source A, or hold Shift
+  while dropping to send it to B. Pasting the address of a video file works too.
+- Shift-drag a box across the picture to zoom in, and double-click to zoom out.
+- Click **wipe** in the mix menu again for the next wipe shape.
+- The **board** menu has gentler ways to randomize, and **morph**, which sets
+  how long a change takes to arrive.
 
-**The row under the name** acts on the whole board. **randomize** mixes a few
-presets together, and **undo** takes back that or anything else. The **board**
-menu holds gentler ways to randomize, how long a change takes to arrive
-(**morph**), saved presets, sharing and reset.
+## Making it move
 
-**Presets**, below the source line, is a shortlist of whole presets: click one
-and every control it names moves at once. The two icons beside the heading show
-them as pictures or as names. Hold **compare** to see the clean picture.
+Open the **⋮** menu on a slider to make that control move by itself or follow
+the sound. [A MIDI controller](MIDI.md) can turn the controls too.
 
-**Signal path**, below the presets, is the map of the chain and the main thing
-to click. Each box is a stage. Click one and its controls open underneath.
-
-## Three presets to try
-
-|                                                                                          |                                                                                           |                                                                            |
-| :--------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------: | :------------------------------------------------------------------------: |
-| ![Reversed polarity: every hue complementary, the raster sheared](img/look-negative.jpg) | ![The video synth keyed against itself: hard bands of saturated colour](img/look-key.jpg) | ![A mixer loop past unity, building coloured structure](img/look-loop.jpg) |
-
-- **negative** flips polarity on the composite line, and sync goes with it.
-- **key sweep** runs the video synth through the chroma keyer.
-- **mixer loop** patches the composite into itself past unity, so the loop's
-  output builds on itself.
+Pick a sound under **♪ sound**, or drop a song on the picture. The app reads a
+song file ahead and hits the picture on every kick. With a microphone or a
+shared tab it takes about fifteen seconds to learn the beat.
+[The FAQ](FAQ.md#how-do-i-drive-it-with-sound-from-youtube-or-another-tab) shows
+how to play sound in from another tab.
 
 ## Sharing a board
 
-The address bar holds every control, so the page's URL is always a link to the
-board on screen, and whoever opens it gets the same board. `ctrl+k` → "share
-this board" gives a shorter link to send. A clip opened from your own disk is
-not in the link. To pass one on, open the **board** menu, press **share** and
-record a video or save a still.
+The page's address holds every control, so copying it shares the board on
+screen. `ctrl+k` → "share this board" copies a shorter link. A clip opened from
+your own disk is not in the link, so record a video or save a still from
+**board** → **share** instead.
 
-## Where next
-
-- [Features](FEATURES.md): a tour of everything it can break
-- [Effects](EFFECTS.md): every control
-- [MIDI](MIDI.md): setting up a controller
-- [CLI](CLI.md): getting a picture onto a file, running locally
-- [Agentic AI usage](AI-USAGE.md): letting Claude Code drive the app
-- [FAQ](FAQ.md): how it works, what runs it, how to bring a recording into a
-  video editor
+**render video** in the ☰ menu writes a 60 fps file however slowly the app is
+running, and it has no sound.

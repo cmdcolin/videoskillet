@@ -43,10 +43,7 @@ encode the picture into the waveform, damage it, decode it back. The shaders
 stay resident, so moving a slider writes a number the next frame reads and
 nothing recompiles.
 
-Pass list in `src/core/gpu/pipeline.ts`, shaders in `src/core/gpu/shaders/`.
-[The architecture](ARCHITECTURE.md) has the full pass order and buffer layouts,
-and [the optimizations](OPTIMIZATIONS.md) covers what keeps a dozen passes
-inside a 60 Hz budget.
+[The architecture](ARCHITECTURE.md) has the pass order and buffer layouts.
 
 ## What does it need to run?
 
@@ -123,29 +120,18 @@ sound over.
 
 ## Can I install it on a phone or a desktop?
 
-Yes. A manifest, an icon set and a service worker ship with the build, so the
-browser can put it on a home screen or dock and open it with no browser toolbar
-around the picture. Chrome and Edge offer the install from the address bar, and
-Safari on iOS from Share → _Add to Home Screen_, the only install of this kind
-iOS has. Firefox on Android and Safari on macOS have no install.
+Yes. Chrome and Edge offer the install from the address bar, and Safari on iOS
+has it under Share → _Add to Home Screen_. Firefox on Android and Safari on
+macOS have no install.
 
-An installed copy starts offline, since the shell and bundle are cached; the
-sample clips and anything saved to the cloud still need a network. An installed
-copy also has separate storage, so a clip shelf built up in the browser tab is
-not in the installed copy. Saved presets appear once you sign in on the
-installed copy, but the clip library stays on each device.
+An installed copy starts offline. It keeps its own clip library, separate from
+the one in the browser tab, and saved presets appear once you sign in.
 
 ## What does signing in give me?
 
-Saved profiles are stored on the account, so a preset named on a laptop is there
-on a phone. The app also autosaves the session you are running, so
-videoskillet.com opens on a home page with a card that resumes it and a still of
-each preset you saved.
-
-Everything else works signed out and offline: presets, scenes, pinned sliders,
-recording, and [sharing a link](GETTING-STARTED.md#sharing-a-board). The clip
+Your saved presets follow you between devices, and videoskillet.com opens on a
+card that resumes your last session. Everything else works signed out. The clip
 library and the pinned sliders stay on the machine that made them.
-[ADR 0010](adr/0010-the-account-holds-the-session.md) has the reasoning.
 
 ## Is there a resolume plugin?
 
@@ -154,13 +140,9 @@ https://hzrdarchive.com/pages/skillet#skillet-ui
 
 ## Will there be a plugin for After Effects, Premiere or Resolve?
 
-Not yet. The shaders are about a third of the simulator; the rest is per-frame
-CPU state in `src/core/signal/` and the pass graph and stateful buffers in
-`src/core/gpu/`. OFX and Adobe's SDK render through CUDA, OpenCL or Metal, so
-every frame would be copied into WebGPU and back. Feedback also makes each frame
-depend on every frame before it, while a host expects to scrub and play from the
-middle.
-
+Not yet. Those hosts render through CUDA, OpenCL or Metal, so every frame would
+be copied into WebGPU and back. Feedback also makes each frame depend on every
+frame before it, while a host expects to play from the middle.
 [ntsc-rs](COMPARISON.md#ntsc-rs) has After Effects, Premiere and OpenFX builds
 today.
 
@@ -172,39 +154,30 @@ MP4 that Resolve and Premiere import directly. When the colour matters,
 
 ## Can I feed it a real composite signal off a yellow RCA cable?
 
-Through a USB capture dongle, yes. The cable has a baseband composite waveform
-at about 1 Vpp, and a browser has no way to sample that voltage. An
-RCA/composite grabber does, and the OS presents it as a camera: pick **Webcam /
-USB device** on a source deck and choose the grabber, and the whole signal, sync
-and deflection chain runs over it. Each deck takes a separate device, so a
-camera in A and a grabber in B work at the same time.
+Yes, through a USB capture dongle, which the browser sees as a camera. Pick
+**Webcam / USB device** on a source and choose the grabber. Each source takes a
+separate device, so a camera in A and a grabber in B work at the same time.
 
-The grabber demodulates in hardware and hands over decoded 720×480 frames, so
-what a consumer dongle does — luma cut to around 2.4 MHz, colour-under chroma,
-chroma a few samples late — has already happened and cannot be undone. The
-`capture card` preset models that decode, so a captured feed has already been
-through one real pass of it before anything you dial in.
-
-A dongle delivers 480/60i, so the app turns bob deinterlace on per deck when a
-device connects. PAL grabbers (720×576/50i) are not handled, because the
-pipeline is fixed to NTSC at 525/60.
+The dongle decodes the signal in hardware, so the app receives a finished
+720×480 picture and encodes it again. PAL grabbers are not handled, because the
+app is fixed to NTSC.
 
 ## Can I patch it into Max/MSP, Jitter, TouchDesigner or VJ software?
 
-Most of this already works, with no code on either side:
+Yes, with no code on either side:
 
-- **Control in** — MIDI CC and MIDI clock over a virtual port (IAC bus,
-  loopMIDI). Every slider can learn a CC; see
-  [Using a MIDI controller](MIDI.md).
-- **Audio in** — pick **shared tab** under **♪ sound** and share the tab or app
-  your patch plays out of, or pick a loopback device (BlackHole, or the
-  equivalent on your OS) as the microphone. Either feeds the audio-driven bend,
-  load and level controls.
-- **Video in** — a Jitter or TouchDesigner render can come in as a webcam source
-  through a Syphon → virtual-camera bridge.
-- **Video out** — point an OBS browser source at the page.
+- **Control in**: MIDI CC and MIDI clock over a virtual port (IAC bus,
+  loopMIDI). See [Using a MIDI controller](MIDI.md).
+- **Audio in**: pick **shared tab** under **♪ sound** and share the tab or app
+  your patch plays out of, or pick a loopback device as the microphone.
+- **Video in**: a Jitter or TouchDesigner render can come in as a webcam through
+  a Syphon → virtual-camera bridge.
+- **Video out**: point an OBS browser source at the page.
 
-OSC in and NDI out need more than a browser page can do. The desktop shell in
-`scripts/desktop` has both, and it has to be run from the source for now. WebRTC
-output is not built. Running the app inside a patch, through Max's `jweb` for
-instance, depends on that web view having WebGPU.
+OSC in and NDI out need the desktop shell in `scripts/desktop`, which has to be
+run from the source for now.
+
+## How does it compare with ntsc-rs and other tools?
+
+[The comparison](COMPARISON.md) covers ntsc-rs, Yurenaki, Raster Weaver, BENDR,
+vhs-phys and vhs-decode.

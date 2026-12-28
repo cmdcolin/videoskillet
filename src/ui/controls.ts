@@ -6269,9 +6269,7 @@ export const MIX_STAGE = 'Mix'
 // named after a third of itself and the reason a hunt for 'snow' or 'ghosting'
 // went to the search box instead of the map.
 //
-// 'Channel' is the word docs/graphviz/pipeline-simple.dot already teaches for
-// this block, so the diagram a reader meets first and the box they press now
-// agree. Named here as well as in PHASE_ORDER because the stored-state
+// Named here as well as in PHASE_ORDER because the stored-state
 // migration in usePanelNav asks for it by identity.
 export const CHANNEL_STAGE = 'Channel' satisfies Phase
 

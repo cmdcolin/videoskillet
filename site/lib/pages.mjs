@@ -1,34 +1,21 @@
-import { readFileSync, readdirSync } from 'node:fs'
-
-// The reader's tour, in the order someone new to the thing wants it. This is
-// the header nav across the top of every page in the group.
-const GUIDE = [
+// The guide's pages, in the order someone new wants them. This is the header nav
+// across the top of every one.
+//
+// The rest of `docs/` is written for whoever changes the code, so it is read on
+// GitHub. Every link to it rewrites to the repo, and `MOVED` sends the addresses
+// those files once had here to the same place.
+export const GUIDE = [
   { file: 'docs/GETTING-STARTED.md', slug: '', nav: 'Getting started' },
-  { file: 'docs/FEATURES.md', slug: 'features', nav: 'Features' },
-  { file: 'docs/EFFECTS.md', slug: 'effects', nav: 'Effects' },
+  { file: 'docs/FAQ.md', slug: 'faq', nav: 'FAQ' },
   { file: 'docs/MIDI.md', slug: 'midi', nav: 'MIDI' },
-  { file: 'docs/CLI.md', slug: 'cli', nav: 'CLI' },
-  { file: 'docs/AI-USAGE.md', slug: 'ai', nav: 'Agentic AI usage' },
+  { file: 'docs/CLI.md', slug: 'cli', nav: 'Command line' },
+  { file: 'docs/AI-USAGE.md', slug: 'ai', nav: 'AI agents' },
   { file: 'docs/ENGINE.md', slug: 'engine', nav: 'Build on the engine' },
   { file: 'docs/COMPARISON.md', slug: 'comparison', nav: 'Comparison' },
-  { file: 'docs/FAQ.md', slug: 'faq', nav: 'FAQ' },
-]
-
-// ARCHITECTURE.md is not here on purpose: it is orientation for someone about
-// to change the code — file paths, buffer layouts, uniform packing — and a
-// reader of the site wants none of it. Every link to it rewrites to the repo.
-const NOTES = [
-  {
-    file: 'docs/OPTIMIZATIONS.md',
-    slug: 'optimizations',
-    nav: 'Optimizations',
-  },
-  { file: 'docs/DEVELOPMENT.md', slug: 'development', nav: 'Development' },
-  { file: 'docs/EDITOR.md', slug: 'editor', nav: 'Editor' },
-  { file: 'docs/IDEAS.md', slug: 'ideas', nav: 'Ideas' },
-  { file: 'docs/CURATION.md', slug: 'curation', nav: 'Curation' },
-  { file: 'docs/adr/README.md', slug: 'decisions', nav: 'Decisions' },
-]
+].map(page => ({
+  ...page,
+  id: page.file.replace(/^docs\//, '').replace(/\.md$/, ''),
+}))
 
 // The address a page is read at. Every link on the site is written in this
 // form — site-absolute, ending in a slash — so the depth a page sits at is
@@ -45,61 +32,44 @@ export const slug = text =>
     .trim()
     .replaceAll(' ', '-')
 
-const heading = file => {
-  const line = readFileSync(file, 'utf8')
-    .split('\n')
-    .find(l => l.startsWith('# '))
-  return line === undefined ? file : line.slice(2)
-}
-
-// Flat slugs (`adr-0004-…`) keep every page one directory deep under /guide/,
-// which is what lets the figures sit beside them at /guide/img/.
-const folder = (dir, prefix) =>
-  readdirSync(dir)
-    .filter(f => f.endsWith('.md') && f !== 'README.md')
-    .sort()
-    .map(f => ({
-      file: `${dir}/${f}`,
-      slug: `${prefix}-${f.replace(/\.md$/, '')}`,
-      nav: heading(`${dir}/${f}`),
-    }))
-
-const ADRS = folder('docs/adr', 'adr')
-
-// The records borrow the notes nav with Decisions marked, since their own index
-// is that page and a nav of eight numbered titles is a wall.
-const GROUPS = [
-  {
-    label: 'guide',
-    pages: GUIDE,
-    nav: GUIDE,
-    mark: spec => spec.slug,
-  },
-  {
-    label: 'notes',
-    pages: NOTES,
-    nav: NOTES,
-    mark: spec => spec.slug,
-  },
-  {
-    label: 'decisions',
-    pages: ADRS,
-    nav: NOTES,
-    mark: () => 'decisions',
-  },
-]
-
-export const ALL = GROUPS.flatMap(group =>
-  group.pages.map(spec => ({
-    ...spec,
-    group,
-    id: spec.file.replace(/^docs\//, '').replace(/\.md$/, ''),
-  })),
-)
-
 // Where a markdown link goes on the site, keyed by the source path it resolves
 // to. Anything else relative is a file with no page here, so it goes to the repo.
-export const LINKS = new Map([
-  ...ALL.map(spec => [spec.file, href(spec.slug)]),
-  ['docs/adr', href('decisions')],
-])
+export const LINKS = new Map(GUIDE.map(page => [page.file, href(page.slug)]))
+
+export const REPO = 'https://github.com/cmdcolin/videoskillet/blob/main/'
+
+const ADRS = [
+  '0001-hang-rebuilds-not-ends',
+  '0002-webgpu-sessions-are-scarce',
+  '0003-delete-the-worker-engine',
+  '0004-never-destroy-a-presenting-device',
+  '0005-saved-profiles-need-an-account',
+  '0006-a-take-is-a-seed-and-its-picks',
+  '0007-the-fir-passes-are-not-alu-bound',
+  '0008-record-h264-high-and-mind-the-chroma',
+  '0009-the-receiver-finds-its-own-black',
+  '0010-the-account-holds-the-session',
+  '0011-app-check-attests-the-client',
+  '0012-the-account-keeps-recent-sessions',
+  '0013-a-live-take-runs-on-the-wall-clock',
+  '0014-the-screen-is-light-in-srgb-bytes',
+  '0015-the-flywheel-compares-phase',
+  '0016-no-rutt-etra-scan-processor',
+  '0017-the-picture-follows-what-the-room-hears',
+]
+
+// Addresses the guide published before it was cut down to the pages above.
+// `llms-full.txt` holds the control table that `/guide/effects/` printed.
+export const MOVED = {
+  '/guide/features': '/guide/',
+  '/guide/effects': '/llms-full.txt',
+  '/guide/optimizations': `${REPO}docs/OPTIMIZATIONS.md`,
+  '/guide/development': `${REPO}docs/DEVELOPMENT.md`,
+  '/guide/editor': `${REPO}docs/EDITOR.md`,
+  '/guide/ideas': `${REPO}docs/IDEAS.md`,
+  '/guide/curation': `${REPO}docs/CURATION.md`,
+  '/guide/decisions': `${REPO}docs/adr/README.md`,
+  ...Object.fromEntries(
+    ADRS.map(name => [`/guide/adr-${name}`, `${REPO}docs/adr/${name}.md`]),
+  ),
+}

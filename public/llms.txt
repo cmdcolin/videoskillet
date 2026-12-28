@@ -64,9 +64,8 @@ a label; the drag surfaces (the framing boxes, the A/B lever) take arrow keys.
 
 ## The rest
 
-- [Every control, with its key](https://videoskillet.com/llms-full.txt)
-- [Effects](https://videoskillet.com/guide/effects/) — the fault each
-  control models
+- [Every control](https://videoskillet.com/llms-full.txt) — its key, range,
+  default and the fault it models
 - [Agentic AI usage](https://videoskillet.com/guide/ai/) — Claude Code
   driving a running tab through window.vf, and working on this codebase
   with an agent

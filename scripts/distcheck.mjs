@@ -25,16 +25,9 @@ import { join } from 'node:path'
 const root = process.argv[2] ?? 'dist'
 const PORT = 8099
 
-// `/guide/features/` earns its place: its diagram is raw HTML in the markdown,
-// so its paths are rewritten by hand rather than by the renderer.
-const PAGES = [
-  '/',
-  '/guide/',
-  '/guide/faq/',
-  '/guide/features/',
-  '/app/',
-  '/cam/',
-]
+// `/guide/` and `/guide/faq/` are the two pages the app and the landing page
+// open.
+const PAGES = ['/', '/guide/', '/guide/faq/', '/app/', '/cam/']
 
 if (!existsSync(join(root, 'index.html'))) {
   console.error(`no ${root}/index.html — run \`pnpm build\` first`)

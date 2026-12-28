@@ -1,28 +1,10 @@
-// The doc content that comes out of the app's own tables.
+// `public/llms.txt` and `public/llms-full.txt`, written from the app's own
+// tables: the first is how to drive the app by link, and the second is every
+// control with its key, range, default and the fault it models.
 //
-// Two outputs. docs/EFFECTS.md is generated whole; docs/FEATURES.md is written
-// by hand with one block filled in between markers, because part of its tour is
-// prose the app already shows the reader, and re-saying it is how the two fall
-// out of step.
-//
-// The page is an enumeration — every stage, every group, every control and the
-// fault it models — and an enumeration written by hand drifts. It had: source B
-// listed as taking a webcam it cannot take, and the user guide beside it had a
-// morph ceiling two settings short and a stab length quoted at the default as
-// though it were the range. None of those are wrong in the code, and nothing
-// caught any of them.
-//
-// So nobody writes this file. `src/ui/controls.ts` is already the source of
-// truth the panel renders from — a pure data module whose only two imports are
-// `import type`, which is why node can load it here with no build step and no
-// loader. Every `help` string is written to the rule the panel needs anyway
-// (say what breaks in the hardware, not what the picture looks like), which is
-// the same rule this page wants.
-//
-// The argued half of the old page — the tours, the reasons, the things with no
-// control behind them — moved to docs/FEATURES.md and is still written by hand.
-// Splitting them is what lets this half be generated at all: prose that makes a
-// point cannot come out of a table, and a table should not be retyped as prose.
+// `src/ui/controls.ts` is the source of truth the panel renders from, so a list
+// of the controls written by hand would only fall out of step with it. A
+// person reads the same text in the app, under each control's **?**.
 //
 // Run: pnpm docgen, or `--check` to fail when a checked-in copy is stale.
 
@@ -35,10 +17,7 @@
 // value imports.
 import { createServer } from 'vite'
 
-import { execFileSync } from 'node:child_process'
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { readFileSync, writeFileSync } from 'node:fs'
 
 const vite = await createServer({
   server: { middlewareMode: true },
@@ -49,175 +28,16 @@ const load = p => vite.ssrLoadModule(p)
 
 // The shipped lists rather than the raw ones: the page describes what a reader
 // can actually reach, and YouTube is backed by a dev-only bridge.
-const {
-  SHIPPED_B_MODES,
-  SHIPPED_MODES,
-  SOURCE_DESC,
-  SOURCE_KIND,
-  SOURCE_KIND_DOC,
-  SOURCE_KIND_LABEL,
-  SOURCE_KIND_ORDER,
-} = await load('/src/sources/modes.ts')
-const {
-  GROUPS,
-  LOOP_STAGES,
-  PHASE_ORDER,
-  SOUND_BLURB,
-  SOUND_JOIN,
-  SOUND_STAGE,
-  VIEW_JOIN,
-  VIEW_STAGE,
-} = await load('/src/ui/controls.ts')
-
+const { SHIPPED_B_MODES } = await load('/src/sources/modes.ts')
+const { GROUPS } = await load('/src/ui/controls.ts')
 const { DEFAULT_CONTROLS } = await load('/src/core/controls.ts')
 const { PRESETS } = await load('/src/ui/presets.ts')
 const { MOD_SOURCES, N_SLOTS, RATE_MAX, RATE_MIN } = await load(
   '/src/ui/modSlots.ts',
 )
 
-const EFFECTS = 'docs/EFFECTS.md'
-const FEATURES = 'docs/FEATURES.md'
 const LLMS = 'public/llms.txt'
 const LLMS_FULL = 'public/llms-full.txt'
-
-// Markdown table cells break on a raw pipe and on a newline. A few help strings
-// carry a pipe, and a few are written as wrapped paragraphs with a bullet list.
-// Wrapped lines rejoin with a space, bullets each take a line, and paragraphs
-// keep a blank one, in the tags a table cell can hold.
-const paragraph = lines =>
-  lines
-    .reduce(
-      (acc, l) =>
-        l.startsWith('- ') || acc.length === 0
-          ? [...acc, l]
-          : [...acc.slice(0, -1), `${acc.at(-1)} ${l}`],
-      [],
-    )
-    .join('<br>')
-
-const cell = s =>
-  s
-    .replaceAll('|', '\\|')
-    .split(/\n\s*\n/)
-    .map(p => paragraph(p.split('\n').map(l => l.trim())))
-    .join('<br><br>')
-
-// A control's span, in the terms its own row shows. An enum has no span worth
-// printing — its choices *are* the span — so it prints those instead.
-const span = s => {
-  if (s.choices !== undefined) {
-    return s.choices.map(c => `\`${c}\``).join(' · ')
-  }
-  return `${s.min}–${s.max}${s.unit === '' ? '' : ` ${s.unit}`}`
-}
-
-const table = sliders =>
-  [
-    '| Control | Range | The fault it models |',
-    '| --- | --- | --- |',
-    ...sliders.map(
-      s => `| **${cell(s.label)}** | ${cell(span(s))} | ${cell(s.help)} |`,
-    ),
-  ].join('\n')
-
-const section = (heading, blurb, groups) =>
-  groups.length === 0
-    ? []
-    : [
-        `## ${heading}`,
-        '',
-        ...(blurb === undefined ? [] : [blurb, '']),
-        ...groups.flatMap(g => [`### ${g.name}`, '', table(g.sliders), '']),
-      ]
-
-const at = place => GROUPS.filter(g => g.place === place)
-
-// The picker's bands, one line each. Printing the picker's own entries here put
-// "Minnie the Moocher (1932, public domain)" on the page as though a bundled
-// cartoon were a feature of the simulator, and it grew a line per source added.
-// A band that has nothing in a deck's list does not appear, and the
-// difference between the two lists is the fact the hand-written page got wrong,
-// so it is still stated below rather than left for a reader to diff.
-const modeList = modes =>
-  SOURCE_KIND_ORDER.filter(
-    kind =>
-      SOURCE_KIND_LABEL[kind] !== null &&
-      modes.some(m => SOURCE_KIND[m] === kind),
-  )
-    .map(kind => `- **${SOURCE_KIND_LABEL[kind]}**: ${SOURCE_KIND_DOC[kind]}`)
-    .join('\n')
-
-const onlyA = SHIPPED_MODES.filter(m => !SHIPPED_B_MODES.includes(m))
-
-const lines = [
-  '<!-- Generated by scripts/docgen.mjs — do not edit; run `pnpm docgen`.',
-  '     The hand-written half of this page is docs/FEATURES.md. -->',
-  '',
-  '# Effects',
-  '',
-  'This page lists every control in the app by where it sits on the signal path,',
-  'with the fault each one models. `scripts/docgen.mjs` generates it from the',
-  'table the panel renders.',
-  '',
-  '[Features](FEATURES.md) is the tour of what each stage does. Start there.',
-  '',
-  'The app shows the same text under each control’s **?**, and `ctrl+k` searches',
-  'it.',
-  '',
-  '## Sources',
-  '',
-  'What either deck can be fed:',
-  '',
-  modeList(SHIPPED_B_MODES),
-  '',
-  onlyA.length === 0
-    ? ''
-    : `Source A additionally takes ${onlyA.map(m => SOURCE_DESC[m].split(' — ')[0]).join(', ')}; source B does not.`,
-  '',
-  ...PHASE_ORDER.flatMap(p => section(p, undefined, at(p))),
-  ...section(
-    'Source B',
-    'The second deck, with its own cable ahead of the mixer, so a fault can hit one source alone.',
-    at('b'),
-  ),
-  ...LOOP_STAGES.flatMap(l => section(l.name, `${l.what}.`, at(l.loop))),
-  ...section(
-    SOUND_STAGE,
-    `The ${SOUND_STAGE} stage branches off the ${SOUND_JOIN}. It takes ${SOUND_BLURB}.`,
-    at('audio'),
-  ),
-  ...section(
-    VIEW_STAGE,
-    `The ${VIEW_STAGE} stage branches off the ${VIEW_JOIN}. Its controls set viewing conditions and sit outside the signal path.`,
-    at('view'),
-  ),
-  '',
-  '---',
-  '',
-  '[Features](FEATURES.md) — the tour ·',
-  '[How it works](FAQ.md#how-does-it-actually-work) — the code',
-  '',
-]
-
-const effects = lines.join('\n').replaceAll(/\n{3,}/g, '\n\n')
-
-// The one block of FEATURES.md that is not written by hand. Each loop's `what`
-// is the description the app itself gives that loop — the chain map opens it,
-// and docs/EFFECTS.md heads the loop's section with it — so a tour that
-// introduced the same three machines was restating text that already existed.
-// It had already drifted into a paraphrase for the mixer and a verbatim copy
-// for the camera, which is both failure modes at once.
-//
-// Only this block. The argument around it — that there are three, that the tape
-// loop is not the Tape stage, what that means for how repeats decay — belongs
-// to no single module and stays hand-written.
-const LOOPS_OPEN =
-  '<!-- generated:loops — from LOOP_STAGES in src/ui/controls.ts, via scripts/docgen.mjs -->'
-const LOOPS_CLOSE = '<!-- /generated:loops -->'
-
-const loopsBlock = LOOP_STAGES.map(l => `**${l.name}**: ${l.what}.`).join(
-  '\n\n',
-)
 
 // The two pages written for something reading rather than looking.
 //
@@ -231,9 +51,6 @@ const loopsBlock = LOOP_STAGES.map(l => `**${l.name}**: ${l.what}.`).join(
 // query string is a complete remote control that the app never mentions, and
 // the ways this file gets read — a coding agent grepping the repo, a person
 // pasting the URL, the menu row that links to it — all need it to exist first.
-//
-// Kept out of the oxfmt pass below: it reflows markdown, and these are wrapped
-// where their content wants it.
 const llmsControl = s => {
   const range =
     s.choices === undefined
@@ -350,9 +167,8 @@ const llms = [
   '',
   '## The rest',
   '',
-  '- [Every control, with its key](https://videoskillet.com/llms-full.txt)',
-  '- [Effects](https://videoskillet.com/guide/effects/) — the fault each',
-  '  control models',
+  '- [Every control](https://videoskillet.com/llms-full.txt) — its key, range,',
+  '  default and the fault it models',
   '- [Agentic AI usage](https://videoskillet.com/guide/ai/) — Claude Code',
   '  driving a running tab through window.vf, and working on this codebase',
   '  with an agent',
@@ -363,55 +179,11 @@ const llms = [
   '',
 ].join('\n')
 
-const fillBlock = (text, open, close, body) => {
-  const from = text.indexOf(open)
-  const to = text.indexOf(close)
-  if (from === -1 || to === -1) {
-    throw new Error(`no generated block in ${FEATURES}`)
-  }
-  return `${text.slice(0, from + open.length)}\n\n${body}\n\n${text.slice(to)}`
-}
-
 await vite.close()
-
-// Formatted here rather than left to `pnpm format`, and that is the difference
-// between a check that holds and one that cries wolf: oxfmt reflows markdown,
-// so a file this script emitted and a file oxfmt has since touched are not the
-// same bytes, and --check would report every clean tree as stale. Generating
-// what the formatter would have produced anyway settles it in one place.
-//
-// Resolved through node rather than spelled as `node_modules/.bin/oxfmt`, which
-// is only there in a full checkout: a `git worktree` copy has no node_modules of
-// its own, and node's own lookup walks up into the one it shares.
-const require = createRequire(import.meta.url)
-const oxfmtPkg = require.resolve('oxfmt/package.json')
-const OXFMT = join(dirname(oxfmtPkg), require(oxfmtPkg).bin.oxfmt)
-const SCRATCH = 'docs/.docgen-scratch.md'
-const format = text => {
-  writeFileSync(SCRATCH, text)
-  try {
-    execFileSync(OXFMT, [SCRATCH], { stdio: 'ignore' })
-    return readFileSync(SCRATCH, 'utf8')
-  } finally {
-    rmSync(SCRATCH, { force: true })
-  }
-}
 
 const pages = [
   { path: LLMS, text: llms },
   { path: LLMS_FULL, text: llmsFull },
-  { path: EFFECTS, text: format(effects) },
-  {
-    path: FEATURES,
-    text: format(
-      fillBlock(
-        readFileSync(FEATURES, 'utf8'),
-        LOOPS_OPEN,
-        LOOPS_CLOSE,
-        loopsBlock,
-      ),
-    ),
-  },
 ]
 
 if (process.argv.includes('--check')) {
@@ -428,7 +200,5 @@ if (process.argv.includes('--check')) {
     writeFileSync(page.path, page.text)
   }
   const n = GROUPS.reduce((a, g) => a + g.sliders.length, 0)
-  console.log(
-    `${EFFECTS}: ${GROUPS.length} groups, ${n} controls · ${FEATURES}: ${LOOP_STAGES.length} loops`,
-  )
+  console.log(`${LLMS_FULL}: ${GROUPS.length} groups, ${n} controls`)
 }

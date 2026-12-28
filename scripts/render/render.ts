@@ -114,7 +114,7 @@ ffmpeg decides what is decoded and how it is written:
 A raw stdout carries no sound, so a render that ends there writes the picture
 alone; --audio-file still drives the artifacts with it.
 
-Every control name is in docs/EFFECTS.md. A link off the app works whole:
+Every control name is in https://videoskillet.com/llms-full.txt. A link off the app works whole:
 copy the address bar and pass it as --look.`,
   )
   Deno.exit(0)
@@ -204,7 +204,9 @@ function applySet(c: Controls, text: string): void {
     const key = (at === -1 ? pair : pair.slice(0, at)).trim()
     const value = Number(pair.slice(at + 1))
     if (!(key in DEFAULT_CONTROLS)) {
-      console.error(`no control named ${key} — see docs/EFFECTS.md`)
+      console.error(
+        `no control named ${key} — see https://videoskillet.com/llms-full.txt`,
+      )
       Deno.exit(2)
     }
     if (!Number.isFinite(value)) {

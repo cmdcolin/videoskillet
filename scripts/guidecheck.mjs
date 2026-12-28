@@ -25,7 +25,7 @@ import puppeteer from 'puppeteer-core'
 import { FIREFOX } from './browser.mjs'
 import { serveDist } from './static.mjs'
 
-import { existsSync, mkdirSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 const [distArg = 'dist', outArg = '/tmp/guidecheck'] = process.argv.slice(2)
@@ -35,13 +35,21 @@ const out = resolve(outArg)
 const PORT = 8098
 mkdirSync(out, { recursive: true })
 
+// A retired address builds to a stub that sends the browser elsewhere, so there
+// is no page of ours to measure behind it.
+const isRedirect = file =>
+  readFileSync(file, 'utf8').includes('http-equiv="refresh"')
+
 // Whatever the builder emitted, so a page added to the guide is covered here
 // without being named twice. Each one is a directory with an index in it, apart
 // from the guide's own front page, which is the directory they all sit in.
 const pages = [
   { name: 'index', path: '/guide/' },
   ...readdirSync(dir, { withFileTypes: true })
-    .filter(e => e.isDirectory() && existsSync(join(dir, e.name, 'index.html')))
+    .filter(e => {
+      const file = join(dir, e.name, 'index.html')
+      return e.isDirectory() && existsSync(file) && !isRedirect(file)
+    })
     .map(e => ({ name: e.name, path: `/guide/${e.name}/` })),
 ]
 
