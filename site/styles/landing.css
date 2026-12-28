@@ -14,16 +14,12 @@
    back that display type stayed readable over it. The card is the picture and
    the words at once, so the layers between them have nothing left to do.
 
-   The moving account of the program is still the carousel underneath: a header
-   that changes under a reader is a distraction from the words in front of it,
-   and the stage can be looked at.
-
-   Two rows: the words are cropped into the one the buttons leave, and the card
+   Two rows: the words are cropped into the one the text under them leave, and the card
    goes on running under them. Cropping the card to the whole box instead put
-   the words where the buttons were on any window wide for its height — they sit
+   the words where that text was on any window wide for its height — they sit
    in a fixed band of the picture, 43% to 58% of its height, where
    `heroplate.mjs` set them, and `cover` scales that band with the box's *width*
-   while the buttons stack up from its *bottom*. A 1600x600 window crossed the
+   while the text stacks up from its *bottom*. A 1600x600 window crossed the
    two with nothing else shown, and the WebGPU warning, another 116px of stack,
    crossed them at every size a reader without WebGPU has.
 
@@ -67,7 +63,7 @@
      lands the words on the row's centre under either of `cover`'s scalings: the
      percentage half of the offset is what carries when the picture is scaled by
      width, the 8rem is what carries when it is scaled by height. The rest of
-     the card hangs below the row, under the buttons, and `.hero` clips it. */
+     the card hangs below the row, under the text, and `.hero` clips it. */
   height: calc(100% + 16rem);
   object-fit: cover;
   object-position: 50% calc(50% - 8rem);
@@ -80,322 +76,96 @@
      against the bezel on a phone. */
   padding: 2.25rem 1.25rem 2.75rem;
 }
-/* Centred, because the row above it is. The card is full-bleed and its words
-   are centred in the raster, so the headline centres on the window; the buttons
-   sit in `.wrap`'s 46rem column, and left-aligned they started at an edge the
-   picture knows nothing about — a gap that widens with the window, so no width
-   made it read as a decision. */
-.heroCta {
+/* Centred under the headline, which is centred in its picture. */
+.heroSays,
+.heroNote {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.heroSays {
+  color: var(--fg);
+  font-size: var(--read-lg);
+}
+.heroNote {
+  margin-top: 1.5rem;
+  color: var(--fg3);
+  font-size: var(--read-sm);
+}
+
+/* The three tools: a button each, and what it opens under it. */
+.tools {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
-  margin: 0;
+  gap: 1rem 0.75rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  list-style: none;
 }
-.heroCta .btn {
-  min-width: 12.5rem;
+.tool {
+  width: 14rem;
   text-align: center;
+}
+.tool .btn {
+  display: block;
+}
+.tool.app .btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.toolSays {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: var(--read-sm);
+  color: var(--fg3);
 }
 
 /* A touch screen too small for the instrument's sidebar is a phone, and a
-   phone opens the camera. The query uses the two sizes app.module.css restacks
-   the instrument at, and adds touch so a narrow desktop window keeps the app.
-   A phone drops the bar's button, which sits right over the hero's two. The
-   query is PHONE in src/ui/phone.ts. A phone showing the desktop site misses
-   the query, and site/scripts/landingHead.js marks it with the `phone`
-   class. */
-.heroCta .onPhone {
-  display: none;
-}
+   phone leads with the camera. The query uses the two sizes app.module.css
+   restacks the instrument at, and adds touch so a narrow desktop window keeps
+   the app first. The query is PHONE in src/ui/phone.ts. A phone showing the
+   desktop site misses the query, and site/scripts/landingHead.js marks it with
+   the `phone` class. */
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 900px),
   (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
-  .heroCta .onPhone {
-    display: inline-block;
+  .tool.cam {
+    order: -1;
   }
-  .heroCta .offPhone,
-  .deskOnly,
+  .tool.cam .btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .tool.app .btn {
+    background: var(--surface);
+    border-color: var(--border-faint);
+    color: var(--fg);
+  }
   .siteBar .btn.primary {
     display: none;
   }
 }
-.phone .heroCta .onPhone {
-  display: inline-block;
+.phone .tool.cam {
+  order: -1;
 }
-.phone .heroCta .offPhone,
-.phone .deskOnly,
+.phone .tool.cam .btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.phone .tool.app .btn {
+  background: var(--surface);
+  border-color: var(--border-faint);
+  color: var(--fg);
+}
 .phone .siteBar .btn.primary {
   display: none;
 }
 
-/* A word, not a glyph: a bare ▶ is a guess, and these sit next to each
-   other where one of them says a demo's name. */
-.chip {
-  padding: 0.35rem 0.8rem;
-  border: 1px solid var(--border-faint);
-  border-radius: 0.4rem;
-  background: var(--surface);
-  color: var(--fg3);
-  font: inherit;
-  font-size: var(--read-sm);
-  line-height: 1.3;
-}
-.chip:hover {
-  border-color: var(--fg4);
-  color: var(--fg);
-}
-.chip[aria-current='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* The carousel. One box, one slide showing, and every slide is a
-   recording of the app's own window — chrome, panel, picture and a hand
-   on it (scripts/reel.mjs). Each is recorded twice: a 1112px window,
-   which is what this measure gives a slide, so the app's type lands on
-   the page at the size the app renders it; and a 390px one, where the app
-   lays itself out in portrait, because that same window scaled into a
-   phone's column is a picture of an interface rather than an interface.
-
-   The stage has no aspect-ratio of its own and no breakpoint written into
-   it. The first slide is left *in flow* and the rest lie over it, so the
-   box takes the shape of the still the browser picked through that
-   slide's `<source media>` — the only place the breakpoint is written
-   down, and the same place the script reads it from. */
-.stage {
-  position: relative;
-  background: #000;
-  border: 1px solid var(--border-faint);
-  border-radius: 0.6rem;
-  overflow: hidden;
-}
-.slide {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-.slide:first-of-type {
-  position: relative;
-}
-.slide picture {
-  display: block;
-}
-.slide.on {
-  opacity: 1;
-}
-/* The stage rolls between slides. A cross-fade is what a slideshow does, and
-   this page is about a signal path: the way one picture became another on the
-   equipment it models was the vertical hold letting go for a moment. So the
-   outgoing frame slips down and dims, the incoming one comes in from above,
-   and a bright bar crosses the stage while the brightness kicks — the whole
-   thing in 620ms, which `landing.js` holds the class on for.
-
-   `will-change` on nothing: these run for half a second every fifteen and the
-   stage is a video the compositor is already carrying.
-
-   Both halves are keyframes rather than transitions because the incoming
-   slide has to arrive from off the top, and a transition on `.on` can only
-   animate to where the element already is. */
-.stage.rolling .slide.on {
-  animation: slideRollIn 0.62s cubic-bezier(0.22, 0.7, 0.25, 1);
-}
-.stage.rolling .slide.leaving {
-  animation: slideRollOut 0.62s cubic-bezier(0.5, 0, 0.7, 0.4);
-  opacity: 1;
-}
-@keyframes slideRollIn {
-  0% {
-    transform: translateY(-100%);
-    filter: brightness(2.4) saturate(0.2);
-  }
-  38% {
-    transform: translateY(-100%);
-    filter: brightness(2.4) saturate(0.2);
-  }
-  72% {
-    filter: brightness(1.35) saturate(0.85);
-  }
-  100% {
-    transform: translateY(0);
-    filter: none;
-  }
-}
-@keyframes slideRollOut {
-  0% {
-    transform: translateY(0);
-    filter: none;
-  }
-  30% {
-    filter: brightness(1.6) saturate(0.5);
-  }
-  62% {
-    transform: translateY(100%);
-    filter: brightness(2.4) saturate(0.2);
-  }
-  100% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-}
-/* The bar the slip crosses under, and the only part of this that is drawn
-   rather than moved: a soft band that sweeps the stage once while the two
-   frames pass each other, the way a head-switch point does. */
-.stage.rolling::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  height: 14%;
-  z-index: 2;
-  pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgb(255 255 255 / 0.5),
-    rgb(255 255 255 / 0.72),
-    transparent
-  );
-  mix-blend-mode: screen;
-  animation: slideRollBar 0.62s linear;
-}
-@keyframes slideRollBar {
-  0% {
-    top: -16%;
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
-  85% {
-    opacity: 1;
-  }
-  100% {
-    top: 102%;
-    opacity: 0;
-  }
-}
-/* A reader who asked for no motion is handed the stills and steps through
-   them by hand, and a stage that lurches when they press a tab is exactly
-   what they asked not to have. */
-@media (prefers-reduced-motion: reduce) {
-  .stage.rolling .slide.on,
-  .stage.rolling .slide.leaving,
-  .stage.rolling::after {
-    animation: none;
-  }
-}
-/* `contain`, not `cover`: what is in frame here is a window with a
-   360px panel down one edge, and a crop takes the panel rather than a
-   band of noise nobody was reading. */
-.slide img,
-.slide video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  border: 0;
-  border-radius: 0;
-}
-/* The one exception, and it is what gives the box its height: this still
-   is in the flow at its own shape, and everything else is laid over it. */
-.slide:first-of-type .still {
-  position: static;
-  height: auto;
-}
-/* The still under the clip, as on the gallery cards: a <video>'s own
-   poster is fetched the moment it is laid out, and the slide a reader
-   never reaches should cost nothing. */
-.slide video {
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-.slide.live video {
-  opacity: 1;
-}
-.slideBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 0.85rem;
-}
-.slideTabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-/* The way into the reel, and every reader gets it: the stage starts still
-   and runs when it is pressed.
-
-   The whole stage is the control, scrimmed over the still it is lying on
-   — which is what says the box is a video at all, since the still under
-   it is a photograph of an interface and reads as one. Nothing here
-   moves or scales: what it changes on a hover or a press is colour and
-   opacity. */
-.stageVeil {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  background: rgb(8 8 10 / 55%);
-  transition: background 0.3s ease;
-}
-/* Running: the recording is the point, so the scrim gets out of the way,
-   and comes back under a pointer or a focus ring — which is where a
-   reader looking for the way to stop it already is. */
-.stageVeil.off {
-  background: rgb(8 8 10 / 0%);
-}
-.stageVeil.off .stageIcon {
-  opacity: 0;
-}
-.stageVeil.off:hover,
-.stageVeil.off:focus-visible {
-  background: rgb(8 8 10 / 35%);
-}
-.stageVeil.off:hover .stageIcon,
-.stageVeil.off:focus-visible .stageIcon {
-  opacity: 1;
-}
-/* The one glyph on the page that stands without a word beside it. A
-   triangle centred in a video is the one symbol a reader does not have
-   to be taught, and the button carries the sentence on `aria-label` for
-   anyone not being shown it. */
-.stageIcon {
-  width: clamp(5.5rem, 16%, 9rem);
-  aspect-ratio: 1;
-  transition: opacity 0.3s ease;
-}
-.stageIcon circle {
-  fill: rgb(8 8 10 / 55%);
-  stroke: var(--fg);
-  stroke-width: 3;
-}
-.stageIcon path {
-  fill: var(--fg);
-}
-.stagePauseMark {
-  display: none;
-}
-.stageVeil.off .stagePlayMark {
-  display: none;
-}
-.stageVeil.off .stagePauseMark {
-  display: block;
-}
-.stageVeil:hover .stageIcon circle,
-.stageVeil:focus-visible .stageIcon circle {
-  stroke: var(--accent);
-}
-.stageVeil:hover .stageIcon path,
-.stageVeil:focus-visible .stageIcon path {
-  fill: var(--accent);
-}
 /* Centred as a box, with its own text left: it is three lines of prose, and
    three centred lines under two centred buttons is a ragged stack. */
 .req {
@@ -716,12 +486,15 @@ code {
   color: var(--fg4);
 }
 
-.labCard {
-  display: block;
-  max-width: 40rem;
-  color: inherit;
-  text-decoration: none;
+/* The way from the home page's six presets to the rest. */
+.galleryMore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  margin: 1.1rem 0 0;
+  font-size: var(--read);
 }
-.labCard:hover figcaption {
-  color: var(--fg2);
+
+.galleryPage {
+  padding-block: 2.5rem 3.5rem;
 }

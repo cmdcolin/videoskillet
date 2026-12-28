@@ -1,0 +1,53 @@
+---
+import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
+
+import Gallery from '../components/Gallery.astro'
+import Page from '../layouts/Page.astro'
+import { ORIGIN } from '../lib/site'
+import script from '../scripts/landing.js?raw'
+import headScript from '../scripts/landingHead.js?raw'
+import css from '../styles/landing.css?raw'
+
+const URL = `${ORIGIN}gallery/`
+const TITLE = 'Gallery — videoskillet'
+const DESCRIPTION =
+  'Analog video effects made in videoskillet. Open one to load its source and settings in the app.'
+---
+
+<Page
+  title={TITLE}
+  description={DESCRIPTION}
+  css={css}
+  canonical={URL}
+  account={false}
+  current="/gallery/"
+>
+  <Fragment slot="meta">
+    <SocialMeta
+      siteName="videoskillet"
+      url={URL}
+      title={TITLE}
+      description={DESCRIPTION}
+      image={`${ORIGIN}og.jpg`}
+      imageWidth={1200}
+      imageHeight={630}
+    />
+  </Fragment>
+  <Fragment slot="head">
+    <script is:inline set:html={headScript}></script>
+  </Fragment>
+
+  <main class="wrap wide galleryPage">
+    <h1 class="head">Gallery</h1>
+    <p class="sub">Open one to load its source and settings.</p>
+    <Gallery />
+    <p class="galleryMore">
+      <a href="/credits/">Footage and photo credits</a>
+    </p>
+  </main>
+
+  <Fragment slot="scripts">
+    <script is:inline set:html={script}></script>
+    <script src="../scripts/phone.ts"></script>
+  </Fragment>
+</Page>

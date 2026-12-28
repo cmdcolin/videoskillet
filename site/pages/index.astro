@@ -1,5 +1,4 @@
 ---
-import Carousel from '../components/Carousel.astro'
 import Gallery from '../components/Gallery.astro'
 import Hero from '../components/Hero.astro'
 import HomeSkeleton from '../components/HomeSkeleton.astro'
@@ -7,6 +6,9 @@ import SignedInHint from 'skillet-shared/components/SignedInHint.astro'
 import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
 import WhySignInCard from '../components/WhySignInCard.astro'
 import Page from '../layouts/Page.astro'
+import { gallery } from '../../scripts/demos.mjs'
+import { PRESET, SET } from '../../scripts/herolook.mjs'
+import { PAGES } from '../../src/lab/singles.ts'
 import { SIGNED_IN_HINT } from '../../src/ui/cloud.ts'
 import { ORIGIN } from '../lib/site'
 import script from '../scripts/landing.js?raw'
@@ -22,6 +24,39 @@ const UNFURL =
 const SHARE_IMAGE = `${ORIGIN}og.jpg`
 const SHARE_IMAGE_W = 1200
 const SHARE_IMAGE_H = 630
+
+// The headline's own plate and settings, so the link opens it running live.
+const HEADLINE = `/app/?iurl=${encodeURIComponent('/hero-plate.png')}&srcb=none&preset=${PRESET}&set=${SET}`
+
+const TOOLS = [
+  {
+    kind: 'app',
+    href: '/app/',
+    name: 'Video mixer',
+    says: 'Two sources, the full signal path',
+  },
+  {
+    kind: 'lab',
+    href: '/lab/',
+    name: 'Effects lab',
+    says: `${PAGES.length} single-effect experiments`,
+  },
+  {
+    kind: 'cam',
+    href: '/cam/',
+    name: 'Live camera',
+    says: 'For phones and webcams',
+  },
+]
+
+const FEATURED = [
+  'Pearl',
+  'Zebrabell',
+  'Rainborb',
+  'Sandwich séance',
+  '1-800-s-video',
+  'Phaseyhaze',
+]
 ---
 
 <Page title={TITLE} description={DESCRIPTION} css={css} canonical={ORIGIN}>
@@ -52,24 +87,26 @@ const SHARE_IMAGE_H = 630
     <section class="hero">
       <Hero />
       <div class="wrap heroBody">
-        <!-- A phone gets the camera first and a desktop the app. landing.css
-             hides the links that do not apply, so no script rewrites them. -->
-        <p class="heroCta">
-          <a class="btn primary onPhone" href="/cam/">
-            Open the camera →
-          </a>
-          <a class="btn primary offPhone" href="/app/">
-            Open the app →
-          </a>
-          <a class="btn onPhone" href="/app/">
-            Open the app
-          </a>
-          <a class="btn flask" href="/lab/">
-            Open the lab
-          </a>
-          <a class="btn offPhone" href="/cam/">
-            Open the camera
-          </a>
+        <p class="heroSays">
+          Every frame is encoded to a 525-line NTSC composite signal, damaged,
+          and decoded again in compute shaders, in real time.
+        </p>
+        <!-- A desktop leads with the mixer and a phone with the camera.
+             landing.css orders them and fills the first one. -->
+        <ul class="tools">
+          {TOOLS.map(tool => (
+            <li class={`tool ${tool.kind}`}>
+              <a class="btn" href={tool.href}>
+                {tool.name} →
+              </a>
+              <span class="toolSays">{tool.says}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="heroNote">
+          This headline is a frame from the engine: white type played off a worn
+          VHS tape, with camera and mixer feedback.{' '}
+          <a href={HEADLINE}>Open it in the app →</a>
         </p>
 
         <p class="req gpuwarn">
@@ -83,76 +120,17 @@ const SHARE_IMAGE_H = 630
       </div>
     </section>
 
-    <!-- The app being used, which is the one thing about this program a
-         stranger cannot work out from a picture of what it makes. Four
-         recordings of the window: one button handing you looks you did not
-         build, presets stacked into combinations, the map the controls hang
-         off, and a look built by hand from nothing. In that order, for the
-         reason `scripts/reel.mjs` gives — the stage and the tabs both come
-         from there. -->
-    <section class="deskOnly">
-      <div class="wrap wide">
-        <Carousel />
-      </div>
-    </section>
-
-    <section id="lab">
-      <div class="wrap wide">
-        <h2 class="head flask">Lab</h2>
-        <p class="sub">
-          Small TVs to play with: steer a feedback loop, key a dancer over a
-          nebula, clip two decks onto one mixer, or turn rabbit ears away from a
-          pirate transmitter. Each opens on a fresh set, and stays as you left
-          it.
-        </p>
-        <a class="labCard" href="/lab/">
-          <figure>
-            <img
-              src="/lab/stories.webp"
-              alt="Four lab experiments: a 1940s fashion film in bands of rainbow colour from a feedback loop, two ice dancers keyed over a nebula with glowing outlines of where they have been, a fashion film and a fire from free-running decks torn across each other on a dirty mixer, and a woman in a red scarf beaten into bright horizontal bars by a second transmitter on her channel"
-              width="1116"
-              height="840"
-              loading="lazy"
-              decoding="async"
-            />
-            <figcaption>Open the lab →</figcaption>
-          </figure>
-        </a>
-      </div>
-    </section>
-
     <section id="gallery">
       <div class="wrap wide">
         <h2 class="head">Gallery</h2>
-        <p class="sub">Open one and you land on that exact board.</p>
+        <p class="sub">Open one to load its source and settings.</p>
         <div id="galleryHost">
-          <Gallery />
+          <Gallery only={FEATURED} />
+          <p class="galleryMore">
+            <a href="/gallery/">All {gallery.length} in the gallery →</a>
+            <a href="/credits/">Footage and photo credits</a>
+          </p>
         </div>
-      </div>
-    </section>
-
-    <!-- Where the controls are, which is the question a stranger arrives at
-         after the demos: the map at the head of the sidebar, boxed in the
-         window and enlarged beside it. The figure is the README's, served
-         from docs/img by the `figures` integration in astro.config.mjs. -->
-    <section class="deskOnly">
-      <div class="wrap wide">
-        <h2 class="head">How do I use this thing?</h2>
-        <p class="sub">Use the signal path!</p>
-        <figure>
-          <img
-            src="/guide/img/signal-path-callout.jpg"
-            alt="The app window with the signal path map boxed in red at the head of the sidebar and enlarged over the picture: SOURCE A and SOURCE B into MIX, then CHANNEL, RECEIVER and SCREEN, with camera and mixer returns arching back over the trunk, SOUND and VIEW hanging below, and MODULATION and DECK on a row of their own with no wire reaching them"
-            width="1800"
-            height="1227"
-            loading="lazy"
-            decoding="async"
-          />
-          <figcaption>
-            It sits at the top of the sidebar. Load videos into SOURCE A and
-            SOURCE B; click any other stage to open its controls.
-          </figcaption>
-        </figure>
       </div>
     </section>
   </div>

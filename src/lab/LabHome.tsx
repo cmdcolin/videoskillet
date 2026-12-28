@@ -51,7 +51,7 @@ export function LabHome() {
         })}
       </ul>
       <p className={styles.foot}>
-        <a href="/#gallery">Presets for the app</a>
+        <a href="/gallery/">Presets for the app</a>
         <a href="/credits/">Footage and photo credits</a>
       </p>
     </main>

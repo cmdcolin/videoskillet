@@ -1,79 +1,71 @@
 import { experimental_AstroContainer } from 'astro/container'
 import { beforeAll, expect, test } from 'vitest'
 
-import {
-  CLIPS as DEMO_CLIPS,
-  demos,
-  gallery,
-  showcase,
-} from '../../scripts/demos.mjs'
-import { beatSecs, CLIPS, NARROW, slides } from '../../scripts/reel.mjs'
+import { CLIPS, demos, gallery, showcase } from '../../scripts/demos.mjs'
+import { PAGES } from '../../src/lab/singles'
 import { SITE } from '../lib/site'
+import GalleryPage from '../pages/gallery.astro'
 import Landing from '../pages/index.astro'
 
 import { readFileSync } from 'node:fs'
 
-// The page rendered, rather than a file read off disk. It used to be the second
-// — `demogen.mjs` wrote the stage, the cards and the hero into `index.html` and
-// these tests string-sliced them back out, because a generated block in a
-// checked-in file is a thing a person can also edit. The page maps over the
-// same two lists itself now, so what is worth checking is what generation
-// cannot settle: that a slide has recordings behind it at all, that the stage
-// advances on each slide's own length, and that exactly one still is fetched
-// eagerly.
+let landing = ''
 let page = ''
-let stage = ''
 
-beforeAll(async () => {
+const render = async (
+  component: Parameters<experimental_AstroContainer['renderToString']>[0],
+) => {
   const container = await experimental_AstroContainer.create()
-  page = (await container.renderToString(Landing)).replace(
+  return (await container.renderToString(component)).replace(
     /\sdata-astro-source-(?:file|loc)="[^"]*"/g,
     '',
   )
-  stage = page.slice(
-    page.indexOf('<div class="stage">'),
-    page.indexOf('<div class="slideBar">'),
-  )
+}
+
+beforeAll(async () => {
+  landing = await render(Landing)
+  page = await render(GalleryPage)
 })
 
 const bytes = (path: string) =>
   readFileSync(`public/${path.replace(/^\//, '')}`).length
 
 test('the headline is the title card, and it says the headline', () => {
-  const img = /<img[^>]+src="(\/hero-title\.webp)"[^>]*>/.exec(page)
+  const img = /<img[^>]+src="(\/hero-title\.webp)"[^>]*>/.exec(landing)
   expect(img?.[1]).toBe('/hero-title.webp')
   expect(img?.[0]).toContain('alt="WebGPU analog video emulation."')
-  expect(page).toContain('srcset="/hero-title-narrow.webp"')
+  expect(landing).toContain('srcset="/hero-title-narrow.webp"')
   expect(bytes('/hero-title.webp')).toBeGreaterThan(0)
   expect(bytes('/hero-title-narrow.webp')).toBeGreaterThan(0)
 })
 
-test('every hero button says what it opens', () => {
-  const hero = page.slice(
-    page.indexOf('class="heroCta"'),
-    page.indexOf('class="req gpuwarn"'),
-  )
-  const links = [
-    ...hero.matchAll(/<a class="([^"]+)" href="([^"]+)"[^>]*>(.*?)<\/a>/gs),
-  ].map(([, kind = '', href, inner = '']) => ({
-    kind: kind.split(' '),
-    says: `${href} ${inner
-      .replaceAll(/<[^>]+>|→/g, '')
-      .replaceAll(/\s+/g, ' ')
-      .trim()}`,
-  }))
-  const shownWithout = (hidden: string) =>
-    links.filter(l => !l.kind.includes(hidden)).map(l => l.says)
-  expect(shownWithout('onPhone')).toEqual([
-    '/app/ Open the app',
-    '/lab/ Open the lab',
-    '/cam/ Open the camera',
+test('the headline opens in the app on its own plate', () => {
+  const href = /<a href="(\/app\/\?iurl=[^"]+)"/.exec(landing)?.[1]
+  const query = new URL(
+    href!.replaceAll('&#38;', '&').replaceAll('&amp;', '&'),
+    'https://videoskillet.com',
+  ).searchParams
+  expect(bytes(query.get('iurl')!)).toBeGreaterThan(0)
+  expect(query.get('preset')).toBe('vhs')
+})
+
+test('each hero button names a tool and says what it is', () => {
+  const tools = [
+    ...landing.matchAll(
+      /<a class="btn" href="([^"]+)"[^>]*>\s*([^<]+?) →\s*<\/a>\s*<span class="toolSays"[^>]*>([^<]+)/g,
+    ),
+  ].map(([, href, name, says]) => [href, name, says])
+  expect(tools).toEqual([
+    ['/app/', 'Video mixer', 'Two sources, the full signal path'],
+    ['/lab/', 'Effects lab', `${PAGES.length} single-effect experiments`],
+    ['/cam/', 'Live camera', 'For phones and webcams'],
   ])
-  expect(shownWithout('offPhone')).toEqual([
-    '/cam/ Open the camera',
-    '/app/ Open the app',
-    '/lab/ Open the lab',
-  ])
+})
+
+test('the home page shows six presets and links the rest', () => {
+  expect(landing.match(/class="demo"/g)).toHaveLength(6)
+  expect(landing).toContain(`<a href="/gallery/">All ${gallery.length} in`)
+  expect(page.match(/class="demo"/g)).toHaveLength(gallery.length)
 })
 
 // The bar hides its links on a phone, which leaves the footer to carry them.
@@ -83,86 +75,12 @@ test('the footer reaches every page the bar does', () => {
   expect(footer).toContain('/cam/')
 })
 
-// The stylesheet is read off disk rather than out of the render: vitest resolves
-// `?raw` on a `.css` file to an empty string — vite's CSS pipeline takes it
-// before the `raw` query is honoured — while the same import on the `.js` gives
-// its source. The build inlines both (`dist/index.html` carries the rule), so
-// what is checked here is the rule, and that the page still inlines a
-// stylesheet at all.
-const stylesheet = readFileSync('site/styles/landing.css', 'utf8')
-
-test('the stage starts still, and every reader gets the way in', () => {
-  expect(page).toContain("veil.className = 'stageVeil'")
-  expect(page).toContain('<style')
-  expect(page).toContain(
-    'const running = () => inView && !document.hidden && asked',
-  )
-  expect(/\.stageVeil \{\s*position: absolute;/.test(stylesheet)).toBe(true)
-  expect(page).toContain('class="slideTabs"')
-})
-
-test('the tabs and the head script are in the page as it arrives', () => {
-  const tabs = [...page.matchAll(/class="chip slideTab"[^>]*>\s*([^<]+?)\s*</g)]
-  expect(tabs.map(tab => tab[1])).toEqual(slides.map(slide => slide.name))
-  const head = page.indexOf("root.classList.add('phone')")
-  expect(head).toBeGreaterThan(-1)
-  expect(head).toBeLessThan(page.indexOf('<body'))
-})
-
-test('the carousel has slides', () => {
-  expect(slides.length).toBeGreaterThan(0)
-})
-
-// The clips are on the bucket, so what can be checked here is that a slide
-// points there; the stills ship with the page and have to be on disk.
-test.each(slides)(
-  '$name has both stills, and its clips on the bucket',
-  slide => {
-    expect(slide.clip).toBe(`${CLIPS}${slide.file}.mp4`)
-    expect(slide.narrowClip).toBe(`${CLIPS}${slide.file}-narrow.mp4`)
-    expect(bytes(slide.still)).toBeGreaterThan(0)
-    expect(bytes(slide.narrowStill)).toBeGreaterThan(0)
-  },
-)
-
-test.each(slides)('$name reaches the stage', slide => {
-  expect(stage).toContain(`data-src="${slide.clip}"`)
-  expect(stage).toContain(`data-src-narrow="${slide.narrowClip}"`)
-  expect(stage).toContain(`data-name="${slide.name}"`)
-  expect(stage).toContain(slide.alt.slice(0, 60))
-})
-
-const total = (act: { secs?: number }[]) =>
-  act.reduce((sum, beat) => sum + Number(beatSecs(beat)), 0)
-
-test.each(slides)('$name is held for its own length', slide => {
-  const at = (attr: string) =>
-    new RegExp(`data-name="${slide.name}"[^>]*${attr}="([\\d.]+)"`, 's').exec(
-      stage,
-    )?.[1]
-  expect(Number(at('data-secs'))).toBeCloseTo(total(slide.act), 1)
-  expect(Number(at('data-secs-narrow'))).toBeCloseTo(total(slide.narrowAct), 1)
-})
-
-test('one still is fetched, and the rest wait for their slide', () => {
-  expect([...stage.matchAll(/<img[^>]+\ssrc="/g)]).toHaveLength(1)
-  expect([...stage.matchAll(/<img[^>]+data-src="/g)]).toHaveLength(
-    slides.length - 1,
-  )
-})
-
-test('the narrow breakpoint is written down once, where the page reads it', () => {
-  expect(/<source\s+media="([^"]+)"/.exec(stage)?.[1]).toBe(NARROW.at)
-  expect(stage).toContain(`srcset="${slides[0]!.narrowPoster}"`)
-})
-
-test('the stage opens on the first slide, and every slide is in it once', () => {
-  expect(/class="slide on"\s+data-name="([^"]+)"/.exec(stage)?.[1]).toBe(
-    slides[0]!.name,
-  )
-  expect([...stage.matchAll(/class="slide[^"]*"\s+data-name=/g)]).toHaveLength(
-    slides.length,
-  )
+test('the head script is in both pages as they arrive', () => {
+  for (const html of [landing, page]) {
+    const head = html.indexOf("root.classList.add('phone')")
+    expect(head).toBeGreaterThan(-1)
+    expect(head).toBeLessThan(html.indexOf('<body'))
+  }
 })
 
 test('there are demos, and one of them can be a slide', () => {
@@ -171,11 +89,10 @@ test('there are demos, and one of them can be a slide', () => {
   expect(gallery.length).toBeGreaterThan(0)
 })
 
-// Same split as the carousel's above: the clip is on the bucket, so what can be
-// checked here is that the card points there, and the still ships with the page
-// so it has to be on disk.
+// The clip is on the bucket, so what can be checked here is that the card points
+// there, and the still ships with the page so it has to be on disk.
 test.each(demos)('$name has a recording and a still', demo => {
-  expect(demo.clip).toBe(`${DEMO_CLIPS}${demo.file}.mp4`)
+  expect(demo.clip).toBe(`${CLIPS}${demo.file}.mp4`)
   expect(bytes(demo.still)).toBeGreaterThan(0)
 })
 

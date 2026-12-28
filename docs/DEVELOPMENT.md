@@ -860,10 +860,9 @@ words. The mark and the wordmark go onto every plate under the headline, which
 is why they carry the same fringe. What changes between the three is the size,
 and the wide header sets its own: the crop it has to survive is a 5:1 slice of
 the plate, so the type there gives up six per cent to make room for the name.
-[`../scripts/reel.mjs`](../scripts/reel.mjs) is the carousel, which records the
-**app's own window** instead — the panel, the map and a pointer moving over
-them. That split is the point of the page: the picture is what the program
-makes, and the window is the program itself.
+[`../scripts/reel.mjs`](../scripts/reel.mjs) is the reel the home page's
+carousel showed until 2026-12-28. No page shows it now. It records the app's own
+window: the panel, the map and a pointer moving over them.
 
 **Every card says which mechanism it is** — "a composite loop 2.9µs long,
 ringing at 0.8 MHz" rather than a name. Those lines are read off the look

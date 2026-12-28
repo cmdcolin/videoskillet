@@ -9,7 +9,7 @@ export const SITE = {
   icon: '/favicon.svg',
   app: '/app/',
   nav: [
-    ['/#gallery', 'Gallery'],
+    ['/gallery/', 'Gallery'],
     ['/lab/', 'Lab'],
     ['/guide/', 'User guide'],
     ['/blog/', 'Blog'],
@@ -19,7 +19,7 @@ export const SITE = {
     ['/app/', 'Open the app ↗'],
     ['/cam/', 'Camera'],
     ['/lab/', 'Lab'],
-    ['/#gallery', 'Gallery'],
+    ['/gallery/', 'Gallery'],
     ['/guide/', 'User guide'],
     ['/blog/', 'Blog'],
     ['/about/', 'About'],

@@ -382,7 +382,7 @@ function gallerySection(): HTMLElement {
   const box = section(
     'gallery',
     'From the gallery',
-    'Open one and you land on that exact board.',
+    'Open one to load its source and settings.',
   )
   box.append(...galleryParts)
   return box
@@ -486,7 +486,7 @@ function showFrame(user: CloudUser, sections: HTMLElement[]) {
   for (const [href, label, on] of [
     ['/', 'Home', true],
     ['#saved', 'Saved presets', false],
-    ['#gallery', 'Gallery', false],
+    ['/gallery/', 'Gallery', false],
     ['/guide/', 'User guide', false],
   ] as [string, string, boolean][]) {
     const link = el('a', on ? 'on' : undefined, label)
