@@ -6,8 +6,8 @@ weird video, and the post should sound like a friend showing off something new.
 
 The clips and the links to try them are the post. Keep the text to an opening of
 two or three sentences, a short caption under each clip and the credits: no
-history sections, no mechanism walkthroughs, no lists of every control. Pick the
-few clips that make people go "wow" and cut the rest.
+history sections, no lists of every control. Pick the few clips that make people
+go "wow" and cut the rest.
 
 This overrides the neutral register in `docs/WRITING.md`, which is for docs and
 comments. Posts are not reference pages.
@@ -34,8 +34,11 @@ comments. Posts are not reference pages.
 - Show enthusiasm with specifics. Say what looks good about the result, in words
   you would say aloud.
 - Put the link to try it near the top, then explain.
-- Explain the mechanism in one sentence at most, after the payoff, or in a
-  caption.
+- Say why the picture does what it does, in two to four sentences about the
+  physical machine: what the tape, head or TV does, and how that moves the
+  picture. Colin asked for this after reading "The picture splits into
+  horizontal strips that slide left and right": "but why". Check the reason
+  against the shader and `docs/EFFECTS.md`.
 - Explain a jargon term in a few words the first time, such as "the burst gate
   samples the wrong part of each line". For a concept many readers won't know,
   such as a colour crystal, a head-end or a PLL, link it to Wikipedia or explain

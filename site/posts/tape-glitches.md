@@ -12,8 +12,14 @@ look: '#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25
 ---
 
 We added two new tape effects. The first is pulled tape, which simulates the
-tape being pulled while the VCR reads it. The picture splits into horizontal
-strips that slide left and right.
+tape being pulled while the VCR reads it.
+
+A VCR records video as diagonal tracks across the tape, and its spinning head
+normally follows one track from the top of the picture to the bottom. When the
+tape is pulled, the head crosses several tracks on the way down, so the picture
+is made of a strip from each one. We also start each track at a different time.
+A TV draws a line further to the right when it starts late, so the strips don't
+line up.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 640 / 512">
@@ -32,9 +38,10 @@ on the kick drum of a song.
 
 ## Eaten tape
 
-Eaten tape simulates a cassette that the VCR has chewed. The tape is creased, so
-the picture breaks into sections that lean in different directions. It is a
-preset in the app, and you can also
+Eaten tape simulates a cassette that the VCR has chewed. The creases stick to
+the spinning drum that holds the heads, then jump free. While the tape sticks,
+each line comes in a little further out of time than the one above it, so that
+section of the picture leans. It is a preset in the app, and you can also
 [try it in the lab](/lab/#story=stack&preset=eaten).
 
 <figure>
