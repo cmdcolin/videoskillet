@@ -2,19 +2,29 @@ import { useEffect, useRef, useState } from 'react'
 
 import { DEFAULT_CONTROLS } from '../../core/controls'
 import { clamp } from '../../core/math'
-import { ChyronBends, LabDrawing, ToggleButtonGroup } from '../../ui/LabDiagram'
+import {
+  Button,
+  ChyronBends,
+  LabDrawing,
+  ToggleButtonGroup,
+  useMediaQuery,
+} from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { numberCodec, pointCodec, slugCodec } from '../hashParams'
 import { between, either, onJolt, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { BROADCAST, COLOUR_IN_THE_DARK } from '../looks'
 import { CyclePresets } from '../LoopButton'
+import { useNotice } from '../notice'
+import { Range } from '../Range'
 import { holds, STORE_AT_REST, useReopened } from '../reopened'
 import { Throws } from '../throws'
 import { benchFromHash, keepBench, useHashState } from '../useHashState'
 import { usePresetCycle } from '../usePresetCycle'
+import { articleUrl, randomArticle } from '../wiki'
 import { XYPad } from '../XYPad'
-import { pageRows } from './chyronPage'
+import { programme, SCROLLS, SIZE } from './chyronPage'
+import { Credit } from './photoCredits'
 
 import type { ControlKey, Controls } from '../../core/controls'
 import type { LabReset } from '../../ui/LabDiagram'
@@ -24,13 +34,18 @@ import type { StoryProps } from '../story'
 import type { Throw } from '../throws'
 import type { PadAxis, PadPoint } from '../XYPad'
 
-const WORDS = 'TONIGHT AT ELEVEN'
-const MAX_WORDS = 20
+const WORDS =
+  'TONIGHT AT ELEVEN. THE GIRL WHO LOOKED BACK. THEN THE WEATHER, AND A LATE FILM.'
+const MAX_WORDS = 600
 
 const CAPTION: Codec<string> = {
   read: text => text.slice(0, MAX_WORDS),
   write: text => text,
 }
+
+const SCROLL = slugCodec(SCROLLS)
+
+const LOST_WORDS = 'Wikipedia did not answer. Try again in a moment.'
 
 // The set itself is a good one: its supply holds and its lines stay put, so the
 // letters are what breaks.
@@ -45,9 +60,7 @@ const START = {
   chromaGain: 1.3,
   crtSat: 1.1,
   cgMix: 1,
-  cgX: 0.08,
-  cgY: 0.42,
-  cgScale: 6,
+  cgScale: SIZE.home,
   cgEdgeX: 6,
   cgEdgeY: 4,
   cgSat: 0.9,
@@ -252,17 +265,33 @@ const THROWS: readonly Throw[] = [
   },
 ]
 
+// A knock makes the address counter lose count and the picture jump once.
 const counterSlipped = () => ({
-  cgRomSlip: either() * between(1, 3),
+  cgRomSlip: either() * between(0.3, 0.8),
   cgRomLineSlip: either() * between(0.05, 0.1),
-  hDetuneHz: either() * between(250, 400),
-  hHold: 0.02,
+  vFreqHz: 57,
+  vHold: 0,
 })
 
 export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   useJolt({ engine, onWhack }, counterSlipped)
 
   const [words, setWords] = useHashState('caption', CAPTION, WORDS)
+  // The article the words came from, until a hand edits them.
+  const [article, setArticle] = useHashState('article', CAPTION, '')
+  const [asking, setAsking] = useState(false)
+  const notice = useNotice()
+  const still = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const [scroll, setScroll] = useHashState(
+    'scroll',
+    SCROLL,
+    SCROLLS.indexOf(still ? 'still' : 'roll'),
+  )
+  const [size, setSize] = useHashState(
+    'size',
+    numberCodec(SIZE.min, SIZE.max),
+    SIZE.home,
+  )
   const [chosen, setChosen] = useHashState(
     'fill',
     slugCodec(PRESETS.map(p => p.slug)),
@@ -288,8 +317,55 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   }
   const cycle = usePresetCycle(() => pick((chosen + 1) % PRESETS.length))
 
+  // Where the words stand, which moves with every frame while they scroll.
+  const where = useRef<Partial<Controls>>({})
+  // How far through its lap the scroll is, so a new size goes on from there.
+  const gone = useRef(0)
   useEffect(() => {
-    engine.applyControls({ ...board.current, ...look.patch, ...steered(at) })
+    gone.current = 0
+  }, [words, scroll])
+  useEffect(() => {
+    const { lap, at: pageAt } = programme(SCROLLS[scroll]!, words, size)
+    let last: number | null = null
+    let written: string | null = null
+    const draw = () => {
+      const now = performance.now()
+      // A page that was in the background goes on from where it was.
+      const passed = last === null ? 0 : Math.min(now - last, 100) / 1000
+      gone.current = (gone.current + passed / lap) % 1
+      last = now
+      const page = pageAt(gone.current * lap)
+      if (page.text !== written) engine.setCaption(page.text)
+      written = page.text
+      where.current = page.where
+      engine.applyControls(page.where)
+    }
+    draw()
+    return SCROLLS[scroll] === 'still'
+      ? undefined
+      : engine.audioState.onFrame(draw)
+  }, [engine, scroll, words, size])
+  useEffect(() => () => engine.setCaption(''), [engine])
+
+  const ask = async () => {
+    setAsking(true)
+    try {
+      const found = await randomArticle(MAX_WORDS)
+      setWords(found.text)
+      setArticle(found.title)
+    } catch {
+      notice(LOST_WORDS)
+    }
+    setAsking(false)
+  }
+
+  useEffect(() => {
+    engine.applyControls({
+      ...board.current,
+      ...look.patch,
+      ...steered(at),
+      ...where.current,
+    })
     engine.setModSlots([...(look.mod ?? [])])
     // oxlint-disable-next-line react/exhaustive-deps
   }, [look, take])
@@ -297,11 +373,6 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
   useEffect(() => {
     engine.applyControls(steered(at))
   }, [engine, at])
-
-  useEffect(() => {
-    engine.setCaption(pageRows(words).join('\n'))
-    return () => engine.setCaption('')
-  }, [engine, words])
 
   return (
     <div className={styles.drawing}>
@@ -318,6 +389,53 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
         <CyclePresets cycle={cycle} />
       </div>
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
+      <div className={styles.row}>
+        <label className={styles.caption}>
+          Caption
+          <input
+            type="text"
+            value={words}
+            maxLength={MAX_WORDS}
+            spellCheck={false}
+            onChange={e => {
+              setWords(e.currentTarget.value)
+              setArticle('')
+            }}
+          />
+        </label>
+        <Button type="button" disabled={asking} onClick={() => void ask()}>
+          {asking ? 'Asking Wikipedia…' : 'Random Wikipedia'}
+        </Button>
+      </div>
+      {article === '' ? null : (
+        <Credit>
+          Words: <a href={articleUrl(article)}>{article}</a> on Wikipedia,{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0">
+            CC BY-SA 4.0
+          </a>
+        </Credit>
+      )}
+      <label className={styles.fader}>
+        Text size
+        <Range
+          min={SIZE.min}
+          max={SIZE.max}
+          step={SIZE.step}
+          value={size}
+          onTurn={setSize}
+        />
+      </label>
+      <div className={styles.row}>
+        <span className={styles.lineLabel} aria-hidden="true">
+          Scroll
+        </span>
+        <ToggleButtonGroup
+          label="Scroll"
+          options={[...SCROLLS]}
+          value={scroll}
+          onChange={setScroll}
+        />
+      </div>
       <XYPad
         label="Texture"
         x={TEAR}
@@ -326,16 +444,6 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
         home={home}
         onMove={setAt}
       />
-      <label className={styles.caption}>
-        Caption
-        <input
-          type="text"
-          value={words}
-          maxLength={MAX_WORDS}
-          spellCheck={false}
-          onChange={e => setWords(e.currentTarget.value)}
-        />
-      </label>
       <LabDrawing
         name="pinchfont"
         start={START}
@@ -345,7 +453,12 @@ export function PinchfontPanel({ engine, onWhack }: StoryProps) {
         jolts={onJolt}
         onChange={controls => {
           board.current = controls
-          engine.applyControls({ ...controls, ...look.patch, ...steered(at) })
+          engine.applyControls({
+            ...controls,
+            ...look.patch,
+            ...steered(at),
+            ...where.current,
+          })
           keepBench(START, controls)
         }}
       >

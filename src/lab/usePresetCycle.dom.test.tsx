@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 import { DrumsContext } from './drumMachine'
@@ -60,7 +67,9 @@ const open = (Panel: (typeof PAGES)[number][1], hash: string) => {
   return engine
 }
 
-const presets = () => screen.getAllByRole('radio')
+// The first row of choices on each page.
+const presets = () =>
+  within(screen.getAllByRole('radiogroup')[0]!).getAllByRole('radio')
 const chosen = () => presets().findIndex(r => r.ariaChecked === 'true')
 const button = (name: string) => screen.getByRole('button', { name })
 const wait = (ms: number) =>

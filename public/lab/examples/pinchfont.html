@@ -65,9 +65,18 @@
       <output id="fillOut"></output>
       <button id="fillReset" type="button">Reset</button>
       <label for="words">Caption</label>
-      <input id="words" type="text" value="TONIGHT AT ELEVEN" maxlength="20" />
+      <input
+        id="words"
+        type="text"
+        value="TONIGHT AT ELEVEN. THE GIRL WHO LOOKED BACK. THEN THE WEATHER, AND A LATE FILM."
+        maxlength="600"
+      />
       <output id="wordsOut"></output>
       <button id="wordsReset" type="button">Reset</button>
+      <label for="size">Text size</label>
+      <input id="size" type="range" min="3" max="10" step="0.25" value="6" />
+      <output id="sizeOut"></output>
+      <button id="sizeReset" type="button">Reset</button>
       <label for="page">Page address line</label>
       <select id="page">
         <option value="0" selected>none</option>
@@ -163,8 +172,8 @@
         crtSat: 1.1,
         noiseIre: 3,
         cgMix: 1,
-        cgX: 0.08,
-        cgY: 0.42,
+        cgX: 0.06,
+        cgY: 0.55,
         cgScale: 6,
         cgEdgeX: 6,
         cgEdgeY: 4,
@@ -176,7 +185,8 @@
         cgRomData: 0,
         cgRomCross: 0,
       }
-      const WORDS = 'TONIGHT AT ELEVEN'
+      const WORDS =
+        'TONIGHT AT ELEVEN. THE GIRL WHO LOOKED BACK. THEN THE WEATHER, AND A LATE FILM.'
 
       // A camera films the set, words and all. Its line sweep runs backwards, so
       // each lap lays down the picture and the words the other way round from the
@@ -277,26 +287,39 @@
       }
       const BEAT_MS = 220
 
-      // Twelve cells of six-sample dots fill most of the active line, so the
-      // words go up as rows of at most twelve characters.
-      const ROW_CELLS = 12
-      // Each row is centred on cell 8, the cell column line A3 is worth, and
-      // written again from cell 17, past the right edge, where a held A4 reads.
-      const MIDDLE_CELL = 8
-      const HIDDEN_COPY = 17
-      const written = row =>
-        `${' '.repeat(Math.max(0, MIDDLE_CELL - Math.ceil(row.length / 2)))}${row}`.padEnd(
-          HIDDEN_COPY,
-        ) + row
-      const caption = text => {
+      // The generator's page has four rows. The words climb it without a stop: each
+      // time the block has climbed by one row it drops back, every row moves up a
+      // place, and the next comes in under the foot of the picture.
+      const ROWS = 4
+      const wrapped = (text, cells) => {
         const rows = []
         for (const word of text.split(/\s+/).filter(Boolean)) {
           const last = rows.at(-1)
-          if (last !== undefined && last.length + 1 + word.length <= ROW_CELLS)
+          if (last !== undefined && last.length + 1 + word.length <= cells)
             rows[rows.length - 1] = `${last} ${word}`
           else rows.push(word)
         }
-        return rows.map(written).join('\n')
+        return rows
+      }
+      const rolled = (text, size) => {
+        // A cell is 8 by 12 dots, on a picture 754 samples by 480 lines.
+        const cells = Math.min(32, Math.floor((0.9 * 754) / (8 * size)))
+        const rows = [...wrapped(text, cells), '']
+        return seconds => {
+          const climbed = 2 + (seconds * 13) / cells
+          const top = Math.floor(climbed) - (ROWS - 1)
+          return {
+            text: Array.from(
+              { length: ROWS },
+              (_, i) => rows[(top + i + ROWS * rows.length) % rows.length],
+            ).join('\n'),
+            where: {
+              cgScale: size,
+              cgX: 0.06,
+              cgY: 1 - (ROWS - 1 + (climbed % 1)) * ((12 * size) / 480),
+            },
+          }
+        }
       }
 
       const canvas = document.getElementById('screen')
@@ -359,6 +382,20 @@
         document.getElementById('crossOut').textContent = text(cross)
       }
 
+      // Where the block of rows stands, which moves with every frame.
+      let where = {}
+      let pageAt = rolled(WORDS, START.cgScale)
+      let began = performance.now()
+      let written = null
+      const roll = () => {
+        const page = pageAt((performance.now() - began) / 1000)
+        if (page.text !== written) engine.setCaption(page.text)
+        written = page.text
+        where = page.where
+        engine.applyControls(where)
+        requestAnimationFrame(roll)
+      }
+
       const update = () => {
         show()
         const chosen = PRESETS[Number(fill.value)]
@@ -367,11 +404,12 @@
           ...START,
           ...controls(),
           ...chosen.patch,
+          ...where,
         })
       }
 
       engine.applyControls({ ...START, ...PRESETS[0].patch })
-      engine.setCaption(caption(WORDS))
+      roll()
 
       const pickFill = () => {
         const chosen = PRESETS[Number(fill.value)]
@@ -418,12 +456,21 @@
         if (e.key.toLowerCase() === 'a') release()
       })
 
-      words.addEventListener('input', () =>
-        engine.setCaption(caption(words.value)),
-      )
+      const size = document.getElementById('size')
+      const setWords = () => {
+        document.getElementById('sizeOut').textContent = size.value
+        pageAt = rolled(words.value, Number(size.value))
+        began = performance.now()
+      }
+      words.addEventListener('input', setWords)
+      size.addEventListener('input', setWords)
       document.getElementById('wordsReset').addEventListener('click', () => {
         words.value = WORDS
-        engine.setCaption(caption(WORDS))
+        setWords()
+      })
+      document.getElementById('sizeReset').addEventListener('click', () => {
+        size.value = `${START.cgScale}`
+        setWords()
       })
       // Free all lines lets go of every held line and remembers them, and
       // Bend again puts the same lines back. Touching a line forgets them.

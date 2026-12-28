@@ -89,6 +89,6 @@ describe('the character generator example', () => {
   })
 
   test('caps the caption at the story length', () => {
-    expect(html).toContain('maxlength="20"')
+    expect(html).toContain('maxlength="600"')
   })
 })

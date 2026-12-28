@@ -1,5 +1,11 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, test } from 'vitest'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 
 import {
   buildPage,
@@ -10,6 +16,7 @@ import {
 } from '../../core/gpu/captionrom'
 import { ACTIVE_WIDTH } from '../../core/signal/constants'
 import { fakeEngine, storyProps } from '../fakeEngine'
+import { flushParams, readParam } from '../hashParams'
 import { pageRows } from './chyronPage'
 import { PinchfontPanel } from './pinchfont'
 
@@ -50,8 +57,11 @@ describe('the character generator page', () => {
 })
 
 afterEach(() => {
+  flushParams()
   cleanup()
-  location.hash = ''
+  vi.unstubAllGlobals()
+  // An address set through location.hash is announced later, in the next test.
+  history.replaceState(null, '', '#')
 })
 
 describe('the character generator panel', () => {
@@ -62,7 +72,7 @@ describe('the character generator panel', () => {
   }
 
   test('fills the letters from the loop bus and keeps a held page line', () => {
-    location.hash = '#story=pinchfont&bench=cgPageAddr:2'
+    history.replaceState(null, '', '#story=pinchfont&bench=cgPageAddr:2')
     const engine = open()
     fireEvent.click(screen.getByRole('radio', { name: 'colour loop' }))
     expect(engine.getControls().cgFillFrom).toBe(1)
@@ -108,5 +118,53 @@ describe('the character generator panel', () => {
     expect(plan?.held).toBe(true)
     expect(plan?.peak.cgRomSlip).toBeGreaterThan(0)
     expect(plan?.peak.cgScale).toBeGreaterThan(engine.getControls().cgScale)
+  })
+
+  test('rolls the words up the screen, and holds them where asked', async () => {
+    const engine = open()
+    const { cgY } = engine.getControls()
+    await waitFor(() => expect(engine.getControls().cgY).toBeLessThan(cgY))
+    fireEvent.click(screen.getByRole('radio', { name: 'still' }))
+    const held = engine.getControls().cgY
+    await new Promise(done => setTimeout(done, 60))
+    expect(engine.getControls().cgY).toBe(held)
+    expect(engine.getCaption()).toContain('TONIGHT')
+  })
+
+  test('letters the words at the size the slider has, and keeps them scrolling', () => {
+    const engine = open()
+    fireEvent.change(screen.getByRole('slider', { name: 'Text size' }), {
+      target: { value: '9' },
+    })
+    expect(engine.getControls().cgScale).toBe(9)
+    fireEvent.click(screen.getByRole('radio', { name: 'torn face' }))
+    expect(engine.getControls().cgScale).toBe(9)
+    flushParams()
+    expect(readParam('size')).toBe('9')
+  })
+
+  test('plays a random article, and names it until the words are edited', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            query: {
+              pages: [{ title: 'Stotting', extract: 'A gazelle jumps.' }],
+            },
+          }),
+      }),
+    )
+    const engine = open()
+    fireEvent.click(screen.getByRole('button', { name: 'Random Wikipedia' }))
+    await waitFor(() => expect(engine.getCaption()).toContain('gazelle'))
+    flushParams()
+    expect(readParam('article')).toBe('Stotting')
+    fireEvent.change(screen.getByRole('textbox', { name: 'Caption' }), {
+      target: { value: 'MY OWN WORDS' },
+    })
+    expect(engine.getCaption()).toContain('MY OWN')
+    flushParams()
+    expect(readParam('article')).toBeNull()
   })
 })

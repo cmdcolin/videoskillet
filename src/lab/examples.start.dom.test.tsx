@@ -7,6 +7,7 @@ import { flushParams } from './hashParams'
 import { boardOf, STACKS } from './stacks'
 import { STORIES } from './stories'
 
+import type { ControlKey } from '../core/controls'
 import type * as Broadcast from './broadcast'
 import type { FakeEngine } from './fakeEngine'
 
@@ -40,6 +41,8 @@ const UNCHECKED: ReadonlyMap<string, string> = new Map([
 
 interface Check {
   opens: string
+  // A control that moves with the time, which the two cannot agree on.
+  moves?: ControlKey
   choices?: {
     names: string
     state: (index: number) => string
@@ -167,6 +170,7 @@ const CHECKS: Readonly<Record<string, Check>> = {
     },
   },
   pinchfont: {
+    moves: 'cgY',
     opens: '{ controls: { ...START, ...PRESETS[0].patch }, mod: [] }',
     choices: {
       names: 'PRESETS.map(p => p.name)',
@@ -299,11 +303,19 @@ describe('the standalone example for each lab story', () => {
       expect(id in CHECKS || UNCHECKED.has(id), id).toBe(true)
   })
 
-  for (const [id, { opens, choices }] of Object.entries(CHECKS)) {
+  for (const [id, { opens, moves, choices }] of Object.entries(CHECKS)) {
+    const still = ({ controls, mod }: { controls: unknown; mod: unknown }) => ({
+      controls: tidy(
+        JSON.stringify(controls, (key, value: unknown) =>
+          key === moves ? 0 : value,
+        ),
+      ),
+      mod,
+    })
     test(`${id} opens where its story opens`, async () => {
       const engine = await open(id)
       const wanted = example(id, opens)
-      expect(shown(engine, wanted.mod !== null)).toEqual(wanted)
+      expect(still(shown(engine, wanted.mod !== null))).toEqual(still(wanted))
     })
 
     if (choices !== undefined)
@@ -321,7 +333,9 @@ describe('the standalone example for each lab story', () => {
           fireEvent.click(button!)
           await settle()
           const wanted = example(id, choices.state(i))
-          expect(shown(engine, wanted.mod !== null), name).toEqual(wanted)
+          expect(still(shown(engine, wanted.mod !== null)), name).toEqual(
+            still(wanted),
+          )
         }
       })
   }

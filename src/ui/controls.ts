@@ -2252,7 +2252,7 @@ export const GROUPS: Group[] = [
         id: 254,
         label: 'cg size',
         min: 1,
-        max: 6,
+        max: 12,
         step: 0.25,
         unit: '',
         help: 'Picture samples per font dot. The glyphs are dots on a grid, so the type stays as blocky as the ROM made it.',

@@ -717,7 +717,7 @@ cgY  (cg y)
   The block's top edge down the picture. The stock value is a lower third, clear of the caption decoder's block.
 
 cgScale  (cg size)
-  1..6 step 0.25  default 2
+  1..12 step 0.25  default 2
   Picture samples per font dot. The glyphs are dots on a grid, so the type stays as blocky as the ROM made it.
 
 cgRomAddr  (cg rom address line)
