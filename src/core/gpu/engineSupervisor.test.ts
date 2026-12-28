@@ -45,6 +45,9 @@ const fake = (gpuConfirmed = true): Fake => ({
   destroy: vi.fn(),
 })
 
+// Every wait between tries, each twice the one before.
+const ALL_TRIES_MS = CREATE_RETRY_MS * (2 ** (CREATE_TRIES - 1) - 1)
+
 const flush = () => new Promise(r => setTimeout(r, 0))
 
 function harness(made: (Fake | Error | Promise<Fake>)[]) {
@@ -165,12 +168,34 @@ describe('superviseEngine', () => {
     const { s, live } = harness([fake(), ...fails])
     await vi.advanceTimersByTimeAsync(0)
     live[0]!.onDeviceLost('')
-    await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS * CREATE_TRIES)
+    await vi.advanceTimersByTimeAsync(ALL_TRIES_MS)
     expect(s.create).toHaveBeenCalledTimes(1 + CREATE_TRIES)
     expect(s.onFatal).toHaveBeenCalledWith(
       expect.objectContaining({ kind: 'lost' }),
     )
+    expect(s.report).toHaveBeenLastCalledWith(
+      'lost',
+      'WebGPU device lost: The GPU device went away and could not be replaced. no adapter',
+      true,
+    )
     expect(live[0]!.audioState.close).toHaveBeenCalled()
+  })
+
+  it('keeps asking for ten seconds, waiting longer each time', async () => {
+    vi.useFakeTimers()
+    const fails = Array.from(
+      { length: CREATE_TRIES - 1 },
+      () => new Error('no adapter'),
+    )
+    const { s, live } = harness([fake(), ...fails])
+    await vi.advanceTimersByTimeAsync(0)
+    live[0]!.onHang()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(live).toHaveLength(1)
+    expect(s.onFatal).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(ALL_TRIES_MS - 10_000)
+    expect(live).toHaveLength(2)
+    expect(s.onFatal).not.toHaveBeenCalled()
   })
 
   const loseWhileHidden = async () => {
@@ -184,7 +209,7 @@ describe('superviseEngine', () => {
     const h = harness([fake(), ...fails])
     await vi.advanceTimersByTimeAsync(0)
     h.live[0]!.onDeviceLost('Out of memory')
-    await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS * CREATE_TRIES)
+    await vi.advanceTimersByTimeAsync(ALL_TRIES_MS)
     const show = async () => {
       tab.visibilityState = 'visible'
       tab.dispatchEvent(new Event('visibilitychange'))
@@ -219,7 +244,7 @@ describe('superviseEngine', () => {
     expect(live[0]!.audioState.close).not.toHaveBeenCalled()
     stop()
     expect(live[0]!.audioState.close).toHaveBeenCalled()
-    await vi.advanceTimersByTimeAsync(CREATE_RETRY_MS * CREATE_TRIES)
+    await vi.advanceTimersByTimeAsync(ALL_TRIES_MS)
     expect(s.create).toHaveBeenCalledTimes(2)
   })
 

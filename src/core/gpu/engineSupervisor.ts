@@ -8,10 +8,12 @@ import type { ControlRanges } from '../controls'
 import type { AudioState } from '../signal/audiostate'
 import type { FrozenKind } from './renderloop'
 
-// Tries per rebuild, and the wait between them. requestAdapter can fail outright
-// in the moments after a driver reset, while the GPU stack is still coming back,
-// so a failed create is worth re-asking before calling the session over.
-export const CREATE_TRIES = 3
+// Tries per rebuild, and the first wait between them. Each later wait is twice
+// the one before, so the tries span about ten seconds. requestAdapter can fail
+// outright while the GPU stack is coming back from a driver reset. A Safari
+// visitor used up three tries in two seconds, and a page they loaded within a
+// minute of that had a working GPU.
+export const CREATE_TRIES = 5
 export const CREATE_RETRY_MS = 700
 
 // Well past the 17 s cold compile a Chrome visitor waited (docs/OPTIMIZATIONS.md).
@@ -145,7 +147,11 @@ export function superviseEngine(
   // a replacement goes live, so ending the session closes it here, or a live
   // microphone outlasts the page that opened it.
   const fatal = (f: EngineFatal) => {
-    report(f.kind, `${f.title}: ${f.body}`, true)
+    report(
+      f.kind,
+      [`${f.title}: ${f.body}`, f.detail].filter(Boolean).join(' '),
+      true,
+    )
     onFatal(f)
   }
 
@@ -274,13 +280,10 @@ export function superviseEngine(
       (e: unknown) => {
         if (disposed) return
         if (tries > 1) {
-          console.warn(
-            `rebuild failed (${reason(e)}); retrying in ${CREATE_RETRY_MS}ms`,
-          )
-          retryId = setTimeout(
-            () => replace(dead, fault, tries - 1),
-            CREATE_RETRY_MS,
-          )
+          const wait = CREATE_RETRY_MS * 2 ** (CREATE_TRIES - tries)
+          console.warn(`rebuild failed (${reason(e)}); retrying in ${wait}ms`)
+          trace.add('rebuildFailed', reason(e).slice(0, 120))
+          retryId = setTimeout(() => replace(dead, fault, tries - 1), wait)
         } else if (!isVisible()) {
           console.warn(
             `rebuild failed (${reason(e)}); retrying when the tab is visible`,
