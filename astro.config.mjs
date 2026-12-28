@@ -92,6 +92,7 @@ export default defineConfig({
   // costs are nothing against a handful of static pages.
   compressHTML: false,
   redirects: {
+    '/blog/alpha-keying': '/blog/keyer-ghosts/#transparent-pictures',
     '/blog/descrambler-loses-its-key':
       '/blog/better-scramble-channel/#the-box-on-a-weak-signal',
     '/blog/preset-tiles': '/blog/',
