@@ -490,6 +490,31 @@ test('leaves a dancer on the chroma key after your own picture was the pirate', 
   expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
 })
 
+test('clips the guns on the tape’s own portrait, and not on another picture', async () => {
+  const bitmap = { width: 4, height: 3, close: () => {} }
+  vi.stubGlobal('createImageBitmap', () => Promise.resolve(bitmap))
+  location.hash = '#story=pulledtape'
+  const { container } = render(<LabPage />)
+  await act(() => new Promise(done => setTimeout(done, 0)))
+  const clip = () => {
+    fireEvent.keyDown(window, { key: 's' })
+    fireEvent.keyUp(window, { key: 's' })
+    return lab.engine!.startFault.mock.lastCall?.[0].peak.matrixClip
+  }
+  expect(clip()).toBe(1)
+  pickOn('Picture', 'Fashion')
+  expect(clip()).toBe(0.2)
+  pickOn('Picture', 'Girl with a Pearl Earring')
+  expect(clip()).toBe(1)
+  await act(async () => {
+    fireEvent.change(container.querySelector('input[type=file]')!, {
+      target: { files: [new File(['x'], 'own.png', { type: 'image/png' })] },
+    })
+    await Promise.resolve()
+  })
+  expect(clip()).toBe(0.2)
+})
+
 describe('the session', () => {
   test('puts a station, a keyed clip or nothing on deck B from the header', () => {
     location.hash = '#story=feedback&more=1'

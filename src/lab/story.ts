@@ -52,6 +52,9 @@ export interface StoryProps {
   // page; every other file still goes to the picture.
   onSoundFile: (take: (file: File) => void) => () => void
   own?: Picture | null
+  // The set is showing the story's own backdrop, and not a station or a picture
+  // of the reader's.
+  onBackdrop?: boolean
 }
 
 export interface Moving {

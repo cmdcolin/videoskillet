@@ -501,6 +501,10 @@ export function LabPage() {
         ? 'person'
         : 'colour'
   const onAir = backdrop === null && (ownOnB || mineFrom === 'station')
+  const onBackdrop =
+    backdrop !== null &&
+    backdrop === backdropOf(story) &&
+    (ownOnB || mineFrom === 'station')
   const clipAt = clip % Math.max(stationClips.length, 1)
   const yours = (is: (from: PictureFrom) => boolean) => [
     {
@@ -1261,6 +1265,7 @@ export function LabPage() {
                                 onWhack={onWhack}
                                 onSoundFile={onSoundFile}
                                 own={ownOnB ? onB : null}
+                                onBackdrop={onBackdrop}
                               />
                             </DeckBContext>
                             <BeatMallet

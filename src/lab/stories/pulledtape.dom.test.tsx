@@ -11,10 +11,10 @@ afterEach(() => {
   location.hash = ''
 })
 
-const open = (rest = '') => {
+const open = (rest = '', onBackdrop = false) => {
   location.hash = `#story=pulledtape${rest}`
   const engine = fakeEngine()
-  const props = storyProps(engine)
+  const props = storyProps(engine, { onBackdrop })
   render(
     <>
       <PulledtapeStage {...props} />
@@ -67,14 +67,20 @@ describe('the pulled tape', () => {
     expect(engine.audioState.strikeByHand).toHaveBeenCalledOnce()
   })
 
-  test('tinting every strip turns the colour all the way up while held', () => {
-    const engine = open()
-    fireEvent.keyDown(window, { key: 's' })
-    expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
-      held: true,
-      peak: { looseTint: 1, chromaGain: 8, crtSat: 3, matrixClip: 0.2 },
-    })
-  })
+  test.each([
+    ['its own portrait', true, 1],
+    ['any other picture, which could flash', false, 0.2],
+  ])(
+    'tinting every strip clips the guns on %s',
+    (_on, portrait, matrixClip) => {
+      const engine = open('', portrait)
+      fireEvent.keyDown(window, { key: 's' })
+      expect(engine.startFault.mock.lastCall?.[0]).toMatchObject({
+        held: true,
+        peak: { looseTint: 1, chromaGain: 8, crtSat: 3, matrixClip },
+      })
+    },
+  )
 
   test('putting it back together lines the strips up in their own colours', () => {
     const engine = open('&pull=tinted')

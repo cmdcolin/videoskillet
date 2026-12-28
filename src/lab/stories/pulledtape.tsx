@@ -98,7 +98,7 @@ const PULLS: readonly {
 
 const SLIPS = ['by themselves', 'on the kick'] as const
 
-const THROWS: readonly Throw[] = [
+const throwsAt = (matrixClip: number): readonly Throw[] => [
   {
     name: 'Yank the tape',
     key: 'a',
@@ -107,11 +107,9 @@ const THROWS: readonly Throw[] = [
   },
   {
     // The colour is turned up until even a dark ground takes each strip's hue.
-    // The guns clip only a little, because on a moving clip full clipping
-    // flashed more than three times a second.
     name: 'Tint every strip',
     key: 's',
-    peak: { looseTint: 1, chromaGain: 8, crtSat: 3, matrixClip: 0.2 },
+    peak: { looseTint: 1, chromaGain: 8, crtSat: 3, matrixClip },
     frames: 8,
   },
   {
@@ -122,6 +120,12 @@ const THROWS: readonly Throw[] = [
     frames: 24,
   },
 ]
+
+// How hard the guns clip while every strip is tinted. Clipping lights up the dark
+// parts of the portrait, but on moving clips it flashed more than three times a
+// second, so any other picture gets a little of it.
+const THROWS = throwsAt(0.2)
+const PORTRAIT_THROWS = throwsAt(1)
 
 const AT = pointCodec(
   numberCodec(PULL.min, PULL.max),
@@ -185,7 +189,11 @@ export function PulledtapeStage({ engine }: StoryProps) {
   )
 }
 
-export function PulledtapePanel({ engine, onWhack }: StoryProps) {
+export function PulledtapePanel({
+  engine,
+  onWhack,
+  onBackdrop = false,
+}: StoryProps) {
   useJolt({ engine, onWhack }, knocked)
   const [chosen, setChosen] = useHashState(
     'pull',
@@ -262,7 +270,11 @@ export function PulledtapePanel({ engine, onWhack }: StoryProps) {
         range={PULL}
         onPull={x => setAt(on => ({ ...on, x }))}
       />
-      <Throws engine={engine} throws={THROWS} label="Tape" />
+      <Throws
+        engine={engine}
+        throws={onBackdrop ? PORTRAIT_THROWS : THROWS}
+        label="Tape"
+      />
       {lost ? <Changed onPutBack={() => pick(chosen)} /> : null}
       <Extra>
         <div className={styles.row}>
