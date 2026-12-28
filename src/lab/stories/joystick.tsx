@@ -5,7 +5,13 @@ import { ResetButton } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
 import { OWN, withDrums } from '../drumMachine'
 import { createGestureLoop, useLoopState } from '../gestureLoop'
-import { flagCodec, numberCodec, pointCodec, slugCodec } from '../hashParams'
+import {
+  flagCodec,
+  numberCodec,
+  pointCodec,
+  readParamAs,
+  slugCodec,
+} from '../hashParams'
 import { between, useJolt } from '../jolt'
 import styles from '../lab.module.css'
 import { COLOUR_IN_THE_DARK, FAILING_SET, wear } from '../looks'
@@ -304,7 +310,8 @@ const stickFor = (engine: Engine) => {
   const found = sticks.get(engine)
   if (found !== undefined) return found
   const made: Stick = {
-    patch: 0,
+    // The picture reads its stick before the panel has mounted.
+    patch: readParamAs('patch', PATCH, 0),
     at: HOME,
     held: false,
     flying: false,

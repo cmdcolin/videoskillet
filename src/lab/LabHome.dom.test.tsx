@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { LabHome } from './LabHome'
-import { singleHash, SINGLES } from './singles'
+import { PAGES, singleHash, SINGLES } from './singles'
 import { STORIES } from './stories'
 
 import { existsSync } from 'node:fs'
@@ -20,7 +20,7 @@ afterEach(() => {
 const named = (list: readonly { id: string; name: string }[]) =>
   list.map(({ id, name }) => `${id} ${name}`)
 
-test('has a tile for every experiment, under its own name', () => {
+test('has a tile for every page, and tells a script of every experiment', () => {
   render(<LabHome />)
   expect(named(window.vfLab!.stories()).toSorted()).toEqual(
     named(STORIES).toSorted(),
@@ -29,11 +29,11 @@ test('has a tile for every experiment, under its own name', () => {
     screen
       .getAllByRole('link')
       .map(a => a.textContent)
-      .slice(0, SINGLES.length),
-  ).toEqual(SINGLES.map(s => s.name))
+      .slice(0, PAGES.length),
+  ).toEqual(PAGES.map(page => page.name))
 })
 
-test.each(SINGLES)('has a picture for $name', ({ id }) => {
+test.each(PAGES)('has a picture for $name', ({ id }) => {
   expect(existsSync(`public/lab/stills/${id}.webp`)).toBe(true)
 })
 

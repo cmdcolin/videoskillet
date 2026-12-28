@@ -38,8 +38,8 @@ afterEach(() => {
   location.hash = ''
 })
 
-// One experiment on the lab's session, closed and opened again as the page
-// does it, with whatever another experiment wrote in between.
+// One experiment on the lab's session, left and come back to as the page does it,
+// with whatever a script wrote in between.
 const bench = (id: string, hash = '') => {
   location.hash = `#story=${id}${hash}`
   const story = STORIES.find(s => s.id === id)!
@@ -71,8 +71,11 @@ const bench = (id: string, hash = '') => {
   return {
     fake,
     reopen: (between: () => void = () => {}) => {
+      const board = fake.getControls()
+      const mods = session.modsByExperiment()
       view.unmount()
-      session.open({ id: 'elsewhere', owns: [] }, 0)
+      session.startOver()
+      session.restore(id, mods, board)
       between()
       view = show()
     },
@@ -143,7 +146,7 @@ describe('an experiment nothing else touched', () => {
   })
 })
 
-describe('an experiment another one changed', () => {
+describe('an experiment a script changed', () => {
   // The enhancer's fader reads its fault off the board, so it has nothing to
   // put back.
   test.each(CASES.filter(([id]) => id !== 'enhancer'))(
@@ -166,7 +169,7 @@ describe('an experiment another one changed', () => {
   })
 })
 
-describe('the chroma key’s ghosts taking the frame store', () => {
+describe('a script taking the frame store', () => {
   test.each([
     ['feedback', '&loop=colour'],
     ['joystick', '&patch=bars'],

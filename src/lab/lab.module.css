@@ -22,33 +22,31 @@
   padding: var(--space-xl) var(--space-lg) var(--space-2xl);
 }
 
-.sideHead {
-  margin-bottom: var(--space-lg);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-}
-
-.title {
+/* The way back to the wall of pictures. */
+.toPictures {
   display: flex;
   align-items: center;
   gap: 0.35em;
-  margin: 0;
+  margin-bottom: var(--space-lg);
   padding: 0 var(--space-md);
+  color: var(--fg);
   font-size: var(--fs-xl);
   font-weight: 700;
+  text-decoration: none;
+}
+
+.toPictures:hover {
+  color: var(--accent);
+}
+
+.narrow {
+  display: none;
 }
 
 .flask {
   width: 1em;
   height: 1em;
   color: var(--accent);
-}
-
-.seeAll {
-  composes: outline from '../ui/ui.module.css';
-  text-decoration: none;
 }
 
 .stories {
@@ -787,19 +785,29 @@
     border-bottom: 1px solid var(--border-faint);
   }
 
-  .sideHead {
-    margin: 0;
-  }
-
-  .sidebar :is(.title, .stories li:not(:has([aria-current='page']))) {
+  .sidebar :is(.wide, .flask, .stories li:not(:has([aria-current='page']))) {
     display: none;
   }
 
-  .sidebar :is(.seeAll, .next) {
+  .narrow {
+    display: inline;
+  }
+
+  .sidebar :is(.toPictures, .next) {
     display: flex;
     flex: none;
-    min-height: 40px;
     align-items: center;
+    min-height: 40px;
+  }
+
+  .toPictures {
+    margin: 0;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--border);
+    border-radius: var(--ctl-radius);
+    color: var(--accent);
+    font-size: var(--fs);
+    font-weight: 400;
   }
 
   .stories {
@@ -989,6 +997,18 @@
   margin-top: var(--space-sm);
   color: var(--fg3);
   font-size: var(--fs-xs);
+}
+
+/* A page of several kinds, by what does the wrecking. */
+.kinds {
+  margin-bottom: var(--space-lg);
+}
+
+/* Above the experiment's own rows, and larger, because it changes them all. */
+.docs .kinds [role='radio'] {
+  padding: 6px 14px;
+  font-size: var(--fs-md);
+  font-weight: 600;
 }
 
 /* What a hand does in the experiment, in one line over its controls. */

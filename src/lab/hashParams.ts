@@ -12,8 +12,9 @@ const PAGE_KEYS = [
   'up',
 ]
 
-// The session's own keys: the page's, and each experiment's settings (`s.`)
-// and modulation (`m.`) carried for the experiments not on screen.
+// The page's own keys, beside the settings of the experiment on screen. A link
+// from before each experiment had a set to itself also has `up`, and settings
+// (`s.`) and modulation (`m.`) of others.
 const pageKey = (key: string) =>
   PAGE_KEYS.includes(key) || key.startsWith('s.') || key.startsWith('m.')
 
@@ -37,17 +38,20 @@ export const hashWith = (name: string, value: string) => {
 export const writeParam = (name: string, value: string) =>
   history.replaceState(null, '', hashWith(name, value))
 
-// What each experiment last left in the address bar, so going back to it puts
-// its settings back: the experiment then shows what it set up on the board.
-const remembered = new Map<string, URLSearchParams>()
+// The keys that stay in the address from one experiment to the next.
+const STAYS = ['set', 'code', 'sound', 'beat', 'vurl']
 
-// Called with the address the page is leaving. `keep` names the page's own keys
-// that belong to this experiment too, and `drop` the settings to forget.
-export const rememberStory = (
-  url: string,
-  keep: readonly string[] = [],
-  drop: readonly string[] = [],
-) => {
+// Where each experiment was left, as the address it had, so going back to it
+// opens it as it was. A reload keeps it too.
+const LEFT = 'lab-left'
+const left = new Map<string, string>(
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+  JSON.parse(sessionStorage.getItem(LEFT) ?? '[]') as [string, string][],
+)
+const saveLeft = () => sessionStorage.setItem(LEFT, JSON.stringify([...left]))
+
+// Called with the address the page is leaving.
+export const rememberStory = (url: string) => {
   const params = paramsOf(new URL(url).hash)
   const story = params.get('story')
   if (story === null) return
@@ -61,49 +65,40 @@ export const rememberStory = (
     clearTimeout(timer)
     timer = undefined
   }
-  params.delete('story')
-  for (const key of pageKeysOf(params))
-    if (!keep.includes(key)) params.delete(key)
-  for (const key of drop) params.delete(key)
-  remembered.set(story, params)
+  const own = new URLSearchParams(
+    [...params].filter(
+      ([key]) =>
+        !['story', 'up', ...STAYS].includes(key) && !key.startsWith('s.'),
+    ),
+  )
+  // The last one left goes to the end.
+  left.delete(story)
+  left.set(story, `${own}`)
+  saveLeft()
 }
 
-export const forgetStories = () => remembered.clear()
-
-// The settings each experiment not on screen last showed, as `s.<id>` params.
-export const rememberedParams = (onScreen: string) =>
-  [...remembered]
-    .filter(([id]) => id !== onScreen)
-    .map(([id, params]) => [`s.${id}`, `${params}`] as const)
-
-// Fills the remembered settings from a link's `s.<id>` params.
-export const recallStories = (hash: string) => {
-  for (const [key, value] of paramsOf(hash))
-    if (key.startsWith('s.'))
-      remembered.set(key.slice(2), new URLSearchParams(value))
+export const forgetStory = (id: string) => {
+  left.delete(id)
+  saveLeft()
 }
 
-export const storyHash = (id: string) => {
-  const kept = paramsOf(location.hash)
+export const forgetStories = () => {
+  left.clear()
+  saveLeft()
+}
+
+// The one of these the reader was on last.
+export const lastLeft = (ids: readonly string[]) =>
+  [...left.keys()].findLast(id => ids.includes(id))
+
+// The address that opens an experiment as the reader left it, or on `open` where
+// they have not been to it.
+export const storyHash = (id: string, open = '') => {
   const params = new URLSearchParams({ story: id })
-  for (const [key, value] of remembered.get(id) ?? []) params.set(key, value)
-  for (const key of pageKeysOf(kept)) params.set(key, kept.get(key)!)
-  return `#${params}`
-}
-
-// An experiment on a board of its own, with the settings it last showed. `open` is
-// what its link on the home page sets, which names a clip that suits it.
-export const cleanStoryHash = (id: string, open = '') => {
-  const kept = paramsOf(location.hash)
-  const settings = remembered.get(id)
-  const params = new URLSearchParams({ story: id })
-  for (const [key, value] of new URLSearchParams(open))
-    if (settings === undefined || pageKey(key)) params.set(key, value)
-  for (const [key, value] of settings ?? []) params.set(key, value)
-  for (const [key, value] of kept)
-    if (['set', 'code', 'sound', 'beat', 'vurl'].includes(key))
-      params.set(key, value)
-    else if (key.startsWith('s.')) params.set(key, value)
+  for (const [key, value] of new URLSearchParams(left.get(id) ?? open))
+    params.set(key, value)
+  for (const [key, value] of paramsOf(location.hash))
+    if (STAYS.includes(key)) params.set(key, value)
   return `#${params}`
 }
 
@@ -147,6 +142,7 @@ export const flushParams = () => flush()
 // The address keeps the session, so Back from the home page returns to it.
 export const goHome = () => {
   flush()
+  rememberStory(location.href)
   location.hash = ''
 }
 

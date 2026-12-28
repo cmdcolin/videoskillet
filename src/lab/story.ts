@@ -78,23 +78,19 @@ export interface Story {
   playsPicture?: boolean
   // What that button says, where it is not the picture on A that plays.
   playLabel?: string
-  // The picture a story brings itself for input A. It goes on the set the
-  // first time the story is opened, and stays a choice beside the stations.
+  // The picture a story brings itself for input A. It is on the set when the story
+  // opens, and stays a choice beside the stations.
   backdrop?: {
     name: string
     url: string
     credit: { title: string; author: string; url: string }
   }
   // The controls the experiment edits, by name or by a prefix ending in `*`.
-  // It writes only these, so it never resets what another experiment set up.
+  // It writes only these, so it never resets what a script set beside them.
   owns: readonly string[]
-  // The controls that go back to stock when the reader leaves, for a circuit no
-  // other experiment has a knob to turn off, and the settings of the page that
-  // would switch it on again when the reader comes back.
-  takesOff?: { controls: readonly string[]; settings: readonly string[] }
-  // What its circuit has to have to work at all, put back each time the
-  // reader comes back to it. The rest of its look is set up the first time.
-  needs?: Partial<Controls>
+  // Opens each time as it does the first, so a reader who left it with something
+  // on finds it off.
+  opensFresh?: boolean
   // What the page itself is moving, as routings and the board they move from,
   // so the app can carry on with it. Null while it moves nothing.
   moving?: () => Moving | null

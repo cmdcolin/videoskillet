@@ -27,7 +27,6 @@ const sameSlot = (a: ModSlot, b: ModSlot) =>
 export interface Editing {
   id: string
   owns: readonly string[]
-  needs?: Partial<Controls>
 }
 
 const owned = (owns: readonly string[]) => {
@@ -42,12 +41,11 @@ const owned = (owns: readonly string[]) => {
   return keys
 }
 
-// The lab's one session: the engine's board, and the modulation every
-// experiment has patched. An experiment is an editor over the board, and it
-// edits only the controls it owns, so what the reader set up in other
-// experiments stays as it was. The first time an experiment opens it sets up
-// its look; opened again it shows the board as it stands, and puts back only
-// what its circuit needs to work.
+// The lab's session: the engine's board, and the modulation patched into it. The
+// experiment on screen has the board to itself. It opens on a board at stock and
+// sets up its look, or, from an address that has a board, shows that board as it
+// stands. It writes only the controls it owns, so what a script set beside them
+// stays.
 //
 // A script in the page writes `vf.setModSlots` on the engine itself, past the
 // session. `adopt` finds such a write by the bay no longer being the list the
@@ -57,12 +55,12 @@ const owned = (owns: readonly string[]) => {
 export class Session {
   private readonly mods = new Map<string, ModSlot[]>()
   private readonly ids: string[] = []
-  private readonly seen = new Set<string>()
   private readonly editors = new Map<string, Engine>()
   private engine: Engine | null = null
   private quiet: string | null = null
   private current: string | null = null
-  private readonly retries = new Map<string, number>()
+  private onScreen: string | null = null
+  private restored: string | null = null
   private readonly bays = new Map<string, Bay>()
   private readonly changed = new Listeners()
   private readonly rewired = new Listeners()
@@ -83,24 +81,17 @@ export class Session {
   }
 
   // Called as an experiment comes on screen, before it mounts. A new `retry`
-  // opens it as if for the first time: after Start over, or after an edit of
-  // its address.
-  open({ id, owns, needs }: Editing, retry: number) {
+  // opens it again from its settings, after Start over or an edit of its address.
+  open({ id }: Pick<Editing, 'id'>, retry: number) {
     const key = `${id}#${retry}`
     if (key === this.current) return
     this.current = key
-    const fresh = this.retries.has(id) && this.retries.get(id) !== retry
-    this.retries.set(id, retry)
-    if (fresh || !this.seen.has(id)) {
-      this.seen.add(id)
-      this.quiet = null
-      return
-    }
-    this.quiet = id
-    if (needs !== undefined) this.engine?.applyControls(this.kept(owns, needs))
+    this.onScreen = id
+    this.quiet = this.restored === id ? id : null
+    this.restored = null
   }
 
-  // Whether the experiment is mounting over a board it set up before, so it
+  // Whether the experiment is mounting over a board an address brought, so it
   // should show the board as it stands.
   reopening(id: string) {
     return this.quiet === id
@@ -112,36 +103,25 @@ export class Session {
     this.quiet = null
   }
 
-  // Every control to stock, every patch cord out, the glass free of any magnet,
-  // and every experiment set up afresh the next time it opens. A linked board
-  // still waiting for an engine goes too.
+  // Every control to stock, every patch cord out and the glass free of any magnet.
+  // Until the next experiment opens nothing has the board, so what the one going
+  // away still writes is dropped. A linked board still waiting for an engine goes
+  // too.
   startOver() {
     this.mods.clear()
     this.script = []
-    this.seen.clear()
     this.editors.clear()
     this.quiet = null
     this.current = null
+    this.onScreen = null
+    this.restored = null
     this.linked = null
     this.engine?.applyControls(DEFAULT_CONTROLS)
     this.engine?.demagnetise()
     this.patchBay()
   }
 
-  // Takes one experiment off the board as the reader leaves it: the controls it
-  // names to stock and its routings out. It sets up its look afresh the next
-  // time it opens.
-  putAway(id: string, controls: readonly string[]) {
-    this.seen.delete(id)
-    this.modsOf(id).length = 0
-    const stock = this.kept(controls, DEFAULT_CONTROLS)
-    if (this.linked !== null) this.linked = { ...this.linked, ...stock }
-    this.engine?.applyControls(stock)
-    this.engine?.demagnetise()
-    this.patchBay()
-  }
-
-  // Each experiment's modulation, for the session's link.
+  // The modulation in the bay by who patched it, for the address.
   modsByExperiment(): (readonly [string, readonly ModSlot[]])[] {
     this.hearScript()
     return [
@@ -150,19 +130,20 @@ export class Session {
     ]
   }
 
-  // A linked session: the experiments it names count as set up already, with
-  // the modulation they patched, over its board. Called before the engine is
-  // attached, so the experiment on screen opens again over the linked board.
+  // An address that has a board: the experiment it opens shows the board as it
+  // stands, with the modulation the address names. The board waits for the engine
+  // where that is not up yet.
   restore(
-    seen: readonly string[],
-    mods: readonly (readonly [string, ModSlot[]])[],
-    board: Controls | null = null,
+    id: string,
+    mods: readonly (readonly [string, readonly ModSlot[]])[],
+    board: Controls,
   ) {
-    this.linked = board
-    for (const id of seen) this.seen.add(id)
-    for (const [id, slots] of mods)
-      if (id === SCRIPT) this.script = slots
-      else this.modsOf(id).splice(0, Infinity, ...slots)
+    this.restored = id
+    if (this.engine === null) this.linked = board
+    else this.engine.applyControls(board)
+    for (const [from, slots] of mods)
+      if (from === SCRIPT) this.script = [...slots]
+      else this.modsOf(from).splice(0, Infinity, ...slots)
     this.patchBay()
   }
 
@@ -236,12 +217,12 @@ export class Session {
       get: (target, name) => {
         if (name === 'applyControls')
           return (patch: Partial<Controls>) => {
-            if (this.quiet === id) return undefined
+            if (this.silent(id)) return undefined
             return target.applyControls(this.kept(owns, patch))
           }
         if (name === 'setModSlots')
           return (slots: ModSlot[]) => {
-            if (this.quiet === id) return
+            if (this.silent(id)) return
             this.hearScript()
             this.modsOf(id).splice(0, Infinity, ...slots)
             this.patchBay()
@@ -263,6 +244,12 @@ export class Session {
     })
     this.editors.set(id, editor)
     return editor
+  }
+
+  // An experiment mounting over a linked board, and one that has left the screen,
+  // write nothing.
+  private silent(id: string) {
+    return this.quiet === id || this.onScreen !== id
   }
 
   private readonly ownedBy = new Map<readonly string[], Set<ControlKey>>()

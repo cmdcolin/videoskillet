@@ -7,25 +7,21 @@ feature's gaps. The rest of the working-out is in the commits, so an entry here
 is cut once it is built or once it stops being worth the page. Grep the
 described feature rather than trusting a line number.
 
-## Lab: what the shared session left open
+## Lab: one page, one board
 
-The lab became one session in d4655334: each experiment edits one board, and
-deck B and the drums belong to the page. Since 996832cd each experiment writes
-only the controls it lists in `owns` (`src/lab/stories/index.ts`) and, when it
-opens again, puts back only its `needs`. The address carries the whole session.
-A panel that opens again reads its knobs from the board (`src/lab/reopened.ts`).
+Each experiment has the board to itself since 2026-12-28. It opens at stock, or
+on the board in its address, and the page keeps where each one was left
+(`src/lab/hashParams.ts`). It writes only the controls it lists in `owns`
+(`src/lab/stories/index.ts`), so what a script sets beside them stays until the
+reader goes to another page. Several circuits together are Stacked effects' job.
 These are the gaps left.
 
-- **A tape under a colour loop still grinds to coloured rows.** The enhancer's
-  ringing bend no longer greys what is built under it. The VHS deck with colour
-  trails and that bend on top does: the tape's timing faults turn the hue of
-  each line, and the loop adds that up every lap.
-- **Nobody has measured a full setup.** Measure the frame rate with four or five
-  experiments stacked, and try the lab on a phone. Dragging the keyed dancer may
+- **A tape under a colour loop still grinds to coloured rows.** A script that
+  puts colour trails and the enhancer's ringing bend on the VHS deck gets it:
+  the tape's timing faults turn the hue of each line, and the loop adds that up
+  every lap.
+- **Nobody has tried the lab on a real phone.** Dragging the keyed dancer may
   block scrolling when a finger lands on the TV.
-- **Nobody has announced it.** A short post leads with one clip of a setup built
-  across three experiments and then opened in the app. Recording that clip
-  uploads it to the public bucket, so it waits for a go-ahead.
 
 ## Modulation: the remaining naked periodic wave
 

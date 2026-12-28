@@ -1,5 +1,4 @@
-// The lab's experiments, in the order the home page and the sidebar have them, with
-// the strongest pictures first. Each has its picture in `public/lab/stills/`.
+// The lab's experiments, with the strongest pictures first.
 // `line` says what a hand does there, over the experiment's own controls, and
 // `open` is the rest of its link, with a clip that suits it. The names repeat the
 // experiments' own, because reading them from `STORIES` would load every panel
@@ -10,9 +9,6 @@ export interface Single {
   line: string
   open?: string
 }
-
-// How many of them the sidebar names. The home page has the rest.
-export const NAMED = 12
 
 export const SINGLES: readonly Single[] = [
   {
@@ -159,6 +155,58 @@ export const SINGLES: readonly Single[] = [
     open: 'show=fashion&clip=0',
   },
 ]
+
+// A page of the lab: one experiment, or a few that do one thing by different
+// means, which the page has a row of buttons for. Its address and its picture in
+// `public/lab/stills/` are those of the first.
+export interface Page {
+  id: string
+  name: string
+  kinds: readonly { id: string; name: string }[]
+}
+
+const SHARED: readonly Omit<Page, 'id'>[] = [
+  {
+    name: 'Video feedback',
+    kinds: [
+      { id: 'feedback', name: 'two loops' },
+      { id: 'camera', name: 'hand-held camera' },
+    ],
+  },
+  {
+    name: 'Bad reception',
+    kinds: [
+      { id: 'scrambler', name: 'cable' },
+      { id: 'dish', name: 'satellite' },
+      { id: 'pirate', name: 'aerial' },
+    ],
+  },
+  {
+    name: 'Inside the TV',
+    kinds: [
+      { id: 'shortcircuit', name: 'loose wire' },
+      { id: 'slantroll', name: 'hold knobs' },
+    ],
+  },
+  {
+    name: 'Picture through pedals',
+    kinds: [
+      { id: 'pedals', name: 'a clip' },
+      { id: 'tapeloop', name: 'a tape loop' },
+      { id: 'noinput', name: 'nothing plugged in' },
+    ],
+  },
+]
+
+// In the order the home page and the sidebar have them.
+export const PAGES: readonly Page[] = SINGLES.flatMap(({ id, name }) => {
+  const shared = SHARED.find(page => page.kinds.some(kind => kind.id === id))
+  if (shared === undefined) return [{ id, name, kinds: [{ id, name }] }]
+  return shared.kinds[0]!.id === id ? [{ id, ...shared }] : []
+})
+
+export const pageOf = (story: string) =>
+  PAGES.find(page => page.kinds.some(kind => kind.id === story))!
 
 export const singleHash = ({ id, open }: Single) =>
   `#story=${id}${open === undefined ? '' : `&${open}`}`

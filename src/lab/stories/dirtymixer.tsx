@@ -116,9 +116,6 @@ const RESETS: readonly LabReset[] = [
   },
 ]
 
-// Deck A stays in the transport the VHS deck page left it in.
-const KEPT = ['shuttleX'] as const
-
 // A pot with a hand on it, and a clip that is loose on both its contacts.
 const withHands = (controls: Controls) => ({
   ...controls,
@@ -149,7 +146,6 @@ export function DirtymixerPanel(props: StoryProps) {
       start={START}
       resets={RESETS}
       second={otherChannel(props.channel)}
-      keeps={KEPT}
       adapt={withHands}
     >
       <PatchBench>

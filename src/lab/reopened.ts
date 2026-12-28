@@ -4,11 +4,12 @@ import { CONTROL_KEYS, DEFAULT_CONTROLS } from '../core/controls'
 
 import type { ControlKey, Controls } from '../core/controls'
 
-// Whether the experiment on screen was set up before and is opening again.
+// Whether the experiment on screen is opening over a board from its address: a
+// link, a reload, or a page the reader has come back to.
 //
-// Every experiment shares one board, so one that opens again shows the board as
-// it stands: each knob is read off it, and a preset is lit only while the board
-// still holds it. A panel that has lost its preset offers to put it back.
+// It then shows the board as it stands: each knob is read off it, and a preset is
+// lit only while the board still holds it. A panel that has lost its preset, as
+// after a script changed the board, offers to put it back.
 export const Reopened = createContext(false)
 
 export const useReopened = () => use(Reopened)
@@ -20,8 +21,8 @@ const SLACK = 1e-3
 // to one of these leaves the preset's fault on the board.
 const TRIMS: readonly ControlKey[] = ['chromaGain', 'crtSat', 'noiseIre']
 
-// The frame store as it powers on. A preset that runs a loop through it needs
-// the whole store, so one another experiment left holding frames is not it.
+// The frame store as it powers on. A preset that runs a loop through it needs the
+// whole store.
 export const STORE_AT_REST: Partial<Controls> = Object.fromEntries(
   CONTROL_KEYS.filter(key => key.startsWith('cfb')).map(key => [
     key,

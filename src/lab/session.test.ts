@@ -9,15 +9,8 @@ import type { Editing } from './session'
 const KEYER: Editing = {
   id: 'chromakey',
   owns: ['bKey*', 'bGenlock', 'cfbHold'],
-  needs: { bGenlock: 1 },
 }
 const LOOP: Editing = { id: 'feedback', owns: ['cfb*', 'fb*'] }
-const MIXER: Editing = {
-  id: 'dirtymixer',
-  owns: ['bGenlock', 'bGain'],
-  needs: { bGenlock: 0 },
-}
-
 const session = () => {
   const fake = fakeEngine()
   const s = new Session()
@@ -34,53 +27,66 @@ describe('the session', () => {
     expect(fake.getControls().fbMix).toBe(DEFAULT_CONTROLS.fbMix)
   })
 
-  test('a whole-board write leaves other experiments alone', () => {
+  test('a whole-board write leaves what a script set', () => {
     const { fake, s } = session()
-    s.open(LOOP, 0)
-    s.editorFor(LOOP).applyControls({ fbMix: 0.8 })
     s.open(KEYER, 0)
+    fake.applyControls({ fbMix: 0.8 })
     s.editorFor(KEYER).applyControls({ ...DEFAULT_CONTROLS, bKey: 1 })
     expect(fake.getControls().fbMix).toBe(0.8)
   })
 
-  test('an experiment opened again writes nothing while it mounts but what it needs', () => {
+  test('an experiment opens over a linked board and writes nothing while it mounts', () => {
     const { fake, s } = session()
+    s.restore(KEYER.id, [], { ...DEFAULT_CONTROLS, bKeyHueDeg: 200 })
     s.open(KEYER, 0)
-    s.editorFor(KEYER).applyControls({ bGenlock: 1, bKeyHueDeg: 200 })
-    s.settle()
-    s.open(MIXER, 0)
-    s.editorFor(MIXER).applyControls({ bGenlock: 0 })
-    s.settle()
-    s.open(KEYER, 0)
+    expect(s.reopening(KEYER.id)).toBe(true)
     s.editorFor(KEYER).applyControls({ bKeyHueDeg: 241 })
-    expect(fake.getControls().bGenlock).toBe(1)
     expect(fake.getControls().bKeyHueDeg).toBe(200)
     s.settle()
     s.editorFor(KEYER).applyControls({ bKeyHueDeg: 241 })
     expect(fake.getControls().bKeyHueDeg).toBe(241)
   })
 
-  test('a new retry opens an experiment afresh', () => {
-    const { fake, s } = session()
-    s.open(KEYER, 0)
-    s.settle()
-    s.open(LOOP, 0)
-    s.settle()
-    s.open(KEYER, 1)
-    s.editorFor(KEYER).applyControls({ bKeyHueDeg: 200 })
-    expect(fake.getControls().bKeyHueDeg).toBe(200)
+  test('a linked board waits for the engine', () => {
+    const fake = fakeEngine()
+    const s = new Session()
+    s.restore(LOOP.id, [], { ...DEFAULT_CONTROLS, fbMix: 0.8 })
+    s.attach(asEngine(fake))
+    expect(fake.getControls().fbMix).toBe(0.8)
   })
 
-  test('hits stay in their own experiment', () => {
+  test('a new retry opens an experiment from its settings', () => {
     const { fake, s } = session()
+    s.restore(KEYER.id, [], { ...DEFAULT_CONTROLS, bKeyHueDeg: 200 })
     s.open(KEYER, 0)
-    s.editorFor(KEYER).setModSlots([{ id: 2, target: 'bKeyHueDeg' } as never])
+    s.open(KEYER, 1)
+    s.editorFor(KEYER).applyControls({ bKeyHueDeg: 241 })
+    expect(fake.getControls().bKeyHueDeg).toBe(241)
+  })
+
+  test('an experiment that has left the screen writes nothing', () => {
+    const { fake, s } = session()
+    s.open(LOOP, 0)
+    const old = s.editorFor(LOOP)
+    s.startOver()
+    old.applyControls({ fbMix: 0.8 })
+    s.open(KEYER, 0)
+    old.applyControls({ fbMix: 0.8 })
+    old.setModSlots([{ id: 2, target: 'cfbGain' } as never])
+    expect(fake.getControls()).toEqual(DEFAULT_CONTROLS)
+    expect(fake.getModSlots()).toEqual([])
+  })
+
+  test('a hit fires its own experiment’s slot, beside a script’s', () => {
+    const { fake, s } = session()
+    fake.setModSlots([{ id: 2, target: 'bKeyHueDeg' } as never])
     s.open(LOOP, 0)
     s.editorFor(LOOP).setModSlots([{ id: 2, target: 'cfbGain' } as never])
     const ids = fake.getModSlots().map(slot => slot.id)
     expect(new Set(ids).size).toBe(2)
     s.editorFor(LOOP).fireMod(2)
-    expect(fake.fireMod).toHaveBeenCalledWith(ids[1], undefined)
+    const [cfb] = fake.getModSlots().filter(m => m.target === 'cfbGain')
+    expect(fake.fireMod).toHaveBeenCalledWith(cfb!.id, undefined)
   })
 
   const slot = (id: number, target: string, depth = 0.1) =>
@@ -128,13 +134,13 @@ describe('the session', () => {
 
   test('a script’s routings come back from the session’s link and go at start over', () => {
     const { fake, s } = session()
-    s.restore([], [['script', [slot(1, 'tintDeg')]]])
+    s.restore(LOOP.id, [['script', [slot(1, 'tintDeg')]]], DEFAULT_CONTROLS)
     expect(fake.getModSlots().map(m => m.target)).toEqual(['tintDeg'])
     s.startOver()
     expect(fake.getModSlots()).toEqual([])
   })
 
-  test('start over puts every control to stock and opens experiments afresh', () => {
+  test('start over puts every control to stock and opens the experiment afresh', () => {
     const { fake, s } = session()
     s.open(KEYER, 0)
     s.editorFor(KEYER).applyControls({ bKey: 1 })

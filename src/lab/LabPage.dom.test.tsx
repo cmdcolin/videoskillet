@@ -12,8 +12,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { fakeContext, fakeEngine } from './fakeEngine'
 import { flushParams, forgetStories, storyHash } from './hashParams'
 import { LabPage } from './LabPage'
-import { NAMED, singleHash, SINGLES } from './singles'
+import { boardParam } from './sessionLink'
+import { PAGES, singleHash, SINGLES } from './singles'
 
+import type { Controls } from '../core/controls'
 import type * as Broadcast from './broadcast'
 import type { FakeEngine } from './fakeEngine'
 
@@ -93,14 +95,9 @@ vi.mock('./techno', () => ({
   bassHit: () => Promise.resolve('blob:hit'),
 }))
 
-// Where the page would go for an experiment, whether the sidebar names it or not.
-const linkTo = (name: string) => {
-  const link = screen.queryByRole('link', { name })
-  return (
-    link?.getAttribute('href') ??
-    storyHash(SINGLES.find(s => s.name === name)!.id)
-  )
-}
+// Where the page would go for an experiment.
+const linkTo = (id: string) =>
+  storyHash(id, SINGLES.find(s => s.id === id)!.open)
 
 const lead = (name: string) =>
   screen.getByRole('radio', { name }).getAttribute('aria-checked')
@@ -160,8 +157,8 @@ describe('the lab address', () => {
   test('drops one story’s settings when another story opens', () => {
     location.hash = '#story=loosecable&lead=svideo&set=walnut&code=closed'
     render(<LabPage />)
-    expect(linkTo('Video feedback')).toBe(
-      '#story=feedback&set=walnut&code=closed',
+    expect(linkTo('feedback')).toBe(
+      '#story=feedback&show=fire&clip=4&set=walnut&code=closed',
     )
   })
 
@@ -242,17 +239,58 @@ const inSidebar = () =>
     .getAllByRole('listitem')
     .map(item => item.textContent)
 
-test('names the first experiments in the sidebar, and one of the others while it is open', () => {
+test('names every page in the sidebar, and leads back to the pictures', () => {
   location.hash = '#story=vhs'
   render(<LabPage />)
-  const first = SINGLES.slice(0, NAMED).map(s => s.name)
-  expect(inSidebar()).toEqual(first)
-  navigate('#story=noinput')
-  expect(inSidebar()).toEqual([...first, 'No-input television'])
+  expect(inSidebar()).toEqual(PAGES.map(page => page.name))
   fireEvent.click(
-    screen.getByRole('link', { name: `See all ${SINGLES.length} experiments` }),
+    screen.getByRole('link', {
+      name: `See all ${PAGES.length} pages of the lab`,
+    }),
   )
   expect(location.hash).toBe('')
+})
+
+describe('a page of several kinds', () => {
+  const kinds = () => screen.getByRole('radiogroup', { name: 'Bad reception' })
+  const lit = () => within(kinds()).getByRole('radio', { checked: true })
+  const pick = async (name: string) => {
+    fireEvent.click(within(kinds()).getByRole('radio', { name }))
+    await waitFor(() => expect(lit().textContent).toBe(name))
+  }
+  const go = async (name: string) => {
+    fireEvent.click(screen.getByRole('link', { name }))
+    await screen.findByRole('heading', { level: 1, name })
+  }
+
+  test('opens an old link on its own kind, under the page’s name', () => {
+    location.hash = '#story=dish&dish=drifting'
+    render(<LabPage />)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
+      'Bad reception',
+    )
+    expect(lit().textContent).toBe('satellite')
+    expect(lead('drifting satellite')).toBe('true')
+    expect(screen.getByRole('link', { current: 'page' }).textContent).toBe(
+      'Bad reception',
+    )
+  })
+
+  test('goes from kind to kind, and back to the last one', async () => {
+    location.hash = '#story=scrambler'
+    render(<LabPage />)
+    await pick('aerial')
+    expect(location.hash).toContain('story=pirate')
+    await go('VHS deck')
+    await go('Bad reception')
+    expect(lit().textContent).toBe('aerial')
+  })
+
+  test('has every experiment on one page, and only one', () => {
+    expect(
+      PAGES.flatMap(page => page.kinds.map(kind => kind.id)).toSorted(),
+    ).toEqual(SINGLES.map(s => s.id).toSorted())
+  })
 })
 
 test('keeps the clip in the address, and plays the one a link names', () => {
@@ -289,14 +327,14 @@ test.each(['audioglitch', 'bender'])(
   },
 )
 
-test('leads from the last experiment to the first, at the top of the page', async () => {
+test('leads from the last page to the first, at the top of the page', async () => {
   lab.narrow = true
   const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
   location.hash = '#story=stack'
   render(<LabPage />)
-  const names = SINGLES.map(single => single.name)
+  const names = PAGES.map(page => page.name)
   for (const name of [...names.slice(1), names[0]]) {
-    fireEvent.click(screen.getByRole('link', { name: /^Next experiment/ }))
+    fireEvent.click(screen.getByRole('link', { name: /^Next:/ }))
     await screen.findByRole('heading', { level: 1, name: name! })
   }
   expect(scrollTo).toHaveBeenCalledTimes(names.length)
@@ -439,82 +477,120 @@ describe('the session', () => {
     expect(offer()).not.toBeNull()
   })
 
-  test('keeps the keyed dancer on the set under video feedback', () => {
-    location.hash = '#story=chromakey'
-    render(<LabPage />)
-    navigate('#story=feedback')
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(
-      'Video feedback',
-    )
-    expect(lab.engine?.getControls().bKey).toBe(1)
-    expect(lab.engine?.getControls().fbMix).toBeGreaterThan(0)
-    expect(onTheSet()).toMatch(/Picture\s*Nebula/)
-    expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
-  })
-
   const settled = () => act(() => new Promise(r => setTimeout(r, 0)))
 
-  test('keeps the key, its ghosts and the dragged dancer through feedback and the dirty mixer', async () => {
-    location.hash = '#story=chromakey'
-    render(<LabPage />)
+  const boardOn = async (hash: string) => {
+    location.hash = hash
+    const page = render(<LabPage />)
     await settled()
-    lab.engine?.applyControls({ bHPosUs: 12 })
-    for (const hash of [
-      '#story=feedback',
-      '#story=dirtymixer',
-      '#story=chromakey',
-    ]) {
-      navigate(hash)
+    const board = lab.engine!.getControls()
+    flushParams()
+    page.unmount()
+    forgetStories()
+    lab.engine = fakeEngine()
+    // Set quietly, because a hash change would reach the next page rendered.
+    history.replaceState(null, '', '#')
+    return board
+  }
+  // As an address writes a board, without the height of a caption, which rolls by
+  // the clock.
+  const rounded = (board: Controls) =>
+    boardParam(board)
+      .split(',')
+      .filter(pair => !pair.startsWith('cgY:'))
+
+  const HASHES = SINGLES.map(s => [s.id, singleHash(s)] as const)
+
+  test.each(HASHES)(
+    '%s opens the same after another page',
+    async (id, hash) => {
+      const fresh = await boardOn(hash)
+      location.hash =
+        id === 'chromakey' ? '#story=feedback' : '#story=chromakey&spin=still'
+      render(<LabPage />)
       await settled()
-    }
-    const board = lab.engine?.getControls()
-    expect(board?.bKey).toBe(1)
-    expect(board?.bKeyFill).toBe(2)
-    expect(board?.bHPosUs).toBe(12)
-    expect(board?.bGenlock).toBe(1)
-    expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
-  })
+      act(() =>
+        lab.engine!.applyControls({ magField: 1, crtZoom: 2, bHPosUs: 9 }),
+      )
+      flushParams()
+      navigate(linkTo(id))
+      await settled()
+      expect(rounded(lab.engine!.getControls())).toEqual(rounded(fresh))
+    },
+  )
 
-  test('opening feedback over the key leaves the keyer alone', async () => {
-    location.hash = '#story=chromakey'
+  test.each(HASHES)('%s comes back as it was left', async (id, hash) => {
+    location.hash = hash
     render(<LabPage />)
     await settled()
-    navigate('#story=feedback')
+    for (const pad of screen.queryAllByRole('slider'))
+      fireEvent.keyDown(pad, { key: 'ArrowRight', shiftKey: true })
+    act(() => lab.engine!.applyControls({ bHPosUs: 9 }))
     await settled()
-    expect(lab.engine?.getControls().bKey).toBe(1)
-    expect(lab.engine?.getControls().bKeyFill).toBe(2)
+    flushParams()
+    const built = lab.engine!.getControls()
+    const set = onTheSet()
+    navigate(linkTo(id === 'torn' ? 'vhs' : 'torn'))
+    await settled()
+    flushParams()
+    navigate(linkTo(id))
+    await settled()
+    if (id === 'magnet') {
+      expect(lab.engine!.getControls().magField).toBe(0)
+      return
+    }
+    expect(rounded(lab.engine!.getControls())).toEqual(rounded(built))
+    expect(onTheSet()).toBe(set)
+    expect(screen.queryByRole('button', { name: 'Put it back' })).toBeNull()
   })
 
-  test('a reload of the address brings the whole session back', async () => {
+  test('comes back as it was left after a reload in between', async () => {
     location.hash = '#story=chromakey'
     const first = render(<LabPage />)
     await settled()
-    navigate('#story=feedback')
+    act(() => lab.engine!.applyControls({ bHPosUs: 12 }))
+    flushParams()
+    navigate(linkTo('feedback'))
     await settled()
-    fireEvent.click(screen.getByRole('radio', { name: 'living zebra' }))
-    lab.engine?.applyControls({ bHPosUs: 12 })
-    const fbComet = lab.engine?.getControls().fbComet
-    expect(fbComet).toBeGreaterThan(0)
     flushParams()
     const link = location.hash
+    expect(link).not.toContain('chromakey')
     first.unmount()
-    forgetStories()
     lab.engine = fakeEngine()
     location.hash = link
     render(<LabPage />)
     await settled()
-    const board = lab.engine.getControls()
-    expect(board.bKey).toBe(1)
-    expect(board.bHPosUs).toBe(12)
-    expect(board.fbComet).toBe(fbComet)
-    expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
-    navigate(
-      screen.getByRole('link', { name: 'Chroma key' }).getAttribute('href') ??
-        '',
-    )
+    navigate(linkTo('chromakey'))
     await settled()
-    expect(lab.engine.getControls().fbComet).toBe(fbComet)
-    expect(lab.engine.getControls().bKey).toBe(1)
+    expect(lab.engine.getControls()).toMatchObject({ bKey: 1, bHPosUs: 12 })
+    expect(onTheSet()).toMatch(/Picture 2\s*ribbon/)
+  })
+
+  test('comes back lit after the set was switched off', async () => {
+    location.hash = '#story=loosecable'
+    render(<LabPage />)
+    await settled()
+    const lit = lab.engine!.getControls()
+    fireEvent.click(screen.getByRole('button', { name: 'Power' }))
+    act(() => lab.engine!.applyControls({ phosphor: 0, vSize: 0 }))
+    flushParams()
+    navigate(linkTo('torn'))
+    await settled()
+    navigate(linkTo('loosecable'))
+    await settled()
+    expect(lab.engine!.getControls()).toEqual(lit)
+  })
+
+  test('shows an older link with other pages’ effects as it was shared', async () => {
+    location.hash =
+      '#story=feedback&s.chromakey=spin%3Dstill&up=chromakey&b=clip:0&a=nebula&board=bKey:1,fbMix:0.66'
+    render(<LabPage />)
+    await settled()
+    expect(lab.engine!.getControls()).toMatchObject({ bKey: 1, fbMix: 0.66 })
+    expect(onTheSet()).toMatch(/Picture\s*Nebula/)
+    navigate(linkTo('torn'))
+    await settled()
+    expect(lab.engine!.getControls().bKey).toBe(0)
   })
 
   test('the camera on the rolling set reaches the TV', async () => {
@@ -527,214 +603,30 @@ describe('the session', () => {
     expect(lab.engine?.getControls().tintDeg).not.toBe(0)
   })
 
-  test('the chroma key shows when another loop holds the frame store, and takes it back', async () => {
-    location.hash = '#story=chromakey'
-    render(<LabPage />)
+  test('opens the next page clean before the engine is up', async () => {
+    const pulled = SINGLES.find(s => s.id === 'pulledtape')!
+    const fresh = await boardOn(singleHash(pulled))
+    location.hash = '#story=stack&preset=eaten&board=bKey:1,fbMix:0.66'
+    const engine = lab.engine
+    lab.engine = null
+    const page = render(<LabPage />)
+    navigate(linkTo('pulledtape'))
+    lab.engine = engine
+    page.rerender(<LabPage />)
     await settled()
-    navigate('#story=feedback')
-    await settled()
-    fireEvent.click(screen.getByRole('radio', { name: 'torn echoes' }))
-    await settled()
-    navigate('#story=chromakey')
-    await settled()
-    const lit = () =>
-      within(screen.getByRole('radiogroup', { name: 'Patch' }))
-        .getAllByRole('radio')
-        .filter(r => r.getAttribute('aria-checked') === 'true')
-    expect(lit()).toHaveLength(0)
-    fireEvent.click(screen.getByRole('radio', { name: 'ghosts' }))
-    expect(lit().map(r => r.textContent)).toEqual(['ghosts'])
-    expect(lab.engine?.getControls().cfbMix).toBe(0)
+    expect(lab.engine!.getControls()).toEqual(fresh)
   })
 
-  test('the feedback loops let go of the frame the chroma key holds', async () => {
-    location.hash = '#story=chromakey'
+  test('takes the magnet off the glass and its kicks off the bay', async () => {
+    location.hash = '#story=magnet&strength=1'
     render(<LabPage />)
     await settled()
-    expect(lab.engine?.getControls().cfbHold).toBe(29)
-    navigate('#story=feedback')
+    lab.engine!.demagnetise.mockClear()
+    navigate(linkTo('torn'))
     await settled()
-    expect(lab.engine?.getControls().cfbHold).toBe(0)
-  })
-
-  describe('leaving Stacked effects', () => {
-    const boardOn = async (hash: string) => {
-      location.hash = hash
-      const page = render(<LabPage />)
-      await settled()
-      const board = lab.engine!.getControls()
-      flushParams()
-      page.unmount()
-      forgetStories()
-      lab.engine = fakeEngine()
-      return board
-    }
-    test.each(['eaten', 'static'])(
-      'opens the next experiment as the home page does, after %s',
-      async preset => {
-        const pulled = SINGLES.find(s => s.id === 'pulledtape')!
-        const fresh = await boardOn(singleHash(pulled))
-        location.hash = `#story=stack&preset=${preset}`
-        render(<LabPage />)
-        await settled()
-        flushParams()
-        navigate(linkTo('Pulled tape'))
-        await settled()
-        expect(lab.engine!.getControls()).toEqual(fresh)
-        expect(onTheSet()).toMatch(/Picture\s*Girl with a Pearl Earring/)
-        expect(onTheSet()).not.toMatch(/Picture 2/)
-      },
-    )
-
-    test('opens the next experiment clean before the engine is up', async () => {
-      const pulled = SINGLES.find(s => s.id === 'pulledtape')!
-      const fresh = await boardOn(singleHash(pulled))
-      location.hash = '#story=stack&preset=eaten&board=bKey:1,fbMix:0.66'
-      const engine = lab.engine
-      lab.engine = null
-      const page = render(<LabPage />)
-      navigate(linkTo('Pulled tape'))
-      lab.engine = engine
-      page.rerender(<LabPage />)
-      await settled()
-      expect(lab.engine!.getControls()).toEqual(fresh)
-    })
-
-    test('takes the magnet off the glass and its kicks off the bay', async () => {
-      location.hash = '#story=magnet'
-      render(<LabPage />)
-      await settled()
-      lab.engine!.demagnetise.mockClear()
-      navigate(linkTo('Stacked effects'))
-      await settled()
-      expect(lab.engine!.demagnetise).toHaveBeenCalledOnce()
-      expect(lab.engine!.getModSlots().map(s => s.target)).not.toContain(
-        'magField',
-      )
-      navigate(linkTo('Pulled tape'))
-      await settled()
-      expect(lab.engine!.demagnetise).toHaveBeenCalledTimes(2)
-    })
-
-    test('sets up an experiment opened before the stack again, after a reload', async () => {
-      location.hash = '#story=chromakey'
-      const first = render(<LabPage />)
-      await settled()
-      navigate(linkTo('Stacked effects'))
-      await settled()
-      navigate(linkTo('Pulled tape'))
-      await settled()
-      flushParams()
-      const link = location.hash
-      first.unmount()
-      forgetStories()
-      lab.engine = fakeEngine()
-      location.hash = link
-      render(<LabPage />)
-      await settled()
-      navigate(linkTo('Chroma key'))
-      await settled()
-      expect(lab.engine.getControls().bKey).toBe(1)
-      expect(onTheSet()).toMatch(/Picture\s*Nebula/)
-    })
-
-    test('comes back with the pictures picked for it', async () => {
-      location.hash = '#story=stack&preset=eaten'
-      render(<LabPage />)
-      await settled()
-      pickOn('Picture', 'Fashion')
-      pickOn('Picture 2', 'dervish')
-      await settled()
-      flushParams()
-      const set = onTheSet()
-      navigate(linkTo('Pulled tape'))
-      await settled()
-      flushParams()
-      expect(onTheSet()).not.toBe(set)
-      navigate(linkTo('Stacked effects'))
-      await settled()
-      expect(onTheSet()).toBe(set)
-    })
-
-    test('comes back to the stack the reader built, also after a reload', async () => {
-      location.hash = '#story=stack&preset=eaten&more=1'
-      const first = render(<LabPage />)
-      await settled()
-      fireEvent.click(screen.getByRole('button', { name: 'Magnet' }))
-      await settled()
-      act(() => {
-        lab.engine!.applyControls({ magX: 0.9, bHPosUs: 7 })
-      })
-      const built = lab.engine!.getControls()
-      expect(built.magField).not.toBe(0)
-      flushParams()
-      navigate(linkTo('Pulled tape'))
-      await settled()
-      flushParams()
-      const link = location.hash
-      navigate(linkTo('Stacked effects'))
-      await settled()
-      expect(lab.engine!.getControls()).toEqual(built)
-      expect(onTheSet()).toMatch(/Picture 2\s*flamenco/)
-
-      flushParams()
-      first.unmount()
-      forgetStories()
-      lab.engine = fakeEngine()
-      location.hash = link
-      render(<LabPage />)
-      await settled()
-      navigate(linkTo('Stacked effects'))
-      await settled()
-      expect(lab.engine.getControls()).toEqual(built)
-      expect(onTheSet()).toMatch(/Picture\s*Nebula/)
-      expect(onTheSet()).toMatch(/Picture 2\s*flamenco/)
-    })
-  })
-
-  test('takes the magnet off as the reader leaves it, and keeps the rest', async () => {
-    location.hash = '#story=magnet&over=swirl&strength=1'
-    const first = render(<LabPage />)
-    await settled()
-    const engine = lab.engine!
-    expect(engine.getControls().magField).toBe(1)
-    engine.demagnetise.mockClear()
-    navigate('#story=chromakey')
-    await settled()
-    expect(engine.getControls().magField).toBe(0)
-    expect(engine.getControls().fbMix).toBeGreaterThan(0)
-    expect(engine.getModSlots().map(s => s.target)).not.toContain('magPull')
-    expect(engine.demagnetise).toHaveBeenCalledOnce()
-    flushParams()
-    const link = location.hash
-    expect(link).not.toContain('magField')
-    navigate(linkTo('Magnet on the glass'))
-    await settled()
-    expect(engine.getControls().magField).toBe(0)
-    expect(engine.getControls().fbMix).toBeGreaterThan(0)
-
-    first.unmount()
-    forgetStories()
-    lab.engine = fakeEngine()
-    location.hash = link
-    render(<LabPage />)
-    await settled()
-    expect(lab.engine.getControls().magField).toBe(0)
-  })
-
-  test('opens an older link without the magnet another page left on', async () => {
-    location.hash =
-      '#story=chromakey&s.magnet=over%3Dswirl&board=magField:1,fbMix:0.72,bKey:1'
-    render(<LabPage />)
-    await settled()
-    expect(lab.engine!.getControls()).toMatchObject({
-      magField: 0,
-      fbMix: 0.72,
-      bKey: 1,
-    })
-    navigate('#story=magnet')
-    await settled()
-    expect(screen.queryByRole('button', { name: 'Put it back' })).toBeNull()
+    expect(lab.engine!.demagnetise).toHaveBeenCalledOnce()
+    expect(lab.engine!.getControls().magField).toBe(0)
+    expect(lab.engine!.getModSlots()).toEqual([])
   })
 
   test('mounts only the experiment on screen', () => {
@@ -743,25 +635,6 @@ describe('the session', () => {
     navigate('#story=feedback')
     expect(screen.queryByRole('radiogroup', { name: 'Cut by' })).toBeNull()
     expect(screen.queryByRole('radiogroup', { name: 'Keyer' })).toBeNull()
-  })
-
-  test('brings an experiment back with the settings it left', () => {
-    location.hash = '#story=feedback'
-    render(<LabPage />)
-    fireEvent.click(screen.getByRole('radio', { name: 'living zebra' }))
-    navigate('#story=chromakey')
-    navigate(
-      screen
-        .getByRole('link', { name: 'Video feedback' })
-        .getAttribute('href') ?? '',
-    )
-    // The chroma key puts the set on a worn tape, so the loop has to be put back.
-    fireEvent.click(screen.getByRole('button', { name: 'Put it back' }))
-    expect(
-      screen
-        .getByRole('radio', { name: 'living zebra' })
-        .getAttribute('aria-checked'),
-    ).toBe('true')
   })
 
   test('a click on the experiment on screen keeps its settings', () => {
@@ -777,9 +650,8 @@ describe('the session', () => {
   })
 
   test('starts over from stock with deck B empty', () => {
-    location.hash = '#story=chromakey'
+    location.hash = '#story=feedback&board=bKey:1&b=clip:0'
     render(<LabPage />)
-    navigate('#story=feedback')
     fireEvent.click(screen.getByRole('button', { name: 'Start over' }))
     expect(lab.engine?.getControls().bKey).toBe(0)
     expect(onTheSet()).not.toMatch(/Picture 2/)
@@ -894,14 +766,6 @@ describe('turning the effect off', () => {
 })
 
 describe('the picture on A', () => {
-  test('carries the chosen station from one story to the next', () => {
-    location.hash = '#story=feedback&show=fire'
-    render(<LabPage />)
-    expect(chosenOn('Picture')).toContain('Fire and nature')
-    navigate(linkTo('Loose cable'))
-    expect(chosenOn('Picture')).toContain('Fire and nature')
-  })
-
   test('lists every clip on the station, and credits the one picked', () => {
     location.hash = '#story=feedback&show=fire'
     const { container } = render(<LabPage />)
@@ -1086,9 +950,9 @@ describe('More controls', () => {
     press('More controls')
     flushParams()
     expect(location.hash).toContain('more=1')
-    navigate(linkTo('VHS deck'))
+    navigate(linkTo('vhs'))
     expect(screen.getByRole('button', { name: 'More controls' })).toBeDefined()
-    navigate(linkTo('Video feedback'))
+    navigate(linkTo('feedback'))
     expect(screen.getByRole('button', { name: 'Fewer controls' })).toBeDefined()
     press('Start over')
     expect(location.hash).toContain('more=1')
@@ -1128,7 +992,7 @@ describe('More controls', () => {
     render(<LabPage />)
     act(() => lab.engine?.applyControls({ cfbLines: 3 }))
     navigate('#story=vhs')
-    navigate(linkTo('Video feedback'))
+    navigate(linkTo('feedback'))
     expect(screen.getByRole('button', { name: 'Fewer controls' })).toBeDefined()
   })
 
@@ -1154,8 +1018,6 @@ describe('More controls', () => {
   test('keeps the second picture’s menu for a reader who has just emptied it', () => {
     location.hash = '#story=feedback&b=clip:0'
     render(<LabPage />)
-    navigate('#story=chromakey')
-    navigate('#story=feedback')
     pickOn('Picture 2', 'off')
     expect(onTheSet()).toMatch(/Picture 2\s*off/)
   })

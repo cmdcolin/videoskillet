@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { Button, useMediaQuery } from '../ui/LabDiagram'
+import { Button, ToggleButtonGroup, useMediaQuery } from '../ui/LabDiagram'
 import { EAR_LIMIT, EARS_AT_REST } from './aerial'
 import { useAgentVerbs } from './agentApi'
 import { appLink } from './appLink'
@@ -34,15 +34,14 @@ import { Footage } from './footage'
 import {
   atHome,
   bareStoryHash,
-  cleanStoryHash,
   flagCodec,
   flushParams,
   forgetStories,
+  forgetStory,
   goHome,
   keepParam,
   keepParamAs,
-  recallStories,
-  rememberedParams,
+  lastLeft,
   rememberStory,
   numberCodec,
   pointCodec,
@@ -73,7 +72,7 @@ import {
   modsParam,
 } from './sessionLink'
 import { anyTake, clipNames, SHOWS } from './shows'
-import { NAMED, SINGLES } from './singles'
+import { pageOf, PAGES, SINGLES } from './singles'
 import { Snow } from './Snow'
 import { useSongVerb } from './songApi'
 import { useStepsVerbs } from './stepsApi'
@@ -98,12 +97,10 @@ import type { SourceKind } from './engineCode'
 import type { Codec } from './hashParams'
 import type { SetBand } from './OnTheSet'
 import type { PictureFrom } from './ownPicture'
+import type { Page } from './singles'
 import type { Story } from './story'
 import type { Picture } from './useLabEngine'
 import type { ReactNode } from 'react'
-
-// In the order of the home page.
-const ORDERED = SINGLES.map(({ id }) => STORIES.find(s => s.id === id)!)
 
 const CODE_KEY = 'lab-code'
 
@@ -204,32 +201,13 @@ function WithDrums({
   return children(drums)
 }
 
+const goTo = (hash: string) => {
+  flushParams()
+  location.hash = hash
+}
+
 const backdropOf = (story: Story) =>
   story.backdrop === undefined ? null : BACKDROPS.indexOf(story.backdrop)
-
-// Stacked effects sets every control there is, so it starts from a clean board and
-// the experiment after it does too. It comes back on its own settings and its own
-// pictures.
-const wholeBoard = (id: string) =>
-  STORIES.some(s => s.id === id && s.owns.includes('*'))
-
-const storyIn = (url: string) =>
-  new URLSearchParams(new URL(url).hash.slice(1)).get('story') ?? ''
-
-const PICTURES = ['a', 'b', 'show', 'clip']
-
-// An experiment whose circuit comes off the set as the reader leaves it.
-const comingOff = (id: string) => STORIES.find(s => s.id === id)?.takesOff
-
-// The experiments with settings in a session link, besides the one on screen.
-const settingsIn = (params: URLSearchParams) =>
-  [...params.keys()].filter(k => k.startsWith('s.')).map(k => k.slice(2))
-
-// The ones among them that are on the link's board. `up` names them where they
-// are not all of them, because a clean board keeps the settings.
-const othersIn = (params: URLSearchParams) =>
-  params.get('up')?.split(',').filter(Boolean) ??
-  settingsIn(params).filter(id => !wholeBoard(id))
 
 const backdropNamed = (name: string | null) => {
   const at = BACKDROPS.findIndex(b => b.name.toLowerCase() === name)
@@ -246,41 +224,29 @@ const pictureAsked = (story: Story) => {
     : backdropOf(story)
 }
 
-// What a session link put in the address the page opened on.
-const linkAtLoad = () => {
-  if (readParam('board') === null) return null
-  const params = new URLSearchParams(location.hash.slice(1))
-  const b = params.get('b')
-  return {
-    others: othersIn(params).filter(id => comingOff(id) === undefined),
-    deck: b === null ? null : deckFrom(b),
-    backdrop: backdropNamed(params.get('a')),
-  }
-}
-
-// A session link: each experiment's settings and modulation, and the board.
-// Deck B and picture A are read by the page's own state.
-const sessionAtLoad = () => {
-  const session = new Session()
+// The board and the modulation of an address that has them. Deck B and the picture
+// are read by the page's own state.
+const restoreFrom = (session: Session, id: string) => {
   const board = readParam('board')
-  if (board === null) return session
-  const params = new URLSearchParams(location.hash.slice(1))
-  recallStories(location.hash)
-  const shown = storyFromHash()
-  const others = othersIn(params)
+  if (board === null) return
   session.restore(
-    [shown, ...others],
-    [...params].flatMap(([k, v]) =>
+    id,
+    [...new URLSearchParams(location.hash.slice(1))].flatMap(([k, v]) =>
       k.startsWith('m.') ? [[k.slice(2), modsFrom(v)] as const] : [],
     ),
     boardFrom(board),
   )
-  // A link from before an experiment came off as the reader left it.
-  for (const id of others) {
-    const gone = id === shown ? undefined : comingOff(id)
-    if (gone !== undefined) session.putAway(id, gone.controls)
-  }
+}
+
+const sessionAtLoad = () => {
+  const session = new Session()
+  restoreFrom(session, storyFromHash())
   return session
+}
+
+const deckAsked = () => {
+  const b = readParam('b')
+  return b === null ? null : deckFrom(b)
 }
 
 // The panel covers the page below 1200 px, so a saved "open" from a wide
@@ -302,8 +268,8 @@ export function LabPage() {
   const [storyId, setStoryId] = useState(storyFromHash)
   const [retries, setRetries] = useState<Readonly<Record<string, number>>>({})
   const story = STORIES.find(s => s.id === storyId) ?? FALLBACK
+  const page = pageOf(story.id)
   const line = SINGLES.find(s => s.id === story.id)?.line
-  const alone = wholeBoard(story.id)
   const shownId = useRef(story.id)
   useEffect(() => {
     shownId.current = story.id
@@ -313,23 +279,13 @@ export function LabPage() {
     session.attach(engine)
     session.open(story, retries[story.id] ?? 0)
   }
-  const { deck, setVideo, setCutout } = useDeckBState(
-    () => linkAtLoad()?.deck ?? null,
-  )
-  // The experiments the reader has opened. One that brings its own picture
-  // puts it on the set the first time it is opened.
+  const { deck, setVideo, setCutout } = useDeckBState(deckAsked)
   const Panel = story.Panel
   const [sound, onSound] = useState<Sound>(SILENT)
   const drumsRef = useRef<Drums | null>(null)
   const bFile = useRef<HTMLInputElement>(null)
   const soundFile = useRef<HTMLInputElement>(null)
-  const [link] = useState(linkAtLoad)
-  const [seen, setSeen] = useState<readonly string[]>(() =>
-    link === null ? [story.id] : [story.id, ...link.others],
-  )
-  const [backdrop, setBackdrop] = useState(() =>
-    link === null ? pictureAsked(story) : link.backdrop,
-  )
+  const [backdrop, setBackdrop] = useState(() => pictureAsked(story))
   const [rods, setRods] = useHashState('ears', EARS, EARS_HOME)
   const ears = useMemo(() => ({ left: rods.x, right: rods.y }), [rods])
   const [earsTouched, setEarsTouched] = useState(false)
@@ -424,7 +380,7 @@ export function LabPage() {
       actionsRef.current?.querySelector('button')?.focus()
     wasFilming.current = filming
   }, [filming])
-  const shared = useShareLink(`${story.name} · videoskillet lab`)
+  const shared = useShareLink(`${page.name} · videoskillet lab`)
   // Read from the address in `onHash`, once the story being left has been
   // remembered with its own.
   const [more, setMore] = useState(() => readParamAs('more', flagCodec, false))
@@ -618,32 +574,32 @@ export function LabPage() {
     },
   ]
   const hashTo = (id: string) =>
-    id !== story.id && (alone || wholeBoard(id))
-      ? cleanStoryHash(id, SINGLES.find(s => s.id === id)?.open)
-      : storyHash(id)
-  const goTo = (id: string) => {
-    flushParams()
-    if (id !== story.id) location.hash = hashTo(id)
-  }
+    id === story.id
+      ? location.hash
+      : storyHash(id, SINGLES.find(s => s.id === id)?.open)
+  // A page of several kinds opens on the one the reader was on last.
+  const pageTo = ({ id, kinds }: Page) =>
+    hashTo(
+      kinds.some(kind => kind.id === story.id)
+        ? story.id
+        : (lastLeft(kinds.map(kind => kind.id)) ?? id),
+    )
   const narrow = useMediaQuery('(max-width: 1000px)')
   // A narrow window may be scrolled down to the controls, and the next experiment
   // starts at the top.
-  const openStory = (id: string) => {
-    goTo(id)
+  const openPage = (to: Page) => {
+    if (to !== page) goTo(pageTo(to))
     if (narrow) window.scrollTo(0, 0)
   }
-  const place = ORDERED.indexOf(story)
-  const nextStory = ORDERED[(place + 1) % ORDERED.length]!
-  // One that the sidebar leaves to the home page is named while it is open.
-  const named = [...ORDERED.slice(0, NAMED), ...(place < NAMED ? [] : [story])]
+  const nextPage = PAGES[(PAGES.indexOf(page) + 1) % PAGES.length]!
   // Full screen leaves the sidebar out, so the title becomes its menu.
   const storyBands: SetBand[] = [
     {
       head: null,
-      choices: ORDERED.map(s => ({
-        label: s.name,
-        chosen: s.id === story.id,
-        pick: () => goTo(s.id),
+      choices: PAGES.map(to => ({
+        label: to.name,
+        chosen: to === page,
+        pick: () => openPage(to),
       })),
     },
   ]
@@ -756,31 +712,27 @@ export function LabPage() {
   })
 
   useEffect(() => {
-    document.title = `${story.name} · videoskillet lab`
-  }, [story.name])
+    document.title = `${page.name} · videoskillet lab`
+  }, [page])
 
-  // The address bar keeps the whole session, so a reload or a shared link
-  // brings back what the reader built.
+  // The address bar has all that is on the set, so a reload, a shared link or a
+  // return to the page brings back what the reader built. A set switched off is
+  // written as it was lit.
   useEffect(() => {
     if (engine === null) return undefined
     const write = () => {
-      keepParam('board', boardParam(engine.getControls()))
+      keepParam(
+        'board',
+        boardParam(
+          on || kept.current === null ? engine.getControls() : kept.current,
+        ),
+      )
       keepParam('clip', `${clipAt}`)
       keepParam('b', deckParam(deck.spec))
       keepParam(
         'a',
         backdrop === null ? null : BACKDROPS[backdrop]!.name.toLowerCase(),
       )
-      for (const [name, value] of rememberedParams(story.id))
-        keepParam(name, value)
-      const others = seen.filter(id => id !== story.id)
-      const withSettings = rememberedParams(story.id)
-        .map(([name]) => name.slice(2))
-        .filter(id => !wholeBoard(id))
-      const same =
-        withSettings.length === others.length &&
-        withSettings.every(id => others.includes(id))
-      keepParam('up', same ? null : others.join(','))
       for (const [id, slots] of session.modsByExperiment())
         keepParam(`m.${id}`, slots.length === 0 ? null : modsParam(slots))
     }
@@ -791,7 +743,7 @@ export function LabPage() {
       offControls()
       offBay()
     }
-  }, [engine, session, deck.spec, backdrop, story.id, clipAt, seen])
+  }, [engine, session, deck.spec, backdrop, story.id, clipAt, on])
 
   // The panel mounts only once the engine is up, so a linked board waits for both.
   useEffect(() => {
@@ -800,27 +752,14 @@ export function LabPage() {
     return () => clearTimeout(timer)
   }, [engine, openKey, session])
 
-  const open = (id: string, from: string) => {
-    if (id !== from && (wholeBoard(from) || wholeBoard(id))) {
-      session.startOver()
-      // The reader's own video stays on B.
-      const b = readParam('b')
-      if (deck.spec === null || deckParam(deck.spec) !== null)
-        deck.set(b === null ? null : deckFrom(b))
-      setSeen([id])
-      setBackdrop(pictureAsked(STORIES.find(s => s.id === id)!))
-      return
-    }
-    const gone = id === from ? undefined : comingOff(from)
-    if (gone !== undefined) {
-      session.putAway(from, gone.controls)
-      setSeen(ids => ids.filter(was => was !== from))
-    }
-    if (seen.includes(id)) return
-    setSeen(ids => [...ids, id])
-    const brought = STORIES.find(s => s.id === id)
-    const picture = brought === undefined ? null : backdropOf(brought)
-    if (picture !== null) setBackdrop(picture)
+  // The next experiment has the set to itself: a board at stock, or the one its
+  // address brings. The reader's own video stays where it is, and so does a sound.
+  const open = (id: string) => {
+    session.startOver()
+    restoreFrom(session, id)
+    if (deck.spec === null || deckParam(deck.spec) !== null)
+      deck.set(deckAsked())
+    setBackdrop(pictureAsked(STORIES.find(s => s.id === id)!))
   }
   const openRef = useRef(open)
   useEffect(() => {
@@ -828,7 +767,7 @@ export function LabPage() {
   })
 
   // Every control to stock, every patch cord out and deck B empty, and each
-  // experiment forgets the settings it last showed.
+  // experiment forgets where it was left.
   const startOver = () => {
     stopGlides()
     session.startOver()
@@ -836,7 +775,6 @@ export function LabPage() {
     drumsRef.current?.stop()
     own.station()
     setRods(EARS_HOME)
-    setSeen([story.id])
     setBackdrop(backdropOf(story))
     flushParams()
     forgetStories()
@@ -883,20 +821,19 @@ export function LabPage() {
       if (asked !== null) setCode(asked === 'open')
       setClip(now => readParamAs('clip', CLIP, now))
       if (storyParams(e.oldURL) !== storyParams(e.newURL)) {
-        const left = storyIn(e.oldURL)
-        rememberStory(
-          e.oldURL,
-          wholeBoard(left) ? PICTURES : [],
-          comingOff(left)?.settings,
-        )
+        rememberStory(e.oldURL)
         stopGlides()
         const next = storyFromHash()
-        // An edit of the settings of the experiment on screen opens it afresh
-        // from them; another experiment carries on from where it was left.
+        // An edit of the settings of the experiment on screen opens it again from
+        // them, on the board as it stands.
         if (next === shownId.current)
           setRetries(r => ({ ...r, [next]: (r[next] ?? 0) + 1 }))
+        else {
+          const from = STORIES.find(s => s.id === shownId.current)
+          if (from?.opensFresh === true) forgetStory(from.id)
+          openRef.current(next)
+        }
         setStoryId(next)
-        openRef.current(next, shownId.current)
         setRods(readParamAs('ears', EARS, EARS_HOME))
         setWarning(null)
         setOn(true)
@@ -958,57 +895,53 @@ export function LabPage() {
         <MoreContext value={more}>
           <div className={styles.lab} data-code={code ? 'open' : 'closed'}>
             <nav className={styles.sidebar} aria-label="Experiments">
-              <div className={styles.sideHead}>
-                <p className={styles.title}>
-                  <svg
-                    className={styles.flask}
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
-                  </svg>
-                  Lab
-                </p>
-                <a
-                  href="#"
-                  className={styles.seeAll}
-                  aria-label={`See all ${STORIES.length} experiments`}
-                  onClick={e => {
-                    e.preventDefault()
-                    goHome()
-                  }}
+              <a
+                href="#"
+                className={styles.toPictures}
+                aria-label={`See all ${PAGES.length} pages of the lab`}
+                onClick={e => {
+                  e.preventDefault()
+                  goHome()
+                }}
+              >
+                <svg
+                  className={styles.flask}
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  See all {STORIES.length}
-                </a>
-              </div>
+                  <path d="M8.5 3h7M10 3v6.2L4.6 18.6A1.6 1.6 0 0 0 6 21h12a1.6 1.6 0 0 0 1.4-2.4L14 9.2V3M7 15h10" />
+                </svg>
+                <span className={styles.wide}>Lab</span>
+                <span className={styles.narrow}>See all {PAGES.length}</span>
+              </a>
               <ul className={styles.stories}>
-                {named.map(s => (
-                  <li key={s.id}>
+                {PAGES.map(to => (
+                  <li key={to.id}>
                     <a
-                      href={hashTo(s.id)}
-                      aria-current={s.id === story.id ? 'page' : undefined}
+                      href={pageTo(to)}
+                      aria-current={to === page ? 'page' : undefined}
                       onClick={e => {
                         e.preventDefault()
-                        openStory(s.id)
+                        openPage(to)
                       }}
                     >
-                      {s.name}
+                      {to.name}
                     </a>
                   </li>
                 ))}
               </ul>
               <a
                 className={styles.next}
-                href={hashTo(nextStory.id)}
-                aria-label={`Next experiment: ${nextStory.name}`}
+                href={pageTo(nextPage)}
+                aria-label={`Next: ${nextPage.name}`}
                 onClick={e => {
                   e.preventDefault()
-                  openStory(nextStory.id)
+                  openPage(nextPage)
                 }}
               >
                 Next
@@ -1021,12 +954,12 @@ export function LabPage() {
               tabIndex={-1}
             >
               <header className={styles.storyHead}>
-                {screen.filled ? null : <h1>{story.name}</h1>}
+                {screen.filled ? null : <h1>{page.name}</h1>}
                 <OnTheSet>
                   {screen.filled ? (
                     <SetMenu
                       tag="Lab"
-                      name={story.name}
+                      name={page.name}
                       off={false}
                       disabled={false}
                       bands={storyBands}
@@ -1264,6 +1197,18 @@ export function LabPage() {
                   </div>
                 </TvSet>
                 <div className={styles.docs} inert={!on}>
+                  {page.kinds.length === 1 ? null : (
+                    <div className={styles.kinds}>
+                      <ToggleButtonGroup
+                        label={page.name}
+                        options={page.kinds.map(kind => kind.name)}
+                        value={page.kinds.findIndex(
+                          kind => kind.id === story.id,
+                        )}
+                        onChange={i => goTo(hashTo(page.kinds[i]!.id))}
+                      />
+                    </div>
+                  )}
                   {line === undefined ? null : (
                     <p className={styles.storyLine}>{line}</p>
                   )}
