@@ -142,6 +142,19 @@
   stroke-linejoin: round;
 }
 
+/* Shown at the width where site.css takes the links out of the bar. */
+.heroBlog {
+  display: none;
+}
+@media (max-width: 44rem) {
+  .heroBlog {
+    display: block;
+    width: fit-content;
+    margin: 0.6rem auto 0;
+    padding: 0.4rem 1rem;
+  }
+}
+
 /* The bar has no room for this link beside the site's pages in a tablet-width
    window, where it wrapped and was cut off. */
 #why {

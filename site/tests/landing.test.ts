@@ -51,6 +51,12 @@ test('each hero button names a tool', () => {
   ])
 })
 
+test('the hero links to the blog under the tools', () => {
+  expect(landing.indexOf('class="heroBlog" href="/blog/"')).toBeGreaterThan(
+    landing.indexOf('href="/cam/"'),
+  )
+})
+
 test('the page ends on how to use it and what it is', () => {
   const how = landing.indexOf('/guide/img/signal-path-callout.jpg')
   expect(how).toBeGreaterThan(landing.indexOf('id="gallery"'))
