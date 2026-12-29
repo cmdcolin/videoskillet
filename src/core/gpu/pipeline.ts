@@ -164,7 +164,7 @@ import type {
   ModSlot,
 } from '../controls'
 import type { Rand } from '../rng'
-import type { FaultPlan } from '../signal/fault'
+import type { FaultPlan, FaultStep } from '../signal/fault'
 import type { GlidePlan } from '../signal/glide'
 import type { LineStateControls } from '../signal/linestate'
 import type { DeckPause } from '../signal/mixstate'
@@ -3264,8 +3264,7 @@ export class Engine implements EngineApi {
   // pulls whatever is there towards its peak and lets it back. Writing the peak
   // outright at depth 1 would be the same thing at the top of the curve and a
   // discontinuity everywhere else.
-  private applyFault(): () => void {
-    const step = this.fault.step()
+  private applyFault(step: FaultStep | null): () => void {
     this.faultLayer.begin()
     if (step === null) return NOOP
     for (const k of CONTROL_KEYS) {
@@ -3443,6 +3442,9 @@ export class Engine implements EngineApi {
     this.lockPhase = (this.lockPhase + 1) % lockDiv
     if (this.lockPhase !== 0) return false
     this.advanceGlide()
+    // Its cut lands a new board, so it steps before any layer saves a value to
+    // put back at the end of the frame.
+    const fault = this.fault.step()
     this.trackKnob = this.controls.trackPos
     // Ahead of the bay, so a kick moves what it is patched to in the frame that
     // hears it.
@@ -3462,7 +3464,7 @@ export class Engine implements EngineApi {
     // Under the fault, over the stab — see applyClip.
     const restoreShot = this.applyShot()
     const restoreClip = this.applyClip()
-    const restoreFault = this.applyFault()
+    const restoreFault = this.applyFault(fault)
     try {
       this.simAcc = Math.min(this.simAcc + this.controls.timeScale, 1)
       if (this.simAcc >= 1) {

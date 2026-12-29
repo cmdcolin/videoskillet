@@ -56,7 +56,7 @@ export interface FaultPlan {
   held?: boolean
 }
 
-interface FaultStep {
+export interface FaultStep {
   peak: Partial<Controls>
   // 0..1. How far towards `peak` the board is this frame.
   depth: number
@@ -145,10 +145,9 @@ export class Fault {
   // frame.
   //
   // **`onCut` fires from in here**, and that is the one impure thing in this
-  // file. It is deliberate and it is why the order matters: it fires *before*
-  // the caller lays the peak over the board, so whatever it writes is written
-  // against the resting values and survives the restore at the end of the frame
-  // rather than being handed back with them.
+  // file. The caller steps this before it lays any layer over the board, so the
+  // new board is written against the resting values and no layer puts an old one
+  // back at the end of the frame.
   step(): FaultStep | null {
     const plan = this.plan
     if (plan === null) return null
