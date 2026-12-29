@@ -313,7 +313,9 @@ test('keeps the clip in the address, and plays the one a link names', () => {
   location.hash = '#story=torn&show=fashion&clip=1'
   render(<LabPage />)
   expect(
-    screen.getByRole('button', { name: /^Picture Fashion film: opening/ }),
+    screen.getByRole('button', {
+      name: /^Picture Fashion Horizons \(1940\), part 2/,
+    }),
   ).toBeDefined()
   flushParams()
   expect(location.hash).toContain('clip=1')

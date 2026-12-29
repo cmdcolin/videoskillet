@@ -25,16 +25,6 @@
       "number": 4,
       "cuts": [
         {
-          "show": "commons-artifacts-fashion-film",
-          "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-1",
-          "label": "Fashion film: portraits"
-        },
-        {
-          "show": "commons-artifacts-fashion-film",
-          "base": "https://myloveydove.com/videoskillet/lab/commons-artifacts-fashion-film-2",
-          "label": "Fashion film: opening"
-        },
-        {
           "show": "FashionH1940",
           "base": "https://myloveydove.com/videoskillet/lab/fashionh1940-1",
           "label": "Fashion Horizons (1940), part 1"
@@ -134,12 +124,6 @@
       "creator": "Unknown",
       "licence": "Public domain",
       "url": "https://archive.org/details/NightOfTheLivingDead1968-Restored"
-    },
-    "commons-artifacts-fashion-film": {
-      "title": "ARTIFACTS - Fashion Film",
-      "creator": "Tiffany Frances",
-      "licence": "CC BY 3.0",
-      "url": "https://commons.wikimedia.org/wiki/File:ARTIFACTS_-_Fashion_Film.webm"
     },
     "FashionH1940": {
       "title": "Fashion Horizons",
