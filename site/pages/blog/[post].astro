@@ -35,6 +35,7 @@ const hideHero =
   canonical={`${ORIGIN}blog/${post.id}/`}
   account={false}
   current="/blog/"
+  share={{ src: post.data.image, ...heroSize }}
 >
   <main class="wrap blog">
     <!-- CROSS_REPO_SYNC(blog-post) -->

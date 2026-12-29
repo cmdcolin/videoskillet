@@ -1,5 +1,10 @@
 ---
+import SocialMeta from 'skillet-shared/components/SocialMeta.astro'
+
 import Island from '../../../src/cam/main.tsx'
+
+const DESCRIPTION =
+  "Your phone's camera through a simulated analog TV: VHS wear, bad reception, rolling picture and video feedback, live, with photo and video capture."
 ---
 
 <!doctype html>
@@ -25,11 +30,24 @@ import Island from '../../../src/cam/main.tsx'
     />
     <meta name="theme-color" content="#000000" />
     <title>videoskillet camera</title>
-    <meta
-      name="description"
-      content="Your phone's camera through a simulated analog TV: VHS wear, bad reception, rolling picture and video feedback, live, with photo and video capture."
-    />
+    <!-- Dark before the camera and its stylesheet arrive. -->
+    <style is:inline>
+      html {
+        background: #000;
+        color-scheme: dark;
+      }
+    </style>
+    <meta name="description" content={DESCRIPTION} />
     <link rel="canonical" href="https://videoskillet.com/cam/" />
+    <SocialMeta
+      siteName="videoskillet"
+      url="https://videoskillet.com/cam/"
+      title="videoskillet camera"
+      description={DESCRIPTION}
+      image="https://videoskillet.com/og.jpg"
+      imageWidth={1200}
+      imageHeight={630}
+    />
   </head>
   <body>
     <div id="root">
