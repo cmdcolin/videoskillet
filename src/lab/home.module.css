@@ -13,9 +13,14 @@
 }
 
 .home h1 {
-  margin: 0 0 var(--space-2xl);
+  margin: 0 0 var(--space-xs, 0.25rem);
   font-size: 1.6rem;
   line-height: 1.15;
+}
+
+.sub {
+  margin: 0 0 var(--space-lg);
+  color: var(--fg3);
 }
 
 /* Small, with room between them, so the whole lab is on one screen. */
@@ -91,8 +96,11 @@
   }
 
   .home h1 {
-    margin-bottom: var(--space-lg);
     font-size: 1.25rem;
+  }
+
+  .sub {
+    margin-bottom: var(--space-md);
   }
 
   .wall {

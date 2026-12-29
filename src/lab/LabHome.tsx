@@ -25,7 +25,8 @@ export function LabHome() {
 
   return (
     <main id="experiment" className={styles.home} tabIndex={-1}>
-      <h1>Pick a way to wreck the picture</h1>
+      <h1>Lab</h1>
+      <p className={styles.sub}>{PAGES.length} single-effect experiments</p>
       <ul className={styles.wall} aria-label="Experiments">
         {PAGES.map(page => {
           const { id, name } = page

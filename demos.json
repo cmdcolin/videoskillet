@@ -1,5 +1,51 @@
 [
   {
+    "name": "Pearl",
+    "showcase": false,
+    "gallery": true,
+    "says": "The tape pulled past the heads on a deck, so one sweep crosses fourteen tracks and each strip of the picture comes off a different one. Every track starts at a place of its own, holds it for about a second and slips to another, and the deck takes a few lines to swing from one to the next, so Vermeer's Girl with a Pearl Earring comes apart into strips that curl into each other. They move by whole cycles of the colour signal, so her colours hold. Painting by Johannes Vermeer (public domain).",
+    "query": "#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg",
+    "posts": ["tape-glitches"]
+  },
+  {
+    "name": "Zebrabell",
+    "showcase": false,
+    "gallery": true,
+    "says": "The mixer loop keyed on brightness and run below zero, so each lap of the lit jellyfish comes back inverted against the one before it. The loop's delay is pulled by the video it carries, and the amount of pull sweeps up and down, so the striped copies break into fine static and re-form. A paperclip touching the picture tube's high-voltage supply at irregular moments rings the picture into zigzags. Clip from Jellyfish at the Aquarium of Genoa by Superchilum (CC BY-SA 4.0).",
+    "query": "#preset=flipChain&set=cfbServoUs:4,cfbLines:2,cfbGain:-1.3,chromaGain:1.6,clipHz:1.8,clipPoint:2,clipBite:1,clipDwellMs:250,clipChatter:0.6&mod=cfbServoUs:triangle:0.75:0.035&vurl=https://myloveydove.com/videoskillet/sources/jellyfish-genoa.webm"
+  },
+  {
+    "name": "Sandwich séance",
+    "showcase": false,
+    "gallery": true,
+    "says": "A chicken fillet roll turning on a green screen, keyed over an abandoned ballroom. The keyer fills the green from the mixer's frame store, which records every fifth frame, and a hue trim on the store's output turns each generation of copies 30° further round the colour wheel, so a disc of rainbow copies spreads behind the roll. Clip from HD video of a Chicken fillet roll by Alan Butler (CC0). Photograph Abandoned grand piano by Jan Bommes (CC BY 2.0).",
+    "query": "#iurl=https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Abandoned_grand_piano_-_Abandoned_Ballroom_%286%29.jpg/1280px-Abandoned_grand_piano_-_Abandoned_Ballroom_%286%29.jpg&vurlb=https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/HD_video_of_a_Chicken_fillet_roll_-_rotating_green_screen_alan_butler.webm/HD_video_of_a_Chicken_fillet_roll_-_rotating_green_screen_alan_butler.webm.480p.vp9.webm&set=chromaGain:1.3,crtSat:1.2,bGain:1,bGenlock:1,bKey:1,bKeyAcceptDeg:45,bKeyClip:0.05,bKeySpill:0.6,bKeyFill:2,cfbHold:5,bKeyFillHueDeg:30",
+    "posts": ["keyer-ghosts"]
+  },
+  {
+    "name": "Rainborb",
+    "showcase": false,
+    "gallery": true,
+    "says": "A camera loop just over unity, turned 1.5° a lap, with the iris hunting.",
+    "query": "?p=zD.GNADE4QCRYQDAJgfANYEAvAlAOQBFNwBAdAFL0AIBCKcvgE&mod=&srcb=none"
+  },
+  {
+    "name": "1-800-s-video",
+    "showcase": false,
+    "gallery": true,
+    "secs": 9.6,
+    "says": "An S-video lead pushed into a composite jack, with the chroma pin making good contact and the luma pin a poor one, watched by a camera pointed at the screen. Less than half of the luma and the sync arrive, so the picture is dark and the colour, turned up at the set, glows over it. The sync tips that arrive are shallow but still deep enough for the set to find the field sync, so the picture stays upright. The clip is on a tape pulled past the heads by hand, so the woman holding the glass orb breaks into strips that start at different places along the line. Slowed down from ARTIFACTS by Tiffany Frances (CC BY 3.0).",
+    "query": "#preset=sVideoMiswire&set=aChromaPin:0.51,fbMix:0.3,fbZoom:1.004,fbRotateDeg:0.05,fbShiftX:-0.002,chromaGain:3,looseOn:1,looseAt:0.42,loosePull:6,looseUnevenUs:13&vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film-orb.webm",
+    "posts": ["tape-glitches"]
+  },
+  {
+    "name": "Laser duck",
+    "showcase": false,
+    "gallery": true,
+    "says": "Arcs striking the picture at 120 IRE while the supply sags 5µs.",
+    "query": "?p=pa.KsgBFDQOGAGgAQDgAwJ4BvABIaQBBdAMOngsgJMC&mod=&srcb=ia-random&iurl=https:%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2Fb%2Fb4%2F20250724_mallard_duckling_wethersfield_cove_PD201227.jpg%2F1280px-20250724_mallard_duckling_wethersfield_cove_PD201227.jpg%3Futm_source%3Dcommons.wikimedia.org%26utm_campaign%3Dimageinfo%26utm_content%3Dthumbnail"
+  },
+  {
     "name": "Chaos black and white feedback",
     "showcase": false,
     "gallery": true,
@@ -12,14 +58,6 @@
     "gallery": true,
     "says": "A composite loop 2.9µs long, ringing at 0.8 MHz, closed over an archive film.",
     "query": "?p=A7.BGgTjAk1NCPEAQCQIACkBgBMAZwhAVwAkAEAHADMARCQAwDQAwDAWwAMAJADANgDAIABAkAA0AEAiAEAwIkBAJADJEAIBCKgnAEfBACgAwCcAQmQAw&mod=&vurl=https://upload.wikimedia.org/wikipedia/commons/6/6b/Gillette_Super-Speed_TV_commercial_with_Pee_Wee_Reese_circa_1956.webm&srcb=tv+static&speeda=0.39"
-  },
-  {
-    "name": "Pearl",
-    "showcase": false,
-    "gallery": true,
-    "says": "The tape pulled past the heads on a deck, so one sweep crosses fourteen tracks and each strip of the picture comes off a different one. Every track starts at a place of its own, holds it for about a second and slips to another, and the deck takes a few lines to swing from one to the next, so Vermeer's Girl with a Pearl Earring comes apart into strips that curl into each other. They move by whole cycles of the colour signal, so her colours hold. Painting by Johannes Vermeer (public domain).",
-    "query": "#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg",
-    "posts": ["tape-glitches"]
   },
   {
     "name": "I can't believe it's not analog butter",
@@ -43,20 +81,6 @@
     "query": "#set=demodMHz:0.45,chromaGain:3,killThresh:0,hHold:0.25,syncSlicer:1,hvSagUs:14,hvRing:0.6,abl:0.6,lumaMHz:2.6,dishOn:1,dishOffMHz:3.6,dishSnow:0.3,noiseIre:3,agc:0.25,colorUnderMix:1,chromaNoiseIre:7,underJitterDeg:5,dropoutRate:8,dropoutLenUs:9,headSwitchNoise:0.8,headSwitchShiftUs:1.5,tbWowNs:500,tbStickNs:4500,fbMix:0.72,fbZoom:1.02,fbRotateDeg:3,fbGain:1.12,fbFocus:0.3,fbVign:0.4,fbBlack:0.05,fbKnee:0.6,fbLag:0.5,fbComet:0.5,fbHalo:1.6,fbHaloPx:18,crtSat:1.3,crtBloom:0.5,crtHalation:0.4,aGain:0.25,bGain:1.3,bGenlock:1,bKey:1,bKeyHueDeg:252,bKeySpill:0.8,bKeyEdge:1,bKeyEdgeY:0.7,bKeyEdgeHueDeg:167,bKeyEdgeSat:0.6,scanBloom:0.4&iurl=https://myloveydove.com/videoskillet/lab/cosmic-cliffs.jpg&vurlb=https://myloveydove.com/videoskillet/lab/skater-green-screen.h264.mp4",
     "kbps": 3000,
     "secs": 4.35
-  },
-  {
-    "name": "Laser duck",
-    "showcase": false,
-    "gallery": true,
-    "says": "Arcs striking the picture at 120 IRE while the supply sags 5µs.",
-    "query": "?p=pa.KsgBFDQOGAGgAQDgAwJ4BvABIaQBBdAMOngsgJMC&mod=&srcb=ia-random&iurl=https:%2F%2Fthumb.wikimedia.org%2Fwikipedia%2Fcommons%2Fthumb%2Fb%2Fb4%2F20250724_mallard_duckling_wethersfield_cove_PD201227.jpg%2F1280px-20250724_mallard_duckling_wethersfield_cove_PD201227.jpg%3Futm_source%3Dcommons.wikimedia.org%26utm_campaign%3Dimageinfo%26utm_content%3Dthumbnail"
-  },
-  {
-    "name": "Rainborb",
-    "showcase": false,
-    "gallery": true,
-    "says": "A camera loop just over unity, turned 1.5° a lap, with the iris hunting.",
-    "query": "?p=zD.GNADE4QCRYQDAJgfANYEAvAlAOQBFNwBAdAFL0AIBCKcvgE&mod=&srcb=none"
   },
   {
     "name": "Ridiculous rainbow",
@@ -146,22 +170,6 @@
     "posts": ["better-scramble-channel"]
   },
   {
-    "name": "Zebrabell",
-    "showcase": false,
-    "gallery": true,
-    "says": "The mixer loop keyed on brightness and run below zero, so each lap of the lit jellyfish comes back inverted against the one before it. The loop's delay is pulled by the video it carries, and the amount of pull sweeps up and down, so the striped copies break into fine static and re-form. A paperclip touching the picture tube's high-voltage supply at irregular moments rings the picture into zigzags. Clip from Jellyfish at the Aquarium of Genoa by Superchilum (CC BY-SA 4.0).",
-    "query": "#preset=flipChain&set=cfbServoUs:4,cfbLines:2,cfbGain:-1.3,chromaGain:1.6,clipHz:1.8,clipPoint:2,clipBite:1,clipDwellMs:250,clipChatter:0.6&mod=cfbServoUs:triangle:0.75:0.035&vurl=https://myloveydove.com/videoskillet/sources/jellyfish-genoa.webm"
-  },
-  {
-    "name": "1-800-s-video",
-    "showcase": false,
-    "gallery": true,
-    "secs": 9.6,
-    "says": "An S-video lead pushed into a composite jack, with the chroma pin making good contact and the luma pin a poor one, watched by a camera pointed at the screen. Less than half of the luma and the sync arrive, so the picture is dark and the colour, turned up at the set, glows over it. The sync tips that arrive are shallow but still deep enough for the set to find the field sync, so the picture stays upright. The clip is on a tape pulled past the heads by hand, so the woman holding the glass orb breaks into strips that start at different places along the line. Slowed down from ARTIFACTS by Tiffany Frances (CC BY 3.0).",
-    "query": "#preset=sVideoMiswire&set=aChromaPin:0.51,fbMix:0.3,fbZoom:1.004,fbRotateDeg:0.05,fbShiftX:-0.002,chromaGain:3,looseOn:1,looseAt:0.42,loosePull:6,looseUnevenUs:13&vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film-orb.webm",
-    "posts": ["tape-glitches"]
-  },
-  {
     "name": "Chromakeyskater",
     "showcase": false,
     "gallery": true,
@@ -182,14 +190,6 @@
     "gallery": true,
     "says": "A premium channel through a 10 dB descrambler box whose gate timing wanders, on a set with an AC-coupled sync separator. The strip of picture the gate raises is the deepest thing on the line, so the separator and the AGC follow the picture there, the frame darkens in slabs and the colour swings with the burst the gate leaves behind. Hum on the set's supply keeps reshaping the torn edge, and a faint cable reflection echoes it. Photograph of Dovima in Montego Bay by Toni Frissell (Library of Congress, public domain).",
     "query": "#preset=driftingBox&set=humMod:0.3,chromaGain:1.5,crtSat:1.4,ghostGain:0.1,ghostDelayUs:1.2&iurl=https://upload.wikimedia.org/wikipedia/commons/c/ce/Toni_Frissell%2C_Dovima_in_Montego_Bay_3g04324u.jpg"
-  },
-  {
-    "name": "Sandwich séance",
-    "showcase": false,
-    "gallery": true,
-    "says": "A chicken fillet roll turning on a green screen, keyed over an abandoned ballroom. The keyer fills the green from the mixer's frame store, which records every fifth frame, and a hue trim on the store's output turns each generation of copies 30° further round the colour wheel, so a disc of rainbow copies spreads behind the roll. Clip from HD video of a Chicken fillet roll by Alan Butler (CC0). Photograph Abandoned grand piano by Jan Bommes (CC BY 2.0).",
-    "query": "#iurl=https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Abandoned_grand_piano_-_Abandoned_Ballroom_%286%29.jpg/1280px-Abandoned_grand_piano_-_Abandoned_Ballroom_%286%29.jpg&vurlb=https://upload.wikimedia.org/wikipedia/commons/transcoded/1/14/HD_video_of_a_Chicken_fillet_roll_-_rotating_green_screen_alan_butler.webm/HD_video_of_a_Chicken_fillet_roll_-_rotating_green_screen_alan_butler.webm.480p.vp9.webm&set=chromaGain:1.3,crtSat:1.2,bGain:1,bGenlock:1,bKey:1,bKeyAcceptDeg:45,bKeyClip:0.05,bKeySpill:0.6,bKeyFill:2,cfbHold:5,bKeyFillHueDeg:30",
-    "posts": ["keyer-ghosts"]
   },
   {
     "name": "Phaseyhaze",

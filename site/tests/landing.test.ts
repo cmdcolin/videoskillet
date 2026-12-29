@@ -46,7 +46,7 @@ test('each hero button names a tool', () => {
   ].map(([, href, name]) => [href, name])
   expect(tools).toEqual([
     ['/app/', 'Studio app'],
-    ['/lab/', 'Laboratory'],
+    ['/lab/', 'Lab'],
     ['/cam/', 'Mobile app'],
   ])
 })
