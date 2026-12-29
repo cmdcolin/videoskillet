@@ -7,7 +7,8 @@ file with the last one.
 ## Worth landing
 
 - **`pro-fixes`** (2026-11-15, 29 commits). Fixes for live sets and recording.
-  See [`handoffs/port-pro-fixes.md`](handoffs/port-pro-fixes.md).
+  The first batch landed on 2026-12-29. See
+  [`handoffs/port-pro-fixes.md`](handoffs/port-pro-fixes.md).
 - **`burst-clap`** (2026-12-21, one commit). Burst plays the feedback loops and
   changes scene every two bars, with no flashes. Main has reworked Burst since,
   so compare the two before porting.

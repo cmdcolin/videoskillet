@@ -1,7 +1,7 @@
 # Handoff: port the `pro-fixes` branch onto main
 
-Written 2026-12-23. The port has not started. Delete this file and the branch
-when it is done.
+Written 2026-12-23, updated 2026-12-29 after three reviews and the first batch.
+Delete this file and the branch when the port is done.
 
 ## Why
 
@@ -15,34 +15,41 @@ The branch's own note says what each fix does, what nobody checked in a browser,
 and what to build next:
 `git show pro-fixes:docs/handoffs/2026-11-15-a-set-and-an-edit-and-what-is-left.md`.
 
-## Order
+## Landed on 2026-12-29
 
-Each commit was test-merged alone onto main at `125e700e`. "Clean" means no text
-conflict. No tests were run on any of them, and a clean commit may still depend
-on an earlier one.
+`2656806b` (with an 11 Hz floor), `4ae252b2`, `a59d8894`, `752aeffc`,
+`14f6c77d`, `2798ff7a`, `0593fcb4` (over the picture only), `2b6cdb47` (with a
+six-second limit), the cut-order part of `6fc682a0`, and the auto-take stop from
+`6c209017`.
 
-1. **The roll bug.** `2656806b` conflicts in `sync.wgsl`, where main has since
-   gained `earlyTrigger` (`1f00d69a`). Main divides by
-   `vFreqHz - audioRoll * hit` in `src/core/gpu/uniforms.ts`. At exactly zero
-   the roll rate is infinite and the sync servo keeps NaN until a reload. This
-   was found by reading and has not been reproduced on main.
-2. **The clean ones.** `4ae252b2` undo in text boxes, `fc850f33` MIDI clock
-   tempo, `a59d8894` auto-take faders, `a447bda9` strobe and stab across a tempo
-   change, `2798ff7a` CLI rates, `752aeffc` letterboxed takes, `809759e8` CLI
-   pixels and colour tags, `14f6c77d` phone clips, `0aff5bfa` Sigma swing,
-   `675de363` frame gate storage, `2b6cdb47` saved looks offline.
-3. **Tempo and clock.** `d4bb4e0e`, `79f78356`, `6fc682a0`, `0a56f800`. The
-   conflicts are in `pipeline.ts`, `modstate.ts`, `pulsegate.ts` and `midi.ts`.
-   `a447bda9` belongs with these if it does not stand alone.
-4. **Recording.** `85d1d1fa` keeps the part of a take before an encoder failure,
-   and `673feeac` clears old takes. Compare both with main first: it now falls
-   back to a lesser encoder setting mid-take (`7fd4bdec`).
-5. **Panel fixes.** `22960bb5`, `50594a76`, `0593fcb4`, `76cdf1c6`, `de2a5692`.
-6. **New gestures.** `932918a3` tap tempo, cut and blackout, `e5716b39`,
-   `267850bf`, `ecc69285`, `dd413d36`, then the review follow-ups in `6c209017`.
-   These conflict most, chiefly in `app.tsx`.
+Not tried yet: a real HEVC or portrait phone clip, a resize during a recording,
+an offline reload while signed in, and a MIDI knob during an auto-take.
 
-Skip `9c9e5fd3` (its post is gone from main) and `5c7ed657` (the note above).
+## Left to port
+
+1. **Small ones.** `0aff5bfa` Sigma swing, `de2a5692` panel updates while
+   animation frames stall, `675de363` frame gate storage, `809759e8` CLI pixels
+   and colour tags.
+2. **MIDI clock.** `fc850f33` with `0a56f800` and the `midi.ts` and `useMidi.ts`
+   parts of `6c209017`. Also clear the tempo window after a gap of about 250 ms,
+   or a pause in the clock reads as a slower tempo.
+3. **Strobe timing.** `a447bda9` only together with the grid part of `6fc682a0`:
+   alone it restarts the strobe on every stab. Together they change _strobe
+   bloom_ slightly.
+4. **Tempo locks.** `79f78356` with the locks-in-links part of `76cdf1c6`.
+5. **Wall-clock rates.** `d4bb4e0e` as written changes how fast moving presets
+   run on any screen that is not 60 Hz. Limit it to tempo-locked slots.
+6. **Recording.** `85d1d1fa` for live takes only, handling a failure in the last
+   flush. `673feeac` can delete a take the camera page still holds unsaved: have
+   the page that owns a take release it, and sweep only released ones.
+7. **Undo steps.** `22960bb5` with the `commitHand` line of `76cdf1c6`. A slider
+   grabbed during an auto-take must still record a step.
+8. **Tap tempo, cut and blackout.** `932918a3` with the held-key and pad release
+   fixes in `6c209017`.
+
+Dropped: `50594a76` (the rundown is gone), `267850bf`, `ecc69285`, `dd413d36`,
+`9c9e5fd3`, `5c7ed657`. `e5716b39` is probably not needed, since undo nearly
+covers it.
 
 ## While porting
 
