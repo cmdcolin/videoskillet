@@ -84,11 +84,16 @@ export const barPosition = (c: Controls) =>
 // that is the fader move the stage was named for, and doing it from two sliders
 // in the same group is what made it awkward.
 export function barThrow(c: Controls, p: number): Controls {
+  return { ...c, ...barMove(c, p) }
+}
+
+// Only the faders the bar moves, for a caller writing every frame.
+export const BAR_KEYS = ['wipePos', 'bGain', 'aGain'] as const
+
+export function barMove(c: Controls, p: number): Partial<Controls> {
   const pos = clamp01(p)
-  if (wipeEngaged(c.wipeMode)) return { ...c, wipePos: pos }
-  return c.bGenlock >= 0.5
-    ? { ...c, bGain: pos }
-    : { ...c, bGain: pos, aGain: 1 - pos }
+  if (wipeEngaged(c.wipeMode)) return { wipePos: pos }
+  return c.bGenlock >= 0.5 ? { bGain: pos } : { bGain: pos, aGain: 1 - pos }
 }
 
 // Throwing the bar to whichever end it is not at. The `cut` button's move, and

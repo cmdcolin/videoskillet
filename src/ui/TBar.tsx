@@ -9,12 +9,12 @@ import {
 import { cx } from './cx'
 import styles from './Deck.module.css'
 import {
+  BAR_KEYS,
   B_ON_AIR,
   TAKE_SECONDS,
-  barCut,
   barInert,
+  barMove,
   barPosition,
-  barThrow,
   takeAt,
   wipeEngaged,
 } from './deckModel'
@@ -43,7 +43,7 @@ const posFrom = (e: ReactPointerEvent<HTMLDivElement>, box: DOMRect) =>
 // A switcher's T-bar is one throw that means whatever the transition-type
 // buttons beside it say it means — which is exactly the relationship bGain and
 // wipePos have in mix_b, and exactly the relationship two sliders in two
-// different folds of the panel cannot show. `barThrow` is where that lives; this
+// different folds of the panel cannot show. `barMove` is where that lives; this
 // is the hand on it.
 //
 // It does not spring back, and that is the part of the lever that had to
@@ -52,7 +52,7 @@ const posFrom = (e: ReactPointerEvent<HTMLDivElement>, box: DOMRect) =>
 export function TBar() {
   const click = useClickWord()
   const controls = useControls()
-  const { writeControl, writeControls } = useControlsApi()
+  const { writeControl } = useControlsApi()
   // The store, not this render's snapshot, is what an auto-take reads: the
   // animation outlives the render that started it, and a preset landing or a
   // knob moving mid-take has to be composited rather than clobbered by a
@@ -67,7 +67,15 @@ export function TBar() {
   const wiping = wipeEngaged(controls.wipeMode)
   const inert = barInert(controls)
 
-  const throwTo = (pos: number) => writeControls(barThrow(store.get(), pos))
+  // Writes only the faders the bar moves: a whole-board write would make every
+  // MIDI knob catch its value again.
+  const throwTo = (pos: number) => {
+    const move = barMove(store.get(), pos)
+    for (const k of BAR_KEYS) {
+      const v = move[k]
+      if (v !== undefined) writeControl(k, v)
+    }
+  }
 
   const stopTake = () => {
     cancelAnimationFrame(raf.current)
@@ -85,9 +93,17 @@ export function TBar() {
     const to = from < 0.5 ? 1 : 0
     const seconds = TAKE_SECONDS[takeIndex]!
     const began = performance.now()
+    let laid = from
     const step = (now: number) => {
+      // Anything else moving the bar (a key, a pad, a preset) takes over from
+      // the take.
+      if (Math.abs(barPosition(store.get()) - laid) > 1e-6) {
+        setTaking(false)
+        return
+      }
       const pos = takeAt(from, to, (now - began) / 1000, seconds)
-      writeControls(barThrow(store.get(), pos))
+      laid = pos
+      throwTo(pos)
       if (pos === to) setTaking(false)
       else raf.current = requestAnimationFrame(step)
     }
@@ -146,7 +162,7 @@ export function TBar() {
           title="cut — throw the bar to the other end now"
           onClick={() => {
             stopTake()
-            writeControls(barCut(store.get()))
+            throwTo(barPosition(store.get()) < 0.5 ? 1 : 0)
           }}
         >
           cut
