@@ -94,6 +94,24 @@ export class OfflineAnalysis implements AnalysisSource {
   }
 }
 
+// Linear resampling to a whole-number rate. The buzz is one sample per scan
+// line, and at 59.94 fps ffmpeg refuses that rate for raw input.
+export function resample(
+  input: Float32Array,
+  from: number,
+  to: number,
+): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(Math.floor((input.length * to) / from))
+  const last = input.length - 1
+  for (let i = 0; i < out.length; i++) {
+    const x = (i * from) / to
+    const j = Math.min(Math.floor(x), last)
+    const k = Math.min(j + 1, last)
+    out[i] = input[j]! + (input[k]! - input[j]!) * (x - j)
+  }
+  return out
+}
+
 // Where the audio for the file comes from. The buzz is the instrument's own
 // output and the source track is what was played into it; a real set makes both
 // noises at once, which is why `both` is the default and not a compromise.

@@ -153,7 +153,7 @@ export async function ffmpegDecode(
   path: string,
   w: number,
   h: number,
-  fps: number,
+  rate: string,
   { still = isStill(path), loop = false, start = 0 } = {},
 ): Promise<Source> {
   const cmd = new Deno.Command('ffmpeg', {
@@ -172,7 +172,7 @@ export async function ffmpegDecode(
       '-vf',
       scaled(w, h),
       '-r',
-      String(fps),
+      rate,
       '-pix_fmt',
       'rgba',
       '-f',
@@ -295,7 +295,7 @@ export function ffmpegEncode(
   path: string,
   w: number,
   h: number,
-  fps: number,
+  rate: string,
   codec: string,
 ): Sink {
   const cmd = new Deno.Command('ffmpeg', {
@@ -310,7 +310,7 @@ export function ffmpegEncode(
       '-s',
       `${w}x${h}`,
       '-r',
-      String(fps),
+      rate,
       '-i',
       '-',
       // 4:3 on a 754x480 raster: the signal's pixels are not square, and an

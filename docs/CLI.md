@@ -122,7 +122,7 @@ renders ten seconds.
 | `--preset=<name>`  | a built-in preset by name                           |
 | `--set=<k:v,…>`    | individual controls, applied over the above         |
 | `--seconds=<n>`    | how much to render; default is the input's length   |
-| `--fps=<n>`        | output rate; default 60, the simulation's own rate  |
+| `--fps=<rate>`     | `60` (default, the simulation's own) or `59.94`     |
 | `--seed=<n>`       | random seed; the same seed gives the same file      |
 | `--motion=<0..1>`  | the modulation bay's master amount                  |
 | `--bpm=<n>`        | tempo, for routings locked to a clock               |

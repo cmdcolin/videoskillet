@@ -26,7 +26,13 @@
 // renders in the tab. See `vite.render.config.ts` for why a bundle is involved.
 
 import './runtime.ts'
-import { AUDIO_RATE, decodeAudio, mux, OfflineAnalysis } from './audio.ts'
+import {
+  AUDIO_RATE,
+  decodeAudio,
+  mux,
+  OfflineAnalysis,
+  resample,
+} from './audio.ts'
 import { buzzTrack } from './buzztrack.ts'
 import {
   CODECS,
@@ -72,7 +78,7 @@ if (has('help') || positional.length === 0) {
   --preset=<name>               a built-in preset by name
   --set=<key:value,…>           controls by name, applied over the above
   --seconds=<n>                 how much to render (default: the whole input)
-  --fps=<n>                     output rate (default 60, the simulation's own)
+  --fps=<60|59.94>              output rate (default 60, the simulation's own)
   --seed=<n>                    the dice; same seed, same file
   --motion=<0..1>               the bay's master amount (default 1)
   --bpm=<n>                     tempo, for routings locked to a clock
@@ -224,7 +230,22 @@ function fail(e: unknown): never {
   Deno.exit(1)
 }
 
-const fps = Number(flag('fps') ?? 60)
+// Every step of the engine is a sixtieth of a second of signal, so a file at any
+// other rate would play the tape, the bay and the buzz at the wrong speed.
+// 59.94 is a tenth of a percent under it.
+const RATES: Record<string, { fps: number; arg: string } | undefined> = {
+  '60': { fps: 60, arg: '60' },
+  '59.94': { fps: 60000 / 1001, arg: '60000/1001' },
+  '60000/1001': { fps: 60000 / 1001, arg: '60000/1001' },
+}
+const rate = RATES[flag('fps') ?? '60']
+if (rate === undefined) {
+  console.error(
+    '--fps takes 60 or 59.94. For 30 or 29.97, render at 60 or 59.94, then keep every other frame:\n  ffmpeg -i out.mov -r 30 out30.mov        (-r 30000/1001 for 29.97)',
+  )
+  Deno.exit(2)
+}
+const { fps, arg: ffmpegRate } = rate
 const bpm: number | null =
   flag('bpm') === undefined ? null : Number(flag('bpm'))
 
@@ -532,7 +553,7 @@ let source = rawIn
         smpteBarsPixels,
         sweepPixels,
       )
-    : await ffmpegDecode(input, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
+    : await ffmpegDecode(input, ACTIVE_WIDTH, ACTIVE_HEIGHT, ffmpegRate, {
         still: stillA,
         loop: plan !== null,
         start: opening?.start,
@@ -542,7 +563,7 @@ let source = rawIn
 let sourceB =
   bPath === null
     ? null
-    : await ffmpegDecode(bPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
+    : await ffmpegDecode(bPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, ffmpegRate, {
         still: stillB,
         loop: true,
       })
@@ -561,7 +582,7 @@ const scratch = (suffix: string): string => {
 const videoPath = wantAudio ? scratch('videoonly') : output
 const sink = rawOut
   ? rawSink()
-  : ffmpegEncode(videoPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, codec)
+  : ffmpegEncode(videoPath, ACTIVE_WIDTH, ACTIVE_HEIGHT, ffmpegRate, codec)
 
 // Puts scene `n` up, on the frame it starts. Whatever the scene leaves out is
 // still running from the one before.
@@ -590,7 +611,7 @@ async function land(n: number): Promise<void> {
   if (a !== null) {
     await source.close()
     generator = 0
-    source = await ffmpegDecode(a, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
+    source = await ffmpegDecode(a, ACTIVE_WIDTH, ACTIVE_HEIGHT, ffmpegRate, {
       still: scene.clip === undefined ? said.iurl !== null : isStill(a),
       loop: true,
       start: scene.start,
@@ -613,7 +634,7 @@ async function land(n: number): Promise<void> {
         : besideScenes(scene.b)
   if (b !== null) {
     await sourceB?.close()
-    sourceB = await ffmpegDecode(b, ACTIVE_WIDTH, ACTIVE_HEIGHT, fps, {
+    sourceB = await ffmpegDecode(b, ACTIVE_WIDTH, ACTIVE_HEIGHT, ffmpegRate, {
       still: scene.b === undefined ? said.iurlb !== null : isStill(b),
       loop: true,
     })
@@ -697,14 +718,14 @@ try {
     await sink.write(await engine.readFrame())
     wrote++
     if (!quiet && i % 30 === 0) {
-      const rate = (i + 1) / ((performance.now() - started) / 1000)
+      const speed = (i + 1) / ((performance.now() - started) / 1000)
       // A pipe has no total to be a percentage of, and stdout may be carrying
       // the picture, so the line goes to stderr either way.
       const of = Number.isFinite(frames)
         ? `${(((i + 1) / frames) * 100).toFixed(0)}%  frame ${i + 1}/${frames}`
         : `frame ${i + 1}`
       await Deno.stderr.write(
-        new TextEncoder().encode(`\r  ${of}  ${rate.toFixed(1)} fps  `),
+        new TextEncoder().encode(`\r  ${of}  ${speed.toFixed(1)} fps  `),
       )
     }
   }
@@ -761,7 +782,10 @@ try {
         )
       }
       const all = buzzTrack(buzzChunks, steps)
-      await Deno.writeFile(buzzPath, new Uint8Array(all.buffer))
+      await Deno.writeFile(
+        buzzPath,
+        new Uint8Array(resample(all, BUZZ_RATE, AUDIO_RATE).buffer),
+      )
       havebuzz = true
     }
     await mux(
@@ -771,16 +795,20 @@ try {
       (audioMode === 'auto' || audioMode === 'source') && track !== null
         ? audioFile
         : null,
-      BUZZ_RATE,
+      AUDIO_RATE,
     )
   }
 } catch (e) {
-  fail(e)
-} finally {
-  if (wantAudio) {
-    await Deno.remove(videoPath).catch(() => {})
-    await Deno.remove(buzzPath).catch(() => {})
-  }
+  await Deno.remove(buzzPath).catch(() => {})
+  fail(
+    new Error(
+      `${e instanceof Error ? e.message : e}\nThe picture is finished, without its sound: ${videoPath}`,
+    ),
+  )
+}
+if (wantAudio) {
+  await Deno.remove(videoPath).catch(() => {})
+  await Deno.remove(buzzPath).catch(() => {})
 }
 
 const took = (performance.now() - started) / 1000
