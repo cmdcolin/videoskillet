@@ -103,7 +103,7 @@
     "firebase": "13.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "skillet-shared": "^0.13.2"
+    "skillet-shared": "^0.14.0"
   },
   "devDependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
