@@ -100,6 +100,18 @@ are, and **uneven strips** sets how far they slide. The
 that changes as you drag the tape, and it can move the strips on the kick drum
 of a song.
 
+We also pulled the tape on a picture that already had a bad S-video plug. The
+pin that carries brightness barely touches, so the picture is dark and its
+colours glow.
+
+<figure>
+<div class="video-frame" style="--video-aspect: 640 / 512">
+<video controls playsinline preload="none" aria-label="A woman holding a glass orb, in slow motion, in deep red and blue. Her face and hand break into strips that slide apart and come back together." poster="/demos/1-800-s-video.webp" src="https://myloveydove.com/videoskillet/demos/1-800-s-video.mp4"></video>
+<button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
+</div>
+<figcaption><a href="/app/#preset=sVideoMiswire&set=aChromaPin:0.51,fbMix:0.3,fbZoom:1.004,fbRotateDeg:0.05,fbShiftX:-0.002,chromaGain:3,looseOn:1,looseAt:0.42,loosePull:6,looseUnevenUs:13&vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film-orb.webm">Pulled tape through a bad S-video plug</a></figcaption>
+</figure>
+
 ## Eaten tape
 
 Eaten tape simulates a cassette that the VCR has chewed.
@@ -123,4 +135,6 @@ _Painting:
 [Girl with a Pearl Earring](https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg)
 by Johannes Vermeer (public domain). Footage:
 [Mila Azul - Forest and Lido](https://commons.wikimedia.org/wiki/File:Mila_Azul_-_Forest_and_Lido.webm)
-by Luther Photography (CC BY 3.0)._
+by Luther Photography and
+[ARTIFACTS - Fashion Film](https://commons.wikimedia.org/wiki/File:ARTIFACTS_-_Fashion_Film.webm)
+by Tiffany Frances (both CC BY 3.0)._

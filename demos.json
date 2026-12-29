@@ -155,8 +155,10 @@
     "name": "1-800-s-video",
     "showcase": false,
     "gallery": true,
-    "says": "An S-video lead pushed into a composite jack, with the chroma pin making good contact and the luma pin a poor one, watched by a camera pointed at the screen. Less than half of the luma and the sync arrive, so the picture is dark and the colour, turned up at the set, glows over it. The sync tips that arrive are shallow but still deep enough for the set to find the field sync, so the picture stays upright. Clip from ARTIFACTS by Tiffany Frances (CC BY 3.0).",
-    "query": "#preset=sVideoMiswire&set=aChromaPin:0.51,fbMix:0.3,fbZoom:1.004,fbRotateDeg:0.05,fbShiftX:-0.002&vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film.webm"
+    "secs": 9.6,
+    "says": "An S-video lead pushed into a composite jack, with the chroma pin making good contact and the luma pin a poor one, watched by a camera pointed at the screen. Less than half of the luma and the sync arrive, so the picture is dark and the colour, turned up at the set, glows over it. The sync tips that arrive are shallow but still deep enough for the set to find the field sync, so the picture stays upright. The clip is on a tape pulled past the heads by hand, so the woman holding the glass orb breaks into strips that start at different places along the line. Slowed down from ARTIFACTS by Tiffany Frances (CC BY 3.0).",
+    "query": "#preset=sVideoMiswire&set=aChromaPin:0.51,fbMix:0.3,fbZoom:1.004,fbRotateDeg:0.05,fbShiftX:-0.002,chromaGain:3,looseOn:1,looseAt:0.42,loosePull:6,looseUnevenUs:13&vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film-orb.webm",
+    "posts": ["tape-glitches"]
   },
   {
     "name": "Chromakeyskater",

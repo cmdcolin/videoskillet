@@ -15,6 +15,10 @@ const REHOSTED = {
     commons('ARTIFACTS_-_Fashion_Film.webm'),
     'transcoded',
   ],
+  'artifacts-fashion-film-orb.webm': [
+    commons('ARTIFACTS_-_Fashion_Film.webm'),
+    'trimmed, slowed down and transcoded',
+  ],
   'fashion-film-phone-box.webm': [
     commons('Debora_Fantini_(Fashion_Film).webm'),
     'trimmed and transcoded',
