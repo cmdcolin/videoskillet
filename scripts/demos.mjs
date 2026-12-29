@@ -23,10 +23,7 @@
 //          is videoskillet.com, and two of these were pasted from a dev server
 //          and published pointing at localhost.
 //   showcase
-//          whether the carousel under the hero shows it. The carousel is a few
-//          looks worth stopping on beside a shot of the app's window, so this
-//          is a short list and the gallery below is the long one — a demo joins
-//          the carousel by turning this on and running `pnpm demos`.
+//          whether the app's own list of demos puts it first (`src/ui/demos.ts`).
 //   gallery
 //          whether it gets a card on the landing page. A look can be worth a
 //          line in the README and not worth a card: `Ponderorb` and
@@ -50,8 +47,7 @@
 //          query. They show as plain links under the card, with no recording or
 //          still of their own.
 //
-// Order is the order everything shows in: the carousel plays its members in it,
-// the gallery lists all of them in it, and the README prints it.
+// Order is the order everything shows in: the gallery lists all of them in it, and the README prints it.
 //
 // There was a `hero` flag here too, naming the one still the header showed and
 // the link preview was grounded in. The header is the headline itself now
@@ -61,8 +57,7 @@ import { readFileSync } from 'node:fs'
 
 export const APP = 'https://videoskillet.com/app/'
 
-// Where the clips live, which is the bucket the carousel's already go to
-// (`reel.mjs`) under a prefix of their own. Fifteen loops of a moving picture
+// Where the clips live. Fifteen loops of a moving picture
 // is fifteen megabytes, and a git history is the wrong place to keep a file
 // that is rewritten whenever its look is re-recorded — the stills stay in
 // `public/demos`, the mp4s go up with `aws s3 cp` at the end of a take

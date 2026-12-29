@@ -1,7 +1,7 @@
 {
   "name": "videoskillet",
   "short_name": "videoskillet",
-  "description": "Real-time NTSC / VHS / composite-video glitch simulator in WebGPU — dot crawl, dropouts, head-switch wobble and video feedback emerge from a simulated analog signal, not filters painted on top.",
+  "description": "Real-time NTSC analog video emulation in WebGPU. Mix two sources, damage the signal at any stage, and record the result.",
   "start_url": "app/",
   "scope": "./",
   "display": "standalone",

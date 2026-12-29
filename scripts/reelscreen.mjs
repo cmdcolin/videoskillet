@@ -1,4 +1,4 @@
-// Screen a slide idea before recording it: drive the app the way `appreel.mjs`
+// Screen an idea before recording it: drive the app the way a hand
 // does — press, drag, blend a chip, open a stage — and grab the canvas at
 // named checkpoints, then montage the checkpoints into one sheet.
 //

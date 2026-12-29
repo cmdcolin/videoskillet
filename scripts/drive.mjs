@@ -2,10 +2,10 @@
 // control by what a reader would call it, and how to run one declarative
 // action against a live page.
 //
-// It was `docshots.mjs`'s, and it is here because a second harness wanted it —
-// `appreel.mjs`, which records the app's own window for the landing page. Both
-// have to open the same stages, drag the same sliders and know that a range
-// input React owns cannot be written to directly, and neither of them is the
+// It was `docshots.mjs`'s, and it is here because other harnesses want it:
+// `reelscreen.mjs` and `pathprobe.mjs`. They
+// all have to open the same stages, drag the same sliders and know that a range
+// input React owns cannot be written to directly, and none of them is the
 // place to keep that knowledge.
 //
 // The page-side half (`seedStorage`, `installHelpers`) is injected as *source*,
@@ -300,8 +300,7 @@ export function installHelpers() {
     rectOf,
     annotate,
     // The element itself, for a caller that has to measure and click the same
-    // place — `appreel.mjs` puts a drawn pointer on a target before pressing
-    // it, and `rectOf` scrolls, which is a crop's business and not a hand's.
+    // place. `rectOf` scrolls, which is a crop's business and not a hand's.
     elementOf: target => need(target),
     click: target => need(target).click(),
     setValue: (target, value) => setInputValue(need(target), value),

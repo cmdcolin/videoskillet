@@ -155,7 +155,7 @@ try {
   )
   if (drawn !== 'ok') throw new Error(drawn)
 
-  // The carousel keeps stepping under the home, and the gallery below it holds
+  // The gallery holds
   // clips this page has no reason to fetch.
   await page.evaluate(() => {
     for (const video of document.querySelectorAll('video')) video.pause()

@@ -22,13 +22,9 @@ firestore-debug.log
 # were committed once and outlived the drift they were evidence of.
 scripts/panelshots/*.actual.png
 
-# the carousel's clips go to s3://myloveydove.com/videoskillet/reel/ at the end of a
-# take (scripts/appreel.mjs); the stills beside them stay
-public/reel/*.mp4
-
-# and the gallery's to s3://myloveydove.com/videoskillet/demos/ (scripts/demoreel.mjs),
-# for the same reason: a moving picture re-recorded whenever its look changes is
-# a file a git history keeps every version of forever
+# the gallery's clips go to s3://myloveydove.com/videoskillet/demos/
+# (scripts/demoreel.mjs): a moving picture re-recorded whenever its look changes
+# is a file a git history keeps every version of forever
 public/demos/*.mp4
 
 # the flash-and-click clip scripts/rectakecheck.mjs generates and records
@@ -39,7 +35,7 @@ public/check/
 scripts/render/build/
 
 # Watchable copies of the doc figures (node scripts/renderdocs.mjs --keep).
-# Same rule as the reel and the demos: the stills are committed, the clips are
+# Same rule as the demos: the stills are committed, the clips are
 # not.
 renders/
 

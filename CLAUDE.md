@@ -48,10 +48,10 @@ videoskillet share, so four agents at once cannot overload the machine.
 
 ## Recorded clips
 
-- **`appreel`, `demoreel` and `agentreel --upload` publish to a public bucket**:
-  each mp4 goes to `s3://myloveydove.com/videoskillet/` under `--profile colin`
-  at the end of a take, and CloudFront is invalidated. `demoreel --no-upload`
-  keeps a trial local.
+- **`demoreel` and `agentreel --upload` publish to a public bucket**: each mp4
+  goes to `s3://myloveydove.com/videoskillet/` under `--profile colin` at the
+  end of a take, and CloudFront is invalidated. `demoreel --no-upload` keeps a
+  trial local.
 - **Store a new kind of recording through `publish` in `scripts/bucket.mjs`**
   and commit only its still.
 

@@ -15,9 +15,7 @@ import css from '../styles/landing.css?raw'
 
 const TITLE = 'videoskillet — WebGPU analog video emulation'
 const DESCRIPTION =
-  'Real-time NTSC / VHS / composite-video glitch simulator in WebGPU — dot crawl, dropouts, head-switch wobble and video feedback emerge from a simulated analog signal, not filters painted on top.'
-const UNFURL =
-  'Analog video glitches — dot crawl, dropouts, head-switch wobble, video feedback — that fall out of a simulated NTSC signal path, live in the browser.'
+  'Real-time NTSC analog video emulation in WebGPU. Mix two sources, damage the signal at any stage, and record the result.'
 
 const SHARE_IMAGE = `${ORIGIN}og.jpg`
 const SHARE_IMAGE_W = 1200
@@ -51,7 +49,7 @@ const TOOLS = [
       siteName="videoskillet"
       url={ORIGIN}
       title={TITLE}
-      description={UNFURL}
+      description={DESCRIPTION}
       image={SHARE_IMAGE}
       imageWidth={SHARE_IMAGE_W}
       imageHeight={SHARE_IMAGE_H}

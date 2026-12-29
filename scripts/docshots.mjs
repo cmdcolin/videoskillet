@@ -24,8 +24,8 @@
 import { launchFirefox } from './browser.mjs'
 import { publish } from './bucket.mjs'
 import { SPECS } from './docshot-specs.mjs'
-// Seeding, element resolution and the actions live in drive.mjs — `appreel.mjs`
-// drives the same app to record its window, and neither harness owns that.
+// Seeding, element resolution and the actions live in drive.mjs, which
+// `reelscreen.mjs` and `pathprobe.mjs` use too.
 import { installHelpers, runAction, SEED, seedStorage, step } from './drive.mjs'
 import { flag, sleep } from './harness.mjs'
 

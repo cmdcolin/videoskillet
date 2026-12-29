@@ -16,7 +16,7 @@
 //
 // So: walk the rows the way a timeline does, at the timeline's own pace, and
 // grab the canvas at the end. No screenshot per frame and no encode, so a
-// variant costs seconds where `appreel.mjs` costs ninety, and a dozen of them
+// variant costs seconds where recording it costs ninety, and a dozen of them
 // fit in the time one take does.
 //
 // Usage: node scripts/pathprobe.mjs <variants.mjs> <outDir> [baseUrl]
@@ -28,14 +28,14 @@
 //
 //   open    the map pill to press first — 'camera', 'mixer', a stage box. Only
 //           pressed when it is not already the open one.
-//   row     the control row by the name on it, the way `appreel.mjs` says it.
+//   row     the control row by the name on it.
 //   to      where to drag it, as a fraction of the row's own travel — which on
 //           a curved row is not the number the row shows (see travel.ts).
 //   expand  a collapsed subsection inside the stage to open first, by its
 //           heading. The camera's beam rows live behind TUBE FACE.
 //
 // Every beat ramps over `RAMP` output frames with two engine steps each, which
-// is `appreel.mjs`'s `STEPS` and a 1.4s drag. A picture that only holds up
+// is a 1.4s drag. A picture that only holds up
 // under a slower hand is not one this reel can record.
 
 import puppeteer from 'puppeteer-core'
@@ -62,7 +62,7 @@ const RAMP = 34
 const GAP = 12
 const HOLD = 43
 
-// The page side: the same two lookups `appreel.mjs` drives the reel with, so a
+// The page side: the two lookups a recording needs, so a
 // variant that probes well is a variant the recorder can actually reach.
 function installProbe() {
   const stageBox = name => {
@@ -157,7 +157,7 @@ function installProbe() {
   }
 }
 
-// The same browser `appreel.mjs` records in, chosen the same way — Chrome on
+// Chrome on
 // macOS, Firefox Nightly elsewhere (CLAUDE.md § Testing WebGPU). This
 // hardcoded Firefox, which quietly made the instrument disagree with the thing
 // it screens for: a variant judged in one renderer and recorded in the other is
@@ -179,7 +179,7 @@ const browser = await (engine === 'chrome'
   : launchFirefox())
 console.log(`${variants.length} timelines → ${outDir}/`)
 for (const [name, beats] of variants) {
-  // A page each, for the reason `appreel.mjs` takes a browser each: a WebGPU
+  // A page each, because a WebGPU
   // session that has been driven hard is not one to hand the next variant.
   const page = await browser.newPage()
   try {

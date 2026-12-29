@@ -21,8 +21,8 @@ import { appUp } from './until.mjs'
 //   <slug>.mp4, and <slug>.webp for a demo that has no still yet. Name demos to
 //   record a subset, which is the usual run: one new look, not the reel.
 //
-// **Frames are stepped and shot, not streamed**, the way `appreel.mjs` does it
-// and for a reason measured on the clips this replaced. This recorded the
+// **Frames are stepped and shot, not streamed**,
+// for a reason measured on the clips this replaced. This recorded the
 // canvas through `captureStream`, which samples on paint: the engine was
 // stepped from a `setInterval` and whatever the compositor had painted by the
 // time the sampler looked is what landed in the file. Differencing the shipped
@@ -55,8 +55,7 @@ import { platform } from 'node:process'
 const argv = process.argv.slice(2)
 const base = flag('base', 'http://localhost:5199/app/')
 const outDir = flag('out', 'public/demos')
-// Chrome on macOS, Firefox Nightly elsewhere — the same split `appreel.mjs`
-// makes and for its reasons (CLAUDE.md § Testing WebGPU).
+// Chrome on macOS, Firefox Nightly elsewhere (CLAUDE.md § Testing WebGPU).
 const engine = flag('browser', platform === 'darwin' ? 'chrome' : 'firefox')
 // Leave the frames behind, and say where: an encode is a knob worth trying more
 // than once, and driving the browser again for each try is minutes a go.
@@ -355,8 +354,7 @@ async function record(demo, tmpDir) {
         continue
       }
       // JPEG rather than PNG for the intermediates, which is not a quality
-      // question at this quality — it is a third of the time a frame, measured
-      // in `appreel.mjs`, and the h264 encode after it loses more than the
+      // question at this quality — it is a third of the time a frame, and the h264 encode after it loses more than the
       // intermediate does.
       await canvas.screenshot({
         path: join(tmpDir, `f${String(n).padStart(4, '0')}.jpg`),
@@ -469,7 +467,7 @@ for (const demo of wanted) {
       console.log(`    kept local: ${outDir}/${demo.file}.mp4`)
       continue
     }
-    // Up it goes, the way `appreel.mjs` sends the carousel's. The still stays
+    // Up it goes. The still stays
     // on disk and in the history; the mp4 is on the bucket and gitignored, so
     // this is not an extra step at the end of a take but the step that makes
     // the recording reachable at all.

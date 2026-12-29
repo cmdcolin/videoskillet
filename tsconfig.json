@@ -23,8 +23,7 @@
     // an elided import is elided because the source said so, not because a
     // transpiler inferred it.
     "verbatimModuleSyntax": true,
-    // `scripts/demos.mjs` is the demo list and `scripts/reel.mjs` the carousel's
-    // slides, and the landing-page tests that read them are the only things in
+    // `scripts/demos.mjs` is the demo list, and the landing-page tests that read it are the only things in
     // `src/` that import out of `scripts/`. Inferring their shape from the
     // modules themselves keeps that shape in one place.
     "allowJs": true

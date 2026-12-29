@@ -13,9 +13,8 @@
 // palette, and the picture comes apart — in one frame, beside the terminal it
 // is thinking in.
 //
-// **Nothing here is staged.** `appreel.mjs`, next door, draws a pointer and
-// walks it along a scripted timeline, which is right for a product reel and
-// wrong for this one: what makes this recording worth anything is that the
+// **Nothing here is staged.** A drawn pointer walked along a scripted
+// timeline would be wrong here: what makes this recording worth anything is that the
 // timing, the mistakes and the order of the presses come from the model rather
 // than from a list in this file. All this script does is set the stage, start
 // the shutter, and stop when the session lands.
@@ -127,8 +126,8 @@ const FINAL_CRF = 24
 // **The rows are the ones the reel already screened, in the order it screened
 // them into.** The first take of this typed `head switch 9` and `noise 12`,
 // which are real edits and read on camera as almost nothing: a 9µs tear is a
-// band at one edge of the frame and 12 IRE of noise is grain. `reel.mjs` carries
-// the answer, off thirty-six rows tried one at a time on the same photograph —
+// band at one edge of the frame and 12 IRE of noise is grain. The
+// answer came from thirty-six rows tried one at a time on the same photograph —
 // most of the panel reads as nothing on its own, three rows read alone and read
 // *better* stacked, and two more shear the result once it is already coming
 // apart. Sync suppression scrambles the picture into inverted bands with a black

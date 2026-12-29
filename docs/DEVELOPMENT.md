@@ -823,22 +823,18 @@ The post's card is
 ## The landing page
 
 [`../site/pages/index.astro`](../site/pages/index.astro), built by Astro with
-the guide. Nothing on it is written by hand: the hero, the carousel and the
-gallery map over two lists, so adding a demo or a slide means adding it to a
+the guide. The gallery maps over a list, so adding a demo means adding it to the
 list and recording it.
 
 ```
 pnpm demoreel                    # the gallery's clips (the canvas alone)
 pnpm demoreel --stills --out=DIR # sixteen full-size shots of each, to pick a still from
-pnpm reel                        # the carousel's clips (the whole window, both frames)
-pnpm reel orb                    # just this slide
-pnpm reel:check                  # which slides show an older app
 ```
 
 [`../demos.json`](../demos.json) is the looks — the gallery of cards, each
 opening the exact board its clip is a recording of. Entries carry flags:
-`showcase` is the ones the carousel may play; `gallery` is whether it gets a
-card; `says` is the clause under the name. The header and the link preview no
+`showcase` puts a demo first in the app's own list; `gallery` is whether it gets
+a card; `says` is the clause under the name. The header and the link preview no
 longer use a demo's still:
 [`../scripts/heroplate.mjs`](../scripts/heroplate.mjs) sets the headline in the
 h1's own typeface, photographs it, runs the plate through the app and reads the
@@ -847,65 +843,35 @@ words. The mark and the wordmark go onto every plate under the headline, which
 is why they carry the same fringe. What changes between the three is the size,
 and the wide header sets its own: the crop it has to survive is a 5:1 slice of
 the plate, so the type there gives up six per cent to make room for the name.
-[`../scripts/reel.mjs`](../scripts/reel.mjs) is the reel the home page's
-carousel showed until 2026-12-28. No page shows it now. It records the app's own
-window: the panel, the map and a pointer moving over them.
 
 **Every card says which mechanism it is** — "a composite loop 2.9µs long,
 ringing at 0.8 MHz" rather than a name. Those lines are read off the look
 itself, by `unpackControls` against `DEFAULT_CONTROLS`, which is the same list
 the app's own "N off stock" shows.
 
-Four things about recording them:
+Two things about recording them:
 
-- **Both harnesses capture by stepping, not by streaming.** Each takes a
-  screenshot per output frame after stepping the engine a fixed number of
-  frames, so a clip is exactly its `FPS` whatever the box was doing. JPEG
-  intermediates, at 96 ms a frame against PNG's 314 ms. `demoreel.mjs` used
-  `captureStream` until the clips were measured: it samples on paint, so **42 to
-  79 per cent of every shipped clip was a frozen frame**. Stepped, the same look
-  runs 0 per cent frozen at ten times the mean motion. That also means **a low
-  motion reading is evidence about the recorder before it is evidence about the
-  look** — `Camera feedback + static` runs at 10.1 stepped against the 0.033
-  that shipped.
+- **The harness captures by stepping the engine.** It takes a screenshot per
+  output frame after stepping the engine a fixed number of frames, so a clip is
+  exactly its `FPS` whatever the box was doing. JPEG intermediates, at 96 ms a
+  frame against PNG's 314 ms. `demoreel.mjs` used `captureStream` until the
+  clips were measured: it samples on paint, so **42 to 79 per cent of every
+  shipped clip was a frozen frame**. Stepped, the same look runs 0 per cent
+  frozen at ten times the mean motion. That also means **a low motion reading is
+  evidence about the recorder before it is evidence about the look** —
+  `Camera feedback + static` runs at 10.1 stepped against the 0.033 that
+  shipped.
 - **Screening a canvas needs the frame grabbed in the task that rendered it.** A
   `drawImage` off the WebGPU canvas after a wall-clock wait reads black, so a
   sheet with black tiles on it is the probe rather than the look.
-- **Every slide is recorded twice.** A 1112px window is what the page's wide
-  measure gives a slide; that same window scaled into a phone's 356px column is
-  a picture of an interface rather than an interface, with the panel's labels at
-  4px. So there is a second take at 390x620, where the app lays itself out in
-  portrait and Firefox is told to report a coarse primary pointer. The hand in
-  those is a fingertip rather than an arrow, because an OS cursor in a phone
-  screenshot is a picture of something that does not happen. The breakpoint is
-  written down **once**, in `NARROW.at`: `Carousel.astro` puts it in the
-  `<source media>` of the stage's first still, the browser picks the still
-  through it, the stage takes its shape from that still, and the page reads the
-  same string back to choose which clips to play.
-- **The pointer is drawn into the page and the clicks under it are real**, since
-  a screenshot never contains the OS cursor. A timeline has to **end where it
-  began**, because these loop. And the sidebar scrolls as one column, so a
-  control row below the fold is reached with a `scrollTo` beat rather than
-  `scrollIntoView`, whose jump between two stepped frames is the one cut a
-  recording cannot hide.
 
-**What a timeline should show** is a taste question the reel was rewritten
-around after every slide was judged weak. Things have to combo: each pull lands
-on a picture the last one already changed, because most of the panel reads as
-nothing alone. The hand moves fast — a glide onto a control is 0.2-0.35 s, a
-press dwells 0.4 s, a drag takes 0.5-0.7 s. And a preset chip is a fader, so two
-chips part way in are a look neither is alone, where the same pair at full
-strength is an op-art spiral with no subject left in it.
-`scripts/reelscreen.mjs` screens candidates for a timeline.
+`scripts/reelscreen.mjs` screens a recording that presses and drags controls.
 
-Both harnesses want the dev server, ffmpeg and cwebp, and a browser — Chrome on
-macOS, Firefox Nightly elsewhere. Both take `--keep` to leave the JPEG frames on
-disk, so an encode setting can be retried without driving the browser again. The
-mp4s go to the bucket (`CLAUDE.md` › _Recorded clips_) and only the stills land
-in `public/reel`. Staleness works the way the docshots' does — each run stamps
-the version and commit into `scripts/reel-taken.json`. Element resolution,
-seeding and the actions are shared with the documentation screenshots
-([`../scripts/drive.mjs`](../scripts/drive.mjs)).
+`demoreel.mjs` wants the dev server, ffmpeg and cwebp, and a browser: Chrome on
+macOS, Firefox Nightly elsewhere. `--keep` leaves the JPEG frames on disk, so an
+encode setting can be retried without driving the browser again. The mp4s go to
+the bucket (`CLAUDE.md` › _Recorded clips_) and only the stills land in
+`public/demos`.
 
 ### The picture in "why sign in?"
 
@@ -938,42 +904,22 @@ nothing like each other.
 
 ### What the page costs
 
-Above the fold a first visit fetches **8K of media**, the header's still, which
-is a gallery card's own frame. The stage is under the fold and costs nothing
-until scrolled to; reaching it fetches `roll`'s still (242K) and its clip
-(1.9M), and walking the other two adds 5.6M on a desktop, 1.5M on a phone.
-`build` is 2.4M of that and it is not an oversight: sixteen seconds of
-full-frame moving rainbow is what building a look from a clean board looks like.
+A gallery card's still loads lazily, and its clip is fetched when the card nears
+the screen. The clips are h264 with no `<source>` fallbacks: on a field of
+analog noise neither AV1 (crf 50: 290K) nor VP9 (crf 42: 1.6M) beat x264 at crf
+38's 213K. Dropping the frame rate saves nothing, because CRF is normalized
+against time.
 
-- **crf 36, not 30.** The panel half of the frame is static, so h264 codes it
-  once and raising the quantizer spends its losses almost entirely on the
-  picture: the 11px labels at 36 are the same pixels as at 30, and the heaviest
-  slide went 645K to 268K. What 38 and 40 take is the fine dropout speckle,
-  which is the thing the app is for. Per-slide crf was tried and removed —
-  36/38/40/42 is 871/782/695/618K, so running to the edge buys 29%, and smooth
-  gradient is precisely where a raised quantizer bands.
-- **One file per slide, no `<source>` fallbacks.** Neither AV1 (crf 50: 290K)
-  nor VP9 (crf 42: 1.6M) beat x264 at crf 38's 213K — a field of analog noise is
-  where AV1's tools have least to work with. Dropping the frame rate saves
-  nothing: CRF is normalized against time.
-- **Nothing is fetched for a slide nobody is looking at**, stills included.
-  `loading="lazy"` does not defer those, so they arrive on a `data-src` the page
-  sets when their slide comes up, which keeps 195K off the first load.
-
-**Both the stage and the gallery open the clip before it is wanted.** Opening a
-clip is not the same as being able to show one, and that gap made the page feel
-unresponsive twice: a gallery card opening its clip on hover took 233-488 ms to
-a first frame, and a carousel tab pressed before its clip was open was 770 ms of
-a still. Opened ahead, both are **1-2 ms**. Three things make it work. `preload`
-has to come off the markup's `none` as well as the source being set, or the clip
-sits at readyState 0. `metadata` for a card and `auto` for the next slide —
-`metadata` is Chrome's cue to stop as soon as it has frames, the whole gallery
-for 279K (Firefox takes the whole file on either word, which is why a screenful
-of cards is 1.8M there). And one slide ahead, not all of them, since these are
-2-3M each. The gallery's look-ahead waits for `load` and an idle callback for a
-reason of its own: the stage sits 541px down a 950px window, so a `rootMargin`
-wide enough to be a look-ahead reaches the gallery from up there, and three
-cards were opening alongside the picture in front of the reader.
+**The gallery opens a clip before it is wanted.** Opening a clip is not the same
+as being able to show one, and that gap made the page feel unresponsive: a
+gallery card opening its clip on hover took 233-488 ms to a first frame. Opened
+ahead, it is **1-2 ms**. Two things make it work. `preload` has to come off the
+markup's `none` as well as the source being set, or the clip sits at
+readyState 0. And it is set to `metadata`, which is Chrome's cue to stop as soon
+as it has frames: the whole gallery is 279K. Firefox takes the whole file on
+either word, so a screenful of cards is 1.8M there. The look-ahead waits for
+`load` and an idle callback, so the clips do not compete with the pictures
+already on screen.
 
 ## Docs site
 

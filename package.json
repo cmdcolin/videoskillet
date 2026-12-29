@@ -2,7 +2,7 @@
   "name": "videoskillet",
   "private": true,
   "version": "2.27.0",
-  "description": "Real-time NTSC / VHS / composite-video glitch simulator in WebGPU compute shaders.",
+  "description": "Real-time NTSC analog video emulation in WebGPU compute shaders.",
   "license": "MIT",
   "homepage": "https://videoskillet.com/",
   "repository": {
@@ -66,8 +66,6 @@
     "docgen": "node scripts/docgen.mjs",
     "docgen:check": "node scripts/docgen.mjs --check",
     "demoreel": "node scripts/demoreel.mjs",
-    "reel": "node scripts/appreel.mjs",
-    "reel:check": "node scripts/appreel.mjs --check",
     "agentreel": "node scripts/agentreel.mjs",
     "guide:check": "astro build && node scripts/guidecheck.mjs",
     "distcheck": "node scripts/distcheck.mjs",
