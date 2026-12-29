@@ -411,6 +411,10 @@ const unbuilt = (label: string) => {
   throw new EngineBuildError(`no ${label} pipeline was compiled`)
 }
 
+// How long a control write waits for an animation frame before a timer tells
+// the panel instead.
+const NOTIFY_BACKUP_MS = 100
+
 // A shader or pipeline this browser's WebGPU rejects. The device works, so the
 // error screen reports an app bug.
 export class EngineBuildError extends Error {}
@@ -440,6 +444,9 @@ export class Engine implements EngineApi {
   // was written after this frame's leading one. See emitControls.
   private notifyFrame = 0
   private notifyMissed = false
+  // The same window on a timer, for when animation frames stop while the
+  // fallback pump keeps rendering: a write then still reaches the panel.
+  private notifyBackup: ReturnType<typeof setTimeout> | undefined
   // Two different failures, deliberately kept apart because they call for
   // opposite advice: the device told us it was lost (driver reset, sleep/wake —
   // a reload usually recovers), versus submitted work that never completes
@@ -1930,7 +1937,8 @@ export class Engine implements EngineApi {
       this.notifyMissed = true
       return
     }
-    this.notifyFrame = requestAnimationFrame(this.flushNotify)
+    this.notifyFrame = requestAnimationFrame(() => this.flushNotify())
+    this.notifyBackup = setTimeout(() => this.flushNotify(), NOTIFY_BACKUP_MS)
     this.controlListeners.emit()
     this.settledSnapshot = this.snapshot
     this.settledListeners.emit()
@@ -1952,7 +1960,10 @@ export class Engine implements EngineApi {
 
   readonly getSettledControls = (): Controls => this.settledSnapshot
 
-  private readonly flushNotify = (): void => {
+  private flushNotify(): void {
+    if (this.notifyFrame === 0) return
+    cancelAnimationFrame(this.notifyFrame)
+    clearTimeout(this.notifyBackup)
     this.notifyFrame = 0
     // Re-entering emitControls rather than notifying here: it re-arms the
     // window, so a sustained storm settles at two renders a frame instead of
@@ -2503,6 +2514,7 @@ export class Engine implements EngineApi {
       // A trailing control notify outlives the engine otherwise, and fires into
       // listeners belonging to a page that has moved on.
       if (this.notifyFrame !== 0) cancelAnimationFrame(this.notifyFrame)
+      clearTimeout(this.notifyBackup)
       this.notifyFrame = 0
       // Stop reporting. Destroying the buffers below makes the frame already in
       // flight reference destroyed resources, and the `uncapturederror` that
