@@ -37,6 +37,13 @@ const bridge =
     />
     <meta name="theme-color" content="#000000" />
     <title>videoskillet</title>
+    <!-- Dark before the app and its stylesheet arrive. -->
+    <style is:inline>
+      html {
+        background: #000;
+        color-scheme: dark;
+      }
+    </style>
     <meta
       name="description"
       content="Real-time NTSC analog video emulation in WebGPU. Mix two sources, damage the signal at any stage, and record the result."
