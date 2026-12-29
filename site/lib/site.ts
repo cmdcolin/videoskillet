@@ -16,7 +16,7 @@ export const SITE = {
     ['/about/', 'About'],
   ],
   footer: [
-    ['/app/', 'Desktop app'],
+    ['/app/', 'Studio app'],
     ['/cam/', 'Mobile app'],
     ['/lab/', 'Laboratory'],
     ['/gallery/', 'Gallery'],
