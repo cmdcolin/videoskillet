@@ -34,17 +34,18 @@ strips slide out of line and settle back before the next beat.
 
 In Chrome or Edge on a computer, open **♪ sound** in videoskillet and pick
 **shared tab**. Chrome asks what to share, so pick the tab with the music and
-press **Share with Audio**.
+press **Share with Audio**. For Spotify or another app on Windows, pick **Entire
+Screen** and turn on its switch for system audio.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 1280 / 880">
-<video controls playsinline preload="none" aria-label="A screen recording of Chrome. Music plays in one tab. In the videoskillet tab, the sound menu is opened and shared tab is picked. Chrome asks what to share, the music tab is picked and Share with Audio is pressed. Chrome stays on the videoskillet tab, and the lightning flashes on every beat." poster="/blog/audio-shared-tab-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-shared-tab.mp4"></video>
+<video controls playsinline preload="none" aria-label="A screen recording of Chrome. Music plays in one tab. In the videoskillet tab, the sound menu is opened and shared tab is picked. Chrome asks what to share, the music tab is picked and Share with Audio is pressed. A callout points at Entire Screen and says to pick it and turn on system audio for Spotify or another app on Windows. Chrome stays on the videoskillet tab, and the lightning flashes on every beat." poster="/blog/audio-shared-tab-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-shared-tab-callout.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
 </figure>
 
 [Open the lightning in the app](/app/#iurl=https://videoskillet.com/blog/lightning.jpg&set=colorUnderMix:1,noiseIre:3,chromaNoiseIre:7,underJitterDeg:5,lumaMHz:3.2,demodMHz:0.6,tbWowNs:300,headSwitchNoise:0.8,headSwitchShiftUs:1.5,dropoutRate:8,dropoutLenUs:9,killThresh:0,hvRing:0.6,abl:0.6,agc:0.6,syncSlicer:2,hHold:0.25,hvSagUs:3,chromaGain:1.8,crtSat:1.3,burstHueHz:0.4,looseOn:1,looseAt:0.42,looseSlip:1,loosePull:9&mod=burstLoop:hit:1:1,vSize:hit:1:0.09,looseUnevenUs:hit:1:0.9)
-to try it. For a phone, another browser or a music app, see
+to try it. For a phone or another browser, see
 [the FAQ](/guide/faq/#how-do-i-drive-it-with-sound-from-youtube-or-another-tab),
 or use [the lab](/lab/#story=audioglitch&patch=burst), which has a beat built
 in.
