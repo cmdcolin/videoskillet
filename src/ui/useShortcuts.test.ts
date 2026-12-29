@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { TRANSITIONS } from './transitions'
-import { resolveShortcut } from './useShortcuts'
+import { isTextEntry, resolveShortcut } from './useShortcuts'
 
 import type { Keystroke } from './useShortcuts'
 
@@ -110,6 +110,27 @@ describe('what a keystroke means', () => {
     expect(
       resolveShortcut(press('s', { ctrlKey: true, typing: true }))?.do,
     ).toBe('saveProfile')
+  })
+
+  it('leaves undo and redo to the text box being typed in', () => {
+    for (const held of [{ ctrlKey: true }, { metaKey: true }]) {
+      expect(resolveShortcut(press('z', { ...held, typing: true }))).toBeNull()
+      expect(resolveShortcut(press('y', { ...held, typing: true }))).toBeNull()
+      expect(
+        resolveShortcut(press('z', { ...held, shiftKey: true, typing: true })),
+      ).toBeNull()
+    }
+  })
+
+  it('counts only typed inputs as text entry', () => {
+    const input = (type: string) => ({ tagName: 'INPUT', type })
+    expect(isTextEntry(input('text'))).toBe(true)
+    expect(isTextEntry(input('search'))).toBe(true)
+    expect(isTextEntry({ tagName: 'TEXTAREA' })).toBe(true)
+    expect(isTextEntry({ tagName: 'SELECT' })).toBe(true)
+    for (const type of ['range', 'checkbox', 'radio', 'button']) {
+      expect(isTextEntry(input(type))).toBe(false)
+    }
   })
 
   it('takes Escape from anywhere, typing or not', () => {

@@ -6,13 +6,27 @@ import type { TransitionName } from './transitions'
 
 // The panel can live in the popout window, whose elements belong to a foreign
 // realm — `instanceof HTMLInputElement` is always false there — so sniff the
-// shape instead. Range sliders don't count: they should not swallow shortcuts.
-// A textarea always does: the teletype card is typed into one, and the 'r' in
-// the middle of a word must not start a recording.
-function isTextEntry(t: EventTarget | null): boolean {
+// shape instead. Sliders, checkboxes and buttons take no typing, so they
+// should not swallow shortcuts. A textarea always does: the teletype card is
+// typed into one, and the 'r' in the middle of a word must not start a
+// recording.
+const UNTYPED_INPUTS: ReadonlySet<unknown> = new Set([
+  'range',
+  'checkbox',
+  'radio',
+  'button',
+  'submit',
+  'reset',
+  'color',
+  'file',
+  'image',
+])
+
+export function isTextEntry(t: object | null): boolean {
   if (t === null || !('tagName' in t)) return false
-  if (t.tagName === 'TEXTAREA') return true
-  return t.tagName === 'INPUT' && 'type' in t && t.type !== 'range'
+  // A dropdown picks an option by its first letter.
+  if (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return true
+  return t.tagName === 'INPUT' && 'type' in t && !UNTYPED_INPUTS.has(t.type)
 }
 
 // What a keystroke means, decided before anything is called. Split out from the
@@ -81,10 +95,11 @@ export function resolveShortcut(e: Keystroke): Shortcut | null {
   if (mod && key === 'k') return { do: 'palette' }
   if (mod && key === 's') return { do: 'saveProfile' }
   // Both spellings of redo, since which one is muscle memory depends on where
-  // you learned it.
-  if (mod && key === 'z' && e.shiftKey) return { do: 'redo' }
-  if (mod && key === 'y') return { do: 'redo' }
-  if (mod && key === 'z') return { do: 'undo' }
+  // you learned it. A text box keeps both for its own typing.
+  const boardUndo = mod && !e.typing
+  if (boardUndo && key === 'z' && e.shiftKey) return { do: 'redo' }
+  if (boardUndo && key === 'y') return { do: 'redo' }
+  if (boardUndo && key === 'z') return { do: 'undo' }
   // Ctrl/Cmd is the browser's half of the keyboard, so past this line no gesture
   // may answer to it: ⌘F is find, ⌘C is copy, ⌘1 picks a tab. One guard for all
   // of them — the per-branch copies this replaced were each missed somewhere.
