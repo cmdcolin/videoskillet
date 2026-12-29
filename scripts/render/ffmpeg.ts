@@ -145,9 +145,14 @@ async function decoderFor(path: string): Promise<string[]> {
 // Both decks are cover-fit: the centre 4:3 of the source fills the raster, as
 // `coverFit43` stages B and compose crops A in the app. The scale runs
 // premultiplied, so a cutout's soft edge keeps its colour.
+//
+// The source's pixels are made square before the crop, so a 720x480 DV or DVD
+// capture at 10:11 is read as the 4:3 picture it is rather than cropped and
+// enlarged. Frames flagged interlaced are deinterlaced first, and progressive
+// ones and stills pass through untouched.
 const COVER_43 = "crop='min(iw,ih*4/3)':'min(ih,iw*3/4)'"
 const scaled = (w: number, h: number) =>
-  `${COVER_43},format=rgba,premultiply=inplace=1,scale=${w}:${h}:flags=lanczos,unpremultiply=inplace=1,setsar=1`
+  `bwdif=mode=send_frame:deint=interlaced,format=rgba,premultiply=inplace=1,scale=iw*sar:ih,setsar=1,${COVER_43},scale=${w}:${h}:flags=lanczos,unpremultiply=inplace=1,setsar=1`
 
 export async function ffmpegDecode(
   path: string,
@@ -317,6 +322,13 @@ export function ffmpegEncode(
       // editor reads the aspect off the file rather than measuring it.
       '-aspect',
       '4:3',
+      // The conversion to YUV made explicit and the file tagged to match, so an
+      // editor decodes it with the matrix it was encoded with instead of
+      // guessing one from the height. NTSC's matrix and primaries, studio
+      // range, and BT.709's transfer, the nearest tag to the sRGB bytes the
+      // screen stage writes (docs/adr/0014).
+      '-vf',
+      'scale=out_color_matrix=bt601:out_range=tv,setparams=colorspace=smpte170m:color_primaries=smpte170m:color_trc=bt709:range=tv',
       ...CODECS[codec],
       path,
     ],
