@@ -2,7 +2,6 @@ import { experimental_AstroContainer } from 'astro/container'
 import { beforeAll, expect, test } from 'vitest'
 
 import { CLIPS, demos, gallery, showcase } from '../../scripts/demos.mjs'
-import { PAGES } from '../../src/lab/singles'
 import { SITE } from '../lib/site'
 import GalleryPage from '../pages/gallery.astro'
 import Landing from '../pages/index.astro'
@@ -39,16 +38,16 @@ test('the headline is the title card, and it says the headline', () => {
   expect(bytes('/hero-title-narrow.webp')).toBeGreaterThan(0)
 })
 
-test('each hero button names a tool and says what it is', () => {
+test('each hero button names a tool', () => {
   const tools = [
     ...landing.matchAll(
-      /<a class="btn" href="([^"]+)"[^>]*>\s*<svg class="toolIcon".*?<\/svg>\s*<span[^>]*>([^<]+)<\/span>\s*<span class="toolSays"[^>]*>([^<]+)/gs,
+      /<a class="btn" href="([^"]+)"[^>]*>\s*<svg class="toolIcon".*?<\/svg>\s*([^<]+?)\s*<\/a>/gs,
     ),
-  ].map(([, href, name, says]) => [href, name, says])
+  ].map(([, href, name]) => [href, name])
   expect(tools).toEqual([
-    ['/app/', 'Video workstation', 'The full app for your video'],
-    ['/lab/', 'Lab experiments', `${PAGES.length} effects, one per page`],
-    ['/cam/', 'Mobile camera', 'Live effects on your phone'],
+    ['/app/', 'Desktop app'],
+    ['/lab/', 'Laboratory'],
+    ['/cam/', 'Mobile app'],
   ])
 })
 

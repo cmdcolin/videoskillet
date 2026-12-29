@@ -86,7 +86,7 @@
      against the bezel on a phone. */
   padding: 2.25rem 1.25rem 2.75rem;
 }
-/* The three tools: a button each, with its name and what it opens. */
+/* The three tools: a button each, in a colour of its own. */
 .tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -107,36 +107,38 @@
   }
 }
 .tool .btn {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 0.8rem;
-  row-gap: 0.1rem;
-  align-content: center;
-  height: 100%;
-  padding: 0.75rem 0.9rem;
-  background: rgb(8 8 10 / 78%);
-  border-color: rgb(255 255 255 / 38%);
-  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.95rem 1rem;
+  border-color: transparent;
+  background: var(--tool);
+  color: #fff;
+  font-size: 1.1rem;
 }
 .tool .btn:hover,
 .tool .btn:focus-visible {
-  border-color: var(--accent);
+  filter: brightness(1.1);
+}
+.tool.app {
+  --tool: #2b7888;
+}
+.tool.lab {
+  --tool: #6b4fc0;
+}
+.tool.cam {
+  --tool: #b0447f;
 }
 .toolIcon {
-  grid-row: 1 / 3;
-  align-self: center;
-  width: 1.4rem;
-  height: 1.4rem;
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.toolSays {
-  font-size: var(--read-sm);
-  font-weight: 400;
-  color: var(--fg2);
 }
 
 /* The bar has no room for this link beside the site's pages in a tablet-width
