@@ -19,21 +19,22 @@ glitch in it. Play this one with the sound on.
 <video controls playsinline preload="none" aria-label="A lightning storm at night over a single tree. The drums come in after a second. Each kick repeats the lightning across the sky in a new colour, and it fades before the next one. Later, each clap cuts the picture into strips that slide sideways and come back together." poster="/blog/audio-lightning-poster.webp" src="https://myloveydove.com/videoskillet/blog/audio-lightning.mp4"></video>
 <button type="button" class="video-play-overlay" aria-label="Play video"><span class="video-play-icon" aria-hidden="true"></span></button>
 </div>
-<figcaption>The kick sets off a colour burst, and the clap pulls the tape</figcaption>
+<figcaption>The kick sets off a burst of coloured copies, and the clap pulls the tape</figcaption>
 </figure>
 
-The kick sets off a colour burst, which points a simulated camera at its own
-screen. The camera picks out the lightning, puts it back on the screen a little
-larger, then picks that one out too, so copies spread across the sky until they
-wear away. The kick switches the camera on for a moment.
+Each kick switches on a simulated camera for a moment and points it at its own
+screen. The camera picks out the lightning and puts it back on the screen a
+little larger, then picks that copy out too. Coloured copies spread across the
+sky until they wear away.
 
 Halfway through, the clap starts to [pull the tape](/blog/tape-glitches/). The
 strips slide out of line and settle back before the next beat.
 
-## Use your own music
+## How to load the music you're playing in another tab into videoskillet
 
-Play music in one tab and share its sound with videoskillet in another. This
-works in Chrome and Edge on a computer.
+In Chrome or Edge on a computer, open **♪ sound** in videoskillet and pick
+**shared tab**. Chrome asks what to share, so pick the tab with the music and
+press **Share with Audio**.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 1280 / 880">
@@ -48,18 +49,17 @@ to try it. For a phone, another browser or a music app, see
 or use [the lab](/lab/#story=audioglitch&patch=burst), which has a beat built
 in.
 
-## Update, 23 December 2026
+## Update, 23 December 2026: hits land on the kick
 
-The glitch now lands on the kick. When you pick a song with a steady beat under
-**song file**, we find its kicks ahead of time and draw each hit early enough
-that you see it as you hear it. We allow for the delay of your speakers and
-screen, including Bluetooth headphones, which play almost a fifth of a second
-late.
+When you pick a song with a steady beat under **song file**, we now find its
+kicks ahead of time and draw each hit early enough that you see it as you hear
+it. We allow for the delay of your speakers and screen, including Bluetooth
+headphones, which play almost a fifth of a second late.
 
 We also tell the kick from a loud bassline better, and nothing fires in a break
 until the kick comes back. We still miss some kicks in broken beats.
 
-## Update, 27 December 2026
+## Update, 27 December 2026: live sound and Bender
 
 Live sound, such as the mic or a shared tab, now lands on the beat too, once we
 have picked up a steady one. In the song we tested, 106 of 113 kicks got their

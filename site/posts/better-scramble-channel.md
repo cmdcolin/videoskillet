@@ -16,7 +16,7 @@ look: '#preset=scrambledChannel&set=scramble:0.7,scrambleMode:0,chromaGain:1.8&i
 We simulated the scrambled premium channels of the 1980s, as a TV showed them
 with no decoder box.
 
-## Background
+## How pay channels scrambled the picture
 
 <div class="postPair">
 <figure>
@@ -39,14 +39,19 @@ that rolled, tore and flashed.
 [General Instrument](https://en.wikipedia.org/wiki/General_Instrument) cable
 systems weakened the sync pulses, which tell the TV where each line starts.
 
+<figure style="margin: 1.5rem 0;">
+<img style="margin: 0; width: 100%; aspect-ratio: 1480 / 1012; background: white;" loading="lazy" src="/blog/radio-electronics-1987-tri-mode-fig1.webp" alt="A waveform diagram that draws one stretch of signal three times, labelled clear, 6dB and 10dB. We drew each row's black level as a dashed blue line and pointed a blue arrow at its sync pulse. In the clear row the arrow is labelled sync below black and the pulse dips under the line. In the 6dB row it is labelled sync at black and the pulse rests on the line. In the 10dB row it is labelled sync above black and the whole gap floats over the line.">
+<figcaption>A TV finds each line by the pulse that dips below black. At 6 dB and 10 dB the scrambler lifts the pulse to black or above it. Radio-Electronics, February 1987, page 44, with our marks in blue.</figcaption>
+</figure>
+
 <div class="postPair">
 <figure>
 <img loading="lazy" src="/blog/scramble-before.webp" alt="A 1980 swimwear model in a zebra-print swimsuit and a white cape, arms spread against wood panelling, clean apart from noise and a soft cast.">
-<figcaption>Our first version: the TV still finds the sync</figcaption>
+<figcaption>The TV still finds the sync</figcaption>
 </figure>
 <figure>
 <img loading="lazy" src="/blog/scramble-colour-loops.webp" alt="The same model with the cape torn into wavy slabs, the cape pink, the wall behind her bright green and a band of red across her legs.">
-<figcaption>Rebuilt: the TV loses the sync</figcaption>
+<figcaption>The TV loses the sync</figcaption>
 </figure>
 </div>
 
@@ -55,11 +60,6 @@ It also looks for its colour reference, the
 [burst](https://en.wikipedia.org/wiki/Color_burst), in the wrong part of the
 line. It averages the burst over 30 to 40 lines, so one bad reading recolours a
 whole band.
-
-<figure style="margin: 1.5rem 0;">
-<img style="margin: 0; width: 100%; aspect-ratio: 1480 / 1012; background: white;" loading="lazy" src="/blog/radio-electronics-1987-tri-mode-fig1.webp" alt="A waveform diagram that draws one stretch of signal three times, labelled clear, 6dB and 10dB. We drew each row's black level as a dashed blue line and pointed a blue arrow at its sync pulse. In the clear row the arrow is labelled sync below black and the pulse dips under the line. In the 6dB row it is labelled sync at black and the pulse rests on the line. In the 10dB row it is labelled sync above black and the whole gap floats over the line.">
-<figcaption>A TV finds each line by the pulse that dips below black. At 6 dB and 10 dB the scrambler lifts the pulse to black or above it. Radio-Electronics, February 1987, page 44, with our marks in blue.</figcaption>
-</figure>
 
 We made two harsher versions:
 
@@ -127,5 +127,5 @@ by Yaakov Saar for the Israeli Government Press Office, 1980. Foghorn plays
 [Pink sunglasses on swimsuit model](<https://commons.wikimedia.org/wiki/File:Pink_sunglasses_on_swimsuit_model_(6080359110).jpg>)
 by Michael Dorausch, under CC BY-SA 2.0. The photo of the ON TV box is
 [ONTV Box - front](https://commons.wikimedia.org/wiki/File:ONTV_Box_-_front.jpg)
-by OddityArchive, under CC BY-SA 4.0. The magazine pages come from the World
+by OddityArchive, under CC BY-SA 4.0. The magazine page comes from the World
 Radio History archive._

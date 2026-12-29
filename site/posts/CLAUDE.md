@@ -49,6 +49,9 @@ comments. Posts are not reference pages.
   picture. Colin asked for this after reading "The picture splits into
   horizontal strips that slide left and right": "but why". Check the reason
   against the shader and `public/llms-full.txt`.
+- Where an AI agent can do the setup, give the reader a prompt to paste in place
+  of a walk through the controls. Give the steps when they are quick, or when
+  only a person can do them, such as picking a tab in Chrome's share window.
 - Explain a jargon term in a few words the first time, such as "the burst gate
   samples the wrong part of each line". For a concept many readers won't know,
   such as a colour crystal, a head-end or a PLL, link it to Wikipedia or explain

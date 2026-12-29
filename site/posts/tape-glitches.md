@@ -11,7 +11,9 @@ imageAlt:
 look: '#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg'
 ---
 
-We added two new tape effects, pulled tape and eaten tape.
+We added two tape effects. Pulled tape splits the picture into strips that slide
+sideways, and eaten tape makes slabs of it lean, like a cassette the VCR has
+chewed.
 
 ## Pulled tape
 
@@ -100,6 +102,8 @@ are, and **uneven strips** sets how far they slide. The
 that changes as you drag the tape, and it can move the strips on the kick drum
 of a song.
 
+### Pulled tape with a bad S-video plug
+
 We also pulled the tape on a picture that already had a bad S-video plug. The
 pin that carries brightness barely touches, so the picture is dark and its
 colours glow.
@@ -114,7 +118,9 @@ colours glow.
 
 ## Eaten tape
 
-Eaten tape simulates a cassette that the VCR has chewed.
+A chewed tape is creased, and the creases stick to the spinning drum that holds
+the heads, then jump free. While the tape sticks, each line is a little more
+early or late than the one above it, so that part of the picture leans.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 754 / 480">
@@ -123,10 +129,6 @@ Eaten tape simulates a cassette that the VCR has chewed.
 </div>
 <figcaption><a href="/app/#preset=eatenTape&vurl=https://myloveydove.com/videoskillet/sources/forest-red-top.webm">Eaten tape, in slow motion</a></figcaption>
 </figure>
-
-Chewed tape is creased, and the creases stick to the spinning drum that holds
-the heads, then jump free. While the tape sticks, each line is a little more
-early or late than the one above it, so that part of the picture leans.
 
 Eaten tape is a preset in the app, and you can also
 [try it in the lab](/lab/#story=stack&preset=eaten).

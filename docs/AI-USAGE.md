@@ -30,8 +30,8 @@ switch, then slowly detune the subcarrier until the hue rolls. Give me the link
 when it looks right.
 ```
 
-The app's **agent** button copies a prompt that starts the agent from the
-picture on screen.
+**Connect an AI agent** in the app's menu has a prompt to copy, which starts the
+agent from the picture on screen.
 
 ## Driving the page
 

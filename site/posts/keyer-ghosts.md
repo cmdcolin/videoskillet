@@ -1,8 +1,8 @@
 ---
-title: Chroma keying, alpha and freeze frames
+title: Keying transparent pictures, with freeze frames
 date: 2026-11-11
 summary:
-  The keyer can now cut out transparent pictures, so you can put anything over
+  We made the keyer cut out transparent pictures, so you can put anything over
   your picture without a green screen and leave freeze frames of it behind.
 image: /blog/keyer-swarm-poster.webp
 imageAlt:
@@ -13,8 +13,13 @@ look: '#iurl=https://myloveydove.com/videoskillet/sources/black.png&iurlb=https:
 
 We made the [keyer](https://en.wikipedia.org/wiki/Chroma_key) cut out
 transparent pictures, so you can put a butterfly on any picture without a green
-screen. It can also leave freeze frames behind, so whatever you key leaves
-copies of itself wherever it has been.
+screen. You can also make it leave freeze frames wherever it has been.
+[Play with it in the lab](/lab/#story=chromakey), or
+[ask your AI agent](/blog/ai-agents-and-developers/) to set it up in the app:
+
+> Cut out the butterfly at https://videoskillet.com/blog/morpho.webp and put it
+> over my picture. Make it flutter around and leave freeze frames that change
+> colour as they get older. Give me a link when it's done.
 
 <figure>
 <div class="video-frame" style="--video-aspect: 4 / 3">
@@ -26,33 +31,33 @@ copies of itself wherever it has been.
 
 ## Transparent pictures
 
-A keyer needs to know which parts of picture B to keep. Ours used to go by
-colour alone, so B had to stand in front of a green screen. A transparent file
-already says which parts to keep, in its
-[alpha channel](https://en.wikipedia.org/wiki/Alpha_compositing), and we made
-the keyer read that.
+The app mixes two pictures: A at the back, and B on top. A keyer needs to know
+which parts of B to keep. Ours used to go by colour alone, so B had to stand in
+front of a green screen. A transparent file already says which parts to keep, in
+its [alpha channel](https://en.wikipedia.org/wiki/Alpha_compositing), and we
+made the keyer read that.
 
-To try it, drop a PNG, WebP or WebM with a transparent background on **B** and
-set **Key source** to B alpha. **B h position** and **B v position** move it
-around, and in this clip two slow random waves turn those two controls.
+To set it up by hand, drop a PNG, WebP or WebM with a transparent background on
+**B** and set **key source** to B alpha. **B h position** and **B v position**
+move it around.
 
 The keyer sits ahead of the tape and the TV, so whatever you key goes through
 the same faults as the picture behind it.
 
 ## Freeze frames
 
-A keyer cuts out picture B and fills the space around it with something else. To
-get freeze frames, we fill it with a recording of the keyer's own output from a
-few frames ago. That recording already has the butterfly in it, so the old one
-shows behind the new one, and the next recording has both.
+A keyer cuts out picture B and fills the space around it, usually with picture
+A. To get freeze frames, we fill that space with a recording of the keyer's own
+output from a few frames ago. The recording already has a butterfly in it, so
+the old butterfly shows behind the new one, and the next recording has both.
 
 Each copy also turns a little in hue every time it goes round, so you can tell
 how old it is by its colour.
 
-To try it, key something on **B** and set **Fill** to loop bus. **Store hue**
-sets how far the colour turns, and **program A in fill** sets how quickly the
-old copies fade. At 0 they stay until they fill the screen. You can also
-[play with it in the lab](/lab/#story=chromakey).
+To set it up by hand, key something on **B** and set **fill** to loop bus, which
+is our name for that recording. **Store hue** sets how far the colour turns.
+**Program A in fill** mixes picture A back in, so the old copies fade. At 0 they
+stay until they fill the screen.
 
 _Picture:
 [Morpho menelaus huebneri](https://commons.wikimedia.org/wiki/File:Morpho_menelaus_huebneri_MHNT_Male.jpg)

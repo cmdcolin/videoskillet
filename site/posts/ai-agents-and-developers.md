@@ -12,8 +12,8 @@ imageAlt:
 ---
 
 We made videoskillet drivable by AI agents, so you can ask Claude Code for a
-preset in plain words. We also publish the engine on npm, so you can
-[put our simulated TV on your own page](#put-the-tv-on-your-own-page).
+preset in plain words. We also publish the engine on npm for anyone who wants to
+[put our simulated TV on their own page](#put-the-tv-on-your-own-page).
 
 ## Ask an AI agent for a preset
 
@@ -39,26 +39,21 @@ You can ask for something new the same way, for example:
 > give me a link when it's done.
 
 To try it, run `claude --chrome` with the app open in Chrome, or open the Claude
-in Chrome side panel in the app's tab. Press **agent** in the sidebar to copy a
-starting prompt that tells the agent how to run the app, paste it in and add
-your request to the end.
+in Chrome side panel in the app's tab. In the app's menu, pick **connect an AI
+agent** and copy the prompt there, which tells the agent how to run the app.
+Paste it in and add your request to the end.
 
 If you are building your own agent, the [AI guide](/guide/ai/) covers the
-JavaScript API it uses to run the app, and [llms.txt](/llms.txt) lists every
+JavaScript API it uses to run the app, and [this list](/llms-full.txt) has every
 control it can set.
 
 ## Put the TV on your own page
 
-[The lab](/lab/) is a set of small experiments, each playing one kind of glitch,
-such as pulled tape or a cable scrambler. We built every one on the engine's npm
-package, and each has a Code button that gives you its page to copy.
+Install our TV with `npm install videoskillet`, or
+`deno add jsr:@videoskillet/videoskillet` in Deno.
 
-To use the package in a project of your own, install it with
-`npm install videoskillet`, or `deno add jsr:@videoskillet/videoskillet` in
-Deno.
-
-You can also try it with nothing installed. This page shows a picture on our TV,
-and moving the mouse across it pulls the tape:
+You can also try it with nothing installed. The page below shows a picture on
+our TV, and moving the mouse across it pulls the tape:
 
 ```html
 <canvas width="960" height="720"></canvas>
@@ -82,26 +77,21 @@ and moving the mouse across it pulls the tape:
 Save it as a web page next to a picture of your own, and open it from a local
 web server in a browser with WebGPU.
 
-### Use your webcam
+### Copy a page from the lab
 
-Give the engine a video in place of the picture:
+[The lab](/lab/) is a set of small experiments, each playing one kind of glitch,
+such as pulled tape or a cable scrambler. We built every one on the engine's npm
+package, and each has a Code button that gives you its page to copy.
 
-```js
-const video = document.createElement('video')
-video.muted = true
-video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true })
-await video.play()
-tv.setVideoSource(video)
-```
+### Ask your AI to build the rest
 
-### Try other glitches
+An AI coding agent can take it from there. Tell it what you want and point it at
+our docs, for example:
 
-`applyControls` sets any control in the app, and [this list](/llms-full.txt) has
-each one with its range. This one is a worn rental tape:
-
-```js
-tv.applyControls({ colorUnderMix: 1, noiseIre: 3, dropoutRate: 8 })
-```
+> Put my webcam through the videoskillet npm package on this page, and make it
+> look like a worn rental tape. The API is at
+> https://videoskillet.com/guide/engine/ and every control is listed at
+> https://videoskillet.com/llms-full.txt.
 
 [Build on the engine](/guide/engine/) covers the rest of the API, including how
 to recover when the browser loses the GPU.
