@@ -281,6 +281,40 @@ const PATCHES: readonly Patch[] = [
     },
   },
   {
+    // The kick gives each track the heads cross a start of its own, so the strips
+    // fly apart and close up into a whole picture before the next one.
+    slug: 'strips',
+    name: 'pulled tape',
+    place: 'studio',
+    look: {
+      patch: {
+        ...CLEAN_BOX,
+        looseOn: 1,
+        looseAt: 0.42,
+        looseSlip: 1,
+        loosePull: 8,
+      },
+      mod: [wobble(1, 'looseUnevenUs', 'hit', 1, 0.8, [0, 39.2])],
+    },
+    x: {
+      key: 'looseUnevenUs',
+      slot: 1,
+      low: 'kick ignored',
+      high: 'strips fly apart',
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    y: {
+      key: 'loosePull',
+      low: 'big chunks',
+      high: 'threads',
+      min: 2,
+      max: 50,
+      step: 1,
+    },
+  },
+  {
     // A switch that takes edges in the picture for sync, with its own output on
     // its second input. The kick reaches it down into the picture and draws the
     // wires. The backbeat reaches it down as well, for less long, and throws the

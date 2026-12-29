@@ -65,6 +65,22 @@ function WithDrums({
 const settle = () => act(() => Promise.resolve())
 
 describe('the audio story', () => {
+  test('pulled tape lines its strips up between kicks', async () => {
+    location.hash = '#story=audioglitch&patch=strips'
+    const engine = fakeEngine()
+    render(<AudioglitchPanel {...storyProps(engine)} />)
+    await settle()
+    expect(engine.getControls()).toMatchObject({
+      looseOn: 1,
+      looseSlip: 1,
+      loosePull: 8,
+      looseUnevenUs: 0,
+    })
+    expect(engine.getModSlots()).toMatchObject([
+      { target: 'looseUnevenUs', source: 'hit' },
+    ])
+  })
+
   test('silences the loop while the set is off and brings it back on', async () => {
     const engine = fakeEngine()
     const view = render(<AudioglitchPanel {...storyProps(engine)} />)
@@ -212,7 +228,7 @@ describe('the rows of patches', () => {
       'Between the station and the TV',
       'Inside the TV',
     ])
-    expect(rows(view).flatMap(row => row.names)).toHaveLength(18)
+    expect(rows(view).flatMap(row => row.names)).toHaveLength(19)
   })
 
   test('have one patch chosen between them, and none while it follows the song', () => {
