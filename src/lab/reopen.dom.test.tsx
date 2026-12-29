@@ -128,9 +128,6 @@ const CASES = [
   ...['outline', 'grain', 'paper'].map(
     slug => ['torn', `&tear=${slug}`] as const,
   ),
-  ...['tornacid', 'station&pad=0.7,0.4'].map(
-    slug => ['bender', `&tune=${slug}`] as const,
-  ),
   ['shortcircuit', ''],
   ['shortcircuit', '&wire=160,176'],
   ['camera', ''],

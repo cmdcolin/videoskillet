@@ -1071,8 +1071,9 @@ film trimmed and whole are two rows, exactly as they are two files in the cache.
 
 ## bender's engine in the lab
 
-The lab's **Bender and the TV** and the pages under **Picture as sound** play
-bender's own audio engine, bundled into `src/lab/bender/` and committed.
+The Bender choice in the lab's Sound menu and the pages under **Picture as
+sound** play bender's own audio engine, bundled into `src/lab/bender/` and
+committed.
 
 ```
 node scripts/benderpack.mjs           # from the bender checkout beside this one
@@ -1087,8 +1088,6 @@ node scripts/benderpack.mjs <path>    # from another checkout, such as a worktre
   commit it was built from.
 - **When to run it:** after a change in bender that the lab should have. Edit
   `player.d.ts` by hand when the exports of `src/embed/index.ts` change.
-  `benderTunes.test.ts` fails when a tune the lab plays was renamed or given
-  another pad.
 - **How the picture follows it:** the worklet reports about sixty times a second
   which drums sounded, the bass note, the voltage of its cells and each jump of
   its glitch buffer, stamped with the audio context's time. `src/lab/bender.ts`

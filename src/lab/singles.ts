@@ -111,10 +111,10 @@ export const SINGLES: readonly Single[] = [
     open: '',
   },
   {
-    id: 'bender',
-    name: 'Bender and the TV',
-    line: 'Bend a synth, and its faults tear the picture.',
-    open: 'show=fire&clip=3',
+    id: 'code',
+    name: 'Code the sound',
+    line: 'Write a beat in JavaScript, and say what each hit does to the picture.',
+    open: '',
   },
   {
     id: 'loosecable',

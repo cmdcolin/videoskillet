@@ -50,6 +50,12 @@ export type Settings = Readonly<Record<string, number>>
 // tune, for a page that puts a sound of its own through them.
 export type BenderBoard = { tune: string; at: PadPoint } | { patch: Settings }
 
+// What the header's Sound menu plays.
+export const FIRST_BOARD: BenderBoard = {
+  tune: 'forgets',
+  at: { x: 0.15, y: 0.2 },
+}
+
 type TakeSound = (l: Float32Array, r: Float32Array) => void
 
 const load = async (audio: AudioState, hear: (report: Report) => void) => {

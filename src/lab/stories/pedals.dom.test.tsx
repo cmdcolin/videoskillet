@@ -515,7 +515,7 @@ describe('coming and going', () => {
   test('stops a tune bender was playing, and leaves it the tune', async () => {
     const { engine, view } = await open()
     view.rerender(<Lab engine={engine} here={false} />)
-    location.hash = '#story=bender'
+    location.hash = '#story=audioglitch'
     act(() => {
       drums.bender.put(TUNE)
       drums.toggleTrack(BENDER)

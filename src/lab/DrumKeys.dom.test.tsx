@@ -1,8 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 
-import { benderOn } from './bender'
-import { FIRST_BOARD } from './benderTunes'
+import { benderOn, FIRST_BOARD } from './bender'
 import { DrumKeys } from './DrumKeys'
 import { BENDER, MIC, OWN } from './drumMachine'
 import { asEngine, fakeEngine } from './fakeEngine'

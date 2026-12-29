@@ -165,6 +165,27 @@
   composes: outline from '../ui/ui.module.css';
 }
 
+.codeEditor {
+  width: 100%;
+  height: max(20rem, calc(100svh - 21rem));
+  padding: var(--space-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  resize: vertical;
+  scrollbar-color: var(--border) transparent;
+  tab-size: 2;
+}
+
+.codeError {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--danger);
+}
+
 .codeNote {
   margin: 0;
   padding: var(--space-md) var(--space-lg) 0;

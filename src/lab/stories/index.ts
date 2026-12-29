@@ -2,11 +2,11 @@ import { publicUrl } from '../../publicUrl'
 import { pictureFile, PICTURES } from '../pictures'
 import { PORTRAIT_CREDIT, PORTRAIT_FILE } from '../portrait'
 import { AudioglitchPanel } from './audioglitch'
-import { BenderPanel } from './bender'
 import { CameraPanel, CameraStage } from './camera'
 import { ChromakeyPanel, ChromakeyStage } from './chromakey'
 import { NEBULA_CREDIT, NEBULA_URL } from './chromakeyClips'
 import { chromakeyMoving } from './chromakeyMoving'
+import { CodePanel } from './code'
 import { DirtymixerPanel } from './dirtymixer'
 import { DishPanel } from './dish'
 import { EnhancerPanel } from './enhancer'
@@ -210,29 +210,12 @@ export const STORIES: readonly Story[] = [
     Panel: AudioglitchPanel,
   },
   {
-    id: 'bender',
-    playsSound: true,
-    restsInSilence: true,
-    owns: [
-      ...FAILING_MACHINE,
-      'accLagLines',
-      'afpcLagLines',
-      'audioLoad',
-      'audioRoll',
-      'audioSagUs',
-      'chromaGain',
-      'crtSat',
-      'dish*',
-      'dropoutComp',
-      'enhLoop*',
-      'fb*',
-      'ghost*',
-      'misfire*',
-      'relock*',
-      'vHold',
-    ],
-    name: 'Bender and the TV',
-    Panel: BenderPanel,
+    id: 'code',
+    backdrop: PORTRAIT,
+    // The reader's code can set anything.
+    owns: ['*'],
+    name: 'Code the sound',
+    Panel: CodePanel,
   },
   {
     id: 'pinmatrix',

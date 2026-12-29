@@ -331,7 +331,7 @@ test.each([
   expect(screen.getByRole('button', { name: on })).toBeDefined()
 })
 
-test.each(['audioglitch', 'bender'])(
+test.each(['audioglitch'])(
   'offers the music on the picture of %s until it plays',
   async id => {
     location.hash = `#story=${id}`

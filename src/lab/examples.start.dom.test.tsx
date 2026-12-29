@@ -135,13 +135,8 @@ const CHECKS: Readonly<Record<string, Check>> = {
       state: i => `{ controls: PATCHES[${i}].patch, mod: PATCHES[${i}].mod }`,
     },
   },
-  bender: {
-    opens: 'TUNES[0].look(...TUNES[0].start)',
-    choices: {
-      names: 'TUNES.map(t => t.name)',
-      state: i => `TUNES[${i}].look(...TUNES[${i}].start)`,
-    },
-  },
+  // The code sets the picture once it runs.
+  code: { opens: '{ controls: {} }' },
   // Its pedals are the browser's own, in place of bender's.
   pedals: {
     opens: '{ controls: START }',

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code the sound · videoskillet engine example</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, sans-serif;
+        background: #0e0e11;
+        color: #e6e6ee;
+      }
+      body {
+        max-width: 44rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        background: #000;
+      }
+      button {
+        margin-top: 1rem;
+        font: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Code the sound</h1>
+    <canvas id="screen"></canvas>
+    <button id="run" type="button">Run</button>
+    <p id="status"></p>
+
+    <script type="module">
+      import { Engine } from 'https://esm.sh/jsr/@videoskillet/videoskillet@2'
+
+      // The sound, and what it does to the picture. `every` calls a little ahead
+      // of each step, and `time` is when that step sounds.
+      const play = (audio, out, tv, every) => {
+        const bpm = 132
+        const kicks = 'x...x...x...x.x.'
+        const notes = [33, 0, 33, 45, 0, 33, 36, 0, 33, 0, 45, 33, 0, 40, 36, 0]
+
+        // The picture plays off a loose tape, cut into strips.
+        tv.set({ looseOn: 1, looseSlip: 1, loosePull: 14 })
+        // Each hit throws the strips apart.
+        tv.move('looseUnevenUs', 'hit', 0, 28)
+        // Each note picks the part that stays whole.
+        tv.move('looseAt', 'note', 0.2, 0.7)
+
+        every(60 / bpm / 4, (step, time) => {
+          if (kicks[step % 16] === 'x') {
+            kick(time)
+            tv.hit(time)
+          }
+          const note = notes[step % 16]
+          if (note > 0) {
+            bass(time, note)
+            tv.note(time, (note - 33) / 12)
+          }
+        })
+
+        function kick(time) {
+          const tone = new OscillatorNode(audio)
+          const level = new GainNode(audio)
+          tone.frequency.setValueAtTime(160, time)
+          tone.frequency.exponentialRampToValueAtTime(45, time + 0.1)
+          level.gain.setValueAtTime(0.9, time)
+          level.gain.exponentialRampToValueAtTime(0.001, time + 0.35)
+          tone.connect(level).connect(out)
+          tone.start(time)
+          tone.stop(time + 0.4)
+        }
+
+        function bass(time, note) {
+          const tone = new OscillatorNode(audio, { type: 'sawtooth' })
+          const filter = new BiquadFilterNode(audio)
+          filter.Q.value = 12
+          const level = new GainNode(audio)
+          tone.frequency.value = 440 * 2 ** ((note - 69) / 12)
+          filter.frequency.setValueAtTime(1400, time)
+          filter.frequency.exponentialRampToValueAtTime(120, time + 0.15)
+          level.gain.setValueAtTime(0.25, time)
+          level.gain.exponentialRampToValueAtTime(0.001, time + 0.2)
+          tone.connect(filter).connect(level).connect(out)
+          tone.start(time)
+          tone.stop(time + 0.25)
+        }
+      }
+
+      const canvas = document.getElementById('screen')
+      const status = document.getElementById('status')
+      canvas.width = 960
+      canvas.height = 720
+      const engine = await Engine.create(canvas).catch(error => {
+        status.textContent = `This example needs a browser with WebGPU: ${error}`
+        throw error
+      })
+      const picture = new Image()
+      picture.crossOrigin = 'anonymous'
+      picture.onload = () =>
+        engine.setImageSource(picture, picture.width / picture.height)
+      picture.src = 'https://videoskillet.com/lab/pearl.jpg'
+
+      const run = () => {
+        const audio = new AudioContext()
+        const slots = []
+        let due = []
+        const tv = {
+          set: settings => engine.applyControls(settings),
+          // A hit starts at `from` and goes to `to`. A note goes between them.
+          move: (target, source, from, to) => {
+            const hit = source === 'hit'
+            engine.applyControls({ [target]: hit ? from : (from + to) / 2 })
+            slots.push({
+              id: slots.length + 1,
+              target,
+              source,
+              rateHz: 1,
+              depth: hit ? 1 : 0.5,
+              min: from,
+              max: to,
+            })
+            engine.setModSlots(slots)
+          },
+          hit: time =>
+            due.push({ time, act: () => engine.audioState.strike() }),
+          note: (time, height) =>
+            due.push({
+              time,
+              act: () => (engine.audioState.note = height * 2 - 1),
+            }),
+        }
+        const every = (seconds, step) => {
+          let n = 0
+          let next = audio.currentTime + 0.05
+          setInterval(() => {
+            while (next < audio.currentTime + 0.15) {
+              step(n++, next)
+              next += seconds
+            }
+          }, 25)
+        }
+        // The picture moves as the sound leaves the speakers.
+        const follow = () => {
+          const now = audio.currentTime - (audio.outputLatency || 0)
+          for (const { act } of due.filter(d => d.time <= now)) act()
+          due = due.filter(d => d.time > now)
+          requestAnimationFrame(follow)
+        }
+        play(audio, audio.destination, tv, every)
+        follow()
+      }
+      document
+        .getElementById('run')
+        .addEventListener('click', run, { once: true })
+    </script>
+  </body>
+</html>

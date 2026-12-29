@@ -636,11 +636,7 @@ export function LabPage() {
       ? sound.playing !== BENDER
       : story.restsInSilence === true && !sound.started
   const playOver = drumsDo(d =>
-    d.toggleTrack(
-      story.playsPicture === true || story.id === 'bender'
-        ? BENDER
-        : soundToPlay(d),
-    ),
+    d.toggleTrack(story.playsPicture === true ? BENDER : soundToPlay(d)),
   )
   const audioBands: SetBand[] = [
     {

@@ -15,8 +15,7 @@ import {
   songScore,
   stepAt,
 } from '../core/signal/songscore'
-import { benderOn } from './bender'
-import { FIRST_BOARD } from './benderTunes'
+import { benderOn, FIRST_BOARD } from './bender'
 import { ROOM } from './broadcast'
 import { slugCodec } from './hashParams'
 import { hearKicks, punchIn } from './kicks'

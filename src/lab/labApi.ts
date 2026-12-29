@@ -64,27 +64,13 @@ export interface StepsApi {
   play: () => void
 }
 
-// The experiment that runs bender's engine, while it is open. The pad goes from
-// 0 to 1 each way and bends the sound and the picture together.
-export interface BenderApi {
-  describe: () => {
-    tunes: {
-      slug: string
-      name: string
-      across: string
-      up: string
-      picture: string
-    }[]
-    tune: string
-    pad: { x: number; y: number }
-    playing: boolean
-    // Opens the board as it stands in bender itself.
-    link: string
-  }
-  play: (tune?: string) => void
+// The experiment that runs code for a sound, while it is open.
+export interface CodeApi {
+  read: () => string
+  // Puts `text` in the editor and runs it, or runs what is there. Hands back
+  // what went wrong, or '' once it plays.
+  run: (text?: string) => string
   stop: () => void
-  pad: (x: number, y: number) => void
-  strike: (drum: Drum) => void
 }
 
 // The experiment that plays the picture on A as a sound through bender's
@@ -169,7 +155,7 @@ export interface LabApi extends Partial<LabVerbs> {
   hit?: (slug: string) => void
   pins?: PinsApi
   steps?: StepsApi
-  bender?: BenderApi
+  code?: CodeApi
   pedals?: PedalsApi
   // Plays a song from a link and plays the picture from its score, as the
   // lab's own loops are played. With no score, the lab works one out from the
@@ -197,7 +183,7 @@ const HELP = `window.vfLab plays the videoskillet lab. Await every call.
 - apply('#story=pulledtape&pull=chunks&slip=kick&tint=0.3') pulls a tape past its heads, so a portrait comes apart into strips: pull is curls, wander, chunks, threads or tinted, slip=kick keeps them still until a kick in the sound, tint is the share of them in a wrong colour, and whole is how far down the picture the part that stays whole sits, from 0 to 1.
 - hits() lists one-shot hits, and hit('punch') plays one over whatever is on screen: the set is knocked once and settles back in a second or two. Land one on a cut or a beat.
 - vfLab.steps writes the Steps loop, a bar of sixteenths for each of kick, clap, hat and acid that repeats for four bars: describe(), set('kick', [1, 5, 9, 13]), toggle('clap', 5), reset(), and play(). A change is heard about a step later, and set and toggle start the Steps loop. The kick strikes the picture like the lab's loops do, and the clap is the backbeat, or the hat in a bar with no clap. The grid sits on the pin matrix, and beat= in the address carries the pattern.
-- apply('#story=bender') opens bender, the lab's sibling synth, and vfLab.bender plays it there: describe() lists its tunes and what each does to the picture, play('tornacid') starts one, pad(0.6, 0.4) bends the sound and the picture together from 0 to 1 each way, strike('kick') hits a drum by hand, and stop(). Every drum it plays strikes the picture, and the picture's supply runs off the same batteries as the sound.
+- apply('#story=code') opens an editor whose JavaScript makes a sound and moves the picture with it. vfLab.code.read() hands back the code there, run(text) puts new code in and plays it, or returns the error as a string, and stop(). The code is given audio, an AudioContext; out, the node to connect sounds to; every(seconds, (step, time) => {}), which calls ahead for each step; and tv. tv.set({ looseOn: 1 }) sets controls, tv.move('looseUnevenUs', 'hit', 0, 28) moves one between two values with 'hit', 'note', 'level' or an oscillator such as 'sine' with a rate in Hz after it, tv.hit(time) strikes the picture as the room hears that moment, and tv.note(time, height) says how high a note is, from 0 to 1.
 - apply('#story=pedals') plays the picture itself as a sound, puts it through the pedals of bender, the lab's sibling synth, and draws the picture again from what comes out. vfLab.pedals works it: describe() lists the pedals, which are on and where each pad stands, play() starts the picture, stomp('boing') puts a pedal on or off and stomp('boing', true) only on, pad('boing', 0.8, 0.4) moves its pad from 0 to 1 each way and puts it on, strike('kick') or strike('clap') hits a drum that shows across the picture, and stop() puts the picture itself back. Several pedals can be on at once.
 - apply('#story=tapeloop') puts one frame of the picture on a tape loop and records what comes out of the pedals back over it, so every lap, a second and a half long, wears it down further. vfLab.pedals works it as above, with pedals of its own, and take() puts the picture on the tape again from the start. A drum struck stays on the tape.
 - apply('#story=noinput') points a camera at the set and sends what it sees round again as sound, through the pedals, four or five times a second, so a pattern grows from nothing. vfLab.pedals works it as above, and take() starts it again from black. The camera is in the address, each from 0 to 1: apply('#aim=0.17,0.55') turns it from upright to upside down and moves it from far off to close in, wire=0.5,0.8 sharpens it and turns its colours, negative=1 and mirror=1 switch those on, and leak=0.4 lets the picture on A in.
