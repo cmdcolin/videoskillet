@@ -18,7 +18,8 @@
     "showcase": false,
     "gallery": true,
     "says": "The tape pulled past the heads on a deck, so one sweep crosses fourteen tracks and each strip of the picture comes off a different one. Every track starts at a place of its own, holds it for about a second and slips to another, and the deck takes a few lines to swing from one to the next, so Vermeer's Girl with a Pearl Earring comes apart into strips that curl into each other. They move by whole cycles of the colour signal, so her colours hold. Painting by Johannes Vermeer (public domain).",
-    "query": "#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg"
+    "query": "#set=looseOn:1,loosePull:14,looseAt:0.42,looseUnevenUs:34,chromaGain:1.25,noiseIre:1.5&iurl=https://videoskillet.com/lab/pearl.jpg",
+    "posts": ["tape-glitches"]
   },
   {
     "name": "I can't believe it's not analog butter",
