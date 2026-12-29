@@ -14,20 +14,28 @@ export interface Ghosts {
   onToggle: () => void
 }
 
-// The switches low on the picture's right edge: the person key, and the two
-// that open a panel.
+// The person key and the two switches that open a panel. They sit low on the
+// picture's right edge, or in a row over the shutter where the controls have a
+// column with room.
 export function PanelSwitches(props: {
   open: Panel | null
+  inColumn: boolean
   ghosts: Ghosts
   onToggle: (which: Panel) => void
 }) {
   const { open, onToggle, ghosts } = props
   return (
-    <div className={cx(styles.switches, styles.right)}>
+    <div
+      className={
+        props.inColumn
+          ? styles.columnSwitches
+          : cx(styles.switches, styles.right)
+      }
+    >
       <Switch
         on={ghosts.on}
         loading={ghosts.loading}
-        label={ghosts.loading ? 'loading' : 'ghosts'}
+        label={ghosts.loading ? 'loading' : 'copies'}
         title="cut yourself out of a frozen room, leaving copies as you move"
         disabled={ghosts.disabled}
         onClick={ghosts.onToggle}

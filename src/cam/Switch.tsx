@@ -3,8 +3,8 @@ import styles from './cam.module.css'
 
 import type { ReactNode } from 'react'
 
-// A round switch on the picture with its name under it. A loading switch
-// turns a ring round its icon until what it switched on arrives.
+// A switch on the picture: one box holding an icon over its name. A loading
+// switch turns a ring in place of the icon until what it switched on arrives.
 export function Switch(props: {
   on: boolean
   loading?: boolean
@@ -16,22 +16,18 @@ export function Switch(props: {
 }) {
   return (
     <button
-      className={styles.switch}
+      className={cx(styles.switch, props.on && styles.on)}
       aria-pressed={props.on}
       title={props.title}
       disabled={props.disabled}
       onClick={() => props.onClick()}
     >
-      <span
-        className={cx(
-          styles.switchDot,
-          props.on && styles.on,
-          props.loading === true && styles.loading,
-        )}
-      >
-        {props.children}
-      </span>
-      <span className={styles.switchLabel}>{props.label}</span>
+      {props.loading === true ? (
+        <span className={styles.loading} />
+      ) : (
+        props.children
+      )}
+      {props.label}
     </button>
   )
 }
@@ -45,8 +41,8 @@ export function SwitchLink(props: {
 }) {
   return (
     <a className={styles.switch} href={props.href} title={props.title}>
-      <span className={styles.switchDot}>{props.children}</span>
-      <span className={styles.switchLabel}>{props.label}</span>
+      {props.children}
+      {props.label}
     </a>
   )
 }

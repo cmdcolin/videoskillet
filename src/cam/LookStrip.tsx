@@ -1,7 +1,6 @@
 import { cx } from '../ui/cx'
-import { GridIcon, MenuIcon } from '../ui/icons'
+import { GridIcon, MenuIcon, ShuffleIcon } from '../ui/icons'
 import styles from './cam.module.css'
-import { BulbIcon, ShuffleIcon } from './icons'
 import { LookChip, TileFace } from './LookChip'
 import { lookLabel } from './looks'
 import { OnRow } from './OnRow'
@@ -17,8 +16,9 @@ const showUpChip = (nav: HTMLElement | null) =>
     ?.querySelector('[aria-pressed="true"]')
     ?.scrollIntoView({ inline: 'center', block: 'nearest' })
 
-// The tabs for each part of the signal path and the strip of looks under them.
-// The faults tab shows its pads, passed as children, in place of the strip.
+// The tabs for each part of the signal path, the row that randomizes and picks
+// names or pictures, and the strip of looks. The faults tab shows its pads,
+// passed as children, in place of the last two.
 export function LookStrip(props: {
   shelves: readonly Shelf[]
   shelf: Shelf
@@ -26,7 +26,6 @@ export function LookStrip(props: {
   normal: boolean
   look: Look | null
   layers: Layers
-  tweaked: boolean
   names: boolean
   onNames: (names: boolean) => void
   onShelf: (name: string) => void
@@ -35,8 +34,8 @@ export function LookStrip(props: {
   onNormal: () => void
   onPick: (name: string) => void
   onWeigh: (name: string, weight: number) => void
-  // What is on the picture. Two or more things show as a row of chips in
-  // place of the tip, and a tab holding a look that is in gets a dot.
+  // What is on the picture. Two or more things show as a row of chips under
+  // the strip, and a tab holding a look that is in has its name in green.
   on?: {
     items: readonly On[]
     onGo: (item: On) => void
@@ -58,105 +57,84 @@ export function LookStrip(props: {
     (on.items.length >= 2 || on.items.some(i => i.kind !== 'look'))
   return (
     <>
-      <div className={styles.tabRow}>
-        <div
-          className={styles.tabs}
-          role="tablist"
-          aria-label="Kinds of preset"
-        >
-          {props.shelves.map(s => (
-            <button
-              key={s.name}
-              role="tab"
-              aria-selected={!faults && s === shelf}
-              className={cx(
-                styles.tab,
-                !faults && s === shelf && styles.tabOn,
-                holds(s) && styles.tabHolds,
-              )}
-              aria-description={holds(s) ? 'has a preset in' : undefined}
-              onClick={() => props.onShelf(s.name)}
-            >
-              {s.name}
-            </button>
-          ))}
+      <div className={styles.tabs} role="tablist" aria-label="Kinds of preset">
+        {props.shelves.map(s => (
           <button
+            key={s.name}
             role="tab"
-            aria-selected={faults}
-            className={cx(styles.tab, styles.faultsTab, faults && styles.tabOn)}
-            onClick={() => props.onFaults()}
+            aria-selected={!faults && s === shelf}
+            className={cx(
+              styles.tab,
+              holds(s) && styles.tabHolds,
+              !faults && s === shelf && styles.tabOn,
+            )}
+            aria-description={holds(s) ? 'has a preset in' : undefined}
+            onClick={() => props.onShelf(s.name)}
           >
-            faults
+            {s.name}
           </button>
-        </div>
-        <div
-          className={styles.viewSwitch}
-          role="radiogroup"
-          aria-label="Preset display"
+        ))}
+        <button
+          role="tab"
+          aria-selected={faults}
+          className={cx(styles.tab, styles.faultsTab, faults && styles.tabOn)}
+          onClick={() => props.onFaults()}
         >
-          <button
-            role="radio"
-            aria-checked={!names}
-            aria-label="pictures"
-            title="show the presets as pictures"
-            onClick={() => props.onNames(false)}
-          >
-            <GridIcon />
-          </button>
-          <button
-            role="radio"
-            aria-checked={names}
-            aria-label="names"
-            title="show the presets as names only"
-            onClick={() => props.onNames(true)}
-          >
-            <MenuIcon />
-          </button>
-        </div>
+          faults
+        </button>
       </div>
 
       {faults ? (
         props.children
       ) : (
         <>
-          {showOn ? (
-            <OnRow items={on.items} onGo={on.onGo} onOff={on.onOff} />
-          ) : (
+          <div className={styles.actions}>
+            <button
+              className={styles.button}
+              title="put up a preset picked at random"
+              onClick={() => props.onRoll()}
+            >
+              <ShuffleIcon />
+              randomize
+            </button>
             <p className={styles.stripTip}>
-              <BulbIcon />
-              <span>
-                drag a preset <span className={styles.dragUp}>up</span>
-                <span className={styles.dragSideways}>sideways</span> to fade it
-                in
-              </span>
+              drag a preset <span className={styles.dragUp}>up</span>
+              <span className={styles.dragSideways}>sideways</span> to fade it
+              in
             </p>
-          )}
+            <div
+              className={styles.viewSwitch}
+              role="radiogroup"
+              aria-label="Preset display"
+            >
+              <button
+                role="radio"
+                aria-checked={!names}
+                aria-label="pictures"
+                title="show the presets as pictures"
+                onClick={() => props.onNames(false)}
+              >
+                <GridIcon />
+              </button>
+              <button
+                role="radio"
+                aria-checked={names}
+                aria-label="names"
+                title="show the presets as names only"
+                onClick={() => props.onNames(true)}
+              >
+                <MenuIcon />
+              </button>
+            </div>
+          </div>
           <nav
             key={shelf.name}
             className={cx(styles.strip, names && styles.names)}
             aria-label="Presets"
             ref={showUpChip}
           >
-            <span className={styles.roll}>
-              <button
-                className={cx(
-                  styles.chip,
-                  look?.rolled === true && styles.chipOn,
-                )}
-                title="scramble the picture"
-                aria-label="random"
-                aria-pressed={look?.rolled === true}
-                onClick={() => props.onRoll()}
-              >
-                <ShuffleIcon />
-              </button>
-            </span>
             <button
-              className={cx(
-                styles.tile,
-                styles.tilePlain,
-                props.normal && styles.tileOn,
-              )}
+              className={cx(styles.tile, props.normal && styles.tileOn)}
               data-look="normal"
               aria-label="normal"
               aria-pressed={props.normal}
@@ -176,14 +154,13 @@ export function LookStrip(props: {
                   picture={!names}
                   onPick={() => props.onPick(name)}
                   onWeigh={w => props.onWeigh(name, w)}
-                >
-                  {up && props.tweaked ? (
-                    <span className={styles.chipStrength}>•</span>
-                  ) : null}
-                </LookChip>
+                />
               )
             })}
           </nav>
+          {showOn ? (
+            <OnRow items={on.items} onGo={on.onGo} onOff={on.onOff} />
+          ) : null}
         </>
       )}
     </>

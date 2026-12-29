@@ -5,7 +5,7 @@ import { publicUrl } from '../publicUrl'
 import { cx } from '../ui/cx'
 import styles from './cam.module.css'
 
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 
 // How far a finger travels before a press is a drag, and how far a drag runs
 // the weight from nothing to all of it.
@@ -16,7 +16,8 @@ export function TileFace(props: {
   name: string
   label: string
   picture: boolean
-  children?: ReactNode
+  // How much of the look is in, once it is partly in.
+  part?: string
 }) {
   return (
     <>
@@ -30,25 +31,25 @@ export function TileFace(props: {
               e.currentTarget.hidden = true
             }}
           />
-          {props.children}
+          {props.part === undefined ? null : (
+            <span className={styles.tilePart}>{props.part}</span>
+          )}
         </span>
-      ) : (
-        props.children
-      )}
+      ) : null}
       <span className={styles.tileName}>{props.label}</span>
     </>
   )
 }
 
 // A chip on the strip. A tap puts its look up; a drag along the axis the strip
-// does not scroll mixes it in partway, and the slider beside it shows how much.
+// does not scroll mixes it in partway. A name fills with green as far as it is
+// in, and a picture says the percentage.
 export function LookChip(props: {
   name: string
   label: string
   up: boolean
   weight: number
   picture: boolean
-  children?: ReactNode
   onPick: () => void
   onWeigh: (weight: number) => void
 }) {
@@ -65,23 +66,21 @@ export function LookChip(props: {
     sideways: boolean
   } | null>(null)
   const dragged = useRef(false)
-  const fill: CSSProperties & Record<'--w', string> = {
-    '--w': `${Math.round(props.weight * 100)}%`,
-  }
+  const pct = `${Math.round(props.weight * 100)}%`
+  const partly = props.weight > 0 && props.weight < 1
+  const fill: CSSProperties & Record<'--w', string> = { '--w': pct }
   return (
     <button
       data-look={props.name}
       style={fill}
       className={cx(
         styles.tile,
-        props.up && styles.tileOn,
-        !props.up && props.weight > 0 && styles.tileMixed,
+        (props.up || props.weight > 0) && styles.tileOn,
+        props.weight < 1 && styles.tilePartly,
       )}
       aria-pressed={props.up}
       aria-description={
-        props.up || props.weight === 0
-          ? undefined
-          : `${Math.round(props.weight * 100)}% mixed in`
+        props.up || props.weight === 0 ? undefined : `${pct} mixed in`
       }
       title="tap to switch to this, drag to fade part of it in"
       onPointerDown={e => {
@@ -126,9 +125,12 @@ export function LookChip(props: {
         else props.onPick()
       }}
     >
-      <TileFace name={props.name} label={props.label} picture={props.picture}>
-        {props.children}
-      </TileFace>
+      <TileFace
+        name={props.name}
+        label={props.label}
+        picture={props.picture}
+        part={partly ? pct : undefined}
+      />
     </button>
   )
 }

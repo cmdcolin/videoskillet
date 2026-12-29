@@ -1,7 +1,6 @@
 import { publicUrl } from '../publicUrl'
 import { versionLabel } from '../version'
 import styles from './cam.module.css'
-import { LinkIcon, UndoIcon } from './icons'
 
 export function TopBar(props: {
   help: boolean
@@ -19,27 +18,27 @@ export function TopBar(props: {
       </a>
       <span className={styles.topRight}>
         <button
-          className={styles.help}
+          className={styles.button}
           aria-label="undo the last change"
           disabled={!props.canUndo}
           onClick={() => props.onUndo()}
         >
-          <UndoIcon />
+          undo
         </button>
         <button
-          className={styles.help}
+          className={styles.button}
           aria-label="share a link to this preset"
           onClick={() => props.onShare()}
         >
-          <LinkIcon />
+          share
         </button>
         <button
-          className={styles.help}
+          className={styles.button}
           aria-label="how to use the camera"
           aria-pressed={props.help}
           onClick={() => props.onHelp()}
         >
-          ?
+          help
         </button>
       </span>
     </header>

@@ -1,6 +1,5 @@
-/* The camera page holds the picture, a strip of looks and a shutter. The
-   chrome is black and white like a phone's own camera, so every colour on
-   screen belongs to the picture. */
+/* The camera page holds the picture, the presets and a shutter. Its buttons are
+   the app's: a grey fill at rest and green for whatever is on. */
 
 .page {
   position: fixed;
@@ -8,15 +7,21 @@
   display: flex;
   flex-direction: column;
   /* The page draws its controls over live video, so it keeps its own colours
-     rather than the panel's. A mixed or active control lights in --cam-hi, a
-     control's outline is --cam-line and its fill is --cam-wash, and text over
-     the picture sits on --cam-scrim so it stays readable. */
-  --cam-hi: #fc3;
-  --cam-line: #ffffff40;
+     rather than the panel's. --cam-hi is the app's green, for words and marks
+     that are on. --cam-btn and --cam-btn-line are the app's solid button, and a
+     button that is on takes --ctl-on-bg. Text over the picture sits on
+     --cam-scrim so it stays readable. */
+  --cam-hi: var(--accent);
+  --cam-btn: #2b2b36;
+  --cam-btn-line: #454554;
+  --cam-radius: 6px;
+  --cam-edge: 16px;
   --cam-wash: #ffffff20;
   --cam-scrim: #000000b0;
   background: #000;
   color: var(--fg);
+  color-scheme: dark;
+  scrollbar-color: var(--cam-btn-line) transparent;
   font-family: var(--font);
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -43,7 +48,7 @@
   align-items: center;
   justify-content: space-between;
   height: 44px;
-  padding: 0 16px;
+  padding: 0 var(--cam-edge);
 }
 .brand {
   display: inline-flex;
@@ -70,37 +75,46 @@
 .topRight {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
-.help {
+/* The page's button: the app's solid one at a thumb's size. */
+.button {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 1px solid #ffffff50;
-  border-radius: 50%;
-  background: transparent;
-  color: #fff;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   font: inherit;
   font-size: var(--fs-md);
-  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
 }
-/* A button's press area fills the 44px bar around the 30px button. */
-.help::after {
+/* The press area reaches 44px tall round the 32px button. */
+.button::after {
   content: '';
   position: absolute;
-  inset: -8px -5px;
+  inset: -7px -3px;
 }
-.help:disabled {
-  opacity: 0.35;
+.button:active:not(:disabled) {
+  background: #454554;
+}
+.button:disabled {
+  border-color: #2c2c36;
+  background: #1c1c23;
+  color: #6a6a78;
   cursor: default;
 }
-.help[aria-pressed='true'] {
-  background: #fff;
-  color: #000;
+.button[aria-pressed='true'] {
+  border-color: var(--ctl-on-bg);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
 }
 
 /* The stage is a size container, so the frame can be the largest 4:3 box,
@@ -125,6 +139,8 @@
   place-items: center;
   width: min(100cqw, calc(100cqh * 4 / 3));
   aspect-ratio: 4 / 3;
+  /* Seen until the first frame, so the switches sit on a screen. */
+  background: #0e0e12;
 }
 .turned {
   width: min(100cqw, calc(100cqh * 3 / 4));
@@ -149,65 +165,68 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 .left {
+  top: 8px;
   left: 8px;
-}
-.left {
-  top: 10px;
 }
 /* The panel switches sit low on the picture, next to the panels they open and
    in reach of the thumb that holds the phone. */
 .right {
   right: 8px;
-  bottom: 10px;
+  bottom: 8px;
+}
+/* In the controls' column the switches are a row of three equal buttons. */
+.columnSwitches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 0 var(--cam-edge);
 }
 .switch {
   display: flex;
-  text-decoration: none;
+  box-sizing: border-box;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 3px;
-  padding: 0;
-  border: 0;
-  background: none;
+  min-width: 60px;
+  height: 50px;
+  padding: 0 4px;
+  border: 1px solid #ffffff30;
+  border-radius: var(--cam-radius);
+  background: var(--cam-scrim);
   color: #fff;
   font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
 }
+.switch svg {
+  flex: none;
+}
+.columnSwitches .switch {
+  border-color: var(--cam-btn-line);
+  background: var(--cam-btn);
+}
 .switch:disabled {
-  opacity: 0.5;
+  color: #ffffff70;
   cursor: default;
 }
-.switchDot {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: #000000a0;
-}
-.switchLabel {
-  padding: 1px 6px;
-  border-radius: var(--pill-radius);
-  background: #00000090;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: var(--caps-track);
-}
-.on {
-  background: #fff;
-  color: #000;
+.switches .on,
+.columnSwitches .on {
+  border-color: var(--ctl-on-bg);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
 }
 .loading {
-  position: relative;
-}
-.loading::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border: 3px solid transparent;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #ffffff30;
   border-top-color: #fff;
   border-radius: 50%;
   animation: turn 0.9s linear infinite;
@@ -218,9 +237,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .loading::after {
+  .loading {
     animation: none;
-    border-color: #ffffff80;
   }
 }
 
@@ -228,13 +246,14 @@
    picture. */
 .zoom {
   position: absolute;
-  bottom: 10px;
+  bottom: 8px;
   left: 50%;
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border-radius: var(--pill-radius);
-  background: #0008;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid #ffffff30;
+  border-radius: var(--cam-radius);
+  background: var(--cam-scrim);
   transform: translateX(-50%);
 }
 .zoomStop {
@@ -245,12 +264,11 @@
   height: 32px;
   padding: 0 6px;
   border: 0;
-  border-radius: var(--pill-radius);
-  background: var(--cam-wash);
+  border-radius: 4px;
+  background: none;
   color: #fff;
   font: inherit;
   font-size: 12px;
-  font-weight: 700;
   cursor: pointer;
 }
 .zoomStop::after {
@@ -260,8 +278,8 @@
 }
 .zoomOn {
   min-width: 40px;
-  background: #000c;
-  color: var(--cam-hi);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
 }
 
 /* The gestures and switches, named over the picture and over the switches
@@ -296,10 +314,8 @@
 }
 .hints dt {
   color: var(--cam-hi);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .hints dd {
   margin: 0;
@@ -447,11 +463,11 @@
 .start {
   position: relative;
   display: inline-block;
-  padding: 14px 26px;
+  padding: 13px 24px;
   border: 0;
-  border-radius: var(--pill-radius);
-  background: #fff;
-  color: #000;
+  border-radius: 8px;
+  background: var(--cam-hi);
+  color: var(--ctl-on-fg);
   font: inherit;
   font-size: var(--fs-lg);
   font-weight: 600;
@@ -469,21 +485,25 @@
   padding: 10px 0 12px;
 }
 
-/* The tabs over the looks, the fault pads or the mixer, held at one height
-   so changing between them leaves the picture's size alone. Looks as names
-   take less height, and so does the tray. The fault pads fill it. */
+/* The tabs, the presets and what is on, or the fault pads, or the mixer. On a
+   phone tall enough, the tray keeps the height of the presets as names with
+   something on, so the picture stays put when a panel or that row opens. */
 .tray {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  min-height: 128px;
+  align-self: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
 }
-.trayNames {
-  min-height: 76px;
+@media (min-height: 780px) {
+  .tray {
+    min-height: 150px;
+  }
 }
 .tray > .hits {
   flex: 1;
-  max-height: 96px;
+  max-height: 84px;
 }
 
 .error {
@@ -517,7 +537,7 @@
 .slider {
   flex: 1;
   min-width: 0;
-  accent-color: #fff;
+  accent-color: var(--cam-hi);
 }
 /* A knob's slider takes a press across the row's whole height, so a thumb
    that lands a little off the track still catches it. */
@@ -532,13 +552,15 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 0 16px;
+  padding: 0 var(--cam-edge);
 }
-.mixer,
-.hits {
-  align-self: center;
-  width: 100%;
-  max-width: 560px;
+.mixHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--fg);
+  font-size: var(--fs-md);
+  font-weight: 700;
 }
 /* A row of pickers, each a native select so the phone's own list opens. */
 .mixRow {
@@ -552,26 +574,23 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  color: var(--fg3);
-  font-size: 11px;
+  color: var(--fg2);
+  font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 .pickSelect {
   flex: 1;
   min-width: 0;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: var(--pill-radius);
-  background: #ffffff14;
-  color: #fff;
-  color-scheme: dark;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   font: inherit;
+  /* iOS zooms the page when a smaller select takes focus. */
   font-size: 16px;
   font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .pickSelect:disabled {
   opacity: 0.4;
@@ -590,10 +609,6 @@
   font-size: var(--fs-sm);
   font-weight: 700;
 }
-.mixRow > .sheetClose {
-  flex: none;
-  margin-left: auto;
-}
 .mixNote {
   flex: 2;
   margin: 0;
@@ -611,7 +626,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  border-radius: 18px 18px 0 0;
+  border-radius: 12px 12px 0 0;
   background: #111;
   box-shadow: 0 -8px 30px #000c;
   padding-bottom: env(safe-area-inset-bottom);
@@ -626,15 +641,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 12px 8px 20px;
+  padding: 12px var(--cam-edge) 8px;
 }
 .sheetButton {
   position: relative;
   padding: 5px 12px;
-  border: 1px solid var(--cam-line);
-  border-radius: var(--pill-radius);
-  background: none;
-  color: #fff;
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
@@ -655,10 +670,10 @@
   width: 32px;
   height: 32px;
   padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--cam-wash);
-  color: #fff;
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   cursor: pointer;
 }
 .sheetClose::after {
@@ -671,7 +686,8 @@
   flex-direction: column;
   gap: 4px;
   overflow-y: auto;
-  padding: 0 20px 16px;
+  padding: 0 var(--cam-edge) 16px;
+  scrollbar-width: thin;
   overscroll-behavior: contain;
 }
 .knob {
@@ -692,14 +708,14 @@
 }
 .place {
   position: relative;
-  padding: 5px 11px;
-  border: 1px solid var(--cam-line);
-  border-radius: var(--pill-radius);
+  height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--cam-radius);
   background: none;
   color: var(--fg2);
   font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 700;
+  font-size: var(--fs-md);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -709,9 +725,8 @@
   inset: -9px 0;
 }
 .placeOn {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
+  background: var(--chosen-bg);
+  color: #fff;
 }
 .about {
   margin: 0 0 4px;
@@ -776,10 +791,10 @@
 .choice {
   position: relative;
   padding: 4px 10px;
-  border: 1px solid var(--cam-line);
-  border-radius: var(--pill-radius);
-  background: none;
-  color: var(--fg2);
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   font: inherit;
   font-size: 12px;
   cursor: pointer;
@@ -793,16 +808,16 @@
   inset: -10px -2px;
 }
 .choiceOn {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
+  border-color: var(--ctl-on-bg);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
 }
 
 /* The faults a hand can throw: each breaks the picture and lets it heal. */
 .hits {
   display: flex;
   gap: 6px;
-  padding: 0 16px;
+  padding: 0 var(--cam-edge);
 }
 .hit {
   flex: 1;
@@ -811,278 +826,134 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
+  min-height: 52px;
   padding: 6px 0 5px;
-  border: 0;
-  border-radius: 10px;
-  background: #ffffff14;
-  color: var(--fg2);
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-size: 12px;
   cursor: pointer;
   touch-action: manipulation;
 }
 .hit:active {
-  background: var(--cam-hi);
-  color: #000;
+  border-color: var(--ctl-on-bg);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
 }
 .hitGlyph {
   font-size: var(--fs-lg);
   line-height: 1;
 }
 
-/* Which part of the set the strip breaks. */
-/* Centred while the tabs fit, and scrolled sideways once B adds the mix tab.
-   The pictures/names switch sits at the right end of the row. */
-.tabRow {
-  display: flex;
-  align-items: center;
-  align-self: center;
-  width: 100%;
-  max-width: 560px;
-  margin: -6px 0 -12px;
-  padding: 0 6px 0 0;
-}
-/* Two icons in one outlined pill, with the chosen one filled. It is smaller than
-   the tab row, so showing which view is on takes no extra height. */
-.viewSwitch {
-  flex: none;
-  display: flex;
-  margin-left: 4px;
-  border: 1px solid var(--border-quiet);
-  border-radius: var(--pill-radius);
-  overflow: hidden;
-}
-.viewSwitch button {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--fg4);
-  cursor: pointer;
-}
-.viewSwitch button[aria-checked='true'] {
-  background: var(--chosen-bg);
-  color: var(--fg);
-}
-/* Under a finger the pill grows to 32px, still inside the 36px tab row. */
-@media (pointer: coarse) {
-  .viewSwitch button {
-    width: 36px;
-    height: 30px;
-  }
-}
+/* Which part of the set the presets under them break. The tab that is open is
+   filled grey, since green is for what is on the picture. The row scrolls
+   sideways where a second picture's mix tab leaves it too wide. */
 .tabs {
-  flex: 1;
-  min-width: 0;
   display: flex;
-  padding: 0 6px;
+  gap: 2px;
+  padding: 0 var(--cam-edge);
   overflow-x: auto;
   scrollbar-width: none;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    #000 8px,
-    #000 calc(100% - 8px),
-    transparent
-  );
 }
 .tabs::-webkit-scrollbar {
   display: none;
 }
-.tabs > :first-child {
-  margin-left: auto;
-}
-.tabs > :last-child {
-  margin-right: auto;
-}
 .tab {
   flex: none;
-  padding: 10px 5px 12px;
+  height: 32px;
+  padding: 0 7px;
   border: 0;
+  border-radius: var(--cam-radius);
   background: none;
-  color: var(--fg3);
+  color: var(--fg2);
   font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
+/* A tab with a preset on the picture has its name in green. */
+.tabHolds {
+  color: var(--cam-hi);
+}
 .tabOn {
-  background: linear-gradient(var(--cam-hi), var(--cam-hi)) left 0 bottom 6px /
-    100% 2px no-repeat;
+  background: var(--chosen-bg);
+}
+.tabOn:not(.tabHolds) {
   color: #fff;
 }
-/* The pads are a different kind of control from the looks, so a rule sets
-   their tab apart from the looks' tabs. */
+/* The pads are a different kind of control from the presets, so their tab
+   stands at the far end of the row. */
 .faultsTab {
-  position: relative;
-  margin-left: 13px;
-}
-.faultsTab::before {
-  content: '';
-  position: absolute;
-  top: 12px;
-  bottom: 14px;
-  left: -7px;
-  width: 1px;
-  background: var(--cam-line);
+  margin-left: auto;
 }
 
-/* The looks sit in one row that scrolls sideways. A tile snaps to the right
-   of random, which stays pinned over the row's start at a fixed width so the
-   snap lands just past it. Random is its icon alone, so the row keeps its
-   width for the looks. */
-.strip {
-  --roll: 4.75rem;
-  --tile: 64px;
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 0 16px 0 0;
-  scroll-padding: 0 16px 0 calc(var(--roll) + 8px);
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
-}
-.stripTip {
+/* Randomize, how to fade a preset in, and pictures or names. */
+.actions {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 26px;
-  margin: 0 16px 4px;
-  color: #ffffff99;
-  font-size: var(--fs-sm);
-  line-height: 1.3;
+  gap: 10px;
+  padding: 0 var(--cam-edge);
 }
-.stripTip svg {
-  flex: none;
-  color: var(--cam-hi);
+.stripTip {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--fg3);
+  font-size: 12px;
+  line-height: 1.25;
+  text-wrap: balance;
 }
 .dragSideways {
   display: none;
 }
-/* What is on the picture, in place of the tip once two or more things are:
-   a filled pill for each, so the row never reads as more looks to pick, with
-   a yellow outline on a look stacked on the look and a fill along its foot
-   for how much of it is in. */
-.onRow {
+/* Two joined icon buttons, with the view that is showing filled green. */
+.viewSwitch {
   display: flex;
-  gap: 6px;
-  margin: 0 0 4px;
-  padding: 0 16px;
-  list-style: none;
-  overflow-x: auto;
-  scrollbar-width: none;
-  mask-image: linear-gradient(to left, transparent, #000 16px);
-}
-.onRow::-webkit-scrollbar {
-  display: none;
-}
-.on1 {
   flex: none;
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 26px;
-  border: 1px solid transparent;
-  border-radius: 13px;
-  background: var(--cam-wash);
-  overflow: hidden;
-  --fill: #fff;
+  margin-left: auto;
 }
-.on1::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    var(--fill) var(--w),
-    transparent var(--w)
-  );
-  pointer-events: none;
-}
-.on1Mixed {
-  border-color: var(--cam-hi);
-  --fill: var(--cam-hi);
-}
-.on1Name {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  height: 100%;
-  padding: 0 2px 0 10px;
-  border: 0;
-  background: none;
-  color: #fff;
-  font: inherit;
-  font-size: var(--fs-sm);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.on1Pct {
-  color: #ffffffa0;
-  font-size: 0.85em;
-  font-variant-numeric: tabular-nums;
-}
-.on1Off {
+.viewSwitch button {
   display: grid;
   place-items: center;
-  width: 30px;
-  margin-left: 2px;
-  height: 100%;
-  padding: 0 2px 0 0;
-  border: 0;
-  background: none;
-  color: #ffffffb0;
+  width: 36px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius) 0 0 var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
   cursor: pointer;
 }
-.on1Off svg {
-  width: 13px;
-  height: 13px;
+.viewSwitch button:last-child {
+  margin-left: -1px;
+  border-radius: 0 var(--cam-radius) var(--cam-radius) 0;
 }
-/* A tab holding a look that is in carries a yellow dot, as its tile carries a
-   yellow frame. */
-.tabHolds {
-  position: relative;
+.viewSwitch button[aria-checked='true'] {
+  border-color: var(--ctl-on-bg);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
 }
-.tabHolds::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: calc(50% - 2.5px);
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--cam-hi);
+
+/* The presets sit in one row that scrolls sideways. */
+.strip {
+  --tile: 64px;
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 var(--cam-edge);
+  scroll-padding: 0 var(--cam-edge);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
 }
 .strip::-webkit-scrollbar {
   display: none;
 }
-.chip {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: var(--tile);
-  padding: 0 14px;
-  border: 1px solid var(--cam-line);
-  border-radius: 12px;
-  background: transparent;
-  color: var(--fg2);
-  font: inherit;
-  cursor: pointer;
-}
-/* A look is a still of itself with its name under it. Where the strip scrolls
-   sideways, up and down weigh the look in. The landscape column weighs
-   sideways; every other layout, the wrapped desktop strip included, weighs
-   up. */
+/* A preset is a still of itself with its name under it. Where the strip scrolls
+   sideways, a drag up or down weighs the preset in. In a column the strip
+   scrolls up and down, and a drag sideways weighs it. */
 .tile {
   position: relative;
   flex: none;
@@ -1101,14 +972,13 @@
   scroll-snap-align: start;
   cursor: pointer;
   touch-action: pan-x;
-  --fill: transparent;
 }
 .tilePic {
   position: relative;
   flex: none;
-  width: var(--tile);
-  height: var(--tile);
-  border-radius: 12px;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--cam-radius);
   overflow: hidden;
 }
 .tilePic img {
@@ -1122,7 +992,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   border-radius: inherit;
 }
 .tileName {
@@ -1131,114 +1001,107 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* Random stays at the strip's left edge while the looks scroll under it. Its
-   black margin and the fade across the strip's gap hide a chip sliding under
-   it, which would otherwise show a letter or two beside random. */
-.roll {
-  position: sticky;
-  left: 0;
-  z-index: 1;
-  flex: none;
-  display: flex;
-  align-items: flex-start;
-  min-width: var(--roll);
-  padding: 0 12px 0 16px;
-  background: #000;
-}
-.roll::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 100%;
-  width: 8px;
-  background: linear-gradient(to right, #000, transparent);
-  pointer-events: none;
-}
-.chipOn {
-  border-color: #fff;
-  background: #fff;
-  color: #000;
-}
-.tileOn {
-  color: #fff;
-  font-weight: 600;
-}
-.tileOn .tilePic::after {
-  border-color: #fff;
-}
-/* A look stacked on the one that is up is outlined in yellow. */
-.tileMixed {
-  color: #fff;
-}
-.tileMixed .tilePic::after {
-  border-color: var(--cam-hi);
-}
-/* How much of a look is in the picture, on a thin slider beside its still that
-   every look carries, so the gesture shows before it is used: white for the
-   look that is up, yellow for one stacked on it. The slider runs the way a
-   finger weighs the look in. */
-.tile::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: calc(100% + 1px);
-  width: 3px;
-  height: var(--tile);
-  border-radius: 2px;
-  background: linear-gradient(
-    to top,
-    var(--fill) var(--w),
-    var(--cam-line) var(--w)
-  );
-}
-.tileOn {
-  --fill: #fff;
-}
-.tilePlain::after {
-  content: none;
-}
-.tileMixed {
-  --fill: var(--cam-hi);
-}
-/* With names only, a look is its name in an outlined box the height of the
-   random chip, and the outline takes the colour the still's frame had. */
-.strip.names {
-  --tile: 34px;
-}
-.names .tile {
-  width: auto;
-  height: var(--tile);
-  justify-content: center;
-  padding: 0 12px;
-  border: 1px solid var(--cam-line);
-  border-radius: 10px;
-}
-.names .tileOn {
-  border-color: #fff;
-}
-.names .tileMixed {
-  border-color: var(--cam-hi);
-}
-.names .tileName {
-  white-space: nowrap;
-}
-.names .chipStrength {
-  top: 2px;
-  right: 2px;
-}
-.chipStrength {
+.tilePart {
   position: absolute;
   top: 4px;
   right: 4px;
   z-index: 1;
-  padding: 1px 5px;
-  border-radius: 8px;
+  padding: 1px 4px;
+  border-radius: 4px;
   background: var(--cam-scrim);
   color: #fff;
-  font-family: var(--mono);
   font-size: var(--fs-xs);
-  font-weight: 400;
+}
+.tileOn {
+  color: var(--cam-hi);
+}
+.tileOn .tilePic::after {
+  border-color: var(--cam-hi);
+}
+/* As a name, a preset is a solid button. One that is partly in is filled green
+   from the left as far as it is in. */
+.names .tile {
+  justify-content: center;
+  width: auto;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--cam-btn-line);
+  border-radius: var(--cam-radius);
+  background: var(--cam-btn);
+  color: var(--fg);
+  font-size: var(--fs-md);
+}
+.names .tileName {
+  white-space: nowrap;
+}
+.names .tileOn {
+  border-color: var(--ctl-on-bg);
+  background: var(--ctl-on-bg);
+  color: var(--ctl-on-fg);
+}
+.names .tileOn.tilePartly {
+  background: linear-gradient(
+    to right,
+    #3b6350 var(--w),
+    var(--cam-btn) var(--w)
+  );
+  color: #fff;
+}
+
+/* What is on the picture, once two or more things are. Each has a cross that
+   takes it off. */
+.onRow {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin: 0;
+  padding: 0 var(--cam-edge);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.onRow::-webkit-scrollbar {
+  display: none;
+}
+.on1 {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  border-radius: var(--cam-radius);
+  background: #1c1c23;
+}
+.on1Name {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 6px 0 6px 10px;
+  border: 0;
+  background: none;
+  color: var(--cam-hi);
+  font: inherit;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.on1Pct {
+  color: var(--fg3);
+  font-variant-numeric: tabular-nums;
+}
+.on1Off {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fg2);
+  cursor: pointer;
+}
+.on1Off svg {
+  width: 13px;
+  height: 13px;
 }
 
 /* The last shot, the shutter and the flip button share a row, with the
@@ -1381,23 +1244,23 @@
 .modes {
   display: flex;
   justify-content: center;
-  gap: 8px;
-  margin: -10px 0 -8px;
+  gap: 2px;
+  margin: -2px 0 0;
 }
 .mode {
-  padding: 10px 10px;
+  height: 28px;
+  padding: 0 14px;
   border: 0;
+  border-radius: var(--cam-radius);
   background: none;
-  color: var(--fg4);
+  color: var(--fg2);
   font: inherit;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: var(--fs-md);
   cursor: pointer;
 }
 .modeOn {
-  color: var(--cam-hi);
+  background: var(--chosen-bg);
+  color: #fff;
 }
 .mode:disabled {
   cursor: default;
@@ -1415,10 +1278,29 @@
     display: none;
   }
   .tab {
-    padding: 10px 4px 12px;
+    padding: 0 5px;
   }
-  .faultsTab {
-    margin-left: 10px;
+}
+
+/* A short phone gives its height to the picture, and its zoom stops move over to
+   clear the switches down the right of a narrow one. */
+@media (max-height: 700px) and (max-aspect-ratio: 5/4) {
+  .controls {
+    gap: 8px;
+    padding: 6px 0 8px;
+  }
+  .tray {
+    gap: 6px;
+  }
+  .strip {
+    --tile: 52px;
+  }
+  .shutter:not(.shutterMini) {
+    width: 54px;
+    height: 54px;
+  }
+  .zoom {
+    left: calc(50% - 34px);
   }
 }
 
@@ -1436,21 +1318,11 @@
   }
 }
 
-/* A tall desktop window has the width for every look at once, and a mouse
-   has no easy way to scroll a row sideways. */
+/* A tall desktop window shows every preset at once, since a mouse has no easy
+   way to scroll a row sideways. */
 @media (min-width: 1000px) and (min-height: 561px) and (max-aspect-ratio: 5/4) {
-  .tray {
-    min-height: 150px;
-  }
-  .stripTip {
-    justify-content: center;
-  }
-  .onRow {
-    justify-content: safe center;
-  }
   .strip {
     flex-wrap: wrap;
-    justify-content: center;
     max-height: 232px;
     scrollbar-width: thin;
   }
@@ -1462,6 +1334,7 @@
 @media (orientation: landscape) and (max-height: 560px),
   (min-aspect-ratio: 5/4) {
   .page {
+    --cam-edge: 10px;
     display: grid;
     grid-template-columns: 1fr 230px;
     grid-template-rows: auto 1fr;
@@ -1472,7 +1345,6 @@
   .top {
     grid-column: 2;
     grid-row: 1;
-    padding: 0 10px;
   }
   .stage {
     grid-column: 1;
@@ -1488,68 +1360,47 @@
   }
   .tray {
     flex: 1;
-    justify-content: flex-end;
     min-height: 0;
   }
+  .tray > .hits {
+    flex: none;
+  }
   .strip {
-    --tile: 60px;
-    flex-wrap: wrap;
-    align-content: flex-start;
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
     overflow-x: hidden;
     overflow-y: auto;
     min-height: 0;
-    flex: 1;
+    scrollbar-width: thin;
   }
-  .chip {
-    padding: 0 10px;
+  .strip.names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
   }
   .tile {
+    width: auto;
     touch-action: pan-y;
   }
-  /* Six kinds of preset do not fit across the column, so they take two lines. */
+  .names .tile {
+    height: 32px;
+    padding: 0 9px;
+  }
+  /* Six kinds of preset do not fit across a phone's column. */
   .tabs {
+    flex: none;
     flex-wrap: wrap;
     overflow-x: visible;
-    mask-image: none;
   }
   .tab {
-    padding-block: 6px 9px;
+    height: 28px;
   }
-  .faultsTab::before {
-    top: 8px;
-    bottom: 11px;
-  }
-  .tabs > :first-child {
+  .faultsTab {
     margin-left: 0;
   }
-  .tabs > :last-child {
-    margin-right: 0;
-  }
-  .stripTip {
-    margin: 0 10px 8px 0;
-  }
   .onRow {
-    margin: 0 0 8px;
-    padding: 0 10px 0 0;
-  }
-  .tile::after {
-    top: calc(var(--tile) + 1px);
-    left: 0;
-    width: var(--tile);
-    height: 3px;
-    background: linear-gradient(
-      to right,
-      var(--fill) var(--w),
-      var(--cam-line) var(--w)
-    );
-  }
-  .names .tile::after {
-    top: auto;
-    right: 8px;
-    bottom: 3px;
-    left: 8px;
-    width: auto;
-    height: 2px;
+    flex-wrap: wrap;
   }
   .dragUp {
     display: none;
@@ -1560,12 +1411,9 @@
   .row {
     padding: 0 16px;
   }
-  .mixer {
-    padding: 0 10px;
-  }
   .mixRow {
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 8px;
   }
   .pick,
   .mixRow:has(.fader, .mixNote) .pick {
@@ -1582,7 +1430,7 @@
     top: 0;
     left: auto;
     width: min(380px, 60vw);
-    border-radius: 18px 0 0 18px;
+    border-radius: 12px 0 0 12px;
   }
 }
 
@@ -1590,18 +1438,20 @@
    and the name in the top bar. */
 @media (min-aspect-ratio: 5/4) and (min-height: 561px) {
   .page {
-    grid-template-columns: 1fr 360px;
+    --cam-edge: 16px;
+    --cam-column: clamp(360px, 28vw, 400px);
+    grid-template-columns: 1fr var(--cam-column);
   }
-  .top {
-    padding: 0 16px;
+  .controls {
+    padding-bottom: 14px;
+  }
+  .tab {
+    height: 32px;
   }
   .brandName {
     display: inline;
   }
-  .strip {
-    --tile: 72px;
-  }
   .sheet {
-    width: 360px;
+    width: var(--cam-column);
   }
 }

@@ -23,7 +23,6 @@ const strip = (
       normal
       look={null}
       layers={layers}
-      tweaked={false}
       names={names}
       onNames={onNames}
       onShelf={() => {}}
@@ -56,6 +55,20 @@ it('shows the looks as names alone, with no stills to load', () => {
   )
 })
 
+it('randomizes from a button that says so', () => {
+  strip(true)
+  expect(screen.getByRole('button', { name: 'randomize' }).textContent).toBe(
+    'randomize',
+  )
+})
+
+it('says how much of a look is in on its picture', () => {
+  const [name] = shelf.looks
+  if (name === undefined) throw new Error('no looks')
+  strip(false, vi.fn(), undefined, { [name]: 0.45 })
+  expect(screen.getByText('45%')).toBeTruthy()
+})
+
 it('switches between pictures and names', () => {
   const onNames = vi.fn()
   strip(false, onNames)
@@ -67,19 +80,18 @@ it('switches between pictures and names', () => {
   expect(onNames).toHaveBeenCalledWith(true)
 })
 
-it('shows what is on in place of the tip, and takes one thing off', () => {
+it('shows what is on, and takes one thing off', () => {
   const onOff = vi.fn()
   const items = [
     { kind: 'look', name: 'pictureSearch', label: 'picture search', weight: 1 },
     { kind: 'knobs', label: 'knobs' },
   ] as const
   strip(false, vi.fn(), { items, onGo: () => {}, onOff })
-  expect(screen.queryByText(/to fade it in/)).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'take knobs off' }))
   expect(onOff).toHaveBeenCalledWith(items[1])
 })
 
-it('keeps the tip while the look alone is on', () => {
+it('leaves the row out while the look alone is on', () => {
   strip(false, vi.fn(), {
     items: [
       {
@@ -92,7 +104,7 @@ it('keeps the tip while the look alone is on', () => {
     onGo: () => {},
     onOff: () => {},
   })
-  expect(screen.getByText(/to fade it in/)).toBeTruthy()
+  expect(screen.queryByRole('list', { name: 'On the picture' })).toBeNull()
 })
 
 it('shows one thing that is not the look, such as moved knobs', () => {

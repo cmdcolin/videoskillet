@@ -14,6 +14,7 @@ const show = (ghosts: Partial<Ghosts>) => {
   render(
     <PanelSwitches
       open={null}
+      inColumn={false}
       ghosts={{
         on: false,
         loading: false,
@@ -31,7 +32,7 @@ it('switches the person key from the picture', () => {
   const onToggle = show({})
   fireEvent.click(ghostsButton())
   expect(onToggle).toHaveBeenCalledOnce()
-  expect(ghostsButton().textContent).toBe('ghosts')
+  expect(ghostsButton().textContent).toBe('copies')
   expect(ghostsButton().getAttribute('aria-pressed')).toBe('false')
 })
 

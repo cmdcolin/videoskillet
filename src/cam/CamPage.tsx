@@ -48,6 +48,7 @@ import { useCamEngine } from './useCamEngine'
 import { useCamera } from './useCamera'
 import { useGestures } from './useGestures'
 import { useKeyTap } from './useKeyTap'
+import { useRoomyColumn } from './useRoomyColumn'
 import { useScene } from './useScene'
 import { useSecond } from './useSecond'
 import { useShutter } from './useShutter'
@@ -130,6 +131,7 @@ export function CamPage(props: { link: CamLink | null }) {
     eng.grabAgain,
   )
   const [failure, setFailure] = useState<Failure | null>(null)
+  const roomy = useRoomyColumn()
   const srcA = useSourceA(
     {
       showVideo: (video, mirror) => {
@@ -405,7 +407,6 @@ export function CamPage(props: { link: CamLink | null }) {
 
   const cameraUp = srcA.on === 'camera' && cam.state === 'on'
   const on = srcA.on !== 'camera' || cam.state === 'on'
-  const tweaked = Object.keys(scene.tweaks).length > 0
   const onNow = onList(scene, second)
   const ownedMixer = mixerOwned(scene)
   const busy = second.left > 0 || second.opening || shutter.recording
@@ -420,6 +421,14 @@ export function CamPage(props: { link: CamLink | null }) {
       (!cameraUp && scene.keyer === null),
     onToggle: () => switchKeyer(scene.keyer?.by === 'person' ? null : 'person'),
   }
+  const panelSwitches = (
+    <PanelSwitches
+      open={panel}
+      inColumn={roomy}
+      ghosts={ghosts}
+      onToggle={toggle}
+    />
+  )
   const mixOpen = panel === 'mix' && eng.engine !== null
   const sheetShutter = {
     mode: shutter.mode,
@@ -497,7 +506,7 @@ export function CamPage(props: { link: CamLink | null }) {
               second.pattern,
             )}
           />
-          <PanelSwitches open={panel} ghosts={ghosts} onToggle={toggle} />
+          {roomy ? null : panelSwitches}
           <ClipInput attach={picks.attachB} onFile={picks.clipOnB} />
           <ClipInput attach={picks.attachA} onFile={picks.clipOnA} />
           {cameraUp && !showHelp ? (
@@ -545,7 +554,7 @@ export function CamPage(props: { link: CamLink | null }) {
           <p className={styles.error}>{failureMessage(failure)}</p>
         )}
 
-        <div className={cx(styles.tray, names && styles.trayNames)}>
+        <div className={styles.tray}>
           {mixOpen ? (
             <Mixer
               canFlip={cam.canFlip}
@@ -579,7 +588,6 @@ export function CamPage(props: { link: CamLink | null }) {
               normal={onNow.length === 0}
               look={look}
               layers={scene.layers}
-              tweaked={tweaked}
               names={names}
               onNames={setNames}
               onShelf={name => {
@@ -601,6 +609,8 @@ export function CamPage(props: { link: CamLink | null }) {
             </LookStrip>
           )}
         </div>
+
+        {roomy ? panelSwitches : null}
 
         <Shutter
           shot={shutter.shot}

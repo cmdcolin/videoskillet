@@ -1,5 +1,4 @@
 import styles from './cam.module.css'
-import { CloseIcon } from './icons'
 import { MIX_MODES } from './looks'
 import { Pick } from './Pick'
 import { aOptions, bOptions } from './sources'
@@ -30,6 +29,16 @@ export function Mixer(props: {
   const { mix } = props
   return (
     <div className={styles.mixer} role="group" aria-label="Mixer">
+      <div className={styles.mixHead}>
+        sources
+        <button
+          className={styles.button}
+          aria-label="back to the presets"
+          onClick={() => props.onClose()}
+        >
+          done
+        </button>
+      </div>
       <div className={styles.mixRow}>
         <Pick
           label="A"
@@ -54,13 +63,6 @@ export function Mixer(props: {
           }))}
           onChange={props.onPutB}
         />
-        <button
-          className={styles.sheetClose}
-          aria-label="back to the presets"
-          onClick={() => props.onClose()}
-        >
-          <CloseIcon />
-        </button>
       </div>
       {props.hasB ? (
         <div className={styles.mixRow}>
