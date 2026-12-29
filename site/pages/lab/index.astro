@@ -14,30 +14,10 @@ const DESCRIPTION =
   'Working TVs to wreck by hand: steer a feedback loop, key a dancer over a nebula, pull a tape until a face slips apart, or play a beat that breaks the picture.'
 
 // The bar's app button opens an empty board, so the lab leaves that job to the
-// link over the TV, which carries the experiment along. On a phone the button's
-// room goes to the site's links, which the shared bar hides there: this page has
-// no footer to hold them.
+// link over the TV, which carries the experiment along.
 const bar = `
 .barIn { max-width: none; }
-.siteBar .btn.primary { display: none; }
-@media (max-width: 44rem) {
-  .siteBar .barBrand { margin-right: 0; }
-  .siteBar .barBrand span {
-    display: block;
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .siteBar .barNav {
-    display: flex;
-    gap: 0.65rem;
-    padding: 0.5rem 0.2rem;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-}`
+.siteBar .btn.primary { display: none; }`
 
 // The skip link moves focus by script, because a #experiment hash would replace
 // the story the lab keeps in the hash.
