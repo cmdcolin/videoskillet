@@ -132,6 +132,7 @@ import { useCurrentSession } from './ui/useCurrentSession'
 import { useDrift } from './ui/useDrift'
 import { subscribeNever, useEngine } from './ui/useEngine'
 import { useFavorites } from './ui/useFavorites'
+import { useIdleCursor } from './ui/useIdleCursor'
 import { useMediaQuery } from './ui/useMediaQuery'
 import { useMidi } from './ui/useMidi'
 import { useMix } from './ui/useMix'
@@ -1159,6 +1160,7 @@ export function App() {
   // Off while the fatal screen is up: a device that cannot run the thing should
   // not have its screen held open by it.
   useWakeLock(engine !== null)
+  useIdleCursor(fullscreen || popout !== null)
   // A clip sent in from the phone's share sheet, which arrives as a file the
   // worker took delivery of rather than as anything in the address.
   useSharedMedia(engine !== null, eng.a.onFile, eng.setError)

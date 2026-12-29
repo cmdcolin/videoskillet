@@ -102,3 +102,8 @@
     --ctl-h-sm: 32px;
   }
 }
+
+/* useIdleCursor: the pointer at rest over the output window's picture. */
+:root[data-idle-cursor] canvas {
+  cursor: none !important;
+}
