@@ -646,8 +646,23 @@ const badParams = new Set<string>()
 function reportNonFinite(name: string, v: number): void {
   if (!Number.isFinite(v) && !badParams.has(name)) {
     badParams.add(name)
-    console.error(`packParams: ${name} is ${String(v)} — uniform will be NaN`)
+    console.error(`packParams: ${name} is ${String(v)} — uniform written as 0`)
   }
+}
+
+// A non-finite value is written as 0, so no servo in the shaders that carries
+// its state from frame to frame can latch a NaN.
+function writeField(
+  dv: DataView,
+  name: string,
+  offset: number,
+  u32: boolean,
+  v: number,
+): void {
+  reportNonFinite(name, v)
+  const safe = Number.isFinite(v) ? v : 0
+  if (u32) dv.setUint32(offset, safe >>> 0, true)
+  else dv.setFloat32(offset, safe, true)
 }
 
 export function packParams(
@@ -657,18 +672,15 @@ export function packParams(
   const dv = new DataView(out)
   PARAM_DEFS.forEach(([name, type], i) => {
     const v = values[name]
-    // A field its supplier forgot arrives here as `undefined` and lands in the
-    // uniform as NaN, and a NaN in the composite spreads over the whole raster
-    // within a pass or two — so the symptom is a black frame with no error
-    // anywhere, and nothing upstream catches it: the field is required by
+    // A field its supplier forgot arrives here as `undefined`, and a NaN in
+    // the composite spreads over the whole raster within a pass or two — a
+    // black frame with no error anywhere. The field is required by
     // `UniformEnv`'s type, but a second consumer of that type (the headless
-    // graph in `scripts/gpuprof`) is not typechecked against it in practice.
-    // That cost four presets a silent black frame in a survey. Reported rather
-    // than thrown, because the render loop is the wrong place to die and the
-    // picture says the rest.
-    reportNonFinite(name, v)
-    if (type === 'u32') dv.setUint32(i * 4, v >>> 0, true)
-    else dv.setFloat32(i * 4, v, true)
+    // graph in `scripts/gpuprof`) is not typechecked against it in practice,
+    // and that cost four presets a silent black frame in a survey. Reported
+    // and written as 0 rather than thrown, because the render loop is the
+    // wrong place to die.
+    writeField(dv, name, i * 4, type === 'u32', v)
   })
 }
 
@@ -698,9 +710,7 @@ export function patchParams(
   for (const [name, v] of Object.entries<number | undefined>(over)) {
     const slot = PARAM_SLOT.get(name)
     if (slot !== undefined && v !== undefined) {
-      reportNonFinite(name, v)
-      if (slot.u32) dv.setUint32(slot.offset, v >>> 0, true)
-      else dv.setFloat32(slot.offset, v, true)
+      writeField(dv, name, slot.offset, slot.u32, v)
     }
   }
 }
@@ -947,6 +957,12 @@ fn carrierRot(n: u32, frame: u32, delta: f32) -> vec2f {
 // at one hue and a corrector integrating a step nothing on the wire took.
 fn wrapPi(a: f32) -> f32 {
   return a - 2.0 * PI * round(a / (2.0 * PI));
+}
+
+// A servo state carried across frames, reset where it went non-finite. The
+// exponent bits are tested because a compiler may fold away a NaN comparison.
+fn finiteOr(v: f32, fallback: f32) -> f32 {
+  return select(v, fallback, (bitcast<u32>(v) & 0x7f800000u) == 0x7f800000u);
 }
 
 // A line's burst phase measured about the expected 180 degrees, from the

@@ -459,9 +459,9 @@ fn main(@builtin(local_invocation_id) lid: vec3u) {
     }
     timing[row] = pll;
   }
-  timing[V_PHASE] = vroll;
+  timing[V_PHASE] = finiteOr(vroll, 0.0);
   let spl = f32(SPL);
-  timing[PLL_STATE] = pll - spl * floor(pll / spl + 0.5);
+  timing[PLL_STATE] = finiteOr(pll - spl * floor(pll / spl + 0.5), 0.0);
   timing[LOCK_AGE] = lockAge;
   timing[AFC_VEL] = select(0.0, afcVel, acCoupled);
 }

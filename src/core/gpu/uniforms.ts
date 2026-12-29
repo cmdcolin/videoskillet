@@ -43,6 +43,16 @@ const LINE_DELAY_SYSTEM = 7
 export const busScrambleSystem = (mode: number) =>
   mode + (mode >= LINE_DELAY_SYSTEM ? 1 : 0)
 
+// The slowest field oscillator a kick can pull the set down to. A slower one
+// makes sync.wgsl's earlyTrigger walk a period of many frames, and at zero the
+// period has no end. At 11 Hz the picture still rolls: a period that is a whole
+// number of frames, as at 10 or 12 Hz, would hold it still.
+const V_OSC_FLOOR_HZ = 11
+
+// A set already resting below the floor keeps its own rate.
+export const vOscHz = (rest: number, pull: number): number =>
+  Math.max(Math.min(rest, V_OSC_FLOOR_HZ), rest - pull)
+
 // Bent-crystal demod LO: how fast a detuned 3.58 MHz oscillator's phase error
 // grows, per composite sample.
 export const loRadPerSample = (detuneKHz: number): number =>
@@ -210,7 +220,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     // beat between the free-running v-osc and the incoming field rate: a
     // slower oscillator retraces late, so the raster start creeps down the
     // source and the picture climbs
-    vRollRate: LINES * (60 / (c.vFreqHz - c.audioRoll * env.audioHit) - 1),
+    vRollRate: LINES * (60 / vOscHz(c.vFreqHz, c.audioRoll * env.audioHit) - 1),
     syncBend: (c.syncBendUs + env.flagUs) * 1e-6 * SAMPLE_RATE,
     bendAmt: c.bendUs * 1e-6 * SAMPLE_RATE,
     bendShape: c.bendShape,
