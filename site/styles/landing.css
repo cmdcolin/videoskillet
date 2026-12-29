@@ -86,7 +86,8 @@
      against the bezel on a phone. */
   padding: 2.25rem 1.25rem 2.75rem;
 }
-/* The three tools: a button each, in a colour of its own. */
+/* The three tools: a button each. The first has the green of the bar's button,
+   and the blue and violet have the same lightness and chroma as that green. */
 .tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -97,43 +98,43 @@
 }
 @media (min-width: 34rem) {
   .tools {
-    grid-template-columns: minmax(0, 22rem);
+    grid-template-columns: minmax(0, 16rem);
     justify-content: center;
   }
 }
 @media (min-width: 44rem) {
   .tools {
-    grid-template-columns: repeat(3, minmax(0, 16.5rem));
+    grid-template-columns: repeat(3, minmax(0, 10.5rem));
   }
 }
 .tool .btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 0.95rem 1rem;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
   border-color: transparent;
   background: var(--tool);
-  color: #fff;
-  font-size: 1.1rem;
+  color: var(--accent-ink);
+  font-size: var(--read);
 }
 .tool .btn:hover,
 .tool .btn:focus-visible {
   filter: brightness(1.1);
 }
 .tool.app {
-  --tool: #2b7888;
+  --tool: var(--accent);
 }
 .tool.lab {
-  --tool: #6b4fc0;
+  --tool: #86c1fd;
 }
 .tool.cam {
-  --tool: #b0447f;
+  --tool: #d0a8ee;
 }
 .toolIcon {
   flex: none;
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 1.15rem;
+  height: 1.15rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
