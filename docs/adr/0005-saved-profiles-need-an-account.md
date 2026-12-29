@@ -33,6 +33,11 @@ changes. Splitting them was a legibility fix, and it leaves this decision as it
 is. The library is now a row of the board menu, and the refusal turns the board
 button amber.)
 
+Since 2026-12-29 the browser also keeps a copy of the last list it fetched, and
+uses it only when a fetch fails or stalls, so the number keys still recall
+presets at a venue with no network. Nothing is written from the copy, so it
+needs none of the merging declined below. Signing out clears it.
+
 The alternative — local-first with the cloud as a mirror — was considered and
 declined. It is friendlier in the moment and it is what ytshuffle2 does, but it
 buys that friendliness with a merge: the same name saved on two devices, a

@@ -27,6 +27,7 @@ import {
   watchAuth,
 } from '../../src/ui/cloud'
 import { cameraLink, isPhone } from '../../src/ui/phone'
+import { clearProfileCopy } from '../../src/ui/profileCopy'
 import {
   PROFILE_NAME_MAX,
   cleanProfileName,
@@ -702,3 +703,7 @@ if (wasSignedIn())
     showLanding()
   })
 // CROSS_REPO_SYNC_END(home-sign-in)
+
+// The copy of the presets the app keeps for a venue with no network goes with
+// the session.
+signOutBtn.addEventListener('click', clearProfileCopy)

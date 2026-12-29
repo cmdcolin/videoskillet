@@ -12,6 +12,11 @@ import {
   watchAuth,
 } from './cloud'
 import {
+  clearProfileCopy,
+  keepProfileCopy,
+  readProfileCopy,
+} from './profileCopy'
+import {
   QUERY_MAX,
   removeProfile,
   suggestProfileName,
@@ -68,12 +73,19 @@ export type ProfileFlash =
 // the caller opens the why-sign-in card. On `too-long` the hook sets `error`.
 export type SaveOutcome = 'saving' | 'needs-auth' | 'too-long'
 
+// How long a library may take to arrive before the copy stands in for it. Venue
+// Wi-Fi often stalls a request instead of refusing it.
+export const LOAD_PATIENCE_MS = 6000
+
 const errorCode = (e: unknown): unknown =>
   typeof e === 'object' && e !== null && 'code' in e ? e.code : undefined
 
 // What went wrong, kept as the error itself; the words are made where it shows.
 export type LibraryError =
-  | { during: 'save' | 'load' | 'connect' | 'sign-in'; cause: unknown }
+  | {
+      during: 'save' | 'load' | 'load-copy' | 'connect' | 'sign-in'
+      cause: unknown
+    }
   | { during: 'too-long'; length: number }
 
 const saveError = (e: unknown): string => {
@@ -99,6 +111,8 @@ export function libraryErrorText(error: LibraryError) {
       return saveError(error.cause)
     case 'load':
       return 'could not load your saved profiles'
+    case 'load-copy':
+      return 'could not reach your saved presets, so the number keys use the copy from your last visit'
     case 'connect':
       return 'could not reach the sign-in service'
     case 'sign-in':
@@ -163,6 +177,9 @@ export function useSavedProfiles(
   // after a different account signs in, checks it and leaves the state alone.
   const uid = useRef<string | null>(null)
 
+  // Bumped by every load, so an older one that ends late changes nothing.
+  const load = useRef(0)
+
   // Bumped by every save and recall. A save that lands names the profile you
   // are in only if nothing was saved or recalled after it was pressed.
   const named = useRef(0)
@@ -207,6 +224,7 @@ export function useSavedProfiles(
       .then(next => {
         if (uid.current !== owner) return
         setProfiles(next)
+        keepProfileCopy(owner, next)
         setError(null)
         if (landed !== undefined) {
           const name = landed()
@@ -235,11 +253,25 @@ export function useSavedProfiles(
     if (user !== null) commit(user.uid, edit, landed, still)
   }
 
+  // Puts the copy up for a library that did not arrive. The error offers the
+  // retry either way.
+  const standIn = (
+    owner: string | null,
+    during: 'load' | 'connect',
+    cause: unknown,
+  ) => {
+    const copy = readProfileCopy(owner)
+    if (copy !== null) setProfiles(copy)
+    setStatus('error')
+    setError({ during: copy === null ? during : 'load-copy', cause })
+  }
+
   // Signing in, signing out and the restore-on-load all arrive here from the
   // subscription, so there is one path that fetches the list rather than one per
   // way in. Declared before the effect that installs it.
   const applyUser = (next: CloudUser | null) => {
     uid.current = next?.uid ?? null
+    const mine = ++load.current
     setUser(next)
     if (next === null) {
       // Signing out clears the rows as well as the session: leaving them up would
@@ -247,22 +279,32 @@ export function useSavedProfiles(
       setProfiles([])
       setLastName(null)
       setStatus('signed-out')
+      clearProfileCopy()
       return
     }
+    // A copy already up may be another account's.
+    if (readProfileCopy(next.uid) === null) setProfiles([])
     setStatus('loading')
+    const slow = setTimeout(() => {
+      if (load.current === mine) {
+        standIn(next.uid, 'load', new Error('the library is slow to arrive'))
+      }
+    }, LOAD_PATIENCE_MS)
     fetchHome(next.uid)
       .then(home => {
-        if (uid.current !== next.uid) return
+        clearTimeout(slow)
+        if (load.current !== mine) return
         setProfiles(home.profiles)
+        keepProfileCopy(next.uid, home.profiles)
         setStatus('ready')
         setError(null)
         landPending(next.uid)
       })
       .catch((e: unknown) => {
         console.error('loading saved profiles failed', e)
-        if (uid.current !== next.uid) return
-        setStatus('error')
-        setError({ during: 'load', cause: e })
+        clearTimeout(slow)
+        if (load.current !== mine) return
+        standIn(next.uid, 'load', e)
       })
   }
 
@@ -287,6 +329,9 @@ export function useSavedProfiles(
   }
 
   const onAuth = useEffectEvent((next: CloudUser | null) => applyUser(next))
+  const onNoAuth = useEffectEvent((cause: unknown) =>
+    standIn(null, 'connect', cause),
+  )
 
   // One subscription, and only for a browser that has signed in before — which is
   // what makes the SDK free for everyone else. Firebase resolves the unsubscribe
@@ -296,7 +341,15 @@ export function useSavedProfiles(
     if (!wantAuth) return undefined
     let cancelled = false
     let stop: (() => void) | undefined
+    // Only for a session being restored: a first sign-in waits on its popup.
+    const slow = wasSignedIn()
+      ? setTimeout(
+          () => onNoAuth(new Error('sign-in is slow to restore')),
+          LOAD_PATIENCE_MS,
+        )
+      : undefined
     watchAuth(next => {
+      clearTimeout(slow)
       if (!cancelled) onAuth(next)
     })
       .then(unsub => {
@@ -305,15 +358,16 @@ export function useSavedProfiles(
       })
       .catch((e: unknown) => {
         console.error('auth subscribe failed', e)
+        clearTimeout(slow)
         if (!cancelled) {
           // A later sign-in press subscribes again.
           setWantAuth(false)
-          setStatus('error')
-          setError({ during: 'connect', cause: e })
+          onNoAuth(e)
         }
       })
     return () => {
       cancelled = true
+      clearTimeout(slow)
       stop?.()
     }
   }, [wantAuth])
