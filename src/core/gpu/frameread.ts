@@ -186,6 +186,8 @@ export class FrameRead {
         },
       ],
     })
+    const fit = fitInside(presented, this)
+    rp.setViewport(fit.x, fit.y, fit.width, fit.height, 0, 1)
     rp.setPipeline(this.rescale)
     rp.setBindGroup(
       0,
@@ -206,5 +208,23 @@ export class FrameRead {
     this.closed = true
     for (const b of this.staging) b.destroy()
     this.target?.destroy()
+  }
+}
+
+// The picture scaled whole into the take, centred, with black beside or above
+// it, so a resize mid-take changes the size of the picture and not its shape.
+export function fitInside(
+  src: { width: number; height: number },
+  dst: { width: number; height: number },
+) {
+  const scale = Math.min(dst.width / src.width, dst.height / src.height)
+  const width = Math.min(dst.width, src.width * scale)
+  const height = Math.min(dst.height, src.height * scale)
+  return {
+    // Rounding can put either a hair below zero, which a viewport refuses.
+    x: Math.max(0, (dst.width - width) / 2),
+    y: Math.max(0, (dst.height - height) / 2),
+    width,
+    height,
   }
 }

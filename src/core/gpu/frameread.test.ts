@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { FrameRead } from './frameread'
+import { FrameRead, fitInside } from './frameread'
 
 // A staging buffer that maps the way WebGPU does: a buffer still mapped
 // refuses a second map.
@@ -161,5 +161,42 @@ describe('FrameRead', () => {
     if (buf !== null) read.flush(buf, 0)
     await new Promise(r => setTimeout(r, 0))
     expect(failures).toEqual([])
+  })
+})
+
+describe('fitInside', () => {
+  it('pillarboxes a narrower picture and keeps its shape', () => {
+    expect(
+      fitInside({ width: 800, height: 800 }, { width: 1600, height: 900 }),
+    ).toEqual({
+      x: 350,
+      y: 0,
+      width: 900,
+      height: 900,
+    })
+  })
+
+  it('letterboxes a wider picture', () => {
+    expect(
+      fitInside({ width: 2000, height: 500 }, { width: 1000, height: 500 }),
+    ).toEqual({
+      x: 0,
+      y: 125,
+      width: 1000,
+      height: 250,
+    })
+  })
+
+  it('stays inside the take at every size', () => {
+    for (let w = 301; w < 2600; w += 37) {
+      for (let h = 203; h < 1700; h += 41) {
+        const dst = { width: 1278, height: 718 }
+        const f = fitInside({ width: w, height: h }, dst)
+        expect(f.x).toBeGreaterThanOrEqual(0)
+        expect(f.y).toBeGreaterThanOrEqual(0)
+        expect(f.x + f.width).toBeLessThanOrEqual(dst.width)
+        expect(f.y + f.height).toBeLessThanOrEqual(dst.height)
+      }
+    }
   })
 })

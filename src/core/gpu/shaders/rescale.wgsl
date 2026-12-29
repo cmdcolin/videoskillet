@@ -1,6 +1,7 @@
 // The presented frame scaled to a take's size, for a window resized mid-take.
 // An encoder is configured once with a frame size, so the recorder keeps the
-// size the take started at and this fits the new picture into it.
+// size the take started at and this fits the new picture into it. The caller's
+// viewport keeps the picture's shape (frameread.ts › fitInside).
 
 @group(0) @binding(0) var rescaleSrc: texture_2d<f32>;
 @group(0) @binding(1) var rescaleSamp: sampler;
