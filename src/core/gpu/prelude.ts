@@ -1129,6 +1129,9 @@ const SIGMA_CLOCK_CELLS = ${SIGMA_CLOCK_CELLS}u;
 const SIGMA_DATA_IRE = ${SIGMA_DATA_IRE}.0;
 const SIGMA_DATA_SWING_IRE = ${SIGMA_DATA_SWING_IRE}.0;
 const SIGMA_SWING_PER_FIELD = 0.2503;
+// Frames after which the swing has made a whole number of cycles (2503), so
+// the wrap keeps it continuous.
+const SIGMA_SWING_WRAP = 10000u;
 const SIGMA_PORCH_BIAS_IRE = ${SIGMA_PORCH_BIAS_IRE}.0;
 const SIGMA_KEY_STRETCH = 12u;
 const CIPHER_DATA_IRE = ${CIPHER_DATA_IRE}.0;
@@ -1214,7 +1217,7 @@ fn scrambleAt(v: f32, row: u32, s: u32, depth: f32, mode: f32, frame: u32) -> f3
       let dataStart = select(0u, ACTIVE_START + ACTIVE_W, cipher);
       let dataLen = select(u32(f32(SIGMA_DATA_CELLS) * HBI_DATA_CELL), SPL - dataStart + SYNC_LEN, cipher);
       let into = (s + SPL - dataStart) % SPL;
-      let swing = 2.0 * PI * SIGMA_SWING_PER_FIELD * (f32(frame % 4000u) + f32(row) / f32(NLINES));
+      let swing = 2.0 * PI * SIGMA_SWING_PER_FIELD * (f32(frame % SIGMA_SWING_WRAP) + f32(row) / f32(NLINES));
       let dataHigh = select(SIGMA_DATA_IRE + SIGMA_DATA_SWING_IRE * sin(swing), CIPHER_DATA_IRE, cipher);
       if (into < dataLen) {
         let cell = u32(f32(into) / HBI_DATA_CELL);
