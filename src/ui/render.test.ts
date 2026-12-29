@@ -26,6 +26,7 @@ function fakeEngine() {
     startTake: vi.fn(),
     endTake: vi.fn(),
     pullVideo: vi.fn(() => Promise.resolve()),
+    wallRateDecks: vi.fn((): ('a' | 'b')[] => []),
     stepTake: vi.fn(() => true),
   }
 }
@@ -45,6 +46,19 @@ describe('renderTake', () => {
     expect(engine.stepTake).toHaveBeenCalledTimes(30)
     expect(recorder.frame).toHaveBeenCalledTimes(30)
     expect(recorder.finish).toHaveBeenCalled()
+  })
+
+  it('names a deck it cannot step once, not on every frame', async () => {
+    const engine = fakeEngine()
+    engine.wallRateDecks.mockReturnValue(['b'])
+    const onWallRate = vi.fn()
+    await renderTake(engine, canvas, {
+      frames: 30,
+      fps: 60,
+      seed: 1,
+      onWallRate,
+    })
+    expect(onWallRate.mock.calls).toEqual([[['b']]])
   })
 
   it('abandons the take when its engine is destroyed partway', async () => {

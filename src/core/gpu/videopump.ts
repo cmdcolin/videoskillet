@@ -284,6 +284,9 @@ export class VideoPump {
   // the frame it has reached. See `setTakeFps`.
   private takeFps: number | null = null
   private takeFrame = 0
+  // Decks under this take whose clip no decoder could be opened on, so their
+  // pictures come off the element at wall rate.
+  private unpulled = new Set<'a' | 'b'>()
   private opener: PullOpener | null = null
   // Each deck's tape speed as a multiple of play (`shuttleX` for A,
   // `bShuttleX` for B), applied over each clip's own speed. See `tapeRate`.
@@ -355,11 +358,16 @@ export class VideoPump {
   setTakeFps(fps: number | null): void {
     this.takeFps = fps
     this.takeFrame = 0
+    this.unpulled.clear()
     for (const slot of [this.a, this.b]) {
       this.closePull(slot)
       this.startTape(slot, 0)
       if (fps !== null) this.openPull(slot)
     }
+  }
+
+  wallRateDecks(): ('a' | 'b')[] {
+    return [...this.unpulled]
   }
 
   // Stage each pulling slot's picture for take frame `frame`. Awaited by the
@@ -454,6 +462,8 @@ export class VideoPump {
     if (slot.pullPending !== null) await slot.pullPending
     const pull = slot.pull
     const fps = this.takeFps
+    if (pull === null && fps !== null && slot.el !== null && slot.el.src !== '')
+      this.unpulled.add(slot === this.a ? 'a' : 'b')
     if (pull === null || fps === null) return
     // The slot's own speed is `defaultPlaybackRate`, a setting rather than a
     // position, so reading it off the element keeps a slowed clip slowed

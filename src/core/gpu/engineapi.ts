@@ -332,6 +332,10 @@ export interface EngineApi {
   // A no-op outside a take, and for any deck whose source cannot be pulled
   // from, so a render can await it without knowing what is on the decks.
   pullVideo: (frame: number) => Promise<void>
+  // The decks that `pullVideo` could not step this take, whose clips therefore
+  // play at wall rate in the file: HEVC a decoder will not take, a clip over the
+  // pull's size cap, a turned phone clip, an edit list that is not a shift.
+  wallRateDecks: () => ('a' | 'b')[]
   // What that clock reads now, in ms. For harnesses: every other effect of the
   // switch is a pixel.
   clockMs: () => number

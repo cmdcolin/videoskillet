@@ -75,8 +75,9 @@ export interface DemuxedTrack {
   description: Uint8Array | null
   codedWidth: number
   codedHeight: number
-  // The picture's shape on screen when its pixels are not square, which only a
-  // WebM reports here: VP8 and VP9 carry no aspect in the stream.
+  // The picture's shape on screen when its pixels are not square: a WebM's
+  // display size, or an MP4's `pasp`. VP8 and VP9 carry no aspect in the
+  // stream.
   displayWidth?: number
   displayHeight?: number
   // Ticks per second on this track's own clock. Sample times divide by it.
@@ -101,6 +102,8 @@ export interface DemuxedTrack {
   // rate other than 1, or a leading gap. The caller's cue to decline and fall
   // back to the element, rather than render a clip offset by whatever it said.
   unsupportedEdit: boolean
+  // Rotated or mirrored by the track header's matrix.
+  turned: boolean
 }
 
 interface Box {
@@ -195,10 +198,32 @@ function codecString(
   if (entryType === 'av01') {
     return description === null ? null : av1Codec(description)
   }
-  // hvc1/hev1 and the rest: the string needs the whole general_profile_space /
-  // compatibility-flags dance, and nothing this app produces or loads is HEVC.
-  // Null rather than a guess, so the caller falls back to the element.
+  if (entryType === 'hvc1' || entryType === 'hev1') {
+    return description === null ? null : hevcCodec(entryType, description)
+  }
   return null
+}
+
+// The HEVC string from the hvcC header: profile space and profile, the
+// compatibility flags bit-reversed, tier and level, then the constraint bytes
+// up to the last one that is set. An iPhone records this by default.
+function hevcCodec(entryType: string, d: Uint8Array): string | null {
+  if (d.length < 13) return null
+  const space = ['', 'A', 'B', 'C'][d[1]! >> 6]!
+  const tier = (d[1]! >> 5) & 1 ? 'H' : 'L'
+  const profile = d[1]! & 0x1f
+  const compat = (d[2]! << 24) | (d[3]! << 16) | (d[4]! << 8) | d[5]!
+  let reversed = 0
+  for (let i = 0; i < 32; i++) reversed = (reversed << 1) | ((compat >>> i) & 1)
+  const constraints = [...d.subarray(6, 12)]
+  while (constraints.length > 0 && constraints.at(-1) === 0) constraints.pop()
+  return [
+    entryType,
+    `${space}${profile}`,
+    (reversed >>> 0).toString(16),
+    `${tier}${d[12]!}`,
+    ...constraints.map(b => b.toString(16)),
+  ].join('.')
 }
 
 // The visual sample entry, whose first 78 payload bytes are fixed and whose
@@ -211,6 +236,8 @@ function readStsd(
   width: number
   height: number
   description: Uint8Array | null
+  // Pixel aspect from `pasp`, as horizontal over vertical spacing.
+  pixelAspect: number
 } | null {
   // Version, flags, entry count — then the first entry, which is the only one
   // this reads. A track with two sample descriptions changes codec part way
@@ -222,6 +249,7 @@ function readStsd(
   const width = view.getUint16(entry.start + 24)
   const height = view.getUint16(entry.start + 26)
   let description: Uint8Array | null = null
+  let pixelAspect = 1
   for (const child of boxes(view, entry.start + 78, entry.end)) {
     if (
       child.type === 'avcC' ||
@@ -229,15 +257,32 @@ function readStsd(
       child.type === 'av1C' ||
       child.type === 'hvcC'
     ) {
-      description = new Uint8Array(
+      description ??= new Uint8Array(
         view.buffer,
         view.byteOffset + child.start,
         child.end - child.start,
       ).slice()
-      break
+    } else if (child.type === 'pasp' && child.end - child.start >= 8) {
+      const h = view.getUint32(child.start)
+      const v = view.getUint32(child.start + 4)
+      if (h > 0 && v > 0) pixelAspect = h / v
     }
   }
-  return { type: entry.type, width, height, description }
+  return { type: entry.type, width, height, description, pixelAspect }
+}
+
+// Whether the track header's matrix turns or mirrors the picture, which a phone
+// writes for a portrait clip. The element applies it; a decoder fed here would
+// not, so a turned track is left to the element.
+function turned(view: DataView, tkhd: Box | null): boolean {
+  if (tkhd === null) return false
+  const at = tkhd.start + (view.getUint8(tkhd.start) === 1 ? 52 : 40)
+  if (at + 20 > tkhd.end) return false
+  const a = view.getInt32(at)
+  const b = view.getInt32(at + 4)
+  const c = view.getInt32(at + 12)
+  const d = view.getInt32(at + 16)
+  return a !== 0x10000 || b !== 0 || c !== 0 || d !== 0x10000
 }
 
 // How far the edit list shifts this track's media times, and whether it is a
@@ -524,10 +569,17 @@ export function demuxMp4(bytes: Uint8Array): DemuxedTrack | null {
       description: stsd.description,
       codedWidth: stsd.width,
       codedHeight: stsd.height,
+      ...(stsd.pixelAspect === 1
+        ? {}
+        : {
+            displayWidth: Math.round(stsd.width * stsd.pixelAspect),
+            displayHeight: stsd.height,
+          }),
       timescale,
       duration,
       samples,
       unsupportedEdit: edit.unsupported,
+      turned: turned(view, find(view, trak, 'tkhd')),
     }
   }
   return null

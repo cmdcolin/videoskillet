@@ -40,6 +40,9 @@ const YIELD_EVERY = 12
 export interface RenderSpec {
   frames: number
   fps: number
+  // Hears, once a deck, that its clip could not be stepped frame by frame and so
+  // plays at wall rate in the file.
+  onWallRate?: (decks: ('a' | 'b')[]) => void
   // What everything left in the take that rolls draws from — the tape's wow,
   // the stick-slip patches, the bay's random walk.
   seed: number
@@ -109,6 +112,7 @@ export async function renderTake(
     | 'startTake'
     | 'endTake'
     | 'pullVideo'
+    | 'wallRateDecks'
     | 'stepTake'
     | 'isDestroyed'
   >,
@@ -169,6 +173,7 @@ export async function renderTake(
     restore()
     throw e
   })
+  const warned = new Set<'a' | 'b'>()
   try {
     for (let i = 0; i < frames; i++) {
       // Awaited, and `scripts/rendercheck.mjs` checks that no frame is stepped
@@ -177,6 +182,11 @@ export async function renderTake(
       // Each deck's picture for frame `i`, decoded and staged before anything
       // draws. After `onFrame`, which may have changed the clip on a deck.
       await engine.pullVideo(i)
+      const unstepped = engine.wallRateDecks().filter(d => !warned.has(d))
+      if (unstepped.length > 0) {
+        for (const d of unstepped) warned.add(d)
+        spec.onWallRate?.(unstepped)
+      }
       // After the last await of the frame: a replacement lands between tasks,
       // and `stepTake` and `frame` below run in one.
       if (replaced()) throw new RenderEngineReplaced()

@@ -2256,6 +2256,10 @@ export class Engine implements EngineApi {
     return this.pump.pullFrames(frame)
   }
 
+  wallRateDecks(): ('a' | 'b')[] {
+    return this.pump.wallRateDecks()
+  }
+
   loopHealth(): { a: WrapHealth; b: WrapHealth } {
     return this.pump.health()
   }

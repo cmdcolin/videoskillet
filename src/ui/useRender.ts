@@ -54,6 +54,10 @@ export function useRender(
         frames: Math.round(seconds * FPS),
         fps: FPS,
         seed,
+        onWallRate: decks =>
+          onError(
+            `deck ${decks.map(d => d.toUpperCase()).join(' and ')} cannot be stepped frame by frame, so its clip plays at its own speed in this render`,
+          ),
         onProgress: (done, total) => setProgress(done / total),
         cancelled: () => cancelled.current,
       }).then(

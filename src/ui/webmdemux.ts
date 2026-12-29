@@ -384,5 +384,6 @@ export function demuxWebm(bytes: Uint8Array): DemuxedTrack | null {
     duration: duration > 0 ? duration : last + frame,
     samples,
     unsupportedEdit: false,
+    turned: false,
   }
 }

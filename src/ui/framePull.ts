@@ -102,13 +102,18 @@ const MAX_PULL_BYTES = 192 * 1024 * 1024
 
 // Open a clip for stepping. Null when the file is one this cannot pull from —
 // neither an MP4 nor a WebM, a codec with no config string, an edit list that is not a shift,
-// or a decoder that will not take the track. **Every one of those is a fallback
+// a track turned by its header, or a decoder that will not take the track. **Every one of those is a fallback
 // rather than a failure**: the caller keeps the wall-rate element it already
 // has, and the take is exactly as reproducible as it was before this existed.
 export async function openPull(bytes: Uint8Array): Promise<FramePull | null> {
   if (typeof VideoDecoder === 'undefined') return null
   const track = demuxMp4(bytes) ?? demuxWebm(bytes)
-  if (track === null || track.unsupportedEdit || track.samples.length === 0) {
+  if (
+    track === null ||
+    track.unsupportedEdit ||
+    track.turned ||
+    track.samples.length === 0
+  ) {
     return null
   }
   const config: VideoDecoderConfig = {

@@ -407,6 +407,100 @@ describe('demuxMp4, on what writeMp4 never writes', () => {
   })
 })
 
+describe('demuxMp4, on what a phone writes', () => {
+  const u32 = (v: number) => [
+    (v >>> 24) & 0xff,
+    (v >>> 16) & 0xff,
+    (v >>> 8) & 0xff,
+    v & 0xff,
+  ]
+  const fourcc = (s: string): number[] =>
+    Array.from({ length: s.length }, (_, i) => s.charCodeAt(i))
+  const box = (type: string, ...body: number[][]): number[] => {
+    const payload = body.flat()
+    return [...u32(payload.length + 8), ...fourcc(type), ...payload]
+  }
+  const full = (type: string, version: number, ...body: number[][]) =>
+    box(type, [version, 0, 0, 0], ...body)
+  const entry = (type: string, ...children: number[][]) => {
+    const fixed: number[] = Array.from({ length: 78 }, () => 0)
+    fixed[24] = 1440 >> 8
+    fixed[25] = 1440 & 0xff
+    fixed[26] = 1080 >> 8
+    fixed[27] = 1080 & 0xff
+    return box(type, fixed, ...children)
+  }
+  // A version-0 `tkhd` up to the matrix, then the matrix's nine 32-bit words.
+  const tkhd = (a: number, b: number, c: number, d: number) =>
+    full(
+      'tkhd',
+      0,
+      Array.from({ length: 36 }, () => 0),
+      u32(a),
+      u32(b),
+      u32(0),
+      u32(c),
+      u32(d),
+      u32(0),
+      u32(0),
+      u32(0),
+      u32(0x40000000),
+    )
+  const fileOf = (head: number[], sampleEntry: number[]) =>
+    Uint8Array.from(
+      box(
+        'moov',
+        box(
+          'trak',
+          head,
+          box(
+            'mdia',
+            full('mdhd', 0, u32(0), u32(0), u32(600), u32(600), [0, 0, 0, 0]),
+            full('hdlr', 0, u32(0), fourcc('vide'), u32(0), u32(0), u32(0)),
+            box(
+              'minf',
+              box(
+                'stbl',
+                full('stsd', 0, u32(1), sampleEntry),
+                full('stts', 0, u32(1), u32(1), u32(20)),
+                full('stsc', 0, u32(1), u32(1), u32(1), u32(1)),
+                full('stsz', 0, u32(10), u32(1)),
+                full('stco', 0, u32(1), u32(100)),
+              ),
+            ),
+          ),
+        ),
+      ),
+    )
+  const avc = (...extra: number[][]) =>
+    entry('avc1', box('avcC', [...avcc]), ...extra)
+  const IDENTITY = tkhd(0x10000, 0, 0, 0x10000)
+
+  it('leaves an upright track to the decoder', () => {
+    expect(demuxMp4(fileOf(IDENTITY, avc()))?.turned).toBe(false)
+  })
+
+  it('marks a portrait clip turned by its matrix', () => {
+    const portrait = tkhd(0, 0x10000, -0x10000 >>> 0, 0)
+    expect(demuxMp4(fileOf(portrait, avc()))?.turned).toBe(true)
+  })
+
+  it('reads the pixel aspect of an anamorphic picture', () => {
+    const hdv = avc(box('pasp', u32(4), u32(3)))
+    const t = demuxMp4(fileOf(IDENTITY, hdv))
+    expect(t?.displayWidth).toBe(1920)
+    expect(t?.displayHeight).toBe(1080)
+  })
+
+  it('names an HEVC track the way the decoder asks for it', () => {
+    // Main profile, compatibility flags 0x60000000, level 4.0 (120), and the
+    // progressive-source constraint byte 0x90.
+    const hvcc = [1, 0x01, 0x60, 0, 0, 0, 0x90, 0, 0, 0, 0, 0, 120, 0, 0]
+    const t = demuxMp4(fileOf(IDENTITY, entry('hvc1', box('hvcC', hvcc))))
+    expect(t?.codec).toBe('hvc1.1.6.L120.90')
+  })
+})
+
 describe('demuxMp4, on files it should decline', () => {
   // Each table's count is the file's word. A count past what its box can hold
   // reads whatever follows as entries, and a uniform stsz has no table at all,
