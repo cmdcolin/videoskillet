@@ -37,9 +37,10 @@ const strip = (
     </LookStrip>,
   )
 
-it('says how to fade a preset in', () => {
+it('says how to turn a preset on and how to fade it', () => {
   const { getByText } = strip(false)
-  expect(getByText(/to fade it in/)).toBeTruthy()
+  expect(getByText(/to turn a preset on/)).toBeTruthy()
+  expect(getByText(/to fade it/)).toBeTruthy()
 })
 
 it('shows a still for each look', () => {

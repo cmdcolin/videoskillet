@@ -902,7 +902,21 @@
   color: var(--fg3);
   font-size: 12px;
   line-height: 1.25;
-  text-wrap: balance;
+}
+/* One line for each of the two things a hand can do to a preset. */
+.stripTip > span {
+  display: block;
+}
+.byTouch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .byMouse {
+    display: none;
+  }
+  .byTouch {
+    display: inline;
+  }
 }
 .dragSideways {
   display: none;
@@ -1280,6 +1294,19 @@
   .tab {
     padding: 0 5px;
   }
+  .actions {
+    gap: 7px;
+  }
+  .actions .button {
+    padding: 0 8px;
+  }
+  .viewSwitch button {
+    width: 32px;
+  }
+  .stripTip {
+    font-size: 11px;
+    letter-spacing: -0.01em;
+  }
 }
 
 /* A short phone gives its height to the picture, and its zoom stops move over to
@@ -1439,7 +1466,7 @@
 @media (min-aspect-ratio: 5/4) and (min-height: 561px) {
   .page {
     --cam-edge: 16px;
-    --cam-column: clamp(360px, 28vw, 400px);
+    --cam-column: clamp(380px, 28vw, 400px);
     grid-template-columns: 1fr var(--cam-column);
   }
   .controls {

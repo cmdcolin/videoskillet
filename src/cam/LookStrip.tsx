@@ -98,9 +98,14 @@ export function LookStrip(props: {
               randomize
             </button>
             <p className={styles.stripTip}>
-              drag a preset <span className={styles.dragUp}>up</span>
-              <span className={styles.dragSideways}>sideways</span> to fade it
-              in
+              <span>
+                <span className={styles.byMouse}>click</span>
+                <span className={styles.byTouch}>tap</span> to turn a preset on
+              </span>{' '}
+              <span>
+                drag <span className={styles.dragUp}>up or down</span>
+                <span className={styles.dragSideways}>sideways</span> to fade it
+              </span>
             </p>
             <div
               className={styles.viewSwitch}
