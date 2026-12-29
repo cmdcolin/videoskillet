@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
+import { useSyncExternalStore } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { DEFAULT_CONTROLS } from '../core/controls'
@@ -19,6 +20,11 @@ function fakeEngine() {
   let now = 0
   const listeners = new Listeners()
   const glide = new Glide(new Set())
+  const flights = new Listeners()
+  const endGlide = () => {
+    glide.stop()
+    flights.emit()
+  }
   const settle = () => {
     settled = { ...live }
     listeners.emit()
@@ -27,20 +33,26 @@ function fakeEngine() {
     settledStore: { subscribe: listeners.subscribe, get: () => settled },
     getControls: () => ({ ...live }),
     writeControls: (next: Controls) => {
-      glide.stop()
+      endGlide()
       live = { ...next }
       settle()
     },
     setControl: (key: ControlKey, value: number) => {
-      glide.stop()
+      endGlide()
       live = { ...live, [key]: value }
       settle()
     },
-    startGlide: (plan: GlidePlan) => glide.start(live, plan, now),
+    startGlide: (plan: GlidePlan) => {
+      glide.start(live, plan, now)
+      flights.emit()
+    },
+    subscribeGlide: flights.subscribe,
     getGlideTarget: () => glide.target,
     tick: (ms: number) => {
       now += ms
-      if (glide.apply(live, now).done) settle()
+      const { done } = glide.apply(live, now)
+      flights.emit()
+      if (done) settle()
     },
   }
 }
@@ -57,9 +69,17 @@ const mod = {
 
 const mount = (morphSeconds: number) => {
   const eng = fakeEngine()
-  const { result } = renderHook(() =>
-    useMix({ ...eng, morphSeconds, sourceBOn: false, rand: Math.random, mod }),
-  )
+  const { result } = renderHook(() => {
+    const heading = useSyncExternalStore(eng.subscribeGlide, eng.getGlideTarget)
+    return useMix({
+      ...eng,
+      heading,
+      morphSeconds,
+      sourceBOn: false,
+      rand: Math.random,
+      mod,
+    })
+  })
   const run = (verb: () => void) => act(verb)
   const land = () => act(() => eng.tick(60_000))
   return { eng, mix: () => result.current, run, land }
@@ -135,6 +155,39 @@ describe('useMix under a morph', () => {
     ])
     expect(eng.getControls()).toEqual(blendPresets(DEFAULT_CONTROLS, both))
     expect(mix().weights).toEqual(both)
+  })
+
+  it('keeps a stack lit while another preset joins it', () => {
+    const { eng, mix, run, land } = mount(4)
+    run(() => mix().applyPreset('bentDetailer', patchOf('bentDetailer')))
+    land()
+    const vhs = patchOf('vhs')
+    run(() => mix().applyPreset('vhs', vhs))
+    const both = new Map([
+      ['bentDetailer', 1],
+      ['vhs', 1],
+    ])
+    expect(mix().weights).toEqual(both)
+    run(() => eng.tick(1000))
+    expect(mix().weights).toEqual(both)
+    land()
+    expect(mix().weights).toEqual(both)
+  })
+
+  it('empties the fills as soon as a nudge sets off, not when it lands', () => {
+    const { mix, run, land } = mount(4)
+    run(() => mix().applyPreset('bentDetailer', patchOf('bentDetailer')))
+    land()
+    run(() => mix().mutateLook())
+    expect(mix().weights.size).toBe(0)
+  })
+
+  it('empties the fills when a hand stops the morph part-way', () => {
+    const { eng, mix, run } = mount(4)
+    run(() => mix().applyPreset('bentDetailer', patchOf('bentDetailer')))
+    run(() => eng.tick(1000))
+    run(() => eng.setControl('hDetuneHz', 7))
+    expect(mix().weights.size).toBe(0)
   })
 })
 

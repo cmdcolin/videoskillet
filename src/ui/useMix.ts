@@ -124,6 +124,8 @@ export function useMix(args: {
   // Where a morph already in flight is going, or null if none is. Only the walk
   // asks — see `banked`.
   getGlideTarget: () => Controls | null
+  // The same destination as a render value, for the fills.
+  heading: Controls | null
   // How long the verbs below take to arrive. 0 is a cut, which is what every one
   // of them used to be.
   morphSeconds: number
@@ -158,6 +160,7 @@ export function useMix(args: {
     writeControls,
     startGlide,
     getGlideTarget,
+    heading,
     morphSeconds,
     sourceBOn,
     rand,
@@ -190,9 +193,13 @@ export function useMix(args: {
   // list: it moves controls only inside the engine's own frame and restores
   // them, so a running LFO never invalidates a recipe.
   const mixed = blendPresets(mix.base, mix.weights)
-  const onRecipe = useSyncExternalStore(settledStore.subscribe, () =>
+  const settledOnRecipe = useSyncExternalStore(settledStore.subscribe, () =>
     controlsEqual(settledStore.get(), mixed),
   )
+  // During a morph the destination answers, since the settled board is still the
+  // one being left. The presets already in a stack stay lit while another joins.
+  const onRecipe =
+    heading === null ? settledOnRecipe : controlsEqual(heading, mixed)
   const weights = onRecipe ? mix.weights : NO_WEIGHTS
 
   // The recipe a weight change layers onto: the mix while the board still
@@ -233,10 +240,8 @@ export function useMix(args: {
   // that many seconds (signal/glide.ts).
   //
   // The recipe is set by the caller either way and at once, not when the morph
-  // lands — the fills already read empty whenever the live controls disagree
-  // with the recipe, which mid-flight they do, so a morph shows no recipe while
-  // it travels and fills it in on arrival. That is the honest reading: halfway to
-  // a stack of three presets is not 100% of any of them.
+  // lands, and the fills show it from the press: they describe where the board is
+  // heading, as the lit preset and the caption do.
   //
   // `move` is the view keys the gesture names (see `morphTo`). A cut writes
   // them anyway, and a morph holds every other one where you are looking.

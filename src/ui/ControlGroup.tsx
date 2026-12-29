@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 
 import { atRest } from '../core/controls'
 import { clampCardText } from '../sources/teletype'
@@ -27,6 +27,7 @@ import {
   TUBE_FACE_GROUP,
 } from './controls'
 import {
+  HeadingContext,
   useControlReading,
   useControls,
   useControlsApi,
@@ -448,7 +449,13 @@ function CardChips(props: {
 }) {
   const { group, chips } = props
   const { landCard } = useControlsApi()
-  const lit = useControlReading(c => activeCardPreset(group, c)?.name ?? '')
+  const heading = use(HeadingContext)
+  const standing = useControlReading(
+    c => activeCardPreset(group, c)?.name ?? '',
+  )
+  // A chip a morph is heading for is lit from the press, like a preset.
+  const lit =
+    heading === null ? standing : activeCardPreset(group, heading)?.name
   return (
     <div className={styles.cardChips}>
       {chips.map(chip => (

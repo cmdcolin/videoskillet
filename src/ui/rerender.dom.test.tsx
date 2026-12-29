@@ -16,9 +16,11 @@ import { AllSettingsSheet } from './AllSettingsSheet'
 import { ControlGroup, ControlRows } from './ControlGroup'
 import { GROUPS, MIXER_LOOP_GROUP } from './controls'
 import { ControlSlider } from './ControlSlider'
+import { PRESET_BY_NAME, presetLabel } from './presets'
 import { setSignalDiagrams } from './signalDiagrams'
 
 import type { ControlKey, Controls } from '../core/controls'
+import type { GlidePlan } from '../core/signal/glide'
 import type { SliderDef } from './controls'
 
 // A slider write re-renders the one control row it moves. Every other row
@@ -108,6 +110,8 @@ class FakeEngine {
   private readonly live = new Listeners()
   private readonly settled = new Listeners()
   private readonly idle = new Listeners()
+  private readonly flights = new Listeners()
+  private target: Controls | null = null
   readonly sourceBOn = false
   readonly soundOutOn = false
   readonly stopFault = null
@@ -115,20 +119,37 @@ class FakeEngine {
   readonly getControls = () => this.snapshot
   readonly subscribeSettledControls = this.settled.subscribe
   readonly getSettledControls = () => this.snapshot
-  readonly subscribeGlide = this.idle.subscribe
-  readonly getGlide = () => null
+  readonly subscribeGlide = this.flights.subscribe
+  readonly getGlide = () => (this.target === null ? null : 0.5)
   readonly subscribeStats = this.idle.subscribe
   readonly getStats = () => ({ fps: 0 })
   readonly getDbgView = () => 0
   readonly getCaption = () => ''
   readonly getTvDisplay = () => ({ corner: '', line: '' })
-  readonly glideTarget = () => null
+  readonly glideTarget = () => this.target
   readonly frameNo = () => 0
+  // A morph that sets off and travels no distance until `land`.
+  startGlide(plan: GlidePlan) {
+    this.target = plan.to
+    this.flights.emit()
+  }
+  fly() {
+    this.flights.emit()
+  }
+  land() {
+    if (this.target !== null) this.applyControls(this.target)
+  }
+  private endGlide() {
+    this.target = null
+    this.flights.emit()
+  }
   setControl(key: ControlKey, value: number) {
+    this.endGlide()
     this.controls[key] = value
     this.emit()
   }
   applyControls(patch: Partial<Controls>) {
+    this.endGlide()
     Object.assign(this.controls, patch)
     this.emit()
   }
@@ -680,5 +701,72 @@ describe('a stage in the panel', () => {
         setSignalDiagrams(true)
       })
     }
+  })
+})
+
+describe('while a morph travels', () => {
+  beforeAll(async () => {
+    localStorage.clear()
+    setSignalDiagrams(false)
+    await mountApp()
+  })
+  afterAll(() => {
+    cleanup()
+    setSignalDiagrams(true)
+  })
+
+  const vhs = PRESET_BY_NAME.get('vhs')!
+  const presetButton = () =>
+    screen
+      .getAllByRole('button', { name: presetLabel(vhs) })
+      .find(b => b.title.includes(vhs.blurb))!
+
+  test('the preset it is heading for is lit from the press', async () => {
+    await inAsyncAct(() => {
+      fireEvent.keyDown(window, { key: '/' })
+    })
+    await inAsyncAct(() => {
+      fireEvent.change(screen.getByRole('searchbox'), {
+        target: { value: presetLabel(vhs) },
+      })
+    })
+    const resting = presetButton().className
+    await inAsyncAct(() => {
+      fireEvent.click(presetButton(), { detail: 0 })
+    })
+    const travelling = presetButton().className
+    expect(engine().glideTarget()).not.toBeNull()
+    expect(travelling).not.toBe(resting)
+    const frames = await gesture(() => {
+      engine().fly()
+    })
+    expect(frames.flatMap(c => c.rendered.map(nameOf))).not.toContain('App')
+    await inAsyncAct(() => {
+      engine().land()
+    })
+    expect(presetButton().className).toBe(travelling)
+    await inAsyncAct(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'clear the filter' }))
+    })
+  })
+
+  test('a card chip is lit from the press', async () => {
+    await openGroup('cgRomAddr', 'Mix')
+    await inAsyncAct(() => {
+      fireEvent.click(
+        screen.getByRole('button', { name: '▸Chyron', expanded: false }),
+      )
+    })
+    const chip = () => screen.getByRole('button', { name: 'held rom pin' })
+    expect(chip().getAttribute('aria-pressed')).toBe('false')
+    await inAsyncAct(() => {
+      fireEvent.click(chip())
+    })
+    expect(engine().glideTarget()).not.toBeNull()
+    expect(chip().getAttribute('aria-pressed')).toBe('true')
+    await inAsyncAct(() => {
+      engine().land()
+    })
+    expect(chip().getAttribute('aria-pressed')).toBe('true')
   })
 })

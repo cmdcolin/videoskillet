@@ -33,6 +33,9 @@ export const NO_CONTROL_STORE: ControlStore = {
 
 export const ControlStoreContext = createContext<ControlStore>(NO_CONTROL_STORE)
 
+// Where a morph in flight is taking the board, or null with none.
+export const HeadingContext = createContext<Controls | null>(null)
+
 // One control's live value, and the reason the store is a context of its own.
 export function useControlValue(key: ControlKey): number {
   const store = use(ControlStoreContext)

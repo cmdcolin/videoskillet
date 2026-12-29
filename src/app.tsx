@@ -52,6 +52,7 @@ import {
 import {
   ControlsContext,
   ControlStoreContext,
+  HeadingContext,
   NO_CONTROL_STORE,
 } from './ui/ControlsContext'
 import { cx } from './ui/cx'
@@ -583,6 +584,10 @@ export function App() {
     subscribe: engine === null ? subscribeNever : engine.subscribeGlide,
     get: engine === null ? getNoMorph : engine.getGlide,
   }
+  // The destination as a render value, for what names the look: the lit preset,
+  // the fills and the card chips. It is one object for the whole flight, so App
+  // renders when a morph starts and ends and at no frame between.
+  const heading = useSyncExternalStore(morphStore.subscribe, getGlideTarget)
   // Stop where it stands: the half-way look is a look. Nothing to reset here —
   // the store is the engine's, so the readout goes down when the engine says a
   // morph is over, however it ended.
@@ -598,6 +603,7 @@ export function App() {
     writeControls,
     startGlide,
     getGlideTarget,
+    heading,
     morphSeconds,
     sourceBOn: eng.b.mode !== 'none',
     rand: rollRand,
@@ -834,7 +840,8 @@ export function App() {
   // from stock has no name until someone gives it one, and the two things that
   // ask (a capture's filename, the save box's placeholder) fill that blank
   // differently. matchPreset returns undefined for "matches nothing authored".
-  const activePreset = matched === '' ? undefined : PRESET_BY_NAME.get(matched)
+  const activePreset =
+    heading === null ? PRESET_BY_NAME.get(matched) : matchPreset(heading)
   const lookName = activePreset ? activePreset.name : mix.lastPreset
   const [storageToast, setStorageToast] = useToast()
   // Read before the first write of the address bar, which drops it.
@@ -1690,8 +1697,6 @@ export function App() {
       ) : (
         <PresetsSection
           active={activePreset}
-          morphStore={morphStore}
-          getGlideTarget={getGlideTarget}
           onUseSynth={useSynth}
           lastPreset={mix.lastPreset}
           weights={mix.weights}
@@ -1919,7 +1924,9 @@ export function App() {
                   wiki: wikiCaption,
                 }}
               >
-                {sheet ?? panelBody}
+                <HeadingContext value={heading}>
+                  {sheet ?? panelBody}
+                </HeadingContext>
               </CaptionContext>
             </SignalTapContext>
           </ModSlotsContext>
