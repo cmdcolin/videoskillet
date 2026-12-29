@@ -9,6 +9,18 @@ export const PRESETS: readonly {
 }[] = [
   { slug: 'both', name: 'both loops', patch: {} },
   { slug: 'echoes', name: 'torn echoes', patch: { fbMix: 0 } },
+  {
+    // Each lap lands almost on the last, so the copies pile up in place.
+    slug: 'tight',
+    name: 'tight loop',
+    patch: {
+      fbMix: 0,
+      cfbDelayUs: 0.1,
+      cfbLines: 0,
+      cfbFilterMHz: 4,
+      cfbFilterBoost: 2.25,
+    },
+  },
   { slug: 'zebra', name: 'living zebra', patch: { cfbMix: 0 } },
   {
     slug: 'howl',

@@ -127,6 +127,17 @@
           patch: { fbMix: 0 },
         },
         {
+          // Each lap lands almost on the last, so the copies pile up in place.
+          name: 'tight loop',
+          patch: {
+            fbMix: 0,
+            cfbDelayUs: 0.1,
+            cfbLines: 0,
+            cfbFilterMHz: 4,
+            cfbFilterBoost: 2.25,
+          },
+        },
+        {
           name: 'living zebra',
           patch: { cfbMix: 0 },
         },

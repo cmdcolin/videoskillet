@@ -90,7 +90,7 @@ const checked = () =>
   ].map(choice => choice.textContent)
 
 const CASES = [
-  ...['both', 'echoes', 'zebra', 'howl', 'burn', 'colour'].map(
+  ...['both', 'echoes', 'tight', 'zebra', 'howl', 'burn', 'colour'].map(
     slug => ['feedback', `&loop=${slug}`] as const,
   ),
   ...['ringing', 'sync', 'snapping'].map(
