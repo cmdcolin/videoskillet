@@ -37,7 +37,6 @@ const CHANNELS = [
     shows: [
       'FashionH1940=Fashion Horizons (1940)',
       'Aristocr1940=Aristocrats of Fashion (1940)',
-      'Patternf1948=Pattern for Smartness (1948)',
     ],
   },
   // Lava, fire and fireworks, filmed from 2007 to 2026.
@@ -46,10 +45,8 @@ const CHANNELS = [
     shows: [
       'commons:007_Volcano_eruption_of_Litli-Hrútur_in_Iceland_in_2023_Video_by_Giles_Laurent.webm@0+24=Iceland lava lake from a drone',
       'commons:Erta_Ale_Volcano,_Ethiopia.webm@8+80=Erta Ale lava lake',
-      'commons:Halemaʻumaʻu_lava_lake_USGS_multimediaFile-1585.webm@6+34=Kīlauea lava crust',
       'commons:Close-up_fireworks_during_Lunar_New_Year_celebration_in_Zhongshan,_China,_2026.webm@0+60=Fireworks overhead',
       'commons:Theyyam_-_Kandanarkelan.webm=Theyyam fire ritual',
-      'commons:Feuer.webm=Bonfire',
       'commons:Alaskan_Aurora_Time_Lapse_(SVS15077).webm@0+24=Alaskan aurora',
       'fireplace::FireplaceGlenLakeMi.11-06-07_512kb.mp4=Fireplace',
       'SF105::SF105_512kb.mp4=Lava flowing into the ocean',

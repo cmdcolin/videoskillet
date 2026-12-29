@@ -11,6 +11,16 @@ const LICENCES: Readonly<Record<string, string>> = {
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0',
 }
 
+// The licence of a picture that asks for it to be named.
+export function LicenceNote({ licence }: { licence: string }) {
+  const url = LICENCES[licence]
+  return url === undefined ? null : (
+    <>
+      , <a href={url}>{licence}</a>
+    </>
+  )
+}
+
 // Plays the chosen station on the set and credits the clip that is on it.
 // `take` counts through the station's clips. `credited` is false while the
 // reader's own picture is on screen in the station's place.

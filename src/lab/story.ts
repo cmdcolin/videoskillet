@@ -89,7 +89,7 @@ export interface Story {
   backdrop?: {
     name: string
     url: string
-    credit: { title: string; author: string; url: string }
+    credit: { title: string; author: string; license: string; url: string }
   }
   // The controls the experiment edits, by name or by a prefix ending in `*`.
   // It writes only these, so it never resets what a script set beside them.

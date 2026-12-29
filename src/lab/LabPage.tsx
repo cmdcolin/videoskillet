@@ -26,7 +26,7 @@ import {
   useDrumMachine,
 } from './drumMachine'
 import { useEffectOff } from './effectOff'
-import { Footage } from './footage'
+import { Footage, LicenceNote } from './footage'
 import {
   atHome,
   bareStoryHash,
@@ -1118,6 +1118,9 @@ export function LabPage() {
                           <a href={BACKDROPS[backdrop]!.credit.url}>
                             {BACKDROPS[backdrop]!.credit.author}
                           </a>
+                          <LicenceNote
+                            licence={BACKDROPS[backdrop]!.credit.license}
+                          />
                         </Credit>
                       </>
                     )}

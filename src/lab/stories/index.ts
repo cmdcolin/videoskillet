@@ -1,4 +1,5 @@
 import { publicUrl } from '../../publicUrl'
+import { pictureFile, PICTURES } from '../pictures'
 import { PORTRAIT_CREDIT, PORTRAIT_FILE } from '../portrait'
 import { AudioglitchPanel } from './audioglitch'
 import { BenderPanel } from './bender'
@@ -60,6 +61,17 @@ const PORTRAIT = {
   url: publicUrl(`lab/${PORTRAIT_FILE}`),
   credit: PORTRAIT_CREDIT,
 }
+const still = (id: keyof typeof PICTURES) => ({
+  ...PICTURES[id],
+  url: publicUrl(`lab/${pictureFile(id)}`),
+})
+const MEDUSA = still('medusa')
+const VERTUMNUS = still('vertumnus')
+const SHARAKU = still('sharaku')
+const JUDITH = still('judith')
+const WAVE = still('wave')
+const SPACEWALK = still('spacewalk')
+const LIGHTNING = still('lightning')
 const NEBULA = { name: 'Nebula', url: NEBULA_URL, credit: NEBULA_CREDIT }
 
 export const STORIES: readonly Story[] = [
@@ -82,6 +94,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'camera',
+    backdrop: SPACEWALK,
     owns: ['fb*', 'chromaGain', 'crtSat', 'tintDeg', ...FAILING_MACHINE],
     name: 'Camera on the monitor',
     Panel: CameraPanel,
@@ -89,6 +102,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'joystick',
+    backdrop: JUDITH,
     owns: [
       'synth*',
       'cfb*',
@@ -103,6 +117,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'enhancer',
+    backdrop: MEDUSA,
     owns: [
       'hvSagUs',
       'abl',
@@ -146,6 +161,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'audioglitch',
+    backdrop: LIGHTNING,
     playsSound: true,
     restsInSilence: true,
     owns: [
@@ -255,6 +271,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pedals',
+    backdrop: WAVE,
     playsPicture: true,
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
     name: 'Picture through pedals',
@@ -270,6 +287,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'noinput',
+    backdrop: LIGHTNING,
     playsPicture: true,
     playLabel: 'Let it feed on itself',
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
@@ -278,6 +296,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'vhs',
+    backdrop: VERTUMNUS,
     owns: [
       'syncSlicer',
       'hvSagUs',
@@ -334,6 +353,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'dirtymixer',
+    backdrop: MEDUSA,
     second: true,
     owns: [
       'aConnector*',
@@ -386,6 +406,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'loosecable',
+    backdrop: VERTUMNUS,
     owns: [
       'syncSlicer',
       'hvSagUs',
@@ -408,6 +429,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pirate',
+    backdrop: MEDUSA,
     second: true,
     owns: [
       'rfCochannel*',
@@ -430,6 +452,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'dish',
+    backdrop: SHARAKU,
     owns: ['dish*', 'fb*', 'hHold', 'hvRing', 'hvSagUs', 'abl', 'agc'],
     name: 'Satellite dish',
     Panel: DishPanel,
@@ -457,6 +480,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'slantroll',
+    backdrop: VERTUMNUS,
     owns: [
       'hvSagUs',
       'hvRing',
@@ -484,6 +508,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'shortcircuit',
+    backdrop: SHARAKU,
     owns: [
       ...FAILING_MACHINE,
       'clip*',

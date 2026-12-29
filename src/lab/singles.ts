@@ -1,6 +1,7 @@
 // The lab's experiments, with the strongest pictures first.
 // `line` says what a hand does there, over the experiment's own controls, and
-// `open` is the rest of its link, with a clip that suits it. The names repeat the
+// `open` is the rest of its link, with a clip that suits it where it does
+// not open on a still. The names repeat the
 // experiments' own, because reading them from `STORIES` would load every panel
 // before the home page shows.
 export interface Single {
@@ -24,7 +25,7 @@ export const SINGLES: readonly Single[] = [
     id: 'feedback',
     name: 'Video feedback',
     line: 'Steer two loops, then hold a button and make them howl.',
-    open: 'show=fire&clip=4',
+    open: 'show=fire&clip=3',
   },
   {
     id: 'pulledtape',
@@ -36,7 +37,7 @@ export const SINGLES: readonly Single[] = [
     id: 'audioglitch',
     name: 'Audio-reactive glitches',
     line: 'Play a beat, and every kick breaks the picture.',
-    open: 'show=fashion&clip=0',
+    open: '',
   },
   {
     id: 'chromakey',
@@ -47,13 +48,13 @@ export const SINGLES: readonly Single[] = [
     id: 'vhs',
     name: 'VHS deck',
     line: 'Pause, search and chew a tape.',
-    open: 'show=fashion&clip=2',
+    open: '',
   },
   {
     id: 'joystick',
     name: 'Video synth joystick',
     line: 'Break the picture into neon slabs with a joystick.',
-    open: 'show=fire&clip=0',
+    open: '',
   },
   {
     id: 'scrambler',
@@ -65,7 +66,7 @@ export const SINGLES: readonly Single[] = [
     id: 'dirtymixer',
     name: 'Dirty video mixer',
     line: 'Clip two tapes onto one wire and watch them fight.',
-    open: 'show=fashion&clip=1',
+    open: '',
   },
   {
     id: 'pinchfont',
@@ -77,25 +78,25 @@ export const SINGLES: readonly Single[] = [
     id: 'shortcircuit',
     name: 'Short circuit',
     line: 'Touch a loose wire to a live circuit board.',
-    open: 'show=fashion&clip=2',
+    open: '',
   },
   {
     id: 'camera',
     name: 'Camera on the monitor',
     line: 'Point a camera at its own screen and steer the stripes.',
-    open: 'show=fire&clip=10',
+    open: '',
   },
   {
     id: 'enhancer',
     name: 'Circuit-bent enhancer',
     line: 'Bend a circuit until every outline rings in rainbows.',
-    open: 'show=fire&clip=9',
+    open: '',
   },
   {
     id: 'dish',
     name: 'Satellite dish',
     line: 'Knock a satellite dish until static eats the picture.',
-    open: 'dish=loop&show=fire&clip=8',
+    open: 'dish=loop',
   },
   {
     id: 'torn',
@@ -107,44 +108,44 @@ export const SINGLES: readonly Single[] = [
     id: 'slantroll',
     name: 'Rolling and tearing picture',
     line: 'Twist the hold knobs until the picture rolls and leans.',
-    open: 'show=fashion&clip=0',
+    open: '',
   },
   {
     id: 'bender',
     name: 'Bender and the TV',
     line: 'Bend a synth, and its faults tear the picture.',
-    open: 'show=fire&clip=4',
+    open: 'show=fire&clip=3',
   },
   {
     id: 'loosecable',
     name: 'Loose cable',
     line: 'Wiggle a plug until the colour falls apart.',
-    open: 'show=fashion&clip=1',
+    open: '',
   },
   {
     id: 'pirate',
     name: 'Pirate on your channel',
     line: 'Fight off a pirate station with the rabbit ears.',
-    open: 'show=fashion&clip=4',
+    open: '',
   },
   {
     id: 'magnet',
     name: 'Magnet on the glass',
     line: 'Drag a magnet over the glass, then take it off again.',
-    open: 'show=fire&clip=6',
+    open: 'show=fire&clip=4',
     opensFresh: true,
   },
   {
     id: 'pinmatrix',
     name: 'Pin matrix',
     line: 'Plug anything into anything, or let the board play itself.',
-    open: 'show=fire&clip=10',
+    open: 'show=fire&clip=8',
   },
   {
     id: 'pedals',
     name: 'Picture through pedals',
     line: 'Play the picture as a sound and stomp guitar pedals on it.',
-    open: 'show=fire&clip=0',
+    open: '',
   },
   {
     id: 'tapeloop',
@@ -156,7 +157,7 @@ export const SINGLES: readonly Single[] = [
     id: 'noinput',
     name: 'No-input television',
     line: 'Plug nothing in, and let the set howl at itself through guitar pedals.',
-    open: 'show=fashion&clip=0',
+    open: '',
   },
 ]
 

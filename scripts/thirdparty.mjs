@@ -1,3 +1,4 @@
+import { PICTURES, pictureFile } from '../src/lab/pictures.ts'
 import { PORTRAIT_CREDIT, PORTRAIT_FILE } from '../src/lab/portrait.ts'
 import {
   CLIPS,
@@ -175,6 +176,12 @@ use(
   'the lab’s tape loop',
   `public/lab/${PORTRAIT_FILE}: cropped and resized; public/lab/stills/: under our effects`,
 )
+for (const [id, { credit }] of Object.entries(PICTURES))
+  use(
+    fileName(credit.url),
+    'the lab’s pictures',
+    `public/lab/${pictureFile(id)}: cropped and resized; public/lab/stills/: under our effects`,
+  )
 use(
   fileName(CLIPS.find(c => c.label === 'ice dance').credit.href),
   'the home page’s lab card and the lab’s tiles',

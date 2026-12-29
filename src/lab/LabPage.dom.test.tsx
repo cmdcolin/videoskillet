@@ -174,7 +174,7 @@ describe('the lab address', () => {
     location.hash = '#story=loosecable&lead=svideo&set=walnut&code=closed'
     render(<LabPage />)
     expect(linkTo('feedback')).toBe(
-      '#story=feedback&show=fire&clip=4&set=walnut&code=closed',
+      '#story=feedback&show=fire&clip=3&set=walnut&code=closed',
     )
   })
 
@@ -438,7 +438,7 @@ describe('a dropped file', () => {
     fireEvent.drop(screen.getByText('More controls'), {
       dataTransfer: { files: [song] },
     })
-    expect(chosenOn('Picture')).toContain('Fashion')
+    expect(chosenOn('Picture')).toEqual(['Lightning'])
     expect(chosenOn('Sound')).toEqual(['song.ogg'])
     expect(onTheSet()).toMatch(/Sound\s*song\.ogg/)
   })
@@ -760,7 +760,7 @@ describe('the session', () => {
     render(<LabPage />)
     await settled()
     navigate('#')
-    expect(linkTo('magnet')).toBe('#story=magnet&show=fire&clip=6')
+    expect(linkTo('magnet')).toBe('#story=magnet&show=fire&clip=4')
   })
 
   // A Back or a reload brings an address the page wrote, and a link one it has
