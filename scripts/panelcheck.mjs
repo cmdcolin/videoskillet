@@ -803,16 +803,55 @@ await phase('reset', {}, async page => {
 //
 // The app menu is longer than a phone is tall. A popover is in the top layer, so
 // one that runs past the bottom cannot be scrolled to by anything outside it.
+// The patch section opens folded, and the two menus inside it cannot be pressed
+// through a fold.
+const OPEN_PATCH = `
+  const head = byPart('This patch')
+  if (head?.getAttribute('aria-expanded') !== 'true') press(head)
+  return 0`
+
 await phase('menus fit', {}, async page => {
   const { run, settle } = runner(page)
+  // Off stock, so the change list has rows and a button to open them with: it
+  // renders nothing at all while the patch is clean. Set rather than rolled, so
+  // the list is the same length every run.
+  await run(`
+    window.vf.setControl('noiseIre', 12)
+    window.vf.setControl('chromaGain', 2.2)
+    return 0`)
+  await settle(1200)
   for (const [width, height] of [
     [390, 844],
     [1440, 500],
   ]) {
     await page.setViewport({ width, height })
     await settle(600)
-    for (const name of ['menu', 'source A', 'more ways to randomize']) {
-      await run(`press(byText(${JSON.stringify(name)})); return 0`)
+    await run(OPEN_PATCH)
+    await settle(300)
+    // Checked rather than assumed: a renamed control key would leave the patch
+    // clean, the change list unrendered, and the menu below quietly untested —
+    // which is how it came to be dropped from this loop in the first place.
+    const label = await run(`return byPart('changes')?.textContent ?? ''`)
+    check(
+      /\d+ change/.test(label),
+      `nothing is off stock at ${width}x${height}, so the change list is not under test (the button reads "${label}")`,
+    )
+    // Under 900px in portrait the change list filters the panel instead of
+    // opening a menu (ChangeList.tsx), so there is nothing to fit there.
+    const stacked = width <= 900 && height > width
+    for (const name of [
+      'menu',
+      'source A',
+      'more ways to randomize',
+      // Both of these open from inside the patch section, lower down the panel
+      // than the top row they used to hang off, which is where a menu runs out
+      // of room first.
+      'save',
+      ...(stacked ? [] : ['changes']),
+    ]) {
+      await run(
+        `press(${name === 'changes' ? 'byPart' : 'byText'}(${JSON.stringify(name)})); return 0`,
+      )
       await settle(400)
       const at = await run(`
         const m = document.querySelector('[popover]:popover-open')

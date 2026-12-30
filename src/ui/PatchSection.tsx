@@ -60,8 +60,16 @@ export function PatchSection(props: {
       // the one thing about it that cannot wait: how far it has got, and the
       // way to stop it half way. Open, the morph row below says both, and two
       // stop buttons on one screen would be two answers to the same question.
+      //
+      // Open, the heading carries the save instead. `summary` is folded-only
+      // across the whole panel, which is right for a state you can read by
+      // opening the section — but a save leaves no trace in the body to read,
+      // so with this section open ctrl+S used to report nothing anywhere on
+      // screen. The word belongs in the same place either way.
       help={({ open }) =>
-        open ? null : (
+        open ? (
+          <SaveWord flash={props.saveFlash} />
+        ) : (
           <MorphFlight store={props.morphStore} onStop={props.onStopMorph} />
         )
       }
@@ -94,9 +102,9 @@ export function PatchSection(props: {
   )
 }
 
-// How the last save went, in the line the heading shows while it is folded.
-// Words rather than a tick: a mark on a heading is a legend to learn, and the
-// heading has the room this one needs.
+// How the last save went, in the line the heading shows. Words rather than a
+// tick: a mark on a heading is a legend to learn, and the heading has the room
+// this one needs.
 const FLASH_WORDS = {
   idle: undefined,
   saved: 'saved',
@@ -122,13 +130,12 @@ function MorphFill(props: { store: MorphStore }) {
   )
 }
 
-// The stop button, drawn only while something is travelling.
-function MorphFlight(props: { store: MorphStore; onStop: () => void }) {
-  const travelling = useSyncExternalStore(
-    props.store.subscribe,
-    () => props.store.get() !== null,
-  )
-  return travelling ? (
+// The one stop button, worn by the folded heading and by the morph row alike.
+// Shared rather than written out at both call sites: the row's own copy was
+// built without the fill, so a morph stopped from an open section travelled
+// with no sign of how far it had got.
+function StopHere(props: { store: MorphStore; onStop: () => void }) {
+  return (
     <button
       className={cx(styles.btn, styles.flight)}
       onClick={() => props.onStop()}
@@ -137,7 +144,27 @@ function MorphFlight(props: { store: MorphStore; onStop: () => void }) {
       <MorphFill store={props.store} />
       <span className={styles.flightLabel}>stop here</span>
     </button>
+  )
+}
+
+// The stop button, drawn only while something is travelling.
+function MorphFlight(props: { store: MorphStore; onStop: () => void }) {
+  const travelling = useSyncExternalStore(
+    props.store.subscribe,
+    () => props.store.get() !== null,
+  )
+  return travelling ? (
+    <StopHere store={props.store} onStop={props.onStop} />
   ) : null
+}
+
+// The same word `summary` carries while the section is folded, for the heading
+// of an open one.
+function SaveWord(props: { flash: ProfileFlash | null }) {
+  const word = FLASH_WORDS[props.flash?.kind ?? 'idle']
+  return word === undefined ? null : (
+    <span className={styles.saveWord}>{word}</span>
+  )
 }
 
 const MORPH_OPTIONS = MORPH_SECONDS.map(s => MORPH_LABELS[s])
@@ -172,13 +199,7 @@ function MorphControl(props: {
           />
         </span>
         {travelling ? (
-          <button
-            className={cx(styles.btn, styles.flight)}
-            onClick={() => props.onStop()}
-            title="stop here and keep the half-way patch. Grabbing any slider does the same"
-          >
-            stop here
-          </button>
+          <StopHere store={props.store} onStop={props.onStop} />
         ) : null}
       </span>
     </div>

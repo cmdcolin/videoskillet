@@ -53,12 +53,31 @@ const LEAST = 240
 // Caps a menu to the window below its trigger, and it scrolls from there. Where
 // that would leave a sliver, the menu moves up over its trigger instead. CSS has
 // no unit for the room under an anchor that every engine here reads.
+//
+// It pulls a menu back inside the side edges for the same reason. A menu is as
+// wide as its content and is placed from its trigger, so content wider than the
+// room beside that trigger hangs off the window: the change list is a fixed
+// 304px and overhung a 1100px window by 4px, and the saved presets menu, which
+// grows leftward from a trigger near the right, started 56px off the left edge
+// of a 390px phone. `max-width` cannot answer either, because the overhang is a
+// function of where the trigger sits rather than of the window alone.
 function fitWindow(menu: HTMLElement) {
   const win = menu.ownerDocument.defaultView
   if (win === null) return
   menu.style.maxHeight = ''
   menu.style.marginTop = ''
-  const { top, height } = menu.getBoundingClientRect()
+  menu.style.marginLeft = ''
+  const { top, left, right, height } = menu.getBoundingClientRect()
+  // Off the right edge first, then never past the left: a menu wide enough to
+  // reach both has to pick one, and the left is where its rows begin.
+  let shift = 0
+  const over = right - (win.innerWidth - EDGE)
+  if (over > 0) shift -= over
+  if (left + shift < EDGE) shift = EDGE - left
+  if (shift !== 0) {
+    const margin = parseFloat(win.getComputedStyle(menu).marginLeft)
+    menu.style.marginLeft = `${margin + shift}px`
+  }
   const below = win.innerHeight - top - EDGE
   if (height <= below) return
   const cap = Math.max(below, Math.min(height, LEAST))

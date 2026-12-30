@@ -56,3 +56,10 @@
 .flightLabel {
   position: relative;
 }
+
+/* How the last save went, in the heading of an open section. Quiet and in the
+   heading's own colour: it is a readout beside a name, not a verb. */
+.saveWord {
+  font-size: var(--fs-xs);
+  color: var(--fg3);
+}
