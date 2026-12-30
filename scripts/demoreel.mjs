@@ -89,23 +89,32 @@ const REMOTE = /ia-random|[iv]url=http/
 const WARM = 500
 const SECS = 8
 
-// What the landing page is served. The recordings were 960-wide 30fps crf 30
-// and the ten of them came to 11.7 MB, which is a page that costs more than the
-// app it advertises. 640 wide at crf 33 is the size that answered that, and on
-// this material the loss is not visible at card size: what these clips are made
-// of is noise and scanlines, and the noise survives — it is the flat fields
-// between them that a codec spends bits on. 5:4 is the canvas's own shape and
-// the card's, so nothing is cropped.
-const CLIP = { w: 640, h: 512 }
+// What the landing page is served. This shipped at 640 wide and crf 33, chosen
+// against the weight of a page that loads ten clips. That recipe lost most of
+// what the clips are of: the signal raster is 754x480, so 640 wide resamples
+// every scanline, and crf 33 smears the chroma speckle. Cut into the same frame
+// at the three recipes, crf 24 keeps the speckle dense and coloured, crf 26
+// drops some of it, and crf 28 smears it into blocks. 960x768 carries the whole
+// raster with room over it, and 5:4 is the canvas's own shape and the card's,
+// so nothing is cropped.
+//
+// It costs the page. `site/scripts/landing.js` opens every card within 800px of
+// the viewport, and Firefox downloads the whole of each clip it is shown, which
+// that file measured at 1.8 MB a screenful under the old recipe. The same
+// screenful is around three times that here. If that has to come down, the
+// lever is the look-ahead margin in `landing.js` rather than this recipe:
+// these clips are made of noise, and noise is the first thing a codec drops.
+const CLIP = { w: 960, h: 768 }
 
-// The bitrate cap. Crf 33 alone let the noisiest clips reach 2.7 Mbit/s, which
-// is the whole of a 330 KB/s connection: on one, a hovered clip took the link
-// for eight seconds and the next card hovered stayed on its still.
+// The bitrate cap. Noise costs bits and holds the cap for the whole of a clip,
+// so this ceiling is close to what a clip actually spends. 2200 is what the
+// speckle needs at 960 wide, and a single clip at it still streams on a
+// 2.6 Mbit/s line.
 //
 // A demo can name its own cap and length (`kbps` and `secs` in demos.json).
-// `Skater in static` is grain from edge to edge. At 700 kbit/s it came out as
-// flat blocks, so it has the bits it needs and one turn of her spin.
-const KBPS = 700
+// `Skater in static` is grain from edge to edge, and it keeps the higher cap it
+// already had.
+const KBPS = 2200
 
 // 30 rather than the 24 this shipped at, now that a frame rate is a real
 // choice: with the capture stepped, `FPS` is what the clip *is* rather than
@@ -129,10 +138,11 @@ const SHOTS = 16
 const SHOT_TICKS = TICK_FPS / 2
 
 // Recorded well above what is shipped: the clip is scaled down afterwards, and
-// a downscale is what hides the compression the capture itself put in. `dpr`
-// is where that headroom comes from now — a screenshot is CSS pixels times the
-// scale factor, so the canvas comes back at twice its box and lands on 640
-// with room to spare.
+// a downscale hides the compression the capture itself put in. `dpr` is where
+// that headroom comes from — a screenshot is CSS pixels times the scale factor,
+// so the canvas comes back at twice its CSS box. That box has to be at least
+// `CLIP` halved, 480x384, or the clip is an upscale of the screenshot rather
+// than a downscale of it.
 const VIEWPORT = { width: 1140, height: 620, dpr: 2 }
 
 async function record(demo, tmpDir) {
@@ -353,13 +363,12 @@ async function record(demo, tmpDir) {
         })
         continue
       }
-      // JPEG rather than PNG for the intermediates, which is not a quality
-      // question at this quality — it is a third of the time a frame, and the h264 encode after it loses more than the
-      // intermediate does.
+      // PNG for the intermediates. Writing a JPEG frame took a third of the
+      // time, and at crf 33 the encode after it lost more than the intermediate
+      // did. At crf 24 the encode keeps the speckle, so the speckle has to
+      // reach it whole.
       await canvas.screenshot({
-        path: join(tmpDir, `f${String(n).padStart(4, '0')}.jpg`),
-        type: 'jpeg',
-        quality: 94,
+        path: join(tmpDir, `f${String(n).padStart(4, '0')}.png`),
       })
     }
     // Left as found: the loop goes back to rAF, the same contract
@@ -443,11 +452,14 @@ for (const demo of wanted) {
     // prettier-ignore
     execFileSync('ffmpeg', ['-y', '-v', 'error',
       '-framerate', String(FPS), '-start_number', '0',
-      '-i', join(tmpDir, 'f%04d.jpg'), '-an',
+      '-i', join(tmpDir, 'f%04d.png'), '-an',
       '-vf', `scale=${CLIP.w}:${CLIP.h}:flags=lanczos`,
-      '-c:v', 'libx264', '-crf', '33', '-preset', 'veryslow',
+      // Four reference frames rather than the sixteen `veryslow` would pick.
+      // Sixteen at this size puts the file at H.264 level 5.0, which a phone
+      // decoder that stops at 4.2 hands to software or refuses.
+      '-c:v', 'libx264', '-crf', '24', '-preset', 'veryslow', '-refs', '4',
       '-maxrate', `${kbps}k`, '-bufsize', `${kbps * 2}k`,
-      '-profile:v', 'main', '-pix_fmt', 'yuv420p',
+      '-profile:v', 'high', '-pix_fmt', 'yuv420p',
       '-movflags', '+faststart', mp4])
     // A new demo gets the frame ffmpeg judges most representative of the clip,
     // until somebody picks a better one with `--stills`.
