@@ -36,8 +36,9 @@ Click a box on the **signal path** map and its controls open underneath. The
   while dropping to send it to B. Pasting the address of a video file works too.
 - Shift-drag a box across the picture to zoom in, and double-click to zoom out.
 - Click **wipe** in the mix menu again for the next wipe shape.
-- The **board** menu has gentler ways to randomize, and **morph**, which sets
-  how long a change takes to arrive.
+- The caret beside **randomize** has gentler ways to roll, and the ways to let
+  the patch play by itself.
+- **This patch** holds **morph**, which sets how long a change takes to arrive.
 
 ## Making it move
 
@@ -51,12 +52,12 @@ shared tab it takes about fifteen seconds to learn the beat.
 [The FAQ](FAQ.md#how-do-i-drive-it-with-sound-from-youtube-or-another-tab) shows
 how to play sound in from another tab.
 
-## Sharing a board
+## Sharing a patch
 
-The page's address holds every control, so copying it shares the board on
-screen. `ctrl+k` → "share this board" copies a shorter link. A clip opened from
-your own disk is not in the link, so record a video or save a still from
-**board** → **share** instead.
+The page's address holds every control, so copying it shares the patch on
+screen. `ctrl+k` → "share this patch" copies a shorter link. A clip opened from
+your own disk is not in the link, so record a video or save a still from **This
+patch** → **share** instead.
 
 **render video** in the ☰ menu writes a 60 fps file however slowly the app is
 running, and it has no sound.

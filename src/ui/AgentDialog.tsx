@@ -116,14 +116,14 @@ window.vfBoard.state()`}
       <p className={styles.body}>
         Claude in Chrome and other browsing agents use the command palette.
         Ctrl+K opens it, and it sets a control from its name and a value in one
-        line, such as <code>head switch 9</code>. The <b>board as text</b>{' '}
+        line, such as <code>head switch 9</code>. The <b>patch as text</b>{' '}
         section lists every control that is off stock, with its key, and a link
         or patch pasted into the box under it is applied in one step.
       </p>
 
       <h3 className={styles.route}>An agent that reads links</h3>
       <p className={styles.body}>
-        Every board is a link. <code>#set=key:value,…</code> sets controls by
+        Every patch is a link. <code>#set=key:value,…</code> sets controls by
         key, and llms.txt lists every key with its range.
       </p>
 

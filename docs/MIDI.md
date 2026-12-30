@@ -28,7 +28,7 @@ Three other things take a knob, and none of them does soft takeover:
 - **stabs**, in the same section, goes from 0, which is off, to 12 a second.
 - **⚟ preset mix**, in the MIDI setup, fades in whichever preset you picked.
   Presets on different knobs layer on top of one another. A preset's weight
-  resets once anything else moves the board.
+  resets once anything else moves the patch.
 
 ## Pads and keys
 

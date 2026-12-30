@@ -12,12 +12,12 @@ Nightly or Chrome with WebGPU enabled.
 ## Controlling the app from the URL
 
 Every control, source and routing is reachable from the address bar, and the
-app mirrors the live board back into it, so the URL records what is on screen,
-and opening a URL loads that board. One link sets 200+ controls at once, and a
+app mirrors the live patch back into it, so the URL records what is on screen,
+and opening a URL loads that patch. One link sets 200+ controls at once, and a
 person or an agent can write it.
 
 The parameters follow the `#`. There are two link formats, and both open the
-same board: the readable one the bar shows, and the packed `#p=…` the share
+same patch: the readable one the bar shows, and the packed `#p=…` the share
 button writes, which is that look in a couple of hundred characters and opaque
 to everything but the app. The readable one is both what to read and what to
 write; the packed one is for sending. Older links put their parameters on the
@@ -41,7 +41,7 @@ write; the packed one is for sending. Older links put their parameters on the
 - `#surprise` — a few random presets mixed together. `#debug` — the frame and timing readouts.
 - `#snow` — open on a burst of snow, `#snow=3` for three seconds of it. A
   feedback look needs something to amplify and the reader's frame store
-  starts empty, so a board built on the loops opens black without it. The
+  starts empty, so a patch built on the loops opens black without it. The
   burst fades out completely, leaving the look the rest of the link sets.
 
 Example — VHS with the head-switch tear pulled wide and the tint drifting:
@@ -50,7 +50,7 @@ Example — VHS with the head-switch tear pulled wide and the tint drifting:
 
 Changing only the fragment of a page that is already open does not reload it,
 so the app watches for that and reloads itself: a link opened in a tab already
-showing the app lands on the board it names, the same as a fresh one. Give it
+showing the app lands on the patch it names, the same as a fresh one. Give it
 a moment to come back up before reading the result.
 
 ## In the page
@@ -59,7 +59,7 @@ a moment to come back up before reading the result.
 verb by name and by the prose describing it. Typing a value after a name sets
 that control outright — "head switch 9", or "combiner ring" on a mode switch —
 and each row shows the control’s current reading, so the palette is also the
-quickest way to read the board back. Every slider is a native range input with
+quickest way to read the patch back. Every slider is a native range input with
 a label; the drag surfaces (the framing boxes, the A/B lever) take arrow keys.
 
 ## The rest

@@ -30,7 +30,7 @@ export function BoardTextSheet(props: {
   const text = boardText(props.board)
   return (
     <PanelSheet
-      title="Board as text"
+      title="Patch as text"
       label="patch as text"
       onClose={props.onClose}
       actions={

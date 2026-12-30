@@ -4473,7 +4473,7 @@ export const GROUPS: Group[] = [
         step: 0.1,
         redline: [0, 6],
         unit: '/s',
-        help: 'How often the metal touches the patch, per second. The gaps are drawn at random rather than counted off a clock, so two land together and then nothing happens for a second.',
+        help: 'How often the metal touches the board, per second. The gaps are drawn at random rather than counted off a clock, so two land together and then nothing happens for a second.',
       },
       {
         key: 'clipPoint',
@@ -5058,7 +5058,7 @@ export const GROUPS: Group[] = [
         max: 12,
         step: 1,
         unit: 'rows',
-        help: "The cell-height strap on the row counter, in the wrong hole: one chip served 7-, 9- and 12-line cells and the patch picked by a jumper. A glyph's first row is at its code times the cell height, and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.",
+        help: "The cell-height strap on the row counter, in the wrong hole: one chip served 7-, 9- and 12-line cells and the board picked by a jumper. A glyph's first row is at its code times the cell height, and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.",
       },
       {
         key: 'ccRomRot',
