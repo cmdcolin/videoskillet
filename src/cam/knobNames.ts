@@ -24,6 +24,7 @@ const SHORT: Partial<Record<ControlKey, string>> = {
   crtCutoff: 'cutoff',
   crtHalation: 'halation',
   crtHaloKey: 'halo by beam',
+  crtHaloGold: 'halo gold',
   matrixClip: 'output clip',
   shuttleX: 'shuttle',
   lumaMHz: 'detail',

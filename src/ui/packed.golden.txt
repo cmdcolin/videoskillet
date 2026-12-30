@@ -444,6 +444,7 @@
 462 cgTrailGrain step=0.01 default=0.7
 463 looseSlip step=1 default=0 choices=by themselves|on the kick
 464 looseTint step=0.01 default=0
+465 crtHaloGold step=0.01 default=0
 
 # ?mod= sources, by name
 sine

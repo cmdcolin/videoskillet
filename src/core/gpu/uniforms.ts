@@ -461,6 +461,7 @@ export function uniformValues(c: Controls, env: UniformEnv) {
     crtHalation: c.crtHalation,
     crtGlow: c.crtGlow,
     crtHaloKey: c.crtHaloKey,
+    crtHaloGold: c.crtHaloGold,
     crtSvm: c.crtSvm,
     crtSvmWidth: c.crtSvmWidth,
     crtConverge: c.crtConverge,

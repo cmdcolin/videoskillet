@@ -31,6 +31,14 @@
 // P22 glass scatter is red-dominant, so bloom haze and the black-level glow
 // both warm toward amber.
 const WARM = vec3f(1.0, 0.62, 0.38);
+// What that amber turns into under a peak, when crtHaloGold is up. Two things
+// happen at once at the top of the drive. The red phosphor saturates before the
+// green does, so a flash emits light with more green in it than a mid grey
+// does, and the scatter from a flash takes a longer path through the tinted
+// glass, which absorbs blue hardest. More green and less blue is gold. The
+// picture's own peak cannot show any of this, because the overbright clip below
+// takes a flash to white, so the halo is where the colour lands.
+const GOLD = vec3f(1.0, 0.92, 0.06);
 const HALO_TIER = 0.2;
 
 // Beam transfer. The gun's cutoff and gamma are already in the texture —
@@ -420,24 +428,45 @@ fn main(@builtin(global_invocation_id) gid: vec3u) {
     let fh = 0.08 * P.crtHalation;
     let rh = 15.0 * (1.0 + P.crtHaloKey);
     var halo = 0.0;
+    // The share of the halo that came from emitters near the top of their
+    // drive. The gather returns one number for the whole disk, so the tint
+    // follows one number too: a flash anywhere in the disk pulls the glow
+    // around it toward gold, and a disk of mid grey leaves it amber. Gated on
+    // the control, so a preset at the default pays none of it.
+    var peak = 0.0;
+    let goldOn = P.crtHaloGold > 0.0;
     if (P.crtHalation <= HALO_TIER) {
       for (var i = 0u; i < 8u; i = i + 1u) {
         let t = DISK8[i];
         let l = luma(textureSampleLevel(srcTex, samp, gv + t.xy * rh / dim, 0.0).rgb);
         let s = (1.0 + P.crtHaloKey * min(l, 1.0)) / (1.0 + P.crtHaloKey);
-        halo = halo + l * exp(-2.0 * dot(t.xy, t.xy) / (s * s)) / (s * s);
+        let share = l * exp(-2.0 * dot(t.xy, t.xy) / (s * s)) / (s * s);
+        halo = halo + share;
+        if (goldOn) {
+          peak = peak + share * smoothstep(0.35, 0.85, l);
+        }
       }
       halo = halo / W8;
+      peak = peak / W8;
     } else {
       for (var i = 0u; i < 16u; i = i + 1u) {
         let t = DISK16[i];
         let l = luma(textureSampleLevel(srcTex, samp, gv + t.xy * rh / dim, 0.0).rgb);
         let s = (1.0 + P.crtHaloKey * min(l, 1.0)) / (1.0 + P.crtHaloKey);
-        halo = halo + l * exp(-2.0 * dot(t.xy, t.xy) / (s * s)) / (s * s);
+        let share = l * exp(-2.0 * dot(t.xy, t.xy) / (s * s)) / (s * s);
+        halo = halo + share;
+        if (goldOn) {
+          peak = peak + share * smoothstep(0.35, 0.85, l);
+        }
       }
       halo = halo / W16;
+      peak = peak / W16;
     }
-    col = col + fh * halo * lit * WARM;
+    var tint = WARM;
+    if (goldOn) {
+      tint = mix(WARM, GOLD, P.crtHaloGold * peak / max(halo, 1e-5));
+    }
+    col = col + fh * halo * lit * tint;
   }
 
   // Granular deposit: the coating is a layer of crystallites, not a uniform

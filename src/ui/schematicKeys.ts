@@ -79,6 +79,7 @@ export const TUBE_FACE_OPENS = {
     'crtBloom',
     'crtHalation',
     'crtHaloKey',
+    'crtHaloGold',
     'crtGlow',
   ],
 } as const satisfies Opens

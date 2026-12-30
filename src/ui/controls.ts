@@ -1367,6 +1367,17 @@ export const GROUPS: Group[] = [
         help: 'How much the halo widens with local beam drive. Real glass scatter grows with beam current, so peak white throws light much further than mid grey.',
       },
       {
+        key: 'crtHaloGold',
+        id: 465,
+        label: 'gold on the peaks',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        redline: [0, 1],
+        unit: '',
+        help: 'How far the halo turns gold under a flash. The red phosphor runs out of headroom before the green does, so a peak scatters yellower light into the glass than a mid grey, and its halo comes back gold against the amber of the rest.',
+      },
+      {
         key: 'crtGlow',
         id: 132,
         label: 'phosphor glow',
