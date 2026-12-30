@@ -805,7 +805,12 @@ await phase('menus fit', {}, async page => {
   ]) {
     await page.setViewport({ width, height })
     await settle(600)
-    for (const name of ['menu', 'source A', 'board']) {
+    for (const name of [
+      'menu',
+      'source A',
+      'board',
+      'more ways to randomize',
+    ]) {
       await run(`press(byText(${JSON.stringify(name)})); return 0`)
       await settle(400)
       const at = await run(`
@@ -836,7 +841,7 @@ await phase('menus fit', {}, async page => {
   await run(`byText('board').focus(); return 0`)
   await page.keyboard.press('Enter')
   await settle(300)
-  await run(`byPart('more ways to randomize').focus(); return 0`)
+  await run(`byPart('saved presets').focus(); return 0`)
   await page.keyboard.press('Enter')
   await settle(300)
   await page.keyboard.press('Tab')
@@ -844,7 +849,7 @@ await phase('menus fit', {}, async page => {
   await settle(300)
   const inner = await run(`return document.activeElement?.textContent ?? ''`)
   check(
-    inner.includes('more ways to randomize'),
+    inner.includes('saved presets'),
     `escape from the nested list left focus on "${inner.slice(0, 40)}"`,
   )
   await page.keyboard.press('Escape')

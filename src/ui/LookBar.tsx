@@ -8,7 +8,6 @@ import { STAB_ON_HZ } from './modSlots'
 import { MORPH_LABELS, MORPH_SECONDS } from './morph'
 import { mutateAmountFor } from './mutate'
 import { MenuItem, Popover } from './Popover'
-import menu from './Popover.module.css'
 import { ToggleButtonGroup } from './ToggleButtonGroup'
 
 import type { DriftMode } from './drift'
@@ -20,36 +19,41 @@ import type { ReactNode } from 'react'
 // What the board menu, and the saved presets it opens, hang off.
 export const BOARD_ANCHOR = '--board-menu'
 
+// What the randomize button's own list hangs off: the pair rather than the
+// caret, so the list lines its left edge up with the button's and stays inside
+// the panel.
+const ROLL_ANCHOR = '--roll-menu'
+
 // The verbs that act on the whole board, in the panel's top row: roll a new one,
 // and walk back and forth. Anything
 // done once in a while (share, save, reset, how changes arrive, the list of what
 // moved) is in the board menu at the end of the row.
 export function LookBar(props: {
   onSurprise: () => void
+  // The rolls behind the randomize button's caret. The face rolls a whole
+  // board, which is the one a session presses by reflex; each of these is a
+  // different *shape* of random rather than a different amount of that one —
+  // see the menu at the foot of this file for what each is for — and they are
+  // one press away because the row has no width for six words.
   onMutate: (amount: MutateAmount) => void
-  // The third roll, and the only one that leaves every resting value alone: it
-  // re-cables the modulation bay. It belongs in this segmented set rather than
-  // in the bay's own stage — which is a box on the map, shut until you press it
-  // — because it is the same gesture as the two beside it and gets pressed the
-  // same way, repeatedly, while looking at the picture.
+  // The roll that leaves every resting value alone: it re-cables the modulation
+  // bay. It is in this list rather than in the bay's own stage — a box on the
+  // map, shut until you press it — because it is the same gesture as the rolls
+  // beside it and gets pressed the same way, repeatedly, while looking at the
+  // picture.
   onRollMotion: (amount: MutateAmount) => void
-  // The three rolls that did not earn a word in the row. Each is a different
-  // *shape* of random rather than a different amount of the ones above — see
-  // the menu at the foot of this file for what each is for — and they are
-  // behind the set's `⋯` because the row has no width left for a fourth word
-  // and the segmented three are the ones a session reaches for by reflex.
   onSurpriseOne: () => void
   onSpike: (amount: MutateAmount) => void
   onCross: () => void
-  // The nudge with nobody pressing it (ui/drift.ts). Outside the segmented set
-  // rather than a fourth member of it, because it is not another roll: each of
-  // the three in the set answers one press, and this is a mode the board stays
-  // in until you say otherwise. It says which of its two states it is in in
+  // The nudge with nobody pressing it (ui/drift.ts). In the same list as the
+  // rolls, under a heading of its own, because it is not another roll: each
+  // roll answers one press, and this is a mode the board stays in until you say
+  // otherwise. The face of the button says which of its two states it is in in
   // words for the same reason — a switch whose only tell is a lit border is one
   // you have to press to find out about.
   drifting: boolean
   onToggleDrift: () => void
-  // Which of the three shapes the switch sets going, and the caret that picks
+  // Which of the three shapes the switch sets going, and the rows that pick
   // one. Held by App rather than here because every stage heading's switch reads
   // it too — a heading has no room for a caret of its own.
   driftMode: DriftMode
@@ -102,6 +106,19 @@ export function LookBar(props: {
           drifting={props.drifting}
           onToggleDrift={props.onToggleDrift}
           driftMode={props.driftMode}
+          rolls={
+            <RollRows
+              onMutate={props.onMutate}
+              onRollMotion={props.onRollMotion}
+              onSurpriseOne={props.onSurpriseOne}
+              onSpike={props.onSpike}
+              onCross={props.onCross}
+              driftMode={props.driftMode}
+              onPickDriftMode={props.onPickDriftMode}
+              gated={props.gated}
+              onToggleStab={props.onToggleStab}
+            />
+          }
         />
       </div>
       <div className={cx(styles.group, styles.walk)}>
@@ -124,20 +141,6 @@ export function LookBar(props: {
       </div>
       <div className={cx(styles.group, styles.history)}>
         <BoardMenu
-          rolls={menuId => (
-            <RollRows
-              closes={menuId}
-              onMutate={props.onMutate}
-              onRollMotion={props.onRollMotion}
-              onSurpriseOne={props.onSurpriseOne}
-              onSpike={props.onSpike}
-              onCross={props.onCross}
-              driftMode={props.driftMode}
-              onPickDriftMode={props.onPickDriftMode}
-              gated={props.gated}
-              onToggleStab={props.onToggleStab}
-            />
-          )}
           changes={props.changes}
           saved={props.saved}
           saveFlash={props.saveFlash}
@@ -199,7 +202,6 @@ const BOARD_SAYS = {
 // button carries what cannot wait for the menu to open: how far a morph has
 // got, whether a save landed, and the way to stop a recording.
 function BoardMenu(props: {
-  rolls: (menu: string) => ReactNode
   changes: (menu: string) => ReactNode
   saved: ReactNode
   saveFlash: ProfileFlash | null
@@ -260,7 +262,6 @@ function BoardMenu(props: {
               onClick={props.onShare}
             />
             {props.saved}
-            {props.rolls(id)}
             <MenuItem
               icon="↺"
               label="reset"
@@ -283,33 +284,45 @@ function BoardMenu(props: {
   )
 }
 
-// The one-press randomizer: a few presets from different groups, stacked over
-// stock. While the board plays itself this is the button that stops it.
+// The one-press randomizer, and beside it the caret that holds every other way
+// of rolling. Press the face for a few presets from different groups stacked
+// over stock; open the caret for the rolls that keep more of what you have, and
+// for the ways to let the board go on rolling by itself.
+//
+// The face and the caret are one button split in two rather than two buttons:
+// the caret is the same verb at a different strength, and the row has width for
+// one word here. While the board plays itself the face is the button that stops
+// it, and the caret still opens, so the mode can be changed without stopping
+// first.
 function RandomizeButton(props: {
   onSurprise: () => void
   drifting: boolean
   onToggleDrift: () => void
   driftMode: DriftMode
+  rolls: ReactNode
 }) {
-  if (props.drifting)
-    return (
-      <button
-        className={cx(styles.btn, styles.btnOn)}
-        onClick={() => props.onToggleDrift()}
-        title={DRIFT_STOP}
-      >
-        {DRIFT_MODES[props.driftMode].stop}
-      </button>
-    )
   return (
-    <button
-      className={styles.btn}
-      onClick={() => props.onSurprise()}
-      title="a board you have not seen: a few random presets from different groups, mixed together. The preset buttons light up to show what went in, and undo brings back what you had. The board menu has gentler ways to randomize"
-    >
-      <ShuffleIcon />
-      randomize
-    </button>
+    <div className={styles.pair} style={{ anchorName: ROLL_ANCHOR }}>
+      {props.drifting ? (
+        <button
+          className={cx(styles.btn, styles.btnOn, styles.pairLeft)}
+          onClick={() => props.onToggleDrift()}
+          title={DRIFT_STOP}
+        >
+          {DRIFT_MODES[props.driftMode].stop}
+        </button>
+      ) : (
+        <button
+          className={cx(styles.btn, styles.pairLeft)}
+          onClick={() => props.onSurprise()}
+          title="a board you have not seen: a few random presets from different groups, mixed together. The preset buttons light up to show what went in, and undo brings back what you had. The caret beside it has gentler rolls, and the ways to let the board play by itself"
+        >
+          <ShuffleIcon />
+          randomize
+        </button>
+      )}
+      {props.rolls}
+    </div>
   )
 }
 
@@ -319,10 +332,9 @@ function RandomizeButton(props: {
 // where it stands. Then the ways the board plays by itself.
 //
 // A roll leaves the list open, so the same one can be pressed again while the
-// picture changes behind it.
+// picture changes behind it. Picking a shape to play in closes the list, since
+// what it does next is on the picture and on the button behind the list.
 function RollRows(props: {
-  // The board menu, which goes away with this list once the board is playing.
-  closes: string
   onMutate: (amount: MutateAmount) => void
   onRollMotion: (amount: MutateAmount) => void
   onSurpriseOne: () => void
@@ -335,25 +347,20 @@ function RollRows(props: {
 }) {
   return (
     <Popover
-      anchor={BOARD_ANCHOR}
+      anchor={ROLL_ANCHOR}
+      align="start"
       trigger={attrs => (
         <button
-          className={menu.menuItem}
-          popoverTarget={attrs.popoverTarget}
-          style={attrs.style}
-          title="gentler and stranger rolls, and the ways to let the board play by itself"
+          {...attrs}
+          className={cx(styles.btn, styles.pairRight, styles.caret)}
+          aria-label="more ways to randomize"
+          title="more ways to randomize: gentler and stranger rolls, and the ways to let the board play by itself"
         >
-          <span className={menu.menuLabel}>
-            <span className={menu.menuIcon}>
-              <ShuffleIcon />
-            </span>
-            more ways to randomize
-          </span>
-          <span className={menu.menuHint}>▸</span>
+          ▾
         </button>
       )}
     >
-      {() => (
+      {id => (
         <>
           <MenuItem
             icon="◆"
@@ -396,9 +403,11 @@ function RollRows(props: {
               key={mode}
               icon={DRIFT_MODES[mode].icon}
               label={DRIFT_MODE_WORDS[mode].label}
-              hint=""
+              // The shape the keyboard's own `d` sets going, marked where it
+              // tells you both which one that is and that the key exists.
+              hint={mode === props.driftMode ? 'd' : ''}
               title={DRIFT_MODES[mode].title}
-              closes={props.closes}
+              closes={id}
               onClick={() => props.onPickDriftMode(mode)}
             />
           ))}
@@ -411,7 +420,7 @@ function RollRows(props: {
                 ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
                 : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
             }
-            closes={props.closes}
+            closes={id}
             onClick={props.onToggleStab}
           />
         </>

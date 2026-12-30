@@ -128,15 +128,12 @@ try {
     )
     await settle()
   }
-  // The other rolls are a list in the board menu, which stays up after one.
+  // The other rolls are a list behind the randomize button's caret, which stays
+  // up after one.
   const roll = async label => {
-    await press('board')
-    await run(`;[...document.querySelectorAll('[popover]:popover-open button')]
-      .find(b => (b.textContent ?? '').includes('more ways to randomize'))?.click()
-      return 0`)
+    await press('more ways to randomize')
     await settle()
     await press(label)
-    await closeMenu()
     await closeMenu()
   }
 
