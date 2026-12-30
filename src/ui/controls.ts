@@ -1375,7 +1375,7 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 1],
         unit: '',
-        help: 'How far the halo turns gold under a flash. The red phosphor runs out of headroom before the green does, so a peak scatters yellower light into the glass than a mid grey, and its halo comes back gold against the amber of the rest.',
+        help: 'How far the halo deepens toward orange-gold under a flash. A flash drives its scatter further into the tinted faceplate before it comes back out, and that glass takes the blue out first, so a peak gives back a deep gold halo where a mid grey gives back amber.',
       },
       {
         key: 'crtGlow',

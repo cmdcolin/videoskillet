@@ -31,14 +31,14 @@
 // P22 glass scatter is red-dominant, so bloom haze and the black-level glow
 // both warm toward amber.
 const WARM = vec3f(1.0, 0.62, 0.38);
-// What that amber turns into under a peak, when crtHaloGold is up. Two things
-// happen at once at the top of the drive. The red phosphor saturates before the
-// green does, so a flash emits light with more green in it than a mid grey
-// does, and the scatter from a flash takes a longer path through the tinted
-// glass, which absorbs blue hardest. More green and less blue is gold. The
-// picture's own peak cannot show any of this, because the overbright clip below
-// takes a flash to white, so the halo is where the colour lands.
-const GOLD = vec3f(1.0, 0.92, 0.06);
+// What that amber turns into under a peak, when crtHaloGold is up. A flash
+// drives its scatter deeper into the faceplate, so that light crosses more
+// tinted glass before it finds its way back out, and tinted glass takes the
+// blue first and the green next. All three fall and the blue falls to almost
+// nothing, which leaves a deep orange-gold where a mid grey gives back amber.
+// The picture's own peak cannot show any of this, because the overbright clip
+// below takes a flash to white, so the halo is where the colour lands.
+const GOLD = vec3f(0.92, 0.52, 0.04);
 const HALO_TIER = 0.2;
 
 // Beam transfer. The gun's cutoff and gamma are already in the texture —

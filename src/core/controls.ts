@@ -355,11 +355,10 @@ export const DEFAULT_CONTROLS = {
   // whatever this holds, but widening the halo spreads the ring of 16 samples
   // further apart and the texture cache notices. Measured at 2.7% of a step.
   crtHaloKey: 0.8,
-  // How far a peak's halo turns toward gold. The red phosphor runs out of
-  // headroom before the green does, and the tinted glass absorbs blue hardest
-  // over the longer path a flash's scatter takes, so a flash gives back a
-  // yellower halo than a mid grey does. The default is 0, so every halo is the
-  // same amber.
+  // How far a peak's halo deepens toward orange-gold. A flash's scatter crosses
+  // more of the tinted faceplate before it comes back out, and that glass takes
+  // the blue first, so a flash gives back a deeper halo than a mid grey does.
+  // The default is 0, so every halo is the same amber.
   crtHaloGold: 0,
   crtSvm: 0, // scan velocity modulation depth, signed (coil polarity)
   crtSvmWidth: 1.2, // SVM differentiator aperture, active px
