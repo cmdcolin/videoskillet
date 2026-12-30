@@ -45,6 +45,14 @@ const check = (name, ok, seen) => {
   if (!ok) bad++
 }
 
+// Firebase's own chunk, whatever the build called the folder it put it in.
+// This used to name `_astro`, which astro.config.mjs renamed to `assets` for
+// the `serve` binary, and a pattern that matches nothing blocks nothing: the
+// two cases below went on passing their page through and reported the answer a
+// working SDK gives. The directory is left out so the next rename does not
+// quietly do that again, and both cases assert they blocked something.
+const SDK_CHUNK = /\/index\.esm\.[^/]*\.js$/
+
 // `block`: 'none', 'abort' (the SDK fails to load) or 'hold' (it never answers).
 async function load(hint, block) {
   const page = await browser.newPage()
@@ -59,7 +67,7 @@ async function load(hint, block) {
     await page.setRequestInterception(true)
     page.on('request', req => {
       const url = req.url()
-      if (url.includes('/_astro/index.esm.')) {
+      if (SDK_CHUNK.test(url)) {
         blocked++
         if (block === 'abort') void req.abort()
       } else void req.continue()
