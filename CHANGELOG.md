@@ -2,6 +2,135 @@
 
 All notable changes to videoskillet are documented here.
 
+## [2.27.1](https://github.com/cmdcolin/videoskillet/compare/v2.27.0...v2.27.1) - 2026-12-30
+
+### Features
+- *(ui)* [`1d7c630`](https://github.com/cmdcolin/videoskillet/commit/1d7c630cea0c82d527b1a9c4d46ccff1f17fc2fc) draw the tracks a pulled tape crosses on its lab page
+- *(ui)* [`6c80f34`](https://github.com/cmdcolin/videoskillet/commit/6c80f3419ce48b472e7ca0b2d95f2d94399226f9) open every lab page on its picture and a few controls
+- *(ui)* [`7bb3a5a`](https://github.com/cmdcolin/videoskillet/commit/7bb3a5a1812e1c902a18d4f9166e6efd61ce24ec) give each lab page the set to itself, and put 24 experiments on 18 pages
+- *(ui)* [`3e60316`](https://github.com/cmdcolin/videoskillet/commit/3e6031657789e0e1160218ade95b3e524f413e14) fit the lab's pictures on one screen
+- *(ui)* [`189724e`](https://github.com/cmdcolin/videoskillet/commit/189724e696e8487529da1ed99282b600ce61fdc0) make the lab set's startup static look like an untuned TV
+- *(ui)* [`3b30a38`](https://github.com/cmdcolin/videoskillet/commit/3b30a38fb0cdb56fba6445d66062ebf4767f5db5) turn the colour all the way up while every strip is tinted
+- *(ui)* [`18660f1`](https://github.com/cmdcolin/videoskillet/commit/18660f1afd82b6e476d2153482c97b9155f4da05) hit the lab's TV on the beat, and land a press of the mallet at once
+- *(ui)* [`0905ce8`](https://github.com/cmdcolin/videoskillet/commit/0905ce829fa562cbe0600ee2c4f84306964b66fc) tear the picture into uneven slabs where a sine used to sway it
+- *(ui)* [`2aa4dfe`](https://github.com/cmdcolin/videoskillet/commit/2aa4dfedc9947a41fb559220755d40a16227589d) bring the full neon back to the tinted portrait
+- *(ui)* [`d258baa`](https://github.com/cmdcolin/videoskillet/commit/d258baa244453ed0c99ae921e65bbb65da29fccf) name the mixer, the lab and the camera on the home page, and give the gallery its own page
+- *(ui)* [`12ce1b9`](https://github.com/cmdcolin/videoskillet/commit/12ce1b9186989e075961b55683a95ee517aa7f6a) say what each home page button does
+- *(ui)* [`ffa1718`](https://github.com/cmdcolin/videoskillet/commit/ffa1718b684f26ff264f0f6423561aaaeaf1483f) give the home page buttons an emoji each and one style, and show the whole gallery there
+- *(ui)* [`6df38ab`](https://github.com/cmdcolin/videoskillet/commit/6df38ab84b9609e65bdefbad5dcb09f83c425393) name the home page buttons video workstation, lab experiments and mobile camera
+- *(ui)* [`7cf3288`](https://github.com/cmdcolin/videoskillet/commit/7cf32888b93c5a13798dcbc11851c663dfaa0ba7) end the home page on how to use the app and what it is
+- *(audio)* [`99ca856`](https://github.com/cmdcolin/videoskillet/commit/99ca856e773b8c1a6ad4e53b35dee37d46716018) stay on videoskillet after sharing a tab
+- *(ui)* [`fe2c036`](https://github.com/cmdcolin/videoskillet/commit/fe2c036e83fa127edc8e79a2f836a8ca944cc49f) keep error reports from our own test browsers to themselves
+- *(ui)* [`13fa807`](https://github.com/cmdcolin/videoskillet/commit/13fa807628c1c56b9803888707fe9620c1ba1f22) put the home page captions in their buttons and even out the gallery
+- *(ui)* [`2e4f689`](https://github.com/cmdcolin/videoskillet/commit/2e4f689093bfb3704070c61e17f99aae1cd17845) give the home page buttons solid colours and the names desktop app, laboratory and mobile app
+- *(ui)* [`e4b3d08`](https://github.com/cmdcolin/videoskillet/commit/e4b3d083ba0aa26e61c64e2c8bc59a879bd4d170) call the desktop app the studio app on the home page
+- *(ui)* [`47858ef`](https://github.com/cmdcolin/videoskillet/commit/47858efaf37ce7a837ac6765616154af459dc2cd) keep 1-800-s-video on the woman with the orb and pull its tape
+- *(ui)* [`cb3d25a`](https://github.com/cmdcolin/videoskillet/commit/cb3d25ab2f7a06dbcbd54875076abd3095b43672) use the station master cat for every bundled picture
+- *(ui)* [`034d73e`](https://github.com/cmdcolin/videoskillet/commit/034d73ea063fdfb8eed03a5c9c082700f3c1f2b8) link Pearl's gallery card to the tape post
+- *(audio)* [`0122b80`](https://github.com/cmdcolin/videoskillet/commit/0122b80333f99e41cfe68e7c172302943c724212) pull the tape apart on each kick in the lab
+- *(ui)* [`87cec0d`](https://github.com/cmdcolin/videoskillet/commit/87cec0dadada5aaf85048815c3d0fb3d564ec149) give the camera page the app's buttons and a randomize button
+- *(ui)* [`aafa1ba`](https://github.com/cmdcolin/videoskillet/commit/aafa1bafd0e05c1553574dff213d11b3f6a364fe) open the gallery on presets with a clear subject, and head the lab page "Lab"
+- *(ui)* [`a8349ed`](https://github.com/cmdcolin/videoskillet/commit/a8349edfb500384fc2bf18e3498a136eb8e4b2ae) say how to turn a preset on as well as fade it on the camera page
+- *(ui)* [`2a1160e`](https://github.com/cmdcolin/videoskillet/commit/2a1160ef0f351bf4a66f2184c37601a280403c2d) drop the pink and blue fashion film from the lab
+- *(ui)* [`4d704d9`](https://github.com/cmdcolin/videoskillet/commit/4d704d908e64ee2e605fd056369a8511030f07b4) open most of the lab on a still picture
+- *(ui)* [`0ae001c`](https://github.com/cmdcolin/videoskillet/commit/0ae001c9982c4ca20584075836ddfdc21b700837) replace the lab's Bender page with an editor that codes the sound
+- *(ui)* [`0b0f000`](https://github.com/cmdcolin/videoskillet/commit/0b0f000938403f1f96117ea9a89bcf26ce0d1789) hide the resting pointer over the picture in fullscreen
+- *(ui)* [`7f818a3`](https://github.com/cmdcolin/videoskillet/commit/7f818a319ba76ccb66874a076eac0c9c011a73bf) recall saved presets with no network
+- *(ui)* [`ca1dcb7`](https://github.com/cmdcolin/videoskillet/commit/ca1dcb725144594c6a442ef798fb9dc9f6c0d384) show a picture when a post or page is shared
+- *(ui)* [`3de3fd4`](https://github.com/cmdcolin/videoskillet/commit/3de3fd4198fd3dd59fe1cd15575ee4a1488d112c) add a tight loop preset to the lab's video feedback page
+- *(ui)* [`d753301`](https://github.com/cmdcolin/videoskillet/commit/d753301fb5071fb474342cc876e8674cc051d7b6) link to the blog under the home page's buttons on a phone
+- *(ui)* [`e885b75`](https://github.com/cmdcolin/videoskillet/commit/e885b759b75c40bf63e1a290e6c1688252d5ac5f) open the site's links from a menu button on a phone
+- *(ui)* [`ca06703`](https://github.com/cmdcolin/videoskillet/commit/ca06703de72ea697c08b0b9eab06986ae7ed8da7) put the other rolls behind the randomize button's own caret
+- *(ui)* [`b063096`](https://github.com/cmdcolin/videoskillet/commit/b0630962b3e995040a4fb4e4210cbd043e3eb640) give the board its own section, and call it a patch
+
+### Fixes
+- *(ui)* [`4252683`](https://github.com/cmdcolin/videoskillet/commit/425268320245661569c2287ec20e51fec4829c79) take the magnet off when the reader leaves it, and never start with it on
+- *(ui)* [`04bf8fe`](https://github.com/cmdcolin/videoskillet/commit/04bf8fee73cca36023ffab2a287f3a1d8889a70d) keep what moves in view when the lab folds its controls
+- *(ui)* [`442388c`](https://github.com/cmdcolin/videoskillet/commit/442388c6fe0e0e3356c8e469ccc87602950c32b1) keep each lab page's own state across the switch between pages
+- *(ui)* [`25f54e8`](https://github.com/cmdcolin/videoskillet/commit/25f54e8594938fa4b1c93210b11a4a8de1c9ce44) bring a lab page back as it was left by every way there
+- *(ui)* [`3e21178`](https://github.com/cmdcolin/videoskillet/commit/3e21178a8c46b617a98566a4d2e2361efe0cfff8) keep the fully tinted strips from flashing on a moving clip
+- *(ui)* [`a5ec645`](https://github.com/cmdcolin/videoskillet/commit/a5ec645cd9c5f1427e09fddcd77b82a3ad1b44bc) keep the lab's dish and scrambler under three flashes a second on the beat
+- *(ui)* [`17d8fc4`](https://github.com/cmdcolin/videoskillet/commit/17d8fc40269a53b545d4bf4d8f6d374de53488c8) clear two compiler bailouts and skip fullscreen where the browser has none
+- *(ui)* [`5eccb98`](https://github.com/cmdcolin/videoskillet/commit/5eccb9838db49b82d8f6b40d2770520f36108ece) stop the Oak Sigma preset flashing the whole screen
+- *(ui)* [`1d6f150`](https://github.com/cmdcolin/videoskillet/commit/1d6f150a2c67cceab6c0c997e9a2b24375c77995) call the keyer's held copies freeze frames in the lab
+- *(gpu)* [`6dbc81e`](https://github.com/cmdcolin/videoskillet/commit/6dbc81e9b41d082d3cd2fe96f7fe0cd667cb03de) keep asking for a replacement device for ten seconds and report why it failed
+- *(ui)* [`d83b12c`](https://github.com/cmdcolin/videoskillet/commit/d83b12c5d5d3a619168d0233e71aee351955af2c) leave the play button off clips that start by themselves
+- *(gpu)* [`3d19aa0`](https://github.com/cmdcolin/videoskillet/commit/3d19aa0fb8ceef6d34aa5e2c266c509ce6802f3c) stop asking for a replacement device once the page has gone
+- *(gpu)* [`65ceed9`](https://github.com/cmdcolin/videoskillet/commit/65ceed9c96670700d68a988fef2f2f25d5d659a7) replace a device the browser lost as 'destroyed', and ask Safari users to reload
+- *(docs)* [`7adbee0`](https://github.com/cmdcolin/videoskillet/commit/7adbee0355dc7a138d51a0f69173e1e3be1fe685) put back the home page button text the guide commit reverted
+- *(gpu)* [`0564642`](https://github.com/cmdcolin/videoskillet/commit/05646423f5b9ed4aac1174b97024f97ed416be35) offer the reload when a lab page opens after the GPU has gone
+- *(ui)* [`6842d0b`](https://github.com/cmdcolin/videoskillet/commit/6842d0bf2821060973556cec6a542c53bd0e0748) make the text under the home page buttons readable over the headline picture
+- *(ui)* [`616a352`](https://github.com/cmdcolin/videoskillet/commit/616a352d9c4fa013cc3727e9e3580aad544cede3) make the home page buttons smaller and match the bar's green
+- *(ui)* [`cc45d61`](https://github.com/cmdcolin/videoskillet/commit/cc45d61850933b40f3e2d6a52083212365fe7273) keep presets lit while a morph travels
+- *(sync)* [`33d4e5c`](https://github.com/cmdcolin/videoskillet/commit/33d4e5c8f39429e9cc9d0f63e0f7912d6abe6b55) keep a kick from stopping the vertical oscillator
+- *(gpu)* [`7f37579`](https://github.com/cmdcolin/videoskillet/commit/7f3757947d653d47d9dcbdb4bd3b35f4b154ba94) land a transition's cut under the layers that move the board
+- *(render)* [`842ba98`](https://github.com/cmdcolin/videoskillet/commit/842ba986b0dd454e04c724fe9d31e00c60ae6cc9) offer only the CLI rates the simulation runs at
+- *(ui)* [`14b4c35`](https://github.com/cmdcolin/videoskillet/commit/14b4c350705db181bfe362141a9de4ec1df618b6) leave undo to a text box and letters to a dropdown
+- *(ui)* [`b0297b3`](https://github.com/cmdcolin/videoskillet/commit/b0297b3e5a24c9f68f687c9cdee31a5501dcd9c4) let an auto-take write only the faders it moves
+- *(gpu)* [`79ef3a9`](https://github.com/cmdcolin/videoskillet/commit/79ef3a9be4bf0a2def5a3c5f8a5a40aa89ea30a7) letterbox a take's picture when the window is resized
+- *(ui)* [`1ca1c28`](https://github.com/cmdcolin/videoskillet/commit/1ca1c28a22d9c4b4c155adf29ad6feb006f094f9) read phone clips' pixel shape, rotation and HEVC in a render
+- *(ui)* [`850058d`](https://github.com/cmdcolin/videoskillet/commit/850058dc297c84b17232155f2ceaca80b7e8f29d) keep a save with a long name from replacing another preset
+- *(ui)* [`2f1d907`](https://github.com/cmdcolin/videoskillet/commit/2f1d907a075ef9dd36f6131b656e97b90e9c48cc) fit the credits table to the page
+- *(ui)* [`93c34c8`](https://github.com/cmdcolin/videoskillet/commit/93c34c8b1d0546454791c91e90440337dc087bc2) open the app on black instead of a white flash
+- *(signal)* [`842b390`](https://github.com/cmdcolin/videoskillet/commit/842b39021a668e98214a72d39ac8402906f1bb09) wrap the Sigma data swing on a whole number of cycles
+- *(gpu)* [`9a02fc7`](https://github.com/cmdcolin/videoskillet/commit/9a02fc70692273963c9f9f7013ec9e58ba6bc01b) reach the panel with control writes while animation frames stall
+- *(render)* [`9a9acc1`](https://github.com/cmdcolin/videoskillet/commit/9a9acc19222b7975f13e6b4c21bc94d8bfc0bc53) square the source's pixels, deinterlace, and tag the colour
+- *(ui)* [`19a9e61`](https://github.com/cmdcolin/videoskillet/commit/19a9e616b72fceff22208db05dd3ca5e466876b9) drop the lab's own phone links for the shared bar's menu
+- [`ff27bc9`](https://github.com/cmdcolin/videoskillet/commit/ff27bc9a843a7812709bb0109a4a2bf40eced741) block the Firebase chunk homewait means to block
+- *(ui)* [`4c5c266`](https://github.com/cmdcolin/videoskillet/commit/4c5c2663f449c9f50919060d3d9b6460131341a6) say how a save went and how far a morph got with the patch open
+- *(docs)* [`870041d`](https://github.com/cmdcolin/videoskillet/commit/870041dd6fd5da04fcdc48638c1c20482800868c) put back the boards that are circuit boards, and sweep the rest
+
+### Performance
+- *(gpu)* [`c34b0f9`](https://github.com/cmdcolin/videoskillet/commit/c34b0f985517a08e4c871a84ae6f1f5c8961c6f8) keep full frame rate through bursts from other programs
+
+### Refactor
+- *(ui)* [`a1edc5f`](https://github.com/cmdcolin/videoskillet/commit/a1edc5f148897fb6e10b9b15526990360cdcdbc2) clear the lint warnings by moving helpers out of component files
+
+### Documentation
+- *(blog)* [`354ecf6`](https://github.com/cmdcolin/videoskillet/commit/354ecf6f9aa5e0841ef72b857667004b013fa978) drop the drafted magnet post, and point the tape post at the lab's pulled tape
+- *(blog)* [`bc0ec29`](https://github.com/cmdcolin/videoskillet/commit/bc0ec2951d36a13e69dd98adebc82e19716681cf) the dish and tape clips are uploaded
+- *(blog)* [`7c73216`](https://github.com/cmdcolin/videoskillet/commit/7c732166e3a36f1506ac31c6cf462f5efc85a8d2) publish the tape glitches post
+- *(blog)* [`4b1cc81`](https://github.com/cmdcolin/videoskillet/commit/4b1cc81adf59bc1099bd3e2b61ef11af268b24db) rebuild the drafted dish post on two astronauts, and drop the pin matrix draft
+- *(blog)* [`49b0528`](https://github.com/cmdcolin/videoskillet/commit/49b05281338bb7b333c06bed283513127b6eaccc) say what the two tape effects do in plain words
+- *(blog)* [`1e3200f`](https://github.com/cmdcolin/videoskillet/commit/1e3200f06b168f1729d0174505da163ff55d4bc6) explain why pulled and eaten tape break the picture the way they do
+- *(blog)* [`82739bb`](https://github.com/cmdcolin/videoskillet/commit/82739bb1b92a4e6ed3fb498909a3e89be9b6f90b) draw how a pulled tape cuts the picture into strips
+- *(blog)* [`270d80e`](https://github.com/cmdcolin/videoskillet/commit/270d80e8690f704220bd834cfb26556f2a9bc04c) give the audio and developer posts one hero each
+- *(blog)* [`2f86f34`](https://github.com/cmdcolin/videoskillet/commit/2f86f345e3b3d6408887cac2c1e055bc995c6b47) put a real song under the audio hero, and a plain code sample on the developers' post
+- *(blog)* [`3d6b333`](https://github.com/cmdcolin/videoskillet/commit/3d6b333497f057264c13161c732fe5a870e5643b) lead the two keyer posts on a macaw and a butterfly
+- *(blog)* [`18ce4d0`](https://github.com/cmdcolin/videoskillet/commit/18ce4d0412bef8ed1122b214bec78fe553dfe5e6) merge the alpha keying and keyer ghosts posts
+- *(blog)* [`f613ed4`](https://github.com/cmdcolin/videoskillet/commit/f613ed45ababede35e400b67946e42d7168d32a9) call the keyer's held copies freeze frames
+- *(blog)* [`26faf54`](https://github.com/cmdcolin/videoskillet/commit/26faf54939f24c1d860eb80a9d03c6dbb0b98aae) lead the two scrambler posts on a boxing match and a moon
+- *(blog)* [`3f188ae`](https://github.com/cmdcolin/videoskillet/commit/3f188aee5a10d01077516d7d73dfcc234ebd1604) put the original hero back on the Oak Sigma and VideoCipher II post
+- *(blog)* [`6ec479d`](https://github.com/cmdcolin/videoskillet/commit/6ec479d0118de965ae60f2568d95c8dd847b9a6e) put the 1984 catalogue cover back at the top of both scrambler posts
+- *(blog)* [`0768152`](https://github.com/cmdcolin/videoskillet/commit/0768152e02024f281eb6ed8ab3ac2dcd22d91fce) lead the keyer post on the butterfly and drop the macaw
+- *(blog)* [`d096fa3`](https://github.com/cmdcolin/videoskillet/commit/d096fa3a0ab566f3e43da3983016f4017d45becb) restore both scrambler posts to their full length and pictures
+- *(blog)* [`d6e0a6c`](https://github.com/cmdcolin/videoskillet/commit/d6e0a6c1ebab7391b413c90e84cc87407c54f83c) merge the AI agent post into the developers' post
+- *(blog)* [`5b27171`](https://github.com/cmdcolin/videoskillet/commit/5b2717122e4631d021516bf89839bd64519f6e2a) show how to drive the glitches with the computer's own sound
+- *(blog)* [`ac4db2d`](https://github.com/cmdcolin/videoskillet/commit/ac4db2d82918e2537eb5643c1a1c0c20df903d2a) lead the developers and AI post on the videoskillet + AI card
+- *(blog)* [`f39fea9`](https://github.com/cmdcolin/videoskillet/commit/f39fea9d1172252d43193e4c04c8b180657de262) wrap the lowercase name rule
+- *(blog)* [`523dda0`](https://github.com/cmdcolin/videoskillet/commit/523dda09d3d6054f310dcdd1539b23fbe0e612e6) put AI agents first in the merged post and link the lab
+- *(blog)* [`aec8299`](https://github.com/cmdcolin/videoskillet/commit/aec8299a072295a1edb82f205684097b1b44074c) lead the audio post on a lightning storm
+- *(blog)* [`935b8ac`](https://github.com/cmdcolin/videoskillet/commit/935b8acd9473a8eb9330880cdd420873cb09e82e) give the AI agents and developers post its own address
+- [`6e36090`](https://github.com/cmdcolin/videoskillet/commit/6e36090f281adad5a63ae769c28fa62637afd556) cut the user guide to seven short pages
+- *(blog)* [`4fbeca2`](https://github.com/cmdcolin/videoskillet/commit/4fbeca24b03fc7a570da2567b06983513a63d3b7) show how to share a tab's sound in a video
+- *(blog)* [`01972d6`](https://github.com/cmdcolin/videoskillet/commit/01972d66ba551c0bd239c8d984468f25fa28c2e7) merge the two scrambler posts
+- *(blog)* [`3a822ce`](https://github.com/cmdcolin/videoskillet/commit/3a822ce741da59cdfdd330964f95ea06b6f77936) cut four pictures from the scrambler post and steady the flipped clip
+- *(blog)* [`1d87d10`](https://github.com/cmdcolin/videoskillet/commit/1d87d105053ddcac5198be3f725853adc2aceb3b) trim the scrambler post and pair its pictures
+- [`745edd1`](https://github.com/cmdcolin/videoskillet/commit/745edd1deac820919538101d1fccf5fd8674ef96) cut the AI, command line and engine pages again, and fix the MIDI steps
+- [`4e5636b`](https://github.com/cmdcolin/videoskillet/commit/4e5636bd7d71059bae2d93916ee0e85bb79a2529) list the gallery in the README in its new order
+- *(blog)* [`44e9767`](https://github.com/cmdcolin/videoskillet/commit/44e9767a1abdce98516dec3429abc8972bda1e4e) explain causes first and hand setup steps to an AI agent
+- *(blog)* [`3e17991`](https://github.com/cmdcolin/videoskillet/commit/3e17991065d87afdbdef3229964e125a7b64dbce) say how to use system audio on Windows in the audio post
+- [`19d5225`](https://github.com/cmdcolin/videoskillet/commit/19d52253dbfa4c7e641c5b530f2f6c765c8af4da) list what is left of the pro-fixes port
+
+### Chores
+- [`f4330eb`](https://github.com/cmdcolin/videoskillet/commit/f4330eb80ed1d3e3ecd1898f7899cf94b4245afc) delete the carousel's recorder and describe the program as an emulator
+
+### Reverts
+- *(ui)* [`0c3ec1e`](https://github.com/cmdcolin/videoskillet/commit/0c3ec1ef4d72ce8c782156b15a1268346b32055a) put the Oak Sigma preset back to its own tuning
+
+### Other Changes
+- [`52b9b9e`](https://github.com/cmdcolin/videoskillet/commit/52b9b9e8f44db929d5db8d764a9a99f08aa5d837) Bump deps
+
 ## [2.27.0](https://github.com/cmdcolin/videoskillet/compare/v2.26.6...v2.27.0) - 2026-12-28
 
 ### Features
