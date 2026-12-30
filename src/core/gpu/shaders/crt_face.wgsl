@@ -35,10 +35,10 @@ const WARM = vec3f(1.0, 0.62, 0.38);
 // drives its scatter deeper into the faceplate, so that light crosses more
 // tinted glass before it finds its way back out, and tinted glass takes the
 // blue first and the green next. All three fall and the blue falls to almost
-// nothing, which leaves a deep orange-gold where a mid grey gives back amber.
+// nothing, which leaves a deep orange where a mid grey gives back amber.
 // The picture's own peak cannot show any of this, because the overbright clip
 // below takes a flash to white, so the halo is where the colour lands.
-const GOLD = vec3f(0.92, 0.52, 0.04);
+const GOLD = vec3f(0.80, 0.40, 0.02);
 const HALO_TIER = 0.2;
 
 // Beam transfer. The gun's cutoff and gamma are already in the texture —

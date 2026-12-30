@@ -394,7 +394,7 @@ crtHaloKey  (halation ∝ beam current)
 
 crtHaloGold  (gold on the peaks)
   0..1 step 0.01  default 0
-  How far the halo deepens toward orange-gold under a flash. A flash drives its scatter further into the tinted faceplate before it comes back out, and that glass takes the blue out first, so a peak gives back a deep gold halo where a mid grey gives back amber.
+  How far the halo deepens toward orange under a flash. A flash drives its scatter further into the tinted faceplate before it comes back out, and that glass takes the blue out first, so a peak gives back a deep orange halo where a mid grey gives back amber.
 
 crtGlow  (phosphor glow)
   0..4 step 0.01  default 0.08

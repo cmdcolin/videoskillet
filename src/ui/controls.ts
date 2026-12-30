@@ -1375,7 +1375,7 @@ export const GROUPS: Group[] = [
         step: 0.01,
         redline: [0, 1],
         unit: '',
-        help: 'How far the halo deepens toward orange-gold under a flash. A flash drives its scatter further into the tinted faceplate before it comes back out, and that glass takes the blue out first, so a peak gives back a deep gold halo where a mid grey gives back amber.',
+        help: 'How far the halo deepens toward orange under a flash. A flash drives its scatter further into the tinted faceplate before it comes back out, and that glass takes the blue out first, so a peak gives back a deep orange halo where a mid grey gives back amber.',
       },
       {
         key: 'crtGlow',

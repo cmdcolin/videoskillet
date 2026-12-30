@@ -554,7 +554,7 @@ export const PARAM_DEFS = [
   ['crtHalation', 'f32'], // wide warm glass-scatter halo around highlights
   ['crtGlow', 'f32'], // phosphor black-level glow / faceplate haze
   ['crtHaloKey', 'f32'], // halation radius keyed off beam current: peak whites scatter wider
-  ['crtHaloGold', 'f32'], // how far a peak's halo deepens to orange-gold: its scatter crosses more tinted glass
+  ['crtHaloGold', 'f32'], // how far a peak's halo deepens to orange: its scatter crosses more tinted glass
   ['crtSvm', 'f32'], // scan velocity modulation: dwell-time redistribution across horizontal edges (signed = coil polarity)
   ['crtSvmWidth', 'f32'], // SVM differentiator aperture, active pixels
   ['crtConverge', 'f32'], // gun misconvergence, active px at the edge, growing with radius (signed = which gun lands outward)
