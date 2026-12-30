@@ -115,7 +115,7 @@
     "showcase": true,
     "gallery": true,
     "says": "A feedback loop over VHS static, its gain breathing past unity while the colour-under path runs 1.6 times hot.",
-    "query": "?p=Y5.GIgFEVQA9AEAYA6AAhHAAQBkDEgEkAMIGAKgAgC0AQToAgKcAQH4IQEoAIwBACAAkAMFXGioFAe5vgMAocQB&mod=vFreqHz:smooth:0.08:0.0049,fbGain:smooth:0.24:0.06&src=vhs+static"
+    "query": "?p=MZ.GIgFEVQA9AEAYA6AAhHAAQBkDEgEkAMIGAKgAgC0AQToAgGMAQA4AfghAfABAIwBACAAkAMFXGioFAe5vgMAocQB&mod=vFreqHz:smooth:0.08:0.0049,fbGain:smooth:0.18:0.06&src=vhs+static"
   },
   {
     "name": "My lord",
