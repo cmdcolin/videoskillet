@@ -219,7 +219,7 @@ export function AppMenu(props: {
                 ? `${Math.ceil(props.renderSeconds)}s`
                 : percent(props.renderProgress)
             }
-            title="save the board as a steady 60 fps video with no sound, as long as the picked song or 10 seconds"
+            title="save the patch as a steady 60 fps video with no sound, as long as the picked song or 10 seconds"
             closes={id}
             onClick={
               props.renderProgress === null
@@ -320,7 +320,7 @@ export function AppMenu(props: {
               icon="⚟"
               label="midi"
               hint=""
-              title="play the board from a MIDI controller"
+              title="play the patch from a MIDI controller"
               closes={id}
               onClick={() => props.onMidi?.()}
             />
@@ -350,7 +350,7 @@ export function AppMenu(props: {
             icon="⇄"
             label="connect an AI agent"
             hint=""
-            title="a prompt to copy that points an AI agent at this board and the docs it needs to drive the app"
+            title="a prompt to copy that points an AI agent at this patch and the docs it needs to drive the app"
             closes={id}
             onClick={() => props.onShowAgent()}
           />

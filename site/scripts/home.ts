@@ -269,7 +269,7 @@ function resumeSection(
     el(
       'p',
       'resumeSays',
-      'Resuming restores the board, the motion and the cue points, and reloads any video or image that came from a link. A local file, a camera or a screen share has to be picked again.',
+      'Resuming restores the patch, the motion and the cue points, and reloads any video or image that came from a link. A local file, a camera or a screen share has to be picked again.',
     ),
   )
   const row = el('p', 'resumeCta')

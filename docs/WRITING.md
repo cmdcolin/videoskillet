@@ -144,6 +144,14 @@ reader without the word they meet in the manual. Fix the sentence around it.
 > stated as an orientation disagreement between two backbone segments → a pair
 > of backbone segments entered in opposite orientations
 
+**The app says patch, the code says board.** The whole set of controls, the
+modulation bay and the sources that makes the picture is a _patch_ everywhere a
+reader meets it: app copy, the guide, `public/llms.txt` and the agent help. In
+the code it is a board — `Board`, `boardText`, `vfBoard`, `applyBoard` — and the
+agent API keeps that name, since it is an identifier people type. Use patch when
+you write a sentence and board when you write a symbol. A circuit board, a pin
+matrix board and the lab's hardware are boards in both.
+
 **An informalism in a formal register.** A word can be right in a tutorial and
 wrong in a manuscript, so judge it against the document it is in. An intensifier
 with no number behind it is the same slip in a document that quantifies

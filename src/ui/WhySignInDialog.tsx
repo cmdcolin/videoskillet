@@ -77,7 +77,7 @@ export function WhySignInDialog(props: {
         {/* The other way to keep a look, for anyone who would rather not have
             an account: every look is already a link. */}
         <button className={styles.alt} onClick={() => copy()}>
-          {copied ? 'link copied ✓' : 'copy this board as a link'}
+          {copied ? 'link copied ✓' : 'copy this patch as a link'}
         </button>
       </div>
     </Dialog>

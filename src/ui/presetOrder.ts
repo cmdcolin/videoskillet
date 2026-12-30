@@ -26,7 +26,7 @@ export const GROUP_ORDER = [
   'Cross-wired',
   'Sync / Deflection',
   'Decoder',
-  'Full board',
+  'Full patch',
   'Tape wear',
   'Bad cables',
   'Phosphor / CRT',

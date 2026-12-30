@@ -1,33 +1,30 @@
-import { useSyncExternalStore } from 'react'
-
 import { cx } from './cx'
 import { DRIFT_MODE_WORDS, DRIFT_SECONDS } from './drift'
 import { ShuffleIcon } from './icons'
 import styles from './LookBar.module.css'
 import { STAB_ON_HZ } from './modSlots'
-import { MORPH_LABELS, MORPH_SECONDS } from './morph'
 import { mutateAmountFor } from './mutate'
 import { MenuItem, Popover } from './Popover'
-import { ToggleButtonGroup } from './ToggleButtonGroup'
 
 import type { DriftMode } from './drift'
-import type { MorphSeconds, MorphStore } from './morph'
 import type { MutateAmount } from './mutate'
-import type { ProfileFlash } from './useSavedProfiles'
 import type { ReactNode } from 'react'
-
-// What the board menu, and the saved presets it opens, hang off.
-export const BOARD_ANCHOR = '--board-menu'
 
 // What the randomize button's own list hangs off: the pair rather than the
 // caret, so the list lines its left edge up with the button's and stays inside
 // the panel.
 const ROLL_ANCHOR = '--roll-menu'
 
-// The verbs that act on the whole board, in the panel's top row: roll a new one,
-// and walk back and forth. Anything
-// done once in a while (share, save, reset, how changes arrive, the list of what
-// moved) is in the board menu at the end of the row.
+// The three verbs a session presses while watching the picture, in the panel's
+// top row: roll a new board, walk back and forth through the ones you have had,
+// and hold the picture against stock. Everything about the board that is read
+// rather than pressed — where it goes, how it comes back, how long it takes to
+// arrive, what it is made of — is the `This patch` section under it
+// (PatchSection.tsx).
+//
+// The third cell belongs to compare except while a video records, when the way
+// to stop recording takes it: a stop that cannot wait for a menu, against a
+// switch nobody holds down mid-take.
 export function LookBar(props: {
   onSurprise: () => void
   // The rolls behind the randomize button's caret. The face rolls a whole
@@ -63,38 +60,20 @@ export function LookBar(props: {
   // which is a box on the map: this is the switch, not the editor.
   gated: boolean
   onToggleStab: () => void
-  // How long the verbs in this row take to arrive, and the button that cycles
-  // it. It belongs here rather than in a settings dialog because it changes what
-  // every other button in the row *does*, and because the duration you want is a
-  // function of what you are doing right now: a cut while dialing a look in, a
-  // long morph while performing one.
-  morphSeconds: MorphSeconds
-  onSetMorph: (seconds: MorphSeconds) => void
-  // A morph's progress, as a store rather than a value: it changes every frame,
-  // and a prop would mean App re-rendering the whole panel at that rate to carry
-  // it down here. Subscribed to by the one button that draws it.
-  morphStore: MorphStore
-  onStopMorph: () => void
-  // The rows of every control off stock, at the foot of the board menu. Handed
-  // the menu's id, so a caption can close it.
-  changes: (menu: string) => ReactNode
-  // The library of saved presets, as a row of the board menu.
-  saved: ReactNode
-  // What just happened to a save. The board button answers for it, since ctrl+S
-  // saves with the menu shut.
-  saveFlash: ProfileFlash | null
-  // The whole board back to stock.
-  onReset: () => void
-  // The look on its way out of the app, beside the other verbs about the look
-  // as it stands.
-  onShare: () => void
-  // While a video records, a button beside the board menu stops it.
+  // While a video records, the third cell stops it.
   recording: boolean
   onStopRecording: () => void
   canUndo: boolean
   onUndo: () => void
   canRedo: boolean
   onRedo: () => void
+  // Hold to see the clean signal. In this row rather than on the presets
+  // heading it used to sit on, because it is a verb about the whole board like
+  // the two beside it, and because the row's third cell is otherwise empty
+  // whenever nothing is recording.
+  comparing: boolean
+  onStartCompare: () => void
+  onEndCompare: () => void
 }) {
   // Undo and redo are both always drawn, so no press reflows the row under the
   // pointer.
@@ -126,7 +105,7 @@ export function LookBar(props: {
           className={styles.btn}
           onClick={() => props.onUndo()}
           disabled={!props.canUndo}
-          title="undo (ctrl+z): step back through the boards you have been through. It arrives however morph says changes arrive, so at a long one the way back is a transition too"
+          title="undo (ctrl+z): step back through the patches you have been through. It arrives however morph says changes arrive, so at a long one the way back is a transition too"
         >
           undo
         </button>
@@ -140,147 +119,71 @@ export function LookBar(props: {
         </button>
       </div>
       <div className={cx(styles.group, styles.history)}>
-        <BoardMenu
-          changes={props.changes}
-          saved={props.saved}
-          saveFlash={props.saveFlash}
-          onReset={props.onReset}
-          onShare={props.onShare}
+        <NowButton
           recording={props.recording}
           onStopRecording={props.onStopRecording}
-          morphSeconds={props.morphSeconds}
-          onSetMorph={props.onSetMorph}
-          morphStore={props.morphStore}
-          onStopMorph={props.onStopMorph}
+          comparing={props.comparing}
+          onStartCompare={props.onStartCompare}
+          onEndCompare={props.onEndCompare}
         />
       </div>
     </div>
   )
 }
 
+// The row's third cell. Compare has it, except while a video records, when the
+// stop button takes it: one of them is a switch you hold for a second and the
+// other is a press that cannot wait, and the row has width for three words, not
+// four. Each says in a word what pressing it does, so a cell that has changed
+// hands is still a cell you can read.
+function NowButton(props: {
+  recording: boolean
+  onStopRecording: () => void
+  comparing: boolean
+  onStartCompare: () => void
+  onEndCompare: () => void
+}) {
+  return props.recording ? (
+    <button
+      className={cx(styles.btn, styles.stopRec)}
+      onClick={props.onStopRecording}
+      title="stop recording and save the video (r)"
+    >
+      stop
+    </button>
+  ) : (
+    <CompareButton {...props} />
+  )
+}
+
 // Held, not clicked: press and the picture goes to stock, release and it comes
 // back. It keeps its word while it is held, so nothing moves under the pointer.
-export function CompareButton(props: {
+function CompareButton(props: {
   comparing: boolean
-  onStart: () => void
-  onEnd: () => void
+  onStartCompare: () => void
+  onEndCompare: () => void
 }) {
   return (
     <button
       className={cx(styles.btn, props.comparing && styles.btnShown)}
       aria-pressed={props.comparing}
-      onPointerDown={() => props.onStart()}
-      onPointerUp={() => props.onEnd()}
-      onPointerLeave={() => props.onEnd()}
+      onPointerDown={() => props.onStartCompare()}
+      onPointerUp={() => props.onEndCompare()}
+      onPointerLeave={() => props.onEndCompare()}
       onKeyDown={e => {
         if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
           e.preventDefault()
-          props.onStart()
+          props.onStartCompare()
         }
       }}
       onKeyUp={e => {
-        if (e.key === ' ' || e.key === 'Enter') props.onEnd()
+        if (e.key === ' ' || e.key === 'Enter') props.onEndCompare()
       }}
-      onBlur={() => props.comparing && props.onEnd()}
+      onBlur={() => props.comparing && props.onEndCompare()}
       title="hold to preview the clean signal, release to return (or hold C)"
     >
       compare
     </button>
-  )
-}
-
-// The board button's name, with how the last save went. The mark and the colour
-// say it on screen.
-const BOARD_SAYS = {
-  idle: 'board',
-  saved: 'board, saved',
-  failed: 'board, not saved',
-  'needs-auth': 'board, sign in to save',
-}
-
-// Everything about the board that a session reaches for once in a while. The
-// button carries what cannot wait for the menu to open: how far a morph has
-// got, whether a save landed, and the way to stop a recording.
-function BoardMenu(props: {
-  changes: (menu: string) => ReactNode
-  saved: ReactNode
-  saveFlash: ProfileFlash | null
-  onReset: () => void
-  onShare: () => void
-  recording: boolean
-  onStopRecording: () => void
-  morphSeconds: MorphSeconds
-  onSetMorph: (seconds: MorphSeconds) => void
-  morphStore: MorphStore
-  onStopMorph: () => void
-}) {
-  const flash = props.saveFlash?.kind
-  return (
-    <div className={styles.pair} style={{ anchorName: BOARD_ANCHOR }}>
-      {props.recording ? (
-        <button
-          className={cx(styles.btn, styles.stopRec, styles.pairLeft)}
-          onClick={props.onStopRecording}
-          title="stop recording and save the video (r)"
-        >
-          stop
-        </button>
-      ) : null}
-      <Popover
-        trigger={attrs => (
-          <button
-            {...attrs}
-            className={cx(
-              styles.btn,
-              styles.board,
-              props.recording && cx(styles.pairRight, styles.caret),
-              flash === 'saved' && styles.btnOn,
-              flash === 'needs-auth' && styles.boardWarn,
-              flash === 'failed' && styles.boardFailed,
-            )}
-            aria-label={BOARD_SAYS[flash ?? 'idle']}
-            title="share, save or reset this board, choose how changes arrive, and see every control it moves"
-          >
-            <MorphFill store={props.morphStore} />
-            {props.recording ? null : (
-              <span className={styles.flightLabel}>board</span>
-            )}
-            <span className={styles.boardMark} aria-hidden>
-              {flash === 'saved' ? '✓' : flash === 'failed' ? '✕' : '▾'}
-            </span>
-          </button>
-        )}
-      >
-        {id => (
-          <>
-            <MenuItem
-              icon="↗"
-              label="share"
-              hint=""
-              title="copy a link to this board, save a still or record a video"
-              closes={id}
-              onClick={props.onShare}
-            />
-            {props.saved}
-            <MenuItem
-              icon="↺"
-              label="reset"
-              hint=""
-              title="put the whole board back to stock: every control, the modulation bay and the stab gate — the same as the “clean” preset. Your sources and where you are looking stay as they are, and ctrl+z undoes it"
-              closes={id}
-              onClick={props.onReset}
-            />
-            <MorphControl
-              morphSeconds={props.morphSeconds}
-              onSetMorph={props.onSetMorph}
-              store={props.morphStore}
-              onStop={props.onStopMorph}
-            />
-            {props.changes(id)}
-          </>
-        )}
-      </Popover>
-    </div>
   )
 }
 
@@ -315,7 +218,7 @@ function RandomizeButton(props: {
         <button
           className={cx(styles.btn, styles.pairLeft)}
           onClick={() => props.onSurprise()}
-          title="a board you have not seen: a few random presets from different groups, mixed together. The preset buttons light up to show what went in, and undo brings back what you had. The caret beside it has gentler rolls, and the ways to let the board play by itself"
+          title="a patch you have not seen: a few random presets from different groups, mixed together. The preset buttons light up to show what went in, and undo brings back what you had. The caret beside it has gentler rolls, and the ways to let the patch play by itself"
         >
           <ShuffleIcon />
           randomize
@@ -354,7 +257,7 @@ function RollRows(props: {
           {...attrs}
           className={cx(styles.btn, styles.pairRight, styles.caret)}
           aria-label="more ways to randomize"
-          title="more ways to randomize: gentler and stranger rolls, and the ways to let the board play by itself"
+          title="more ways to randomize: gentler and stranger rolls, and the ways to let the patch play by itself"
         >
           ▾
         </button>
@@ -373,28 +276,28 @@ function RollRows(props: {
             icon="⤫"
             label="random cross"
             hint=""
-            title="keep some circuits of this board — the tape, the tube, whichever way it falls — and let a fresh roll answer for the rest"
+            title="keep some circuits of this patch — the tape, the tube, whichever way it falls — and let a fresh roll answer for the rest"
             onClick={() => props.onCross()}
           />
           <MenuItem
             icon="≈"
             label="random nudge"
             hint=""
-            title="keep this board and nudge every control randomly around where it sits, for a related variation (also happy accidents) — shift for a wilder roll, alt for a gentler one, ctrl (or cmd) for turbo, which throws most controls past anything a real set would do. A stage heading’s own randomize nudges that stage alone"
+            title="keep this patch and nudge every control randomly around where it sits, for a related variation (also happy accidents) — shift for a wilder roll, alt for a gentler one, ctrl (or cmd) for turbo, which throws most controls past anything a real set would do. A stage heading’s own randomize nudges that stage alone"
             onClick={e => props.onMutate(mutateAmountFor(e))}
           />
           <MenuItem
             icon="↯"
             label="random fault"
             hint=""
-            title="throw a couple of controls a long way and touch nothing else: one fault you can see, name and take back, on a board otherwise exactly as you left it"
+            title="throw a couple of controls a long way and touch nothing else: one fault you can see, name and take back, on a patch otherwise exactly as you left it"
             onClick={e => props.onSpike(mutateAmountFor(e))}
           />
           <MenuItem
             icon="∿"
             label="random motion"
             hint=""
-            title="keep every slider where it is and re-cable what is moving them: a fresh patch of LFOs, drift and sample-and-hold onto controls this board is actually using. It replaces what is in the modulation bay, and undo puts it back — shift for more and deeper, alt for a single slow one, ctrl (or cmd) for turbo"
+            title="keep every slider where it is and re-cable what is moving them: a fresh set of LFOs, drift and sample-and-hold cabled onto controls this patch is actually using. It replaces what is in the modulation bay, and undo puts it back — shift for more and deeper, alt for a single slow one, ctrl (or cmd) for turbo"
             onClick={e => props.onRollMotion(mutateAmountFor(e))}
           />
           <div className={styles.menuHead}>plays by itself</div>
@@ -417,8 +320,8 @@ function RollRows(props: {
             hint={props.gated ? `${STAB_ON_HZ}/s` : ''}
             title={
               props.gated
-                ? 'let the board run continuously again. The rate, the length and any board held at the far end stay as they are'
-                : `cut the whole board out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your board stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the board at the far end`
+                ? 'let the patch run continuously again. The rate, the length and any patch held at the far end stay as they are'
+                : `cut the whole patch out and back in ${STAB_ON_HZ} times a second, so a clean picture carries your patch stabbed through it. The bay's own rows dial the rate, the length, the beat it locks to and the patch at the far end`
             }
             closes={id}
             onClick={props.onToggleStab}
@@ -446,17 +349,17 @@ const DRIFT_MODES: Record<
   wander: {
     stop: 'stop drifting',
     icon: '↝',
-    title: `let the board wander with nobody at the keyboard: every ${DRIFT_SECONDS} seconds it nudges itself somewhere near where it stands and travels most of the way there, so the picture never cuts. It stays around the board you set drifting rather than wandering off`,
+    title: `let the patch wander with nobody at the keyboard: every ${DRIFT_SECONDS} seconds it nudges itself somewhere near where it stands and travels most of the way there, so the picture never cuts. It stays around the patch you set drifting rather than wandering off`,
   },
   cycle: {
     stop: 'stop cycling',
     icon: '⇄',
-    title: `travel out to one board and back, over and over: the board sets off every ${DRIFT_SECONDS} seconds and morphs most of the way there, so every other leg lands exactly on the board you set going. The far end is a nudge to that board, rolled once when you press this`,
+    title: `travel out to one patch and back, over and over: the patch sets off every ${DRIFT_SECONDS} seconds and morphs most of the way there, so every other leg lands exactly on the patch you set going. The far end is a nudge to that patch, rolled once when you press this`,
   },
   tour: {
     stop: 'stop touring',
     icon: '↻',
-    title: `the same round trip with a fresh far end every time: out to a board you have not seen, home to yours exactly, then out again somewhere else. Your board comes back every other leg however long it runs, so this is the one mode you can leave on all night and still find what you started with`,
+    title: `the same round trip with a fresh far end every time: out to a patch you have not seen, home to yours exactly, then out again somewhere else. Your patch comes back every other leg however long it runs, so this is the one mode you can leave on all night and still find what you started with`,
   },
 }
 
@@ -466,65 +369,4 @@ const DRIFT_ORDER: DriftMode[] = ['wander', 'cycle', 'tour']
 // the promise is the same whichever was running — the board keeps the look it
 // has got to, and the step behind it is the one you set going.
 const DRIFT_STOP =
-  'stop here and keep the board wherever it has got to. One ctrl+z then puts back the board you set going — none of the legs between is in the walk (d)'
-
-// How far a morph has got, swept across the board button. A long morph is
-// otherwise indistinguishable from an app that ignored you: at 30s the first
-// second of an undo moves almost nothing.
-//
-// Progress moves every frame, so only the two components that draw it subscribe.
-// Held in App it would re-render the whole panel at the frame rate.
-function MorphFill(props: { store: MorphStore }) {
-  const progress = useSyncExternalStore(props.store.subscribe, props.store.get)
-  return progress === null ? null : (
-    <span
-      className={styles.flightFill}
-      style={{ transform: `scaleX(${progress})` }}
-    />
-  )
-}
-
-const MORPH_OPTIONS = MORPH_SECONDS.map(s => MORPH_LABELS[s])
-
-// How long a board takes to arrive, and while one travels, the way to stop it
-// half way and keep what is there. The durations stay in the cell while the stop
-// button covers them, so the menu keeps its size.
-function MorphControl(props: {
-  morphSeconds: MorphSeconds
-  onSetMorph: (seconds: MorphSeconds) => void
-  store: MorphStore
-  onStop: () => void
-}) {
-  const travelling = useSyncExternalStore(
-    props.store.subscribe,
-    () => props.store.get() !== null,
-  )
-  return (
-    <div
-      className={styles.morphRow}
-      title="how long presets, rolls and undo take to arrive. Rolling again on the way carries on from wherever the board has got to"
-    >
-      <span>morph</span>
-      <span className={styles.morphSlot}>
-        <span className={cx(travelling && styles.morphHidden)}>
-          <ToggleButtonGroup
-            label="how long changes take to arrive"
-            solid
-            options={MORPH_OPTIONS}
-            value={MORPH_SECONDS.indexOf(props.morphSeconds)}
-            onChange={i => props.onSetMorph(MORPH_SECONDS[i] ?? 1)}
-          />
-        </span>
-        {travelling ? (
-          <button
-            className={cx(styles.btn, styles.flight)}
-            onClick={() => props.onStop()}
-            title="stop here and keep the half-way board. Grabbing any slider does the same"
-          >
-            stop here
-          </button>
-        ) : null}
-      </span>
-    </div>
-  )
-}
+  'stop here and keep the patch wherever it has got to. One ctrl+z then puts back the patch you set going — none of the legs between is in the walk (d)'

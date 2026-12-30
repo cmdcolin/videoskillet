@@ -83,7 +83,7 @@ export const SHELVES: readonly Shelf[] = [
       'Decoder',
       'Bad cables',
       'Cross-wired',
-      'Full board',
+      'Full patch',
     ],
     looks: [
       'scrambledChannel',

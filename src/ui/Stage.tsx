@@ -267,7 +267,7 @@ export function Stage(props: {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  open this board in a new tab
+                  open this patch in a new tab
                 </a>
                 .
               </>
@@ -317,7 +317,7 @@ export function Stage(props: {
                 target="_blank"
                 rel="noreferrer"
               >
-                carry this board into a new tab
+                carry this patch into a new tab
               </a>{' '}
               to start clean.
             </span>

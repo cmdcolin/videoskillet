@@ -42,7 +42,7 @@ export function DemoDialog(props: {
         ))}
       </div>
       <p className={styles.note}>
-        A demo is a whole board, so it loads its own pictures into A and B.
+        A demo is a whole patch, so it loads its own pictures into A and B.
       </p>
       <p className={styles.note}>
         Take one fault apart in the lab:{' '}

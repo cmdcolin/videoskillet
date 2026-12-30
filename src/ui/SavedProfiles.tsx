@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 
 import { cx } from './cx'
 import { Popover } from './Popover'
-import menu from './Popover.module.css'
 import {
   PROFILE_NAME_MAX,
   PROFILE_SLOTS,
@@ -16,14 +15,14 @@ import { libraryErrorText } from './useSavedProfiles'
 import type { SavedProfile } from './profileModel'
 import type { CloudStatus, LibraryError } from './useSavedProfiles'
 
-// The profile library: a row of the board menu that opens onto the list. A synth's
-// save and recall: presets are the app's catalog, and this list is yours.
+// The profile library: a button in the patch section that opens onto the list.
+// A synth's save and recall: presets are the app's catalog, and this list is
+// yours.
 //
 // `SignInButton` in the logo row holds the sign-in, and this pane offers one too,
-// because a save needs somewhere to go. The board button reports how a save went.
+// because a save needs somewhere to go. The section's heading reports how a save
+// went.
 export function SavedProfiles(props: {
-  // Where the pane opens: the board button, over the menu that opened it.
-  anchor: string
   profiles: readonly SavedProfile[]
   // What the name box offers when you type nothing: the name of the profile this
   // session is working in, or the board's own preset name, with a counter if that
@@ -88,7 +87,6 @@ export function SavedProfiles(props: {
 
   return (
     <Popover
-      anchor={props.anchor}
       // Caret straight in the name box, so opening the menu and typing a name is
       // one gesture. Not on a touch screen: there the keyboard would come up over
       // the list every time somebody opened this to *recall* something, which is
@@ -106,20 +104,15 @@ export function SavedProfiles(props: {
       }}
       trigger={attrs => (
         <button
-          className={menu.menuItem}
-          popoverTarget={attrs.popoverTarget}
-          style={attrs.style}
+          {...attrs}
+          className={styles.saved}
           title={
             signedIn
-              ? 'save this board as a named preset and bring it back later, like the voices on a synth (ctrl+S saves without opening this) — the list lives on your account'
+              ? 'save this patch as a named preset and bring it back later, like the voices on a synth (ctrl+S saves without opening this) — the list lives on your account'
               : 'the presets you keep under a name — an account holds the list, so this opens onto what an account is for'
           }
         >
-          <span className={menu.menuLabel}>
-            <span className={menu.menuIcon}>☆</span>
-            saved presets
-          </span>
-          <span className={menu.menuHint}>▸</span>
+          save
         </button>
       )}
     >
@@ -157,7 +150,7 @@ export function SavedProfiles(props: {
                 />
                 <button
                   className={styles.saveBtn}
-                  title="save the current board — controls and motion — under this name (an existing name is overwritten in place)"
+                  title="save the current patch — controls and motion — under this name (an existing name is overwritten in place)"
                   onClick={() => save()}
                 >
                   save
@@ -165,7 +158,7 @@ export function SavedProfiles(props: {
               </div>
               {props.profiles.length === 0 ? (
                 <div className={ui.hint}>
-                  nothing saved yet — press save to keep this board under the
+                  nothing saved yet — press save to keep this patch under the
                   name in the box. It is stored on your account, so it is there
                   on your next machine as well as your next session.
                 </div>
@@ -186,8 +179,8 @@ export function SavedProfiles(props: {
                           className={styles.recall}
                           title={
                             i < PROFILE_SLOTS
-                              ? `recall “${profile.name}” — or press ${i + 1}. Shift+click (or shift+${i + 1}) overwrites it with the board on screen`
-                              : `recall “${profile.name}” — shift+click to overwrite it with the board on screen`
+                              ? `recall “${profile.name}” — or press ${i + 1}. Shift+click (or shift+${i + 1}) overwrites it with the patch on screen`
+                              : `recall “${profile.name}” — shift+click to overwrite it with the patch on screen`
                           }
                           onClick={e => {
                             if (e.shiftKey) save(profile.name)

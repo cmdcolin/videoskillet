@@ -1554,7 +1554,7 @@ hDetuneHz  (horizontal osc detune)
 
 clipHz  (contacts)
   0..12 step 0.1 /s  default 0
-  How often the metal touches the board, per second. The gaps are drawn at random rather than counted off a clock, so two land together and then nothing happens for a second.
+  How often the metal touches the patch, per second. The gaps are drawn at random rather than counted off a clock, so two land together and then nothing happens for a second.
 
 clipPoint  (contact point)
   0=sync separator 1=vertical oscillator 2=EHT / beam supply 3=chroma demodulator 4=video output stage  default 0
@@ -1780,7 +1780,7 @@ ccRomLineSlip  (rom slip per line)
 
 ccRomStride  (rom cell strap)
   -11..12 step 1 rows  default 0
-  The cell-height strap on the row counter, in the wrong hole: one chip served 7-, 9- and 12-line cells and the board picked by a jumper. A glyph's first row is at its code times the cell height, and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.
+  The cell-height strap on the row counter, in the wrong hole: one chip served 7-, 9- and 12-line cells and the patch picked by a jumper. A glyph's first row is at its code times the cell height, and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.
 
 ccRomRot  (rom bit rot)
   -1..1 step 0.01  default 0

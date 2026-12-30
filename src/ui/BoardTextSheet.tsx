@@ -31,7 +31,7 @@ export function BoardTextSheet(props: {
   return (
     <PanelSheet
       title="Board as text"
-      label="board as text"
+      label="patch as text"
       onClose={props.onClose}
       actions={
         <button
@@ -58,8 +58,8 @@ export function BoardTextSheet(props: {
       >
         <textarea
           className={styles.paste}
-          aria-label="board to apply"
-          placeholder="paste a link or a board here to apply it"
+          aria-label="patch to apply"
+          placeholder="paste a link or a patch here to apply it"
           rows={2}
           wrap="off"
           value={draft}

@@ -69,7 +69,7 @@ function Wired({ midi }: { midi: Midi }) {
         : armed !== null
           ? `move a knob to take ${targetLabel(armed)} — esc to cancel`
           : stranded > 0
-            ? `${stranded} knob${stranded === 1 ? '' : 's'} out of step with the board — sweep each through its value to pick it up`
+            ? `${stranded} knob${stranded === 1 ? '' : 's'} out of step with the patch — sweep each through its value to pick it up`
             : 'pick something below, press its ⚟, then move a knob. A slider’s ⋮ menu has the same ⚟.'
   const waiting =
     learn !== null || armed !== null || armedNote !== null || stranded > 0
@@ -281,9 +281,9 @@ export function MidiButton(props: { midi: Midi; onOpen: () => void }) {
       title={
         midi.status === 'ready'
           ? stranded > 0
-            ? `${stranded} bound knob${stranded === 1 ? ' is' : 's are'} out of step with the board and doing nothing until you sweep each through its value`
+            ? `${stranded} bound knob${stranded === 1 ? ' is' : 's are'} out of step with the patch and doing nothing until you sweep each through its value`
             : 'the knobs and pads you have bound, and the clock on the wire'
-          : 'play the board from a MIDI controller: bind any control to a knob, and gestures to pads'
+          : 'play the patch from a MIDI controller: bind any control to a knob, and gestures to pads'
       }
       onClick={props.onOpen}
     >

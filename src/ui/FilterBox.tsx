@@ -32,7 +32,7 @@ export function FilterBox({
       {props.look ? (
         <button
           className={styles.chip}
-          title="showing only what this board moves off stock — click to drop it"
+          title="showing only what this patch moves off stock — click to drop it"
           onClick={() => props.onToggleLook()}
         >
           changes only ×

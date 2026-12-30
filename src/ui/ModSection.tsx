@@ -53,7 +53,7 @@ export function ModSection(props: {
   if (patched.length === 0 && !gated) return null
 
   const rate = stabHz.toFixed(1).replace(/\.0$/, '')
-  const gateName = gateFlips(stab) ? 'board flip' : 'stab gate'
+  const gateName = gateFlips(stab) ? 'patch flip' : 'stab gate'
   const pct = Math.round(master * 100)
   const fill: CSSProperties & Record<'--lo' | '--hi' | '--def', string> = {
     '--lo': '0%',
@@ -131,7 +131,7 @@ export function ModSection(props: {
       >
         {gated ? (
           <li className={cx(styles.item, stabHz === 0 && styles.itemOff)}>
-            <span className={styles.target}>{`whole board (${gateName})`}</span>
+            <span className={styles.target}>{`whole patch (${gateName})`}</span>
             <span className={styles.reading}>
               {stabHz === 0 ? 'held' : `${rate}/s`}
             </span>

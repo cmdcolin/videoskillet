@@ -160,8 +160,8 @@ function StageHead(props: {
         </span>
         {/* Held rather than switched, like the look bar's whole-board compare
             and for the same reason: it is a look at something, not a state to
-            leave the board in. It moves no slider and banks no undo step — the
-            engine takes the stock board on its render path and hands the dialed
+            leave the patch in. It moves no slider and banks no undo step — the
+            engine takes the stock patch on its render path and hands the dialed
             one back on release (Engine.preview).
 
             A press that sends no pointer event at all is a keyboard
@@ -172,7 +172,7 @@ function StageHead(props: {
           <button
             className={cx(styles.stageStock, stock.held && styles.stageStockOn)}
             aria-pressed={stock.held}
-            title={`hold to see ${node.name} at stock — what the picture would be with nothing in here touched. The rest of the board stays, and no control moves`}
+            title={`hold to see ${node.name} at stock — what the picture would be with nothing in here touched. The rest of the patch stays, and no control moves`}
             onPointerDown={() => stock.onHold()}
             onPointerUp={() => stock.onRelease()}
             onPointerLeave={() => stock.onRelease()}

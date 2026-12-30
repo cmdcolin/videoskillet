@@ -535,12 +535,13 @@ describe('a stage in the panel', () => {
       mounted: [],
       unmounted: [],
     })
-    // The look bar shows a row for every control off stock, so the write that
-    // takes this control off stock mounts a second row for it there.
+    // Nothing else in the app mounts a row for it: the list of what is off
+    // stock is in the patch section, which opens folded, and behind a button
+    // whose own width never changes with the count (ChangeList).
     expect(cost(moves, ControlGroup)).toEqual({
       rows: [key],
       others: GROUP_CROSSING,
-      mounted: [key],
+      mounted: [],
       unmounted: [],
     })
   })

@@ -111,7 +111,7 @@ const HELPERS = `
     if (head === undefined) return null
     const rows = [...(head.parentElement?.querySelectorAll('li') ?? [])]
       .map(li => (li.textContent ?? '').trim())
-    const gate = rows.find(t => t.startsWith('whole board'))
+    const gate = rows.find(t => t.startsWith('whole patch'))
     const live = rows.filter(t => t !== gate && !/(held|frozen)/.test(t)).length
     const rate = gate === undefined ? null : /([\\d.]+\\/s)$/.exec(gate)
     return live + ' mod' + (rate ? ' ' + rate[1] : '')
@@ -744,8 +744,14 @@ await phase('reset', {}, async page => {
   )
   check(wrecked.gate === 4, `the gate is at ${wrecked.gate}, not 4`)
 
+  // Reset lives in the patch section, which opens folded.
+  await run(`
+    const head = byPart('This patch')
+    if (head?.getAttribute('aria-expanded') !== 'true') press(head)
+    return 0`)
+  await settle(300)
   const pressed = await run(`
-    const b = byText('↺reset')
+    const b = byText('reset')
     press(b)
     return b !== undefined`)
   // Long enough for the morph to land. Every verb in this row arrives however
@@ -805,12 +811,7 @@ await phase('menus fit', {}, async page => {
   ]) {
     await page.setViewport({ width, height })
     await settle(600)
-    for (const name of [
-      'menu',
-      'source A',
-      'board',
-      'more ways to randomize',
-    ]) {
+    for (const name of ['menu', 'source A', 'more ways to randomize']) {
       await run(`press(byText(${JSON.stringify(name)})); return 0`)
       await settle(400)
       const at = await run(`
@@ -835,29 +836,24 @@ await phase('menus fit', {}, async page => {
     }
   }
 
-  // Escape out of a list opened from a row of another lands on that row.
+  // Escape out of a menu lands on the button that opened it. The browser hands
+  // focus back by itself, which is exactly why this is worth a check: it stops
+  // doing it the moment a menu is built some other way (Popover.tsx).
   await page.setViewport({ width: 1440, height: 900 })
   await settle(400)
-  await run(`byText('board').focus(); return 0`)
-  await page.keyboard.press('Enter')
-  await settle(300)
-  await run(`byPart('saved presets').focus(); return 0`)
+  await run(`byText('more ways to randomize').focus(); return 0`)
   await page.keyboard.press('Enter')
   await settle(300)
   await page.keyboard.press('Tab')
   await page.keyboard.press('Escape')
   await settle(300)
-  const inner = await run(`return document.activeElement?.textContent ?? ''`)
-  check(
-    inner.includes('saved presets'),
-    `escape from the nested list left focus on "${inner.slice(0, 40)}"`,
-  )
-  await page.keyboard.press('Escape')
-  await settle(300)
   const outer = await run(
     `return document.activeElement?.getAttribute('aria-label') ?? ''`,
   )
-  check(outer === 'board', `escape from the menu left focus on "${outer}"`)
+  check(
+    outer === 'more ways to randomize',
+    `escape from the menu left focus on "${outer}"`,
+  )
 })
 
 // --- a row's ↺ answers the press before the value can -----------------------

@@ -6,7 +6,7 @@ import { useFlash } from './useFlash'
 
 const agentPrompt = (look: string) =>
   [
-    'Drive videoskillet, a real-time NTSC signal-path simulator, starting from this board:',
+    'Drive videoskillet, a real-time NTSC signal-path simulator, starting from this patch:',
     look,
     '',
     `- Every control key, its range, and the link parameters: ${URL_API_URL}`,
@@ -41,7 +41,7 @@ function DesktopRoute(props: {
       )}
       <p className={styles.body}>
         Run this once in a terminal, then ask Claude Code for the picture you
-        want in plain words. It sees the picture, reads and lands boards, and
+        want in plain words. It sees the picture, reads and lands patches, and
         sets controls while this app is open.
       </p>
       <pre className={styles.code}>{props.claudeCommand}</pre>
@@ -98,7 +98,7 @@ export function AgentDialog(props: { onClose: () => void }) {
       </h3>
       <p className={styles.body}>
         Run <code>claude --chrome</code> and describe the picture you want in
-        plain words. Claude Code works in this tab and calls the board directly:
+        plain words. Claude Code works in this tab and calls the patch directly:
       </p>
       <pre className={styles.code}>
         {`window.vfBoard.help()
@@ -118,7 +118,7 @@ window.vfBoard.state()`}
         Ctrl+K opens it, and it sets a control from its name and a value in one
         line, such as <code>head switch 9</code>. The <b>board as text</b>{' '}
         section lists every control that is off stock, with its key, and a link
-        or board pasted into the box under it is applied in one step.
+        or patch pasted into the box under it is applied in one step.
       </p>
 
       <h3 className={styles.route}>An agent that reads links</h3>

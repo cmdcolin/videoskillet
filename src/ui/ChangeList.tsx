@@ -2,10 +2,8 @@ import { useState } from 'react'
 
 import styles from './ChangeList.module.css'
 import { ControlSlider } from './ControlSlider'
-import { cx } from './cx'
 import { groupOf, groupOpens, stageOf } from './placement'
-import { MenuItem } from './Popover'
-import menu from './Popover.module.css'
+import { Popover } from './Popover'
 import { Rack } from './Slider'
 import { useStacked } from './useStacked'
 
@@ -14,21 +12,20 @@ import type { Group, SliderDef } from './controls'
 // What the look on screen is actually made of: every control sitting off stock,
 // in signal-path order, as live rows under the group each came from.
 //
-// The foot of the look bar's board menu rather than a section in the panel. As a
-// section it grew on its own: every first edit of a control added a row above
-// everything you work on, and the row under your pointer moved 44px down the
-// screen mid-drag. In the top layer nothing in the panel moves.
+// A button in the patch section, opening the list over the panel rather than
+// inside it. Laid out in the panel the list grew on its own: every first edit
+// of a control added a row above everything you work on, and the row under your
+// pointer moved 44px down the screen mid-drag. In the top layer nothing in the
+// panel moves.
 //
 // The rows are the real ones: the thing that made the look is the thing you
 // drag, and each row carries its own ↺ for putting one piece back without losing
 // the rest. The group captions between them open that module on the map.
 //
-// On the stacked phone layout one row narrows the panel to the same controls
+// On the stacked phone layout the button narrows the panel to the same controls
 // instead, since the panel's own scroller already holds rows well.
 export function ChangeList(props: {
   sliders: readonly SliderDef[]
-  // The menu this sits in, which a caption closes on its way to the map.
-  closes: string
   // The stages a caption can jump to right now — see GroupCaption.
   openStages: ReadonlySet<string>
   onOpenGroup: (stage: string, group: string) => void
@@ -53,40 +50,51 @@ export function ChangeList(props: {
   if (count === 0 && list.length === 0) return null
   if (stacked)
     return (
-      <MenuItem
-        icon="≡"
-        label={props.showing ? 'show every control' : label}
-        hint=""
-        title="narrow the panel to every control this board moves off stock"
-        closes={props.closes}
+      <button
+        className={styles.open}
+        title="narrow the panel to every control this patch moves off stock"
         onClick={props.onToggleShowing}
-      />
+      >
+        {props.showing ? 'show every control' : label}
+      </button>
     )
   return (
-    <details className={styles.fold}>
-      <summary className={cx(menu.menuItem, styles.summary)}>{label}</summary>
-      <div className={styles.body}>
-        <Rack sliders={list}>
-          {list.map((s, i) => {
-            const group = groupOf(s.key)
-            const prev = i === 0 ? undefined : groupOf(list[i - 1]!.key)
-            return (
-              <div key={s.key}>
-                {group === prev ? null : (
-                  <GroupCaption
-                    group={group}
-                    closes={props.closes}
-                    openStages={props.openStages}
-                    onOpen={props.onOpenGroup}
-                  />
-                )}
-                <ControlSlider slider={s} />
-              </div>
-            )
-          })}
-        </Rack>
-      </div>
-    </details>
+    <Popover
+      align="start"
+      trigger={attrs => (
+        <button
+          {...attrs}
+          className={styles.open}
+          title="every control this patch moves off stock, as the rows that move them"
+        >
+          {label}
+        </button>
+      )}
+    >
+      {id => (
+        <div className={styles.body}>
+          <Rack sliders={list}>
+            {list.map((s, i) => {
+              const group = groupOf(s.key)
+              const prev = i === 0 ? undefined : groupOf(list[i - 1]!.key)
+              return (
+                <div key={s.key}>
+                  {group === prev ? null : (
+                    <GroupCaption
+                      group={group}
+                      closes={id}
+                      openStages={props.openStages}
+                      onOpen={props.onOpenGroup}
+                    />
+                  )}
+                  <ControlSlider slider={s} />
+                </div>
+              )
+            })}
+          </Rack>
+        </div>
+      )}
+    </Popover>
   )
 }
 

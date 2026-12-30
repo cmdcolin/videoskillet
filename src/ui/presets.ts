@@ -4512,7 +4512,7 @@ export const PRESETS: PresetDef[] = [
   {
     name: 'transmissionFault',
     displayName: 'transmission fault',
-    group: 'Full board',
+    group: 'Full patch',
     blurb:
       'Sync suppressed at the head-end while the colour crystal sits off frequency. Every line lands at its own offset and in a hue the line above it did not have.',
     patch: {
@@ -4534,7 +4534,7 @@ export const PRESETS: PresetDef[] = [
   {
     name: 'nightMonitor',
     displayName: 'night monitor',
-    group: 'Full board',
+    group: 'Full patch',
     blurb:
       'A monitor run hot in a dark room with a camera on it. The loop grows halos out of the highlights and the faceplate scatters them across the glass.',
     patch: {
@@ -4706,7 +4706,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'out of headroom',
     group: 'Past the redline',
     blurb:
-      'Two controls and nothing else: colour driven nine times up, into output amplifiers that simply hit their rails. Every hue on screen slides to whichever corner of the RGB cube it reached first, and the picture comes back in primaries. The mechanism on its own, to lay over whatever is already on the board.',
+      'Two controls and nothing else: colour driven nine times up, into output amplifiers that simply hit their rails. Every hue on screen slides to whichever corner of the RGB cube it reached first, and the picture comes back in primaries. The mechanism on its own, to lay over whatever is already on the patch.',
     patch: {
       // Deliberately bare. Everything else that reads as this look — bars,
       // hash, a phosphor — is a separate mechanism that happens to sit well
@@ -5176,7 +5176,7 @@ export const PRESETS: PresetDef[] = [
     displayName: 'tint sweep',
     group: 'Decoder',
     blurb:
-      'The tint knob walked slowly through its whole travel while the two demodulator axes drift off quadrature. Tint turns every hue together and the axis shears the wheel, so some colours come through and their opposites do not, and which ones changes as the two wander. Nothing in the geometry moves. Colour is the only thing on the board that is.',
+      'The tint knob walked slowly through its whole travel while the two demodulator axes drift off quadrature. Tint turns every hue together and the axis shears the wheel, so some colours come through and their opposites do not, and which ones changes as the two wander. Nothing in the geometry moves. Colour is the only thing on the patch that is.',
     patch: {
       demodAxisDeg: 70,
       chromaGain: 2.2,
@@ -5598,7 +5598,7 @@ export function randomPresetMix(
   const claimed = new Set(PRESET_KEYS.get(first.name))
   for (const g of groups) {
     if (weights.size >= wanted) break
-    // 'Full board' presets are complete looks in themselves — as a lead that is
+    // 'Full patch' presets are complete looks in themselves — as a lead that is
     // the point of them, on top of one it is a second whole board.
     //
     // 'Feedback loops' are held back for a different reason: a loop is a gain
@@ -5614,7 +5614,7 @@ export function randomPresetMix(
     const opts = pool.filter(
       p =>
         p.group === g &&
-        p.group !== 'Full board' &&
+        p.group !== 'Full patch' &&
         p.group !== 'Feedback loops',
     )
     if (opts.length === 0) continue

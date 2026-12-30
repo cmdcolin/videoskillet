@@ -54,7 +54,7 @@ export function ShareDialog(props: {
           type="text"
           readOnly
           value={url}
-          aria-label={`${label} to this board`}
+          aria-label={`${label} to this patch`}
           // Whoever opens this box means to take the link somewhere, so the
           // keyboard route is as short as the button.
           onFocus={e => e.currentTarget.select()}
@@ -74,11 +74,11 @@ export function ShareDialog(props: {
     </>
   )
   return (
-    <Dialog title="Share this board" size="prose" onClose={props.onClose}>
+    <Dialog title="Share this patch" size="prose" onClose={props.onClose}>
       {row(
         'share',
         'Short link',
-        'the whole board packed into a couple of hundred characters',
+        'the whole patch packed into a couple of hundred characters',
         link(props.shareUrl),
       )}
       {row(
@@ -89,7 +89,7 @@ export function ShareDialog(props: {
       )}
       {/* The look travels; a running feedback loop does not. Whatever the loops
           have built is in VRAM, and the reader's page comes up with it empty —
-          so a board that lives on what it is amplifying opens black and stays
+          so a patch that lives on what it is amplifying opens black and stays
           there, which reads as the link being broken. The burst is what a hand
           across the lens does for a camera pointed at its own monitor. */}
       <label className={dlg.check}>
@@ -105,7 +105,7 @@ export function ShareDialog(props: {
         build, which opens on black without something to amplify
       </label>
       <p className={ui.helpText}>
-        Both open the same board. Neither carries a picked file: a source off
+        Both open the same patch. Neither carries a picked file: a source off
         your own disk lives in this browser, so a link naming one lands on bars
         for whoever opens it. A still or a video carries the picture.
       </p>

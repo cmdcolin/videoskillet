@@ -66,7 +66,7 @@ import { FilterContext, filterActive, sliderMatches } from './ui/filter'
 import { FilterBox } from './ui/FilterBox'
 import { FpsMonitor } from './ui/FpsMonitor'
 import { labNotice } from './ui/labMod'
-import { BOARD_ANCHOR, CompareButton, LookBar } from './ui/LookBar'
+import { LookBar } from './ui/LookBar'
 import { MediaBrowserDialog } from './ui/MediaBrowserDialog'
 import { MenuRow } from './ui/MenuRow'
 import { MidiButton, MidiSheet } from './ui/MidiPanel'
@@ -88,6 +88,7 @@ import { panelChain } from './ui/panelChain'
 import { PanelResizer } from './ui/PanelResizer'
 import { BENCH_W, PANEL_W } from './ui/panelWidth'
 import { slotPatched, soundPatched } from './ui/patched'
+import { PatchSection } from './ui/PatchSection'
 import {
   ENUM_KEYS,
   matchPreset,
@@ -1579,33 +1580,6 @@ export function App() {
         </div>
       </div>
       <LookBar
-        changes={menu => (
-          <ChangeList
-            sliders={edited}
-            closes={menu}
-            openStages={openStages}
-            onOpenGroup={nav.openAt}
-            showing={lookKeys !== null}
-            onToggleShowing={toggleLook}
-          />
-        )}
-        saved={
-          <SavedProfiles
-            anchor={BOARD_ANCHOR}
-            profiles={profiles.profiles}
-            suggestedName={suggestedProfileName}
-            status={profiles.status}
-            error={profiles.error}
-            onSignIn={profiles.signIn}
-            onSave={askSave}
-            onRecall={recallProfile}
-            onOpen={openProfile}
-            onDelete={profiles.deleteProfile}
-            onCopyLink={profile => copyQuery(profile.query)}
-            onWhy={() => setWhy({ pending: null })}
-          />
-        }
-        saveFlash={profiles.flash}
         onSurprise={mix.surprise}
         onMutate={mix.mutateLook}
         onSurpriseOne={mix.surpriseOne}
@@ -1622,18 +1596,15 @@ export function App() {
         // roll can look like it did nothing. App is where that is known — the
         // picker owns it, and the bay cannot see it.
         onRollMotion={amount => rollMotion(amount, { audioLive: audio.active })}
-        onShare={() => setShowShare(true)}
         recording={capture.recording}
         onStopRecording={capture.toggleRecord}
-        morphSeconds={morphSeconds}
-        onSetMorph={s => setMorphStored(String(s))}
-        morphStore={morphStore}
-        onStopMorph={stopMorph}
-        onReset={mix.reset}
         canUndo={mix.canUndo}
         onUndo={mix.undo}
         canRedo={mix.canRedo}
         onRedo={mix.redo}
+        comparing={comparing}
+        onStartCompare={startCompare}
+        onEndCompare={endCompare}
       />
       {searching ? (
         <FilterBox
@@ -1678,6 +1649,40 @@ export function App() {
         onSettings={() => nav.jumpPhase(SOUND_STAGE)}
       />
 
+      <PatchSection
+        onShare={() => setShowShare(true)}
+        saved={
+          <SavedProfiles
+            profiles={profiles.profiles}
+            suggestedName={suggestedProfileName}
+            status={profiles.status}
+            error={profiles.error}
+            onSignIn={profiles.signIn}
+            onSave={askSave}
+            onRecall={recallProfile}
+            onOpen={openProfile}
+            onDelete={profiles.deleteProfile}
+            onCopyLink={profile => copyQuery(profile.query)}
+            onWhy={() => setWhy({ pending: null })}
+          />
+        }
+        saveFlash={profiles.flash}
+        onReset={mix.reset}
+        morphSeconds={morphSeconds}
+        onSetMorph={s => setMorphStored(String(s))}
+        morphStore={morphStore}
+        onStopMorph={stopMorph}
+        changes={
+          <ChangeList
+            sliders={edited}
+            openStages={openStages}
+            onOpenGroup={nav.openAt}
+            showing={lookKeys !== null}
+            onToggleShowing={toggleLook}
+          />
+        }
+      />
+
       {/* The catalog. Under a live filter the presets the query names take
           its place. The catalog is 180px of chips and caption, and with it up
           the first matching row landed halfway down the panel. */}
@@ -1707,13 +1712,6 @@ export function App() {
           onMixStart={mix.startMix}
           onMix={mix.setPresetWeight}
           onOpenDemo={link => applyBoard(link, next => landLook(next))}
-          compare={
-            <CompareButton
-              comparing={comparing}
-              onStart={startCompare}
-              onEnd={endCompare}
-            />
-          }
         />
       )}
 
@@ -1783,7 +1781,7 @@ export function App() {
   // over the picture in the top layer, which is where both used to open. The
   // picture is the thing this app is for watching — and in the palette's case
   // the thing its own ←→ nudge is aimed at, so a card that landed on it hid the
-  // result of the gesture it was offering. Only one is ever up: `board as text`
+  // result of the gesture it was offering. Only one is ever up: `patch as text`
   // is a palette action, and running one closes the palette.
   //
   // Each sheet is its own element, built whether or not it is up, so the React
@@ -2033,7 +2031,7 @@ export function App() {
           out the hook writes nothing; signed in it writes the packed query a
           few seconds after the board settles, which is what the home page's
           resume card reads. Nothing is written while the engine is absent,
-          when the board is the default fallback, or before the board has moved
+          when the patch is the default fallback, or before the patch has moved
           off the one the page opened on. */}
       <CurrentSession
         store={settledStore}

@@ -34,8 +34,8 @@ button.stopRec:hover:not(:disabled) {
 }
 /* On the three columns of the A and B line under it (SourceLine.module.css), so
    the edges of the two rows meet: randomize over A, undo and redo over the
-   fader, board over B. Past a phone's width the buttons stop growing: the first
-   two sit together at the left and board keeps the right edge. */
+   fader, compare over B. Past a phone's width the buttons stop growing: the
+   first two sit together at the left and the third keeps the right edge. */
 .columns {
   --col: calc((100% - 2 * var(--space-md)) / 2.8);
   display: flex;
@@ -60,7 +60,7 @@ button.stopRec:hover:not(:disabled) {
   flex-basis: 0;
   padding-inline: 0;
 }
-/* The stop button and the board menu's caret, joined while a video records. */
+/* The randomize button and the caret that opens its list, joined into one. */
 .pair {
   display: flex;
 }
@@ -81,70 +81,6 @@ button.stopRec:hover:not(:disabled) {
   margin-left: -1px;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
-}
-
-/* The morph's cell in the board menu: the durations, and the stop button laid
-   over them while one travels. */
-/* CROSS_REPO_SYNC(morph-slot) */
-.morphSlot {
-  position: relative;
-  display: grid;
-}
-.morphSlot > * {
-  grid-area: 1 / 1;
-}
-/* CROSS_REPO_SYNC_END(morph-slot) */
-.morphHidden {
-  visibility: hidden;
-}
-.morphRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
-  padding: var(--space-xs) var(--space-md) var(--space-xs) 27px;
-}
-.flight {
-  min-height: 0;
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-/* The board button keeps one width through its caret, a save's ✓ or ✕ and the
-   fill a morph sweeps across it. */
-.board {
-  position: relative;
-  overflow: hidden;
-}
-.boardMark {
-  position: relative;
-  width: 0.7em;
-  text-align: center;
-}
-/* A save asked for with nobody signed in, and one the server refused. */
-button.boardWarn {
-  border-color: #7f7f50;
-  color: #c9c98a;
-}
-button.boardFailed {
-  border-color: #a05050;
-  color: #d08a8a;
-}
-/* Swept by transform rather than width: a scale is composited, so eighteen
-   hundred frames of it never touch layout. Faint on purpose — it is a readout
-   behind a label, and a full-strength accent under this row's small type would
-   be the loudest thing on the panel while the picture is what you should be
-   watching. */
-.flightFill {
-  position: absolute;
-  inset: 0;
-  transform: scaleX(0);
-  transform-origin: left;
-  background: var(--accent);
-  opacity: 0.22;
-}
-.flightLabel {
-  position: relative;
 }
 
 /* Touch: fingertip height. */

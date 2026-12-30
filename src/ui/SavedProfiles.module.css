@@ -1,3 +1,7 @@
+/* The button that opens the library, sized with the verbs beside it. */
+.saved {
+  composes: solid from './ui.module.css';
+}
 /* Name box and save, on one line at the head of the menu: what you came here to
    do is the first thing under the pointer, and the list below it is the other
    half of the same gesture. */

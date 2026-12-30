@@ -54,7 +54,9 @@ const HELPERS = `
   const byText = t => [...document.querySelectorAll('button')]
     .find(b => b.checkVisibility() &&
       ((b.textContent ?? '').trim() === t || b.getAttribute('aria-label') === t))
-  const changes = () => document.querySelector('[popover]:popover-open details')
+  const changes = () => document.querySelector('[popover]:popover-open')
+  const patchSection = () => [...document.querySelectorAll('button')]
+    .find(b => (b.textContent ?? '').includes('This patch'))
   const controls = () => window.vf.getControls()
 `
 
@@ -102,16 +104,23 @@ try {
     await page.mouse.click(at.x, at.y)
     await settle()
   }
-  // Reset is a row of the board menu, and the rows a look has moved are folded
-  // at the foot of it. A press on a row closes the menu; escape closes it after
-  // the list.
+  // Reset and the list of rows a look has moved are both in the patch section,
+  // which opens folded and remembers where it was left.
+  const openPatch = async () => {
+    await run(`const b = patchSection()
+      if (b && b.getAttribute('aria-expanded') !== 'true') b.click()
+      return 0`)
+    await settle()
+  }
   const reset = async () => {
-    await press('board')
-    await press('↺reset')
+    await openPatch()
+    await press('reset')
   }
   const openChanges = async () => {
-    await press('board')
-    await run(`const d = changes(); if (d) d.open = true; return 0`)
+    await openPatch()
+    await run(`;[...document.querySelectorAll('button')]
+      .find(b => / changes$/.test(b.textContent ?? ''))?.click()
+      return 0`)
     await settle()
   }
   const closeMenu = async () => {
@@ -191,9 +200,9 @@ try {
   // mistake was gone — and the undo that followed took back whatever whole-look
   // verb came before it instead, which is worse than doing nothing.
   //
-  // Reached through the board menu, where the rows a look has moved are
-  // gathered: a stage's own rows are behind a fold, and which fold depends on the
-  // preset.
+  // Reached through the patch section's change list, where the rows a look has
+  // moved are gathered: a stage's own rows are behind a fold, and which fold
+  // depends on the preset.
   await reset()
   await press('burnthrough')
   const dialed2 = await look()
@@ -205,7 +214,7 @@ try {
     return b?.getAttribute('aria-label') ?? null
   `)
   await settle()
-  check(rowReset !== null, 'no row ↺ in the board menu after a preset')
+  check(rowReset !== null, 'no row ↺ in the change list after a preset')
   await closeMenu()
   const put = await apart(dialed2, await look())
   check(put === 1, `a row's ↺ moved ${put} controls, not 1 (${rowReset})`)
@@ -233,7 +242,7 @@ try {
     return { x: r.left + 7 + at * (r.width - 14), y: r.top + r.height / 2,
       to: r.left + 7 + 0.25 * (r.width - 14) }
   `)
-  check(thumb !== null, 'no range input in the board menu after a preset')
+  check(thumb !== null, 'no range input in the change list after a preset')
   if (thumb !== null) {
     await page.mouse.move(thumb.x, thumb.y)
     await page.mouse.down()

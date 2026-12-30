@@ -415,7 +415,7 @@ export function bayLoad(slots: readonly UiSlot[], stab: Stab): BayLoad {
   // board flipping between two full looks would be the drawing describing the
   // feature this gate used to be.
   const gateSay = gateFlips(stab)
-    ? 'the board flipping against a held one'
+    ? 'the patch flipping against a held one'
     : 'the stab gate running'
   return {
     n: patched + (gate ? 1 : 0),
@@ -490,7 +490,7 @@ export const withNextStabSync = (stab: Stab): Stab => withNextDivision(stab)
 // cycle. Unknown keys in the stored object are dropped by construction.
 //
 // Null rather than DEFAULT_CONTROLS for junk, and the distinction is the point:
-// stock *is* a valid far board, so "this isn't a board" and "this board is
+// stock *is* a valid far board, so "this isn't a patch" and "this board is
 // stock" have to stay different answers or a corrupted entry would silently
 // become a working flip to clean.
 export function readBoard(raw: unknown): Controls | null {

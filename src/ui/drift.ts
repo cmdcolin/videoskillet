@@ -170,11 +170,11 @@ export const DRIFT_MODE_WORDS: Record<
 > = {
   wander: {
     label: 'drift',
-    does: 'wander, staying around the board it set off from',
+    does: 'wander, staying around the patch it set off from',
   },
   cycle: {
     label: 'cycle',
-    does: 'travel out to one board and back to this one, over and over',
+    does: 'travel out to one patch and back to this one, over and over',
   },
   tour: {
     label: 'tour',
@@ -290,7 +290,7 @@ export interface DriftScope {
 // The whole board's own scope name. Every other scope is named for the group it
 // covers, so this one is spelled the way a group never is and the look bar's
 // switch keeps its own tether.
-export const DRIFT_BOARD = 'the board'
+export const DRIFT_BOARD = 'the patch'
 
 // One scope as the walk holds it: what it moves, and the pair of looks that
 // tells it whether it is still the only thing moving them.

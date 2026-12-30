@@ -965,7 +965,7 @@ export function Slider(props: {
           that side, which is the fault the editor's note spells out in words.
 
           Scaled by the motion fader, so the Modulation section's ❚❚ collapses every band on
-          the board: what the row draws is what the engine is about to do, not
+          the patch: what the row draws is what the engine is about to do, not
           what the slot was dialed to. */}
       {swing === null ? null : (
         <span

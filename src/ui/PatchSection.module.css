@@ -1,0 +1,58 @@
+/* The verbs about the whole patch, on one row of equal buttons. */
+.verbs {
+  display: flex;
+  gap: var(--space-xs);
+  padding: var(--space-2xs) 0 var(--space-xs);
+}
+.verbs > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.btn {
+  composes: solid from './ui.module.css';
+}
+
+/* The morph's cell: the durations, and the stop button laid over them while one
+   travels. */
+/* CROSS_REPO_SYNC(morph-slot) */
+.morphSlot {
+  position: relative;
+  display: grid;
+}
+.morphSlot > * {
+  grid-area: 1 / 1;
+}
+/* CROSS_REPO_SYNC_END(morph-slot) */
+.morphHidden {
+  visibility: hidden;
+}
+.morphRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-2xs) 0 var(--space-xs);
+  color: var(--fg3);
+}
+/* The stop button keeps one width through the fill a morph sweeps across it. */
+.flight {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+/* Faint on purpose — it is a readout behind a label, and a full-strength accent
+   under this row's small type would be the loudest thing on the panel while the
+   picture is what you should be watching. */
+.flightFill {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent);
+  opacity: 0.22;
+}
+.flightLabel {
+  position: relative;
+}

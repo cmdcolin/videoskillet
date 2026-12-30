@@ -71,7 +71,7 @@ const posterDir = flag('posters', 'docs/img')
 const model = flag('model', 'sonnet')
 const display = flag('display', ':99')
 const capSecs = Number(flag('seconds', '240'))
-// What ends the take. `board` waits for the board-as-text sheet, which the
+// What ends the take. `board` waits for the patch-as-text sheet, which the
 // default task ends on. `quiet` waits for the terminal to stop drawing, for a
 // task written the way a person would ask, which names no last step.
 const until = flag('until', 'board')
@@ -150,7 +150,7 @@ Each of these is typed into the command palette, which you open with ctrl+k. Typ
 4. HV sag 16
 5. supply ring 0.84
 
-Then open the palette once more, run "board as text", and tell me what the board says.
+Then open the palette once more, run "patch as text", and tell me what the patch says.
 
 Keep every reply to a line or two.`
 
@@ -441,7 +441,7 @@ while (Date.now() < deadline) {
           // finished.
           .evaluate(
             () =>
-              document.querySelector('[aria-label="board as text"] pre') !==
+              document.querySelector('[aria-label="patch as text"] pre') !==
               null,
           )
           .catch(() => false)

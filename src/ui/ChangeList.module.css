@@ -1,22 +1,8 @@
-/* Folded until asked for: the list runs to a screenful under most presets, and
-   the rows above it are what the menu is usually opened for. */
-.fold {
-  border-top: 1px solid var(--border-faint);
-  padding-top: var(--space-2xs);
-}
-.summary {
-  justify-content: flex-start;
-  gap: var(--space-md);
-  cursor: pointer;
-}
-.summary::before {
-  content: '▸';
-  width: 13px;
-  text-align: center;
-  color: var(--fg3);
-}
-.fold[open] > .summary::before {
-  content: '▾';
+/* Behind a button, not open in the panel: the list runs to a screenful under
+   most presets. */
+.open {
+  composes: solid from './ui.module.css';
+  width: 100%;
 }
 
 /* The list, sized like a panel section so the rows lay out as they do there.

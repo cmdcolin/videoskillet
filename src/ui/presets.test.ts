@@ -432,14 +432,14 @@ describe('randomPresetMix', () => {
     }
   })
 
-  // 'Full board' presets are complete looks. One can lead; layering a second
+  // 'Full patch' presets are complete looks. One can lead; layering a second
   // whole board over a look is the mush this roll is supposed to avoid.
   it('keeps whole-board presets out of the follower slots', () => {
     for (let s = 0; s < 300; s++) {
       const groups = [...randomPresetMix(true).keys()]
         .slice(1)
         .map(n => PRESETS.find(p => p.name === n)?.group)
-      expect(groups).not.toContain('Full board')
+      expect(groups).not.toContain('Full patch')
     }
   })
 

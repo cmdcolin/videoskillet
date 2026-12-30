@@ -26,7 +26,7 @@ import { useRecentPresets } from './useRecentPresets'
 
 import type { Controls } from '../core/controls'
 import type { PresetDef, PresetWeights } from './presets'
-import type { CSSProperties, ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 
 const PRESET_GROUPS = groupPresets(PRESETS)
 
@@ -47,11 +47,11 @@ function PresetsHelpDialog(props: { onClose: () => void }) {
     <Dialog title="Presets" size="prose" onClose={props.onClose}>
       <p className={ui.helpText}>
         Each preset sets a whole bank of controls at once, five for a simple
-        fault or twenty for a whole-board effect, spread across every stage of
+        fault or twenty for a whole-patch effect, spread across every stage of
         the chain, because that is what it takes to recreate a particular signal
         fault or device. The line under the presets says what the one you picked
-        does. The “board” menu above then lists every control it moved as a live
-        row you can drag.
+        does. The “This patch” section above then lists every control it moved
+        as a live row you can drag.
       </p>
       <p className={ui.helpText}>
         The favourite button under the presets keeps the one you picked in a row
@@ -124,7 +124,7 @@ function PresetButton(props: {
     <button
       title={
         mixable
-          ? `sets ${touches} controls at once — ${props.def.blurb} Drag sideways to mix it in partially.${props.edited ? ' The board has changed since.' : ''}`
+          ? `sets ${touches} controls at once — ${props.def.blurb} Drag sideways to mix it in partially.${props.edited ? ' The patch has changed since.' : ''}`
           : props.def.blurb
       }
       style={mixable ? fill : undefined}
@@ -512,9 +512,6 @@ export function PresetsSection(props: {
   onMixStart: () => void
   onMix: (name: string, w: number) => void
   onOpenDemo: (query: string) => void
-  // Hold to see the clean signal, at the end of the heading, where it stays
-  // reachable with the section folded.
-  compare: ReactNode
 }) {
   const [showHelp, setShowHelp] = useState(false)
   const [showDemos, setShowDemos] = useState(false)
@@ -535,29 +532,26 @@ export function PresetsSection(props: {
               ? undefined
               : `from "${presetLabelFor(props.lastPreset)}"`
         }
-        help={({ open }) => (
-          <>
-            {open ? (
-              <ToggleButtonGroup
-                label="how the presets are shown"
-                options={['pictures', 'names']}
-                icons={[<GridIcon key="pictures" />, <MenuIcon key="names" />]}
-                iconOnly
-                value={asText ? 1 : 0}
-                solid
-                onChange={v => setAsText(v === 1)}
-              />
-            ) : null}
-            {props.compare}
-          </>
-        )}
+        help={({ open }) =>
+          open ? (
+            <ToggleButtonGroup
+              label="how the presets are shown"
+              options={['pictures', 'names']}
+              icons={[<GridIcon key="pictures" />, <MenuIcon key="names" />]}
+              iconOnly
+              value={asText ? 1 : 0}
+              solid
+              onChange={v => setAsText(v === 1)}
+            />
+          ) : null
+        }
       >
         <div ref={bodyRef}>
           {showAll ? (
             <div className={styles.catalogTools}>
               <button
                 className={styles.headerBtn}
-                title="whole boards from the gallery, sources included"
+                title="whole patches from the gallery, sources included"
                 onClick={() => setShowDemos(true)}
               >
                 demos

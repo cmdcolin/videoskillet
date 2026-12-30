@@ -4473,7 +4473,7 @@ export const GROUPS: Group[] = [
         step: 0.1,
         redline: [0, 6],
         unit: '/s',
-        help: 'How often the metal touches the board, per second. The gaps are drawn at random rather than counted off a clock, so two land together and then nothing happens for a second.',
+        help: 'How often the metal touches the patch, per second. The gaps are drawn at random rather than counted off a clock, so two land together and then nothing happens for a second.',
       },
       {
         key: 'clipPoint',
@@ -5058,7 +5058,7 @@ export const GROUPS: Group[] = [
         max: 12,
         step: 1,
         unit: 'rows',
-        help: "The cell-height strap on the row counter, in the wrong hole: one chip served 7-, 9- and 12-line cells and the board picked by a jumper. A glyph's first row is at its code times the cell height, and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.",
+        help: "The cell-height strap on the row counter, in the wrong hole: one chip served 7-, 9- and 12-line cells and the patch picked by a jumper. A glyph's first row is at its code times the cell height, and the raster keeps stepping 12 rows whatever the strap says, so the text shears into a diagonal slice of the font.",
       },
       {
         key: 'ccRomRot',
@@ -6331,7 +6331,7 @@ export const VIEW_BLURB =
 // whole reason it moved: the map is where you go looking for a thing to open.
 export const MOD_STAGE = 'Modulation'
 export const MOD_BLURB =
-  'LFOs, drift, sample-and-hold and the audio envelope move a control around where its slider sits, and can lock to the beat. The stab gate cuts the whole board to stock or to a held setting and back. Patch a slot with the + mod button on any control row'
+  'LFOs, drift, sample-and-hold and the audio envelope move a control around where its slider sits, and can lock to the beat. The stab gate cuts the whole patch to stock or to a held setting and back. Patch a slot with the + mod button on any control row'
 
 // What the bay answers to beyond its name and its blurb. Only the words a
 // searcher would actually type that the prose above does not already carry —
@@ -6355,7 +6355,7 @@ export const MOD_KEYWORDS: readonly string[] = [
   'wobble',
   'flip',
   'held look',
-  'held board',
+  'held patch',
 ]
 
 // The deck: the panel's second organization of controls it already has, filed by
