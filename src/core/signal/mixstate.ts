@@ -26,7 +26,7 @@ const LINE_S = 1 / F_H
 // on drifting between kicks.
 const OUT_OF_SIGHT = 60
 
-// One paused deck's servo state, as the feed pass consumes it. feed.wgsl reads
+// One paused deck's servo state, as the feed consumes it. feed_deck.wgsl reads
 // whichever deck's state its instance was handed off the shared bPause* uniform
 // fields, so this is the shape the feed uniform pack writes — not four loose
 // numbers named for the deck they came from.

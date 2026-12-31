@@ -2286,7 +2286,7 @@ fn shapeGen(x: f32, y: f32, sp: SynthPatch) -> f32 {
 }
 
 // The synth's output level before the colorizer, at one raster position
-// (blanking included, so the delay line in feed.wgsl can read it under sync).
+// (blanking included, so the delay line in feed_deck.wgsl can read it under sync).
 fn synthOut(rowU: u32, sU: u32, sp: SynthPatch, pic: f32, audio: vec2f) -> f32 {
   let row = f32(rowU);
   let s = f32(sU);

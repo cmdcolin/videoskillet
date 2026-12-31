@@ -163,7 +163,7 @@ export type GeneratorKind = 'noise' | 'synth'
 export type GeneratorsLive = Record<GeneratorKind, boolean>
 
 // The two per-source feeds, named here because the full diagram draws each as a
-// box of its own and opens the panel at it. One mechanism (feed.wgsl bound to
+// box of its own and opens the panel at it. One mechanism (the feed shaders bound to
 // two uniform blocks) that the panel files in two places — A's on the Source
 // stage, B's on the branch — so the names have to be reachable from outside the
 // group list rather than retyped at the one place that addresses them.

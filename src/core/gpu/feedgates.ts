@@ -20,10 +20,10 @@ import type { DeckPause } from '../signal/mixstate'
 
 export type FeedSource = 'a' | 'b'
 
-// The two per-source feeds, as the control keys each one reads. feed.wgsl
-// states every mechanism once and reads whichever source's values its instance
-// was bound to, so the two feeds differ only by this table: adding a per-source
-// fault is one entry here plus one block in the shader, not a pair of symmetric
+// The two per-source feeds, as the control keys each one reads. feed_deck.wgsl
+// and feed_cable.wgsl state every mechanism once and read whichever source's
+// values their instance was bound to, so the two feeds differ only by this table: adding a per-source
+// fault is one entry here plus one block in a shader, not a pair of symmetric
 // edits that can silently fall out of step.
 //
 // `gen` sits far above the dub generations (0..MAX_GENS) purely to decorrelate

@@ -62,7 +62,7 @@ digraph ntsc_js {
                 label="compose\n+ feedback camera\n754 × 480 px, 8×8 tiles"];
     encodeComp [passes="encodeComposite" fillcolor="@ENC1@"
                 label="encodeComposite\nY + chroma modulated on Fsc\nsync · burst · blanking\n525 lines × 910 samples"];
-    feedA      [passes="feedA" fillcolor="@ENC2@" style="rounded,filled,dashed"
+    feedA      [passes="deckA,feedA" fillcolor="@ENC2@" style="rounded,filled,dashed"
                 label="feedA — A's own deck, cable & head-end\npause · scramble · termination · snow · polarity\n525 lines × 910 samples"];
     composeB   [passes="composeB" fillcolor="@ENC2@" style="rounded,filled,dashed"
                 label="composeB\n754 × 480 px, 8×8 tiles"];
@@ -70,7 +70,7 @@ digraph ntsc_js {
                 label="encodeChromaB\nB chroma bandlimit, precomputed\n754 × 480 px"];
     encodeCompB [passes="encodeCompositeB" fillcolor="@ENC2@" style="rounded,filled,dashed"
                 label="encodeCompositeB\nB as a real waveform on its own raster\nsync · burst · detuned carrier\n525 lines × 910 samples"];
-    feedB      [passes="feedB" fillcolor="@ENC2@" style="rounded,filled,dashed"
+    feedB      [passes="deckB,feedB" fillcolor="@ENC2@" style="rounded,filled,dashed"
                 label="feedB — B's own deck, cable & head-end\npause · scramble · termination · snow · polarity\n525 lines × 910 samples"];
     mixB       [passes="mixB" fillcolor="@ENC2@" style="rounded,filled,dashed"
                 label="mixB\ndirty resample · ring · wipe · PiP\n525 lines × 910 samples"];

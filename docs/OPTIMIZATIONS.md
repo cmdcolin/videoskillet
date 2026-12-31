@@ -4,7 +4,7 @@ Why the render path looks the way it does. [`ARCHITECTURE.md`](ARCHITECTURE.md)
 draws the path itself, and [the FAQ](FAQ.md#how-does-it-actually-work) is the
 one-page version of what a pass is.
 
-One frame is 477,750 f32 samples (910 × 525) through up to forty-three compute
+One frame is 477,750 f32 samples (910 × 525) through up to forty-five compute
 dispatches, sixty times a second, and six of those passes are FIR filters 33 to
 63 taps wide. That budget is the reason for everything below. Every built-in
 preset lands **3.3–5.4 ms** against a 3.3 ms always-on floor, and the headroom
@@ -253,22 +253,29 @@ decides what may change.
 
 **Halo tiling, so a FIR reads storage once per sample rather than once per
 tap.** Seven passes filter the waveform (`encode_composite`, `encode_chroma_b`,
-`feed`, `chroma_extract`, `under_down`, `channel`, `decode`), and each stages
-its own 64-sample span plus a **32-sample halo per side**, barriers once, and
-filters out of shared memory. The kernels in the bank run 21 to 63 taps, inside
-the 65 a 32-sample halo allows. `decode` sizes its own halo: the demod slot's
-31-sample half-width plus the eight samples `chromaCoarse` interpolates across,
-so 39. `feed` sizes its halo to the chroma bandpass alone, 27 samples, plus the
-termination's five-sample echo, and stages the halo only on the frames a chroma
-pin or an open line needs it.
+`feed_cable`, `chroma_extract`, `under_down`, `channel`, `decode`), and each
+stages its own 64-sample span plus a **32-sample halo per side**, barriers once,
+and filters out of shared memory. The kernels in the bank run 21 to 63 taps,
+inside the 65 a 32-sample halo allows. `decode` sizes its own halo: the demod
+slot's 31-sample half-width plus the eight samples `chromaCoarse` interpolates
+across, so 39. `feed_cable` sizes its halo to the chroma bandpass alone, 27
+samples, plus the termination's five-sample echo, and stages the halo only on
+the frames a chroma pin or an open line needs it.
 
-`feed` reads the tape through a four-step loop (`tapeBetween`) where the other
-passes write their four reads out. Each read inlines the scrambler, and the
-written-out form compiled to 755 KB of inlined SPIR-V against 378 KB for the
-loop. Two Adreno phones refused to build the larger one (`VK_ERROR_UNKNOWN`).
-The frames are identical, and the loop costs about 0.08 ms a frame while a deck
-is paused or searching. The engine also starts without `feed` when a driver
-refuses it, with the faults on A or B alone switched off.
+**The feed is two passes because some Adreno drivers refuse it as one**
+(`VK_ERROR_UNKNOWN`). The single shader came to 410 KB of inlined SPIR-V, the
+largest in the engine, and the phone that refused it built `mix_b` at 322 KB.
+Most of it was the deck half, inlined three times to stage the halo the cable
+half reads. `feed_deck` writes the deck half to a buffer once per sample and
+comes to 133 KB, and `feed_cable` stages it from there and comes to 73 KB. The
+frames are identical and the frame time is the same within noise. No Adreno
+phone has confirmed the split. The engine starts without the feeds when a driver
+refuses either half, with the faults on A or B alone switched off.
+
+`feed_deck` reads the tape through a four-step loop (`tapeBetween`) where the
+other passes write their four reads out, because each read inlines the
+scrambler. The loop costs about 0.08 ms a frame while a deck is paused or
+searching.
 
 The 64-thread width was measured rather than assumed. Staging costs
 `(TILE_WG + 64) / TILE_WG` loads per output, so wider workgroups re-stage less —
@@ -284,8 +291,8 @@ per sample, and the 1-2-1 band-limit over it reads each neighbour's deviate —
 every thread's neighbour is some other thread's centre, so generating per-thread
 draws each deviate three times. `gauss()` is Box-Muller, two hashes plus a log
 and a cos, which makes that the most expensive redundancy in the pass. `channel`
-and `feed` both stage `TILE_WG + 2` of them instead. The quadrature arm for
-`channel`'s Rician envelope detector is staged only while `rfSnow` is on.
+and `feed_cable` both stage `TILE_WG + 2` of them instead. The quadrature arm
+for `channel`'s Rician envelope detector is staged only while `rfSnow` is on.
 
 **Hoisting a per-workgroup constant out of a per-sample loop.** `fb_composite`'s
 resonance is a network — one set of component values, not a different one per
@@ -407,8 +414,8 @@ otherwise leaves every pass below reading `gen = gens - 1`.
 
 The per-source feeds reuse the same trick sideways: each source's faults are a
 second `Params` buffer bound to the same shader, so the mechanism is written
-once in `feed.wgsl`. Read the `packFeed` trap in
-[`ARCHITECTURE.md`](ARCHITECTURE.md) before adding a fault.
+once. Read the `packFeed` trap in [`ARCHITECTURE.md`](ARCHITECTURE.md) before
+adding a fault.
 
 ## Tiering, because tap count is the only lever
 

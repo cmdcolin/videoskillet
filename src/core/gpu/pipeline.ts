@@ -121,7 +121,8 @@ import encodeCompositeSrc from './shaders/encode_composite.wgsl?raw'
 import encodeCompositeBSrc from './shaders/encode_composite_b.wgsl?raw'
 import enhancerSrc from './shaders/enhancer.wgsl?raw'
 import fbCompositeSrc from './shaders/fb_composite.wgsl?raw'
-import feedSrc from './shaders/feed.wgsl?raw'
+import feedCableSrc from './shaders/feed_cable.wgsl?raw'
+import feedDeckSrc from './shaders/feed_deck.wgsl?raw'
 import grainBakeSrc from './shaders/grain_bake.wgsl?raw'
 import keepLapSrc from './shaders/keep_lap.wgsl?raw'
 import keepTrackSrc from './shaders/keep_track.wgsl?raw'
@@ -303,7 +304,8 @@ const COMPUTE_SHADERS = [
   ['encode_chroma_b', encodeChromaBSrc],
   ['encode_composite', encodeCompositeSrc],
   ['encode_composite_b', encodeCompositeBSrc],
-  ['feed', feedSrc],
+  ['feed_deck', feedDeckSrc],
+  ['feed_cable', feedCableSrc],
   ['mix_b', mixBSrc],
   ['fb_composite', fbCompositeSrc],
   ['store_prev', storePrevSrc],
@@ -384,17 +386,20 @@ const compileCompute = async (d: GPUDevice, label: string, src: string) => {
   }
 }
 
-// `feed` is by far the largest shader once inlined, and some Adreno drivers
-// refuse it with VK_ERROR_UNKNOWN. It draws nothing until a fault is put on one
-// source alone, so its failure is kept in the map and the engine runs without
-// it. Any other failure rejects.
+// Some Adreno drivers refused the two halves of the feed as one shader, with
+// VK_ERROR_UNKNOWN. They draw nothing until a fault is put on one source alone,
+// so a failure in either is kept in the map and the engine runs without the
+// feeds. Any other failure rejects.
+const isFeed = (label: ComputeLabel) =>
+  label === 'feed_deck' || label === 'feed_cable'
+
 const compileComputePipelines = (d: GPUDevice) =>
   compileAll<ComputeLabel, GPUComputePipeline | EngineBuildError>(
     d.lost,
     COMPUTE_SHADERS,
     (label, src) =>
       compileCompute(d, label, src).catch((e: unknown) => {
-        if (label === 'feed' && e instanceof EngineBuildError)
+        if (isFeed(label) && e instanceof EngineBuildError)
           return { built: e, dropped: false }
         throw e
       }),
@@ -459,8 +464,8 @@ export class Engine implements EngineApi {
   // texture): surfaced to the panel banner instead of only the console, so a
   // wedged render loop shows a reason rather than looking frozen.
   onGpuError: (message: string) => void = () => {}
-  // Why `feed` did not build, or null when it did. Without it the faults on A
-  // or B alone do nothing.
+  // Why a half of the feed did not build, or null when both did. Without them
+  // the faults on A or B alone do nothing.
   readonly feedFault: string | null
   // The device-level listener that feeds `onGpuError`, held so teardown can take
   // it back off a device this engine may not be the last to use.
@@ -682,7 +687,7 @@ export class Engine implements EngineApi {
   private genLineParamsBuf: GPUBuffer
   // The two feeds' uniforms: the same Params struct as paramsBuf, but with the
   // per-source feed controls packed into the standard damage fields — so
-  // feed.wgsl states each mechanism once and reads whichever source's values
+  // the feed's shaders state each mechanism once and reads whichever source's values
   // its instance was bound to.
   private feedParamsA: GPUBuffer
   private feedParamsB: GPUBuffer
@@ -692,6 +697,9 @@ export class Engine implements EngineApi {
   private compA: GPUBuffer
   private progSnap: GPUBuffer
   private compB: GPUBuffer
+  // One feed's deck half on its way to its cable half. A's feed is through with
+  // it before B's starts, so the two share it.
+  private feedDeckBuf: GPUBuffer
   // B materialized as a composite on its own raster (post-feed); mix_b's dirty
   // path resamples this rather than synthesizing B analytically.
   private bCompBuf: GPUBuffer
@@ -868,8 +876,11 @@ export class Engine implements EngineApi {
     this.canvas = canvas
     this.audioState = audio
     const d = gpu.device
-    const feedPl = pipelines.get('feed') ?? unbuilt('feed')
-    this.feedFault = feedPl instanceof EngineBuildError ? feedPl.message : null
+    const feedDeckPl = pipelines.get('feed_deck') ?? unbuilt('feed_deck')
+    const feedCablePl = pipelines.get('feed_cable') ?? unbuilt('feed_cable')
+    this.feedFault =
+      [feedDeckPl, feedCablePl].find(pl => pl instanceof EngineBuildError)
+        ?.message ?? null
     this.paramsBuf = d.createBuffer({
       size: PARAM_BYTES,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -911,6 +922,7 @@ export class Engine implements EngineApi {
     this.uvfBBuf = storage(N * 8)
     this.compA = storage(N * 4, GPUBufferUsage.COPY_SRC)
     this.compB = storage(N * 4)
+    this.feedDeckBuf = storage(N * 4)
     this.bCompBuf = storage(N * 4)
     this.compPrev = storage(N * 4, GPUBufferUsage.COPY_SRC)
     this.prevSnap = storage(N * 4)
@@ -1190,15 +1202,26 @@ export class Engine implements EngineApi {
       // compB scratch and this pass damages it into compA, so everything
       // downstream sees a fault on A's cable alone.
       passIfBuilt(
-        'feedA',
-        feedPl,
+        'deckA',
+        feedDeckPl,
         [
           { buffer: this.feedParamsA },
           { buffer: this.compB },
-          { buffer: this.compA },
+          { buffer: this.feedDeckBuf },
           { buffer: this.synthLineBuf },
-          { buffer: this.filterBuf },
           { buffer: this.bCompBuf },
+        ],
+        perLineT,
+        this.aFeedOn,
+      ),
+      passIfBuilt(
+        'feedA',
+        feedCablePl,
+        [
+          { buffer: this.feedParamsA },
+          { buffer: this.feedDeckBuf },
+          { buffer: this.compA },
+          { buffer: this.filterBuf },
         ],
         perLineT,
         this.aFeedOn,
@@ -1244,15 +1267,26 @@ export class Engine implements EngineApi {
         this.bWaveOn,
       ),
       passIfBuilt(
-        'feedB',
-        feedPl,
+        'deckB',
+        feedDeckPl,
         [
           { buffer: this.feedParamsB },
           { buffer: this.compB },
-          { buffer: this.bCompBuf },
+          { buffer: this.feedDeckBuf },
           { buffer: this.synthLineBuf },
-          { buffer: this.filterBuf },
           { buffer: this.compA },
+        ],
+        perLineT,
+        this.bFeedOn,
+      ),
+      passIfBuilt(
+        'feedB',
+        feedCablePl,
+        [
+          { buffer: this.feedParamsB },
+          { buffer: this.feedDeckBuf },
+          { buffer: this.bCompBuf },
+          { buffer: this.filterBuf },
         ],
         perLineT,
         this.bFeedOn,
@@ -2408,6 +2442,7 @@ export class Engine implements EngineApi {
       this.compA,
       this.progSnap,
       this.compB,
+      this.feedDeckBuf,
       this.bCompBuf,
       this.compPrev,
       this.prevSnap,
@@ -2587,7 +2622,7 @@ export class Engine implements EngineApi {
   }
 
   // One feed's uniforms: that source's fault controls packed into the standard
-  // damage fields of its own Params buffer, so feed.wgsl states each mechanism
+  // damage fields of its own Params buffer, so the feed's shaders state each mechanism
   // once and reads whichever source it was bound to. The paused deck rides the
   // bPause* fields the same way — they name B only because B's deck got the
   // button first; a feed reads them as "this deck's servo state".
@@ -2627,7 +2662,7 @@ export class Engine implements EngineApi {
       termination: c[f.termination],
       noiseSigma: c[f.noise],
       polarityFlip: c[f.polarity],
-      // These three override a program-bus knob that feed.wgsl also reads, so
+      // These three override a program-bus knob that the feed also reads, so
       // leaving one out would put the bus's ground loop, bad plug or chroma
       // pin onto both feeds as well as the output.
       humAmp: c[f.hum],

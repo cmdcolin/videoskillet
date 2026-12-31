@@ -266,7 +266,7 @@ describe('feed gates', () => {
   })
 
   // The failure this exists for: a fault added to the FEEDS table and to
-  // feed.wgsl but not to feedFaults dispatches no pass, so its slider does
+  // a feed shader but not to feedFaults dispatches no pass, so its slider does
   // nothing until some *other* fault on the same input happens to be up — which
   // reads as an intermittent bug rather than a missing line. Every field in the
   // table has to be classified here, so adding one forces the choice rather

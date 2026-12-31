@@ -33,7 +33,8 @@ import encodeComposite from './shaders/encode_composite.wgsl?raw'
 import encodeCompositeB from './shaders/encode_composite_b.wgsl?raw'
 import enhancer from './shaders/enhancer.wgsl?raw'
 import fbComposite from './shaders/fb_composite.wgsl?raw'
-import feed from './shaders/feed.wgsl?raw'
+import feedCable from './shaders/feed_cable.wgsl?raw'
+import feedDeck from './shaders/feed_deck.wgsl?raw'
 import grainBake from './shaders/grain_bake.wgsl?raw'
 import keepLap from './shaders/keep_lap.wgsl?raw'
 import keepTrack from './shaders/keep_track.wgsl?raw'
@@ -91,7 +92,8 @@ const SHADERS: Record<string, string> = {
   dish,
   enhancer,
   fb_composite: fbComposite,
-  feed,
+  feed_cable: feedCable,
+  feed_deck: feedDeck,
   grain_bake: grainBake,
   line_analyze: lineAnalyze,
   line_loop: lineLoop,

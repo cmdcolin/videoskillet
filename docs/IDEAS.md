@@ -127,11 +127,11 @@ What is left, in rough payoff order:
 
 ## Per-input feeds — what is still on the program bus
 
-The feeds (`feed.wgsl`, the `FEEDS` table in `feedgates.ts`) give each input its
-own deck, head-end and cable. The loose connector and the ground loop shipped
-per input, which is what the split is for: a fault on one feed makes the two
-signals disagree, and the sync fight, the AGC and the other input are all
-downstream of the disagreement.
+The feeds (`feed_deck.wgsl` and `feed_cable.wgsl`, the `FEEDS` table in
+`feedgates.ts`) give each input its own deck, head-end and cable. The loose
+connector and the ground loop shipped per input, which is what the split is for:
+a fault on one feed makes the two signals disagree, and the sync fight, the AGC
+and the other input are all downstream of the disagreement.
 
 Everything below still damages the **mixed bus**, which for several of them is
 physically incoherent once two decks are patched in — the fault belongs to one
@@ -140,9 +140,9 @@ and a `feedFaults` line; see `ARCHITECTURE.md` for the trap in the middle of
 that. Rough payoff order:
 
 - **A's transport, per input.** B's deck has its own (`bShuttleX`, in
-  `feed.wgsl`): its strips take their own timing, so on the dirty sum the set
-  flips between the two decks' geometry at bar rate. A's shuttle still sits on
-  the summed bus (`channel.wgsl`), so its bars land on B's picture as well.
+  `feed_deck.wgsl`): its strips take their own timing, so on the dirty sum the
+  set flips between the two decks' geometry at bar rate. A's shuttle still sits
+  on the summed bus (`channel.wgsl`), so its bars land on B's picture as well.
   Moving it into feedA would lose the per-strip colour-under hue, which only the
   bus has, and change every single-source look that uses `shuttleX`. B's strips
   have timing but no hue of their own for the same reason, and B freezes on

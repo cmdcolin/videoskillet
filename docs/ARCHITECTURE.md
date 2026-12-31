@@ -71,7 +71,7 @@ authenticity gap.
 One frame, driven by `Engine.render()` in `src/core/gpu/pipeline.ts`:
 
 ```
-prePasses    compose → encodeComposite → [feedA] → [composeB → encodeChromaB → encodeCompositeB → feedB → mixB] → [chyron] → [fbComposite]
+prePasses    compose → encodeComposite → [deckA] → [feedA] → [composeB → encodeChromaB → encodeCompositeB → deckB → feedB → mixB] → [chyron] → [fbComposite]
 loopPasses   chromaExtract → [underDown] → channel → timebase     (× dubGens, ≤ 4)
 postPasses   [keepTrack] → [loosePull] → [looseOld] → [looseKeep] → [relock] → [misfire] → [lineLoopIn] → [lineLoop] → [lineLoopOut] → [osdSync] → [osd] → [deskSlow] → [desk] → [relockLate] → [misfireLate] → [trip] → [tripKeep] → [dish] → [enhancer] → [cable] → [buzzTap] → syncMeasure → sync → lineAnalyze → [vir] → [caption] → decode → crtFace → [storePrev]
 present      render pass to the swap chain
@@ -225,21 +225,22 @@ takes the sound and picture A. It switches whole samples, sync and burst
 included, so with B off the house raster each throw hands the set the other
 deck's timing.
 
-**Each input also has its own feed** (`feedA`, `feedB`) — the deck, cable and
-head-end between that one source and the mixer, so a fault there (scramble,
-termination, snow, polarity, a ground loop, a loose plug, an S-video lead with
-one pin out of the jack or its luma through an adapter's capacitor, the pause
-button) damages one signal alone and everything downstream reacts to the
-difference. The two passes are one shader bound to different uniform buffers:
-`renderFrame` packs each source's fault controls — and its paused deck's servo
-state — into the standard damage fields of a second `Params` block, so each
-mechanism is written once in `feed.wgsl` and reused fields cost no `PARAM_DEFS`
-growth.
+**Each input also has its own feed** (`deckA` and `feedA`, `deckB` and `feedB`)
+— the deck, cable and head-end between that one source and the mixer, so a fault
+there (scramble, termination, snow, polarity, a ground loop, a loose plug, an
+S-video lead with one pin out of the jack or its luma through an adapter's
+capacitor, the pause button) damages one signal alone and everything downstream
+reacts to the difference. `feed_deck.wgsl` holds the deck and the boxes on its
+output, and `feed_cable.wgsl` the lead, the cable and the plug. A's passes and
+B's are the same two shaders bound to different uniform buffers: `renderFrame`
+packs each source's fault controls — and its paused deck's servo state — into
+the standard damage fields of a second `Params` block, so each mechanism is
+written once and reused fields cost no `PARAM_DEFS` growth.
 
 **The trap to know before adding a per-source fault:** `packFeed` spreads the
 program-bus pack and overrides only the fields `FEEDS` names, so every other
-`Params` field reaches a feed still holding the bus's value. A block in
-`feed.wgsl` that reads a field nobody overrode applies a program-bus knob to one
+`Params` field reaches a feed still holding the bus's value. A block in either
+shader that reads a field nobody overrode applies a program-bus knob to one
 source and looks like it works. Declaring a fault is therefore one table entry
 (`feedgates.ts`), one `packFeed` override, one shader block, and one line in
 `feedFaults`. `feedgates.spec.ts` fails if the last is missed, because a fault

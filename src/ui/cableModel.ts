@@ -104,7 +104,7 @@ export const carrierScaled = (ire: number, db: number) => {
 const pinned = (v: number, chroma: number, pin: number) =>
   (v - chroma) * (1 - Math.max(pin, 0)) + chroma * (1 + Math.min(pin, 0))
 
-// feed.wgsl's leadAt, with the line before this one taken as the same line.
+// feed_cable.wgsl's leadAt, with the line before this one taken as the same line.
 const throughCap = (line: readonly number[], cornerMHz: number) => {
   const hold = seriesCapHold(cornerMHz)
   const first = (0.5 * (1 - hold)) / (1 - hold ** SERIES_CAP_REACH)
@@ -123,7 +123,7 @@ const throughCap = (line: readonly number[], cornerMHz: number) => {
 }
 
 // An even line through the cable stages, in the shaders' order. A feed's lead
-// comes first, with its series capacitor (feed.wgsl). The program bus's chroma
+// comes first, with its series capacitor (feed_cable.wgsl). The program bus's chroma
 // pin and head-end scrambler are channel.wgsl's, and the polarity swap and the
 // termination are cable.wgsl's. The echo is the line the cable carries, five
 // samples back.

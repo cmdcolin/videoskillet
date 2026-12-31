@@ -213,6 +213,7 @@ export class Graph {
     this.compA = storage(N * 4, GPUBufferUsage.COPY_SRC)
     const uvfBBuf = storage(N * 8)
     const compB = storage(N * 4)
+    const feedDeckBuf = storage(N * 4)
     this.compB = compB
     const bCompBuf = storage(N * 4)
     const compPrev = storage(N * 4, GPUBufferUsage.COPY_SRC)
@@ -357,15 +358,26 @@ export class Graph {
         dispatch: perLineT,
       },
       {
-        label: 'feedA',
-        shader: 'feed',
+        label: 'deckA',
+        shader: 'feed_deck',
         variants: one({
           P: this.feedParamsA,
           src: compB,
-          dst: this.compA,
+          dst: feedDeckBuf,
           synthLine: this.synthLineBuf,
-          filters,
           other: bCompBuf,
+        }),
+        dispatch: perLineT,
+        when: () => aFeedOn(c, this.bEnabled),
+      },
+      {
+        label: 'feedA',
+        shader: 'feed_cable',
+        variants: one({
+          P: this.feedParamsA,
+          deck: feedDeckBuf,
+          dst: this.compA,
+          filters,
         }),
         dispatch: perLineT,
         when: () => aFeedOn(c, this.bEnabled),
@@ -415,15 +427,26 @@ export class Graph {
         when: () => bWaveOn(c, this.bEnabled),
       },
       {
-        label: 'feedB',
-        shader: 'feed',
+        label: 'deckB',
+        shader: 'feed_deck',
         variants: one({
           P: this.feedParamsB,
           src: compB,
-          dst: bCompBuf,
+          dst: feedDeckBuf,
           synthLine: this.synthLineBuf,
-          filters,
           other: this.compA,
+        }),
+        dispatch: perLineT,
+        when: () => bFeedOn(c, this.bEnabled),
+      },
+      {
+        label: 'feedB',
+        shader: 'feed_cable',
+        variants: one({
+          P: this.feedParamsB,
+          deck: feedDeckBuf,
+          dst: bCompBuf,
+          filters,
         }),
         dispatch: perLineT,
         when: () => bFeedOn(c, this.bEnabled),

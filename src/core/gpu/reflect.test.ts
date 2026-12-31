@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { reflectBindings } from './reflect'
 import decode from './shaders/decode.wgsl?raw'
-import feed from './shaders/feed.wgsl?raw'
+import feedDeck from './shaders/feed_deck.wgsl?raw'
 
 const shaders = import.meta.glob('./shaders/*.wgsl', {
   query: '?raw',
@@ -36,12 +36,11 @@ describe('reflectBindings', () => {
       'audio:storage',
       'cc:storage',
     ])
-    expect(reflectBindings(feed).map(b => b.name)).toEqual([
+    expect(reflectBindings(feedDeck).map(b => b.name)).toEqual([
       'P',
       'src',
       'dst',
       'synthLine',
-      'filters',
       'other',
     ])
   })
