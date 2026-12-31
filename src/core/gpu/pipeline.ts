@@ -82,6 +82,7 @@ import {
   bWaveOn,
   FEEDS,
   busShuttle,
+  buildFaults,
   feedDeck,
   feedShuttle,
 } from './feedgates'
@@ -878,9 +879,7 @@ export class Engine implements EngineApi {
     const d = gpu.device
     const feedDeckPl = pipelines.get('feed_deck') ?? unbuilt('feed_deck')
     const feedCablePl = pipelines.get('feed_cable') ?? unbuilt('feed_cable')
-    this.feedFault =
-      [feedDeckPl, feedCablePl].find(pl => pl instanceof EngineBuildError)
-        ?.message ?? null
+    this.feedFault = buildFaults([feedDeckPl, feedCablePl])
     this.paramsBuf = d.createBuffer({
       size: PARAM_BYTES,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,

@@ -262,14 +262,26 @@ across, so 39. `feed_cable` sizes its halo to the chroma bandpass alone, 27
 samples, plus the termination's five-sample echo, and stages the halo only on
 the frames a chroma pin or an open line needs it.
 
-**The feed is two passes because some Adreno drivers refuse it as one**
-(`VK_ERROR_UNKNOWN`). The single shader came to 410 KB of inlined SPIR-V, the
-largest in the engine, and the phone that refused it built `mix_b` at 322 KB.
-Most of it was the deck half, inlined three times to stage the halo the cable
-half reads. `feed_deck` writes the deck half to a buffer once per sample and
-comes to 133 KB, and `feed_cable` stages it from there and comes to 73 KB. The
-frames are identical and the frame time is the same within noise. No Adreno
-phone has confirmed the split. The engine starts without the feeds when a driver
+**The feed is two passes because some Adreno drivers refused it as one**
+(`VK_ERROR_UNKNOWN`), and the driver gives no reason. Two guesses are acted on,
+and no phone has confirmed either.
+
+- **Size.** The single shader came to 410 KB of inlined SPIR-V, the largest in
+  the engine, and the Adreno 7xx that refused it built `mix_b` at 322 KB. Most
+  of it was the deck half, inlined three times to stage the halo the cable half
+  reads. `feed_deck` writes the deck half to a buffer once per sample and comes
+  to 133 KB, and `feed_cable` stages it from there and comes to 73 KB. An Adreno
+  610 built a version of the single shader about twice that size, so this is not
+  a limit every Adreno driver shares.
+- **A barrier inside a branch.** The single shader was the only one with a
+  `workgroupBarrier` inside an `if`. `feed_cable` now has it at the top level.
+
+Both cases of this error that other projects have traced on Adreno 7xx came down
+to one construct in a small shader
+([vello 1957](https://github.com/linebender/vello/issues/1957),
+[aerogauge-recomp 61](https://github.com/alondero/aerogauge-recomp/pull/61)). If
+a report names `feed_deck` or `feed_cable`, look for a construct in that half
+before making it smaller. The engine starts without the feeds when a driver
 refuses either half, with the faults on A or B alone switched off.
 
 `feed_deck` reads the tape through a four-step loop (`tapeBetween`) where the

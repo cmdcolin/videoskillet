@@ -13,6 +13,7 @@ import {
   bWaveOn,
   FEEDS,
   feedDeck,
+  buildFaults,
   feedFaults,
   feedShuttle,
 } from './feedgates'
@@ -318,5 +319,26 @@ describe('feed gates', () => {
           // which is the whole point of a per-source feed
           expect(feedFaults(c, src === 'a' ? 'b' : 'a')).toBe(false)
         }
+  })
+})
+
+describe('buildFaults', () => {
+  const deck = new Error('feed_deck: refused')
+  const cable = new Error('feed_cable: refused')
+  const built = {}
+
+  it('is null when both halves built', () => {
+    expect(buildFaults([built, built])).toBeNull()
+  })
+
+  it('names the half that failed, whichever it is', () => {
+    expect(buildFaults([deck, built])).toBe('feed_deck: refused')
+    expect(buildFaults([built, cable])).toBe('feed_cable: refused')
+  })
+
+  it('names both when both failed', () => {
+    expect(buildFaults([deck, cable])).toBe(
+      'feed_deck: refused\nfeed_cable: refused',
+    )
   })
 })

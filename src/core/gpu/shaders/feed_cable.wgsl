@@ -200,7 +200,11 @@ fn main(
       tileOut[lid.x] = cableAt(leadAt(DECK_PAD - ECHO_LAG + lid.x, u32(e) / SPL), u32(e), u32(e - i32(n0) + i32(1u + ECHO_LAG)));
     }
     tileOut[lid.x + ECHO_LAG] = out;
-    workgroupBarrier();
+  }
+  // Outside the branch: the feed was the only shader with a barrier inside an
+  // `if`, and some Adreno drivers refused it (docs/OPTIMIZATIONS.md).
+  workgroupBarrier();
+  if (open) {
     echo = tileOut[lid.x];
   }
   out = terminate(out, P.termination, echo);

@@ -20,6 +20,14 @@ import type { DeckPause } from '../signal/mixstate'
 
 export type FeedSource = 'a' | 'b'
 
+// Why the feeds cannot run, or null when both halves built. It names every half
+// that failed, because an error report that names one reads as the other having
+// built.
+export const buildFaults = (halves: readonly object[]): string | null => {
+  const faults = halves.filter(h => h instanceof Error).map(e => e.message)
+  return faults.length > 0 ? faults.join('\n') : null
+}
+
 // The two per-source feeds, as the control keys each one reads. feed_deck.wgsl
 // and feed_cable.wgsl state every mechanism once and read whichever source's
 // values their instance was bound to, so the two feeds differ only by this table: adding a per-source
