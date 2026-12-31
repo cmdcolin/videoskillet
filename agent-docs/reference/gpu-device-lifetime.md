@@ -27,6 +27,16 @@ tab.
   the browser and never app policy.
 - **`scripts/devicetear.mjs` is the upstream test.** Its `destroy` arm starts
   surviving when Firefox fixes the bug.
+- **Chrome turns WebGPU off for a site that loses two GPU processes in two
+  minutes.** `requestAdapter` then returns null until the first loss is two
+  minutes old or the person uses the browser's own reload. `location.reload()`
+  does not lift it, even from a click. `src/core/gpu/gpulosses.ts` keeps count,
+  and the fatal screen asks for the browser's reload.
+- **A loss during the shader compile switches that browser to compiling one
+  shader at a time**, until it updates. The trace line `compileLost` then names
+  the shader it stopped on, and a loss with a `compiled` line above it came
+  later. To reproduce one, send `Browser.crashGpuProcess` over CDP while the
+  compile runs.
 - **Safari 27.3 needs a reload after its GPU process exits.** `requestAdapter`
   then returns null for the rest of the document
   ([WebKit 331190](https://bugs.webkit.org/show_bug.cgi?id=331190)), and

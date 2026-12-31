@@ -1208,7 +1208,8 @@ export function LabPage() {
                             <p>{fatal.detail}</p>
                           </details>
                         )}
-                        {fatal.kind === 'lost' || fatal.kind === 'hung' ? (
+                        {fatal.browserReload !== true &&
+                        (fatal.kind === 'lost' || fatal.kind === 'hung') ? (
                           <Button
                             type="button"
                             onClick={() => location.reload()}

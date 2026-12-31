@@ -8,6 +8,7 @@ import {
   gpuPowerFromSearch,
   outOfGpuBudget,
   AdapterGoneError,
+  GpuPausedError,
   initGpu,
   WebGpuUnavailableError,
   isSoftwareAdapter,
@@ -336,11 +337,12 @@ describe('watchLoss', () => {
 })
 
 describe('initGpu with no adapter', () => {
-  const ask = (builds: number | undefined) => {
+  const ask = (builds: number | undefined, userAgent = '') => {
     vi.stubGlobal('ntscGpu', undefined)
     vi.stubGlobal('ntscGpuBuilds', builds)
     vi.stubGlobal('OffscreenCanvas', Object)
     vi.stubGlobal('navigator', {
+      userAgent,
       gpu: { requestAdapter: () => Promise.resolve(null) },
     })
     return initGpu(new OffscreenCanvas(4, 4))
@@ -353,6 +355,22 @@ describe('initGpu with no adapter', () => {
   it('tells a page that never had one from a page that lost it', async () => {
     await expect(ask(undefined)).rejects.toBeInstanceOf(WebGpuUnavailableError)
     await expect(ask(1)).rejects.toBeInstanceOf(AdapterGoneError)
+  })
+
+  it('knows a site Chrome has paused, in this page and the next', async () => {
+    const now = Date.now()
+    vi.stubGlobal('localStorage', {
+      getItem: () => `${now - 9000},${now - 5000}`,
+    })
+    await expect(ask(2, 'Chrome/137.0.0.0')).rejects.toBeInstanceOf(
+      GpuPausedError,
+    )
+    await expect(ask(undefined, 'Chrome/137.0.0.0')).rejects.toBeInstanceOf(
+      GpuPausedError,
+    )
+    await expect(ask(2, 'Firefox/151.0')).rejects.toBeInstanceOf(
+      AdapterGoneError,
+    )
   })
 })
 

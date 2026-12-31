@@ -102,6 +102,11 @@ start after the compile. Run a startup measurement from the session trace in
 both browsers, because a main-thread timer cannot see what the GPU process is
 doing.
 
+A browser that loses its GPU during this compile makes the next one a shader at
+a time (`src/core/gpu/compileorder.ts`), because an OPPO A18 (Mali-G52) lost its
+GPU process on every load while all of them compiled together. In headless
+Chrome on the Linux dev box that takes 2.5-2.6 s against 1.3-1.9 s.
+
 ## What per-pass timestamps found
 
 `scripts/gpuprof` times each pass on the GPU's own counter, headless. Its first

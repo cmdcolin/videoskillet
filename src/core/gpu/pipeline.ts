@@ -65,6 +65,7 @@ import {
   TV_DARK,
 } from './captionrom'
 import { ColourBurst } from './colourburst'
+import { compileAll } from './compileorder'
 import {
   gpuPowerFromSearch,
   initGpu,
@@ -362,12 +363,12 @@ const compileCompute = async (d: GPUDevice, label: string, src: string) => {
     compute: { module: shaderModule(d, label, src), entryPoint: 'main' },
   }
   try {
-    return await d.createComputePipelineAsync(desc)
+    return { built: await d.createComputePipelineAsync(desc), dropped: false }
   } catch {
     // wgpu, under Firefox's WebGPU, rejects the async call on a lost device.
     // The synchronous call raises nothing there, and the device-lost handler
     // rebuilds the engine.
-    const { built, error } = await underErrorScopes(d, () =>
+    const { built, error, dropped } = await underErrorScopes(d, () =>
       d.createComputePipeline(desc),
     )
     if (error !== null) {
@@ -379,30 +380,24 @@ const compileCompute = async (d: GPUDevice, label: string, src: string) => {
           : `${wgslLine(label, first)} ${first.message}`,
       )
     }
-    return built
+    return { built, dropped: dropped !== null }
   }
 }
 
-// Async, because Chrome compiles these a third faster that way
-// (docs/OPTIMIZATIONS.md).
-//
 // `feed` is by far the largest shader once inlined, and some Adreno drivers
 // refuse it with VK_ERROR_UNKNOWN. It draws nothing until a fault is put on one
 // source alone, so its failure is kept in the map and the engine runs without
 // it. Any other failure rejects.
-const compileComputePipelines = async (d: GPUDevice) =>
-  new Map(
-    await Promise.all(
-      COMPUTE_SHADERS.map(async ([label, src]) => {
-        const built = await compileCompute(d, label, src).catch(
-          (e: unknown) => {
-            if (label === 'feed' && e instanceof EngineBuildError) return e
-            throw e
-          },
-        )
-        return [label, built] as const
+const compileComputePipelines = (d: GPUDevice) =>
+  compileAll<ComputeLabel, GPUComputePipeline | EngineBuildError>(
+    d.lost,
+    COMPUTE_SHADERS,
+    (label, src) =>
+      compileCompute(d, label, src).catch((e: unknown) => {
+        if (label === 'feed' && e instanceof EngineBuildError)
+          return { built: e, dropped: false }
+        throw e
       }),
-    ),
   )
 
 type ComputePipelines = Awaited<ReturnType<typeof compileComputePipelines>>

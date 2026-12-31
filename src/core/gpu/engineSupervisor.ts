@@ -1,5 +1,6 @@
 import {
   AdapterGoneError,
+  GpuPausedError,
   SoftwareAdapterError,
   WebGpuUnavailableError,
 } from './context'
@@ -24,6 +25,15 @@ export const CREATE_RETRY_MS = 700
 const needsReload = (e: unknown): e is AdapterGoneError =>
   e instanceof AdapterGoneError && isWebKit()
 
+// The try after which a rebuild stops asking, counting down from CREATE_TRIES.
+// Chrome refuses a paused site for longer than the tries span.
+const lastTry = (e: unknown) =>
+  e instanceof GpuPausedError
+    ? CREATE_TRIES
+    : needsReload(e)
+      ? CREATE_TRIES - 1
+      : 1
+
 // Well past the 17 s cold compile a Chrome visitor waited (docs/OPTIMIZATIONS.md).
 export const REBUILD_DEADLINE_MS = 45_000
 
@@ -45,6 +55,8 @@ export interface EngineFatal {
   // What the browser said, in its own words.
   detail?: string
   kind: 'unavailable' | 'software' | 'lost' | 'hung' | 'build'
+  // Only the browser's own reload helps, so the screen offers no button.
+  browserReload?: true
 }
 
 export interface Supervision {
@@ -97,6 +109,14 @@ const reloadFatal = (e: AdapterGoneError): EngineFatal => ({
   body: 'This page cannot use the GPU again until it is reloaded.',
   detail: e.message,
   kind: 'lost',
+})
+
+const pausedFatal = (e: GpuPausedError): EngineFatal => ({
+  title: 'The browser has paused the GPU for this site',
+  body: 'Its GPU process stopped twice within two minutes, so it has turned WebGPU off here. Reload the page from the browser’s own toolbar or menu to turn it back on.',
+  detail: e.message,
+  kind: 'lost',
+  browserReload: true,
 })
 
 // Hands a replacement engine the state its dead predecessor held on the engine
@@ -297,7 +317,7 @@ export function superviseEngine(
         if (disposed) return
         trace.add('rebuildFailed', reason(e).slice(0, 120))
         trace.flush(true)
-        if (tries > (needsReload(e) ? CREATE_TRIES - 1 : 1)) {
+        if (tries > lastTry(e)) {
           const wait = CREATE_RETRY_MS * 2 ** (CREATE_TRIES - tries)
           console.warn(`rebuild failed (${reason(e)}); retrying in ${wait}ms`)
           retryId = setTimeout(() => replace(dead, fault, tries - 1), wait)
@@ -318,17 +338,19 @@ export function superviseEngine(
           fatal(
             e instanceof SoftwareAdapterError
               ? softwareFatal(e)
-              : needsReload(e)
-                ? reloadFatal(e)
-                : {
-                    title:
-                      fault === 'hung'
-                        ? 'The GPU stopped responding'
-                        : 'WebGPU device lost',
-                    body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced.`,
-                    detail: reason(e),
-                    kind: fault,
-                  },
+              : e instanceof GpuPausedError
+                ? pausedFatal(e)
+                : needsReload(e)
+                  ? reloadFatal(e)
+                  : {
+                      title:
+                        fault === 'hung'
+                          ? 'The GPU stopped responding'
+                          : 'WebGPU device lost',
+                      body: `${fault === 'hung' ? 'Submitted work stopped completing' : 'The GPU device went away'} and could not be replaced.`,
+                      detail: reason(e),
+                      kind: fault,
+                    },
           )
         }
       },
@@ -351,13 +373,15 @@ export function superviseEngine(
               }
             : e instanceof SoftwareAdapterError
               ? softwareFatal(e)
-              : e instanceof AdapterGoneError
-                ? reloadFatal(e)
-                : {
-                    title: 'WebGPU unavailable',
-                    body: reason(e),
-                    kind: 'unavailable',
-                  }
+              : e instanceof GpuPausedError
+                ? pausedFatal(e)
+                : e instanceof AdapterGoneError
+                  ? reloadFatal(e)
+                  : {
+                      title: 'WebGPU unavailable',
+                      body: reason(e),
+                      kind: 'unavailable',
+                    }
         if (e instanceof WebGpuUnavailableError) onFatal(f)
         else fatal(f)
       },

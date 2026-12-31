@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { worthMailing } from '../../../functions/digest.js'
 import {
   AdapterGoneError,
+  GpuPausedError,
   SoftwareAdapterError,
   WebGpuUnavailableError,
 } from './context'
@@ -232,6 +233,31 @@ describe('superviseEngine', () => {
     expect(s.onFatal).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(ALL_TRIES_MS)
     expect(s.create).toHaveBeenCalledTimes(1 + CREATE_TRIES)
+  })
+
+  it('stops asking at once when Chrome has paused the site', async () => {
+    const { s, live } = harness([fake(), new GpuPausedError('null adapter')])
+    await flush()
+    live[0]!.onDeviceLost('gone')
+    await flush()
+    expect(s.create).toHaveBeenCalledTimes(2)
+    expect(s.onFatal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'lost',
+        browserReload: true,
+      }),
+    )
+  })
+
+  it('says the site is paused when a reload lands inside the pause', async () => {
+    const { s } = harness([new GpuPausedError('null adapter')])
+    await flush()
+    expect(s.onFatal).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'lost',
+        browserReload: true,
+      }),
+    )
   })
 
   const loseWhileHidden = async () => {

@@ -1,4 +1,5 @@
 import { pageSearch, tabStore } from './env'
+import { gpuPaused, recordGpuLoss } from './gpulosses'
 import { trace } from './trace'
 
 export interface Gpu {
@@ -13,6 +14,9 @@ export class SoftwareAdapterError extends Error {}
 
 // No adapter, in a page that had one earlier.
 export class AdapterGoneError extends Error {}
+
+// No adapter, because Chrome is keeping WebGPU from the site (`gpuPaused`).
+export class GpuPausedError extends Error {}
 
 // Either kind of canvas. The app presents to an HTMLCanvasElement; the headless
 // renders in scripts/render present to an OffscreenCanvas.
@@ -413,6 +417,11 @@ export async function initGpu(
   const adapter = await navigator.gpu.requestAdapter({
     powerPreference: power,
   })
+  if (!adapter && gpuPaused()) {
+    throw new GpuPausedError(
+      'requestAdapter returned null, after two GPU losses in two minutes',
+    )
+  }
   if (!adapter && gpuBuilds() > 0) {
     throw new AdapterGoneError(
       'requestAdapter returned null, in a page that had an adapter earlier',
@@ -456,8 +465,9 @@ export async function initGpu(
   // A device the driver takes away must stop being offered to the next engine,
   // and this is the only witness that fires whether or not anything is watching
   // the engine that was using it.
-  void device.lost.then(() => {
+  void device.lost.then(({ reason }) => {
     stash.live = false
+    if (reason !== 'destroyed') recordGpuLoss()
   })
   // No uncapturederror handler here: Engine registers one that also surfaces
   // the fault in the panel banner, and two listeners logged every GPU error

@@ -30,6 +30,8 @@ export interface Fatal {
   // 'software' is WebGPU running on the CPU. The browser has WebGPU, so the
   // body says which setting to change, and the reload is for after it.
   kind: EngineFatal['kind'] | 'budget'
+  // A 'lost' that only the browser's own reload undoes, so there is no button.
+  browserReload?: true
   // 'budget' only: spend the session anyway. The ceiling is measured from one
   // browser on one OS, so the gate has to be arguable with — see declineDevice.
   onOverride?: () => void
@@ -179,7 +181,7 @@ export function FatalScreen({ fatal }: { fatal: Fatal }) {
               reload anyway
             </button>
           </>
-        ) : (
+        ) : fatal.browserReload === true ? null : (
           <button
             className={cx(ui.btn, ui.active)}
             onClick={() => location.reload()}
