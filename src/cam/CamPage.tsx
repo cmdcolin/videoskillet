@@ -430,9 +430,11 @@ export function CamPage(props: { link: CamLink | null }) {
     />
   )
   const mixOpen = panel === 'mix' && eng.engine !== null
+  const noPicture = eng.engine === null || eng.rebuilding !== null
   const sheetShutter = {
     mode: shutter.mode,
     recording: shutter.recording,
+    disabled: noPicture,
     onShutter: shutter.press,
   }
   const controls = () => boardOf(scene, sliceOf(eng.layout)).controls
@@ -617,6 +619,7 @@ export function CamPage(props: { link: CamLink | null }) {
           onSaved={shutter.markSaved}
           mode={shutter.mode}
           recording={shutter.recording}
+          disabled={noPicture}
           finishing={shutter.finishing}
           flip={flip}
           onShutter={shutter.press}

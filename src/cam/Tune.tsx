@@ -20,6 +20,7 @@ import type { Mode } from './Modes'
 export interface SheetShutter {
   mode: Mode
   recording: boolean
+  disabled: boolean
   onShutter: () => void
 }
 

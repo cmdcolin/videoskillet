@@ -11,6 +11,8 @@ import type { Mode } from './Modes'
 export function ShutterButton(props: {
   mode: Mode
   recording: boolean
+  // There is no picture to take. A take in progress can still be stopped.
+  disabled: boolean
   mini?: boolean
   onShutter: () => void
 }) {
@@ -29,6 +31,7 @@ export function ShutterButton(props: {
             ? 'stop recording'
             : 'start recording'
       }
+      disabled={props.disabled && !props.recording}
       onClick={() => props.onShutter()}
     />
   )
@@ -41,6 +44,7 @@ export function Shutter(props: {
   onSaved: () => void
   mode: Mode
   recording: boolean
+  disabled: boolean
   finishing: boolean
   flip: { label: string; onClick: () => void } | null
   onShutter: () => void
@@ -60,6 +64,7 @@ export function Shutter(props: {
       <ShutterButton
         mode={props.mode}
         recording={props.recording}
+        disabled={props.disabled}
         onShutter={props.onShutter}
       />
       {flip === null ? (

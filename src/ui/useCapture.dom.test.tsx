@@ -241,10 +241,20 @@ describe('useCapture, a live take', () => {
     expect(rescued()?.renderErrors).toBeGreaterThan(50)
   })
 
-  it('says when the engine it attached to was already destroyed', async () => {
+  it('starts no take of an engine already destroyed', async () => {
     const engine = { ...fakeEngine(false), isDestroyed: true }
     const { result } = take(() => engine)
     await start(result)
+    await refreshes(90)
+    expect(result.current.recording).toBe(false)
+    expect(log.reportTakeRescued).not.toHaveBeenCalled()
+  })
+
+  it('says when the engine it attached to was destroyed since', async () => {
+    const engine = { ...fakeEngine(false), isDestroyed: false }
+    const { result } = take(() => engine)
+    await start(result)
+    engine.isDestroyed = true
     await refreshes(90)
     expect(rescued()).toMatchObject({
       attached: 1,

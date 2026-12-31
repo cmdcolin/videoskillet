@@ -1209,8 +1209,12 @@
     transform 0.15s,
     border-radius 0.15s;
 }
-.shutter:active::after {
+.shutter:active:not(:disabled)::after {
   transform: scale(0.9);
+}
+.shutter:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 .shutterVideo::after {
   background: #e33;

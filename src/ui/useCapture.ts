@@ -366,6 +366,12 @@ export function useCapture(
       onError('this browser cannot encode video (WebCodecs is missing)')
       return
     }
+    // A lost GPU leaves its engine destroyed until a replacement is built, and
+    // the canvas blank.
+    if (opts.engine?.()?.isDestroyed === true) {
+      onError('there is no picture to record until the GPU is back')
+      return
+    }
     // The size is fixed for the whole recording, unlike the stream this
     // replaces, which tracked the canvas and changed resolution mid-clip when
     // somebody went fullscreen. An encoder is configured once with a frame
