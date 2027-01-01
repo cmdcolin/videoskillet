@@ -432,7 +432,7 @@ export const CIRCUITS: readonly Circuit[] = [
   },
 ]
 
-const dancerOf = (name: (typeof CLIPS)[number]['label']) =>
+export const dancerOf = (name: (typeof CLIPS)[number]['label']) =>
   CLIPS.findIndex(c => c.label === name)
 
 export const anyDancer = () => Math.floor(Math.random() * CLIPS.length)

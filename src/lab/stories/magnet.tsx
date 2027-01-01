@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { clamp } from '../../core/math'
 import { Button, ToggleButtonGroup } from '../../ui/LabDiagram'
 import { Changed } from '../Changed'
+import { useDeckB } from '../deck'
 import {
   keepParamAs,
   numberCodec,
@@ -32,6 +33,7 @@ import {
 import { Range } from '../Range'
 import { holds, useReopened } from '../reopened'
 import { ResetPlace } from '../ResetPlace'
+import { boardOf, dancerOf } from '../stacks'
 import { Throws } from '../throws'
 import { useHashState } from '../useHashState'
 import { usePresetCycle } from '../usePresetCycle'
@@ -129,10 +131,32 @@ const COMBED: Look = {
   mod: [COIL_THROWS, SUPPLY_SLUMPS, LOOP_LETS_GO],
 }
 
+// The ribbon dancer with the keyer inverted, so her green backing stays and she is
+// cut out of it. What is left of her is the border the keyer draws. A camera films
+// the screen, so the border repeats, and the magnet pulls it through its rainbow.
+const DANCER: Look = {
+  patch: {
+    ...boardOf({ ghosts: {} }),
+    bKey: -1,
+    bKeyEdgeUs: 0.9,
+    bKeyEdgeY: 1,
+    fbMix: 0.5,
+    fbGain: 1.1,
+    fbZoom: 1.01,
+    fbRotateDeg: 2,
+    magPull: 0.14,
+    magStain: 1.4,
+    magReach: 0.32,
+  },
+  mod: [COIL_AGAINST, SUPPLY_SLUMPS],
+}
+const RIBBON = dancerOf('ribbon')
+
 const OVER: readonly { slug: string; name: string; look: Look }[] = [
   { slug: 'bare', name: 'bare picture', look: BARE },
   { slug: 'swirl', name: 'colour swirl', look: SWIRL },
   { slug: 'stripes', name: 'zebra stripes', look: COMBED },
+  { slug: 'dancer', name: 'dancer outlined', look: DANCER },
 ]
 
 const THROWS: readonly Throw[] = [
@@ -264,6 +288,21 @@ export function MagnetPanel({ engine, onWhack }: StoryProps) {
       !holds(engine.getControls(), look.patch, ['magX', 'magY', 'magField']),
   )
   const [take, setTake] = useState(0)
+  // The dancer goes on deck B with her look, unless the reader has something
+  // there, and comes off with it.
+  const deck = useDeckB()
+  const dancing = look === DANCER
+  const putOnB = useRef(false)
+  useEffect(() => {
+    if (dancing && deck.spec === null) {
+      deck.set({ kind: 'clip', clip: RIBBON })
+      putOnB.current = true
+    } else if (!dancing && putOnB.current) {
+      deck.set(null)
+      putOnB.current = false
+    }
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [dancing])
   const pick = (index: number) => {
     setOver(index)
     setLost(false)

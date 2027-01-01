@@ -322,9 +322,10 @@ test('keeps the clip in the address, and plays the one a link names', () => {
 })
 
 test.each([
-  ['', /^Picture Girl with a Pearl Earring/],
+  ['', /^Picture Lady in a veil/],
   ['&a=nebula', /^Picture Nebula/],
-  ['&show=fire', /^Picture (?!Girl with a Pearl)/],
+  ['&a=medusa', /^Picture Lady in a veil/],
+  ['&show=fire', /^Picture (?!Lady in a veil)/],
 ])('opens the picture on what the address asks for: %s', (more, on) => {
   location.hash = `#story=torn${more}`
   render(<LabPage />)
@@ -760,7 +761,7 @@ describe('the session', () => {
     render(<LabPage />)
     await settled()
     navigate('#')
-    expect(linkTo('magnet')).toBe('#story=magnet&show=fire&clip=4')
+    expect(linkTo('magnet')).toBe('#story=magnet&over=dancer')
   })
 
   // A Back or a reload brings an address the page wrote, and a link one it has

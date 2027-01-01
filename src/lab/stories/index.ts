@@ -65,8 +65,17 @@ const still = (id: keyof typeof PICTURES) => ({
   ...PICTURES[id],
   url: publicUrl(`lab/${pictureFile(id)}`),
 })
-const MEDUSA = still('medusa')
-const VERTUMNUS = still('vertumnus')
+const WEYDEN = still('weyden')
+const CHRISTUS = still('christus')
+const ERMINE = still('ermine')
+const MADAMEX = still('madamex')
+const LILITH = still('lilith')
+const REDHAT = still('redhat')
+const MUCHA = still('mucha')
+const PRIMAVESI = still('primavesi')
+const EMILIE = still('emilie')
+const ADELE = still('adele')
+const BEAUTIES = still('beauties')
 const SHARAKU = still('sharaku')
 const JUDITH = still('judith')
 const WAVE = still('wave')
@@ -117,7 +126,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'enhancer',
-    backdrop: MEDUSA,
+    backdrop: ERMINE,
     owns: [
       'hvSagUs',
       'abl',
@@ -211,14 +220,15 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'code',
-    backdrop: PORTRAIT,
+    backdrop: REDHAT,
     // The reader's code can set anything.
     owns: ['*'],
-    name: 'Code the sound',
+    name: 'Program a beat in JavaScript',
     Panel: CodePanel,
   },
   {
     id: 'pinmatrix',
+    backdrop: EMILIE,
     playsSound: true,
     owns: [
       ...FAILING_MACHINE,
@@ -254,7 +264,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pedals',
-    backdrop: WAVE,
+    backdrop: ADELE,
     playsPicture: true,
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
     name: 'Picture through pedals',
@@ -279,7 +289,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'vhs',
-    backdrop: VERTUMNUS,
+    backdrop: PRIMAVESI,
     owns: [
       'syncSlicer',
       'hvSagUs',
@@ -313,7 +323,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'torn',
-    backdrop: PORTRAIT,
+    backdrop: WEYDEN,
     owns: [
       'misfire*',
       'relock*',
@@ -336,7 +346,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'dirtymixer',
-    backdrop: MEDUSA,
+    backdrop: LILITH,
     second: true,
     owns: [
       'aConnector*',
@@ -361,7 +371,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pinchfont',
-    backdrop: PORTRAIT,
+    backdrop: MADAMEX,
     owns: [
       'syncSlicer',
       'hHold',
@@ -389,7 +399,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'loosecable',
-    backdrop: VERTUMNUS,
+    backdrop: MUCHA,
     owns: [
       'syncSlicer',
       'hvSagUs',
@@ -412,7 +422,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'pirate',
-    backdrop: MEDUSA,
+    backdrop: BEAUTIES,
     second: true,
     owns: [
       'rfCochannel*',
@@ -442,7 +452,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'scrambler',
-    backdrop: PORTRAIT,
+    backdrop: CHRISTUS,
     owns: [
       'decoder*',
       'scramble*',
@@ -463,7 +473,7 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'slantroll',
-    backdrop: VERTUMNUS,
+    backdrop: WAVE,
     owns: [
       'hvSagUs',
       'hvRing',
@@ -506,7 +516,12 @@ export const STORIES: readonly Story[] = [
   },
   {
     id: 'magnet',
+    backdrop: NEBULA,
     owns: [
+      'bKey*',
+      'bGain',
+      'bGenlock',
+      'cfbHold',
       'mag*',
       'degauss',
       'fb*',

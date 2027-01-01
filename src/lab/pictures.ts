@@ -7,22 +7,115 @@ const commons = (name: string) =>
 const PUBLIC_DOMAIN = 'Public domain'
 
 export const PICTURES = {
-  medusa: {
-    name: 'Medusa',
+  weyden: {
+    name: 'Lady in a veil',
     credit: {
-      title: 'Medusa',
-      author: 'Caravaggio',
+      title: 'Portrait of a Lady',
+      author: 'Rogier van der Weyden',
       license: PUBLIC_DOMAIN,
-      url: commons('Caravaggio_-_Medusa_-_Google_Art_Project.jpg'),
+      url: commons(
+        'Rogier_van_der_Weyden_-_Portrait_of_a_Lady_-_Google_Art_Project.jpg',
+      ),
     },
   },
-  vertumnus: {
-    name: 'Vertumnus',
+  christus: {
+    name: 'Young girl',
     credit: {
-      title: 'Vertumnus',
-      author: 'Giuseppe Arcimboldo',
+      title: 'Portrait of a Young Girl',
+      author: 'Petrus Christus',
       license: PUBLIC_DOMAIN,
-      url: commons('Arcimboldovertemnus.jpeg'),
+      url: commons(
+        'Petrus_Christus_-_Portrait_of_a_Young_Woman_-_Google_Art_Project.jpg',
+      ),
+    },
+  },
+  ermine: {
+    name: 'Lady with an Ermine',
+    credit: {
+      title: 'Lady with an Ermine',
+      author: 'Leonardo da Vinci',
+      license: PUBLIC_DOMAIN,
+      url: commons(
+        'Lady_with_an_Ermine_-_Leonardo_da_Vinci_(adjusted_levels).jpg',
+      ),
+    },
+  },
+  madamex: {
+    name: 'Madame X',
+    credit: {
+      title: 'Portrait of Madame X',
+      author: 'John Singer Sargent',
+      license: PUBLIC_DOMAIN,
+      url: commons(
+        'Madame_X_(Madame_Pierre_Gautreau),_John_Singer_Sargent,_1884_(unfree_frame_crop).jpg',
+      ),
+    },
+  },
+  lilith: {
+    name: 'Lady Lilith',
+    credit: {
+      title: 'Lady Lilith',
+      author: 'Dante Gabriel Rossetti',
+      license: PUBLIC_DOMAIN,
+      url: commons('Dante_Gabriel_Rossetti_-_Lady_Lilith.jpg'),
+    },
+  },
+  redhat: {
+    name: 'Girl with a Red Hat',
+    credit: {
+      title: 'Girl with a Red Hat',
+      author: 'Johannes Vermeer',
+      license: PUBLIC_DOMAIN,
+      url: commons('Vermeer_-_Girl_with_a_Red_Hat.JPG'),
+    },
+  },
+  mucha: {
+    name: 'Woman in flowers',
+    credit: {
+      title: 'F. Champenois Imprimeur-Éditeur',
+      author: 'Alphonse Mucha',
+      license: PUBLIC_DOMAIN,
+      url: commons('Alfons_Mucha_-_F._Champenois_Imprimeur-Éditeur.jpg'),
+    },
+  },
+  primavesi: {
+    name: 'Mäda Primavesi',
+    credit: {
+      title: 'Mäda Primavesi',
+      author: 'Gustav Klimt',
+      license: PUBLIC_DOMAIN,
+      url: commons('Gustav_Klimt_050.jpg'),
+    },
+  },
+  emilie: {
+    name: 'Emilie Flöge',
+    credit: {
+      title: 'Portrait of Emilie Flöge',
+      author: 'Gustav Klimt',
+      license: PUBLIC_DOMAIN,
+      url: commons('Klimt_-_Porträt_Emilie_Flöge_-_1902.jpeg'),
+    },
+  },
+  adele: {
+    name: 'Adele Bloch-Bauer',
+    credit: {
+      title: 'Portrait of Adele Bloch-Bauer I',
+      author: 'Gustav Klimt',
+      license: PUBLIC_DOMAIN,
+      url: commons(
+        'Gustav_Klimt,_1907,_Adele_Bloch-Bauer_I,_Neue_Galerie_New_York.jpg',
+      ),
+    },
+  },
+  beauties: {
+    name: 'Three Beauties',
+    credit: {
+      title: 'Three Beauties of the Present Day',
+      author: 'Kitagawa Utamaro',
+      license: PUBLIC_DOMAIN,
+      url: commons(
+        'Utamaro_(1793)_Three_Beauties_of_the_Present_Time,_MFAB_21.6382.jpg',
+      ),
     },
   },
   sharaku: {

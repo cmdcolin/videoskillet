@@ -1,6 +1,6 @@
 .home {
   box-sizing: border-box;
-  max-width: 78rem;
+  max-width: 100rem;
   min-height: calc(100svh - 57px);
   margin: 0 auto;
   padding: var(--space-2xl) clamp(var(--space-md), 3vw, 3rem) 4rem;
@@ -23,11 +23,11 @@
   color: var(--fg3);
 }
 
-/* Small, with room between them, so the whole lab is on one screen. */
+/* Large enough to see what each effect does to its picture. */
 .wall {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-xl) var(--space-lg);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2xl) var(--space-xl);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -51,8 +51,8 @@
 
 .name {
   display: block;
-  margin-top: 6px;
-  font-size: var(--fs-sm);
+  margin-top: 8px;
+  font-size: 1.05rem;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -104,7 +104,11 @@
   }
 
   .wall {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-md) var(--space-sm);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-md);
+  }
+
+  .name {
+    font-size: var(--fs-md);
   }
 }

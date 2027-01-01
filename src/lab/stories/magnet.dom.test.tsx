@@ -6,11 +6,15 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { DeckBContext } from '../deck'
 import { fakeEngine, storyProps } from '../fakeEngine'
 import { flushParams } from '../hashParams'
+import { dancerOf } from '../stacks'
 import { MagnetPanel, MagnetStage } from './magnet'
+
+import type { DeckBSpec } from '../deck'
 
 beforeEach(() => {
   location.hash = '#story=magnet'
@@ -128,4 +132,24 @@ test('Cycle carries the magnet round the glass until a hand takes it', async () 
   expect(
     screen.getByRole('button', { name: 'Cycle on the magnet' }).ariaPressed,
   ).toBe('false')
+})
+
+test('puts the ribbon dancer on B with her look, and takes her off with it', () => {
+  const set = vi.fn()
+  const engine = fakeEngine()
+  const panel = (spec: DeckBSpec | null) => (
+    <DeckBContext value={{ spec, set, video: null, cutout: 'loading' }}>
+      <MagnetPanel {...storyProps(engine)} />
+    </DeckBContext>
+  )
+  const { rerender } = render(panel(null))
+  expect(set).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('radio', { name: 'dancer outlined' }))
+  const dancer = { kind: 'clip', clip: dancerOf('ribbon') } as const
+  expect(set).toHaveBeenLastCalledWith(dancer)
+  expect(engine.getControls()).toMatchObject({ bKey: -1, magField: 0 })
+  rerender(panel(dancer))
+  fireEvent.click(screen.getByRole('radio', { name: 'bare picture' }))
+  expect(set).toHaveBeenLastCalledWith(null)
+  expect(engine.getControls().bKey).toBe(0)
 })

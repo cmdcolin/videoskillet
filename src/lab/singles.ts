@@ -1,4 +1,5 @@
-// The lab's experiments, with the strongest pictures first.
+// The lab's experiments, with the strongest pictures first, and no two alike side
+// by side on the home page's rows of three.
 // `line` says what a hand does there, over the experiment's own controls, and
 // `open` is the rest of its link, with a clip that suits it where it does
 // not open on a still. The names repeat the
@@ -22,32 +23,15 @@ export const SINGLES: readonly Single[] = [
     open: 'preset=eaten',
   },
   {
-    id: 'feedback',
-    name: 'Video feedback',
-    line: 'Steer two loops, then hold a button and make them howl.',
-    open: 'show=fire&clip=3',
+    id: 'loosecable',
+    name: 'Loose cable',
+    line: 'Wiggle a plug until the colour falls apart.',
+    open: 'lead=rca',
   },
   {
-    id: 'pulledtape',
-    name: 'Pulled tape',
-    line: 'Pull a tape past its heads until a face slips apart.',
-    open: '',
-  },
-  {
-    id: 'audioglitch',
-    name: 'Audio-reactive glitches',
-    line: 'Play a beat, and every kick breaks the picture.',
-    open: '',
-  },
-  {
-    id: 'chromakey',
-    name: 'Chroma key',
-    line: 'Key a dancer over a nebula and pile up freeze frames.',
-  },
-  {
-    id: 'vhs',
-    name: 'VHS deck',
-    line: 'Pause, search and chew a tape.',
+    id: 'scrambler',
+    name: 'Cable scrambler',
+    line: 'Tune in a pay channel without the box.',
     open: '',
   },
   {
@@ -57,15 +41,63 @@ export const SINGLES: readonly Single[] = [
     open: '',
   },
   {
-    id: 'scrambler',
-    name: 'Cable scrambler',
-    line: 'Tune in a pay channel without the box.',
+    id: 'feedback',
+    name: 'Video feedback',
+    line: 'Steer two loops, then hold a button and make them howl.',
+    open: 'show=fire&clip=3',
+  },
+  {
+    id: 'enhancer',
+    name: 'Circuit-bent enhancer',
+    line: 'Bend a circuit until every outline rings in rainbows.',
     open: '',
+  },
+  {
+    id: 'pinmatrix',
+    name: 'Pin matrix',
+    line: 'Plug anything into anything, or let the board play itself.',
+    open: '',
+  },
+  {
+    id: 'chromakey',
+    name: 'Chroma key',
+    line: 'Key a dancer over a nebula and pile up freeze frames.',
+  },
+  {
+    id: 'torn',
+    name: 'Torn picture',
+    line: 'Shred the picture along its own outlines.',
+    open: 'tear=grain',
+  },
+  {
+    id: 'vhs',
+    name: 'VHS deck',
+    line: 'Pause, search and chew a tape.',
+    open: '',
+  },
+  {
+    id: 'pulledtape',
+    name: 'Pulled tape',
+    line: 'Pull a tape past its heads until a face slips apart.',
+    open: '',
+  },
+  {
+    id: 'magnet',
+    name: 'Magnet on the glass',
+    line: 'Drag a magnet over the glass, then take it off again.',
+    open: 'over=dancer',
+    opensFresh: true,
   },
   {
     id: 'dirtymixer',
     name: 'Dirty video mixer',
     line: 'Clip two tapes onto one wire and watch them fight.',
+    open: '',
+  },
+  {
+    id: 'audioglitch',
+    name: 'Audio-reactive glitches',
+    line: 'Play a beat, and every kick breaks the picture.',
     open: '',
   },
   {
@@ -81,15 +113,21 @@ export const SINGLES: readonly Single[] = [
     open: '',
   },
   {
-    id: 'camera',
-    name: 'Camera on the monitor',
-    line: 'Point a camera at its own screen and steer the stripes.',
+    id: 'code',
+    name: 'Program a beat in JavaScript',
+    line: 'Write a beat as code, and say what each hit does to the picture.',
     open: '',
   },
   {
-    id: 'enhancer',
-    name: 'Circuit-bent enhancer',
-    line: 'Bend a circuit until every outline rings in rainbows.',
+    id: 'pedals',
+    name: 'Picture through pedals',
+    line: 'Play the picture as a sound and stomp guitar pedals on it.',
+    open: '',
+  },
+  {
+    id: 'camera',
+    name: 'Camera on the monitor',
+    line: 'Point a camera at its own screen and steer the stripes.',
     open: '',
   },
   {
@@ -99,52 +137,15 @@ export const SINGLES: readonly Single[] = [
     open: 'dish=loop',
   },
   {
-    id: 'torn',
-    name: 'Torn picture',
-    line: 'Shred the picture along its own outlines.',
-    open: 'tear=grain',
-  },
-  {
-    id: 'slantroll',
-    name: 'Rolling and tearing picture',
-    line: 'Twist the hold knobs until the picture rolls and leans.',
-    open: '',
-  },
-  {
-    id: 'code',
-    name: 'Code the sound',
-    line: 'Write a beat in JavaScript, and say what each hit does to the picture.',
-    open: '',
-  },
-  {
-    id: 'loosecable',
-    name: 'Loose cable',
-    line: 'Wiggle a plug until the colour falls apart.',
-    open: '',
-  },
-  {
     id: 'pirate',
     name: 'Pirate on your channel',
     line: 'Fight off a pirate station with the rabbit ears.',
     open: '',
   },
   {
-    id: 'magnet',
-    name: 'Magnet on the glass',
-    line: 'Drag a magnet over the glass, then take it off again.',
-    open: 'show=fire&clip=4',
-    opensFresh: true,
-  },
-  {
-    id: 'pinmatrix',
-    name: 'Pin matrix',
-    line: 'Plug anything into anything, or let the board play itself.',
-    open: 'show=fire&clip=8',
-  },
-  {
-    id: 'pedals',
-    name: 'Picture through pedals',
-    line: 'Play the picture as a sound and stomp guitar pedals on it.',
+    id: 'slantroll',
+    name: 'Rolling and tearing picture',
+    line: 'Twist the hold knobs until the picture rolls and leans.',
     open: '',
   },
   {
@@ -187,7 +188,7 @@ const SHARED: readonly Omit<Page, 'id'>[] = [
     ],
   },
   {
-    name: 'Inside the TV',
+    name: 'Loose wire and hold knobs',
     kinds: [
       { id: 'shortcircuit', name: 'loose wire' },
       { id: 'slantroll', name: 'hold knobs' },

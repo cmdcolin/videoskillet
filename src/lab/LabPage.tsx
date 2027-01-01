@@ -216,12 +216,13 @@ const backdropNamed = (name: string | null) => {
 }
 
 // The picture A opens on. An address that names a picture has that one, and one
-// that names a station or a clip and no picture has the station. Any other has what
-// the experiment brings.
+// that names a station or a clip and no picture has the station. Any other, and one
+// that names a picture the lab no longer has, has what the experiment brings.
 const pictureAsked = (story: Story) => {
   const a = readParam('a')
-  return a !== null || readParam('clip') !== null || readParam('show') !== null
-    ? backdropNamed(a)
+  if (a !== null) return backdropNamed(a) ?? backdropOf(story)
+  return readParam('clip') !== null || readParam('show') !== null
+    ? null
     : backdropOf(story)
 }
 

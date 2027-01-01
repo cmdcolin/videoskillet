@@ -202,15 +202,19 @@ for (const show of Object.values(guide.shows)) {
   )
 }
 
-// The performers of the presets in src/lab/stacks.ts, which node cannot load.
+// The performers of the presets in src/lab/stacks.ts, which node cannot load, and
+// the dancer under the magnet.
+const TILED = {
+  flamenco: 'public/lab/stills/ and public/lab/og.jpg',
+  ribbon: 'public/lab/stills/',
+  skater: 'public/demos/',
+}
 for (const { label, credit } of CLIPS)
-  if (['flamenco', 'skater'].includes(label))
+  if (label in TILED)
     use(
       fileName(credit.href),
       'the lab’s tiles',
-      label === 'flamenco'
-        ? `public/lab/stills/ and public/lab/og.jpg: keyed, under our effects, ${credit.licence}`
-        : `public/demos/: keyed, under our effects, ${credit.licence}`,
+      `${TILED[label]}: keyed, under our effects, ${credit.licence}`,
     )
 
 const plain = html =>

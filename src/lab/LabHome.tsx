@@ -42,7 +42,7 @@ export function LabHome() {
                   src={publicUrl(`lab/stills/${id}.webp`)}
                   alt=""
                   width="960"
-                  height="768"
+                  height="720"
                   decoding="async"
                 />
                 <span className={styles.name}>{name}</span>
