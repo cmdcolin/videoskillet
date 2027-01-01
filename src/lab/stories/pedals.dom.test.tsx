@@ -204,7 +204,7 @@ const sound = async (engine: FakeEngine) => {
   await waitFor(() => expect(engine.setImagePixels).toHaveBeenCalled())
 }
 
-describe('Picture through pedals', () => {
+describe('Guitar pedals on the picture', () => {
   test('turns only controls it owns', async () => {
     const { engine } = await open()
     const { owns } = STORIES.find(s => s.id === 'pedals')!

@@ -259,7 +259,7 @@ export const STORIES: readonly Story[] = [
       'scDetuneKHz',
       'decoder*',
     ],
-    name: 'Pin matrix',
+    name: 'Patch bay',
     Panel: PinmatrixPanel,
   },
   {
@@ -267,7 +267,7 @@ export const STORIES: readonly Story[] = [
     backdrop: ADELE,
     playsPicture: true,
     owns: ['chromaGain', 'crtBloom', 'crtHalation', 'crtSat'],
-    name: 'Picture through pedals',
+    name: 'Guitar pedals on the picture',
     Panel: PedalsPanel,
   },
   {
@@ -393,7 +393,7 @@ export const STORIES: readonly Story[] = [
       'noiseIre',
       'rfSnow',
     ],
-    name: 'Character generator faults',
+    name: 'Glitchy captions',
     Panel: PinchfontPanel,
     Stage: PinchfontStage,
   },

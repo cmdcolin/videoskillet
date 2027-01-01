@@ -107,7 +107,7 @@ describe('the lab verbs a script shares with the app', () => {
 describe('a link to an experiment', () => {
   const known = [
     { id: 'feedback', name: 'Video feedback' },
-    { id: 'pinmatrix', name: 'Pin matrix' },
+    { id: 'pinmatrix', name: 'Patch bay' },
   ]
 
   it('refuses one that does not exist and names the nearest', () => {

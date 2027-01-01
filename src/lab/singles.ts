@@ -54,9 +54,9 @@ export const SINGLES: readonly Single[] = [
   },
   {
     id: 'pinmatrix',
-    name: 'Pin matrix',
+    name: 'Patch bay',
     line: 'Plug anything into anything, or let the board play itself.',
-    open: '',
+    open: 'pins=kick-tear,chaos-sag&rig=tearing',
   },
   {
     id: 'chromakey',
@@ -102,7 +102,7 @@ export const SINGLES: readonly Single[] = [
   },
   {
     id: 'pinchfont',
-    name: 'Character generator faults',
+    name: 'Glitchy captions',
     line: 'Tear a caption to shreds, or draw on the picture and tear that.',
     open: '',
   },
@@ -120,7 +120,7 @@ export const SINGLES: readonly Single[] = [
   },
   {
     id: 'pedals',
-    name: 'Picture through pedals',
+    name: 'Guitar pedals on the picture',
     line: 'Play the picture as a sound and stomp guitar pedals on it.',
     open: '',
   },
@@ -195,7 +195,7 @@ const SHARED: readonly Omit<Page, 'id'>[] = [
     ],
   },
   {
-    name: 'Picture through pedals',
+    name: 'Guitar pedals on the picture',
     kinds: [
       { id: 'pedals', name: 'a clip' },
       { id: 'tapeloop', name: 'a tape loop' },

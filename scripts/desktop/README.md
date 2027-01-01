@@ -110,7 +110,7 @@ surface at. Every address starts `/vs/`:
 | `/vs/fire`          | [slot] [level]       | fires a modulation slot (1-based), or all of them    |
 | `/vs/hit/<slug>`    |                      | plays a lab hit (lab pages)                          |
 | `/vs/lab`           | link                 | opens a lab link (`vfLab.apply`)                     |
-| `/vs/pins/set`      | pin, pin, …          | sets the pin matrix                                  |
+| `/vs/pins/set`      | pin, pin, …          | sets the patch bay                                   |
 | `/vs/pins/<verb>`   | as `vfLab.pins`      | `toggle`, `rate`, `depth`, `strike`, `auto`, `patch` |
 | `/vs/steps/set`     | voice, step, step, … | writes one voice of the Steps loop                   |
 | `/vs/steps/<verb>`  | as `vfLab.steps`     | `toggle`, `reset`, `play`                            |

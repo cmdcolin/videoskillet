@@ -10,7 +10,7 @@ const EXPERIMENTS = [
   { id: 'chromakey', name: 'Chroma key' },
   { id: 'vhs', name: 'VHS deck' },
   { id: 'loosecable', name: 'Loose cable' },
-  { id: 'pinchfont', name: 'Character generator faults' },
+  { id: 'pinchfont', name: 'Glitchy captions' },
 ]
 
 export function DemoDialog(props: {
