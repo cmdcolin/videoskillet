@@ -8,6 +8,13 @@
     "posts": ["tape-glitches"]
   },
   {
+    "name": "Mucha",
+    "showcase": false,
+    "gallery": true,
+    "says": "A composite plug loose in its jack, with the outer shell losing contact. The shell is the signal's ground, so bands of lines pick up mains hum each time it lets go and their brightness jumps. The set's weak high-voltage supply gives under each jump and drags those lines sideways. Poster for F. Champenois by Alphonse Mucha (public domain).",
+    "query": "#set=chromaGain:2.2,killThresh:0,accLagLines:30,afpcLagLines:40,hHold:0.08,syncSlicer:2,hvSagUs:20,abl:0.6,noiseIre:2,agc:0.7,crtSat:1.4,aConnector:0.85,aConnectorMode:1&iurl=https://videoskillet.com/lab/pictures/mucha.jpg"
+  },
+  {
     "name": "Zebrabell",
     "showcase": false,
     "gallery": true,
@@ -37,6 +44,13 @@
     "says": "An S-video lead pushed into a composite jack, with the chroma pin making good contact and the luma pin a poor one, watched by a camera pointed at the screen. Less than half of the luma and the sync arrive, so the picture is dark and the colour, turned up at the set, glows over it. The sync tips that arrive are shallow but still deep enough for the set to find the field sync, so the picture stays upright. The clip is on a tape pulled past the heads by hand, so the woman holding the glass orb breaks into strips that start at different places along the line. Slowed down from ARTIFACTS by Tiffany Frances (CC BY 3.0).",
     "query": "#preset=sVideoMiswire&set=aChromaPin:0.51,fbMix:0.3,fbZoom:1.004,fbRotateDeg:0.05,fbShiftX:-0.002,chromaGain:3,looseOn:1,looseAt:0.42,loosePull:6,looseUnevenUs:13&vurl=https://myloveydove.com/videoskillet/sources/artifacts-fashion-film-orb.webm",
     "posts": ["tape-glitches"]
+  },
+  {
+    "name": "Petrus Christus",
+    "showcase": false,
+    "gallery": true,
+    "says": "The mixer's output fed back into itself upside down, 60 lines on, and keyed on the brightness of the live picture. Only her pale skin is bright enough to open the key, so the loop cancels it and leaves the eyes, nose and lips, while the dark hood and the wall stay as they were. Portrait of a Young Girl by Petrus Christus (public domain).",
+    "query": "#set=chromaGain:2.62,noiseIre:5.9,rfMistuneMHz:0.39,fbMix:0.34,fbZoom:1.028,fbGain:1.096,fbBlack:0.045,cfbMix:1,cfbGain:-1.22,cfbDelayUs:5,cfbLines:60,cfbKey:1,cfbKeyLevel:53,cfbKeySoft:10,cfbKeyExt:1,cfbRing:1,cfbGenlock:1,phosphor:0.1603,timeScale:0.45&mod=&iurl=https://videoskillet.com/lab/pictures/christus-wide.jpg"
   },
   {
     "name": "Laser duck",

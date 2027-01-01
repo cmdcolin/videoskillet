@@ -106,6 +106,9 @@ for (const [where, raw] of documents) {
     if (NEBULA_FILE.startsWith(`${file}.`)) use(NEBULA_CREDIT, where)
   }
   if (text.includes(`/lab/${PORTRAIT_FILE}`)) use(PORTRAIT_CREDIT, where)
+  // `christus-wide.jpg` is another crop of `christus`.
+  for (const [, id] of text.matchAll(/\/lab\/pictures\/(\w+)/g))
+    use(fileName(PICTURES[id].credit.url), where)
   for (const [, hosted] of text.matchAll(
     /videoskillet\/sources\/([\w.-]+\.\w+)/g,
   )) {
