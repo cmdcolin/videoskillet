@@ -265,12 +265,25 @@ describe('useCapture, a live take', () => {
     })
   })
 
-  it('reads the canvas when no engine is there to attach', async () => {
-    const { result } = take(() => null)
+  it('starts no take and saves no still before the engine is built', async () => {
+    const said = vi.fn()
+    const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob')
+    const { result } = renderHook(() =>
+      useCapture({ current: canvas() }, 'test', said, undefined, {
+        engine: () => null,
+      }),
+    )
     await start(result)
+    act(() => result.current.grabStill())
     await refreshes(90)
-    expect(rescued()).toMatchObject({ readback: 'canvas', attached: 0 })
-    expect(recorder.current?.encoded()).toBeGreaterThan(0)
+    expect(result.current.recording).toBe(false)
+    expect(toBlob).not.toHaveBeenCalled()
+    expect(log.reportTakeRescued).not.toHaveBeenCalled()
+    expect(said.mock.calls).toEqual([
+      ['could not start recording: the picture has not started yet'],
+      ['could not save a still: the picture has not started yet'],
+    ])
+    toBlob.mockRestore()
   })
 
   it('reads the canvas at once, and keeps pumping, when attaching throws', async () => {

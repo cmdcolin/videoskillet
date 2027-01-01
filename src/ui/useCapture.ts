@@ -88,6 +88,17 @@ function mirrorOf(src: HTMLCanvasElement): HTMLCanvasElement {
   return canvas
 }
 
+// Why a page that draws with an engine has nothing on its canvas, or ''. The
+// shaders can take a slow phone twenty seconds to compile, and a lost GPU
+// leaves its engine destroyed until a replacement is built. The canvas is blank
+// through both, and a file made of it is too.
+const blankReason = (engine: (() => FrameSource | null) | undefined) => {
+  if (engine === undefined) return ''
+  const live = engine()
+  if (live === null) return 'the picture has not started yet'
+  return live.isDestroyed ? 'there is no picture until the GPU is back' : ''
+}
+
 const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e))
 
 // Attach a take to an engine, and say why if that threw. Outside the hook for
@@ -273,7 +284,10 @@ export function useCapture(
 
   const grabStill = () => {
     const canvas = canvasRef.current
-    if (canvas !== null) {
+    const blank = blankReason(opts.engine)
+    if (blank !== '') {
+      onError(`could not save a still: ${blank}`)
+    } else if (canvas !== null) {
       // Drawn inside a frame: Chrome only keeps the WebGPU drawing buffer
       // readable during a paint, so a synchronous drawImage from the event
       // handler copies a blank buffer.
@@ -366,10 +380,9 @@ export function useCapture(
       onError('this browser cannot encode video (WebCodecs is missing)')
       return
     }
-    // A lost GPU leaves its engine destroyed until a replacement is built, and
-    // the canvas blank.
-    if (opts.engine?.()?.isDestroyed === true) {
-      onError('there is no picture to record until the GPU is back')
+    const blank = blankReason(opts.engine)
+    if (blank !== '') {
+      onError(`could not start recording: ${blank}`)
       return
     }
     // The size is fixed for the whole recording, unlike the stream this
