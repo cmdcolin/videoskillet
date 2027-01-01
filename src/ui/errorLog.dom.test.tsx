@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { trace } from '../core/gpu/trace'
-import { errorReport, reporter } from './errorLog'
+import { errorReport, isNoise, reporter } from './errorLog'
 
 describe('errorReport', () => {
   it('keeps a link out of a message and a stack, but not its path', () => {
@@ -50,5 +50,30 @@ describe('reporter', () => {
     report('lost', 'device lost', true)
     expect(sent).toHaveLength(6)
     expect(sent.at(-1)).toBe('lost device lost')
+  })
+})
+
+describe('isNoise', () => {
+  const ext =
+    'at render (chrome-extension://lpdfdheclggihifl/assets/js/t.js:15:2)'
+  const ours = `at draw (${location.origin}/assets/app.js:1:5)`
+
+  it('drops an error thrown wholly inside an extension', () => {
+    const message = "Uncaught SyntaxError: 'motion' has already been declared"
+    expect(isNoise(message, `SyntaxError\n    ${ext}`)).toBe(true)
+    expect(isNoise(message, `SyntaxError\n    ${ours}`)).toBe(false)
+  })
+
+  it('keeps an error whose stack passes through this site', () => {
+    expect(isNoise('TypeError: x', `${ext}\n    ${ours}`)).toBe(false)
+  })
+
+  it("drops reCAPTCHA's own timeout", () => {
+    expect(
+      isNoise(
+        'Error: reCAPTCHA Timeout (23)',
+        'at https://www.gstatic.com/recaptcha/releases/x/recaptcha__pt_br.js:231:188',
+      ),
+    ).toBe(true)
   })
 })

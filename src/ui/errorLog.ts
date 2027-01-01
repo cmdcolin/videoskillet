@@ -89,12 +89,23 @@ const describe = (e: unknown) =>
 // A script error from another origin reaches the page as "Script error." with
 // nothing else, and ResizeObserver's loop warning is not a fault. Firebase
 // Auth's popup-closed timer fires after the sign-in has already settled and
-// trips its own assertion, which the person never sees.
+// trips its own assertion, which the person never sees. reCAPTCHA rejects a
+// promise of its own when a slow phone keeps App Check waiting, and App Check
+// asks again.
 const NOISE = [
   'Script error.',
   'ResizeObserver loop',
   'INTERNAL ASSERTION FAILED: Pending promise was never set',
+  'reCAPTCHA Timeout',
 ]
+
+// An extension's own script failing inside the page. A stack that also passes
+// through this site is kept, since our call may be what went wrong.
+const fromExtension = (stack: string) =>
+  /\b[\w-]+-extension:\/\//.test(stack) && !stack.includes(location.origin)
+
+export const isNoise = (message: string, stack: string) =>
+  NOISE.some(n => message.includes(n)) || fromExtension(stack)
 
 let watching = false
 
@@ -102,14 +113,13 @@ export function watchErrors() {
   if (!watching) {
     watching = true
     window.addEventListener('error', e => {
-      if (!NOISE.some(n => e.message.includes(n))) {
-        const { stack } = describe(e.error)
+      const { stack } = describe(e.error)
+      if (!isNoise(e.message, stack))
         reportError('script', e.message, false, stack)
-      }
     })
     window.addEventListener('unhandledrejection', e => {
       const { message, stack } = describe(e.reason)
-      reportError('script', message, false, stack)
+      if (!isNoise(message, stack)) reportError('script', message, false, stack)
     })
   }
 }
